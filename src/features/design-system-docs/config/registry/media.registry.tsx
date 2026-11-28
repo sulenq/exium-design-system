@@ -1,10 +1,7 @@
 import { Logo } from "@/design-system/components/branding/logo/logo";
 import { Avatar } from "@/design-system/components/media/avatar/avatar";
 import { QrCode } from "@/design-system/components/media/qr-code/qr-code";
-import type {
-  QrCodeErrorCorrection,
-  QrCodeSize,
-} from "@/design-system/components/media/qr-code/qr-code.type";
+import type { QrCodeErrorCorrection, QrCodeSize } from "@/design-system/components/media/qr-code/qr-code.type";
 import { Image } from "@/design-system/components/media/image/image";
 import { COLOR_PALETTE_OPTIONS } from "@/design-system/constants/colors";
 import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-docs-spec.type";

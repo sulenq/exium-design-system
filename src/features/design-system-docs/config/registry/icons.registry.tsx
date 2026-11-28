@@ -1,12 +1,93 @@
-import { DECORATIVE_DOCS } from "@/features/design-system-docs/config/registry/decorative.registry";
+import { Emoji } from "@/design-system/components/emoji/emoji/emoji";
+import { EmojiPoker } from "@/design-system/components/emoji/emoji/emoji.poker";
+import type { EmojiVariant } from "@/design-system/components/emoji/emoji/emoji.type";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { P } from "@/design-system/components/typography/p/p";
+import { COLOR_PALETTE_OPTIONS } from "@/design-system/constants/colors";
 import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-docs-spec.type";
-import { Sparkle as PhosphorSparkleIcon } from "@phosphor-icons/react";
+import { SparkleIcon } from "@phosphor-icons/react";
 
 export const ICONS_DOCS: Record<string, ComponentDocSpec> = {
-  ...DECORATIVE_DOCS,
+  emoji: {
+    key: "emoji",
+    title: "Emoji",
+    category: "Feedback",
+    description:
+      "Komponen Emoji berpotongan (sliced SVG) dengan penyesuaian dinamis colorPalette (solid, emphasized, muted, subtle).",
+    importPath:
+      'import { EmojiSmile, EmojiHappy, EmojiAngry, EmojiCry, EmojiSurprised, EmojiThinking } from "@/design-system/components/emoji";',
+    component: EmojiPoker,
+    defaultProps: {
+      variant: "poker",
+      colorPalette: "neutral",
+      boxSize: 80,
+    },
+    propsSpec: [
+      {
+        name: "variant",
+        type: "EmojiVariant",
+        defaultValue: "poker",
+        description: "Varian sliced emoji SVG.",
+        controlKind: "select",
+        options: [
+          "shout",
+          "wicked",
+          "angry",
+          "funny",
+          "speechless",
+          "love",
+          "cool",
+          "laugh",
+          "embarassed",
+          "rollingEyes",
+          "poker",
+          "cry",
+          "happy",
+          "sulk",
+          "thinking",
+          "thumbUp",
+          "scream",
+          "surprised",
+          "sad",
+        ],
+      },
+      {
+        name: "colorPalette",
+        type: "string",
+        defaultValue: "neutral",
+        description:
+          "Color palette theme (neutral, blue, red, teal, green, amber, purple, etc.).",
+        controlKind: "select",
+        options: COLOR_PALETTE_OPTIONS,
+      },
+      {
+        name: "boxSize",
+        type: "number",
+        defaultValue: 24,
+        description: "Box size emoji.",
+        controlKind: "number",
+      },
+    ],
+    generateCode: (props) => `<Emoji
+  variant={"${String(props.variant || "poker")}"}
+  boxSize={${Number(props.boxSize) || 24}}
+  colorPalette={"${String(props.colorPalette || "neutral")}"}
+/>`,
+    renderPlayground: (props) => {
+      const colorPalette = (props.colorPalette as string) || "neutral";
+      const boxSize = (props.boxSize as number) || 24;
+      const variant = (props.variant as EmojiVariant) || "poker";
+
+      return (
+        <Emoji
+          variant={variant}
+          boxSize={boxSize}
+          colorPalette={colorPalette}
+        />
+      );
+    },
+  },
 
   app_icon: {
     key: "app_icon",
@@ -70,7 +151,7 @@ export const ICONS_DOCS: Record<string, ComponentDocSpec> = {
         <HStack gap={6}>
           <VStack gap={1} align={"center"}>
             <AppIcon
-              icon={PhosphorSparkleIcon}
+              icon={SparkleIcon}
               weight={"regular"}
               size={selectedSize}
               color={selectedColor}
@@ -82,7 +163,7 @@ export const ICONS_DOCS: Record<string, ComponentDocSpec> = {
 
           <VStack gap={1} align={"center"}>
             <AppIcon
-              icon={PhosphorSparkleIcon}
+              icon={SparkleIcon}
               weight={"fill"}
               size={selectedSize}
               color={selectedColor}
@@ -94,7 +175,7 @@ export const ICONS_DOCS: Record<string, ComponentDocSpec> = {
 
           <VStack gap={1} align={"center"}>
             <AppIcon
-              icon={PhosphorSparkleIcon}
+              icon={SparkleIcon}
               weight={"duotone"}
               size={selectedSize}
               color={selectedColor}
@@ -107,5 +188,4 @@ export const ICONS_DOCS: Record<string, ComponentDocSpec> = {
       );
     },
   },
-
 };

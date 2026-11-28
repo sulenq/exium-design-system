@@ -14,7 +14,6 @@ import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-do
 import { LuArrowLeft, LuArrowRight } from "react-icons/lu";
 
 export const DISCLOSURE_DOCS: Record<string, ComponentDocSpec> = {
-
   accordion: {
     key: "accordion",
     title: "Accordion",
@@ -77,7 +76,6 @@ export const DISCLOSURE_DOCS: Record<string, ComponentDocSpec> = {
       </Accordion.Root>
     ),
   },
-
 
   tabs: {
     key: "tabs",
@@ -163,7 +161,6 @@ export const DISCLOSURE_DOCS: Record<string, ComponentDocSpec> = {
       </Tabs.Root>
     ),
   },
-
 
   steps: {
     key: "steps",
@@ -277,7 +274,6 @@ export const DISCLOSURE_DOCS: Record<string, ComponentDocSpec> = {
     ),
   },
 
-
   collapsible: {
     key: "collapsible",
     title: "Collapsible",
@@ -329,7 +325,6 @@ export const DISCLOSURE_DOCS: Record<string, ComponentDocSpec> = {
       </Collapsible.Root>
     ),
   },
-
 
   carousel: {
     key: "carousel",
@@ -458,5 +453,4 @@ export const DISCLOSURE_DOCS: Record<string, ComponentDocSpec> = {
       );
     },
   },
-
 };

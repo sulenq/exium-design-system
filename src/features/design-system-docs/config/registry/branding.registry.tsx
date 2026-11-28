@@ -4,7 +4,6 @@ import { COLOR_PALETTE_OPTIONS } from "@/design-system/constants/colors";
 import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-docs-spec.type";
 
 export const BRANDING_DOCS: Record<string, ComponentDocSpec> = {
-
   logo: {
     key: "logo",
     title: "Logo",
@@ -44,7 +43,6 @@ export const BRANDING_DOCS: Record<string, ComponentDocSpec> = {
       />
     ),
   },
-
 
   brand_watermark: {
     key: "brand_watermark",
@@ -97,5 +95,4 @@ export const BRANDING_DOCS: Record<string, ComponentDocSpec> = {
       />
     ),
   },
-
 };
