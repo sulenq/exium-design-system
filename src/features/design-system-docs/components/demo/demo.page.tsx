@@ -2,25 +2,25 @@
 
 import { BrandWatermark } from "@/design-system/components/branding/brand-watermark/brand-watermark";
 import { Logo } from "@/design-system/components/branding/logo/logo";
+import { ButtonGroup } from "@/design-system/components/button/button-group/button-group";
 import {
   Button,
   IconButton,
 } from "@/design-system/components/button/button/button";
-import { ButtonGroup } from "@/design-system/components/button/button-group/button-group";
 import { ColorModeToggleButton } from "@/design-system/components/button/color-mode/color-mode";
+import { DataViewFooter } from "@/design-system/components/data-display/data-view/data-view-footer";
+import { DataViewTable } from "@/design-system/components/data-display/data-view/data-view-table";
 import type {
   DataViewBatchActionsGenerator,
   DataViewItemActionsGenerator,
 } from "@/design-system/components/data-display/data-view/data-view.type";
-import { DataViewFooter } from "@/design-system/components/data-display/data-view/data-view-footer";
-import { DataViewTable } from "@/design-system/components/data-display/data-view/data-view-table";
 import { Accordion } from "@/design-system/components/disclosure/accordion/accordion";
 import { Breadcrumb } from "@/design-system/components/disclosure/breadcrumb/breadcrumb";
 import { Carousel } from "@/design-system/components/disclosure/carousel/carousel";
 import { Steps } from "@/design-system/components/disclosure/steps/steps";
 import { Tabs } from "@/design-system/components/disclosure/tabs/tabs";
-import type { EmojiVariant } from "@/design-system/components/emoji/emoji/emoji.type";
 import { Emoji } from "@/design-system/components/emoji/emoji/emoji";
+import type { EmojiVariant } from "@/design-system/components/emoji/emoji/emoji.type";
 import { ConfirmationTrigger } from "@/design-system/components/feedback/confirmation-trigger/confirmation-trigger";
 import {
   Progress,
@@ -36,15 +36,13 @@ import { StateNoData } from "@/design-system/components/feedback/state-no-data/s
 import { StateNoResult } from "@/design-system/components/feedback/state-no-result/state.no-result";
 import { StateRetry } from "@/design-system/components/feedback/state-retry/state.retry";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
-import { useExistingFiles } from "@/design-system/components/input/hooks/use-existing-files";
 import { Checkbox } from "@/design-system/components/input/checkbox/checkbox";
 import { CurrencyInput } from "@/design-system/components/input/currency-input/currency-input";
 import { DateInput } from "@/design-system/components/input/date-input/date-input";
-import { TimePickerTrigger } from "@/design-system/components/input/time-picker/time-picker";
-import { UnitInput } from "@/design-system/components/input/unit-input/unit-input";
 import { Field } from "@/design-system/components/input/field/field";
 import { FileInput } from "@/design-system/components/input/file-input/file-input";
 import { FocusSelectInput } from "@/design-system/components/input/focus-select/focus-select";
+import { useExistingFiles } from "@/design-system/components/input/hooks/use-existing-files";
 import { Input } from "@/design-system/components/input/input/input";
 import {
   NumberInput,
@@ -59,6 +57,8 @@ import Select from "@/design-system/components/input/select/select";
 import { Slider } from "@/design-system/components/input/slider/slider";
 import { Switch } from "@/design-system/components/input/switch/switch";
 import { Textarea } from "@/design-system/components/input/textarea/textarea";
+import { TimePickerTrigger } from "@/design-system/components/input/time-picker/time-picker";
+import { UnitInput } from "@/design-system/components/input/unit-input/unit-input";
 import { Box } from "@/design-system/components/layout/box/box";
 import {
   AbsoluteCenter,
@@ -72,9 +72,9 @@ import {
 import { Splitter } from "@/design-system/components/layout/splitter/splitter";
 import { Image } from "@/design-system/components/media/image/image";
 import { ExternalLink } from "@/design-system/components/navigation/link/link";
-import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
 import { Dialog } from "@/design-system/components/overlay/dialog/dialog";
 import { Drawer } from "@/design-system/components/overlay/drawer/drawer";
+import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
 import { Modal } from "@/design-system/components/overlay/modal/modal";
 import { toast } from "@/design-system/components/toast";
 import { P, TNum } from "@/design-system/components/typography/p/p";
@@ -86,6 +86,28 @@ import { SettingsTrigger } from "@/features/settings/components/settings";
 import { getLocale, getLocaleLabel } from "@/shared/libs/i18n";
 import { useLocale } from "@/shared/libs/i18n/locale-provider";
 import {
+  ArrowUUpLeftIcon,
+  BellIcon,
+  ChatTextIcon,
+  CheckCircleIcon,
+  CompassIcon,
+  CursorClickIcon,
+  CursorTextIcon,
+  EyeIcon,
+  FolderIcon,
+  GearIcon,
+  PencilSimpleIcon,
+  SparkleIcon,
+  SquaresFourIcon,
+  StackIcon,
+  TableIcon,
+  TextTIcon,
+  TrashIcon,
+  UploadSimpleIcon,
+  UserIcon,
+  WrenchIcon,
+} from "@phosphor-icons/react";
+import {
   IconArrowRight,
   IconDownload,
   IconFilter2,
@@ -94,28 +116,6 @@ import {
   IconPlus,
   IconTrash,
 } from "@tabler/icons-react";
-import {
-  BellIcon,
-  CheckCircleIcon,
-  GearIcon,
-  CompassIcon,
-  EyeIcon,
-  FolderIcon,
-  StackIcon,
-  SquaresFourIcon,
-  ChatTextIcon,
-  CursorClickIcon,
-  SparkleIcon,
-  TableIcon,
-  CursorTextIcon,
-  PencilSimpleIcon,
-  TrashIcon,
-  ArrowUUpLeftIcon,
-  TextTIcon,
-  UploadSimpleIcon,
-  UserIcon,
-  WrenchIcon,
-} from "@phosphor-icons/react";
 import { useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { LuArrowLeft, LuArrowRight } from "react-icons/lu";
@@ -1294,7 +1294,7 @@ export const DataDisplay = () => {
     ],
 
     batchActions: [
-      ({ selectedItemIds, clearSelectedItems }) => (
+      ({ clearSelectedItems }) => (
         <Button
           colorPalette={"red"}
           onClick={() => {
@@ -1380,147 +1380,6 @@ export const DataDisplay = () => {
             currentDataLength={dataList.items.length}
             totalData={100}
           />
-        </VStack>
-      </Container.Body>
-    </Container.Root>
-  );
-};
-
-// ---------------------------------------------------------------------------
-// Color Palettes
-// ---------------------------------------------------------------------------
-
-const COLOR_STEPS = [
-  "50",
-  "100",
-  "200",
-  "300",
-  "400",
-  "500",
-  "600",
-  "700",
-  "800",
-  "900",
-  "950",
-] as const;
-
-const ColorPalettes = () => {
-  // States
-  const [copiedToken, setCopiedToken] = useState<string | null>(null);
-
-  // Handlers
-  const handleCopy = (token: string) => {
-    void navigator.clipboard.writeText(token);
-    setCopiedToken(token);
-    toast.create({
-      title: "Token disalin",
-      description: token,
-      variant: "info",
-    });
-    setTimeout(() => {
-      setCopiedToken(null);
-    }, 2000);
-  };
-
-  return (
-    <Container.Root w={"full"}>
-      <Container.Body gap={3} p={4} align={"stretch"}>
-        <HStack align={"center"} gap={2} w={"full"} pb={1}>
-          <AppIcon icon={PaletteIcon} size={"md"} color={"colorPalette.fg"} />
-          <P fontSize={"md"} fontWeight={"semibold"}>
-            Color Palettes
-          </P>
-        </HStack>
-
-        <VStack align={"stretch"} gap={3} w={"full"}>
-          {COLOR_PALETTES_LIST.map((item) => {
-            return (
-              <VStack
-                key={item.palette}
-                align={"stretch"}
-                gap={2}
-                p={3}
-                rounded={"md"}
-                border={"1px solid"}
-                borderColor={"bg.canvas"}
-                bg={"bg.subtle"}
-              >
-                <HStack
-                  justify={"space-between"}
-                  align={"center"}
-                  w={"full"}
-                  wrap={"wrap"}
-                >
-                  <HStack align={"center"} gap={2}>
-                    <Box
-                      boxSize={4}
-                      rounded={"full"}
-                      bg={`${item.palette}.500`}
-                      border={"1px solid"}
-                      borderColor={"border.subtle"}
-                    />
-                    <P fontWeight={"semibold"} fontSize={"sm"}>
-                      {item.label}
-                    </P>
-                    <P fontSize={"xs"} color={"fg.muted"}>
-                      ({item.palette})
-                    </P>
-                  </HStack>
-                  <P fontSize={"xs"} color={"fg.muted"}>
-                    {item.primaryHex}
-                  </P>
-                </HStack>
-
-                <HStack
-                  gap={1}
-                  w={"full"}
-                  h={10}
-                  rounded={"sm"}
-                  overflow={"hidden"}
-                >
-                  {COLOR_STEPS.map((step) => {
-                    const token = `colors.${item.palette}.${step}`;
-                    const isCopied = copiedToken === token;
-                    return (
-                      <Box
-                        key={step}
-                        flex={1}
-                        h={"full"}
-                        bg={`${item.palette}.${step}`}
-                        position={"relative"}
-                        cursor={"pointer"}
-                        title={`${token} — Klik untuk salin`}
-                        transition={"transform 0.15s ease"}
-                        _hover={{
-                          transform: "scaleY(1.15)",
-                          zIndex: 1,
-                        }}
-                        onClick={() => handleCopy(token)}
-                      >
-                        <Center
-                          position={"absolute"}
-                          inset={0}
-                          opacity={0}
-                          _hover={{ opacity: 1 }}
-                          bg={"blackAlpha.500"}
-                          transition={"opacity 0.15s ease"}
-                        >
-                          <P
-                            fontSize={"2xs"}
-                            fontWeight={"bold"}
-                            color={"white"}
-                            userSelect={"none"}
-                          >
-                            {isCopied ? "✓" : step}
-                          </P>
-                        </Center>
-                      </Box>
-                    );
-                  })}
-                </HStack>
-              </VStack>
-            );
-          })}
         </VStack>
       </Container.Body>
     </Container.Root>
