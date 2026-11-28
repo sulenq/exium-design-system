@@ -81,7 +81,6 @@ import { P, TNum } from "@/design-system/components/typography/p/p";
 import { RichTextEditorPresetEssential } from "@/design-system/components/typography/rich-text-editor/rich-text-editor.preset";
 import { Span } from "@/design-system/components/typography/span/span";
 import { DownloadTrigger } from "@/design-system/components/utilities/download-trigger/download-trigger";
-import { COLOR_PALETTES_LIST } from "@/design-system/constants/colors";
 import { useSplitterStore } from "@/design-system/stores/splitter-store";
 import { SettingsTrigger } from "@/features/settings/components/settings";
 import { getLocale, getLocaleLabel } from "@/shared/libs/i18n";
@@ -106,7 +105,6 @@ import {
   SquaresFourIcon,
   ChatTextIcon,
   CursorClickIcon,
-  PaletteIcon,
   SparkleIcon,
   TableIcon,
   CursorTextIcon,
@@ -221,7 +219,6 @@ export const DemoPage = () => {
       {/* Full-width expansive sections */}
       <Layout />
       <DataDisplay />
-      <ColorPalettes />
     </VStack>
   );
 };
