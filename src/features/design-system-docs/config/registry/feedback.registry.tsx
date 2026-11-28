@@ -753,10 +753,7 @@ export const FEEDBACK_DOCS: Record<string, ComponentDocSpec> = {
   title={"${String(props.title || "Konfirmasi")}"}
   description={"${String(props.description || "Apakah Anda yakin?")}"}
 />`,
-    renderPlayground: (props) => <FocusAlertPlaygroundDemo {...props} />,
-  },
-};
-
+    renderPlayground: (props) => (() => {
 const FocusAlertPlaygroundDemo = (props: Record<string, unknown>) => {
   const { modalKey, open } = usePopDisclosure({ modalKey: "docs-focus-alert-demo" });
   return (
@@ -775,4 +772,8 @@ const FocusAlertPlaygroundDemo = (props: Record<string, unknown>) => {
       />
     </VStack>
   );
+};
+return <FocusAlertPlaygroundDemo {...props}  />;
+})(),
+  },
 };

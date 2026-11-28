@@ -31,69 +31,6 @@ import {
 import { Breadcrumb } from "@/design-system/components/disclosure/breadcrumb/breadcrumb";
 import { ExternalLink } from "@/design-system/components/navigation/link/link";
 
-// -------------------------------------------------------------------------------------
-// Demo data
-// -------------------------------------------------------------------------------------
-
-const DEMO_NAV_KEYS = ["home", "livestock", "health", "feed"] as const;
-
-const DEMO_NAVS: Record<(typeof DEMO_NAV_KEYS)[number], NavItem> = {
-  home: { icon: HouseIcon, title: "Beranda" },
-  livestock: { icon: PawPrintIcon, title: "Ternak" },
-  health: { icon: SyringeIcon, title: "Kesehatan" },
-  feed: { icon: GrainsIcon, title: "Pakan" },
-};
-
-// -------------------------------------------------------------------------------------
-// Demo components
-// -------------------------------------------------------------------------------------
-
-const HNavsDemo = () => {
-  // States
-  const [activeKey, setActiveKey] =
-    useState<(typeof DEMO_NAV_KEYS)[number]>("home");
-
-  return (
-    <Box w={"full"} maxW={"420px"}>
-      <HNavs<(typeof DEMO_NAV_KEYS)[number]>
-        navs={DEMO_NAVS}
-        navKeys={[...DEMO_NAV_KEYS]}
-        activeKey={activeKey}
-        onNavClick={setActiveKey}
-      />
-    </Box>
-  );
-};
-
-const NavButtonDemo = (props: { variant: string }) => {
-  // Props
-  const { variant } = props;
-
-  // States
-  const [activeKey, setActiveKey] =
-    useState<(typeof DEMO_NAV_KEYS)[number]>("livestock");
-
-  return (
-    <VStack w={"full"} maxW={"240px"} gap={1} align={"stretch"} as={"nav"}>
-      {DEMO_NAV_KEYS.map((key) => (
-        <NavButton
-          key={key}
-          variant={key === activeKey ? (variant as "subtle") : "ghost"}
-          aria-current={key === activeKey ? "page" : undefined}
-          onClick={() => setActiveKey(key)}
-        >
-          <AppIcon icon={DEMO_NAVS[key].icon} />
-          {DEMO_NAVS[key].title}
-        </NavButton>
-      ))}
-    </VStack>
-  );
-};
-
-// -------------------------------------------------------------------------------------
-// Specs
-// -------------------------------------------------------------------------------------
-
 export const NAVIGATION_DOCS: Record<string, ComponentDocSpec> = {
   h_navs: {
     key: "h_navs",
@@ -135,7 +72,33 @@ export const NAVIGATION_DOCS: Record<string, ComponentDocSpec> = {
   activePath={active}
   onNavClick={(nav) => setActive(nav.pathname)}
 />`,
-    renderPlayground: () => <HNavsDemo />,
+    renderPlayground: () =>
+      (() => {
+        const DEMO_NAV_KEYS = ["home", "livestock", "health", "feed"] as const;
+        const DEMO_NAVS: Record<(typeof DEMO_NAV_KEYS)[number], NavItem> = {
+          home: { icon: HouseIcon, title: "Beranda" },
+          livestock: { icon: PawPrintIcon, title: "Ternak" },
+          health: { icon: SyringeIcon, title: "Kesehatan" },
+          feed: { icon: GrainsIcon, title: "Pakan" },
+        };
+        const HNavsDemo = () => {
+          // States
+          const [activeKey, setActiveKey] =
+            useState<(typeof DEMO_NAV_KEYS)[number]>("home");
+
+          return (
+            <Box w={"full"} maxW={"420px"}>
+              <HNavs<(typeof DEMO_NAV_KEYS)[number]>
+                navs={DEMO_NAVS}
+                navKeys={[...DEMO_NAV_KEYS]}
+                activeKey={activeKey}
+                onNavClick={setActiveKey}
+              />
+            </Box>
+          );
+        };
+        return <HNavsDemo />;
+      })(),
   },
 
   nav: {
@@ -178,9 +141,47 @@ export const NAVIGATION_DOCS: Record<string, ComponentDocSpec> = {
   variant={"${String(props.variant || "subtle")}"}
   onClick={() => setActive("home")}
 />`,
-    renderPlayground: (props) => (
-      <NavButtonDemo variant={String(props.variant || "subtle")} />
-    ),
+    renderPlayground: (props) =>
+      (() => {
+        const DEMO_NAV_KEYS = ["home", "livestock", "health", "feed"] as const;
+        const DEMO_NAVS: Record<(typeof DEMO_NAV_KEYS)[number], NavItem> = {
+          home: { icon: HouseIcon, title: "Beranda" },
+          livestock: { icon: PawPrintIcon, title: "Ternak" },
+          health: { icon: SyringeIcon, title: "Kesehatan" },
+          feed: { icon: GrainsIcon, title: "Pakan" },
+        };
+        const NavButtonDemo = (props: { variant: string }) => {
+          // Props
+          const { variant } = props;
+
+          // States
+          const [activeKey, setActiveKey] =
+            useState<(typeof DEMO_NAV_KEYS)[number]>("livestock");
+
+          return (
+            <VStack
+              w={"full"}
+              maxW={"240px"}
+              gap={1}
+              align={"stretch"}
+              as={"nav"}
+            >
+              {DEMO_NAV_KEYS.map((key) => (
+                <NavButton
+                  key={key}
+                  variant={key === activeKey ? (variant as "subtle") : "ghost"}
+                  aria-current={key === activeKey ? "page" : undefined}
+                  onClick={() => setActiveKey(key)}
+                >
+                  <AppIcon icon={DEMO_NAVS[key].icon} />
+                  {DEMO_NAVS[key].title}
+                </NavButton>
+              ))}
+            </VStack>
+          );
+        };
+        return <NavButtonDemo variant={String(props.variant || "subtle")} />;
+      })(),
   },
 
   snackbar: {
@@ -248,7 +249,48 @@ export const NAVIGATION_DOCS: Record<string, ComponentDocSpec> = {
 >
   {"Tampilkan Snackbar"}
 </Button>`,
-    renderPlayground: (props) => <SnackbarPlaygroundDemo {...props} />,
+    renderPlayground: (props) =>
+      (() => {
+        const SNACKBAR_DEMO_ITEMS = [
+          { key: "home", label: "Beranda", icon: HouseIcon },
+          { key: "projects", label: "Proyek", icon: ScanIcon, badge: 3 },
+          { key: "tasks", label: "Tugas", icon: ClipboardTextIcon },
+          {
+            key: "notifications",
+            label: "Notifikasi",
+            icon: BellRingingIcon,
+            badge: 12,
+          },
+          { key: "profile", label: "Profil", icon: UserCircleIcon },
+          { key: "settings", label: "Pengaturan", icon: SlidersHorizontalIcon },
+        ];
+        const SnackbarPlaygroundDemo = (props: Record<string, unknown>) => {
+          // States
+          const [activeKey, setActiveKey] = useState("home");
+
+          return (
+            <Box
+              w={"full"}
+              maxW={"420px"}
+              borderWidth={"1px"}
+              rounded={"lg"}
+              overflow={"hidden"}
+            >
+              <Snackbar
+                items={SNACKBAR_DEMO_ITEMS.slice(
+                  0,
+                  Number(props.itemCount) || 4,
+                )}
+                activeKey={activeKey}
+                onSelect={setActiveKey}
+                safeArea={false}
+                hideOnKeyboard={false}
+              />
+            </Box>
+          );
+        };
+        return <SnackbarPlaygroundDemo {...props} />;
+      })(),
   },
 
   breadcrumb: {
@@ -395,14 +437,135 @@ const [isOpened, setIsOpened] = usePersistedState<boolean>(
       const isExpanded = Boolean(props.expanded);
       const isExpandable = Boolean(props.expandable);
 
-      return (
-        <SidebarPlaygroundDemo
-          expanded={isExpanded}
-          expandable={isExpandable}
-          expandedWidth={Number(props.expandedWidth) || 240}
-          onExpandedChange={(next) => onPropChange?.("expanded", next)}
-        />
-      );
+      return (() => {
+        const DEMO_NAVS_MAP: Record<string, { title: string; path: string }> = {
+          home: { title: "Beranda", path: "/home" },
+          settings: { title: "Pengaturan", path: "/settings" },
+          profile: { title: "Profil", path: "/profile" },
+        };
+        const DEMO_NAV_GROUPS = [
+          {
+            groupLabel: "Utama",
+            items: [{ key: "home" }, { key: "settings" }, { key: "profile" }],
+          },
+        ];
+        const SidebarPlaygroundDemo = ({
+          expanded,
+          expandable,
+          expandedWidth,
+          onExpandedChange,
+        }: {
+          expanded: boolean;
+          expandable: boolean;
+          expandedWidth: number;
+          onExpandedChange?: (next: boolean) => void;
+        }) => {
+          const [activeNavKey, setActiveNavKey] = useState("home");
+          const { theme } = useThemeStore();
+
+          return (
+            <Box
+              w={"full"}
+              h={"360px"}
+              border={"1px solid"}
+              borderColor={"border.subtle"}
+              rounded={"md"}
+              bg={"bg.canvas"}
+              display={"flex"}
+              alignItems={"stretch"}
+              justifyContent={"start"}
+              overflow={"hidden"}
+              pos={"relative"}
+            >
+              <Sidebar.Root
+                sidebarKey={"demo-playground-sidebar"}
+                expandable={expandable}
+                expanded={expanded}
+                onExpandedChange={onExpandedChange}
+                expandedWidth={expandedWidth}
+                h={"full"}
+              >
+                <Sidebar.Header>
+                  <HStack align={"center"} justify={"space-between"} w={"full"}>
+                    <HStack align={"center"} gap={2}>
+                      <Logo boxSize={18} ml={1.5} flexShrink={0} />
+
+                      <P
+                        lineClamp={1}
+                        w={expanded ? "" : 0}
+                        fontSize={"lg"}
+                        fontWeight={"semibold"}
+                        color={`${theme.colorPalette}.fg`}
+                        mb={"3px"}
+                      >
+                        {"exium"}
+                      </P>
+                    </HStack>
+
+                    <P
+                      lineClamp={1}
+                      w={expanded ? "" : 0}
+                      mr={1}
+                      fontSize={"sm"}
+                      transition={"200ms"}
+                      color={"fg.subtle"}
+                      lineHeight={1}
+                    >
+                      {"v1.0"}
+                    </P>
+                  </HStack>
+                </Sidebar.Header>
+
+                <Sidebar.Body>
+                  <VScrollContainer>
+                    <VNavs
+                      flex={1}
+                      groups={DEMO_NAV_GROUPS}
+                      navs={DEMO_NAVS_MAP}
+                      activeKey={activeNavKey}
+                      expanded={expanded}
+                      onNavClick={setActiveNavKey}
+                      p={3}
+                    />
+                  </VScrollContainer>
+                </Sidebar.Body>
+              </Sidebar.Root>
+
+              {/* Simulated content area */}
+              <Box
+                flex={1}
+                p={6}
+                bg={"bg.subtle"}
+                display={"flex"}
+                flexDirection={"column"}
+                gap={4}
+              >
+                <HStack justify={"space-between"} align={"center"}>
+                  <P fontWeight={"semibold"} fontSize={"md"}>
+                    {"Area Konten Utama"}
+                  </P>
+                  <Badge colorPalette={"blue"} variant={"subtle"}>
+                    {`Navigasi Aktif: ${DEMO_NAVS_MAP[activeNavKey]?.title ?? activeNavKey}`}
+                  </Badge>
+                </HStack>
+                <P fontSize={"sm"} color={"fg.muted"}>
+                  {
+                    "Sidebar dan VNavs memiliki proporsi padding (p={3}), header default, logo branding, serta pemisah yang identik dengan navigasi dokumentasi sistem."
+                  }
+                </P>
+              </Box>
+            </Box>
+          );
+        };
+        return (
+          <SidebarPlaygroundDemo
+            expanded={isExpanded}
+            expandable={isExpandable}
+            expandedWidth={Number(props.expandedWidth) || 240}
+            onExpandedChange={(next) => onPropChange?.("expanded", next)}
+          />
+        );
+      })();
     },
   },
 
@@ -473,7 +636,65 @@ const [isOpened, setIsOpened] = usePersistedState<boolean>(
     renderPlayground: (props) => {
       const isExpanded = Boolean(props.expanded);
       const withIcon = props.withIcon !== false;
-      return <VNavsPlaygroundDemo expanded={isExpanded} withIcon={withIcon} />;
+      return (() => {
+        const DEMO_NAVS_MAP: Record<string, { title: string; path: string }> = {
+          home: { title: "Beranda", path: "/home" },
+          settings: { title: "Pengaturan", path: "/settings" },
+          profile: { title: "Profil", path: "/profile" },
+        };
+        const DEMO_NAV_GROUPS = [
+          {
+            groupLabel: "Utama",
+            items: [{ key: "home" }, { key: "settings" }, { key: "profile" }],
+          },
+        ];
+        const VNavsPlaygroundDemo = ({
+          expanded,
+          withIcon,
+        }: {
+          expanded: boolean;
+          withIcon: boolean;
+        }) => {
+          const [activeNavKey, setActiveNavKey] = useState("home");
+
+          const navsMap = withIcon
+            ? DEMO_NAVS_MAP
+            : Object.fromEntries(
+                Object.entries(DEMO_NAVS_MAP).map(([key, val]) => [
+                  key,
+                  { ...val, icon: undefined },
+                ]),
+              );
+
+          return (
+            <Box
+              w={"full"}
+              maxW={"300px"}
+              h={"360px"}
+              border={"1px solid"}
+              borderColor={"border.subtle"}
+              rounded={"md"}
+              bg={"bg.body"}
+              overflow={"hidden"}
+            >
+              <VScrollContainer>
+                <VNavs
+                  flex={1}
+                  groups={DEMO_NAV_GROUPS}
+                  navs={navsMap}
+                  activeKey={activeNavKey}
+                  expanded={expanded}
+                  onNavClick={setActiveNavKey}
+                  p={3}
+                />
+              </VScrollContainer>
+            </Box>
+          );
+        };
+        return (
+          <VNavsPlaygroundDemo expanded={isExpanded} withIcon={withIcon} />
+        );
+      })();
     },
   },
 
@@ -523,205 +744,3 @@ const [isOpened, setIsOpened] = usePersistedState<boolean>(
     ),
   },
 };
-
-const SNACKBAR_DEMO_ITEMS = [
-  { key: "home", label: "Beranda", icon: HouseIcon },
-  { key: "projects", label: "Proyek", icon: ScanIcon, badge: 3 },
-  { key: "tasks", label: "Tugas", icon: ClipboardTextIcon },
-  {
-    key: "notifications",
-    label: "Notifikasi",
-    icon: BellRingingIcon,
-    badge: 12,
-  },
-  { key: "profile", label: "Profil", icon: UserCircleIcon },
-  { key: "settings", label: "Pengaturan", icon: SlidersHorizontalIcon },
-];
-
-const SnackbarPlaygroundDemo = (props: Record<string, unknown>) => {
-  // States
-  const [activeKey, setActiveKey] = useState("home");
-
-  return (
-    <Box
-      w={"full"}
-      maxW={"420px"}
-      borderWidth={"1px"}
-      rounded={"lg"}
-      overflow={"hidden"}
-    >
-      <Snackbar
-        items={SNACKBAR_DEMO_ITEMS.slice(0, Number(props.itemCount) || 4)}
-        activeKey={activeKey}
-        onSelect={setActiveKey}
-        safeArea={false}
-        hideOnKeyboard={false}
-      />
-    </Box>
-  );
-};
-
-const SidebarPlaygroundDemo = ({
-  expanded,
-  expandable,
-  expandedWidth,
-  onExpandedChange,
-}: {
-  expanded: boolean;
-  expandable: boolean;
-  expandedWidth: number;
-  onExpandedChange?: (next: boolean) => void;
-}) => {
-  const [activeNavKey, setActiveNavKey] = useState("home");
-  const { theme } = useThemeStore();
-
-  return (
-    <Box
-      w={"full"}
-      h={"360px"}
-      border={"1px solid"}
-      borderColor={"border.subtle"}
-      rounded={"md"}
-      bg={"bg.canvas"}
-      display={"flex"}
-      alignItems={"stretch"}
-      justifyContent={"start"}
-      overflow={"hidden"}
-      pos={"relative"}
-    >
-      <Sidebar.Root
-        sidebarKey={"demo-playground-sidebar"}
-        expandable={expandable}
-        expanded={expanded}
-        onExpandedChange={onExpandedChange}
-        expandedWidth={expandedWidth}
-        h={"full"}
-      >
-        <Sidebar.Header>
-          <HStack align={"center"} justify={"space-between"} w={"full"}>
-            <HStack align={"center"} gap={2}>
-              <Logo boxSize={18} ml={1.5} flexShrink={0} />
-
-              <P
-                lineClamp={1}
-                w={expanded ? "" : 0}
-                fontSize={"lg"}
-                fontWeight={"semibold"}
-                color={`${theme.colorPalette}.fg`}
-                mb={"3px"}
-              >
-                {"exium"}
-              </P>
-            </HStack>
-
-            <P
-              lineClamp={1}
-              w={expanded ? "" : 0}
-              mr={1}
-              fontSize={"sm"}
-              transition={"200ms"}
-              color={"fg.subtle"}
-              lineHeight={1}
-            >
-              {"v1.0"}
-            </P>
-          </HStack>
-        </Sidebar.Header>
-
-        <Sidebar.Body>
-          <VScrollContainer>
-            <VNavs
-              flex={1}
-              groups={DEMO_NAV_GROUPS}
-              navs={DEMO_NAVS_MAP}
-              activeKey={activeNavKey}
-              expanded={expanded}
-              onNavClick={setActiveNavKey}
-              p={3}
-            />
-          </VScrollContainer>
-        </Sidebar.Body>
-      </Sidebar.Root>
-
-      {/* Simulated content area */}
-      <Box
-        flex={1}
-        p={6}
-        bg={"bg.subtle"}
-        display={"flex"}
-        flexDirection={"column"}
-        gap={4}
-      >
-        <HStack justify={"space-between"} align={"center"}>
-          <P fontWeight={"semibold"} fontSize={"md"}>
-            {"Area Konten Utama"}
-          </P>
-          <Badge colorPalette={"blue"} variant={"subtle"}>
-            {`Navigasi Aktif: ${DEMO_NAVS_MAP[activeNavKey]?.title ?? activeNavKey}`}
-          </Badge>
-        </HStack>
-        <P fontSize={"sm"} color={"fg.muted"}>
-          {
-            "Sidebar dan VNavs memiliki proporsi padding (p={3}), header default, logo branding, serta pemisah yang identik dengan navigasi dokumentasi sistem."
-          }
-        </P>
-      </Box>
-    </Box>
-  );
-};
-
-const VNavsPlaygroundDemo = ({
-  expanded,
-  withIcon,
-}: {
-  expanded: boolean;
-  withIcon: boolean;
-}) => {
-  const [activeNavKey, setActiveNavKey] = useState("home");
-
-  const navsMap = withIcon
-    ? DEMO_NAVS_MAP
-    : Object.fromEntries(
-        Object.entries(DEMO_NAVS_MAP).map(([key, val]) => [
-          key,
-          { ...val, icon: undefined },
-        ]),
-      );
-
-  return (
-    <Box
-      w={"full"}
-      maxW={"300px"}
-      h={"360px"}
-      border={"1px solid"}
-      borderColor={"border.subtle"}
-      rounded={"md"}
-      bg={"bg.body"}
-      overflow={"hidden"}
-    >
-      <VScrollContainer>
-        <VNavs
-          flex={1}
-          groups={DEMO_NAV_GROUPS}
-          navs={navsMap}
-          activeKey={activeNavKey}
-          expanded={expanded}
-          onNavClick={setActiveNavKey}
-          p={3}
-        />
-      </VScrollContainer>
-    </Box>
-  );
-};
-
-const DEMO_NAVS_MAP: Record<string, { title: string; path: string }> = {
-  home: { title: "Beranda", path: "/home" },
-  settings: { title: "Pengaturan", path: "/settings" },
-  profile: { title: "Profil", path: "/profile" },
-};
-const DEMO_NAV_GROUPS = [
-  {
-    groupLabel: "Utama",
-    items: [{ key: "home" }, { key: "settings" }, { key: "profile" }],
-  },
-];

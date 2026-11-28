@@ -22,66 +22,7 @@ import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { SimpleGrid } from "@/design-system/components/layout/grid/grid";
 import { Separator } from "@/design-system/components/layout/separator/separator";
 
-// -------------------------------------------------------------------------------------
 // Demo helpers
-// -------------------------------------------------------------------------------------
-
-const DEMO_CHIPS = [
-  "Sapi",
-  "Kambing",
-  "Domba",
-  "Kerbau",
-  "Ayam",
-  "Bebek",
-  "Kuda",
-  "Babi",
-  "Kelinci",
-  "Itik",
-];
-
-const DemoTile = (props: { label: string }) => {
-  // Props
-  const { label } = props;
-
-  return (
-    <Center
-      flexShrink={0}
-      minW={"120px"}
-      h={"64px"}
-      rounded={"md"}
-      bg={"bg.subtle"}
-      border={"1px solid"}
-      borderColor={"border.subtle"}
-    >
-      <P fontSize={"sm"}>{label}</P>
-    </Center>
-  );
-};
-
-const DemoRows = (props: { count: number }) => {
-  // Props
-  const { count } = props;
-
-  return (
-    <>
-      {Array.from({ length: count }).map((_, index) => (
-        <Box
-          key={index}
-          px={3}
-          py={2}
-          borderBottom={"1px solid"}
-          borderColor={"border.subtle"}
-        >
-          <P fontSize={"sm"}>{`Catatan pemeriksaan #${index + 1}`}</P>
-        </Box>
-      ))}
-    </>
-  );
-};
-
-// -------------------------------------------------------------------------------------
-// Specs
-// -------------------------------------------------------------------------------------
 
 export const LAYOUT_DOCS: Record<string, ComponentDocSpec> = {
   center: {
@@ -462,9 +403,38 @@ export const LAYOUT_DOCS: Record<string, ComponentDocSpec> = {
           showRightBorderOnScroll={true}
           showScrollButtons={Boolean(props.showScrollButtons)}
         >
-          {DEMO_CHIPS.map((label) => (
-            <DemoTile key={label} label={label} />
-          ))}
+          {[
+  "Sapi",
+  "Kambing",
+  "Domba",
+  "Kerbau",
+  "Ayam",
+  "Bebek",
+  "Kuda",
+  "Babi",
+  "Kelinci",
+  "Itik",
+].map((label) => (() => {
+const DemoTile = (props: { label: string }) => {
+  // Props
+  const { label } = props;
+
+  return (
+    <Center
+      flexShrink={0}
+      minW={"120px"}
+      h={"64px"}
+      rounded={"md"}
+      bg={"bg.subtle"}
+      border={"1px solid"}
+      borderColor={"border.subtle"}
+    >
+      <P fontSize={"sm"}>{label}</P>
+    </Center>
+  );
+};
+return <DemoTile key={label} label={label} />;
+})())}
         </HScrollContainer>
       ) : (
         <VScrollContainer
@@ -478,7 +448,29 @@ export const LAYOUT_DOCS: Record<string, ComponentDocSpec> = {
           showBottomBorderOnScroll={true}
           showScrollButtons={Boolean(props.showScrollButtons)}
         >
-          <DemoRows count={12} />
+          {(() => {
+const DemoRows = (props: { count: number }) => {
+  // Props
+  const { count } = props;
+
+  return (
+    <>
+      {Array.from({ length: count }).map((_, index) => (
+        <Box
+          key={index}
+          px={3}
+          py={2}
+          borderBottom={"1px solid"}
+          borderColor={"border.subtle"}
+        >
+          <P fontSize={"sm"}>{`Catatan pemeriksaan #${index + 1}`}</P>
+        </Box>
+      ))}
+    </>
+  );
+};
+return <DemoRows count={12} />;
+})()}
         </VScrollContainer>
       ),
   },
@@ -509,7 +501,18 @@ export const LAYOUT_DOCS: Record<string, ComponentDocSpec> = {
 </ActionHeaderScrollContainer>`,
     renderPlayground: () => (
       <ActionHeaderScrollContainer w={"full"} maxW={"420px"} gap={2}>
-        {DEMO_CHIPS.map((label) => (
+        {[
+  "Sapi",
+  "Kambing",
+  "Domba",
+  "Kerbau",
+  "Ayam",
+  "Bebek",
+  "Kuda",
+  "Babi",
+  "Kelinci",
+  "Itik",
+].map((label) => (
           <Button key={label} size={"sm"} variant={"outline"} flexShrink={0}>
             {label}
           </Button>
@@ -565,13 +568,64 @@ export const LAYOUT_DOCS: Record<string, ComponentDocSpec> = {
     renderPlayground: (props) =>
       props.direction === "vertical" ? (
         <VMaskedContainer w={"full"} maxW={"360px"} h={"180px"} overflowY={"auto"} maskingTop={"24px"} maskingBottom={"24px"}>
-          <DemoRows count={12} />
+          {(() => {
+const DemoRows = (props: { count: number }) => {
+  // Props
+  const { count } = props;
+
+  return (
+    <>
+      {Array.from({ length: count }).map((_, index) => (
+        <Box
+          key={index}
+          px={3}
+          py={2}
+          borderBottom={"1px solid"}
+          borderColor={"border.subtle"}
+        >
+          <P fontSize={"sm"}>{`Catatan pemeriksaan #${index + 1}`}</P>
+        </Box>
+      ))}
+    </>
+  );
+};
+return <DemoRows count={12} />;
+})()}
         </VMaskedContainer>
       ) : (
         <HMaskedContainer w={"full"} maxW={"420px"} overflowX={"auto"} gap={2} maskingLeft={"24px"} maskingRight={"48px"}>
-          {DEMO_CHIPS.map((label) => (
-            <DemoTile key={label} label={label} />
-          ))}
+          {[
+  "Sapi",
+  "Kambing",
+  "Domba",
+  "Kerbau",
+  "Ayam",
+  "Bebek",
+  "Kuda",
+  "Babi",
+  "Kelinci",
+  "Itik",
+].map((label) => (() => {
+const DemoTile = (props: { label: string }) => {
+  // Props
+  const { label } = props;
+
+  return (
+    <Center
+      flexShrink={0}
+      minW={"120px"}
+      h={"64px"}
+      rounded={"md"}
+      bg={"bg.subtle"}
+      border={"1px solid"}
+      borderColor={"border.subtle"}
+    >
+      <P fontSize={"sm"}>{label}</P>
+    </Center>
+  );
+};
+return <DemoTile key={label} label={label} />;
+})())}
         </HMaskedContainer>
       ),
   },

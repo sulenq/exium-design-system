@@ -35,87 +35,6 @@ import { UnitInput } from "@/design-system/components/input/unit-input/unit-inpu
 import type { UnitQuantity } from "@/design-system/constants/types/units.type";
 import { COLOR_PALETTE_OPTIONS } from "@/design-system/constants/colors";
 
-// -------------------------------------------------------------------------------------
-// Demo components (controlled inputs need their own state)
-// -------------------------------------------------------------------------------------
-
-const StringArrayInputDemo = (props: { maxItems?: number }) => {
-  // Props
-  const { maxItems } = props;
-
-  // States
-  const [value, setValue] = useState<string[]>(["Vaksin PMK", "Obat cacing"]);
-
-  return (
-    <VStack w={"full"} maxW={"420px"} gap={2} align={"stretch"}>
-      <StringArrayInput value={value} onChange={setValue} maxItems={maxItems} />
-      <P fontSize={"xs"} color={"fg.muted"}>
-        {`Nilai: ${JSON.stringify(value)}`}
-      </P>
-    </VStack>
-  );
-};
-
-const VersionInputDemo = (props: {
-  withPrefix: boolean;
-  disabled: boolean;
-}) => {
-  // Props
-  const { withPrefix, disabled } = props;
-
-  // States
-  const [value, setValue] = useState("1.4.0");
-
-  return (
-    <VStack w={"full"} maxW={"320px"} gap={2} align={"stretch"}>
-      <VersionInput
-        label={"Versi aplikasi"}
-        value={value}
-        onValueChange={setValue}
-        withPrefix={withPrefix}
-        disabled={disabled}
-      />
-      <P fontSize={"xs"} color={"fg.muted"}>
-        {`Nilai: ${value}`}
-      </P>
-    </VStack>
-  );
-};
-
-const FOCUS_SEARCH_DEMO_INDEX: SearchIndex = Object.entries(DS_NAVS_MAP)
-  .filter(([key]) => !key.startsWith("cat_"))
-  .map(([id, item]) => ({
-    id,
-    title: item.title,
-    description: `Komponen & navigasi ${item.title}`,
-    keywords: [id, item.title.toLowerCase()],
-  }));
-
-const FocusSearchDemo = () => {
-  // States
-  const [selected, setSelected] = useState<string | null>(null);
-
-  return (
-    <VStack gap={2} align={"center"}>
-      <FocusSearchTrigger
-        modalKey={"ds-docs-focus-search-demo"}
-        queryKey={"ds_docs_focus_search_q"}
-        searchIndex={FOCUS_SEARCH_DEMO_INDEX}
-        onResultSelect={(result) => setSelected(result.title)}
-      >
-        <Button variant={"outline"}>{"Cari navigasi & komponen"}</Button>
-      </FocusSearchTrigger>
-      <P fontSize={"xs"} color={"fg.muted"}>
-        {`Dipilih: ${selected ?? "-"}`}
-      </P>
-    </VStack>
-  );
-};
-
-// -------------------------------------------------------------------------------------
-// Specs
-// -------------------------------------------------------------------------------------
-
 export const INPUTS_DOCS: Record<string, ComponentDocSpec> = {
   fieldset: {
     key: "fieldset",
@@ -208,7 +127,32 @@ export const INPUTS_DOCS: Record<string, ComponentDocSpec> = {
               <VersionInput />
             </Field>
             <Field label={"Daftar item"} variant={"default"}>
-              <StringArrayInputDemo />
+              {(() => {
+                const StringArrayInputDemo = (props: { maxItems?: number }) => {
+                  // Props
+                  const { maxItems } = props;
+
+                  // States
+                  const [value, setValue] = useState<string[]>([
+                    "Vaksin PMK",
+                    "Obat cacing",
+                  ]);
+
+                  return (
+                    <VStack w={"full"} maxW={"420px"} gap={2} align={"stretch"}>
+                      <StringArrayInput
+                        value={value}
+                        onChange={setValue}
+                        maxItems={maxItems}
+                      />
+                      <P fontSize={"xs"} color={"fg.muted"}>
+                        {`Nilai: ${JSON.stringify(value)}`}
+                      </P>
+                    </VStack>
+                  );
+                };
+                return <StringArrayInputDemo />;
+              })()}
             </Field>
             <Field label={"Select"}>
               <SelectInput
@@ -250,13 +194,17 @@ export const INPUTS_DOCS: Record<string, ComponentDocSpec> = {
                 <HStack gap={2} w={"full"}>
                   <RadioCardInput.Item value={"a"} flex={1}>
                     <RadioCardInput.ItemControl>
-                      <RadioCardInput.ItemText>{"Opsi A"}</RadioCardInput.ItemText>
+                      <RadioCardInput.ItemText>
+                        {"Opsi A"}
+                      </RadioCardInput.ItemText>
                       <RadioCardInput.ItemIndicator />
                     </RadioCardInput.ItemControl>
                   </RadioCardInput.Item>
                   <RadioCardInput.Item value={"b"} flex={1}>
                     <RadioCardInput.ItemControl>
-                      <RadioCardInput.ItemText>{"Opsi B"}</RadioCardInput.ItemText>
+                      <RadioCardInput.ItemText>
+                        {"Opsi B"}
+                      </RadioCardInput.ItemText>
                       <RadioCardInput.ItemIndicator />
                     </RadioCardInput.ItemControl>
                   </RadioCardInput.Item>
@@ -327,7 +275,7 @@ export const INPUTS_DOCS: Record<string, ComponentDocSpec> = {
 />`;
     },
     renderPlayground: (props) => (
-      <StringArrayInputDemo maxItems={Number(props.maxItems) || undefined} />
+      <StringArrayInput maxItems={Number(props.maxItems) || undefined} />
     ),
   },
 
@@ -398,12 +346,40 @@ export const INPUTS_DOCS: Record<string, ComponentDocSpec> = {
   onValueChange={setValue}${prefixProp}${disabledProp}
 />`;
     },
-    renderPlayground: (props) => (
-      <VersionInputDemo
-        withPrefix={Boolean(props.withPrefix)}
-        disabled={Boolean(props.disabled)}
-      />
-    ),
+    renderPlayground: (props) =>
+      (() => {
+        const VersionInputDemo = (props: {
+          withPrefix: boolean;
+          disabled: boolean;
+        }) => {
+          // Props
+          const { withPrefix, disabled } = props;
+
+          // States
+          const [value, setValue] = useState("1.4.0");
+
+          return (
+            <VStack w={"full"} maxW={"320px"} gap={2} align={"stretch"}>
+              <VersionInput
+                label={"Versi aplikasi"}
+                value={value}
+                onValueChange={setValue}
+                withPrefix={withPrefix}
+                disabled={disabled}
+              />
+              <P fontSize={"xs"} color={"fg.muted"}>
+                {`Nilai: ${value}`}
+              </P>
+            </VStack>
+          );
+        };
+        return (
+          <VersionInputDemo
+            withPrefix={Boolean(props.withPrefix)}
+            disabled={Boolean(props.disabled)}
+          />
+        );
+      })(),
   },
 
   focus_search: {
@@ -457,7 +433,40 @@ export const INPUTS_DOCS: Record<string, ComponentDocSpec> = {
 >
   <Button variant={"outline"}>{"Cari navigasi & komponen"}</Button>
 </FocusSearchTrigger>`,
-    renderPlayground: () => <FocusSearchDemo />,
+    renderPlayground: () =>
+      (() => {
+        const FOCUS_SEARCH_DEMO_INDEX: SearchIndex = Object.entries(DS_NAVS_MAP)
+          .filter(([key]) => !key.startsWith("cat_"))
+          .map(([id, item]) => ({
+            id,
+            title: item.title,
+            description: `Komponen & navigasi ${item.title}`,
+            keywords: [id, item.title.toLowerCase()],
+          }));
+        const FocusSearchDemo = () => {
+          // States
+          const [selected, setSelected] = useState<string | null>(null);
+
+          return (
+            <VStack gap={2} align={"center"}>
+              <FocusSearchTrigger
+                modalKey={"ds-docs-focus-search-demo"}
+                queryKey={"ds_docs_focus_search_q"}
+                searchIndex={FOCUS_SEARCH_DEMO_INDEX}
+                onResultSelect={(result) => setSelected(result.title)}
+              >
+                <Button variant={"outline"}>
+                  {"Cari navigasi & komponen"}
+                </Button>
+              </FocusSearchTrigger>
+              <P fontSize={"xs"} color={"fg.muted"}>
+                {`Dipilih: ${selected ?? "-"}`}
+              </P>
+            </VStack>
+          );
+        };
+        return <FocusSearchDemo />;
+      })(),
   },
 
   input: {
@@ -821,7 +830,26 @@ export const INPUTS_DOCS: Record<string, ComponentDocSpec> = {
       const disProp = props.disabled ? ` disabled={true}` : "";
       return `<SelectInput${phProp}${szProp}${disProp}\n  options={[\n    { label: "Opsi 1", value: "opt1" },\n    { label: "Opsi 2", value: "opt2" },\n    { label: "Opsi 3", value: "opt3" },\n  ]}\n  onValueChange={(val) => console.log(val)}\n/>`;
     },
-    renderPlayground: (props) => <SelectPlaygroundDemo {...props} />,
+    renderPlayground: (props) =>
+      (() => {
+        const SelectPlaygroundDemo = (props: Record<string, unknown>) => {
+          return (
+            <Box w={"260px"}>
+              <SelectInput
+                placeholder={String(props.placeholder || "Pilih opsi...")}
+                size={(props.size as "sm" | "md" | "lg") || "md"}
+                disabled={Boolean(props.disabled)}
+                options={[
+                  { label: "Opsi 1", value: "opt1" },
+                  { label: "Opsi 2", value: "opt2" },
+                  { label: "Opsi 3", value: "opt3" },
+                ]}
+              />
+            </Box>
+          );
+        };
+        return <SelectPlaygroundDemo {...props} />;
+      })(),
   },
 
   focus_select: {
@@ -917,7 +945,42 @@ export const INPUTS_DOCS: Record<string, ComponentDocSpec> = {
         controlKind: "boolean",
       },
     ],
-    renderPlayground: (props) => <FocusSelectPlaygroundDemo {...props} />,
+    renderPlayground: (props) =>
+      (() => {
+        const FocusSelectPlaygroundDemo = (props: Record<string, unknown>) => {
+          return (
+            <Box w={"260px"}>
+              <FocusSelectInput
+                modalKey={"docs-focus-select-demo"}
+                placeholder={String(props.placeholder || "Pilih opsi...")}
+                size={(props.size as "sm" | "md" | "lg") || "md"}
+                clearable={Boolean(props.clearable)}
+                disabled={Boolean(props.disabled)}
+                isFetching={Boolean(props.isFetching)}
+                isError={Boolean(props.isError)}
+                options={[
+                  {
+                    label: "Opsi 1",
+                    value: "opt1",
+                    description: "Deskripsi opsi pertama",
+                  },
+                  {
+                    label: "Opsi 2",
+                    value: "opt2",
+                    description: "Deskripsi opsi kedua",
+                  },
+                  {
+                    label: "Opsi 3",
+                    value: "opt3",
+                    description: "Deskripsi opsi ketiga",
+                  },
+                ]}
+              />
+            </Box>
+          );
+        };
+        return <FocusSelectPlaygroundDemo {...props} />;
+      })(),
   },
 
   checkbox: {
@@ -1901,54 +1964,4 @@ export const INPUTS_DOCS: Record<string, ComponentDocSpec> = {
       );
     },
   },
-};
-
-const SelectPlaygroundDemo = (props: Record<string, unknown>) => {
-  return (
-    <Box w={"260px"}>
-      <SelectInput
-        placeholder={String(props.placeholder || "Pilih opsi...")}
-        size={(props.size as "sm" | "md" | "lg") || "md"}
-        disabled={Boolean(props.disabled)}
-        options={[
-          { label: "Opsi 1", value: "opt1" },
-          { label: "Opsi 2", value: "opt2" },
-          { label: "Opsi 3", value: "opt3" },
-        ]}
-      />
-    </Box>
-  );
-};
-
-const FocusSelectPlaygroundDemo = (props: Record<string, unknown>) => {
-  return (
-    <Box w={"260px"}>
-      <FocusSelectInput
-        modalKey={"docs-focus-select-demo"}
-        placeholder={String(props.placeholder || "Pilih opsi...")}
-        size={(props.size as "sm" | "md" | "lg") || "md"}
-        clearable={Boolean(props.clearable)}
-        disabled={Boolean(props.disabled)}
-        isFetching={Boolean(props.isFetching)}
-        isError={Boolean(props.isError)}
-        options={[
-          {
-            label: "Opsi 1",
-            value: "opt1",
-            description: "Deskripsi opsi pertama",
-          },
-          {
-            label: "Opsi 2",
-            value: "opt2",
-            description: "Deskripsi opsi kedua",
-          },
-          {
-            label: "Opsi 3",
-            value: "opt3",
-            description: "Deskripsi opsi ketiga",
-          },
-        ]}
-      />
-    </Box>
-  );
 };
