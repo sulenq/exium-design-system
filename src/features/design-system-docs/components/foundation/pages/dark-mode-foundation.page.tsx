@@ -1,6 +1,9 @@
 // src/features/design-system-docs/components/foundation/pages/dark-mode-foundation.page.tsx
 
-import { ColorModeToggleButton } from "@/design-system/components/button/color-mode/color-mode";
+import {
+  ColorModeToggleButton,
+  ColorModeToggleTrigger,
+} from "@/design-system/components/button/color-mode/color-mode";
 import { Box } from "@/design-system/components/layout/box/box";
 import {
   HStack,
@@ -18,7 +21,7 @@ import { FoundationHeader } from "@/features/design-system-docs/components/found
 
 export const DarkModeFoundationPage = () => {
   // Hooks
-  const { colorMode, toggleColorMode, setColorMode } = useColorMode();
+  const { colorMode } = useColorMode();
   const sampleColor = useColorModeValue("#1471EB", "#26D968");
   const sampleText = useColorModeValue(
     "Mode Terang Aktif (Light)",
@@ -198,61 +201,67 @@ const chartLineColor = useColorModeValue("#1471EB", "#26D968");`}
           </VStack>
 
           <HStack gap={2} align={"center"}>
-            <Box
-              as={"button"}
-              onClick={() => setColorMode("light")}
-              px={3}
-              py={1.5}
-              rounded={"sm"}
-              bg={colorMode === "light" ? "bg.muted" : "transparent"}
-              color={colorMode === "light" ? "fg.default" : "fg.muted"}
-              cursor={"pointer"}
-            >
-              <P
-                fontSize={"xs"}
-                fontWeight={colorMode === "light" ? "semibold" : "normal"}
+            <ColorModeToggleTrigger mode={"light"}>
+              <Box
+                as={"button"}
+                px={3}
+                py={1.5}
+                rounded={"sm"}
+                bg={colorMode === "light" ? "bg.muted" : "transparent"}
+                color={colorMode === "light" ? "fg.default" : "fg.muted"}
+                cursor={"pointer"}
               >
-                {"Light"}
-              </P>
-            </Box>
+                <P
+                  fontSize={"xs"}
+                  fontWeight={colorMode === "light" ? "semibold" : "normal"}
+                >
+                  {"Light"}
+                </P>
+              </Box>
+            </ColorModeToggleTrigger>
 
-            <Box
-              as={"button"}
-              onClick={() => setColorMode("dark")}
-              px={3}
-              py={1.5}
-              rounded={"sm"}
-              bg={colorMode === "dark" ? "bg.muted" : "transparent"}
-              color={colorMode === "dark" ? "fg.default" : "fg.muted"}
-              cursor={"pointer"}
-            >
-              <P
-                fontSize={"xs"}
-                fontWeight={colorMode === "dark" ? "semibold" : "normal"}
+            <ColorModeToggleTrigger mode={"dark"}>
+              <Box
+                as={"button"}
+                px={3}
+                py={1.5}
+                rounded={"sm"}
+                bg={colorMode === "dark" ? "bg.muted" : "transparent"}
+                color={colorMode === "dark" ? "fg.default" : "fg.muted"}
+                cursor={"pointer"}
               >
-                {"Dark"}
-              </P>
-            </Box>
+                <P
+                  fontSize={"xs"}
+                  fontWeight={colorMode === "dark" ? "semibold" : "normal"}
+                >
+                  {"Dark"}
+                </P>
+              </Box>
+            </ColorModeToggleTrigger>
 
-            <Box
-              as={"button"}
-              onClick={toggleColorMode}
-              px={3}
-              py={1.5}
-              rounded={"sm"}
-              bg={"transparent"}
-              color={"fg.muted"}
-              cursor={"pointer"}
-            >
-              <P fontSize={"xs"}>{"Toggle Mode"}</P>
-            </Box>
+            <ColorModeToggleTrigger>
+              <Box
+                as={"button"}
+                px={3}
+                py={1.5}
+                rounded={"sm"}
+                bg={"transparent"}
+                color={"fg.muted"}
+                cursor={"pointer"}
+              >
+                <P fontSize={"xs"}>{"Toggle Mode"}</P>
+              </Box>
+            </ColorModeToggleTrigger>
 
             <ColorModeToggleButton aria-label={"Toggle theme mode"} />
           </HStack>
         </HStack>
 
         <CodeBlock
-          code={`import { ColorModeToggleButton } from "@/design-system/components/button/color-mode/color-mode";
+          code={`import {
+  ColorModeToggleButton,
+  ColorModeToggleTrigger,
+} from "@/design-system/components/button/color-mode/color-mode";
 
 // Render di header/navbar:
 <ColorModeToggleButton aria-label={"Ganti tema tampilan"} />`}

@@ -50,9 +50,14 @@ export const ColorModeToggleButton = (props: ColorModeToggleButtonProps) => {
   );
 };
 
-export const ColorModeToggleTrigger = (props: BoxProps) => {
+export const ColorModeToggleTrigger = (
+  props: BoxProps & { mode?: "light" | "dark" },
+) => {
+  // Props
+  const { mode, ...restProps } = props;
+
   // Hooks
-  const { colorMode, toggleColorMode } = useColorMode();
+  const { colorMode, setColorMode, toggleColorMode } = useColorMode();
 
   // States (FSM: idle -> growing -> fading-out -> idle)
   const [transition, setTransition] = useState<{
@@ -61,6 +66,7 @@ export const ColorModeToggleTrigger = (props: BoxProps) => {
     y: number;
     radius: number;
     nextBg: string;
+    targetMode: "light" | "dark";
   } | null>(null);
 
   const isTransitioning = transition !== null;
@@ -69,6 +75,10 @@ export const ColorModeToggleTrigger = (props: BoxProps) => {
   function handleClick(e: MouseEvent<HTMLDivElement>) {
     if (isTransitioning) return;
 
+    const targetMode: "light" | "dark" =
+      mode ?? (colorMode === "light" ? "dark" : "light");
+    if (mode && colorMode === mode) return;
+
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX || rect.left + rect.width / 2;
     const y = e.clientY || rect.top + rect.height / 2;
@@ -76,15 +86,19 @@ export const ColorModeToggleTrigger = (props: BoxProps) => {
       Math.max(x, window.innerWidth - x),
       Math.max(y, window.innerHeight - y),
     );
-    const nextBg = colorMode === "light" ? "#171717" : "#f7f7f7";
+    const nextBg = targetMode === "dark" ? "#171717" : "#f7f7f7";
 
-    setTransition({ phase: "growing", x, y, radius, nextBg });
+    setTransition({ phase: "growing", x, y, radius, nextBg, targetMode });
   }
 
   function handleTransitionComplete() {
     if (!transition) return;
     if (transition.phase === "growing") {
-      toggleColorMode();
+      if (mode) {
+        setColorMode(transition.targetMode);
+      } else {
+        toggleColorMode();
+      }
       setTransition((prev) =>
         prev ? { ...prev, phase: "fading-out" } : null,
       );
@@ -95,7 +109,7 @@ export const ColorModeToggleTrigger = (props: BoxProps) => {
 
   return (
     <>
-      <Box asChild onClick={handleClick} {...props} />
+      <Box asChild onClick={handleClick} {...restProps} />
 
       {transition &&
         createPortal(
