@@ -53,4 +53,3 @@ export type TableDemoItem = {
   role: string;
   status: string;
 };
-

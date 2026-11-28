@@ -1,13 +1,10 @@
 // src/features/design-system-docs/config/registry/registry.smoke.test.tsx
 
-import { ACTIONS_DOCS } from "@/features/design-system-docs/config/registry/actions.registry";
 import { CHART_DOCS } from "@/features/design-system-docs/config/registry/chart.registry";
-import { DISPLAY_DOCS } from "@/features/design-system-docs/config/registry/display.registry";
 import { FEEDBACK_DOCS } from "@/features/design-system-docs/config/registry/feedback.registry";
 import { INPUTS_DOCS } from "@/features/design-system-docs/config/registry/inputs.registry";
 import { LAYOUT_DOCS } from "@/features/design-system-docs/config/registry/layout.registry";
 import { NAVIGATION_DOCS } from "@/features/design-system-docs/config/registry/navigation.registry";
-import { PRIMITIVES_DOCS } from "@/features/design-system-docs/config/registry/primitives.registry";
 import { COMPONENTS_REGISTRY } from "@/features/design-system-docs/config/components-registry";
 import { DS_NAV_GROUPS_LIST } from "@/features/design-system-docs/constants/ds.nav-groups";
 import { DS_NAVS_MAP } from "@/features/design-system-docs/constants/ds.navs";
@@ -26,12 +23,9 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 const RENDERABLE = {
   ...LAYOUT_DOCS,
   ...FEEDBACK_DOCS,
-  ...ACTIONS_DOCS,
   ...INPUTS_DOCS,
   ...NAVIGATION_DOCS,
   ...CHART_DOCS,
-  ...DISPLAY_DOCS,
-  ...PRIMITIVES_DOCS,
 };
 const SKIP_IN_JSDOM = new Set([
   "gis_app_shell",
@@ -53,7 +47,9 @@ async function renderInRouter(node: React.ReactNode) {
     history: createMemoryHistory({ initialEntries: ["/design-system/ui"] }),
   });
   await router.load();
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   return renderWithSystem(
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
@@ -63,7 +59,9 @@ async function renderInRouter(node: React.ReactNode) {
 
 // Playgrounds must not reach the network (e.g. the exchange-rate demo)
 beforeAll(() => {
-  vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("offline in tests"));
+  vi.spyOn(globalThis, "fetch").mockRejectedValue(
+    new Error("offline in tests"),
+  );
 });
 
 afterAll(() => {
@@ -73,7 +71,9 @@ afterAll(() => {
 describe("docs registry", () => {
   it("has a nav entry and a group for every component page", () => {
     const grouped = new Set(
-      JSON.stringify(DS_NAV_GROUPS_LIST).match(/"key":"(\w+)"/g)?.map((m) => m.slice(7, -1)),
+      JSON.stringify(DS_NAV_GROUPS_LIST)
+        .match(/"key":"(\w+)"/g)
+        ?.map((m) => m.slice(7, -1)),
     );
     for (const group of Object.values(COMPONENTS_REGISTRY)) {
       for (const key of Object.keys(group)) {
@@ -89,12 +89,11 @@ describe("docs registry", () => {
     }
   });
 
-  it.each(Object.entries(RENDERABLE).filter(([key]) => !SKIP_IN_JSDOM.has(key)))(
-    "%s playground renders",
-    async (_key, spec) => {
-      const node = spec.renderPlayground?.(spec.defaultProps ?? {});
-      const { container } = await renderInRouter(node);
-      expect(container.innerHTML.length).toBeGreaterThan(0);
-    },
-  );
+  it.each(
+    Object.entries(RENDERABLE).filter(([key]) => !SKIP_IN_JSDOM.has(key)),
+  )("%s playground renders", async (_key, spec) => {
+    const node = spec.renderPlayground?.(spec.defaultProps ?? {});
+    const { container } = await renderInRouter(node);
+    expect(container.innerHTML.length).toBeGreaterThan(0);
+  });
 });

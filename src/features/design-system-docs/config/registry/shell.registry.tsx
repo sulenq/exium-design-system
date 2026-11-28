@@ -40,7 +40,9 @@ export const SHELL_DOCS: Record<string, ComponentDocSpec> = {
     renderPlayground: () => (
       <Box w={"full"} p={4} borderWidth={"1px"} rounded={"md"}>
         <P fontSize={"sm"} color={"fg.muted"}>
-          {"CommonAppShell merender layout aplikasi penuh (header + nav + main)."}
+          {
+            "CommonAppShell merender layout aplikasi penuh (header + nav + main)."
+          }
         </P>
       </Box>
     ),
@@ -72,13 +74,15 @@ export const SHELL_DOCS: Record<string, ComponentDocSpec> = {
     key: "header_container",
     title: "HeaderContainer",
     category: "cat_shell",
-    description: "Container header standar dengan tinggi dan padding konsisten.",
+    description:
+      "Container header standar dengan tinggi dan padding konsisten.",
     importPath:
       'import { HeaderContainer } from "@/design-system/components/shell/header-container/header-container";',
     component: HeaderContainer,
     propsSpec: [],
     defaultProps: {},
-    generateCode: () => `<HeaderContainer>\n  <P>App Header</P>\n</HeaderContainer>`,
+    generateCode: () =>
+      `<HeaderContainer>\n  <P>App Header</P>\n</HeaderContainer>`,
     renderPlayground: () => (
       <HeaderContainer borderWidth={"1px"} rounded={"md"}>
         <P fontWeight={"medium"}>{"App Header"}</P>
