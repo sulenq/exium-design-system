@@ -12,53 +12,6 @@ import { Box } from "@/design-system/components/layout/box/box";
 import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-docs-spec.type";
 import { Bar, BarChart as RechartsBarChart, ResponsiveContainer, XAxis } from "recharts";
 
-const DEMO_SERIES_DATA = [
-  { month: "Jan", produksi: 120, target: 100 },
-  { month: "Feb", produksi: 145, target: 115 },
-  { month: "Mar", produksi: 132, target: 125 },
-  { month: "Apr", produksi: 168, target: 140 },
-  { month: "Mei", produksi: 185, target: 155 },
-  { month: "Jun", produksi: 210, target: 170 },
-];
-
-const DEMO_PIE_DATA = [
-  { name: "Sapi Perah", value: 420, color: "blue.solid" },
-  { name: "Sapi Potong", value: 280, color: "green.solid" },
-  { name: "Kambing", value: 190, color: "orange.solid" },
-  { name: "Domba", value: 110, color: "purple.solid" },
-];
-
-const DEMO_BAR_LIST_DATA = [
-  { name: "Kandang Utama A", value: 450 },
-  { name: "Kandang Utama B", value: 320 },
-  { name: "Kandang Karantina", value: 180 },
-  { name: "Kandang Pembibitan", value: 270 },
-];
-
-const DEMO_RADAR_DATA = [
-  { metric: "Kesehatan", skor: 92 },
-  { metric: "Pakan", skor: 85 },
-  { metric: "Produksi", skor: 78 },
-  { metric: "Kebersihan", skor: 88 },
-  { metric: "Vaksinasi", skor: 95 },
-];
-
-const DEMO_SCATTER_DATA = [
-  { umur: 6, berat: 140 },
-  { umur: 9, berat: 210 },
-  { umur: 12, berat: 280 },
-  { umur: 15, berat: 345 },
-  { umur: 18, berat: 410 },
-  { umur: 24, berat: 510 },
-];
-
-const DEMO_WEIGHT_DATA = [
-  { month: "Jan", berat: 310 },
-  { month: "Feb", berat: 325 },
-  { month: "Mar", berat: 342 },
-  { month: "Apr", berat: 358 },
-];
-
 export const CHART_DOCS: Record<string, ComponentDocSpec> = {
   area_chart: {
     key: "area_chart",
@@ -108,7 +61,14 @@ export const CHART_DOCS: Record<string, ComponentDocSpec> = {
       const gridProp = props.showGrid === false ? "\n  showGrid={false}" : "";
       const legendProp = props.showLegend ? "\n  showLegend={true}" : "";
       return `<AreaChart
-  data={DEMO_SERIES_DATA}
+  data={[
+  { month: "Jan", produksi: 120, target: 100 },
+  { month: "Feb", produksi: 145, target: 115 },
+  { month: "Mar", produksi: 132, target: 125 },
+  { month: "Apr", produksi: 168, target: 140 },
+  { month: "Mei", produksi: 185, target: 155 },
+  { month: "Jun", produksi: 210, target: 170 },
+]}
   xAxisKey={"month"}
   series={[
     { name: "produksi", color: "blue.solid" },
@@ -119,7 +79,14 @@ export const CHART_DOCS: Record<string, ComponentDocSpec> = {
     renderPlayground: (props) => (
       <Box w={"full"} maxW={"560px"}>
         <AreaChart
-          data={DEMO_SERIES_DATA}
+          data={[
+  { month: "Jan", produksi: 120, target: 100 },
+  { month: "Feb", produksi: 145, target: 115 },
+  { month: "Mar", produksi: 132, target: 125 },
+  { month: "Apr", produksi: 168, target: 140 },
+  { month: "Mei", produksi: 185, target: 155 },
+  { month: "Jun", produksi: 210, target: 170 },
+]}
           xAxisKey={"month"}
           series={[
             { name: "produksi", color: "blue.solid" },
@@ -180,7 +147,14 @@ export const CHART_DOCS: Record<string, ComponentDocSpec> = {
       const gridProp = props.showGrid === false ? "\n  showGrid={false}" : "";
       const legendProp = props.showLegend ? "\n  showLegend={true}" : "";
       return `<BarChart
-  data={DEMO_SERIES_DATA}
+  data={[
+  { month: "Jan", produksi: 120, target: 100 },
+  { month: "Feb", produksi: 145, target: 115 },
+  { month: "Mar", produksi: 132, target: 125 },
+  { month: "Apr", produksi: 168, target: 140 },
+  { month: "Mei", produksi: 185, target: 155 },
+  { month: "Jun", produksi: 210, target: 170 },
+]}
   xAxisKey={"month"}
   series={[
     { name: "produksi", color: "blue.solid" },
@@ -191,7 +165,14 @@ export const CHART_DOCS: Record<string, ComponentDocSpec> = {
     renderPlayground: (props) => (
       <Box w={"full"} maxW={"560px"}>
         <BarChart
-          data={DEMO_SERIES_DATA}
+          data={[
+  { month: "Jan", produksi: 120, target: 100 },
+  { month: "Feb", produksi: 145, target: 115 },
+  { month: "Mar", produksi: 132, target: 125 },
+  { month: "Apr", produksi: 168, target: 140 },
+  { month: "Mei", produksi: 185, target: 155 },
+  { month: "Jun", produksi: 210, target: 170 },
+]}
           xAxisKey={"month"}
           series={[
             { name: "produksi", color: "blue.solid" },
@@ -237,13 +218,23 @@ export const CHART_DOCS: Record<string, ComponentDocSpec> = {
           ? `\n  colorPalette={"${props.colorPalette}"}`
           : "";
       return `<BarList
-  data={DEMO_BAR_LIST_DATA}${colorProp}
+  data={[
+  { name: "Kandang Utama A", value: 450 },
+  { name: "Kandang Utama B", value: 320 },
+  { name: "Kandang Karantina", value: 180 },
+  { name: "Kandang Pembibitan", value: 270 },
+]}${colorProp}
 />`;
     },
     renderPlayground: (props) => (
       <Box w={"full"} maxW={"460px"}>
         <BarList
-          data={DEMO_BAR_LIST_DATA}
+          data={[
+  { name: "Kandang Utama A", value: 450 },
+  { name: "Kandang Utama B", value: 320 },
+  { name: "Kandang Karantina", value: 180 },
+  { name: "Kandang Pembibitan", value: 270 },
+]}
           colorPalette={String(props.colorPalette || "blue")}
         />
       </Box>
@@ -274,7 +265,12 @@ export const CHART_DOCS: Record<string, ComponentDocSpec> = {
     ],
     generateCode: () => `<Box w={"full"} maxW={"420px"} h={"200px"}>
   <ResponsiveContainer width={"100%"} height={"100%"}>
-    <BarChart data={DEMO_WEIGHT_DATA}>
+    <BarChart data={[
+  { month: "Jan", berat: 310 },
+  { month: "Feb", berat: 325 },
+  { month: "Mar", berat: 342 },
+  { month: "Apr", berat: 358 },
+]}>
       <XAxis dataKey={"month"} tickLine={false} axisLine={false} />
       <ChartTooltip
         content={<ChartTooltipContent />}
@@ -292,7 +288,12 @@ export const CHART_DOCS: Record<string, ComponentDocSpec> = {
     renderPlayground: () => (
       <Box w={"full"} maxW={"420px"} h={"200px"}>
         <ResponsiveContainer width={"100%"} height={"100%"}>
-          <RechartsBarChart data={DEMO_WEIGHT_DATA}>
+          <RechartsBarChart data={[
+  { month: "Jan", berat: 310 },
+  { month: "Feb", berat: 325 },
+  { month: "Mar", berat: 342 },
+  { month: "Apr", berat: 358 },
+]}>
             <XAxis dataKey={"month"} tickLine={false} axisLine={false} />
             <ChartTooltip
               content={<ChartTooltipContent />}
@@ -339,13 +340,23 @@ export const CHART_DOCS: Record<string, ComponentDocSpec> = {
     generateCode: (props) => {
       const legendProp = props.showLegend === false ? "\n  showLegend={false}" : "";
       return `<DonutChart
-  data={DEMO_PIE_DATA}${legendProp}
+  data={[
+  { name: "Sapi Perah", value: 420, color: "blue.solid" },
+  { name: "Sapi Potong", value: 280, color: "green.solid" },
+  { name: "Kambing", value: 190, color: "orange.solid" },
+  { name: "Domba", value: 110, color: "purple.solid" },
+]}${legendProp}
 />`;
     },
     renderPlayground: (props) => (
       <Box w={"full"} maxW={"420px"}>
         <DonutChart
-          data={DEMO_PIE_DATA}
+          data={[
+  { name: "Sapi Perah", value: 420, color: "blue.solid" },
+  { name: "Sapi Potong", value: 280, color: "green.solid" },
+  { name: "Kambing", value: 190, color: "orange.solid" },
+  { name: "Domba", value: 110, color: "purple.solid" },
+]}
           showLegend={Boolean(props.showLegend)}
         />
       </Box>
@@ -400,7 +411,14 @@ export const CHART_DOCS: Record<string, ComponentDocSpec> = {
       const gridProp = props.showGrid === false ? "\n  showGrid={false}" : "";
       const legendProp = props.showLegend ? "\n  showLegend={true}" : "";
       return `<LineChart
-  data={DEMO_SERIES_DATA}
+  data={[
+  { month: "Jan", produksi: 120, target: 100 },
+  { month: "Feb", produksi: 145, target: 115 },
+  { month: "Mar", produksi: 132, target: 125 },
+  { month: "Apr", produksi: 168, target: 140 },
+  { month: "Mei", produksi: 185, target: 155 },
+  { month: "Jun", produksi: 210, target: 170 },
+]}
   xAxisKey={"month"}
   series={[
     { name: "produksi", color: "blue.solid" },
@@ -411,7 +429,14 @@ export const CHART_DOCS: Record<string, ComponentDocSpec> = {
     renderPlayground: (props) => (
       <Box w={"full"} maxW={"560px"}>
         <LineChart
-          data={DEMO_SERIES_DATA}
+          data={[
+  { month: "Jan", produksi: 120, target: 100 },
+  { month: "Feb", produksi: 145, target: 115 },
+  { month: "Mar", produksi: 132, target: 125 },
+  { month: "Apr", produksi: 168, target: 140 },
+  { month: "Mei", produksi: 185, target: 155 },
+  { month: "Jun", produksi: 210, target: 170 },
+]}
           xAxisKey={"month"}
           series={[
             { name: "produksi", color: "blue.solid" },
@@ -453,12 +478,22 @@ export const CHART_DOCS: Record<string, ComponentDocSpec> = {
     generateCode: (props) => {
       const legendProp = props.showLegend === false ? "\n  showLegend={false}" : "";
       return `<PieChart
-  data={DEMO_PIE_DATA}${legendProp}
+  data={[
+  { name: "Sapi Perah", value: 420, color: "blue.solid" },
+  { name: "Sapi Potong", value: 280, color: "green.solid" },
+  { name: "Kambing", value: 190, color: "orange.solid" },
+  { name: "Domba", value: 110, color: "purple.solid" },
+]}${legendProp}
 />`;
     },
     renderPlayground: (props) => (
       <Box w={"full"} maxW={"420px"}>
-        <PieChart data={DEMO_PIE_DATA} showLegend={Boolean(props.showLegend)} />
+        <PieChart data={[
+  { name: "Sapi Perah", value: 420, color: "blue.solid" },
+  { name: "Sapi Potong", value: 280, color: "green.solid" },
+  { name: "Kambing", value: 190, color: "orange.solid" },
+  { name: "Domba", value: 110, color: "purple.solid" },
+]} showLegend={Boolean(props.showLegend)} />
       </Box>
     ),
   },
@@ -502,7 +537,13 @@ export const CHART_DOCS: Record<string, ComponentDocSpec> = {
     generateCode: (props) => {
       const legendProp = props.showLegend ? "\n  showLegend={true}" : "";
       return `<RadarChart
-  data={DEMO_RADAR_DATA}
+  data={[
+  { metric: "Kesehatan", skor: 92 },
+  { metric: "Pakan", skor: 85 },
+  { metric: "Produksi", skor: 78 },
+  { metric: "Kebersihan", skor: 88 },
+  { metric: "Vaksinasi", skor: 95 },
+]}
   angleKey={"metric"}
   series={[{ name: "skor", color: "teal.solid", label: "Skor" }]}${legendProp}
 />`;
@@ -510,7 +551,13 @@ export const CHART_DOCS: Record<string, ComponentDocSpec> = {
     renderPlayground: (props) => (
       <Box w={"full"} maxW={"420px"}>
         <RadarChart
-          data={DEMO_RADAR_DATA}
+          data={[
+  { metric: "Kesehatan", skor: 92 },
+  { metric: "Pakan", skor: 85 },
+  { metric: "Produksi", skor: 78 },
+  { metric: "Kebersihan", skor: 88 },
+  { metric: "Vaksinasi", skor: 95 },
+]}
           angleKey={"metric"}
           series={[{ name: "skor", color: "teal.solid", label: "Skor" }]}
           showLegend={Boolean(props.showLegend)}
@@ -558,7 +605,14 @@ export const CHART_DOCS: Record<string, ComponentDocSpec> = {
     generateCode: (props) => {
       const gridProp = props.showGrid === false ? "\n  showGrid={false}" : "";
       return `<ScatterChart
-  data={DEMO_SCATTER_DATA}
+  data={[
+  { umur: 6, berat: 140 },
+  { umur: 9, berat: 210 },
+  { umur: 12, berat: 280 },
+  { umur: 15, berat: 345 },
+  { umur: 18, berat: 410 },
+  { umur: 24, berat: 510 },
+]}
   xKey={"umur"}
   yKey={"berat"}
   name={"Pertumbuhan"}${gridProp}
@@ -567,7 +621,14 @@ export const CHART_DOCS: Record<string, ComponentDocSpec> = {
     renderPlayground: (props) => (
       <Box w={"full"} maxW={"520px"}>
         <ScatterChart
-          data={DEMO_SCATTER_DATA}
+          data={[
+  { umur: 6, berat: 140 },
+  { umur: 9, berat: 210 },
+  { umur: 12, berat: 280 },
+  { umur: 15, berat: 345 },
+  { umur: 18, berat: 410 },
+  { umur: 24, berat: 510 },
+]}
           xKey={"umur"}
           yKey={"berat"}
           name={"Pertumbuhan"}
@@ -605,9 +666,23 @@ export const CHART_DOCS: Record<string, ComponentDocSpec> = {
         description: "Token warna garis dan area.",
       },
     ],
-    generateCode: () => `<Sparkline data={DEMO_SERIES_DATA} dataKey={"produksi"} />`,
+    generateCode: () => `<Sparkline data={[
+  { month: "Jan", produksi: 120, target: 100 },
+  { month: "Feb", produksi: 145, target: 115 },
+  { month: "Mar", produksi: 132, target: 125 },
+  { month: "Apr", produksi: 168, target: 140 },
+  { month: "Mei", produksi: 185, target: 155 },
+  { month: "Jun", produksi: 210, target: 170 },
+]} dataKey={"produksi"} />`,
     renderPlayground: () => (
-      <Sparkline data={DEMO_SERIES_DATA} dataKey={"produksi"} />
+      <Sparkline data={[
+  { month: "Jan", produksi: 120, target: 100 },
+  { month: "Feb", produksi: 145, target: 115 },
+  { month: "Mar", produksi: 132, target: 125 },
+  { month: "Apr", produksi: 168, target: 140 },
+  { month: "Mei", produksi: 185, target: 155 },
+  { month: "Jun", produksi: 210, target: 170 },
+]} dataKey={"produksi"} />
     ),
   },
 };
