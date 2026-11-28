@@ -10,7 +10,6 @@ import { COLOR_PALETTE_OPTIONS } from "@/design-system/constants/colors";
 import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-docs-spec.type";
 
 export const TYPOGRAPHY_DOCS: Record<string, ComponentDocSpec> = {
-
   typography: {
     key: "typography",
     title: "P",
@@ -101,7 +100,6 @@ export const TYPOGRAPHY_DOCS: Record<string, ComponentDocSpec> = {
     ),
   },
 
-
   badge: {
     key: "badge",
     title: "Badge",
@@ -174,7 +172,6 @@ export const TYPOGRAPHY_DOCS: Record<string, ComponentDocSpec> = {
     ],
   },
 
-
   heading: {
     key: "heading",
     title: "Heading",
@@ -242,7 +239,6 @@ export const TYPOGRAPHY_DOCS: Record<string, ComponentDocSpec> = {
     ),
   },
 
-
   count_badge: {
     key: "count_badge",
     title: "CountBadge",
@@ -298,7 +294,6 @@ export const TYPOGRAPHY_DOCS: Record<string, ComponentDocSpec> = {
     ),
   },
 
-
   kbd: {
     key: "kbd",
     title: "Kbd",
@@ -321,7 +316,6 @@ export const TYPOGRAPHY_DOCS: Record<string, ComponentDocSpec> = {
     ],
   },
 
-
   rich_text_editor: {
     key: "rich_text_editor",
     title: "RichTextEditor",
@@ -340,7 +334,6 @@ export const TYPOGRAPHY_DOCS: Record<string, ComponentDocSpec> = {
       </Box>
     ),
   },
-
 
   url: {
     key: "url",
@@ -393,5 +386,4 @@ export const TYPOGRAPHY_DOCS: Record<string, ComponentDocSpec> = {
       />
     ),
   },
-
 };

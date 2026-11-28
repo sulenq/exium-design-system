@@ -1,3 +1,4 @@
+import { PRIMITIVES_DOCS } from "@/features/design-system-docs/config/registry/primitives.registry";
 import { Button } from "@/design-system/components/button/button/button";
 import { FormatNumber } from "@/design-system/components/utilities/format-number/format-number";
 import { Box } from "@/design-system/components/layout/box/box";
@@ -5,6 +6,7 @@ import { DownloadTrigger } from "@/design-system/components/utilities/download-t
 import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-docs-spec.type";
 
 export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
+  ...PRIMITIVES_DOCS,
 
   format_number: {
     key: "format_number",
