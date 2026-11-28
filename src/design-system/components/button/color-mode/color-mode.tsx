@@ -99,9 +99,7 @@ export const ColorModeToggleTrigger = (
       } else {
         toggleColorMode();
       }
-      setTransition((prev) =>
-        prev ? { ...prev, phase: "fading-out" } : null,
-      );
+      setTransition((prev) => (prev ? { ...prev, phase: "fading-out" } : null));
       return;
     }
     setTransition(null);
