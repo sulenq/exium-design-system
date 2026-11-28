@@ -1302,7 +1302,7 @@ export const DataDisplay = () => {
           }}
         >
           <AppIcon icon={TrashIcon} />
-          Hapus Terpilih ({selectedItemIds.length})
+          {"Hapus terpilih"}
         </Button>
       ),
     ] as DataViewBatchActionsGenerator[],
