@@ -75,9 +75,11 @@ describe("docs registry", () => {
     const grouped = new Set(
       JSON.stringify(DS_NAV_GROUPS_LIST).match(/"key":"(\w+)"/g)?.map((m) => m.slice(7, -1)),
     );
-    for (const key of Object.keys(COMPONENTS_REGISTRY)) {
-      expect(DS_NAVS_MAP, `nav entry for ${key}`).toHaveProperty(key);
-      expect(grouped.has(key), `group for ${key}`).toBe(true);
+    for (const group of Object.values(COMPONENTS_REGISTRY)) {
+      for (const key of Object.keys(group)) {
+        expect(DS_NAVS_MAP, `nav entry for ${key}`).toHaveProperty(key);
+        expect(grouped.has(key), `group for ${key}`).toBe(true);
+      }
     }
   });
 

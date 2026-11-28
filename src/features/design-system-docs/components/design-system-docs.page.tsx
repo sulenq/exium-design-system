@@ -41,7 +41,9 @@ export const DesignSystemDocsPage = () => {
 
   // Derived Values
   const activeNavKey: DsNavKey = (search.component as DsNavKey) || "overview";
-  const currentSpec = COMPONENTS_REGISTRY[activeNavKey];
+  const currentSpec = Object.values(COMPONENTS_REGISTRY).find(
+    (group) => activeNavKey in group,
+  )?.[activeNavKey];
 
   const localeOptions: SelectOption[] = useMemo(() => {
     return locales.map((loc) => ({

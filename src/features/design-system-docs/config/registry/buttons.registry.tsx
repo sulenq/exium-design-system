@@ -1,3 +1,4 @@
+import { ACTIONS_DOCS } from "@/features/design-system-docs/config/registry/actions.registry";
 import { Button } from "@/design-system/components/button/button/button";
 import { ButtonGroup } from "@/design-system/components/button/button-group/button-group";
 import { Clipboard } from "@/design-system/components/data-display/clipboard/clipboard";
@@ -9,6 +10,7 @@ import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-do
 import { SparkleIcon } from "@phosphor-icons/react";
 
 export const BUTTONS_DOCS: Record<string, ComponentDocSpec> = {
+  ...ACTIONS_DOCS,
 
   button: {
     key: "button",

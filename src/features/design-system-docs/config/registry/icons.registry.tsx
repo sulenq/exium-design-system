@@ -1,3 +1,4 @@
+import { DECORATIVE_DOCS } from "@/features/design-system-docs/config/registry/decorative.registry";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { P } from "@/design-system/components/typography/p/p";
@@ -5,6 +6,7 @@ import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-do
 import { Sparkle as PhosphorSparkleIcon } from "@phosphor-icons/react";
 
 export const ICONS_DOCS: Record<string, ComponentDocSpec> = {
+  ...DECORATIVE_DOCS,
 
   app_icon: {
     key: "app_icon",
