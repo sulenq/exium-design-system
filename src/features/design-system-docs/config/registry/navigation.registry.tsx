@@ -230,13 +230,6 @@ export const NAVIGATION_DOCS: Record<string, ComponentDocSpec> = {
         controlKind: "select",
         options: [3, 4, 5, 6],
       },
-      {
-        name: "withCenterAction",
-        type: "boolean",
-        defaultValue: true,
-        description: "Hanya untuk playground.",
-        controlKind: "boolean",
-      },
     ],
     generateCode: (props) => `<Button
   onClick={() =>
