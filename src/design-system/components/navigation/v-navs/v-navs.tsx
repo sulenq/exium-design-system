@@ -186,6 +186,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
           aria-label={navTitle}
           variant={"ghost"}
           justifyContent={"center"}
+          w={"40px"}
           color={isActive ? `${theme.colorPalette}.fg` : undefined}
           _hover={{
             bg: "bg.muted",
@@ -218,6 +219,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
             aria-label={navTitle}
             variant={"ghost"}
             justifyContent={"center"}
+            w={"40px"}
             color={
               isActive || isAncestorActive
                 ? `${theme.colorPalette}.fg`
