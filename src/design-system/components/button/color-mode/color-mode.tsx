@@ -12,7 +12,7 @@ import type { MouseEvent } from "react";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 
-const GROW_DURATION_MS = 380;
+const GROW_DURATION_MS = 500;
 const FADE_OUT_DURATION_MS = 220;
 
 const growCircle = keyframes`
@@ -121,6 +121,7 @@ export const ColorModeToggleTrigger = (
             bg={transition.nextBg}
             pointerEvents={"none"}
             zIndex={99999}
+            filter={"blur(100px)"}
             animation={
               transition.phase === "growing"
                 ? `${growCircle} ${GROW_DURATION_MS}ms cubic-bezier(0.4, 0, 0.2, 1) forwards`
