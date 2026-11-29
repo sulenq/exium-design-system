@@ -33,7 +33,7 @@ export const APP_NAVS_MAP = {
   explore: {
     icon: CompassIcon,
     title: "Explore",
-    pathname: "/demo",
+    pathname: "/design-system/ui",
   },
 } as const satisfies Record<string, NavItem>;
 
@@ -52,6 +52,6 @@ export const INTERNAL_APP_NAVS_MAP = {
   demo: {
     icon: SparkleIcon,
     title: "Demo Showcase",
-    pathname: "/demo",
+    pathname: "/design-system/ui",
   },
 } as const satisfies Record<string, NavItem>;
