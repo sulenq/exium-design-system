@@ -5,164 +5,387 @@
 import { Logo } from "@/design-system/components/branding/logo/logo";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Box } from "@/design-system/components/layout/box/box";
-import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
-import { PageContainer } from "@/design-system/components/layout/page-container/page-container";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
+import { AppPageContainer } from "@/design-system/components/layout/page-container/page-container";
+import { Avatar } from "@/design-system/components/media/avatar/avatar";
+import { NavLink } from "@/design-system/components/navigation/link/link";
 import { NavButton } from "@/design-system/components/navigation/nav/nav";
 import { Sidebar } from "@/design-system/components/navigation/sidebar/sidebar";
-import { Snackbar } from "@/design-system/components/navigation/snackbar/snackbar";
-import type {
-  CommonAppShellNavItem,
-  CommonAppShellProps,
-} from "@/design-system/components/shell/common-app-shell/common-app-shell.type";
-import { CountBadge } from "@/design-system/components/typography/count-badge/count-badge";
+import { HNavs } from "@/design-system/components/navigation/h-navs/h-navs";
+import { VNavs } from "@/design-system/components/navigation/v-navs/v-navs";
+import { SnackbarContainer } from "@/design-system/components/navigation/snackbar/snackbar";
+import { getNavKeyFromPathname } from "@/design-system/components/navigation/utils/navs.utils";
+import type { CommonAppShellProps } from "@/design-system/components/shell/common-app-shell/common-app-shell.type";
+import { P } from "@/design-system/components/typography/p/p";
+import { APP_CONFIG } from "@/design-system/constants/_meta";
 import { useIsSmallViewport } from "@/design-system/hooks/use-is-small-viewport";
+import { useSidebarStore } from "@/design-system/stores/sidebar-store";
 import { useThemeStore } from "@/design-system/stores/theme-store";
-import { isEmptyArray } from "@/shared/utils/data/array";
-import { Outlet } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
+import { UserProfilePopoverTrigger } from "@/features/auth/components/ui/user-profile-popover";
+import {
+  APP_NAV_GROUPS_LIST,
+  APP_OTHER_NAV_GROUPS_LIST,
+  INTERNAL_APP_NAV_GROUPS_LIST,
+  INTERNAL_APP_OTHER_NAV_GROUPS_LIST,
+} from "@/shared/constants/app.nav-groups";
+import {
+  APP_NAVS_MAP,
+  INTERNAL_APP_NAVS_MAP,
+} from "@/shared/constants/app.navs";
+import { t } from "@/shared/libs/i18n";
+import type { AdminAppNavKey, AppNavKey } from "@/shared/types/app-navs.type";
+import type { NavGroup, NavItem, NavNode } from "@/shared/types/nav.type";
+import { getUserSession } from "@/shared/utils/user/user-session.utils";
+import { recordRecentNav } from "@/shared/utils/navigation/recent-nav.utils";
+import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
+import { UserIcon } from "@phosphor-icons/react";
+import { useEffect, useMemo } from "react";
 
-/**
- * Generic app shell. Desktop: sidebar with brand, navigation and a footer slot.
- * Mobile (< 720 px): header with brand and a trailing slot, scrollable content, and a
- * Snackbar bottom navigation built from the same `navItems`.
- */
+// -------------------------------------------------------------------------------------
+// Constants
+// -------------------------------------------------------------------------------------
+
+const DEFAULT_SIDEBAR_EXPANDED = false;
+const SIDEBAR_KEY = "common-app";
+
+// -------------------------------------------------------------------------------------
+// CommonAppShell — identical to GisAppShell but without map / splitter
+// -------------------------------------------------------------------------------------
+
 export const CommonAppShell = (props: CommonAppShellProps) => {
   // Props
-  const {
-    navItems = [],
-    activeKey,
-    onNavigate,
-    brand,
-    headerEnd,
-    sidebarFooter,
-    mobileCenterAction,
-    children,
-    ...restProps
-  } = props;
+  const { children, ...restProps } = props;
 
   // Hooks
   const isSmallViewport = useIsSmallViewport();
+  const pathname = useLocation().pathname;
+  const { user } = useAuthSession();
 
   // Derived Values
-  const resolvedBrand = brand ?? <Logo boxSize={18} ml={1.5} flexShrink={0} />;
+  const userSession = user ?? getUserSession();
+  const currentUserId = userSession?.id;
+
+  // Effects — record recent nav
+  useEffect(() => {
+    const userData = getUserSession();
+    const role = pathname.startsWith("/internal")
+      ? "internal"
+      : pathname.startsWith("/mitra")
+        ? "mitra"
+        : (userData?.role ?? "mitra");
+    const navsMap = (
+      role === "internal" ? INTERNAL_APP_NAVS_MAP : APP_NAVS_MAP
+    ) as Record<string, NavItem>;
+    const navKey = getNavKeyFromPathname(navsMap, pathname);
+    const navItem = navKey ? navsMap[navKey] : undefined;
+    if (navItem?.pathname && navItem?.titleKey) {
+      recordRecentNav({
+        pathname: navItem.pathname,
+        titleKey: navItem.titleKey,
+      });
+    }
+  }, [pathname]);
+
+  // Derived Values
   const content = children ?? <Outlet />;
-  const hasNav = !isEmptyArray(navItems);
-
-  if (isSmallViewport) {
-    return (
-      <PageContainer
-        flexDir={"column"}
-        h={"100dvh"}
-        overflow={"hidden"}
-        {...restProps}
-      >
-        <HStack
-          as={"header"}
-          align={"center"}
-          justify={"space-between"}
-          gap={3}
-          px={4}
-          pt={"calc(env(safe-area-inset-top) + 8px)"}
-          pb={2}
-          minH={14}
-          flexShrink={0}
-          borderBottom={"1px solid"}
-          borderColor={"border.subtle"}
-        >
-          {resolvedBrand}
-          {headerEnd}
-        </HStack>
-
-        <Box as={"main"} flex={1} minH={0} overflowY={"auto"}>
-          {content}
-        </Box>
-
-        {hasNav && (
-          <Snackbar
-            items={navItems}
-            activeKey={activeKey}
-            onSelect={(key: string) => onNavigate?.(key)}
-            centerAction={mobileCenterAction}
-          />
-        )}
-      </PageContainer>
-    );
-  }
+  void currentUserId; // available for future use (e.g. reset state on user change)
 
   return (
-    <PageContainer
-      flexDir={"row"}
-      h={"100dvh"}
+    <AppPageContainer
+      flexDir={isSmallViewport ? "column" : "row"}
+      pos={"relative"}
       overflow={"hidden"}
       {...restProps}
     >
-      <Sidebar
-        expandable={true}
-        sidebarKey={"common-app-shell"}
-        defaultExpanded={true}
-      >
-        <Sidebar.Header>
-          <HStack align={"center"}>{resolvedBrand}</HStack>
-        </Sidebar.Header>
-
-        <Sidebar.Separator />
-
-        <Sidebar.Body as={"nav"} flex={1} p={3} gap={1}>
-          {navItems.map((item) => (
-            <ShellNavButton
-              key={item.key}
-              item={item}
-              isActive={item.key === activeKey}
-              onSelect={onNavigate}
-            />
-          ))}
-        </Sidebar.Body>
-
-        {sidebarFooter && (
-          <>
-            <Sidebar.Separator />
-            <Sidebar.Footer p={3}>{sidebarFooter}</Sidebar.Footer>
-          </>
-        )}
-      </Sidebar>
+      {!isSmallViewport && <CommonAppSidebar />}
 
       <Box as={"main"} flex={1} minW={0} overflowY={"auto"}>
         {content}
       </Box>
-    </PageContainer>
+
+      {isSmallViewport && <MobileBottomNav />}
+    </AppPageContainer>
   );
 };
 
 // -------------------------------------------------------------------------------------
-// Sidebar navigation item
+// Sidebar — identical to GisAppSidebar
 // -------------------------------------------------------------------------------------
 
-const ShellNavButton = (props: {
-  item: CommonAppShellNavItem;
-  isActive: boolean;
-  onSelect?: (key: string) => void;
-}): ReactNode => {
-  // Props
-  const { item, isActive, onSelect } = props;
+const CommonAppSidebar = () => {
+  return (
+    <Sidebar
+      expandable={true}
+      sidebarKey={SIDEBAR_KEY}
+      defaultExpanded={DEFAULT_SIDEBAR_EXPANDED}
+      borderColor={"border.subtle"}
+    >
+      <SidebarHeader />
 
+      <Sidebar.Separator />
+
+      <SidebarBody />
+
+      <Sidebar.Separator />
+
+      <SidebarFooter />
+    </Sidebar>
+  );
+};
+
+const SidebarHeader = () => {
   // Stores
   const { theme } = useThemeStore();
+  const expanded = useSidebarStore(
+    (s) => s.expandedByKey[SIDEBAR_KEY] ?? DEFAULT_SIDEBAR_EXPANDED,
+  );
+
+  // Derived Values
+  const logoPath = "/";
 
   return (
-    <NavButton
-      variant={isActive ? "subtle" : "ghost"}
-      colorPalette={isActive ? theme.colorPalette : undefined}
-      w={"full"}
-      aria-current={isActive ? "page" : undefined}
-      onClick={() => onSelect?.(item.key)}
-    >
-      <AppIcon icon={item.icon} />
-      <Box flex={1} textAlign={"start"}>
-        {item.label}
+    <Sidebar.Header>
+      <NavLink to={logoPath}>
+        <HStack align={"center"} gap={3}>
+          <Logo flexShrink={0} boxSize={18} ml={1.5} />
+
+          <P
+            lineClamp={1}
+            w={expanded ? "" : 0}
+            fontWeight={"semibold"}
+            color={`${theme.colorPalette}.fg`}
+            lineHeight={1.2}
+          >
+            {APP_CONFIG.title}
+          </P>
+        </HStack>
+      </NavLink>
+
+      <P
+        lineClamp={1}
+        w={expanded ? "" : 0}
+        mr={1}
+        fontSize={"sm"}
+        transition={"200ms"}
+        color={"fg.subtle"}
+        lineHeight={1}
+      >
+        v{APP_CONFIG.version}
+      </P>
+    </Sidebar.Header>
+  );
+};
+
+const SidebarBody = () => {
+  // Stores
+  const expanded = useSidebarStore(
+    (s) => s.expandedByKey[SIDEBAR_KEY] ?? DEFAULT_SIDEBAR_EXPANDED,
+  );
+
+  // Hooks
+  const pathname = useLocation().pathname;
+  const navigate = useNavigate();
+
+  // Derived Values
+  const userData = getUserSession();
+  const role = pathname.startsWith("/internal")
+    ? "internal"
+    : pathname.startsWith("/mitra")
+      ? "mitra"
+      : (userData?.role ?? "mitra");
+  const navsMap = (role === "internal"
+    ? INTERNAL_APP_NAVS_MAP
+    : APP_NAVS_MAP) as unknown as Record<AdminAppNavKey | AppNavKey, NavItem>;
+  const navGroups =
+    role === "internal" ? INTERNAL_APP_NAV_GROUPS_LIST : APP_NAV_GROUPS_LIST;
+  const activeKey = getNavKeyFromPathname(navsMap, pathname);
+
+  return (
+    <Sidebar.Body>
+      <VNavs
+        flex={1}
+        groups={navGroups}
+        navs={navsMap}
+        activeKey={activeKey}
+        expanded={expanded}
+        onNavClick={(key) => {
+          navigate({
+            to: navsMap[key].pathname,
+            resetScroll: false,
+          });
+        }}
+        p={3}
+      />
+    </Sidebar.Body>
+  );
+};
+
+const SidebarFooter = () => {
+  // Stores
+  const { theme } = useThemeStore();
+  const expanded = useSidebarStore(
+    (s) => s.expandedByKey[SIDEBAR_KEY] ?? DEFAULT_SIDEBAR_EXPANDED,
+  );
+
+  // Hooks
+  const pathname = useLocation().pathname;
+  const navigate = useNavigate();
+
+  // Derived Values
+  const userData = getUserSession();
+  const displayName = userData?.name ?? "";
+  const role = pathname.startsWith("/internal")
+    ? "internal"
+    : pathname.startsWith("/mitra")
+      ? "mitra"
+      : (userData?.role ?? "mitra");
+  const navsMap = (role === "internal"
+    ? INTERNAL_APP_NAVS_MAP
+    : APP_NAVS_MAP) as unknown as Record<AdminAppNavKey | AppNavKey, NavItem>;
+  const otherNavGroups: NavGroup<AdminAppNavKey | AppNavKey>[] =
+    role === "internal"
+      ? INTERNAL_APP_OTHER_NAV_GROUPS_LIST
+      : APP_OTHER_NAV_GROUPS_LIST;
+  const activeKey = getNavKeyFromPathname(navsMap, pathname);
+
+  return (
+    <Sidebar.Footer>
+      <VNavs
+        groups={otherNavGroups}
+        navs={navsMap}
+        activeKey={activeKey}
+        expanded={expanded}
+        navNodeProps={{
+          _hover: {
+            bg: "bg.subtle",
+          },
+        }}
+        onNavClick={(key) => {
+          navigate({
+            to: navsMap[key].pathname,
+            resetScroll: false,
+          });
+        }}
+      />
+
+      <UserProfilePopoverTrigger>
+        <NavButton
+          aria-label={displayName || t["app.navs.profile"]()}
+          variant={"ghost"}
+          w={expanded ? "full" : undefined}
+          h={"40px"}
+          pl={"6px"}
+          _hover={{
+            bg: "bg.subtle",
+          }}
+        >
+          <Avatar
+            name={displayName || "User"}
+            size={"2xs"}
+            colorPalette={theme.colorPalette}
+            flexShrink={0}
+          />
+
+          {expanded && (
+            <VStack>
+              <P fontWeight={"medium"} lineClamp={1}>
+                {displayName || t["app.navs.profile"]()}
+              </P>
+            </VStack>
+          )}
+        </NavButton>
+      </UserProfilePopoverTrigger>
+    </Sidebar.Footer>
+  );
+};
+
+// -------------------------------------------------------------------------------------
+// Mobile bottom nav — identical to GIS MobileBottomNav
+// -------------------------------------------------------------------------------------
+
+const MobileBottomNav = () => {
+  // Hooks
+  const pathname = useLocation().pathname;
+  const navigate = useNavigate();
+
+  // Derived Values
+  const userData = getUserSession();
+  const role = pathname.startsWith("/internal")
+    ? "internal"
+    : pathname.startsWith("/mitra")
+      ? "mitra"
+      : (userData?.role ?? "mitra");
+  const navsMap = (role === "internal"
+    ? INTERNAL_APP_NAVS_MAP
+    : APP_NAVS_MAP) as unknown as Record<AdminAppNavKey | AppNavKey, NavItem>;
+  const mainGroups = (role === "internal"
+    ? INTERNAL_APP_NAV_GROUPS_LIST
+    : APP_NAV_GROUPS_LIST) as unknown as NavGroup<AdminAppNavKey | AppNavKey>[];
+  const otherGroups = (role === "internal"
+    ? INTERNAL_APP_OTHER_NAV_GROUPS_LIST
+    : APP_OTHER_NAV_GROUPS_LIST) as unknown as NavGroup<
+    AdminAppNavKey | AppNavKey
+  >[];
+
+  const allNavNodes = useMemo<NavNode<AdminAppNavKey | AppNavKey>[]>(() => {
+    const mainNodes = mainGroups.flatMap((g) => g.items);
+    const otherNodes = otherGroups.flatMap((g) => g.items);
+    return [...mainNodes, ...otherNodes];
+  }, [mainGroups, otherGroups]);
+
+  const activeKey = getNavKeyFromPathname(navsMap, pathname);
+
+  return (
+    <SnackbarContainer pointerEvents={"auto"}>
+      <Box flex={1} minW={0} overflow={"hidden"}>
+        <HNavs<AdminAppNavKey | AppNavKey>
+          navs={navsMap}
+          items={allNavNodes}
+          activeKey={activeKey}
+          onNavClick={(key) => {
+            const target = navsMap[key];
+            if (target?.pathname) {
+              navigate({
+                to: target.pathname,
+                resetScroll: false,
+              });
+            }
+          }}
+          px={2}
+        />
       </Box>
-      {item.badge !== undefined && item.badge > 0 && (
-        <CountBadge>{item.badge}</CountBadge>
-      )}
-    </NavButton>
+
+      <UserProfilePopoverTrigger>
+        <NavButton
+          aria-label={t["app.navs.profile"]()}
+          variant={"ghost"}
+          size={"sm"}
+          h={"auto"}
+          p={2}
+          mr={3}
+          flexShrink={0}
+        >
+          <VStack align={"center"} justify={"center"} gap={1} minW={"50px"}>
+            <AppIcon icon={UserIcon} color={"fg.muted"} />
+
+            <P
+              lineClamp={1}
+              fontSize={"2xs"}
+              fontWeight={"medium"}
+              color={"fg.muted"}
+              textAlign={"center"}
+              lineHeight={"normal"}
+              pb={"1px"}
+            >
+              {t["app.navs.profile"]()}
+            </P>
+          </VStack>
+        </NavButton>
+      </UserProfilePopoverTrigger>
+    </SnackbarContainer>
   );
 };

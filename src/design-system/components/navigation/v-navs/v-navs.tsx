@@ -230,7 +230,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
             {...resolvedNavNodeProps}
           >
             <NavIcon
-            expanded={false}
+              expanded={false}
               nav={nav}
               color={
                 isActive || isAncestorActive
@@ -533,7 +533,12 @@ const NavIcon = (props: VNavIconProps) => {
       boxSize={4}
       flexShrink={0}
     >
-      <P fontSize={"xs"} fontWeight={"semibold"} color={"fg.muted"} lineHeight={1}>
+      <P
+        fontSize={"xs"}
+        fontWeight={"semibold"}
+        color={"fg.muted"}
+        lineHeight={1}
+      >
         {initial}
       </P>
     </Box>
