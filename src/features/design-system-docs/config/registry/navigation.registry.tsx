@@ -1,35 +1,34 @@
+import { Logo } from "@/design-system/components/branding/logo/logo";
+import { Breadcrumb } from "@/design-system/components/disclosure/breadcrumb/breadcrumb";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Box } from "@/design-system/components/layout/box/box";
-import { VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
+import { VScrollContainer } from "@/design-system/components/layout/scroll-container/scroll-container";
 import { HNavs } from "@/design-system/components/navigation/h-navs/h-navs";
+import { ExternalLink } from "@/design-system/components/navigation/link/link";
 import { NavButton } from "@/design-system/components/navigation/nav/nav";
+import { Sidebar } from "@/design-system/components/navigation/sidebar/sidebar";
+import { Snackbar } from "@/design-system/components/navigation/snackbar/snackbar";
+import { VNavs } from "@/design-system/components/navigation/v-navs/v-navs";
+import { Badge } from "@/design-system/components/typography/badge/badge";
 import { P } from "@/design-system/components/typography/p/p";
 import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-docs-spec.type";
 import type { NavItem } from "@/shared/types/nav.type";
 import {
+  BellRingingIcon,
+  ClipboardTextIcon,
+  GrainsIcon,
   HouseIcon,
   PawPrintIcon,
   ScanIcon,
+  SlidersHorizontalIcon,
   SyringeIcon,
-  GrainsIcon,
+  UserCircleIcon,
 } from "@phosphor-icons/react";
 import { useState } from "react";
-import { Logo } from "@/design-system/components/branding/logo/logo";
-import { Snackbar } from "@/design-system/components/navigation/snackbar/snackbar";
-import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
-import { Sidebar } from "@/design-system/components/navigation/sidebar/sidebar";
-import { VNavs } from "@/design-system/components/navigation/v-navs/v-navs";
-import { VScrollContainer } from "@/design-system/components/layout/scroll-container/scroll-container";
-import { useThemeStore } from "@/design-system/stores/theme-store";
-import { Badge } from "@/design-system/components/typography/badge/badge";
-import {
-  BellRingingIcon,
-  UserCircleIcon,
-  ClipboardTextIcon,
-  SlidersHorizontalIcon,
-} from "@phosphor-icons/react";
-import { Breadcrumb } from "@/design-system/components/disclosure/breadcrumb/breadcrumb";
-import { ExternalLink } from "@/design-system/components/navigation/link/link";
 
 export const NAVIGATION_DOCS: Record<string, ComponentDocSpec> = {
   h_navs: {
@@ -512,7 +511,7 @@ const [isOpened, setIsOpened] = usePersistedState<boolean>(
                   navs={DEMO_NAVS_MAP}
                   activeKey={activeNavKey}
                   expanded={expanded}
-                  onNavClick={setActiveNavKey}
+                  onNavClick={(key) => onPropChange?.("activeKey", key)}
                   p={3}
                 />
               </VScrollContainer>
