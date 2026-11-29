@@ -92,7 +92,7 @@ export const SidebarRoot = (props: SidebarRootProps) => {
         zIndex={10}
         w={`${currentWidth}px`}
         h={"full"}
-        transition={"width 2000ms ease"}
+        transition={"width 150ms ease"}
         {...restProps}
       >
         <VStack
@@ -235,7 +235,7 @@ export const SidebarToggleButton = (props: SidebarToggleButtonProps) => {
         opacity={0}
         cursor={"pointer"}
         _groupHover={{ opacity: 1 }}
-        transition={"200ms"}
+        transition={"150ms"}
         onClick={handleToggle}
       >
         <IconButton
