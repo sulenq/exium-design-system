@@ -23,7 +23,7 @@ export const APP_NAVS_MAP = {
   demo: {
     icon: SparkleIcon,
     title: "Demo Showcase",
-    pathname: "/demo",
+    pathname: "/design-system/ui",
   },
   theme: {
     icon: PaletteIcon,

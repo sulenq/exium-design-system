@@ -338,6 +338,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
     <Collapsible.Root
       opened={opened}
       onOpenChange={(e: { open: boolean }) => setIsOpen(e.open)}
+      w={"full"}
     >
       <Collapsible.Trigger
         w={"full"}
@@ -347,7 +348,6 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
       >
         <NavButton
           aria-expanded={opened}
-          className={"debug"}
           size={"md"}
           variant={"ghost"}
           w={"full"}
