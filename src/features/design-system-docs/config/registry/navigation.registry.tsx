@@ -434,138 +434,116 @@ const [isOpened, setIsOpened] = usePersistedState<boolean>(
 </Sidebar.Root>`;
     },
     renderPlayground: (props, onPropChange) => {
-      const isExpanded = Boolean(props.expanded);
-      const isExpandable = Boolean(props.expandable);
+      const expanded = Boolean(props.expanded);
+      const expandable = Boolean(props.expandable);
+      const expandedWidth = Number(props.expandedWidth) || 240;
+      const activeNavKey = (props.activeKey as string) || "home";
 
-      return (() => {
-        const DEMO_NAVS_MAP: Record<string, { title: string; path: string }> = {
-          home: { title: "Beranda", path: "/home" },
-          settings: { title: "Pengaturan", path: "/settings" },
-          profile: { title: "Profil", path: "/profile" },
-        };
-        const DEMO_NAV_GROUPS = [
-          {
-            groupLabel: "Utama",
-            items: [{ key: "home" }, { key: "settings" }, { key: "profile" }],
-          },
-        ];
-        const SidebarPlaygroundDemo = ({
-          expanded,
-          expandable,
-          expandedWidth,
-          onExpandedChange,
-        }: {
-          expanded: boolean;
-          expandable: boolean;
-          expandedWidth: number;
-          onExpandedChange?: (next: boolean) => void;
-        }) => {
-          const [activeNavKey, setActiveNavKey] = useState("home");
-          const { theme } = useThemeStore();
+      const DEMO_NAVS_MAP: Record<string, { title: string; path: string }> = {
+        home: { title: "Beranda", path: "/home" },
+        settings: { title: "Pengaturan", path: "/settings" },
+        profile: { title: "Profil", path: "/profile" },
+      };
+      const DEMO_NAV_GROUPS = [
+        {
+          groupLabel: "Utama",
+          items: [{ key: "home" }, { key: "settings" }, { key: "profile" }],
+        },
+      ];
 
-          return (
-            <Box
-              w={"full"}
-              h={"360px"}
-              border={"1px solid"}
-              borderColor={"border.subtle"}
-              rounded={"md"}
-              bg={"bg.canvas"}
-              display={"flex"}
-              alignItems={"stretch"}
-              justifyContent={"start"}
-              overflow={"hidden"}
-              pos={"relative"}
-            >
-              <Sidebar.Root
-                sidebarKey={"demo-playground-sidebar"}
-                expandable={expandable}
-                expanded={expanded}
-                onExpandedChange={onExpandedChange}
-                expandedWidth={expandedWidth}
-                h={"full"}
-              >
-                <Sidebar.Header>
-                  <HStack align={"center"} justify={"space-between"} w={"full"}>
-                    <HStack align={"center"} gap={2}>
-                      <Logo boxSize={18} ml={1.5} flexShrink={0} />
-
-                      <P
-                        lineClamp={1}
-                        w={expanded ? "" : 0}
-                        fontSize={"lg"}
-                        fontWeight={"semibold"}
-                        color={`${theme.colorPalette}.fg`}
-                        mb={"3px"}
-                      >
-                        {"exium"}
-                      </P>
-                    </HStack>
-
-                    <P
-                      lineClamp={1}
-                      w={expanded ? "" : 0}
-                      mr={1}
-                      fontSize={"sm"}
-                      transition={"200ms"}
-                      color={"fg.subtle"}
-                      lineHeight={1}
-                    >
-                      {"v1.0"}
-                    </P>
-                  </HStack>
-                </Sidebar.Header>
-
-                <Sidebar.Body>
-                  <VScrollContainer>
-                    <VNavs
-                      flex={1}
-                      groups={DEMO_NAV_GROUPS}
-                      navs={DEMO_NAVS_MAP}
-                      activeKey={activeNavKey}
-                      expanded={expanded}
-                      onNavClick={setActiveNavKey}
-                      p={3}
-                    />
-                  </VScrollContainer>
-                </Sidebar.Body>
-              </Sidebar.Root>
-
-              {/* Simulated content area */}
-              <Box
-                flex={1}
-                p={6}
-                bg={"bg.subtle"}
-                display={"flex"}
-                flexDirection={"column"}
-                gap={4}
-              >
-                <HStack justify={"space-between"} align={"center"}>
-                  <P fontWeight={"semibold"} fontSize={"md"}>
-                    {"Area Konten Utama"}
-                  </P>
-                  <Badge colorPalette={"blue"} variant={"subtle"}>
-                    {`Navigasi Aktif: ${DEMO_NAVS_MAP[activeNavKey]?.title ?? activeNavKey}`}
-                  </Badge>
-                </HStack>
-                <P fontSize={"sm"} color={"fg.muted"}>
-                  {
-                    "Sidebar dan VNavs memiliki proporsi padding (p={3}), header default, logo branding, serta pemisah yang identik dengan navigasi dokumentasi sistem."
-                  }
-                </P>
-              </Box>
-            </Box>
-          );
-        };
-        return (
-          <SidebarPlaygroundDemo
-            expanded={isExpanded}
-            expandable={isExpandable}
-            expandedWidth={Number(props.expandedWidth) || 240}
+      return (
+        <Box
+          w={"full"}
+          h={"360px"}
+          border={"1px solid"}
+          borderColor={"border.subtle"}
+          rounded={"md"}
+          bg={"bg.canvas"}
+          display={"flex"}
+          alignItems={"stretch"}
+          justifyContent={"start"}
+          overflow={"hidden"}
+          pos={"relative"}
+        >
+          <Sidebar.Root
+            sidebarKey={"demo-playground-sidebar"}
+            expandable={expandable}
+            expanded={expanded}
             onExpandedChange={(next) => onPropChange?.("expanded", next)}
-          />
-        );
-      })();
+            expandedWidth={expandedWidth}
+            h={"full"}
+          >
+            <Sidebar.Header>
+              <HStack align={"center"} justify={"space-between"} w={"full"}>
+                <HStack align={"center"} gap={2}>
+                  <Logo boxSize={18} ml={1.5} flexShrink={0} />
+
+                  <P
+                    lineClamp={1}
+                    w={expanded ? "" : 0}
+                    fontSize={"lg"}
+                    fontWeight={"semibold"}
+                    color={"colorPalette.fg"}
+                    mb={"3px"}
+                  >
+                    {"exium"}
+                  </P>
+                </HStack>
+
+                <P
+                  lineClamp={1}
+                  w={expanded ? "" : 0}
+                  mr={1}
+                  fontSize={"sm"}
+                  transition={"200ms"}
+                  color={"fg.subtle"}
+                  lineHeight={1}
+                >
+                  {"v1.0"}
+                </P>
+              </HStack>
+            </Sidebar.Header>
+
+            <Sidebar.Body>
+              <VScrollContainer>
+                <VNavs
+                  flex={1}
+                  groups={DEMO_NAV_GROUPS}
+                  navs={DEMO_NAVS_MAP}
+                  activeKey={activeNavKey}
+                  expanded={expanded}
+                  onNavClick={setActiveNavKey}
+                  p={3}
+                />
+              </VScrollContainer>
+            </Sidebar.Body>
+          </Sidebar.Root>
+
+          {/* Simulated content area */}
+          <Box
+            flex={1}
+            p={6}
+            bg={"bg.subtle"}
+            display={"flex"}
+            flexDirection={"column"}
+            gap={4}
+          >
+            <HStack justify={"space-between"} align={"center"}>
+              <P fontWeight={"semibold"} fontSize={"md"}>
+                {"Area Konten Utama"}
+              </P>
+              <Badge colorPalette={"blue"} variant={"subtle"}>
+                {`Navigasi Aktif: ${DEMO_NAVS_MAP[activeNavKey]?.title ?? activeNavKey}`}
+              </Badge>
+            </HStack>
+            <P fontSize={"sm"} color={"fg.muted"}>
+              {
+                "Sidebar dan VNavs memiliki proporsi padding (p={3}), header default, logo branding, serta pemisah yang identik dengan navigasi dokumentasi sistem."
+              }
+            </P>
+          </Box>
+        </Box>
+      );
     },
   },
 
