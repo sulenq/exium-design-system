@@ -4,8 +4,11 @@ import { Fragment, useMemo } from "react";
 
 import { Collapsible } from "@/design-system/components/disclosure/collapsible/collapsible";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
-import { Box } from "@/design-system/components/layout/box/box";
-import { VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import { Box, Circle } from "@/design-system/components/layout/box/box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { Separator } from "@/design-system/components/layout/separator/separator";
 import type {
   VNavIconProps,
@@ -22,6 +25,7 @@ import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
 import { CaretDownIcon as ChevronDownIcon } from "@phosphor-icons/react";
 import { useState } from "react";
+import { Center } from "@/design-system/components/layout/center/center";
 
 export const VNavs = <TNavKey extends string>(props: VNavsProps<TNavKey>) => {
   // Props
@@ -48,7 +52,7 @@ export const VNavs = <TNavKey extends string>(props: VNavsProps<TNavKey>) => {
   }, [groups, activeKey]);
 
   return (
-    <VStack align={"start"} gap={0} w={"full"} {...restProps}>
+    <VStack align={"start"} w={"full"} {...restProps}>
       {groups.map((group, groupIndex) => {
         const isFirstGroup = groupIndex === 0;
         const groupTitle =
@@ -60,14 +64,7 @@ export const VNavs = <TNavKey extends string>(props: VNavsProps<TNavKey>) => {
 
             <VStack align={"start"} overflow={"clip"} w={"full"}>
               {groupTitle && (
-                <Box
-                  h={"24px"}
-                  mb={2}
-                  px={2}
-                  display={"flex"}
-                  alignItems={"center"}
-                  justifyContent={"flex-start"}
-                >
+                <HStack w={"full"} h={"24px"} px={2} mx={"auto"} mb={2}>
                   {expanded ? (
                     <P fontSize={"sm"} color={"fg.subtle"} lineClamp={1}>
                       {groupTitle}
@@ -77,25 +74,17 @@ export const VNavs = <TNavKey extends string>(props: VNavsProps<TNavKey>) => {
                       content={groupTitle}
                       positioning={{ placement: "right" }}
                     >
-                      <Box
-                        w={"20px"}
-                        h={"20px"}
-                        display={"flex"}
-                        alignItems={"center"}
-                        justifyContent={"center"}
-                        cursor={"default"}
-                      >
-                        <Box
+                      <Center w={"20px"} h={"20px"}>
+                        <Circle
                           w={"4px"}
                           h={"4px"}
-                          rounded={"full"}
                           bg={"fg.muted"}
                           opacity={0.6}
                         />
-                      </Box>
+                      </Center>
                     </Tooltip>
                   )}
-                </Box>
+                </HStack>
               )}
 
               <VStack align={"start"} gap={1} w={"full"}>
@@ -481,7 +470,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
             </Box>
           )}
 
-          <VStack align={"start"} w={"full"}>
+          <VStack align={"start"} w={"full"} pl={"2px"}>
             {node.children!.map((child, index) => (
               <VNavNode
                 key={child.key}
@@ -509,12 +498,14 @@ const NavIcon = (props: VNavIconProps) => {
 
   if (nav.icon) {
     return (
-      <AppIcon
-        icon={nav.icon}
-        weight={"fill"}
-        color={"fg.muted"}
-        {...restProps}
-      />
+      <Center flexShrink={0} boxSize={"22px"}>
+        <AppIcon
+          icon={nav.icon}
+          weight={"fill"}
+          color={"fg.muted"}
+          {...restProps}
+        />
+      </Center>
     );
   }
 
