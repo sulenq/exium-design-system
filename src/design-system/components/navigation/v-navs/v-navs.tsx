@@ -186,7 +186,6 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
           aria-label={navTitle}
           variant={"ghost"}
           justifyContent={"center"}
-          w={"full"}
           color={isActive ? `${theme.colorPalette}.fg` : undefined}
           _hover={{
             bg: "bg.muted",
@@ -219,7 +218,6 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
             aria-label={navTitle}
             variant={"ghost"}
             justifyContent={"center"}
-            w={"full"}
             color={
               isActive || isAncestorActive
                 ? `${theme.colorPalette}.fg`
@@ -481,7 +479,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
             </Box>
           )}
 
-          <VStack gap={0} align={"stretch"}>
+          <VStack align={"start"} w={"full"}>
             {node.children!.map((child, index) => (
               <VNavNode
                 key={child.key}

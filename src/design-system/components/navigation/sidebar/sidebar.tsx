@@ -92,7 +92,7 @@ export const SidebarRoot = (props: SidebarRootProps) => {
         zIndex={10}
         w={`${currentWidth}px`}
         h={"full"}
-        transition={"width 200ms ease"}
+        transition={"width 2000ms ease"}
         {...restProps}
       >
         <VStack
