@@ -99,12 +99,10 @@ export const SidebarRoot = (props: SidebarRootProps) => {
           overflowY={"auto"}
           overflowX={"clip"}
           h={"full"}
-          // layerStyle={"frosted"}
-          // bg={"bg.canvasAlpha"}
           bg={"bg.body"}
           borderRight={restProps.borderRight ?? "1px solid"}
           borderColor={restProps.borderColor ?? "bg.subtle"}
-          align={"stretch"}
+          align={"start"}
           gap={0}
         >
           {children}
@@ -146,7 +144,14 @@ export const SidebarBody = (props: SidebarBodyProps) => {
   const { children, ...restProps } = props;
 
   return (
-    <VStack flex={1} overflowY={"auto"} minH={0} {...restProps}>
+    <VStack
+      flex={1}
+      align={"start"}
+      overflowY={"auto"}
+      w={"full"}
+      minH={0}
+      {...restProps}
+    >
       {children}
     </VStack>
   );
@@ -157,7 +162,14 @@ export const SidebarFooter = (props: SidebarFooterProps) => {
   const { children, ...restProps } = props;
 
   return (
-    <VStack flexShrink={0} align={"stretch"} gap={1} p={3} {...restProps}>
+    <VStack
+      flexShrink={0}
+      align={"start"}
+      gap={1}
+      w={"full"}
+      p={3}
+      {...restProps}
+    >
       {children}
     </VStack>
   );

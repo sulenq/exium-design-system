@@ -48,7 +48,7 @@ export const VNavs = <TNavKey extends string>(props: VNavsProps<TNavKey>) => {
   }, [groups, activeKey]);
 
   return (
-    <VStack align={"stretch"} gap={0} {...restProps}>
+    <VStack align={"start"} gap={0} w={"full"} {...restProps}>
       {groups.map((group, groupIndex) => {
         const isFirstGroup = groupIndex === 0;
         const groupTitle =
@@ -58,7 +58,7 @@ export const VNavs = <TNavKey extends string>(props: VNavsProps<TNavKey>) => {
           <Fragment key={groupIndex}>
             {!isFirstGroup && !isSmallViewport && <Separator my={3} />}
 
-            <VStack align={"stretch"} overflow={"clip"} w={"full"}>
+            <VStack align={"start"} overflow={"clip"} w={"full"}>
               {groupTitle && (
                 <Box
                   h={"24px"}
@@ -98,7 +98,7 @@ export const VNavs = <TNavKey extends string>(props: VNavsProps<TNavKey>) => {
                 </Box>
               )}
 
-              <VStack gap={1} align={"stretch"} w={"full"}>
+              <VStack align={"start"} gap={1} w={"full"}>
                 {group.items.map((node) => (
                   <VNavNode
                     key={node.key}
@@ -186,6 +186,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
           aria-label={navTitle}
           variant={"ghost"}
           justifyContent={"center"}
+          w={"full"}
           color={isActive ? `${theme.colorPalette}.fg` : undefined}
           _hover={{
             bg: "bg.muted",
@@ -218,6 +219,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
             aria-label={navTitle}
             variant={"ghost"}
             justifyContent={"center"}
+            w={"full"}
             color={
               isActive || isAncestorActive
                 ? `${theme.colorPalette}.fg`
@@ -299,11 +301,11 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
           <NavButton
             aria-label={navTitle}
             variant={"ghost"}
-            bg={"transparent"}
-            color={isActive ? `${theme.colorPalette}.fg` : undefined}
-            h={"40px"}
             w={"full"}
+            h={"40px"}
+            bg={"transparent"}
             rounded={isSmallViewport ? 0 : theme.radii.component}
+            color={isActive ? `${theme.colorPalette}.fg` : undefined}
             _hover={{
               bg: "bg.muted",
               ...resolvedNavNodeProps._hover,
@@ -338,76 +340,71 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
       onOpenChange={(e: { open: boolean }) => setIsOpen(e.open)}
     >
       <Collapsible.Trigger
+        w={"full"}
         _open={{
           bg: "transparent",
         }}
       >
-        <Tooltip
-          content={navTitle}
-          positioning={{
-            placement: "right",
+        <NavButton
+          aria-expanded={opened}
+          className={"debug"}
+          size={"md"}
+          variant={"ghost"}
+          w={"full"}
+          h={"40px"}
+          rounded={isSmallViewport ? 0 : theme.radii.component}
+          bg={"transparent"}
+          color={
+            isActive || isAncestorActive
+              ? `${theme.colorPalette}.fg`
+              : undefined
+          }
+          _open={{
+            bg: "transparent",
           }}
+          _expanded={{
+            bg: "transparent",
+          }}
+          _hover={{
+            bg: "bg.muted",
+            ...resolvedNavNodeProps._hover,
+          }}
+          {...resolvedNavNodeProps}
         >
-          <NavButton
-            aria-expanded={opened}
-            size={"md"}
-            variant={"ghost"}
-            bg={"transparent"}
+          <NavIcon
+            nav={nav}
+            color={
+              isActive || isAncestorActive
+                ? `${theme.colorPalette}.fg`
+                : "fg.muted"
+            }
+          />
+
+          <P
+            fontWeight={isActive || isAncestorActive ? "semibold" : "medium"}
             color={
               isActive || isAncestorActive
                 ? `${theme.colorPalette}.fg`
                 : undefined
             }
-            h={"40px"}
-            w={"full"}
-            rounded={isSmallViewport ? 0 : theme.radii.component}
-            _open={{
-              bg: "transparent",
-            }}
-            _expanded={{
-              bg: "transparent",
-            }}
-            _hover={{
-              bg: "bg.muted",
-              ...resolvedNavNodeProps._hover,
-            }}
-            {...resolvedNavNodeProps}
+            lineClamp={1}
           >
-            <NavIcon
-              nav={nav}
-              color={
-                isActive || isAncestorActive
-                  ? `${theme.colorPalette}.fg`
-                  : "fg.muted"
-              }
-            />
+            {navTitle}
+          </P>
 
-            <P
-              fontWeight={isActive || isAncestorActive ? "semibold" : "medium"}
-              color={
-                isActive || isAncestorActive
-                  ? `${theme.colorPalette}.fg`
-                  : undefined
-              }
-              lineClamp={1}
-            >
-              {navTitle}
-            </P>
-
-            <AppIcon
-              icon={ChevronDownIcon}
-              size={"sm"}
-              ml={"auto"}
-              color={
-                isActive || isAncestorActive
-                  ? `${theme.colorPalette}.fg`
-                  : "fg.muted"
-              }
-              transform={opened ? "rotate(180deg)" : undefined}
-              transition={"transform 150ms ease"}
-            />
-          </NavButton>
-        </Tooltip>
+          <AppIcon
+            icon={ChevronDownIcon}
+            size={"sm"}
+            ml={"auto"}
+            color={
+              isActive || isAncestorActive
+                ? `${theme.colorPalette}.fg`
+                : "fg.muted"
+            }
+            transform={opened ? "rotate(180deg)" : undefined}
+            transition={"transform 150ms ease"}
+          />
+        </NavButton>
       </Collapsible.Trigger>
 
       <Collapsible.Content>

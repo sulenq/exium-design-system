@@ -1,7 +1,13 @@
 // src/shared/constants/app.navs.ts
 
 import type { NavItem } from "@/shared/types/nav.type";
-import { BookOpenIcon, CompassIcon, StackIcon, PaletteIcon, SparkleIcon } from "@phosphor-icons/react";
+import {
+  BookOpenIcon,
+  CompassIcon,
+  StackIcon,
+  PaletteIcon,
+  SparkleIcon,
+} from "@phosphor-icons/react";
 
 export const APP_NAVS_MAP = {
   docs: {
@@ -49,4 +55,3 @@ export const INTERNAL_APP_NAVS_MAP = {
     pathname: "/demo",
   },
 } as const satisfies Record<string, NavItem>;
-
