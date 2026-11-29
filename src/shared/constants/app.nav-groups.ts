@@ -7,9 +7,8 @@ export const APP_NAV_GROUPS_LIST: NavGroup<AppNavKey>[] = [
   {
     items: [
       { key: "docs" },
-      { key: "components" },
-      { key: "demo" },
       { key: "theme" },
+      { key: "components", children: [{ key: "demo" }] },
     ],
   },
 ];
@@ -22,11 +21,7 @@ export const APP_OTHER_NAV_GROUPS_LIST: NavGroup<AppNavKey>[] = [
 
 export const INTERNAL_APP_NAV_GROUPS_LIST: NavGroup<AdminAppNavKey>[] = [
   {
-    items: [
-      { key: "docs" },
-      { key: "components" },
-      { key: "demo" },
-    ],
+    items: [{ key: "docs" }, { key: "components" }, { key: "demo" }],
   },
 ];
 
@@ -35,4 +30,3 @@ export const INTERNAL_APP_OTHER_NAV_GROUPS_LIST: NavGroup<AdminAppNavKey>[] = [
     items: [],
   },
 ];
-
