@@ -31,6 +31,15 @@ import {
 } from "@phosphor-icons/react";
 import { useState } from "react";
 
+const SpecPlayground = (props: {
+  render: NonNullable<ComponentDocSpec["renderPlayground"]>;
+  propsState: Record<string, unknown>;
+  onPropChange: (key: string, value: unknown) => void;
+}) => {
+  const { render, propsState, onPropChange } = props;
+  return <>{render(propsState, onPropChange)}</>;
+};
+
 export const ComponentPlayground = ({ spec }: { spec: ComponentDocSpec }) => {
   // States
   const [propsState, setPropsState] = useState<Record<string, unknown>>(
@@ -156,7 +165,12 @@ export const ComponentPlayground = ({ spec }: { spec: ComponentDocSpec }) => {
       {/* Interactive Playground Sandbox */}
       <ComponentPlaygroundContainer>
         {spec.renderPlayground ? (
-          spec.renderPlayground(propsState, handlePropChange)
+          <SpecPlayground
+            key={spec.key}
+            render={spec.renderPlayground}
+            propsState={propsState}
+            onPropChange={handlePropChange}
+          />
         ) : (
           <ComponentToRender {...propsState} />
         )}
