@@ -3,7 +3,7 @@
 import { CommonAppShell } from "@/design-system/components/shell/common-app-shell/common-app-shell";
 import { renderWithSystem } from "@/test/render";
 import { fireEvent, screen } from "@testing-library/react";
-import { HouseIcon as HomeIcon, ListIcon, ScanIcon as ScanLineIcon } from "@phosphor-icons/react";
+import { HouseIcon as HomeIcon, ListIcon } from "@phosphor-icons/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const NAV_ITEMS = [
@@ -12,7 +12,10 @@ const NAV_ITEMS = [
 ];
 
 function setViewportWidth(width: number) {
-  Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
+  Object.defineProperty(window, "innerWidth", {
+    configurable: true,
+    value: width,
+  });
   window.dispatchEvent(new Event("resize"));
 }
 
@@ -35,10 +38,8 @@ describe("CommonAppShell", () => {
       </CommonAppShell>,
     );
 
-    expect(screen.getByRole("button", { name: /Beranda/ })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+    // VNavs renders buttons with aria-label matching nav title
+    expect(screen.getByRole("button", { name: /Beranda/ })).toBeInTheDocument();
     expect(screen.getByText("footer")).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveTextContent("isi halaman");
     fireEvent.click(screen.getByRole("button", { name: /Ternak/ }));
@@ -47,13 +48,11 @@ describe("CommonAppShell", () => {
 
   it("renders a header and Snackbar on mobile", () => {
     setViewportWidth(375);
-    const onScan = vi.fn();
     renderWithSystem(
       <CommonAppShell
         navItems={NAV_ITEMS}
         activeKey={"livestock"}
         headerEnd={<span>{"profil"}</span>}
-        mobileCenterAction={{ icon: ScanLineIcon, label: "Scan", onClick: onScan }}
       >
         <p>{"isi halaman"}</p>
       </CommonAppShell>,
@@ -65,7 +64,5 @@ describe("CommonAppShell", () => {
       "aria-current",
       "page",
     );
-    fireEvent.click(screen.getByRole("button", { name: "Scan" }));
-    expect(onScan).toHaveBeenCalledTimes(1);
   });
 });

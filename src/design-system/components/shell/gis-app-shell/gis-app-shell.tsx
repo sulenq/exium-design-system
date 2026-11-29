@@ -2,7 +2,10 @@
 
 import { Logo } from "@/design-system/components/branding/logo/logo";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { AppPageContainer } from "@/design-system/components/layout/page-container/page-container";
 import { Avatar } from "@/design-system/components/media/avatar/avatar";
 import { Splitter } from "@/design-system/components/layout/splitter/splitter";
@@ -115,7 +118,10 @@ export const GisAppShell = (props: GisAppShellProps) => {
     >
       {!isSmallViewport && <GisAppSidebar />}
 
-      <Content catalogLayers={catalogLayers} layerManagement={layerManagement} />
+      <Content
+        catalogLayers={catalogLayers}
+        layerManagement={layerManagement}
+      />
 
       {isSmallViewport && <MobileBottomNav />}
     </AppPageContainer>
@@ -161,7 +167,8 @@ const SidebarHeader = () => {
         <HStack align={"center"} gap={3}>
           <Logo flexShrink={0} boxSize={18} ml={1.5} />
 
-          <P lineClamp={1}
+          <P
+            lineClamp={1}
             w={expanded ? "" : 0}
             fontWeight={"semibold"}
             color={`${theme.colorPalette}.fg`}
@@ -172,7 +179,8 @@ const SidebarHeader = () => {
         </HStack>
       </NavLink>
 
-      <P lineClamp={1}
+      <P
+        lineClamp={1}
         w={expanded ? "" : 0}
         mr={1}
         fontSize={"sm"}
@@ -333,7 +341,6 @@ const Content = (props: GisContentProps) => {
   const isSmallViewport = useIsSmallViewport();
   const hasInitializedDefaultsRef = useRef(false);
 
-
   const {
     enabledLayerIds,
     layerOpacities,
@@ -444,8 +451,6 @@ const Content = (props: GisContentProps) => {
 
     configs.push(...customConfigs);
 
-
-
     return configs;
   }, [
     catalogLayers,
@@ -520,10 +525,7 @@ const Content = (props: GisContentProps) => {
         flexShrink={0}
         pointerEvents={"none"}
       >
-        <MapShell
-          layers={mapLayers}
-          layerManagement={layerManagement}
-        />
+        <MapShell layers={mapLayers} layerManagement={layerManagement} />
       </VStack>
     </Splitter.Panel>
   );
@@ -645,7 +647,8 @@ const MobileBottomNav = () => {
           <VStack align={"center"} justify={"center"} gap={1} minW={"50px"}>
             <AppIcon icon={UserIcon} color={"fg.muted"} />
 
-            <P lineClamp={1}
+            <P
+              lineClamp={1}
               fontSize={"2xs"}
               fontWeight={"medium"}
               color={"fg.muted"}

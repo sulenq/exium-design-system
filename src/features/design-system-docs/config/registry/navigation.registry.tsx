@@ -352,7 +352,7 @@ export const NAVIGATION_DOCS: Record<string, ComponentDocSpec> = {
     description:
       "Bilah navigasi samping vertikal dengan toggle perluasan (expand/collapse) dan penyimpanan state.",
     importPath:
-      'import { Sidebar } from "@/design-system/components/navigation/sidebar/sidebar";\nimport { usePersistedState } from "@/design-system/hooks/use-persisted-state";',
+      'import { Swidebar } from "@/design-system/components/navigation/sidebar/sidebar";\nimport { usePersistedState } from "@/design-system/hooks/use-persisted-state";',
     component: Sidebar.Root,
     defaultProps: {
       expanded: true,
