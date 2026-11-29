@@ -185,6 +185,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
         <NavButton
           aria-label={navTitle}
           variant={"ghost"}
+          justifyContent={"center"}
           color={isActive ? `${theme.colorPalette}.fg` : undefined}
           _hover={{
             bg: "bg.muted",
@@ -194,6 +195,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
           onClick={() => onNavClick?.(node.key)}
         >
           <NavIcon
+            expanded={false}
             nav={nav}
             color={isActive ? `${theme.colorPalette}.fg` : "fg.muted"}
           />
@@ -215,6 +217,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
           <NavButton
             aria-label={navTitle}
             variant={"ghost"}
+            justifyContent={"center"}
             color={
               isActive || isAncestorActive
                 ? `${theme.colorPalette}.fg`
@@ -227,6 +230,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
             {...resolvedNavNodeProps}
           >
             <NavIcon
+            expanded={false}
               nav={nav}
               color={
                 isActive || isAncestorActive
@@ -504,7 +508,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
 
 const NavIcon = (props: VNavIconProps) => {
   // Props
-  const { nav, ...restProps } = props;
+  const { nav, expanded = true, ...restProps } = props;
 
   if (nav.icon) {
     return (
@@ -516,6 +520,8 @@ const NavIcon = (props: VNavIconProps) => {
       />
     );
   }
+
+  if (expanded) return null;
 
   const initial = nav.title?.trim().charAt(0).toUpperCase() || "?";
 

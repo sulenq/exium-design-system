@@ -32,4 +32,5 @@ export type VNavNodeProps<TNavKey extends string> = {
 
 export type VNavIconProps = AppIconProps & {
   nav: NavItem;
+  expanded?: boolean;
 };

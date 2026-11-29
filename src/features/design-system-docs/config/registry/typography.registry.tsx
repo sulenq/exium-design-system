@@ -1,3 +1,4 @@
+import { List } from "@/design-system/components/typography/list/list";
 import { Url } from "@/design-system/components/typography/url/url";
 import { Box } from "@/design-system/components/layout/box/box";
 import { Badge } from "@/design-system/components/typography/badge/badge";
@@ -384,6 +385,54 @@ export const TYPOGRAPHY_DOCS: Record<string, ComponentDocSpec> = {
         isExternalLink={props.isExternalLink !== false}
         lineClamp={Number(props.lineClamp) || 1}
       />
+    ),
+  },
+
+  list: {
+    key: "list",
+    title: "List",
+    category: "Typography",
+    description:
+      'Daftar berpoin atau bernomor dengan jarak dan indikator yang konsisten. Pakai `as="ol"` untuk urutan langkah.',
+    importPath:
+      'import { List } from "@/design-system/components/typography/list/list";',
+    component: List.Root,
+    defaultProps: { ordered: false },
+    propsSpec: [
+      {
+        name: "ordered",
+        type: "boolean",
+        defaultValue: false,
+        description: 'Demo: render sebagai daftar bernomor (`as="ol"`).',
+        controlKind: "boolean",
+      },
+      {
+        name: "gap",
+        type: "string | number",
+        description: "Jarak antar item.",
+      },
+    ],
+    generateCode: (
+      props,
+    ) => `<List.Root as={"${props.ordered ? "ol" : "ul"}"} gap={2} ps={5} maxW={"420px"}>
+  {[
+  "Pastikan eartag terpasang sebelum vaksinasi.",
+  "Catat berat badan setiap bulan.",
+  "Laporkan gejala PMK dalam 24 jam.",
+].map((item) => (
+    <List.Item key={item}>{item}</List.Item>
+  ))}
+</List.Root>`,
+    renderPlayground: (props) => (
+      <List.Root as={props.ordered ? "ol" : "ul"} gap={2} ps={5} maxW={"420px"}>
+        {[
+          "Pastikan eartag terpasang sebelum vaksinasi.",
+          "Catat berat badan setiap bulan.",
+          "Laporkan gejala PMK dalam 24 jam.",
+        ].map((item) => (
+          <List.Item key={item}>{item}</List.Item>
+        ))}
+      </List.Root>
     ),
   },
 };
