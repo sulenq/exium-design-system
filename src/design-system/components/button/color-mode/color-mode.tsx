@@ -22,18 +22,18 @@ const growCircle = keyframes`
   }
   to {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    transform: translate(-50%, -50%) scale(1.5);
   }
 `;
 
 const fadeOutCircle = keyframes`
   from {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    transform: translate(-50%, -50%) scale(1.5);
   }
   to {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(1);
+    transform: translate(-50%, -50%) scale(1.5);
   }
 `;
 
@@ -121,7 +121,7 @@ export const ColorModeToggleTrigger = (
             bg={transition.nextBg}
             pointerEvents={"none"}
             zIndex={99999}
-            filter={"blur(100px)"}
+            filter={"blur(50px)"}
             animation={
               transition.phase === "growing"
                 ? `${growCircle} ${GROW_DURATION_MS}ms cubic-bezier(0.4, 0, 0.2, 1) forwards`

@@ -41,7 +41,7 @@ export const ChartTooltipContent = (props: ChartTooltipContentProps) => {
       gap={1}
       p={3}
       rounded={theme.radii.component}
-      layerStyle={"frosted"}
+      layerStyle={"glass"}
       shadow={"md"}
       zIndex={2}
     >
