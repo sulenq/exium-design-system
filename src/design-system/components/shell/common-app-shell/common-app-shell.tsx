@@ -44,15 +44,18 @@ export const CommonAppShell = (props: CommonAppShellProps) => {
   const isSmallViewport = useIsSmallViewport();
 
   // Derived Values
-  const resolvedBrand = brand ?? (
-    <Logo boxSize={18} ml={1.5} flexShrink={0} />
-  );
+  const resolvedBrand = brand ?? <Logo boxSize={18} ml={1.5} flexShrink={0} />;
   const content = children ?? <Outlet />;
   const hasNav = !isEmptyArray(navItems);
 
   if (isSmallViewport) {
     return (
-      <PageContainer flexDir={"column"} h={"100dvh"} overflow={"hidden"} {...restProps}>
+      <PageContainer
+        flexDir={"column"}
+        h={"100dvh"}
+        overflow={"hidden"}
+        {...restProps}
+      >
         <HStack
           as={"header"}
           align={"center"}
@@ -87,12 +90,19 @@ export const CommonAppShell = (props: CommonAppShellProps) => {
   }
 
   return (
-    <PageContainer flexDir={"row"} h={"100dvh"} overflow={"hidden"} {...restProps}>
-      <Sidebar>
+    <PageContainer
+      flexDir={"row"}
+      h={"100dvh"}
+      overflow={"hidden"}
+      {...restProps}
+    >
+      <Sidebar
+        expandable={true}
+        sidebarKey={"common-app-shell"}
+        defaultExpanded={true}
+      >
         <Sidebar.Header>
-          <HStack align={"center"} px={4} py={3}>
-            {resolvedBrand}
-          </HStack>
+          <HStack align={"center"}>{resolvedBrand}</HStack>
         </Sidebar.Header>
 
         <Sidebar.Separator />
@@ -150,7 +160,9 @@ const ShellNavButton = (props: {
       <Box flex={1} textAlign={"start"}>
         {item.label}
       </Box>
-      {item.badge !== undefined && item.badge > 0 && <CountBadge>{item.badge}</CountBadge>}
+      {item.badge !== undefined && item.badge > 0 && (
+        <CountBadge>{item.badge}</CountBadge>
+      )}
     </NavButton>
   );
 };
