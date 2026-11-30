@@ -173,9 +173,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         }
         bg={
           isSolid
-            ? `linear-gradient(20deg, {colors.colorPalette.solid}, ${tintLight("colorPalette.solid", 20)})`
+            ? `radial-gradient(ellipse at 50% 100%, ${tintLight("colorPalette.solid", 20)}, {colors.colorPalette.solid} 75%)`
             : undefined
         }
+        borderColor={isSolid ? "bg.body" : ""}
+        boxShadow={{
+          base: "inset 0 1px 0 0 rgba(255, 255, 255, 0.5)",
+          _dark: "inset 0 1px 0 0 rgba(255, 255, 255, 0.2)",
+        }}
         gap={2}
         rounded={theme.radii.component}
         fontSize={"md"}
@@ -284,7 +289,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
         }
         bg={
           isSolid
-            ? `linear-gradient(35deg, {colors.colorPalette.solid}, ${tintLight("colorPalette.solid", 15)})`
+            ? `linear-gradient(35deg, {colors.colorPalette.solid}, ${tintLight("colorPalette.solid", 20)})`
             : undefined
         }
         rounded={theme.radii.component}
