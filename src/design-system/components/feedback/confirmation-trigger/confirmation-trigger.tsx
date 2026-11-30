@@ -104,7 +104,7 @@ const SlideToConfirm = (props: SlideToConfirmProps) => {
       position={"relative"}
       w={"full"}
       h={"fit"}
-      p={1}
+      p={2}
       rounded={theme.radii.container}
       bg={"bg.subtle"}
       overflow={"hidden"}
@@ -173,8 +173,8 @@ const SlideToConfirm = (props: SlideToConfirmProps) => {
           h={"40px"}
           rounded={theme.radii.component}
           bg={"bg.body"}
-          border={"1px solid"}
-          borderColor={"bg.body"}
+          outline={"1px solid"}
+          outlineColor={"bg.body"}
           shadow={"md"}
           color={`${colorPalette}.fg`}
           cursor={isDragging ? "grabbing" : "grab"}

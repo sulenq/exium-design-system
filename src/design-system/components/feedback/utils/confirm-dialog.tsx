@@ -44,8 +44,7 @@ export const ConfirmDialogModal = (props: {
     "Tindakan ini akan diproses pada sistem.";
   const resolvedConfirmLabel =
     confirmLabel ?? t["action.confirm"]?.() ?? "Konfirmasi";
-  const resolvedCancelLabel =
-    cancelLabel ?? t["action.cancel"]?.() ?? "Batal";
+  const resolvedCancelLabel = cancelLabel ?? t["action.cancel"]?.() ?? "Batal";
 
   // Handlers
   const handleCancel = () => {
