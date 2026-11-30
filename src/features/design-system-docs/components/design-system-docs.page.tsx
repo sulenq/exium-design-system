@@ -166,7 +166,7 @@ export const DesignSystemDocsPage = () => {
           gap={2}
           minH={"56px"}
           p={2}
-          pl={4}
+          pl={[2, null, 4]}
         >
           <HStack align={"center"} gap={3}>
             {isSmallViewport && (
@@ -191,6 +191,7 @@ export const DesignSystemDocsPage = () => {
             <ColorModeToggleButton />
 
             <SelectInput
+              modalKey={"docs-locale-select"}
               value={locale}
               onValueChange={(val) => {
                 if (val) {
