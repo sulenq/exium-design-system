@@ -1,11 +1,17 @@
 import { BackButton } from "@/design-system/components/button/back-button/back-button";
 import { ButtonGroup } from "@/design-system/components/button/button-group/button-group";
 import { Button } from "@/design-system/components/button/button/button";
-import { CloseButton } from "@/design-system/components/button/close-button/close-button";
+import {
+  CloseButton,
+  HeaderCloseButton,
+} from "@/design-system/components/button/close-button/close-button";
 import { ColorModeToggleButton, ColorModeToggleTrigger } from "@/design-system/components/button/color-mode/color-mode";
 import { Clipboard } from "@/design-system/components/data-display/clipboard/clipboard";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
+import { Box } from "@/design-system/components/layout/box/box";
 import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
+import { HeaderContainer } from "@/design-system/components/shell/header-container/header-container";
+import { Heading } from "@/design-system/components/typography/heading/heading";
 import { DownloadTrigger } from "@/design-system/components/utilities/download-trigger/download-trigger";
 import { COLOR_PALETTE_OPTIONS } from "@/design-system/constants/colors";
 import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-docs-spec.type";
@@ -415,6 +421,63 @@ export const BUTTONS_DOCS: Record<string, ComponentDocSpec> = {
       `<CloseButton size={"${String(props.size || "md")}"} />`,
     renderPlayground: (props) => (
       <CloseButton size={(props.size as "md") || "md"} />
+    ),
+  },
+
+  header_close_button: {
+    key: "header_close_button",
+    title: "HeaderCloseButton",
+    category: "Buttons",
+    description:
+      "Varian CloseButton berukuran ringkas (`2xs`, bulat, `subtle`) khusus untuk header overlay, drawer, atau modal.",
+    importPath:
+      'import { HeaderCloseButton } from "@/design-system/components/button/close-button/close-button";',
+    component: HeaderCloseButton,
+    defaultProps: {},
+    propsSpec: [
+      {
+        name: "aria-label",
+        type: "string",
+        description: "Label untuk screen reader.",
+      },
+      {
+        name: "...IconButtonProps",
+        type: "IconButtonProps",
+        description: "Menerima seluruh props IconButton.",
+      },
+    ],
+    generateCode: () => `<HeaderContainer position={"relative"} justify={"flex-end"}>
+  <Heading
+    size={"sm"}
+    position={"absolute"}
+    left={"50%"}
+    transform={"translateX(-50%)"}
+  >
+    {"Judul Header"}
+  </Heading>
+  <HeaderCloseButton aria-label={"Tutup"} />
+</HeaderContainer>`,
+    renderPlayground: () => (
+      <Box
+        w={"full"}
+        maxW={"420px"}
+        border={"1px solid"}
+        borderColor={"border.subtle"}
+        rounded={"md"}
+        bg={"bg.panel"}
+      >
+        <HeaderContainer position={"relative"} justify={"flex-end"}>
+          <Heading
+            size={"sm"}
+            position={"absolute"}
+            left={"50%"}
+            transform={"translateX(-50%)"}
+          >
+            {"Judul Header"}
+          </Heading>
+          <HeaderCloseButton aria-label={"Tutup"} />
+        </HeaderContainer>
+      </Box>
     ),
   },
 };

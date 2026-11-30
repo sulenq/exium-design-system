@@ -65,6 +65,7 @@ export const DS_NAV_GROUPS_LIST: NavGroup<DsNavKey>[] = [
           { key: "button_group" },
           { key: "clipboard" },
           { key: "close_button" },
+          { key: "header_close_button" },
           { key: "color_mode" },
         ],
       },

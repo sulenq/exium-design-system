@@ -363,6 +363,10 @@ export const DS_NAVS_MAP = {
     icon: XCircleIcon,
     title: "CloseButton",
   },
+  header_close_button: {
+    icon: XCircleIcon,
+    title: "HeaderCloseButton",
+  },
   toggle_tip: {
     icon: InfoIcon,
     title: "ToggleTip",

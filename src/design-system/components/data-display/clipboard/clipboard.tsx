@@ -47,7 +47,7 @@ const ClipboardIndicator = (props: ClipboardIndicatorProps) => {
 };
 
 const ClipboardInput = (props: ClipboardInputProps) => {
-  return <ChakraClipboard.Input {...props} />;
+  return <ChakraClipboard.Input bg={"bg.body"} {...props} />;
 };
 
 const ClipboardLabel = (props: ClipboardLabelProps) => {
