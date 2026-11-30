@@ -8,7 +8,14 @@ import { forwardRef } from "react";
 export const Heading = forwardRef<HTMLHeadingElement, HeadingProps>(
   (props, ref) => {
     // Props
-    const { children, lineClamp, minW = 0, minWidth, ...restProps } = props;
+    const {
+      children,
+      lineClamp,
+      noTooltip = false,
+      minW = 0,
+      minWidth,
+      ...restProps
+    } = props;
 
     const resolvedMinW = minWidth ?? minW;
 
@@ -33,7 +40,7 @@ export const Heading = forwardRef<HTMLHeadingElement, HeadingProps>(
       </ChakraHeading>
     );
 
-    if (lineClamp !== undefined && lineClamp !== null) {
+    if (lineClamp !== undefined && lineClamp !== null && !noTooltip) {
       return (
         <Tooltip
           content={children}
