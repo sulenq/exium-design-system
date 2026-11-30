@@ -4,7 +4,7 @@ import type { FocusSelectOption } from "@/design-system/components/input/focus-s
 import type { SelectOption } from "@/design-system/components/input/select/select.type";
 import { FocusSelectInput } from "@/design-system/components/input/focus-select/focus-select";
 import SelectInput from "@/design-system/components/input/select/select";
-import { Box } from "@/design-system/components/layout/box/box";
+import { Box, Circle } from "@/design-system/components/layout/box/box";
 import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { P } from "@/design-system/components/typography/p/p";
 import { COLOR_PALETTES_LIST } from "@/design-system/constants/colors";
@@ -33,16 +33,7 @@ export const ColorPaletteSelect = (props: ColorPaletteSelectProps) => {
       label: c.label,
       value: c.palette,
       description: c.palette,
-      startElement: (
-        <Box
-          boxSize={3.5}
-          rounded={"full"}
-          bg={c.primaryHex}
-          flexShrink={0}
-          border={"1px solid"}
-          borderColor={"blackAlpha.200"}
-        />
-      ),
+      startElement: <Circle flexShrink={0} boxSize={3.5} bg={c.primaryHex} />,
     }));
   }, []);
 

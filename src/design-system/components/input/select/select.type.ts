@@ -37,7 +37,9 @@ export type SelectProps = Omit<
   portalled?: boolean;
   portalRef?: RefObject<HTMLElement | null>;
   suffixLabel?: ReactNode;
-  triggerRender?: ReactNode | ((params: SelectTriggerRenderParams) => ReactNode);
+  triggerRender?:
+    | ReactNode
+    | ((params: SelectTriggerRenderParams) => ReactNode);
   renderOption?: (option: SelectOption) => ReactNode;
   contentProps?: Partial<ChakraSelect.ContentProps>;
   isFetching?: boolean;
@@ -50,4 +52,3 @@ export type SelectProps = Omit<
   modalKey?: string;
   floatingLabel?: boolean;
 };
-
