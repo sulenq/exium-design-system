@@ -309,11 +309,11 @@ export const FocusAlertView = (props: FocusAlertViewProps) => {
         <Circle
           size={"76px"}
           pos={"relative"}
-          bg={`${resolvedColorPalette}.muted/40`}
+          bg={`${resolvedColorPalette}.muted`}
           color={`${resolvedColorPalette}.fg`}
         >
           <AbsoluteCenter>
-            <Circle size={"52px"} bg={`${resolvedColorPalette}.muted`} />
+            <Circle size={"52px"} bg={`${resolvedColorPalette}.emphasized`} />
           </AbsoluteCenter>
 
           <Center zIndex={2}>
@@ -396,7 +396,7 @@ const FocusAlertContent = (props: FocusAlertContentProps) => {
   const resolved =
     (variant ? FOCUS_ALERT_VARIANTS_MAP[variant] : undefined) ?? fallback;
   const resolvedColorPalette = colorPalette ?? resolved.colorPalette;
-  const resolvedDoneLabel = doneLabel ?? t["action.confirm"]();
+  const resolvedDoneLabel = doneLabel ?? t["action.close"]();
   const hasCancel = Boolean(cancelLabel || onCancel);
   const resolvedCancelLabel = cancelLabel ?? t["action.cancel"]();
 
