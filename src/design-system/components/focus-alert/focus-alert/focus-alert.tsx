@@ -29,7 +29,10 @@ import {
   XIcon,
   LightningIcon as ZapIcon,
 } from "@phosphor-icons/react";
-import { AbsoluteCenter } from "@/design-system/components/layout/center/center";
+import {
+  AbsoluteCenter,
+  Center,
+} from "@/design-system/components/layout/center/center";
 
 export const FocusAlertItem = (props: FocusAlertItemProps) => {
   // Props
@@ -306,27 +309,30 @@ export const FocusAlertView = (props: FocusAlertViewProps) => {
         <Circle
           size={"76px"}
           pos={"relative"}
-          bg={`${resolvedColorPalette}.muted`}
+          bg={`${resolvedColorPalette}.muted/40`}
           color={`${resolvedColorPalette}.fg`}
-          border={"12px solid"}
-          borderColor={`${resolvedColorPalette}.subtle`}
-          // my={"32px"}
         >
-          {icon ? (
-            isValidElement(icon) ? (
-              icon
+          <AbsoluteCenter>
+            <Circle size={"52px"} bg={`${resolvedColorPalette}.muted`} />
+          </AbsoluteCenter>
+
+          <Center zIndex={2}>
+            {icon ? (
+              isValidElement(icon) ? (
+                icon
+              ) : (
+                <AppIcon icon={icon as ComponentType} size={"lg"} />
+              )
+            ) : emoji ? (
+              <Emoji
+                variant={emoji}
+                colorPalette={resolvedColorPalette}
+                boxSize={28}
+              />
             ) : (
-              <AppIcon icon={icon as ComponentType} size={"lg"} />
-            )
-          ) : emoji ? (
-            <Emoji
-              variant={emoji}
-              colorPalette={resolvedColorPalette}
-              boxSize={28}
-            />
-          ) : (
-            <AppIcon icon={resolved.icon} size={"lg"} />
-          )}
+              <AppIcon icon={resolved.icon} size={"lg"} />
+            )}
+          </Center>
         </Circle>
       </Box>
 
@@ -407,12 +413,12 @@ const FocusAlertContent = (props: FocusAlertContentProps) => {
         position={"absolute"}
         top={0}
         insetX={0}
-        h={"110px"}
+        h={"200px"}
         pointerEvents={"none"}
         zIndex={0}
-        backgroundImage={`radial-gradient(ellipse 85% 80% at 50% 60%, transparent 42%, color-mix(in srgb, var(--chakra-colors-${resolvedColorPalette}-solid) 14%, transparent) 100%)`}
-        maskImage={"linear-gradient(to bottom, black 25%, transparent 90%)"}
+        backgroundImage={`radial-gradient(ellipse 85% 80% at 50% 0%, color-mix(in srgb, var(--chakra-colors-${resolvedColorPalette}-solid) 14%, transparent) 0%, transparent 100%)`}
       />
+
       <Modal.Body pt={6} pb={4} position={"relative"} zIndex={1}>
         <FocusAlertView
           variant={variant}
