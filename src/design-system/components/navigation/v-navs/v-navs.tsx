@@ -170,6 +170,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
         positioning={{
           placement: "right",
         }}
+        openDelay={0}
       >
         <NavButton
           aria-label={navTitle}
@@ -203,7 +204,14 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
           gutter: 8,
         }}
       >
-        <Menu.Trigger asChild>
+        <Tooltip
+          content={navTitle}
+          positioning={{
+            placement: "right",
+          }}
+          openDelay={0}
+        >
+          <Menu.Trigger asChild>
           <NavButton
             aria-label={navTitle}
             variant={"ghost"}
@@ -230,7 +238,8 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
               }
             />
           </NavButton>
-        </Menu.Trigger>
+          </Menu.Trigger>
+        </Tooltip>
 
         <Menu.Content minW={"180px"}>
           <Menu.ItemGroup>
@@ -313,6 +322,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
               fontWeight={isActive ? "semibold" : "medium"}
               color={isActive ? `${theme.colorPalette}.fg` : undefined}
               lineClamp={1}
+              noTooltip={true}
             >
               {navTitle}
             </P>
@@ -335,6 +345,12 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
           bg: "transparent",
         }}
       >
+        <Tooltip
+          content={navTitle}
+          positioning={{
+            placement: "right",
+          }}
+        >
         <NavButton
           aria-expanded={opened}
           size={"md"}
@@ -377,6 +393,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
                 : undefined
             }
             lineClamp={1}
+            noTooltip={true}
           >
             {navTitle}
           </P>
@@ -394,6 +411,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
             transition={"transform 150ms ease"}
           />
         </NavButton>
+        </Tooltip>
       </Collapsible.Trigger>
 
       <Collapsible.Content>

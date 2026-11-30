@@ -16,6 +16,7 @@ export const P = forwardRef<HTMLParagraphElement, PProps>(
     const {
       children = "",
       lineClamp,
+      noTooltip = false,
       minW = 0,
       minWidth,
       ...restProps
@@ -63,7 +64,7 @@ export const P = forwardRef<HTMLParagraphElement, PProps>(
       </Text>
     );
 
-    if (lineClamp !== undefined && lineClamp !== null) {
+    if (lineClamp !== undefined && lineClamp !== null && !noTooltip) {
       return (
         <Tooltip
           content={children}

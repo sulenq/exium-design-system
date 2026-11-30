@@ -6,6 +6,7 @@ export type PProps = TextProps & {
   href?: string;
   target?: string;
   rel?: string;
+  noTooltip?: boolean;
 };
 
 export type TNumProps = {
