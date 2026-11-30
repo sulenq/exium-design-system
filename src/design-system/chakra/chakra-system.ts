@@ -177,7 +177,7 @@ export const chakraConfig = defineConfig({
         },
 
         grey: {
-          50: { value: "#f7f7f8" },
+          50: { value: "#edeff1" },
           100: { value: "#e3e6e8" },
           200: { value: "#ccd1d6" },
           300: { value: "#b2b9c2" },

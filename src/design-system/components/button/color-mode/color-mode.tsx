@@ -12,16 +12,14 @@ import type { MouseEvent } from "react";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 
-const GROW_DURATION_MS = 380;
-const FADE_OUT_DURATION_MS = 220;
+const GROW_DURATION_MS = 500;
+const FADE_OUT_DURATION_MS = 250;
 
 const growCircle = keyframes`
   from {
-    opacity: 0;
     transform: translate(-50%, -50%) scale(0);
   }
   to {
-    opacity: 1;
     transform: translate(-50%, -50%) scale(1.5);
   }
 `;
