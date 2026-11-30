@@ -132,7 +132,8 @@ const SlideToConfirm = (props: SlideToConfirmProps) => {
         h={"fit"}
         // p={1}
         rounded={theme.radii.component}
-        bg={`linear-gradient(to right, {colors.${colorPalette}.solid}, ${tintLight(`${colorPalette}.solid`, 20)})`}
+        // bg={`linear-gradient(to right, {colors.${colorPalette}.solid}, ${tintLight(`${colorPalette}.solid`, 15)})`}
+        bg={`radial-gradient(ellipse at 50% 100%, ${tintLight(`${colorPalette}.solid`, 20)}, {colors.${colorPalette}.solid} 75%)`}
         transition={
           isDragging ? "none" : "width 220ms cubic-bezier(0.22, 1, 0.36, 1)"
         }

@@ -152,8 +152,8 @@ export const chakraConfig = defineConfig({
         bodyLight: { value: "#f7f7f7" },
         bodyDark: { value: "#1b1b1b" },
 
-        bodyLightAlpha: { value: "#f7f7f7bf" },
-        bodyDarkAlpha: { value: "#1b1b1bbf" },
+        bodyLightAlpha: { value: "rgba(247, 247, 247, 0.75)" },
+        bodyDarkAlpha: { value: "rgba(27, 27, 27, 0.75)" },
 
         an0: { value: "#6b72800f" },
         an1: { value: "#6b72801f" },

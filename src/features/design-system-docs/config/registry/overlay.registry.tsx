@@ -512,6 +512,7 @@ export const OVERLAY_DOCS: Record<string, ComponentDocSpec> = {
                 <Modal.Trigger asChild>
                   <Button variant={"outline"}>Buka Modal Adaptif</Button>
                 </Modal.Trigger>
+
                 <Modal.Content>
                   <Modal.Header>
                     <Modal.Title
@@ -522,6 +523,7 @@ export const OVERLAY_DOCS: Record<string, ComponentDocSpec> = {
                       Exium Adaptive Modal (Parent)
                     </Modal.Title>
                   </Modal.Header>
+
                   <Modal.Body>
                     <VStack gap={4}>
                       <P color={"fg.muted"}>
@@ -530,20 +532,19 @@ export const OVERLAY_DOCS: Record<string, ComponentDocSpec> = {
                         bertransformasi menjadi Drawer geser bawah pada layar
                         ponsel.
                       </P>
+
                       <P color={"fg.muted"}>
                         Coba buka child modal bersarang (nested) di bawah ini
                         untuk menguji urutan z-index, stack backdrop, dan
                         ketahanan saat browser di-refresh.
                       </P>
-                      <Button
-                        variant={"solid"}
-                        primary
-                        onClick={() => childModal.open()}
-                      >
+
+                      <Button primary onClick={() => childModal.open()}>
                         Buka Nested Child Modal
                       </Button>
                     </VStack>
                   </Modal.Body>
+
                   <Modal.Footer>
                     <Button w={"full"} variant={"outline"} onClick={close}>
                       Tutup Modal Parent
@@ -601,6 +602,7 @@ export const OVERLAY_DOCS: Record<string, ComponentDocSpec> = {
             </>
           );
         };
+
         return (
           <ModalPlaygroundDemo
             size={
@@ -630,13 +632,15 @@ export const OVERLAY_DOCS: Record<string, ComponentDocSpec> = {
       {
         name: "onOpenChange",
         type: "(details: { open: boolean }) => void",
-        description: "Dipanggil saat bar ditutup, misalnya lewat CloseTrigger atau Escape.",
+        description:
+          "Dipanggil saat bar ditutup, misalnya lewat CloseTrigger atau Escape.",
       },
     ],
     a11y: {
       keyboardNav: [{ key: "Escape", action: "Tutup bar." }],
     },
-    generateCode: () => `<ActionBar.Root open={open} onOpenChange={(e) => setOpen(e.open)}>
+    generateCode:
+      () => `<ActionBar.Root open={open} onOpenChange={(e) => setOpen(e.open)}>
   <ActionBar.Positioner>
     <ActionBar.Content>
       <P fontSize={"sm"} px={2}>{"3 ternak dipilih"}</P>
@@ -648,39 +652,43 @@ export const OVERLAY_DOCS: Record<string, ComponentDocSpec> = {
     </ActionBar.Content>
   </ActionBar.Positioner>
 </ActionBar.Root>`,
-    renderPlayground: () => (() => {
-const ActionBarPlaygroundDemo = () => {
-  // States
-  const [open, setOpen] = useState(false);
+    renderPlayground: () =>
+      (() => {
+        const ActionBarPlaygroundDemo = () => {
+          // States
+          const [open, setOpen] = useState(false);
 
-  return (
-    <>
-      <Button variant={"outline"} onClick={() => setOpen((prev) => !prev)}>
-        {open ? "Tutup ActionBar" : "Buka ActionBar (3 dipilih)"}
-      </Button>
-      <ActionBar.Root
-        open={open}
-        onOpenChange={(e) => setOpen(e.open)}
-        closeOnInteractOutside={false}
-      >
-        <ActionBar.Positioner>
-          <ActionBar.Content>
-            <P fontSize={"sm"} px={2}>
-              {"3 ternak dipilih"}
-            </P>
-            <ActionBar.Separator />
-            <Button size={"sm"}>{"Jadwalkan vaksin"}</Button>
-            <ActionBar.CloseTrigger asChild>
-              <CloseButton size={"sm"} />
-            </ActionBar.CloseTrigger>
-          </ActionBar.Content>
-        </ActionBar.Positioner>
-      </ActionBar.Root>
-    </>
-  );
-};
-return <ActionBarPlaygroundDemo />;
-})(),
+          return (
+            <>
+              <Button
+                variant={"outline"}
+                onClick={() => setOpen((prev) => !prev)}
+              >
+                {open ? "Tutup ActionBar" : "Buka ActionBar (3 dipilih)"}
+              </Button>
+              <ActionBar.Root
+                open={open}
+                onOpenChange={(e) => setOpen(e.open)}
+                closeOnInteractOutside={false}
+              >
+                <ActionBar.Positioner>
+                  <ActionBar.Content>
+                    <P fontSize={"sm"} px={2}>
+                      {"3 ternak dipilih"}
+                    </P>
+                    <ActionBar.Separator />
+                    <Button size={"sm"}>{"Jadwalkan vaksin"}</Button>
+                    <ActionBar.CloseTrigger asChild>
+                      <CloseButton size={"sm"} />
+                    </ActionBar.CloseTrigger>
+                  </ActionBar.Content>
+                </ActionBar.Positioner>
+              </ActionBar.Root>
+            </>
+          );
+        };
+        return <ActionBarPlaygroundDemo />;
+      })(),
   },
 
   cursor_tooltip: {
@@ -731,8 +739,18 @@ return <ActionBarPlaygroundDemo />;
 </CursorTooltip>`;
     },
     renderPlayground: (props) => (
-      <CursorTooltip content={String(props.content ?? "")} openDelay={Number(props.openDelay) || 0}>
-        <Center w={"full"} maxW={"420px"} h={"180px"} bg={"bg.subtle"} rounded={"md"} cursor={"crosshair"}>
+      <CursorTooltip
+        content={String(props.content ?? "")}
+        openDelay={Number(props.openDelay) || 0}
+      >
+        <Center
+          w={"full"}
+          maxW={"420px"}
+          h={"180px"}
+          bg={"bg.subtle"}
+          rounded={"md"}
+          cursor={"crosshair"}
+        >
           <VStack gap={1}>
             <P fontSize={"sm"}>{"Arahkan kursor ke area ini"}</P>
           </VStack>

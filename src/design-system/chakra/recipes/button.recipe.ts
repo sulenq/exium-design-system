@@ -109,14 +109,16 @@ export const buttonRecipe = defineRecipe({
 
         _hover: {
           bg: {
-            base: "rgba(255, 255, 255, 0.28)",
-            _dark: "rgba(255, 255, 255, 0.12)",
+            base: "rgba(255, 255, 255, 0.75)",
+            _dark: "rgba(37, 37, 37, 0.75)",
+            // base: "rgba(255, 255, 255, 0.28)",
+            // _dark: "rgba(255, 255, 255, 0.12)",
           },
-          boxShadow: {
-            base: "inset 0 1px 0 0 #ffffff, 0 2px 8px rgba(0, 0, 0, 0.08)",
-            _dark:
-              "inset 0 1px 0 0 rgba(255, 255, 255, 0.3), 0 2px 8px rgba(0, 0, 0, 0.28)",
-          },
+          // boxShadow: {
+          //   base: "inset 0 1px 0 0 #ffffff, 0 2px 8px rgba(0, 0, 0, 0.08)",
+          //   _dark:
+          //     "inset 0 1px 0 0 rgba(255, 255, 255, 0.3), 0 2px 8px rgba(0, 0, 0, 0.28)",
+          // },
         },
         _active: {
           bg: {
