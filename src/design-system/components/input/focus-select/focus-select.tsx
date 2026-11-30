@@ -1,6 +1,11 @@
 // src/design-system/components/input/focus-select/focus-select.tsx
 
+import { chakra } from "@chakra-ui/react";
 import { Button } from "@/design-system/components/button/button/button";
+import {
+  CLICKY_STYLE_PROPS,
+  applyClickyScale,
+} from "@/shared/constants/styles";
 import { Loader } from "@/design-system/components/feedback/loader/loader";
 import { Skeleton } from "@/design-system/components/feedback/skeleton/skeleton";
 import { StateNoResult } from "@/design-system/components/feedback/state-no-result/state.no-result";
@@ -29,7 +34,7 @@ import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
 import { isEmptyArray } from "@/shared/utils/data/array";
 import {
-  CaretUpDownIcon,
+  CaretDownIcon,
   CheckIcon,
   PlusIcon,
   XCircleIcon,
@@ -69,7 +74,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
     autoFocusSearch = false,
     size = "md",
     variant = "outline",
-    w = "full",
+    w = "fit",
     suffixLabel,
     triggerRender,
     children,
@@ -224,34 +229,52 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
     }
 
     return (
-      <Button
-        variant={variant}
-        size={size}
+      <chakra.button
+        type={"button"}
         position={"relative"}
+        display={"flex"}
         alignItems={"center"}
         justifyContent={"space-between"}
         w={w}
+        minW={0}
         maxW={"full"}
+        h={size === "sm" ? 8 : size === "lg" ? 12 : 10}
         px={3}
-        pr={clearable && currentValue && !disabled ? "60px" : "36px"}
-        disabled={disabled || isFetchingLoading}
-        fontWeight={"normal"}
+        pr={clearable && currentValue && !disabled ? "52px" : "36px"}
+        rounded={theme.radii.component}
+        border={variant === "outline" ? "1px solid" : undefined}
+        borderColor={variant === "outline" ? "border" : undefined}
+        bg={"transparent"}
+        _hover={variant === "ghost" ? { bg: "bg.subtle" } : undefined}
+        cursor={disabled || isFetchingLoading ? "not-allowed" : "pointer"}
+        opacity={disabled ? 0.5 : 1}
+        textAlign={"start"}
+        aria-disabled={disabled || isFetchingLoading || undefined}
         data-has-value={currentValue ? "true" : "false"}
         data-manual-float={"true"}
         data-floated={isLabelFloating ? "true" : undefined}
-        css={isFloatingField && floatingLabel ? floatingLabelWrapperCss : undefined}
-        {...(isFloatingField && {
-          h: "48px",
-          pt: floatingLabel ? "22px" : 0,
-          pb: floatingLabel ? "2px" : 0,
-        })}
+        css={
+          isFloatingField && floatingLabel ? floatingLabelWrapperCss : undefined
+        }
+        {...(isFloatingField &&
+          floatingLabel && {
+            h: "48px",
+            pt: "22px",
+            pb: "2px",
+          })}
+        {...CLICKY_STYLE_PROPS}
         {...restProps}
+        onPointerDown={(e) => {
+          if (!disabled && !isFetchingLoading) {
+            applyClickyScale(e.currentTarget);
+          }
+        }}
       >
         {isFloatingField && floatingLabel && (
           <FloatingLabel label={floatingLabel} optional={isOptional} />
         )}
 
-        <HStack gap={3} flex={1} minW={0} justify={"start"} pe={6}>
+        <HStack flex={1} minW={0} gap={2} align={"center"}>
           {isFetchingLoading && !currentValue ? (
             <Skeleton
               h={"16px"}
@@ -268,10 +291,16 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
               )}
 
               <P
-                color={selectedOption ? "fg.default" : "fg.subtle"}
-                truncate
+                minH={"20px"}
+                maxH={"20px"}
+                lineHeight={"20px"}
+                whiteSpace={"nowrap"}
+                overflow={"hidden"}
+                textOverflow={"ellipsis"}
+                display={"inline-block"}
                 minW={0}
-                maxW={"full"}
+                fontSize={props?.fontSize ?? "md"}
+                color={selectedOption ? "fg" : "fg.subtle"}
                 data-placeholder={!selectedOption ? "true" : undefined}
                 opacity={
                   isFloatingField && floatingLabel && !selectedOption ? 0 : 1
@@ -280,7 +309,9 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
                 {selectedOption?.label ?? placeholder}
               </P>
 
-              {suffixLabel && <P>{suffixLabel}</P>}
+              {suffixLabel && (
+                <P fontSize={props?.fontSize ?? "md"}>{suffixLabel}</P>
+              )}
             </>
           )}
         </HStack>
@@ -303,7 +334,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
               weight={"fill"}
               size={"md"}
               cursor={"pointer"}
-              color={"fg.muted"}
+              color={props?.color ?? "fg.muted"}
               mr={"-2px"}
               _hover={{ color: "fg" }}
               onPointerDown={(e) => {
@@ -314,14 +345,14 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
             />
           ) : (
             <AppIcon
-              icon={CaretUpDownIcon}
+              icon={CaretDownIcon}
               size={iconSize}
-              color={"fg"}
+              color={props?.color ?? "fg"}
               mr={"-2px"}
             />
           )}
         </HStack>
-      </Button>
+      </chakra.button>
     );
   };
 
@@ -448,8 +479,9 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
                 }}
                 disabled={!searchQuery.trim()}
               >
-                <HStack gap={3} align={"center"} flex={1} minW={0}>
+                <HStack gap={3} align={"center"} flex={1}>
                   <AppIcon icon={PlusIcon} size={"sm"} />
+
                   <P lineClamp={1}>
                     {searchQuery.trim()
                       ? searchQuery.trim()

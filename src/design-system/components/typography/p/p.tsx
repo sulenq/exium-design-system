@@ -13,7 +13,13 @@ import { useThemeStore } from "@/design-system/stores/theme-store";
 export const P = forwardRef<HTMLParagraphElement, PProps>(
   function P(props, ref) {
     // Props
-    const { children = "", lineClamp, minW = 0, minWidth, ...restProps } = props;
+    const {
+      children = "",
+      lineClamp,
+      minW = 0,
+      minWidth,
+      ...restProps
+    } = props;
 
     const resolvedMinW = minWidth ?? minW;
 
