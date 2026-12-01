@@ -17,6 +17,7 @@ export const QrCode = (props: QrCodeProps) => {
     size = "md",
     errorCorrection,
     overlay,
+    overlayProps,
     label,
     downloadable = false,
     downloadFileName = "qr-code.png",
@@ -59,10 +60,12 @@ export const QrCode = (props: QrCodeProps) => {
 
           {hasOverlay && (
             <ChakraQrCode.Overlay
-              p={"2px"}
+              // p={"2px"}
+              p={1}
               w={"fit"}
               h={"fit"}
               rounded={`calc(${theme.radii.component} - 4px)`}
+              {...overlayProps}
             >
               {overlay}
             </ChakraQrCode.Overlay>

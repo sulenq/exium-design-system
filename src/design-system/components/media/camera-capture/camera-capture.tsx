@@ -374,6 +374,8 @@ const CameraCaptureSession = (props: CameraCaptureSessionProps) => {
         role={"dialog"}
         aria-modal={"true"}
         aria-label={t["camera_capture.dialog_label"]()}
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         onKeyDown={(event) => {
           if (event.key === "Escape") handleClose();
         }}
