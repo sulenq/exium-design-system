@@ -34,6 +34,7 @@ import { formatByte } from "@/shared/utils/formatter/byte.formatter";
 import {
   FileUpload,
   useFieldContext,
+  useFieldsetContext,
   useFileUploadContext,
 } from "@chakra-ui/react";
 import { ArrowDownIcon, DotIcon, ImageBrokenIcon as ImageOffIcon, ArrowUUpLeftIcon as UndoIcon, UploadSimpleIcon as UploadIcon, XIcon } from "@phosphor-icons/react";
@@ -126,7 +127,11 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
 
     // Contexts
     const fieldContext = useFieldContext();
+    const fieldsetContext = useFieldsetContext();
     const isFieldInvalid = fieldContext?.invalid;
+    const isDisabled = Boolean(
+      disabled || fieldContext?.disabled || fieldsetContext?.disabled,
+    );
 
     // Refs
     const acceptedFilesRef = useRef<File[]>([]);
@@ -149,7 +154,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
         accept={accept}
         maxFiles={effectiveMaxFiles}
         maxFileSize={maxFileSize}
-        disabled={disabled || effectiveMaxFiles <= 0}
+        disabled={isDisabled || effectiveMaxFiles <= 0}
         w={"full"}
         alignItems={"stretch"}
         onFileReject={(details) => {
@@ -186,7 +191,7 @@ export const FileInput = forwardRef<HTMLInputElement, FileInputProps>(
           maxFiles={maxFiles}
           maxFileSize={maxFileSize}
           variant={variant}
-          disabled={disabled}
+          disabled={isDisabled}
           label={label}
           invalid={isFieldInvalid}
           effectiveMaxFiles={effectiveMaxFiles}
@@ -553,6 +558,8 @@ const FileItem = (props: FileItemProps) => {
       border={"1px solid"}
       borderColor={"border.subtle"}
       rounded={theme.radii.component}
+      opacity={disabled ? 0.5 : 1}
+      cursor={disabled ? "not-allowed" : undefined}
       {...restProps}
     >
       {previewUrl && isImageFile(mimeType) ? (

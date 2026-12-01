@@ -7,7 +7,11 @@ import type {
   CheckboxRootProps,
 } from "@/design-system/components/input/checkbox/checkbox.type";
 import { useThemeStore } from "@/design-system/stores/theme-store";
-import { Checkbox as ChakraCheckbox } from "@chakra-ui/react";
+import {
+  Checkbox as ChakraCheckbox,
+  useFieldContext,
+  useFieldsetContext,
+} from "@chakra-ui/react";
 import { createContext, useContext } from "react";
 
 const CheckboxContext = createContext<CheckboxContextValue>({
@@ -18,18 +22,27 @@ export const CheckboxRoot = (props: CheckboxRootProps) => {
   // Props
   const { children, variant = "subtle", ...restProps } = props;
 
+  // Contexts
+  const fieldContext = useFieldContext();
+  const fieldsetContext = useFieldsetContext();
+
   // Stores
   const { theme } = useThemeStore();
 
   // Derived Values
   const isSubtleVariant = variant === "subtle";
+  const isDisabled = Boolean(
+    restProps.disabled || fieldContext?.disabled || fieldsetContext?.disabled,
+  );
 
   return (
     <CheckboxContext.Provider value={{ isSubtleVariant }}>
       <ChakraCheckbox.Root
         colorPalette={theme.colorPalette}
         variant={variant}
+        _disabled={{ opacity: 0.5, cursor: "not-allowed" }}
         {...restProps}
+        disabled={isDisabled}
       >
         <ChakraCheckbox.HiddenInput />
         {children}
@@ -48,6 +61,7 @@ export const CheckboxControl = (props: CheckboxControlProps) => {
   return (
     <ChakraCheckbox.Control
       cursor={"pointer"}
+      _disabled={{ cursor: "not-allowed", opacity: 0.5 }}
       bg={isSubtleVariant ? "bg.muted" : undefined}
       _checked={
         isSubtleVariant

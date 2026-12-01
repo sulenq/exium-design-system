@@ -224,7 +224,7 @@ export const INPUTS_DOCS: Record<string, ComponentDocSpec> = {
               <Slider defaultValue={[50]} />
             </Field>
             <Field label={"Notifikasi"} variant={"default"}>
-              <Switch label={"Aktifkan notifikasi"} />
+              <Switch>{"Aktifkan notifikasi"}</Switch>
             </Field>
           </VStack>
         </Fieldset>
