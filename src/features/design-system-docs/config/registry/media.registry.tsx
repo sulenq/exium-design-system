@@ -19,6 +19,8 @@ export const MEDIA_DOCS: Record<string, ComponentDocSpec> = {
     defaultProps: {
       value: "https://exium-docs.vercel.app",
       size: "md",
+      variant: "square",
+      shape: "square",
       errorCorrection: "M",
       withLogo: false,
       colorPalette: "blue",
@@ -40,6 +42,22 @@ export const MEDIA_DOCS: Record<string, ComponentDocSpec> = {
         description: "Ukuran kode QR.",
         controlKind: "select",
         options: ["2xs", "xs", "sm", "md", "lg", "xl", "2xl"],
+      },
+      {
+        name: "variant",
+        type: '"square" | "circle"',
+        defaultValue: "square",
+        description: "Bentuk container QR Code.",
+        controlKind: "select",
+        options: ["square", "circle"],
+      },
+      {
+        name: "shape",
+        type: '"square" | "circle"',
+        defaultValue: "square",
+        description: "Bentuk titik modul di dalam QR Code.",
+        controlKind: "select",
+        options: ["square", "circle"],
       },
       {
         name: "withLogo",
@@ -102,15 +120,19 @@ export const MEDIA_DOCS: Record<string, ComponentDocSpec> = {
       <QrCode
         value={String(props.value || "https://exium-docs.vercel.app")}
         size={(props.size as QrCodeSize) || "md"}
+        variant={(props.variant as "square" | "circle") || "square"}
+        shape={(props.shape as "square" | "circle") || "square"}
         errorCorrection={
           (props.errorCorrection as QrCodeErrorCorrection) || "M"
         }
+        colorPalette={String(props.colorPalette || "blue")}
         color={`${String(props.colorPalette || "blue")}.solid`}
         overlay={
           props.withLogo ? (
             <Logo
               boxSize={20}
-              color={`${String(props.colorPalette || "blue")}.solid`}
+              colorPalette={String(props.colorPalette || "blue")}
+        color={`${String(props.colorPalette || "blue")}.solid`}
             />
           ) : undefined
         }
