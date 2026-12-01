@@ -37,6 +37,8 @@ export function useBounceDrag<T extends HTMLElement = HTMLElement>(
     if (!el) return;
     el.style.setProperty("--bounce-x", "0px");
     el.style.setProperty("--bounce-y", "0px");
+    el.style.setProperty("--bounce-scale-x", "1");
+    el.style.setProperty("--bounce-scale-y", "1");
   }, [targetRef]);
 
   // Handlers
@@ -83,8 +85,16 @@ export function useBounceDrag<T extends HTMLElement = HTMLElement>(
         clampedY = Math.max(-maxOffset, rawDiffY);
       }
 
+      const ratioX = maxOffset > 0 ? Math.abs(clampedX) / maxOffset : 0;
+      const ratioY = maxOffset > 0 ? Math.abs(clampedY) / maxOffset : 0;
+      const maxStretch = 0.04;
+      const scaleX = 1 + (ratioX - ratioY) * maxStretch;
+      const scaleY = 1 + (ratioY - ratioX) * maxStretch;
+
       el.style.setProperty("--bounce-x", `${clampedX}px`);
       el.style.setProperty("--bounce-y", `${clampedY}px`);
+      el.style.setProperty("--bounce-scale-x", scaleX.toFixed(4));
+      el.style.setProperty("--bounce-scale-y", scaleY.toFixed(4));
     };
 
     const handleGlobalPointerUp = () => {

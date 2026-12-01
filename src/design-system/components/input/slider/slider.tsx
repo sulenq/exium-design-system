@@ -71,7 +71,9 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
           // h={"20px"}
           data-active={isHolding ? "" : undefined}
           cursor={"pointer"}
-          transform={"translate(var(--bounce-x, 0px), var(--bounce-y, 0px))"}
+          transform={
+            "translate(var(--bounce-x, 0px), var(--bounce-y, 0px)) scaleX(var(--bounce-scale-x, 1)) scaleY(var(--bounce-scale-y, 1))"
+          }
           transition={
             isHolding
               ? "transform 80ms ease-out"
