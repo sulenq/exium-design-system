@@ -18,6 +18,8 @@ import { WifiSlashIcon as WifiOffIcon } from "@phosphor-icons/react";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+let lastOnlineToastAt = 0;
+
 export const OfflineAlert = (props: OfflineAlertProps) => {
   // Props
   const { persistent = false } = props;
@@ -52,12 +54,16 @@ export const OfflineAlert = (props: OfflineAlertProps) => {
   }, [triggerAlert]);
 
   const handleOnline = useCallback(() => {
+    if (!isOfflineRef.current) return;
     isOfflineRef.current = false;
     setIsOffline(false);
     if (hideTimerRef.current) {
       clearTimeout(hideTimerRef.current);
     }
     setIsVisible(false);
+    const now = Date.now();
+    if (now - lastOnlineToastAt < 1000) return;
+    lastOnlineToastAt = now;
     toast.create({
       variant: "success",
       title: t["offline_alert.back_online"](),

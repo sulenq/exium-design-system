@@ -53,7 +53,7 @@ export default function SelectInput(props: SelectProps) {
     placeholder = "",
     clearable = true,
     size = "md",
-    iconSize = "sm",
+    iconSize = "md",
     portalled = true,
     portalRef,
     suffixLabel,

@@ -53,18 +53,9 @@ export const BRANDING_DOCS: Record<string, ComponentDocSpec> = {
       'import { BrandWatermark } from "@/design-system/components/branding/brand-watermark/brand-watermark";',
     component: BrandWatermark,
     defaultProps: {
-      textAlign: "center",
       color: "fg.muted",
     },
     propsSpec: [
-      {
-        name: "textAlign",
-        type: '"left" | "center" | "right"',
-        defaultValue: "center",
-        description: "Pensejajaran horizontal teks watermark.",
-        controlKind: "select",
-        options: ["left", "center", "right"],
-      },
       {
         name: "color",
         type: "string",
@@ -84,15 +75,11 @@ export const BRANDING_DOCS: Record<string, ComponentDocSpec> = {
       },
     ],
     generateCode: (props) => {
-      const align = String(props.textAlign || "center");
       const color = String(props.color || "fg.muted");
-      return `<BrandWatermark textAlign={"${align}"} color={"${color}"} />`;
+      return `<BrandWatermark color={"${color}"} />`;
     },
     renderPlayground: (props) => (
-      <BrandWatermark
-        textAlign={(props.textAlign as "left" | "center" | "right") || "center"}
-        color={String(props.color || "fg.muted")}
-      />
+      <BrandWatermark color={String(props.color || "fg.muted")} />
     ),
   },
 };

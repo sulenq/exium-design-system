@@ -3,7 +3,11 @@
 import type { RadioInputProps } from "@/design-system/components/input/radio-input/radio-input.type";
 import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { useThemeStore } from "@/design-system/stores/theme-store";
-import { RadioGroup as ChakraRadioGroup } from "@chakra-ui/react";
+import {
+  RadioGroup as ChakraRadioGroup,
+  useFieldContext,
+  useFieldsetContext,
+} from "@chakra-ui/react";
 import * as React from "react";
 
 export const RadioInput = React.forwardRef<HTMLInputElement, RadioInputProps>(
@@ -11,14 +15,24 @@ export const RadioInput = React.forwardRef<HTMLInputElement, RadioInputProps>(
     // Props
     const { options, itemProps, itemControlProps, ...restProps } = props;
 
+    // Contexts
+    const fieldContext = useFieldContext();
+    const fieldsetContext = useFieldsetContext();
+
     // Stores
     const { theme } = useThemeStore();
+
+    // Derived Values
+    const isDisabled = Boolean(
+      restProps.disabled || fieldContext?.disabled || fieldsetContext?.disabled,
+    );
 
     return (
       <ChakraRadioGroup.Root
         ref={ref}
         colorPalette={theme.colorPalette}
         {...restProps}
+        disabled={isDisabled}
       >
         <HStack wrap={"wrap"} gap={8}>
           {options.map((option) => (
@@ -26,7 +40,8 @@ export const RadioInput = React.forwardRef<HTMLInputElement, RadioInputProps>(
               key={option.value}
               value={option.value}
               disabled={option.disabled}
-              cursor={"pointer"}
+              cursor={isDisabled || option.disabled ? "not-allowed" : "pointer"}
+              opacity={isDisabled || option.disabled ? 0.5 : undefined}
               {...itemProps}
             >
               <ChakraRadioGroup.ItemHiddenInput />
