@@ -5,7 +5,11 @@ import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { useBounceDrag } from "@/design-system/hooks/use-bounce-drag";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { tintLight } from "@/shared/utils/style/color";
-import { Slider as ChakraSlider } from "@chakra-ui/react";
+import {
+  Slider as ChakraSlider,
+  useFieldContext,
+  useFieldsetContext,
+} from "@chakra-ui/react";
 import { forwardRef } from "react";
 
 export const Slider = forwardRef<HTMLDivElement, SliderProps>(
@@ -34,8 +38,15 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
     // Stores
     const { theme } = useThemeStore();
 
+    // Contexts
+    const fieldContext = useFieldContext();
+    const fieldsetContext = useFieldsetContext();
+
     // Derived Values
     const hasMarks = marks && marks.length > 0;
+    const isDisabled = Boolean(
+      restProps.disabled || fieldContext?.disabled || fieldsetContext?.disabled,
+    );
 
     return (
       <ChakraSlider.Root
@@ -45,6 +56,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
         colorPalette={theme.colorPalette}
         // css={{ "--slider-thumb-size": isHolding ? "16px" : "12px" }}
         {...restProps}
+        disabled={isDisabled}
       >
         {(label || showValue) && (
           <HStack justify={"space-between"} mb={1}>
@@ -110,16 +122,18 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
             </ChakraSlider.Context>
           </ChakraSlider.Track>
 
-          <ChakraSlider.Thumb
-            index={0}
-            transition={
-              "width 0.18s cubic-bezier(0.4, 0, 0.2, 1), height 0.18s cubic-bezier(0.4, 0, 0.2, 1)"
-            }
-            borderColor={`${theme.colorPalette}.fg`}
-            onPointerDown={handlePointerDown}
-            onPointerUp={handlePointerUp}
-            onPointerCancel={handlePointerUp}
-          />
+          {!isDisabled && (
+            <ChakraSlider.Thumb
+              index={0}
+              transition={
+                "width 0.18s cubic-bezier(0.4, 0, 0.2, 1), height 0.18s cubic-bezier(0.4, 0, 0.2, 1)"
+              }
+              borderColor={`${theme.colorPalette}.fg`}
+              onPointerDown={handlePointerDown}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerUp}
+            />
+          )}
         </ChakraSlider.Control>
 
         {hasMarks && (

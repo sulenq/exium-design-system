@@ -6,4 +6,6 @@ import { create } from "zustand";
 export const useAppConfigStore = create<AppConfigStore>((set) => ({
   dateFormat: "dmy",
   setDateFormat: (dateFormat) => set({ dateFormat }),
+  numberFormat: "id-ID",
+  setNumberFormat: (numberFormat) => set({ numberFormat }),
 }));
