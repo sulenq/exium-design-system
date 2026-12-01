@@ -260,7 +260,7 @@ export const NumberInput = (props: NumberInputProps) => {
             boxShadow={"none !important"}
             bg={"transparent"}
             color={"fg.muted"}
-            rounded={"sm"}
+            rounded={`calc(${theme.radii.component})`}
             _hover={{ bg: "bg.muted" }}
             _active={{ bg: "bg.emphasized" }}
             _disabled={{ opacity: "0.5", bg: "transparent" }}
@@ -279,7 +279,7 @@ export const NumberInput = (props: NumberInputProps) => {
             boxShadow={"none !important"}
             bg={"transparent"}
             color={"fg.muted"}
-            rounded={"sm"}
+            rounded={`calc(${theme.radii.component})`}
             _hover={{ bg: "bg.muted" }}
             _active={{ bg: "bg.emphasized" }}
             _disabled={{ opacity: "0.5", bg: "transparent" }}
