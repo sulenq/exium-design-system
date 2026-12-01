@@ -160,16 +160,16 @@ export const QrCode = (props: QrCodeProps) => {
               id={gradId}
               gradientUnits={"userSpaceOnUse"}
               cx={gridSize / 2}
-              cy={0}
+              cy={gridSize}
               r={gridSize * 0.85}
             >
               <stop
                 offset={"0%"}
-                stopColor={`var(--chakra-colors-${resolvedColorPalette}-solid)`}
+                stopColor={`color-mix(in srgb, var(--chakra-colors-${resolvedColorPalette}-solid) 80%, white)`}
               />
               <stop
-                offset={"100%"}
-                stopColor={`color-mix(in srgb, var(--chakra-colors-${resolvedColorPalette}-solid) 65%, white)`}
+                offset={"75%"}
+                stopColor={`var(--chakra-colors-${resolvedColorPalette}-solid)`}
               />
             </radialGradient>
           </defs>

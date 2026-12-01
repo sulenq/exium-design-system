@@ -1,9 +1,9 @@
 // src/design-system/components/branding/logo/logo.tsx
 
 import { resolveSemanticColor } from "@/design-system/chakra/utils/chakra-system-resolver";
+import type { LogoProps } from "@/design-system/components/branding/logo/logo.type";
 import { useColorMode } from "@/design-system/hooks/use-color-mode";
 import { useThemeStore } from "@/design-system/stores/theme-store";
-import type { LogoProps } from "@/design-system/components/branding/logo/logo.type";
 import { Center } from "@chakra-ui/react";
 import { useId, useMemo } from "react";
 
@@ -48,14 +48,14 @@ export const Logo = (props: LogoProps) => {
             id={gradId}
             gradientUnits={"userSpaceOnUse"}
             cx={1322.37 / 2}
-            cy={0}
+            cy={1322.38}
             r={1322.38 * 0.85}
           >
-            <stop offset={"0%"} stopColor={resolvedColor} />
             <stop
-              offset={"100%"}
-              stopColor={`color-mix(in srgb, ${resolvedColor} 65%, white)`}
+              offset={"0%"}
+              stopColor={`color-mix(in srgb, ${resolvedColor} 80%, white)`}
             />
+            <stop offset={"75%"} stopColor={resolvedColor} />
           </radialGradient>
         </defs>
         <path
