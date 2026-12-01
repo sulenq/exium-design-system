@@ -1,6 +1,7 @@
 // src/design-system/components/media/qr-code/qr-code.type.ts
 
 import type { StackProps } from "@/design-system/components/layout/flex-box/flex-box.type";
+import type { QrCode as ChakraQrCode } from "@chakra-ui/react";
 import type { ReactNode } from "react";
 
 export type QrCodeSize = "2xs" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
@@ -16,6 +17,8 @@ export type QrCodeProps = Omit<StackProps, "children"> & {
   errorCorrection?: QrCodeErrorCorrection;
   /** Element centered on the code, e.g. a logo. Keep it small. */
   overlay?: ReactNode;
+  /** Props forwarded to the `ChakraQrCode.Overlay` wrapper. */
+  overlayProps?: Partial<ChakraQrCode.OverlayProps>;
   /** Accessible description. Default: localized "QR code". */
   label?: string;
   /** Show a download button below the code. */
