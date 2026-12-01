@@ -156,7 +156,6 @@ export const INPUTS_DOCS: Record<string, ComponentDocSpec> = {
             </Field>
             <Field label={"Select"}>
               <SelectInput
-                modalKey={"docs-select-playground"}
                 modalKey={"docs-field-select"}
                 options={[
                   { label: "Opsi A", value: "a" },
@@ -839,7 +838,6 @@ export const INPUTS_DOCS: Record<string, ComponentDocSpec> = {
             <Box w={"260px"}>
               <SelectInput
                 modalKey={"docs-select-playground"}
-                modalKey={"docs-field-select"}
                 placeholder={String(props.placeholder || "Pilih opsi...")}
                 size={(props.size as "sm" | "md" | "lg") || "md"}
                 disabled={Boolean(props.disabled)}

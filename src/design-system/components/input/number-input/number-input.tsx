@@ -15,6 +15,7 @@ import type {
 import { Box } from "@/design-system/components/layout/box/box";
 import { Group } from "@/design-system/components/layout/group/group";
 import { VISUALLY_HIDDEN_INPUT_STYLE } from "@/design-system/constants/css-preset";
+import { useAppConfigStore } from "@/design-system/stores/app-config-store";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { dispatchNativeInputEvent } from "@/shared/utils/dom/dispatch-native-input-event";
 import { mergeRefs } from "@/shared/utils/react/merge-refs";
@@ -128,11 +129,14 @@ export const NumberInput = (props: NumberInputProps) => {
     }
   }, []);
 
+  const numberFormat = useAppConfigStore((s) => s.numberFormat);
+
   const normalizedValue = normalizeNumberInputValue(value);
   const normalizedDefaultValue = normalizeNumberInputValue(defaultValue);
 
   const numberInputCore = (
     <ChakraNumberInput.Root
+      locale={restProps.locale ?? numberFormat}
       {...restProps}
       {...(normalizedValue !== undefined && { value: normalizedValue })}
       {...(normalizedDefaultValue !== undefined && {
@@ -344,11 +348,14 @@ export const SteppedNumberInput = (props: SteppedNumberInputProps) => {
   // Refs
   const hiddenInputRef = useRef<HTMLInputElement>(null);
 
+  const numberFormat = useAppConfigStore((s) => s.numberFormat);
+
   const normalizedValue = normalizeNumberInputValue(value);
   const normalizedDefaultValue = normalizeNumberInputValue(defaultValue);
 
   return (
     <ChakraNumberInput.Root
+      locale={restProps.locale ?? numberFormat}
       size={size}
       w={"min"}
       {...restProps}
