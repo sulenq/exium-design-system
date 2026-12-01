@@ -74,7 +74,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
     autoFocusSearch = false,
     size = "md",
     variant = "outline",
-    w = "fit",
+    w = "full",
     suffixLabel,
     triggerRender,
     children,

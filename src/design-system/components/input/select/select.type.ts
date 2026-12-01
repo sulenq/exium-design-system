@@ -49,6 +49,6 @@ export type SelectProps = Omit<
   errorTitle?: string;
   errorMessage?: string;
   title?: string;
-  modalKey?: string;
+  modalKey: string;
   floatingLabel?: boolean;
 };

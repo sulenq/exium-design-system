@@ -35,25 +35,22 @@ export const floatingLabelWrapperCss = {
   // Resting state
   "& [data-part='floating-label']": {
     top: "4px",
-    transform: "translateY(10px)",
-    transition: "transform 0.18s ease, font-size 0.18s ease, color 0.18s ease",
+    transformOrigin: "left top",
+    transform: "translateY(10px) scale(1)",
+    transition: "transform 0.18s ease, color 0.18s ease",
   },
   "&:has(textarea) [data-part='floating-label']": {
     top: "14px",
-    transform: "translateY(0)",
+    transform: "translateY(0) scale(1)",
   },
   "& [data-part='floating-label-text']": {
     fontSize: "md",
-    transition: "font-size 0.18s ease",
   },
 
   // Floated state
   [floatedSelector("[data-part='floating-label']")]: {
     top: "4px",
-    transform: "translateY(0)",
-  },
-  [floatedSelector("[data-part='floating-label-text']")]: {
-    fontSize: "xs",
+    transform: "translateY(4px) scale(0.75)",
   },
 
   // Placeholder visibility: hide placeholder when resting, show when focused or floated

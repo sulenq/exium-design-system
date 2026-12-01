@@ -59,6 +59,7 @@ export const DataViewFooter = (props: DataViewFooterProps) => {
       >
         <HStack align={"start"}>
           <DataViewPageSize
+            modalKey={"data-view-page-size"}
             pageSize={pageSize}
             setPageSize={setPageSize}
             page={page}

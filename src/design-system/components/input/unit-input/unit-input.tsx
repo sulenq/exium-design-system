@@ -513,12 +513,15 @@ export const UnitInput = <Q extends UnitQuantity>(props: UnitInputProps<Q>) => {
         />
 
         <UnitSelect
+          modalKey={"unit-select"}
           value={currentUnit}
           options={unitOptions}
           disabled={disabled || readOnly}
           onValueChange={handleUnitSelect}
           border={"none"}
+          minW={"100px"}
           w={"100px"}
+          maxW={"100px"}
           {...unitTriggerProps}
         />
       </HStack>
