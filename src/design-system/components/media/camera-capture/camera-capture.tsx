@@ -624,6 +624,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
           <HStack
             gap={1}
             p={1}
+            alignSelf={"center"}
             rounded={"full"}
             bg={"blackAlpha.600"}
             role={"radiogroup"}
@@ -729,6 +730,8 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
           <Box flex={1} display={"flex"} justifyContent={"end"}>
             <Button
               primary={true}
+              border={"none"}
+              outline={"none"}
               disabled={items.length === 0 || isRecording}
               onClick={() => onDone(items)}
             >

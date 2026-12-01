@@ -28,6 +28,42 @@ import { useState } from "react";
 import { FormatNumber } from "@/design-system/components/utilities/format-number/format-number";
 import { DownloadTrigger } from "@/design-system/components/utilities/download-trigger/download-trigger";
 
+const CameraCaptureDemo = (props: {
+  frameVariant: CameraFrameVariant;
+  accept: "image" | "video" | "both";
+  multiple: boolean;
+}) => {
+  // Props
+  const { frameVariant, accept, multiple } = props;
+
+  // States
+  const [items, setItems] = useState<CapturedMedia[]>([]);
+
+  return (
+    <VStack w={"full"} maxW={"420px"} gap={2} align={"stretch"}>
+      <Field
+        label={"Foto dokumen"}
+        helperText={"Kamera dibuka langsung, tanpa galeri"}
+      >
+        <CameraCapture
+          modalKey={"docs-camera-capture"}
+          value={items}
+          onChange={setItems}
+          frameVariant={frameVariant}
+          accept={accept}
+          multiple={multiple}
+          withHash={true}
+        />
+      </Field>
+      {items.map((item) => (
+        <P key={item.id} fontSize={"xs"} color={"fg.muted"} lineClamp={1}>
+          {`${item.type} · ${Math.round(item.file.size / 1024)} KB · ${item.hash?.slice(0, 12)}…`}
+        </P>
+      ))}
+    </VStack>
+  );
+};
+
 export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
   currency_input: {
     key: "currency_input",
@@ -93,49 +129,53 @@ export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
       notes:
         '`inputMode="decimal"` membuka keypad angka di HP. Shorthand membutuhkan huruf, jadi set `inputMode="text"` bila pengguna perlu mengetik "jt" di HP. Teks konversi terhubung lewat `aria-describedby`.',
     },
-    renderPlayground: (props) => (
+    renderPlayground: (props) =>
       (() => {
-const CurrencyInputDemo = (props: {
-  shorthand: boolean;
-  withConversion: boolean;
-  max?: number;
-}) => {
-  // Props
-  const { shorthand, withConversion, max } = props;
+        const CurrencyInputDemo = (props: {
+          shorthand: boolean;
+          withConversion: boolean;
+          max?: number;
+        }) => {
+          // Props
+          const { shorthand, withConversion, max } = props;
 
-  // States
-  const [value, setValue] = useState<number | null>(1500000);
+          // States
+          const [value, setValue] = useState<number | null>(1500000);
 
-  // Hooks
-  const { conversion, isError } = useExchangeRate("IDR", "USD", {
-    enabled: withConversion,
-  });
+          // Hooks
+          const { conversion, isError } = useExchangeRate("IDR", "USD", {
+            enabled: withConversion,
+          });
 
-  return (
-    <VStack w={"full"} maxW={"360px"} gap={2} align={"stretch"}>
-      <Field label={"Harga jual"} helperText={"Coba ketik 1,5jt atau 250rb"}>
-        <CurrencyInput
-          value={value}
-          onValueChange={setValue}
-          shorthand={shorthand}
-          max={max}
-          conversion={withConversion ? conversion : undefined}
-        />
-      </Field>
-      <P fontSize={"xs"} color={"fg.muted"}>
-        {`Nilai: ${value === null ? "null" : value}`}
-        {withConversion && isError && " · kurs tidak tersedia"}
-      </P>
-    </VStack>
-  );
-};
-return <CurrencyInputDemo
-        shorthand={Boolean(props.shorthand)}
-        withConversion={Boolean(props.withConversion)}
-        max={Number(props.max) > 0 ? Number(props.max) : undefined}
-      />;
-})()
-    ),
+          return (
+            <VStack w={"full"} maxW={"360px"} gap={2} align={"stretch"}>
+              <Field
+                label={"Harga jual"}
+                helperText={"Coba ketik 1,5jt atau 250rb"}
+              >
+                <CurrencyInput
+                  value={value}
+                  onValueChange={setValue}
+                  shorthand={shorthand}
+                  max={max}
+                  conversion={withConversion ? conversion : undefined}
+                />
+              </Field>
+              <P fontSize={"xs"} color={"fg.muted"}>
+                {`Nilai: ${value === null ? "null" : value}`}
+                {withConversion && isError && " · kurs tidak tersedia"}
+              </P>
+            </VStack>
+          );
+        };
+        return (
+          <CurrencyInputDemo
+            shorthand={Boolean(props.shorthand)}
+            withConversion={Boolean(props.withConversion)}
+            max={Number(props.max) > 0 ? Number(props.max) : undefined}
+          />
+        );
+      })(),
   },
 
   qr_scanner: {
@@ -219,45 +259,46 @@ return <CurrencyInputDemo
       notes:
         'Hasil dibacakan lewat `role="status"`. Tombol senter memakai `aria-pressed`. Saat izin ditolak, tampil langkah membuka izin dan input manual tetap bisa dipakai.',
     },
-    renderPlayground: (props) => (
+    renderPlayground: (props) =>
       (() => {
-const QrScannerDemo = (props: { mode: "single" | "continuous" }) => {
-  // Props
-  const { mode } = props;
+        const QrScannerDemo = (props: { mode: "single" | "continuous" }) => {
+          // Props
+          const { mode } = props;
 
-  // States
-  const [scans, setScans] = useState<QrScanResult[]>([]);
+          // States
+          const [scans, setScans] = useState<QrScanResult[]>([]);
 
-  return (
-    <VStack w={"full"} maxW={"360px"} gap={3} align={"stretch"}>
-      <QrScanner
-        key={mode}
-        mode={mode}
-        validate={(value) =>
-          value.trim().length >= 3
-            ? { ok: true }
-            : { ok: false, message: "Kode terlalu pendek" }
-        }
-        manualEntry={{ label: "Kode QR", placeholder: "ITEM-0001" }}
-        overlay={<Badge>{`${scans.length} item terbaca`}</Badge>}
-        onScan={(result) =>
-          setScans((current) => [result, ...current].slice(0, 5))
-        }
-      />
-      {scans.map((scan) => (
-        <P
-          key={scan.scannedAt}
-          fontSize={"sm"}
-        >{`${scan.value} · ${scan.format}`}</P>
-      ))}
-    </VStack>
-  );
-};
-return <QrScannerDemo
-        mode={(props.mode as "single" | "continuous") || "continuous"}
-      />;
-})()
-    ),
+          return (
+            <VStack w={"full"} maxW={"360px"} gap={3} align={"stretch"}>
+              <QrScanner
+                key={mode}
+                mode={mode}
+                validate={(value) =>
+                  value.trim().length >= 3
+                    ? { ok: true }
+                    : { ok: false, message: "Kode terlalu pendek" }
+                }
+                manualEntry={{ label: "Kode QR", placeholder: "ITEM-0001" }}
+                overlay={<Badge>{`${scans.length} item terbaca`}</Badge>}
+                onScan={(result) =>
+                  setScans((current) => [result, ...current].slice(0, 5))
+                }
+              />
+              {scans.map((scan) => (
+                <P
+                  key={scan.scannedAt}
+                  fontSize={"sm"}
+                >{`${scan.value} · ${scan.format}`}</P>
+              ))}
+            </VStack>
+          );
+        };
+        return (
+          <QrScannerDemo
+            mode={(props.mode as "single" | "continuous") || "continuous"}
+          />
+        );
+      })(),
   },
 
   camera_capture: {
@@ -346,47 +387,11 @@ return <QrScannerDemo
         'Kamera dibuka sebagai dialog modal; Escape menutup. Fokus pindah ke tombol shutter. Tiap item punya tombol Ulangi dan Hapus berlabel. Timer rekam memakai `role="timer"`.',
     },
     renderPlayground: (props) => (
-      (() => {
-const CameraCaptureDemo = (props: {
-  frameVariant: CameraFrameVariant;
-  accept: "image" | "video" | "both";
-  multiple: boolean;
-}) => {
-  // Props
-  const { frameVariant, accept, multiple } = props;
-
-  // States
-  const [items, setItems] = useState<CapturedMedia[]>([]);
-
-  return (
-    <VStack w={"full"} maxW={"420px"} gap={2} align={"stretch"}>
-      <Field
-        label={"Foto dokumen"}
-        helperText={"Kamera dibuka langsung, tanpa galeri"}
-      >
-        <CameraCapture
-          value={items}
-          onChange={setItems}
-          frameVariant={frameVariant}
-          accept={accept}
-          multiple={multiple}
-          withHash={true}
-        />
-      </Field>
-      {items.map((item) => (
-        <P key={item.id} fontSize={"xs"} color={"fg.muted"} lineClamp={1}>
-          {`${item.type} · ${Math.round(item.file.size / 1024)} KB · ${item.hash?.slice(0, 12)}…`}
-        </P>
-      ))}
-    </VStack>
-  );
-};
-return <CameraCaptureDemo
+      <CameraCaptureDemo
         frameVariant={(props.frameVariant as CameraFrameVariant) || "livestock"}
         accept={(props.accept as "image") || "image"}
         multiple={Boolean(props.multiple)}
-      />;
-})()
+      />
     ),
   },
 
@@ -440,65 +445,70 @@ return <CameraCaptureDemo
           "`onBeforePrint` boleh async, misalnya menunggu gambar QR.",
       },
     ],
-    renderPlayground: (props) => (
+    renderPlayground: (props) =>
       (() => {
-const DEMO_QR_CODES = [
-  "ITEM-0001",
-  "ITEM-0002",
-  "ITEM-0003",
-  "ITEM-0004",
-  "ITEM-0005",
-  "ITEM-0006",
-];
-const PrintLayoutDemo = (props: {
-  pageSize: PrintPageSize;
-  columns: number;
-}) => {
-  // Props
-  const { pageSize, columns } = props;
+        const DEMO_QR_CODES = [
+          "ITEM-0001",
+          "ITEM-0002",
+          "ITEM-0003",
+          "ITEM-0004",
+          "ITEM-0005",
+          "ITEM-0006",
+        ];
+        const PrintLayoutDemo = (props: {
+          pageSize: PrintPageSize;
+          columns: number;
+        }) => {
+          // Props
+          const { pageSize, columns } = props;
 
-  // Hooks
-  const { print, isPrinting } = usePrint();
+          // Hooks
+          const { print, isPrinting } = usePrint();
 
-  return (
-    <VStack w={"full"} gap={3} align={"center"}>
-      <Button onClick={() => void print()} loading={isPrinting}>
-        {"Cetak"}
-      </Button>
-      <Box
-        w={"full"}
-        overflowX={"auto"}
-        display={"flex"}
-        justifyContent={"center"}
-        py={2}
-      >
-        <PrintLayout pageSize={pageSize} columns={columns} preview={true}>
-          {DEMO_QR_CODES.map((code) => (
-            <VStack
-              key={code}
-              gap={1}
-              align={"center"}
-              p={2}
-              border={"1px dashed"}
-              borderColor={"gray.300"}
-            >
-              <QrCode value={code} size={"sm"} />
-              <P fontSize={"xs"} fontWeight={"semibold"}>
-                {code}
-              </P>
+          return (
+            <VStack w={"full"} gap={3} align={"center"}>
+              <Button onClick={() => void print()} loading={isPrinting}>
+                {"Cetak"}
+              </Button>
+              <Box
+                w={"full"}
+                overflowX={"auto"}
+                display={"flex"}
+                justifyContent={"center"}
+                py={2}
+              >
+                <PrintLayout
+                  pageSize={pageSize}
+                  columns={columns}
+                  preview={true}
+                >
+                  {DEMO_QR_CODES.map((code) => (
+                    <VStack
+                      key={code}
+                      gap={1}
+                      align={"center"}
+                      p={2}
+                      border={"1px dashed"}
+                      borderColor={"gray.300"}
+                    >
+                      <QrCode value={code} size={"sm"} />
+                      <P fontSize={"xs"} fontWeight={"semibold"}>
+                        {code}
+                      </P>
+                    </VStack>
+                  ))}
+                </PrintLayout>
+              </Box>
             </VStack>
-          ))}
-        </PrintLayout>
-      </Box>
-    </VStack>
-  );
-};
-return <PrintLayoutDemo
-        pageSize={(props.pageSize as PrintPageSize) || "A6"}
-        columns={Number(props.columns) || 1}
-      />;
-})()
-    ),
+          );
+        };
+        return (
+          <PrintLayoutDemo
+            pageSize={(props.pageSize as PrintPageSize) || "A6"}
+            columns={Number(props.columns) || 1}
+          />
+        );
+      })(),
   },
 
   tree_view: {
@@ -571,83 +581,93 @@ return <PrintLayoutDemo
         { key: "Enter / Space", action: "Pilih node." },
       ],
     },
-    renderPlayground: (props) => (
+    renderPlayground: (props) =>
       (() => {
-const DEMO_PEDIGREE: TreeNodeData[] = [
-  {
-    id: "melati",
-    label: "Melati",
-    description: "Betina · PO · 2023",
-    children: [
-      {
-        id: "bima",
-        label: "Bima",
-        description: "Pejantan · 2018",
-        children: [
-          { id: "arjuna", label: "Arjuna", description: "2014" },
-          { id: "bima-dam", label: "", unknown: true },
-        ],
-      },
-      {
-        id: "sari",
-        label: "Sari",
-        description: "Induk · 2019",
-        children: [
-          { id: "gatot", label: "Gatot", description: "2015" },
+        const DEMO_PEDIGREE: TreeNodeData[] = [
           {
-            id: "dewi",
-            label: "Dewi",
-            description: "2015",
-            children: [{ id: "kencana", label: "Kencana" }],
+            id: "melati",
+            label: "Melati",
+            description: "Betina · PO · 2023",
+            children: [
+              {
+                id: "bima",
+                label: "Bima",
+                description: "Pejantan · 2018",
+                children: [
+                  { id: "arjuna", label: "Arjuna", description: "2014" },
+                  { id: "bima-dam", label: "", unknown: true },
+                ],
+              },
+              {
+                id: "sari",
+                label: "Sari",
+                description: "Induk · 2019",
+                children: [
+                  { id: "gatot", label: "Gatot", description: "2015" },
+                  {
+                    id: "dewi",
+                    label: "Dewi",
+                    description: "2015",
+                    children: [{ id: "kencana", label: "Kencana" }],
+                  },
+                ],
+              },
+            ],
           },
-        ],
-      },
-    ],
-  },
-];
-const DEMO_FOLDERS: TreeNodeData[] = [
-  {
-    id: "blok-a",
-    label: "Blok A",
-    description: "3 kandang",
-    children: [
-      { id: "a1", label: "Kandang A1", description: "12 ekor" },
-      { id: "a2", label: "Kandang A2", description: "8 ekor" },
-    ],
-  },
-  {
-    id: "blok-b",
-    label: "Blok B",
-    children: [{ id: "b1", label: "Kandang B1" }],
-  },
-];
-const TreeViewDemo = (props: { orientation: "vertical" | "horizontal" }) => {
-  // Props
-  const { orientation } = props;
+        ];
+        const DEMO_FOLDERS: TreeNodeData[] = [
+          {
+            id: "blok-a",
+            label: "Blok A",
+            description: "3 kandang",
+            children: [
+              { id: "a1", label: "Kandang A1", description: "12 ekor" },
+              { id: "a2", label: "Kandang A2", description: "8 ekor" },
+            ],
+          },
+          {
+            id: "blok-b",
+            label: "Blok B",
+            children: [{ id: "b1", label: "Kandang B1" }],
+          },
+        ];
+        const TreeViewDemo = (props: {
+          orientation: "vertical" | "horizontal";
+        }) => {
+          // Props
+          const { orientation } = props;
 
-  // States
-  const [selected, setSelected] = useState<string | null>(null);
+          // States
+          const [selected, setSelected] = useState<string | null>(null);
 
-  return (
-    <VStack w={"full"} gap={2} align={"stretch"}>
-      <TreeView
-        key={orientation}
-        orientation={orientation}
-        label={orientation === "horizontal" ? "Silsilah Melati" : "Kandang"}
-        data={orientation === "horizontal" ? DEMO_PEDIGREE : DEMO_FOLDERS}
-        defaultExpandedIds={["blok-a"]}
-        selectedId={selected}
-        onSelect={(node) => setSelected(node.id)}
-      />
-      <P fontSize={"xs"} color={"fg.muted"}>{`Dipilih: ${selected ?? "-"}`}</P>
-    </VStack>
-  );
-};
-return <TreeViewDemo
-        orientation={(props.orientation as "horizontal") || "horizontal"}
-      />;
-})()
-    ),
+          return (
+            <VStack w={"full"} gap={2} align={"stretch"}>
+              <TreeView
+                key={orientation}
+                orientation={orientation}
+                label={
+                  orientation === "horizontal" ? "Silsilah Melati" : "Kandang"
+                }
+                data={
+                  orientation === "horizontal" ? DEMO_PEDIGREE : DEMO_FOLDERS
+                }
+                defaultExpandedIds={["blok-a"]}
+                selectedId={selected}
+                onSelect={(node) => setSelected(node.id)}
+              />
+              <P
+                fontSize={"xs"}
+                color={"fg.muted"}
+              >{`Dipilih: ${selected ?? "-"}`}</P>
+            </VStack>
+          );
+        };
+        return (
+          <TreeViewDemo
+            orientation={(props.orientation as "horizontal") || "horizontal"}
+          />
+        );
+      })(),
   },
 
   format_number: {
@@ -702,7 +722,6 @@ return <TreeViewDemo
     },
   },
 
-
   utilities: {
     key: "utilities",
     title: "Utilities & Downloads",
@@ -755,5 +774,3 @@ return <TreeViewDemo
     ),
   },
 };
-
-
