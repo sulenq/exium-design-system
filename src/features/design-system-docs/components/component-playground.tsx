@@ -262,6 +262,7 @@ export const ComponentPlayground = ({ spec }: { spec: ComponentDocSpec }) => {
                       />
                     ) : prop.controlKind === "select" && prop.options ? (
                       <SelectInput
+                        modalKey={`playground-prop-${prop.name}`}
                         size={"sm"}
                         placeholder={`Pilih ${prop.name}`}
                         value={String(propsState[prop.name] ?? "")}

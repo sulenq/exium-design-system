@@ -388,6 +388,7 @@ const InputCard = () => {
         </Field>
         <Field label={"Select Input"}>
           <Select
+            modalKey={"demo-select"}
             options={[
               { label: "Opsi A", value: "a" },
               { label: "Opsi B", value: "b" },

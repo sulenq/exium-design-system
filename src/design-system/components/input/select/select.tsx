@@ -119,6 +119,7 @@ export default function SelectInput(props: SelectProps) {
   if (isSmallViewport) {
     return (
       <FocusSelectInput
+        {...(restProps as Record<string, unknown>)}
         modalKey={modalKey}
         title={title ?? placeholder}
         placeholder={placeholder}
@@ -146,6 +147,7 @@ export default function SelectInput(props: SelectProps) {
         errorMessage={errorMessage}
         size={size}
         variant={restProps.variant}
+        floatingLabel={floatingLabelProp}
         renderOption={
           renderOption
             ? (opt) => {

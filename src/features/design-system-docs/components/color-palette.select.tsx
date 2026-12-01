@@ -99,6 +99,7 @@ export const ColorPaletteSelect = (props: ColorPaletteSelectProps) => {
 
   return (
     <SelectInput
+      modalKey={"color-palette-select"}
       value={currentValue}
       onValueChange={(val) => onValueChange?.(val)}
       options={standardSelectOptions}

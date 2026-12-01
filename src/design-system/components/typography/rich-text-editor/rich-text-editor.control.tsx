@@ -239,6 +239,7 @@ export function createSwatchControl(config: SwatchControlConfig) {
 // -------------------------------------------------------------------------------------
 
 export const FontFamily = createSelectControl({
+  modalKey: "rte-font-family",
   label: t["rich_text_editor.font_family"],
   w: "80px",
   options: [
@@ -256,6 +257,7 @@ export const FontFamily = createSelectControl({
 });
 
 export const FontSize = createSelectControl({
+  modalKey: "rte-font-size",
   label: t["rich_text_editor.font_size"],
   w: "80px",
   options: [

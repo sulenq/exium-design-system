@@ -84,9 +84,9 @@ export function PhoneCountrySelect(props: PhoneCountrySelectProps) {
       value={value}
       options={countryOptions}
       clearable={false}
+      floatingLabel={false}
       disabled={disabled}
       modalKey={modalKey}
-      floatingLabel={false}
       title={t["common.select_country"]()}
       placeholder={t["common.select_country"]()}
       contentProps={{ minW: "280px", w: "auto" }}
