@@ -21,9 +21,7 @@ const AccordionRoot = forwardRef<HTMLDivElement, AccordionRootProps>(
 
 const AccordionItem = forwardRef<HTMLDivElement, AccordionItemProps>(
   (props, ref) => {
-    return (
-      <ChakraAccordion.Item ref={ref} borderColor={"bg.canvas"} {...props} />
-    );
+    return <ChakraAccordion.Item ref={ref} {...props} />;
   },
 );
 

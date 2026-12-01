@@ -1,4 +1,4 @@
-// src/design-system/components/disclosure/tree-view/tree-view.type.ts
+// src/design-system/components/disclosure/hierarchy-view/hierarchy-view.type.ts
 
 import type { ComponentType, ReactNode } from "react";
 
@@ -13,7 +13,7 @@ export type TreeNodeData = {
   children?: TreeNodeData[];
 };
 
-export type TreeViewProps = {
+export type HierarchyViewProps = {
   /** Root nodes. In `horizontal`, the first node is the subject of the pedigree. */
   data: TreeNodeData[];
   /** Accessible name of the tree. */
