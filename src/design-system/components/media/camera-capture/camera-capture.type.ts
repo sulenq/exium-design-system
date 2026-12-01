@@ -39,6 +39,7 @@ export type CameraCaptureCompress = {
 };
 
 export type CameraCaptureProps = {
+  modalKey?: string;
   value?: CapturedMedia[];
   onChange?: (items: CapturedMedia[]) => void;
   /** Media types the camera can take. Default "image". */
