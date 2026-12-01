@@ -26,3 +26,21 @@ export type SlideToConfirmProps = {
   colorPalette: string;
   onConfirm: () => void;
 };
+
+export type ConfirmOptions = Omit<
+  ConfirmationTriggerProps,
+  "children" | "modalKey"
+> & {
+  modalKey?: string;
+};
+
+export type ConfirmationAlerterItem = {
+  key: string;
+  options: ConfirmOptions;
+};
+
+export type ConfirmationAlerterStore = {
+  items: ConfirmationAlerterItem[];
+  open: (key: string, options: ConfirmOptions) => void;
+  close: (key: string) => void;
+};

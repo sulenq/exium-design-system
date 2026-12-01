@@ -2,8 +2,11 @@
 
 import type {
   ConfirmationTriggerProps,
+  ConfirmOptions,
   SlideToConfirmProps,
 } from "@/design-system/components/feedback/confirmation-trigger/confirmation-trigger.type";
+import { useConfirmationAlerterStore } from "@/design-system/components/feedback/confirmation-trigger/confirmation-alerter.store";
+import { updateClickOrigin } from "@/design-system/components/overlay/stores/dialog-animation-store";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Box, Circle } from "@/design-system/components/layout/box/box";
 import { AbsoluteCenter } from "@/design-system/components/layout/center/center";
@@ -306,4 +309,32 @@ export const ConfirmationTrigger = (props: ConfirmationTriggerProps) => {
       </Modal.Root>
     </>
   );
+};
+
+// -------------------------------------------------------------------------------------
+// Imperative confirm() helper
+// -------------------------------------------------------------------------------------
+
+let confirmCounter = 0;
+
+export function confirm(
+  options: ConfirmOptions,
+  originTarget?: EventTarget | HTMLElement | { x: number; y: number } | null,
+) {
+  confirmCounter += 1;
+  const modalKey =
+    options.modalKey ?? `confirm-${Date.now()}-${confirmCounter}`;
+
+  updateClickOrigin(modalKey, originTarget);
+  useConfirmationAlerterStore.getState().open(modalKey, options);
+
+  const url = new URL(window.location.href);
+  url.searchParams.set("overlay", modalKey);
+  url.searchParams.delete("activeModalKey");
+  window.history.pushState(null, "", url.pathname + url.search + url.hash);
+  window.dispatchEvent(new PopStateEvent("popstate"));
+}
+
+confirm.close = () => {
+  window.history.back();
 };
