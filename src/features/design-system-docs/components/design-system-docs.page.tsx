@@ -202,6 +202,7 @@ export const DesignSystemDocsPage = () => {
               options={localeOptions}
               clearable={false}
               size={"sm"}
+              w={"180px"}
               variant={"ghost"}
             />
           </HStack>
