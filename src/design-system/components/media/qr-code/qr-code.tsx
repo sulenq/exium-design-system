@@ -141,8 +141,6 @@ export const QrCode = (props: QrCodeProps) => {
         color={resolvedColor}
         p={isCircleVariant ? 0 : 3}
         rounded={isCircleVariant ? "full" : theme.radii.component}
-        border={"1px solid"}
-        borderColor={"border.muted"}
         w={"fit-content"}
         h={"fit-content"}
       >
