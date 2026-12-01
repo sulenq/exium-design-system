@@ -601,9 +601,9 @@ export const DS_NAVS_MAP = {
     icon: PrinterIcon,
     title: "PrintLayout",
   },
-  tree_view: {
+  hierarchy_view: {
     icon: TreeStructureIcon,
-    title: "TreeView",
+    title: "HierarchyView",
   },
   format_number: {
     icon: HashIcon,

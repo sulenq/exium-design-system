@@ -1,7 +1,7 @@
-// src/design-system/components/disclosure/tree-view/tree-view.test.tsx
+// src/design-system/components/disclosure/hierarchy-view/hierarchy-view.test.tsx
 
-import { TreeView } from "@/design-system/components/disclosure/tree-view/tree-view";
-import type { TreeNodeData } from "@/design-system/components/disclosure/tree-view/tree-view.type";
+import { HierarchyView } from "@/design-system/components/disclosure/hierarchy-view/hierarchy-view";
+import type { TreeNodeData } from "@/design-system/components/disclosure/hierarchy-view/hierarchy-view.type";
 import { renderWithSystem } from "@/test/render";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -34,10 +34,10 @@ const PEDIGREE: TreeNodeData[] = [
   },
 ];
 
-describe("TreeView horizontal (pedigree)", () => {
+describe("HierarchyView horizontal (pedigree)", () => {
   it("opens generations up to expandDepth and shows unknown parents", async () => {
     const { container } = renderWithSystem(
-      <TreeView orientation={"horizontal"} label={"Silsilah Melati"} data={PEDIGREE} />,
+      <HierarchyView orientation={"horizontal"} label={"Silsilah Melati"} data={PEDIGREE} />,
     );
     const tree = screen.getByRole("tree", { name: "Silsilah Melati" });
 
@@ -51,7 +51,7 @@ describe("TreeView horizontal (pedigree)", () => {
   });
 
   it("collapses and expands a node", () => {
-    renderWithSystem(<TreeView orientation={"horizontal"} label={"Silsilah"} data={PEDIGREE} />);
+    renderWithSystem(<HierarchyView orientation={"horizontal"} label={"Silsilah"} data={PEDIGREE} />);
     const bima = screen.getByRole("treeitem", { name: /Bima/ });
     fireEvent.click(within(bima).getByRole("button", { name: "Sembunyikan induk" }));
     expect(screen.queryByText("Arjuna")).not.toBeInTheDocument();
@@ -62,7 +62,7 @@ describe("TreeView horizontal (pedigree)", () => {
   it("moves focus with arrow keys and selects with Enter", () => {
     const onSelect = vi.fn();
     renderWithSystem(
-      <TreeView orientation={"horizontal"} label={"Silsilah"} data={PEDIGREE} onSelect={onSelect} />,
+      <HierarchyView orientation={"horizontal"} label={"Silsilah"} data={PEDIGREE} onSelect={onSelect} />,
     );
     const melati = screen.getByRole("treeitem", { name: /Melati/ });
     expect(melati).toHaveAttribute("tabindex", "0");
@@ -85,7 +85,7 @@ describe("TreeView horizontal (pedigree)", () => {
 
   it("expands a collapsed node with ArrowRight before moving into it", () => {
     renderWithSystem(
-      <TreeView orientation={"horizontal"} label={"Silsilah"} data={PEDIGREE} expandDepth={1} />,
+      <HierarchyView orientation={"horizontal"} label={"Silsilah"} data={PEDIGREE} expandDepth={1} />,
     );
     const melati = screen.getByRole("treeitem", { name: /Melati/ });
     melati.focus();
@@ -96,11 +96,11 @@ describe("TreeView horizontal (pedigree)", () => {
   });
 });
 
-describe("TreeView vertical", () => {
+describe("HierarchyView vertical", () => {
   it("renders an accessible tree and reports selection", async () => {
     const onSelect = vi.fn();
     renderWithSystem(
-      <TreeView
+      <HierarchyView
         label={"Kandang"}
         defaultExpandedIds={["blok-a"]}
         onSelect={onSelect}

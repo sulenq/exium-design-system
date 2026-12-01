@@ -1,9 +1,9 @@
-// src/design-system/components/disclosure/tree-view/tree-view.utils.ts
+// src/design-system/components/disclosure/hierarchy-view/hierarchy-view.utils.ts
 
 import type {
   TreeIndex,
   TreeNodeData,
-} from "@/design-system/components/disclosure/tree-view/tree-view.type";
+} from "@/design-system/components/disclosure/hierarchy-view/hierarchy-view.type";
 
 export function buildTreeIndex(roots: TreeNodeData[]): TreeIndex {
   const byId = new Map<string, TreeNodeData>();

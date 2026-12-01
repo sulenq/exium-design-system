@@ -1,6 +1,6 @@
 import { Button } from "@/design-system/components/button/button/button";
-import { TreeView } from "@/design-system/components/disclosure/tree-view/tree-view";
-import type { TreeNodeData } from "@/design-system/components/disclosure/tree-view/tree-view.type";
+import { HierarchyView } from "@/design-system/components/disclosure/hierarchy-view/hierarchy-view";
+import type { TreeNodeData } from "@/design-system/components/disclosure/hierarchy-view/hierarchy-view.type";
 import { CurrencyInput } from "@/design-system/components/input/currency-input/currency-input";
 import { Field } from "@/design-system/components/input/field/field";
 import { Box } from "@/design-system/components/layout/box/box";
@@ -511,15 +511,15 @@ export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
       })(),
   },
 
-  tree_view: {
-    key: "tree_view",
-    title: "TreeView",
+  hierarchy_view: {
+    key: "hierarchy_view",
+    title: "HierarchyView",
     category: "Disclosure",
     description:
       'Pohon data dalam dua orientasi. `vertical` untuk struktur bertingkat (kategori dan sub-kategori). `horizontal` untuk silsilah atau hierarki relasi: node utama di kiri, setiap generasi satu kolom ke kanan, bisa di-collapse per node, dan induk yang tidak tercatat tampil sebagai node "Tidak diketahui".',
     importPath:
-      'import { TreeView } from "@/design-system/components/disclosure/tree-view/tree-view";',
-    component: TreeView,
+      'import { HierarchyView } from "@/design-system/components/disclosure/hierarchy-view/hierarchy-view";',
+    component: HierarchyView,
     defaultProps: { orientation: "horizontal" },
     propsSpec: [
       {
@@ -631,7 +631,7 @@ export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
             children: [{ id: "b1", label: "Kandang B1" }],
           },
         ];
-        const TreeViewDemo = (props: {
+        const HierarchyViewDemo = (props: {
           orientation: "vertical" | "horizontal";
         }) => {
           // Props
@@ -642,7 +642,7 @@ export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
 
           return (
             <VStack w={"full"} gap={2} align={"stretch"}>
-              <TreeView
+              <HierarchyView
                 key={orientation}
                 orientation={orientation}
                 label={
@@ -663,7 +663,7 @@ export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
           );
         };
         return (
-          <TreeViewDemo
+          <HierarchyViewDemo
             orientation={(props.orientation as "horizontal") || "horizontal"}
           />
         );

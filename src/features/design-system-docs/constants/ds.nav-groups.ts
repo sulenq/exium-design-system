@@ -103,7 +103,7 @@ export const DS_NAV_GROUPS_LIST: NavGroup<DsNavKey>[] = [
           { key: "collapsible" },
           { key: "steps" },
           { key: "tabs" },
-          { key: "tree_view" },
+          { key: "hierarchy_view" },
         ],
       },
       {

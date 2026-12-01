@@ -1,4 +1,4 @@
-// src/design-system/components/disclosure/tree-view/tree-view.tsx
+// src/design-system/components/disclosure/hierarchy-view/hierarchy-view.tsx
 
 "use client";
 
@@ -6,13 +6,13 @@ import { IconButton } from "@/design-system/components/button/button/button";
 import type {
   PedigreeNodeProps,
   TreeNodeData,
-  TreeViewProps,
-} from "@/design-system/components/disclosure/tree-view/tree-view.type";
+  HierarchyViewProps,
+} from "@/design-system/components/disclosure/hierarchy-view/hierarchy-view.type";
 import {
   buildTreeIndex,
   getPedigreeFocusTarget,
   idsUpToDepth,
-} from "@/design-system/components/disclosure/tree-view/tree-view.utils";
+} from "@/design-system/components/disclosure/hierarchy-view/hierarchy-view.utils";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Box } from "@/design-system/components/layout/box/box";
 import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
@@ -29,13 +29,13 @@ const CONNECTOR = "24px";
 /**
  * Tree in two orientations.
  *
- * - `vertical`: Chakra/Ark TreeView (indented branches, full keyboard support).
+ * - `vertical`: Chakra/Ark HierarchyView (indented branches, full keyboard support).
  * - `horizontal`: a pedigree. The subject is on the left and each generation is one
  *   column to the right, with connector lines, collapse per node and dashed
  *   "Tidak diketahui" nodes for unrecorded parents. Arrow keys move between
  *   generations (left/right) and siblings (up/down); Enter selects.
  */
-export const TreeView = (props: TreeViewProps) => {
+export const HierarchyView = (props: HierarchyViewProps) => {
   // Props
   const { orientation = "vertical", ...restProps } = props;
 
@@ -78,10 +78,10 @@ const NodeContent = (props: { node: TreeNodeData; renderNode?: (node: TreeNodeDa
 };
 
 // -------------------------------------------------------------------------------------
-// Vertical: Chakra TreeView
+// Vertical: Chakra HierarchyView
 // -------------------------------------------------------------------------------------
 
-const VerticalTree = (props: Omit<TreeViewProps, "orientation">) => {
+const VerticalTree = (props: Omit<HierarchyViewProps, "orientation">) => {
   // Props
   const { data, label, defaultExpandedIds, selectedId, onSelect, renderNode } = props;
 
@@ -156,7 +156,7 @@ const VerticalTreeNode = (props: {
 // Horizontal: pedigree
 // -------------------------------------------------------------------------------------
 
-const PedigreeTree = (props: Omit<TreeViewProps, "orientation">) => {
+const PedigreeTree = (props: Omit<HierarchyViewProps, "orientation">) => {
   // Props
   const { data, label, expandDepth = 3, selectedId, onSelect, renderNode } = props;
 
