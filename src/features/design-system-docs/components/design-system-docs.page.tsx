@@ -115,7 +115,8 @@ export const DesignSystemDocsPage = () => {
       pos={"fixed"}
       inset={0}
       w={"full"}
-      h={"full"}
+      h={"100dvh"}
+      maxH={"100dvh"}
       gap={0}
       // bg={"bg.canvas"}
       align={"stretch"}
