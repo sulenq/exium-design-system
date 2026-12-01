@@ -27,10 +27,10 @@ export const Fieldset = forwardRef<HTMLFieldSetElement, FieldsetProps>(
             {containeredContent && (
               <VStack
                 w={"full"}
-                p={2}
+                p={4}
                 border={"1px solid"}
                 borderColor={"border"}
-                rounded={theme.radii.container}
+                rounded={`calc(${theme.radii.component} + 16px)`}
               >
                 {children}
               </VStack>
