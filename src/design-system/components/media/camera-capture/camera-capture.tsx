@@ -284,7 +284,10 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
   const isFull = items.length >= maxItems && retakeId === null && maxItems > 1;
   const isRecording = recordingSeconds !== null;
   const canRecord = isVideoRecordingSupported();
-  const isMirrored = facing === "user";
+  const activeFacingMode = stream?.getVideoTracks()[0]?.getSettings().facingMode;
+  const isMirrored = activeFacingMode
+    ? activeFacingMode === "user"
+    : facing === "user";
 
   // Effects
   useEffect(() => {
