@@ -196,7 +196,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         touchAction={bouncy ? "none" : undefined}
         transform={
           bouncy
-            ? "translate(var(--bounce-x, 0px), var(--bounce-y, 0px))"
+            ? "translate(var(--bounce-x, 0px), var(--bounce-y, 0px)) scaleX(var(--bounce-scale-x, 1)) scaleY(var(--bounce-scale-y, 1))"
             : undefined
         }
         transition={
@@ -302,7 +302,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
         touchAction={bouncy ? "none" : undefined}
         transform={
           bouncy
-            ? "translate(var(--bounce-x, 0px), var(--bounce-y, 0px))"
+            ? "translate(var(--bounce-x, 0px), var(--bounce-y, 0px)) scaleX(var(--bounce-scale-x, 1)) scaleY(var(--bounce-scale-y, 1))"
             : undefined
         }
         transition={
