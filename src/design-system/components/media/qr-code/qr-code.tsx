@@ -62,8 +62,7 @@ export const QrCode = (props: QrCodeProps) => {
   const resolvedLabel = label ?? t["common.qr_code"]();
   const pxSize = QR_SIZE_PX[size];
   const resolvedColorPalette = colorPalette ?? theme.colorPalette;
-  const resolvedColor =
-    color ?? (colorPalette ? `${colorPalette}.fg` : "fg");
+  const resolvedColor = color ?? (colorPalette ? `${colorPalette}.fg` : "fg");
 
   const qr = useMemo(
     () =>
@@ -79,9 +78,7 @@ export const QrCode = (props: QrCodeProps) => {
   const gridSize = isCircleVariant
     ? Math.ceil(moduleCount * Math.SQRT2) + 2
     : moduleCount;
-  const offset = isCircleVariant
-    ? Math.floor((gridSize - moduleCount) / 2)
-    : 0;
+  const offset = isCircleVariant ? Math.floor((gridSize - moduleCount) / 2) : 0;
 
   // Handlers
   const handleDownload = () => {
@@ -128,25 +125,10 @@ export const QrCode = (props: QrCodeProps) => {
     const fill = `url(#${gradId})`;
     if (shape === "circle") {
       return (
-        <circle
-          key={key}
-          cx={gx + 0.5}
-          cy={gy + 0.5}
-          r={0.42}
-          fill={fill}
-        />
+        <circle key={key} cx={gx + 0.5} cy={gy + 0.5} r={0.42} fill={fill} />
       );
     }
-    return (
-      <rect
-        key={key}
-        x={gx}
-        y={gy}
-        width={1}
-        height={1}
-        fill={fill}
-      />
-    );
+    return <rect key={key} x={gx} y={gy} width={1} height={1} fill={fill} />;
   };
 
   return (
@@ -157,7 +139,7 @@ export const QrCode = (props: QrCodeProps) => {
         position={"relative"}
         overflow={"hidden"}
         color={resolvedColor}
-        p={3}
+        p={isCircleVariant ? 0 : 3}
         rounded={isCircleVariant ? "full" : theme.radii.component}
         border={"1px solid"}
         borderColor={"border.muted"}
@@ -170,7 +152,9 @@ export const QrCode = (props: QrCodeProps) => {
           height={pxSize}
           viewBox={`0 0 ${gridSize} ${gridSize}`}
           xmlns={"http://www.w3.org/2000/svg"}
-          shapeRendering={shape === "square" ? "crispEdges" : "geometricPrecision"}
+          shapeRendering={
+            shape === "square" ? "crispEdges" : "geometricPrecision"
+          }
           style={{ display: "block", position: "relative", zIndex: 1 }}
         >
           <defs>
@@ -256,11 +240,11 @@ export const QrCode = (props: QrCodeProps) => {
             zIndex={2}
           >
             <Box
-              bg={"bg.canvas"}
-              p={1}
+              bg={"bg.body"}
+              p={2}
               w={"fit"}
               h={"fit"}
-              rounded={`calc(${theme.radii.component} - 4px)`}
+              rounded={isCircleVariant ? "full" : 0}
               {...overlayProps}
             >
               {overlay}
