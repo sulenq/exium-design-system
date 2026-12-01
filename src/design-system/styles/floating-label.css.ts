@@ -50,7 +50,7 @@ export const floatingLabelWrapperCss = {
   // Floated state
   [floatedSelector("[data-part='floating-label']")]: {
     top: "4px",
-    transform: "translateY(4px) scale(0.75)",
+    transform: "translateY(3px) scale(0.75)",
   },
 
   // Placeholder visibility: hide placeholder when resting, show when focused or floated
