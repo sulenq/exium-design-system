@@ -285,7 +285,6 @@ export const DISCLOSURE_DOCS: Record<string, ComponentDocSpec> = {
     component: Collapsible.Root,
     defaultProps: {
       defaultOpen: true,
-      unmountOnExit: false,
     },
     propsSpec: [
       {
@@ -295,18 +294,10 @@ export const DISCLOSURE_DOCS: Record<string, ComponentDocSpec> = {
         description: "Status awal konten dalam keadaan terbuka.",
         controlKind: "boolean",
       },
-      {
-        name: "unmountOnExit",
-        type: "boolean",
-        defaultValue: false,
-        description: "Unmount elemen DOM saat ditutup.",
-        controlKind: "boolean",
-      },
     ],
     renderPlayground: (props) => (
       <Collapsible.Root
         defaultOpen={Boolean(props.defaultOpen)}
-        unmountOnExit={Boolean(props.unmountOnExit)}
         w={"full"}
         maxW={"320px"}
       >
