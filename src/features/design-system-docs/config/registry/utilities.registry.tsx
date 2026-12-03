@@ -13,7 +13,6 @@ import type {
 import { CodeScanner } from "@/design-system/components/media/code-scanner/code-scanner";
 import type { QrScanResult } from "@/design-system/components/media/code-scanner/code-scanner.type";
 import { QrCode } from "@/design-system/components/media/qr-code/qr-code";
-import { Badge } from "@/design-system/components/typography/badge/badge";
 import { P } from "@/design-system/components/typography/p/p";
 import {
   PrintLayout,
@@ -25,8 +24,8 @@ import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-do
 import { useState } from "react";
 
 // Demo components
-import { FormatNumber } from "@/design-system/components/utilities/format-number/format-number";
 import { DownloadTrigger } from "@/design-system/components/utilities/download-trigger/download-trigger";
+import { FormatNumber } from "@/design-system/components/utilities/format-number/format-number";
 
 const CameraCaptureDemo = (props: {
   frameVariant: CameraFrameVariant;
@@ -291,8 +290,6 @@ export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
                     ? { ok: true }
                     : { ok: false, message: "Kode terlalu pendek" }
                 }
-                manualEntry={{ label: "Kode QR", placeholder: "ITEM-0001" }}
-                overlay={<Badge>{`${scans.length} item terbaca`}</Badge>}
                 onScan={(result) =>
                   setScans((current) => [result, ...current].slice(0, 5))
                 }
