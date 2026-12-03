@@ -13,7 +13,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 
 const GROW_DURATION_MS = 500;
-const FADE_OUT_DURATION_MS = 400;
+const FADE_OUT_DURATION_MS = 200;
 
 const growCircle = keyframes`
   from {
