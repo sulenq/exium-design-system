@@ -26,6 +26,7 @@ export type CapturedMedia = {
   capturedAt: number;
   /** Object URL for previews; revoked when the item is removed. */
   previewUrl: string;
+  thumbnailUrl?: string;
   location?: CapturedMediaLocation;
   /** SHA-256 of the file, hex. Use it to detect a reused photo. */
   hash?: string;

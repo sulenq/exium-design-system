@@ -210,17 +210,27 @@ const CapturedThumbnail = (props: { item: CapturedMedia; index: number }) => {
   const { item, index } = props;
 
   if (item.type === "video") {
+    if (item.thumbnailUrl) {
+      return (
+        <img
+          src={item.thumbnailUrl}
+          alt={t["camera_capture.video_n"]({ index: String(index + 1) })}
+          style={{ width: "100%", height: "100%", objectFit: "cover" }}
+        />
+      );
+    }
     return (
       <Center pos={"relative"} w={"full"} h={"full"}>
         <AppIcon icon={VideoIcon} boxSize={5} color={"fg.muted"} />
         <video
-          src={`${item.previewUrl}#t=0.1`}
+          src={item.previewUrl}
+          autoPlay
           muted
           playsInline
           preload={"auto"}
-          onLoadedData={(e) => {
-            if (e.currentTarget.currentTime === 0) {
-              e.currentTarget.currentTime = 0.01;
+          onTimeUpdate={(e) => {
+            if (e.currentTarget.currentTime > 0) {
+              e.currentTarget.pause();
             }
           }}
           aria-label={t["camera_capture.video_n"]({ index: String(index + 1) })}
@@ -367,6 +377,17 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
     );
     const chunks: Blob[] = [];
     const startedAt = Date.now();
+    let thumbnailUrl: string | undefined;
+    if (videoRef.current && videoRef.current.videoWidth > 0) {
+      const thumbCanvas = document.createElement("canvas");
+      thumbCanvas.width = videoRef.current.videoWidth;
+      thumbCanvas.height = videoRef.current.videoHeight;
+      const ctx = thumbCanvas.getContext("2d");
+      if (ctx) {
+        ctx.drawImage(videoRef.current, 0, 0);
+        thumbnailUrl = thumbCanvas.toDataURL("image/jpeg", 0.7);
+      }
+    }
     const timer = setInterval(() => {
       const seconds = (Date.now() - startedAt) / 1000;
       setRecordingSeconds(seconds);
@@ -387,7 +408,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
         recorder.mimeType || mimeType || "video/webm",
       );
       void createCapturedMedia(file, "video", { location, withHash }).then(
-        addItem,
+        (media) => addItem({ ...media, thumbnailUrl }),
       );
     };
 
