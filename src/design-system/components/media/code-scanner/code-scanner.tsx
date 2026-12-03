@@ -109,10 +109,7 @@ export const CodeScanner = (props: CodeScannerProps) => {
 
   // Derived Values
   const isDecoding =
-    cameraStatus === "active" &&
-    !paused &&
-    !isDone &&
-    result === null;
+    cameraStatus === "active" && !paused && !isDone && result === null;
 
   // Handlers
   const handleValue = useCallback(
@@ -358,7 +355,7 @@ export const CodeScanner = (props: CodeScannerProps) => {
 
       {/* Status and controls */}
       {!isBlocked && (
-        <VStack gap={2} align={"center"}>
+        <VStack align={"center"} gap={2} w={"full"}>
           <HStack
             role={"status"}
             aria-live={"polite"}
@@ -393,6 +390,7 @@ export const CodeScanner = (props: CodeScannerProps) => {
                 {t["qr_scanner.scan_again"]()}
               </Button>
             )}
+
             {torch && torchSupported && (
               <IconButton
                 variant={"solid"}
