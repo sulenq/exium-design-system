@@ -169,7 +169,7 @@ export const DS_NAV_GROUPS_LIST: NavGroup<DsNavKey>[] = [
           { key: "box" },
           { key: "card" },
           { key: "center" },
-          { key: "clickable_container" },
+          { key: "label_container" },
           { key: "constrained_container" },
           { key: "container" },
           { key: "float" },
