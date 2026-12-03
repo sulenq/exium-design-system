@@ -142,9 +142,8 @@ export const CameraCapture = (props: CameraCaptureProps) => {
             >
               <CapturedThumbnail item={item} index={index} />
               <IconButton
-                size={"xs"}
+                size={"2xs"}
                 variant={"solid"}
-                colorPalette={"gray"}
                 pos={"absolute"}
                 top={1}
                 right={1}
@@ -212,14 +211,28 @@ const CapturedThumbnail = (props: { item: CapturedMedia; index: number }) => {
 
   if (item.type === "video") {
     return (
-      <video
-        src={item.previewUrl}
-        muted
-        playsInline
-        preload={"metadata"}
-        aria-label={t["camera_capture.video_n"]({ index: String(index + 1) })}
-        style={{ width: "100%", height: "100%", objectFit: "cover" }}
-      />
+      <Center pos={"relative"} w={"full"} h={"full"}>
+        <AppIcon icon={VideoIcon} boxSize={5} color={"fg.muted"} />
+        <video
+          src={`${item.previewUrl}#t=0.1`}
+          muted
+          playsInline
+          preload={"auto"}
+          onLoadedData={(e) => {
+            if (e.currentTarget.currentTime === 0) {
+              e.currentTarget.currentTime = 0.01;
+            }
+          }}
+          aria-label={t["camera_capture.video_n"]({ index: String(index + 1) })}
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+          }}
+        />
+      </Center>
     );
   }
 
