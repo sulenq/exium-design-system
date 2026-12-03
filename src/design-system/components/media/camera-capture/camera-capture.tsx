@@ -783,10 +783,23 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
           </Modal.Body>
           <Modal.Footer>
             <HStack gap={2} justify={"end"} w={"full"}>
-              <Button size={"sm"} variant={"ghost"} onClick={handleDiscard}>
+              <Button
+                size={"sm"}
+                variant={"ghost"}
+                onClick={() => {
+                  discardDisclosure.close();
+                  setTimeout(() => handleDiscard(), 50);
+                }}
+              >
                 {t["camera_capture.discard"]()}
               </Button>
-              <Button size={"sm"} onClick={() => onDone(items)}>
+              <Button
+                size={"sm"}
+                onClick={() => {
+                  discardDisclosure.close();
+                  setTimeout(() => onDone(items), 50);
+                }}
+              >
                 {t["camera_capture.keep"]()}
               </Button>
             </HStack>
