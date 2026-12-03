@@ -1,11 +1,11 @@
-// src/design-system/components/layout/clickable-container/clickable-container.tsx
+// src/design-system/components/layout/label-container/label-container.tsx
 
-import type { ClickableContainerProps } from "@/design-system/components/layout/clickable-container/clickable-container.type";
+import type { LabelContainerProps } from "@/design-system/components/layout/label-container/label-container.type";
 import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { chakra } from "@chakra-ui/react";
 import type { MouseEvent } from "react";
 
-export const ClickableContainer = (props: ClickableContainerProps) => {
+export const LabelContainer = (props: LabelContainerProps) => {
   const { children, targetRef, asLabel = true } = props;
 
   if (asLabel) {

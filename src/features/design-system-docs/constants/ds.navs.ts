@@ -392,9 +392,9 @@ export const DS_NAVS_MAP = {
     icon: GridFourIcon,
     title: "Group",
   },
-  clickable_container: {
+  label_container: {
     icon: HandPointingIcon,
-    title: "ClickableContainer",
+    title: "LabelContainer",
   },
   constrained_container: {
     icon: ArrowsInIcon,
