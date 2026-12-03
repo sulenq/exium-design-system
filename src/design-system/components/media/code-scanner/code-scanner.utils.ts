@@ -1,9 +1,9 @@
-// src/design-system/components/media/qr-scanner/qr-scanner.utils.ts
+// src/design-system/components/media/code-scanner/code-scanner.utils.ts
 
 import type {
   BarcodeDetectorLike,
   NativeBarcodeDetector,
-} from "@/design-system/components/media/qr-scanner/qr-scanner.type";
+} from "@/design-system/components/media/code-scanner/code-scanner.type";
 
 /**
  * Use the browser's BarcodeDetector when it supports the formats (Chrome on Android);

@@ -1,6 +1,6 @@
-// src/design-system/components/media/qr-scanner/qr-scanner.test.tsx
+// src/design-system/components/media/code-scanner/code-scanner.test.tsx
 
-import { QrScanner } from "@/design-system/components/media/qr-scanner/qr-scanner";
+import { CodeScanner } from "@/design-system/components/media/code-scanner/code-scanner";
 import {
   installFakeBarcodeDetector,
   installFakeCamera,
@@ -15,12 +15,12 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("QrScanner", () => {
+describe("CodeScanner", () => {
   it("accepts a valid scan and offers to scan again in single mode", async () => {
     installFakeCamera();
     installFakeBarcodeDetector(["TQ-0001"]);
     const onScan = vi.fn();
-    renderWithSystem(<QrScanner onScan={onScan} haptic={false} sound={false} />);
+    renderWithSystem(<CodeScanner onScan={onScan} haptic={false} sound={false} />);
 
     await waitFor(() => expect(onScan).toHaveBeenCalledTimes(1));
     expect(onScan.mock.calls[0][0]).toMatchObject({ value: "TQ-0001", format: "qr_code" });
@@ -35,7 +35,7 @@ describe("QrScanner", () => {
     const onScan = vi.fn();
     const onReject = vi.fn();
     renderWithSystem(
-      <QrScanner
+      <CodeScanner
         onScan={onScan}
         onReject={onReject}
         validate={(value) =>
@@ -56,7 +56,7 @@ describe("QrScanner", () => {
     const detector = installFakeBarcodeDetector(["TQ-1", "TQ-1"]);
     const onScan = vi.fn();
     renderWithSystem(
-      <QrScanner onScan={onScan} mode={"continuous"} cooldownMs={60000} haptic={false} sound={false} />,
+      <CodeScanner onScan={onScan} mode={"continuous"} cooldownMs={60000} haptic={false} sound={false} />,
     );
 
     await waitFor(() => expect(onScan).toHaveBeenCalledTimes(1));
@@ -70,7 +70,7 @@ describe("QrScanner", () => {
     installFakeBarcodeDetector([]);
     const onScan = vi.fn();
     renderWithSystem(
-      <QrScanner
+      <CodeScanner
         onScan={onScan}
         manualEntry={{ label: "Kode QR", pattern: /^ITEM-\d+$/ }}
         haptic={false}
@@ -93,14 +93,14 @@ describe("QrScanner", () => {
 
   it("shows the unsupported state without mediaDevices", async () => {
     uninstallFakeCamera();
-    renderWithSystem(<QrScanner onScan={vi.fn()} />);
+    renderWithSystem(<CodeScanner onScan={vi.fn()} />);
     expect(await screen.findByText("Kamera tidak tersedia")).toBeInTheDocument();
   });
 
   it("releases the camera on unmount", async () => {
     const { track, getUserMedia } = installFakeCamera();
     installFakeBarcodeDetector([]);
-    const { unmount } = renderWithSystem(<QrScanner onScan={vi.fn()} />);
+    const { unmount } = renderWithSystem(<CodeScanner onScan={vi.fn()} />);
     await waitFor(() => expect(getUserMedia).toHaveBeenCalled());
     await waitFor(() => expect(screen.getByRole("region")).toHaveAttribute("data-status", "active"));
     unmount();
@@ -110,7 +110,7 @@ describe("QrScanner", () => {
   it("toggles the flashlight when supported", async () => {
     const { track } = installFakeCamera();
     installFakeBarcodeDetector([]);
-    renderWithSystem(<QrScanner onScan={vi.fn()} />);
+    renderWithSystem(<CodeScanner onScan={vi.fn()} />);
     const torch = await screen.findByRole("button", { name: "Nyalakan senter" });
     fireEvent.click(torch);
     await waitFor(() => expect(track.applyConstraints).toHaveBeenCalledWith({ advanced: [{ torch: true }] }));
