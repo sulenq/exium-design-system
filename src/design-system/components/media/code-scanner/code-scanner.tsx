@@ -279,7 +279,7 @@ export const CodeScanner = (props: CodeScannerProps) => {
         />
 
         {/* Viewfinder */}
-        {!isBlocked && (
+        {cameraStatus === "active" && (
           <Box
             pos={"absolute"}
             top={"50%"}
