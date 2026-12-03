@@ -56,9 +56,22 @@ const CameraCaptureDemo = (props: {
         />
       </Field>
       {items.map((item) => (
-        <P key={item.id} fontSize={"xs"} color={"fg.muted"} lineClamp={1}>
-          {`${item.type} · ${Math.round(item.file.size / 1024)} KB · ${item.hash?.slice(0, 12)}…`}
-        </P>
+        <Button
+          key={item.id}
+          size={"xs"}
+          variant={"ghost"}
+          justifyContent={"space-between"}
+          onClick={() =>
+            window.open(item.previewUrl, "_blank", "noopener,noreferrer")
+          }
+        >
+          <P fontSize={"xs"} color={"fg.muted"} lineClamp={1}>
+            {`${item.type} · ${Math.round(item.file.size / 1024)} KB · ${item.hash?.slice(0, 12)}…`}
+          </P>
+          <P fontSize={"xs"} color={"blue.fg"} flexShrink={0}>
+            {"Preview"}
+          </P>
+        </Button>
       ))}
     </VStack>
   );
