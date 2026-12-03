@@ -198,7 +198,7 @@ export const DS_NAV_GROUPS_LIST: NavGroup<DsNavKey>[] = [
           { key: "camera_capture" },
           { key: "image" },
           { key: "qr_code" },
-          { key: "qr_scanner" },
+          { key: "code_scanner" },
         ],
       },
       {

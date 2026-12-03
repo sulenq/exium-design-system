@@ -10,8 +10,8 @@ import type {
   CameraFrameVariant,
   CapturedMedia,
 } from "@/design-system/components/media/camera-capture/camera-capture.type";
-import { QrScanner } from "@/design-system/components/media/qr-scanner/qr-scanner";
-import type { QrScanResult } from "@/design-system/components/media/qr-scanner/qr-scanner.type";
+import { CodeScanner } from "@/design-system/components/media/code-scanner/code-scanner";
+import type { QrScanResult } from "@/design-system/components/media/code-scanner/code-scanner.type";
 import { QrCode } from "@/design-system/components/media/qr-code/qr-code";
 import { Badge } from "@/design-system/components/typography/badge/badge";
 import { P } from "@/design-system/components/typography/p/p";
@@ -191,15 +191,15 @@ export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
       })(),
   },
 
-  qr_scanner: {
-    key: "qr_scanner",
-    title: "QrScanner",
+  code_scanner: {
+    key: "code_scanner",
+    title: "CodeScanner",
     category: "Media",
     description:
       "Scan QR code dari kamera. Mode `single` berhenti setelah berhasil; `continuous` langsung siap scan berikutnya. `validate` menentukan success atau rejected beserta pesannya. Getar dan nada berbeda untuk tiap hasil, cooldown mencegah QR yang sama terbaca dua kali, dan tersedia fallback ketik manual. Butuh HTTPS dan izin kamera.",
     importPath:
-      'import { QrScanner } from "@/design-system/components/media/qr-scanner/qr-scanner";',
-    component: QrScanner,
+      'import { CodeScanner } from "@/design-system/components/media/code-scanner/code-scanner";',
+    component: CodeScanner,
     defaultProps: { mode: "continuous" },
     propsSpec: [
       {
@@ -274,7 +274,7 @@ export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
     },
     renderPlayground: (props) =>
       (() => {
-        const QrScannerDemo = (props: { mode: "single" | "continuous" }) => {
+        const CodeScannerDemo = (props: { mode: "single" | "continuous" }) => {
           // Props
           const { mode } = props;
 
@@ -283,7 +283,7 @@ export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
 
           return (
             <VStack w={"full"} maxW={"360px"} gap={3} align={"stretch"}>
-              <QrScanner
+              <CodeScanner
                 key={mode}
                 mode={mode}
                 validate={(value) =>
@@ -307,7 +307,7 @@ export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
           );
         };
         return (
-          <QrScannerDemo
+          <CodeScannerDemo
             mode={(props.mode as "single" | "continuous") || "continuous"}
           />
         );

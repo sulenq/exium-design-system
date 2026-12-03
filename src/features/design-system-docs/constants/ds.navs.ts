@@ -589,9 +589,9 @@ export const DS_NAVS_MAP = {
     icon: CurrencyCircleDollarIcon,
     title: "CurrencyInput",
   },
-  qr_scanner: {
+  code_scanner: {
     icon: ScanIcon,
-    title: "QrScanner",
+    title: "CodeScanner",
   },
   camera_capture: {
     icon: CameraIcon,
