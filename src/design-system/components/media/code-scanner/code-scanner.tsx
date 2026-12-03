@@ -9,6 +9,7 @@ import {
 import { Loader } from "@/design-system/components/feedback/loader/loader";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Box } from "@/design-system/components/layout/box/box";
+import { Center } from "@/design-system/components/layout/center/center";
 import {
   HStack,
   VStack,
@@ -33,7 +34,6 @@ import {
   XCircleIcon as CircleXIcon,
   FlashlightIcon,
   FlashlightIcon as FlashlightOffIcon,
-  KeyboardIcon,
   ScanIcon as ScanLineIcon,
 } from "@phosphor-icons/react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -70,7 +70,6 @@ export const CodeScanner = (props: CodeScannerProps) => {
     cooldownMs = 1500,
     formats = DEFAULT_FORMATS,
     torch = true,
-    manualEntry,
     facingMode = "environment",
     paused = false,
     haptic = true,
@@ -89,7 +88,6 @@ export const CodeScanner = (props: CodeScannerProps) => {
     message: string;
   } | null>(null);
   const [isDone, setIsDone] = useState(false);
-  const [isManualOpen, setIsManualOpen] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const [detectorError, setDetectorError] = useState(false);
 
@@ -101,7 +99,7 @@ export const CodeScanner = (props: CodeScannerProps) => {
     torchOn,
     setTorch,
     restart,
-  } = useCameraStream({ enabled: !isManualOpen, facingMode });
+  } = useCameraStream({ enabled: true, facingMode });
 
   // Refs
   const detectorRef = useRef<BarcodeDetectorLike | null>(null);
@@ -114,7 +112,6 @@ export const CodeScanner = (props: CodeScannerProps) => {
     cameraStatus === "active" &&
     !paused &&
     !isDone &&
-    !isManualOpen &&
     result === null;
 
   // Handlers
@@ -285,7 +282,7 @@ export const CodeScanner = (props: CodeScannerProps) => {
         />
 
         {/* Viewfinder */}
-        {!isBlocked && !isManualOpen && (
+        {!isBlocked && (
           <Box
             pos={"absolute"}
             top={"50%"}
@@ -304,9 +301,9 @@ export const CodeScanner = (props: CodeScannerProps) => {
         )}
 
         {overlay && (
-          <Box pos={"absolute"} top={3} left={3} right={3} zIndex={2}>
+          <Center pos={"absolute"} top={2} left={2} zIndex={2} w={"full"}>
             {overlay}
-          </Box>
+          </Center>
         )}
 
         {/* Blocked states: permission, unsupported, error */}
@@ -340,16 +337,6 @@ export const CodeScanner = (props: CodeScannerProps) => {
               {cameraStatus !== "unsupported" && (
                 <Button variant={"solid"} onClick={restart}>
                   {t["qr_scanner.retry"]()}
-                </Button>
-              )}
-              {manualEntry && (
-                <Button
-                  variant={"outline"}
-                  color={"white"}
-                  onClick={() => setIsManualOpen(true)}
-                >
-                  <AppIcon icon={KeyboardIcon} />
-                  {t["qr_scanner.manual_entry"]()}
                 </Button>
               )}
             </HStack>
@@ -421,17 +408,6 @@ export const CodeScanner = (props: CodeScannerProps) => {
               >
                 <AppIcon icon={torchOn ? FlashlightOffIcon : FlashlightIcon} />
               </IconButton>
-            )}
-            {manualEntry && (
-              <Button
-                variant={"solid"}
-                bg={"blackAlpha.700"}
-                color={"white"}
-                onClick={() => setIsManualOpen(true)}
-              >
-                <AppIcon icon={KeyboardIcon} />
-                {t["qr_scanner.manual_entry"]()}
-              </Button>
             )}
           </HStack>
         </VStack>
