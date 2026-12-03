@@ -36,12 +36,7 @@ import {
   KeyboardIcon,
   ScanIcon as ScanLineIcon,
 } from "@phosphor-icons/react";
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const DEFAULT_FORMATS = [
   "qr_code",
@@ -372,7 +367,6 @@ export const CodeScanner = (props: CodeScannerProps) => {
             <Loader size={"lg"} color={"white"} />
           </VStack>
         )}
-
       </Box>
 
       {/* Status and controls */}

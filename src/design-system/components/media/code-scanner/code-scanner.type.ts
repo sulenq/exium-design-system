@@ -63,7 +63,9 @@ export type CodeScannerProps = Omit<BoxProps, "children" | "onError"> & {
 };
 
 export type BarcodeDetectorLike = {
-  detect: (source: CanvasImageSource) => Promise<Array<{ rawValue: string; format: string }>>;
+  detect: (
+    source: CanvasImageSource,
+  ) => Promise<Array<{ rawValue: string; format: string }>>;
 };
 
 export type NativeBarcodeDetector = {
