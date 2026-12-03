@@ -212,32 +212,32 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
           openDelay={0}
         >
           <Menu.Trigger asChild>
-          <NavButton
-            aria-label={navTitle}
-            variant={"ghost"}
-            justifyContent={"center"}
-            w={"40px"}
-            color={
-              isActive || isAncestorActive
-                ? `${theme.colorPalette}.fg`
-                : undefined
-            }
-            _hover={{
-              bg: "bg.muted",
-              ...resolvedNavNodeProps._hover,
-            }}
-            {...resolvedNavNodeProps}
-          >
-            <NavIcon
-              expanded={false}
-              nav={nav}
+            <NavButton
+              aria-label={navTitle}
+              variant={"ghost"}
+              justifyContent={"center"}
+              w={"40px"}
               color={
                 isActive || isAncestorActive
                   ? `${theme.colorPalette}.fg`
-                  : "fg.muted"
+                  : undefined
               }
-            />
-          </NavButton>
+              _hover={{
+                bg: "bg.muted",
+                ...resolvedNavNodeProps._hover,
+              }}
+              {...resolvedNavNodeProps}
+            >
+              <NavIcon
+                expanded={false}
+                nav={nav}
+                color={
+                  isActive || isAncestorActive
+                    ? `${theme.colorPalette}.fg`
+                    : "fg.muted"
+                }
+              />
+            </NavButton>
           </Menu.Trigger>
         </Tooltip>
 
@@ -351,66 +351,66 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
             placement: "right",
           }}
         >
-        <NavButton
-          aria-expanded={opened}
-          size={"md"}
-          variant={"ghost"}
-          w={"full"}
-          h={"40px"}
-          rounded={isSmallViewport ? 0 : theme.radii.component}
-          bg={"transparent"}
-          color={
-            isActive || isAncestorActive
-              ? `${theme.colorPalette}.fg`
-              : undefined
-          }
-          _open={{
-            bg: "transparent",
-          }}
-          _expanded={{
-            bg: "transparent",
-          }}
-          _hover={{
-            bg: "bg.muted",
-            ...resolvedNavNodeProps._hover,
-          }}
-          {...resolvedNavNodeProps}
-        >
-          <NavIcon
-            nav={nav}
-            color={
-              isActive || isAncestorActive
-                ? `${theme.colorPalette}.fg`
-                : "fg.muted"
-            }
-          />
-
-          <P
-            fontWeight={isActive || isAncestorActive ? "semibold" : "medium"}
+          <NavButton
+            aria-expanded={opened}
+            size={"md"}
+            variant={"ghost"}
+            w={"full"}
+            h={"40px"}
+            rounded={isSmallViewport ? 0 : theme.radii.component}
+            bg={"transparent"}
             color={
               isActive || isAncestorActive
                 ? `${theme.colorPalette}.fg`
                 : undefined
             }
-            lineClamp={1}
-            noTooltip={true}
+            _open={{
+              bg: "transparent",
+            }}
+            _expanded={{
+              bg: "transparent",
+            }}
+            _hover={{
+              bg: "bg.muted",
+              ...resolvedNavNodeProps._hover,
+            }}
+            {...resolvedNavNodeProps}
           >
-            {navTitle}
-          </P>
+            <NavIcon
+              nav={nav}
+              color={
+                isActive || isAncestorActive
+                  ? `${theme.colorPalette}.fg`
+                  : "fg.muted"
+              }
+            />
 
-          <AppIcon
-            icon={ChevronDownIcon}
-            size={"sm"}
-            ml={"auto"}
-            color={
-              isActive || isAncestorActive
-                ? `${theme.colorPalette}.fg`
-                : "fg.muted"
-            }
-            transform={opened ? "rotate(180deg)" : undefined}
-            transition={"transform 150ms ease"}
-          />
-        </NavButton>
+            <P
+              fontWeight={isActive || isAncestorActive ? "semibold" : "medium"}
+              color={
+                isActive || isAncestorActive
+                  ? `${theme.colorPalette}.fg`
+                  : undefined
+              }
+              lineClamp={1}
+              noTooltip={true}
+            >
+              {navTitle}
+            </P>
+
+            <AppIcon
+              icon={ChevronDownIcon}
+              size={"sm"}
+              ml={"auto"}
+              color={
+                isActive || isAncestorActive
+                  ? `${theme.colorPalette}.fg`
+                  : "fg.muted"
+              }
+              transform={opened ? "rotate(180deg)" : undefined}
+              transition={"transform 150ms ease"}
+            />
+          </NavButton>
         </Tooltip>
       </Collapsible.Trigger>
 
@@ -470,7 +470,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
               h={`${activeChildIndex * 40 + 20}px`}
               overflow={"visible"}
               pointerEvents={"none"}
-              color={`${theme.colorPalette}.solid`}
+              color={`${theme.colorPalette}.fg`}
               zIndex={2}
             >
               <path
