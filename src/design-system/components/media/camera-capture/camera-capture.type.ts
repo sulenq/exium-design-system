@@ -99,6 +99,7 @@ export type CameraCaptureSessionProps = Required<
     | "withHash"
   >
 > & {
+  modalKey?: string;
   initialItems: CapturedMedia[];
   maxItems: number;
   initialFacing: CameraFacingMode;
