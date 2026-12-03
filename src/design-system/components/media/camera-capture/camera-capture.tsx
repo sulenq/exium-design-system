@@ -139,6 +139,10 @@ export const CameraCapture = (props: CameraCaptureProps) => {
               rounded={"md"}
               overflow={"hidden"}
               bg={"bg.subtle"}
+              cursor={"pointer"}
+              onClick={() =>
+                window.open(item.previewUrl, "_blank", "noopener,noreferrer")
+              }
             >
               <CapturedThumbnail item={item} index={index} />
               <IconButton
@@ -151,9 +155,10 @@ export const CameraCapture = (props: CameraCaptureProps) => {
                 aria-label={t["camera_capture.remove_item"]({
                   index: String(index + 1),
                 })}
-                onClick={() =>
-                  commit(items.filter((other) => other.id !== item.id))
-                }
+                onClick={(e) => {
+                  e.stopPropagation();
+                  commit(items.filter((other) => other.id !== item.id));
+                }}
               >
                 <AppIcon icon={XIcon} />
               </IconButton>
