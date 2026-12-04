@@ -88,9 +88,13 @@ export const CameraCapture = (props: CameraCaptureProps) => {
 
   // Hooks
   const disclosure = usePopDisclosure({ modalKey });
+  const previewDisclosure = usePopDisclosure({
+    modalKey: `${modalKey}.preview`,
+  });
 
   // States
   const [internalItems, setInternalItems] = useState<CapturedMedia[]>([]);
+  const [previewItem, setPreviewItem] = useState<CapturedMedia | null>(null);
 
   // Derived Values
   const items = valueProp ?? internalItems;
@@ -137,9 +141,10 @@ export const CameraCapture = (props: CameraCaptureProps) => {
               overflow={"hidden"}
               bg={"bg.subtle"}
               cursor={"pointer"}
-              onClick={() =>
-                window.open(item.previewUrl, "_blank", "noopener,noreferrer")
-              }
+              onClick={() => {
+                setPreviewItem(item);
+                previewDisclosure.open();
+              }}
             >
               <CapturedThumbnail item={item} index={index} />
               <IconButton
@@ -202,6 +207,44 @@ export const CameraCapture = (props: CameraCaptureProps) => {
             }}
             onCancel={disclosure.close}
           />
+        </Modal.Content>
+      </Modal.Root>
+
+      <Modal.Root
+        modalKey={previewDisclosure.modalKey}
+        opened={previewDisclosure.isOpen}
+        open={previewDisclosure.open}
+        close={previewDisclosure.close}
+        size={"lg"}
+      >
+        <Modal.Content bg={"black"} p={0} overflow={"hidden"}>
+          <Modal.Body p={0}>
+            {previewItem?.type === "video" && (
+              <video
+                src={previewItem.previewUrl}
+                controls
+                playsInline
+                autoPlay
+                style={{
+                  width: "100%",
+                  maxHeight: "80dvh",
+                  display: "block",
+                }}
+              />
+            )}
+            {previewItem?.type === "image" && (
+              <img
+                src={previewItem.previewUrl}
+                alt={previewItem.file.name}
+                style={{
+                  width: "100%",
+                  maxHeight: "80dvh",
+                  objectFit: "contain",
+                  display: "block",
+                }}
+              />
+            )}
+          </Modal.Body>
         </Modal.Content>
       </Modal.Root>
     </VStack>
