@@ -2583,6 +2583,36 @@ export const chakraConfig = defineConfig({
           WebkitBackdropFilter: "blur(5px)",
         },
       },
+      lightGlass: {
+        value: {
+          position: "relative",
+          isolation: "isolate",
+          bg: "rgba(255, 255, 255, 0.72)",
+          border: "1px solid",
+          borderColor: "rgba(0, 0, 0, 0.08)",
+          backdropFilter: "blur(16px) saturate(180%)",
+          WebkitBackdropFilter: "blur(16px) saturate(180%)",
+          color: "#171717",
+          boxShadow: "inset 0 1px 0 0 rgba(255, 255, 255, 0.95)",
+          backgroundImage:
+            "linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 30%)",
+        },
+      },
+      darkGlass: {
+        value: {
+          position: "relative",
+          isolation: "isolate",
+          bg: "rgba(23, 23, 23, 0.72)",
+          border: "1px solid",
+          borderColor: "rgba(255, 255, 255, 0.12)",
+          backdropFilter: "blur(16px) saturate(180%)",
+          WebkitBackdropFilter: "blur(16px) saturate(180%)",
+          color: "#ffffff",
+          boxShadow: "inset 0 1px 0 0 rgba(255, 255, 255, 0.2)",
+          backgroundImage:
+            "linear-gradient(180deg, rgba(255, 255, 255, 0.008) 0%, rgba(255, 255, 255, 0) 30%)",
+        },
+      },
     },
 
     animationStyles: {},

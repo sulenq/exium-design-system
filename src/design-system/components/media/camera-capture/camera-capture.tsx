@@ -679,7 +679,6 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
           {accept === "both" && canRecord && (
             <HStack
               gap={1}
-              p={1}
               alignSelf={"center"}
               rounded={"full"}
               bg={"blackAlpha.600"}
@@ -691,7 +690,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
               <Button
                 size={"sm"}
                 rounded={"full"}
-                variant={mode === "image" ? "solid" : "ghost"}
+                variant={mode === "image" ? "darkGlass" : "plain"}
                 color={mode === "image" ? undefined : "white"}
                 role={"radio"}
                 aria-checked={mode === "image"}
@@ -699,10 +698,11 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
               >
                 {t["camera_capture.mode_photo"]()}
               </Button>
+
               <Button
                 size={"sm"}
                 rounded={"full"}
-                variant={mode === "video" ? "solid" : "ghost"}
+                variant={mode === "video" ? "darkGlass" : "plain"}
                 color={mode === "video" ? undefined : "white"}
                 role={"radio"}
                 aria-checked={mode === "video"}
@@ -789,6 +789,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
           </HStack>
         </VStack>
       </VStack>
+
       <Modal.Root
         modalKey={discardDisclosure.modalKey}
         opened={discardDisclosure.isOpen}
@@ -804,6 +805,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
               })}
             </P>
           </Modal.Body>
+
           <Modal.Footer>
             <HStack gap={2} justify={"end"} w={"full"}>
               <Button
