@@ -283,9 +283,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
   const activeFacingMode = stream
     ?.getVideoTracks()[0]
     ?.getSettings().facingMode;
-  const isMirrored = activeFacingMode
-    ? activeFacingMode === "user"
-    : facing === "user";
+  const isMirrored = activeFacingMode ? activeFacingMode === "user" : true;
 
   // Effects
   useEffect(() => {
@@ -585,7 +583,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
           {isRecording && (
             <Box
               pos={"absolute"}
-              bottom={3}
+              bottom={-40}
               left={"50%"}
               transform={"translateX(-50%)"}
             >
@@ -628,6 +626,8 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
                 p={0}
                 m={0}
                 justify={"center"}
+                visibility={isRecording ? "hidden" : "visible"}
+                pointerEvents={isRecording ? "none" : "auto"}
               >
                 {items.map((item, index) => {
                   const isRetake = retakeId === item.id;
@@ -656,6 +656,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
                         >
                           <AppIcon icon={RotateCcwIcon} />
                         </IconButton>
+
                         <IconButton
                           size={"xs"}
                           variant={"solid"}
@@ -777,6 +778,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
                 primary={true}
                 border={"none"}
                 outline={"none"}
+                pl={3}
                 disabled={items.length === 0 || isRecording}
                 onClick={() => onDone(items)}
               >
