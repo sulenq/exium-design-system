@@ -194,61 +194,87 @@ export const VideoPlayer = (props: VideoPlayerProps) => {
             aria-label={["Seek"]}
           />
 
-          <HStack justify={"space-between"} align={"center"} w={"full"}>
-            <HStack align={"center"} gap={1}>
-              <IconButton
-                size={"xs"}
-                variant={"whiteAlphaGhost"}
-                color={"white"}
-                aria-label={isPlaying ? "Pause" : "Play"}
-                onClick={togglePlay}
+          {/* bottom controls */}
+          <HStack justify={"space-between"} w={"full"}>
+            <HStack gap={1}>
+              <HStack align={"center"} bg={"bodyDarkAlpha"} rounded={"full"}>
+                <IconButton
+                  aria-label={isPlaying ? "Pause" : "Play"}
+                  size={"xs"}
+                  variant={"whiteAlphaGhost"}
+                  rounded={"full"}
+                  color={"white"}
+                  onClick={togglePlay}
+                >
+                  <AppIcon
+                    icon={isPlaying ? PauseIcon : PlayIcon}
+                    weight={"fill"}
+                  />
+                </IconButton>
+              </HStack>
+
+              <HStack
+                align={"center"}
+                px={4}
+                bg={"bodyDarkAlpha"}
+                rounded={"full"}
               >
-                <AppIcon
-                  icon={isPlaying ? PauseIcon : PlayIcon}
-                  weight={"fill"}
-                />
-              </IconButton>
+                <IconButton
+                  aria-label={isMuted ? "Unmute" : "Mute"}
+                  size={"xs"}
+                  variant={"whiteAlphaGhost"}
+                  rounded={"full"}
+                  color={"white"}
+                  onClick={toggleMute}
+                >
+                  <AppIcon
+                    icon={isMuted ? SpeakerSlashIcon : SpeakerHighIcon}
+                    weight={"fill"}
+                  />
+                </IconButton>
 
-              <IconButton
-                size={"xs"}
-                variant={"whiteAlphaGhost"}
-                color={"white"}
-                aria-label={isMuted ? "Unmute" : "Mute"}
-                onClick={toggleMute}
+                <Slider
+                  size={"sm"}
+                  thickness={"thin"}
+                  bouncy={false}
+                  colorPalette={"light"}
+                  css={{
+                    "& [data-part='thumb']": { borderColor: "blackAlpha.400" },
+                  }}
+                  w={"64px"}
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={[isMuted ? 0 : volume]}
+                  onValueChange={(details) =>
+                    handleVolumeChange(details.value[0] ?? 0)
+                  }
+                  aria-label={["Volume"]}
+                />
+              </HStack>
+
+              <HStack
+                align={"center"}
+                px={4}
+                bg={"bodyDarkAlpha"}
+                rounded={"full"}
               >
-                <AppIcon
-                  icon={isMuted ? SpeakerSlashIcon : SpeakerHighIcon}
-                  weight={"fill"}
-                />
-              </IconButton>
-
-              <Slider
-                size={"sm"}
-                thickness={"thin"}
-                bouncy={false}
-                colorPalette={"light"}
-                css={{
-                  "& [data-part='thumb']": { borderColor: "blackAlpha.400" },
-                }}
-                w={"64px"}
-                min={0}
-                max={100}
-                step={1}
-                value={[isMuted ? 0 : volume]}
-                onValueChange={(details) =>
-                  handleVolumeChange(details.value[0] ?? 0)
-                }
-                aria-label={["Volume"]}
-              />
-
-              <P fontSize={"xs"} color={"white"} fontFamily={"number"} ml={1}>
-                {`${formatTime(currentTime)} / ${formatTime(duration)}`}
-              </P>
+                <P fontSize={"xs"} color={"white"} fontFamily={"number"} ml={1}>
+                  {`${formatTime(currentTime)} / ${formatTime(duration)}`}
+                </P>
+              </HStack>
             </HStack>
 
-            <HStack align={"center"} gap={1}>
+            <HStack
+              align={"center"}
+              gap={1}
+              p={1}
+              bg={"bodyDarkAlpha"}
+              rounded={"full"}
+            >
               <Button
                 size={"xs"}
+                rounded={"full"}
                 variant={"whiteAlphaGhost"}
                 color={"white"}
                 onClick={handleToggleSpeed}
@@ -258,6 +284,7 @@ export const VideoPlayer = (props: VideoPlayerProps) => {
 
               <IconButton
                 size={"xs"}
+                rounded={"full"}
                 variant={"whiteAlphaGhost"}
                 color={"white"}
                 aria-label={"Fullscreen"}
