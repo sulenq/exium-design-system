@@ -21,6 +21,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
       marks,
       onHold,
       bouncy = true,
+      thickness = "normal",
       ...restProps
     } = props;
 
@@ -61,8 +62,25 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
         w={"full"}
         thumbAlignment={"contain"}
         colorPalette={theme.colorPalette}
-        // css={{ "--slider-thumb-size": isHolding ? "16px" : "12px" }}
         {...restProps}
+        {...(thickness === "thin" && {
+          css: {
+            ...(typeof restProps.css === "object" ? restProps.css : {}),
+            "& [data-part='track']": {
+              h: "4px",
+              ...((restProps.css as Record<string, Record<string, unknown>>)?.[
+                "& [data-part='track']"
+              ] ?? {}),
+            },
+            "& [data-part='thumb']": {
+              w: "12px",
+              h: "12px",
+              ...((restProps.css as Record<string, Record<string, unknown>>)?.[
+                "& [data-part='thumb']"
+              ] ?? {}),
+            },
+          },
+        })}
         disabled={isDisabled}
       >
         {(label || showValue) && (

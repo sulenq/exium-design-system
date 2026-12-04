@@ -180,11 +180,11 @@ export const VideoPlayer = (props: VideoPlayerProps) => {
           pt={6}
           pb={2}
           gap={1}
-          bg={"linear-gradient(to top, rgba(0,0,0,0.8), transparent)"}
           zIndex={2}
         >
           <Slider
             size={"sm"}
+            thickness={"thin"}
             bouncy={false}
             min={0}
             max={100}
@@ -224,6 +224,7 @@ export const VideoPlayer = (props: VideoPlayerProps) => {
 
               <Slider
                 size={"sm"}
+                thickness={"thin"}
                 bouncy={false}
                 colorPalette={"light"}
                 css={{
