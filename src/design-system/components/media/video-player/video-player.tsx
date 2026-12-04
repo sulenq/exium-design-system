@@ -225,6 +225,11 @@ export const VideoPlayer = (props: VideoPlayerProps) => {
               <Slider
                 size={"sm"}
                 bouncy={false}
+                colorPalette={"light"}
+                css={{
+                  "& [data-part='track']": { bg: "light.muted" },
+                  "& [data-part='thumb']": { borderColor: "blackAlpha.400" },
+                }}
                 w={"64px"}
                 min={0}
                 max={100}
