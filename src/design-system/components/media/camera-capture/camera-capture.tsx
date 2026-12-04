@@ -479,7 +479,6 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
       h={"full"}
       minH={"320px"}
       bg={"black"}
-      color={"white"}
       overflow={"hidden"}
       role={"dialog"}
       aria-modal={"true"}
@@ -540,8 +539,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
           )}
 
           <IconButton
-            variant={"darkGlass"}
-            color={"white"}
+            variant={"glass"}
             rounded={"full"}
             aria-label={t["camera_capture.close"]()}
             onClick={handleClose}
@@ -683,7 +681,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
                       <HStack gap={1}>
                         <IconButton
                           size={"xs"}
-                          variant={"darkGlass"}
+                          variant={"glass"}
                           aria-pressed={isRetake}
                           aria-label={t["camera_capture.retake_item"]({
                             index: String(index + 1),
@@ -695,7 +693,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
 
                         <IconButton
                           size={"xs"}
-                          variant={"darkGlass"}
+                          variant={"glass"}
                           aria-label={t["camera_capture.remove_item"]({
                             index: String(index + 1),
                           })}
@@ -715,7 +713,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
             <HStack
               alignSelf={"center"}
               rounded={"full"}
-              layerStyle={"darkGlass"}
+              layerStyle={"glass"}
               role={"radiogroup"}
               aria-label={t["camera_capture.mode"]()}
               visibility={isRecording ? "hidden" : "visible"}
@@ -724,8 +722,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
               <Button
                 size={"sm"}
                 rounded={"full"}
-                variant={mode === "image" ? "darkGlass" : "plain"}
-                color={mode === "image" ? undefined : "white"}
+                variant={mode === "image" ? "glass" : "plain"}
                 role={"radio"}
                 aria-checked={mode === "image"}
                 onClick={() => setMode("image")}
@@ -736,8 +733,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
               <Button
                 size={"sm"}
                 rounded={"full"}
-                variant={mode === "video" ? "darkGlass" : "plain"}
-                color={mode === "video" ? undefined : "white"}
+                variant={mode === "video" ? "glass" : "plain"}
                 role={"radio"}
                 aria-checked={mode === "video"}
                 onClick={() => setMode("video")}
@@ -765,7 +761,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
             >
               {allowSwitchCamera && (
                 <IconButton
-                  variant={"darkGlass"}
+                  variant={"glass"}
                   rounded={"full"}
                   disabled={isRecording}
                   aria-label={t["camera_capture.switch_camera"]()}
