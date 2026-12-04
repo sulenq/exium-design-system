@@ -588,6 +588,17 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
           gap={4}
           bg={"linear-gradient(to top, rgba(0,0,0,0.75), transparent)"}
         >
+          {isFull && (
+            <P
+              fontSize={"xs"}
+              color={"whiteAlpha.800"}
+              textAlign={"center"}
+              mb={1}
+            >
+              {t["camera_capture.max_reached"]({ max: String(maxItems) })}
+            </P>
+          )}
+
           <Box
             h={"88px"}
             w={"full"}
@@ -720,11 +731,6 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
                 >
                   <AppIcon icon={SwitchCameraIcon} />
                 </IconButton>
-              )}
-              {isFull && (
-                <P fontSize={"xs"} color={"whiteAlpha.800"}>
-                  {t["camera_capture.max_reached"]({ max: String(maxItems) })}
-                </P>
               )}
             </Box>
 
