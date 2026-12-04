@@ -15,6 +15,7 @@ export function useBounceDrag<T extends HTMLElement = HTMLElement>(
     directions = {},
     maxOffset = 4,
     damping = 0.04,
+    stretch = false,
     onHold,
   } = options;
 
@@ -89,8 +90,8 @@ export function useBounceDrag<T extends HTMLElement = HTMLElement>(
       const ratioX = maxOffset > 0 ? Math.abs(clampedX) / maxOffset : 0;
       const ratioY = maxOffset > 0 ? Math.abs(clampedY) / maxOffset : 0;
       const maxStretch = 0.1;
-      const scaleX = 1 + (ratioX - ratioY) * maxStretch;
-      const scaleY = 1 + (ratioY - ratioX) * maxStretch;
+      const scaleX = stretch ? 1 + (ratioX - ratioY) * maxStretch : 1;
+      const scaleY = stretch ? 1 + (ratioY - ratioX) * maxStretch : 1;
 
       el.style.setProperty("--bounce-x", `${clampedX}px`);
       el.style.setProperty("--bounce-y", `${clampedY}px`);
@@ -130,6 +131,7 @@ export function useBounceDrag<T extends HTMLElement = HTMLElement>(
     down,
     maxOffset,
     damping,
+    stretch,
     targetRef,
     resetVars,
     onHold,
