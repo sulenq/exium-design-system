@@ -140,7 +140,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
                 "width 0.18s cubic-bezier(0.4, 0, 0.2, 1), height 0.18s cubic-bezier(0.4, 0, 0.2, 1)"
               }
               bg={"bg.body"}
-              borderColor={`${theme.colorPalette}.fg`}
+              borderColor={`colorPalette.fg`}
               onPointerDown={handlePointerDown}
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerUp}
