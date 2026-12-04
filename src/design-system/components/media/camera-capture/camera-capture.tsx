@@ -63,6 +63,7 @@ import {
   type MouseEvent,
   type ReactElement,
 } from "react";
+import { CloseButton } from "@/design-system/components/button/close-button/close-button";
 
 /**
  * Camera-only file input: no gallery picker. Opens a fullscreen camera with an optional
@@ -538,14 +539,17 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
             </P>
           )}
 
-          <IconButton
-            variant={"glass"}
+          <CloseButton
+            pos={"fixed"}
+            top={3}
+            right={3}
+            size={"xs"}
             rounded={"full"}
-            aria-label={t["camera_capture.close"]()}
+            zIndex={"popover"}
+            variant={"glass"}
+            aria-label={"Tutup"}
             onClick={handleClose}
-          >
-            <AppIcon icon={XIcon} />
-          </IconButton>
+          />
         </HStack>
 
         {status === "requesting" && (

@@ -54,8 +54,7 @@ export const VideoViewer = (props: VideoViewerProps) => {
           size={"xs"}
           rounded={"full"}
           zIndex={"popover"}
-          colorPalette={"light"}
-          variant={"solid"}
+          variant={"glass"}
           aria-label={"Tutup"}
           onClick={onClose}
         />
