@@ -678,7 +678,6 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
 
           {accept === "both" && canRecord && (
             <HStack
-              gap={1}
               alignSelf={"center"}
               rounded={"full"}
               layerStyle={"darkGlass"}
