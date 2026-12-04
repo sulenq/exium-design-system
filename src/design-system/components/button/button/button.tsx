@@ -76,6 +76,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     } = useBounceDrag<HTMLButtonElement>({
       maxOffset: 5,
       damping: 0.05,
+      stretch: true,
     });
 
     const mergedRef = useMergedRefs({
@@ -263,6 +264,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
     } = useBounceDrag<HTMLButtonElement>({
       maxOffset: 5,
       damping: 0.05,
+      stretch: true,
     });
 
     const mergedRef = useMergedRefs({
