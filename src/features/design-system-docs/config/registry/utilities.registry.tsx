@@ -54,24 +54,6 @@ const CameraCaptureDemo = (props: {
           withHash={true}
         />
       </Field>
-      {items.map((item) => (
-        <Button
-          key={item.id}
-          size={"xs"}
-          variant={"ghost"}
-          justifyContent={"space-between"}
-          onClick={() =>
-            window.open(item.previewUrl, "_blank", "noopener,noreferrer")
-          }
-        >
-          <P fontSize={"xs"} color={"fg.muted"} lineClamp={1}>
-            {`${item.type} · ${Math.round(item.file.size / 1024)} KB · ${item.hash?.slice(0, 12)}…`}
-          </P>
-          <P fontSize={"xs"} color={"blue.fg"} flexShrink={0}>
-            {"Preview"}
-          </P>
-        </Button>
-      ))}
     </VStack>
   );
 };
@@ -321,8 +303,8 @@ export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
       'import { CameraCapture } from "@/design-system/components/media/camera-capture/camera-capture";',
     component: CameraCapture,
     defaultProps: {
-      frameVariant: "livestock",
-      accept: "image",
+      frameVariant: "none",
+      accept: "both",
       multiple: true,
     },
     propsSpec: [
@@ -398,8 +380,8 @@ export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
     },
     renderPlayground: (props) => (
       <CameraCaptureDemo
-        frameVariant={(props.frameVariant as CameraFrameVariant) || "livestock"}
-        accept={(props.accept as "image") || "image"}
+        frameVariant={(props.frameVariant as CameraFrameVariant) || "none"}
+        accept={(props.accept as "both") || "both"}
         multiple={Boolean(props.multiple)}
       />
     ),

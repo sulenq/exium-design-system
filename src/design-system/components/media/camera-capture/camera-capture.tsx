@@ -36,6 +36,8 @@ import {
 import type { CameraFacingMode } from "@/design-system/components/media/camera/camera.type";
 import { useCameraStream } from "@/design-system/components/media/camera/use-camera-stream";
 import { P } from "@/design-system/components/typography/p/p";
+import { ImageViewer } from "@/design-system/components/media/image-viewer/image-viewer";
+import { VideoViewer } from "@/design-system/components/media/video-viewer/video-viewer";
 import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
 import { Modal } from "@/design-system/components/overlay/modal/modal";
 import { t } from "@/shared/libs/i18n";
@@ -88,13 +90,9 @@ export const CameraCapture = (props: CameraCaptureProps) => {
 
   // Hooks
   const disclosure = usePopDisclosure({ modalKey });
-  const previewDisclosure = usePopDisclosure({
-    modalKey: `${modalKey}.preview`,
-  });
 
   // States
   const [internalItems, setInternalItems] = useState<CapturedMedia[]>([]);
-  const [previewItem, setPreviewItem] = useState<CapturedMedia | null>(null);
 
   // Derived Values
   const items = valueProp ?? internalItems;
@@ -130,42 +128,60 @@ export const CameraCapture = (props: CameraCaptureProps) => {
           p={0}
           m={0}
         >
-          {items.map((item, index) => (
-            <Box
-              as={"li"}
-              key={item.id}
-              pos={"relative"}
-              w={"88px"}
-              h={"88px"}
-              rounded={"md"}
-              overflow={"hidden"}
-              bg={"bg.subtle"}
-              cursor={"pointer"}
-              onClick={() => {
-                setPreviewItem(item);
-                previewDisclosure.open();
-              }}
-            >
-              <CapturedThumbnail item={item} index={index} />
-              <IconButton
-                size={"2xs"}
-                variant={"solid"}
-                pos={"absolute"}
-                top={1}
-                right={1}
-                disabled={disabled}
-                aria-label={t["camera_capture.remove_item"]({
-                  index: String(index + 1),
-                })}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  commit(items.filter((other) => other.id !== item.id));
-                }}
+          {items.map((item, index) => {
+            const thumb = (
+              <Box w={"full"} h={"full"} cursor={"pointer"}>
+                <CapturedThumbnail item={item} index={index} />
+              </Box>
+            );
+
+            return (
+              <Box
+                as={"li"}
+                key={item.id}
+                pos={"relative"}
+                w={"88px"}
+                h={"88px"}
+                rounded={"md"}
+                overflow={"hidden"}
+                bg={"bg.subtle"}
               >
-                <AppIcon icon={XIcon} />
-              </IconButton>
-            </Box>
-          ))}
+                {item.type === "video" ? (
+                  <VideoViewer
+                    modalKey={`${modalKey}-video-${item.id}`}
+                    src={item.previewUrl}
+                  >
+                    {thumb}
+                  </VideoViewer>
+                ) : (
+                  <ImageViewer
+                    modalKey={`${modalKey}-image-${item.id}`}
+                    src={item.previewUrl}
+                    alt={item.file.name}
+                  >
+                    {thumb}
+                  </ImageViewer>
+                )}
+                <IconButton
+                  size={"2xs"}
+                  variant={"solid"}
+                  pos={"absolute"}
+                  top={1}
+                  right={1}
+                  disabled={disabled}
+                  aria-label={t["camera_capture.remove_item"]({
+                    index: String(index + 1),
+                  })}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    commit(items.filter((other) => other.id !== item.id));
+                  }}
+                >
+                  <AppIcon icon={XIcon} />
+                </IconButton>
+              </Box>
+            );
+          })}
         </HStack>
       )}
 
@@ -207,44 +223,6 @@ export const CameraCapture = (props: CameraCaptureProps) => {
             }}
             onCancel={disclosure.close}
           />
-        </Modal.Content>
-      </Modal.Root>
-
-      <Modal.Root
-        modalKey={previewDisclosure.modalKey}
-        opened={previewDisclosure.isOpen}
-        open={previewDisclosure.open}
-        close={previewDisclosure.close}
-        size={"lg"}
-      >
-        <Modal.Content bg={"black"} p={0} overflow={"hidden"}>
-          <Modal.Body p={0}>
-            {previewItem?.type === "video" && (
-              <video
-                src={previewItem.previewUrl}
-                controls
-                playsInline
-                autoPlay
-                style={{
-                  width: "100%",
-                  maxHeight: "80dvh",
-                  display: "block",
-                }}
-              />
-            )}
-            {previewItem?.type === "image" && (
-              <img
-                src={previewItem.previewUrl}
-                alt={previewItem.file.name}
-                style={{
-                  width: "100%",
-                  maxHeight: "80dvh",
-                  objectFit: "contain",
-                  display: "block",
-                }}
-              />
-            )}
-          </Modal.Body>
         </Modal.Content>
       </Modal.Root>
     </VStack>
@@ -642,57 +620,57 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
           >
             {items.length > 0 && (
               <HStack
-              as={"ul"}
-              gap={2}
-              w={"full"}
-              overflowX={"auto"}
-              listStyleType={"none"}
-              p={0}
-              m={0}
-              justify={"center"}
-            >
-              {items.map((item, index) => {
-                const isRetake = retakeId === item.id;
-                return (
-                  <VStack as={"li"} key={item.id} gap={1} flexShrink={0}>
-                    <Box
-                      w={"64px"}
-                      h={"64px"}
-                      rounded={"md"}
-                      overflow={"hidden"}
-                      outline={isRetake ? "3px solid" : undefined}
-                      outlineColor={"yellow.400"}
-                    >
-                      <CapturedThumbnail item={item} index={index} />
-                    </Box>
-                    <HStack gap={1}>
-                      <IconButton
-                        size={"xs"}
-                        variant={"solid"}
-                        colorPalette={"gray"}
-                        aria-pressed={isRetake}
-                        aria-label={t["camera_capture.retake_item"]({
-                          index: String(index + 1),
-                        })}
-                        onClick={() => setRetakeId(isRetake ? null : item.id)}
+                as={"ul"}
+                gap={2}
+                w={"full"}
+                overflowX={"auto"}
+                listStyleType={"none"}
+                p={0}
+                m={0}
+                justify={"center"}
+              >
+                {items.map((item, index) => {
+                  const isRetake = retakeId === item.id;
+                  return (
+                    <VStack as={"li"} key={item.id} gap={1} flexShrink={0}>
+                      <Box
+                        w={"64px"}
+                        h={"64px"}
+                        rounded={"md"}
+                        overflow={"hidden"}
+                        outline={isRetake ? "3px solid" : undefined}
+                        outlineColor={"yellow.400"}
                       >
-                        <AppIcon icon={RotateCcwIcon} />
-                      </IconButton>
-                      <IconButton
-                        size={"xs"}
-                        variant={"solid"}
-                        colorPalette={"gray"}
-                        aria-label={t["camera_capture.remove_item"]({
-                          index: String(index + 1),
-                        })}
-                        onClick={() => handleDelete(item)}
-                      >
-                        <AppIcon icon={Trash2Icon} />
-                      </IconButton>
-                    </HStack>
-                  </VStack>
-                );
-              })}
+                        <CapturedThumbnail item={item} index={index} />
+                      </Box>
+                      <HStack gap={1}>
+                        <IconButton
+                          size={"xs"}
+                          variant={"solid"}
+                          colorPalette={"gray"}
+                          aria-pressed={isRetake}
+                          aria-label={t["camera_capture.retake_item"]({
+                            index: String(index + 1),
+                          })}
+                          onClick={() => setRetakeId(isRetake ? null : item.id)}
+                        >
+                          <AppIcon icon={RotateCcwIcon} />
+                        </IconButton>
+                        <IconButton
+                          size={"xs"}
+                          variant={"solid"}
+                          colorPalette={"gray"}
+                          aria-label={t["camera_capture.remove_item"]({
+                            index: String(index + 1),
+                          })}
+                          onClick={() => handleDelete(item)}
+                        >
+                          <AppIcon icon={Trash2Icon} />
+                        </IconButton>
+                      </HStack>
+                    </VStack>
+                  );
+                })}
               </HStack>
             )}
           </Box>
