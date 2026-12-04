@@ -2,7 +2,7 @@
 
 "use client";
 
-import { HeaderCloseButton } from "@/design-system/components/button/close-button/close-button";
+import { CloseButton } from "@/design-system/components/button/close-button/close-button";
 import type { ImageViewerProps } from "@/design-system/components/media/image-viewer/image-viewer.type";
 import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
 import { Modal } from "@/design-system/components/overlay/modal/modal";
@@ -45,11 +45,15 @@ export const ImageViewer = (props: ImageViewerProps) => {
         overflow={"hidden"}
         pos={"relative"}
       >
-        <HeaderCloseButton
+        <CloseButton
           pos={"fixed"}
           top={3}
           right={3}
+          size={"xs"}
+          rounded={"full"}
           zIndex={"popover"}
+          // colorPalette={"light"}
+          variant={"glass"}
           aria-label={"Tutup"}
           onClick={onClose}
         />

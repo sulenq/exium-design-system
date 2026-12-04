@@ -208,9 +208,11 @@ export const CameraCapture = (props: CameraCaptureProps) => {
                     {thumb}
                   </ImageViewer>
                 )}
+
                 <IconButton
                   size={"2xs"}
-                  variant={"lightGlass"}
+                  rounded={"full"}
+                  variant={"glass"}
                   pos={"absolute"}
                   top={1}
                   right={1}
@@ -223,7 +225,7 @@ export const CameraCapture = (props: CameraCaptureProps) => {
                     commit(items.filter((other) => other.id !== item.id));
                   }}
                 >
-                  <AppIcon icon={XIcon} />
+                  <AppIcon icon={XIcon} size={"sm"} />
                 </IconButton>
               </Box>
             );
@@ -538,8 +540,9 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
           )}
 
           <IconButton
-            variant={"whiteAlphaGhost"}
+            variant={"darkGlass"}
             color={"white"}
+            rounded={"full"}
             aria-label={t["camera_capture.close"]()}
             onClick={handleClose}
           >
@@ -576,6 +579,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
                   ? t["qr_scanner.unsupported_title"]()
                   : t["qr_scanner.error_title"]()}
             </P>
+
             <P fontSize={"sm"} color={"whiteAlpha.800"} maxW={"300px"}>
               {status === "permission-denied"
                 ? t["qr_scanner.permission_denied_description"]()
@@ -866,6 +870,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
               >
                 {t["camera_capture.discard"]()}
               </Button>
+
               <Button
                 size={"sm"}
                 onClick={() => {
@@ -896,6 +901,7 @@ const CapturedThumbnail = (props: { item: CapturedMedia; index: number }) => {
             alt={t["camera_capture.video_n"]({ index: String(index + 1) })}
             style={{ width: "100%", height: "100%", objectFit: "cover" }}
           />
+
           <Center
             pos={"absolute"}
             inset={0}
@@ -915,6 +921,7 @@ const CapturedThumbnail = (props: { item: CapturedMedia; index: number }) => {
     return (
       <Center pos={"relative"} w={"full"} h={"full"}>
         <AppIcon icon={VideoIcon} boxSize={5} color={"fg.muted"} />
+
         <video
           src={item.previewUrl}
           autoPlay
