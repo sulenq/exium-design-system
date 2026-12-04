@@ -93,10 +93,10 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
           onPointerCancel={handlePointerUp}
         >
           <ChakraSlider.Track
-            bg={"bg.muted"}
+            bg={"an1"}
             shadow={"none"}
             outline={isHolding ? "4px solid" : ""}
-            outlineColor={"bg.muted !important"}
+            outlineColor={"an1 !important"}
             transition={"150ms ease"}
             h={
               isHolding

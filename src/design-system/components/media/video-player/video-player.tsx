@@ -227,7 +227,6 @@ export const VideoPlayer = (props: VideoPlayerProps) => {
                 bouncy={false}
                 colorPalette={"light"}
                 css={{
-                  "& [data-part='track']": { bg: "light.muted" },
                   "& [data-part='thumb']": { borderColor: "blackAlpha.400" },
                 }}
                 w={"64px"}
