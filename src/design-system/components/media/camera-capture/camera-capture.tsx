@@ -54,7 +54,15 @@ import {
   VideoCameraIcon as VideoIcon,
   XIcon,
 } from "@phosphor-icons/react";
-import { useEffect, useRef, useState } from "react";
+import {
+  cloneElement,
+  isValidElement,
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactElement,
+} from "react";
 
 /**
  * Camera-only file input: no gallery picker. Opens a fullscreen camera with an optional
@@ -83,6 +91,7 @@ export const CameraCapture = (props: CameraCaptureProps) => {
     label,
     disabled: disabledProp,
     invalid: invalidProp,
+    children,
   } = props;
 
   // Contexts
@@ -109,7 +118,51 @@ export const CameraCapture = (props: CameraCaptureProps) => {
         ? t["camera_capture.take_photo_or_video"]()
         : t["camera_capture.take_photo"]());
 
-  // Handlers
+  const triggerDisabled = disabled || (multiple && items.length >= maxItems);
+
+  const renderTrigger = () => {
+    if (typeof children === "function") {
+      return children({
+        open: () => disclosure.open(),
+        disabled: triggerDisabled,
+        invalid,
+      });
+    }
+
+    if (isValidElement(children)) {
+      const child = children as ReactElement<{
+        onClick?: (e: MouseEvent<HTMLElement>) => void;
+        disabled?: boolean;
+        "aria-invalid"?: boolean;
+      }>;
+      return cloneElement(child, {
+        disabled: child.props.disabled ?? triggerDisabled,
+        "aria-invalid": child.props["aria-invalid"] ?? (invalid || undefined),
+        onClick: (e: MouseEvent<HTMLElement>) => {
+          child.props.onClick?.(e);
+          if (!triggerDisabled) disclosure.open();
+        },
+      });
+    }
+
+    if (children) {
+      return children;
+    }
+
+    return (
+      <Button
+        variant={"outline"}
+        borderColor={invalid ? "border.error" : undefined}
+        disabled={triggerDisabled}
+        aria-invalid={invalid || undefined}
+        onClick={() => disclosure.open()}
+        alignSelf={"start"}
+      >
+        <AppIcon icon={accept === "video" ? VideoIcon : CameraIcon} />
+        {buttonLabel}
+      </Button>
+    );
+  };
   function commit(next: CapturedMedia[]) {
     // Previews of items that left the list are no longer needed
     items.filter((item) => !next.includes(item)).forEach(revokePreview);
@@ -178,17 +231,7 @@ export const CameraCapture = (props: CameraCaptureProps) => {
         </HStack>
       )}
 
-      <Button
-        variant={"outline"}
-        borderColor={invalid ? "border.error" : undefined}
-        disabled={disabled || (multiple && items.length >= maxItems)}
-        aria-invalid={invalid || undefined}
-        onClick={() => disclosure.open()}
-        alignSelf={"start"}
-      >
-        <AppIcon icon={accept === "video" ? VideoIcon : CameraIcon} />
-        {buttonLabel}
-      </Button>
+      {renderTrigger()}
 
       <Modal.Root
         modalKey={disclosure.modalKey}
@@ -303,7 +346,6 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
     [],
   );
 
-  // Handlers
   function addItem(item: CapturedMedia) {
     setItems((current) => {
       const target =

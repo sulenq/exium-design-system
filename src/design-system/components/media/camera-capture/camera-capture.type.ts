@@ -39,8 +39,17 @@ export type CameraCaptureCompress = {
   quality: number;
 };
 
+import type { ReactNode } from "react";
+
+export type CameraCaptureTriggerRenderProps = {
+  open: () => void;
+  disabled: boolean;
+  invalid: boolean;
+};
+
 export type CameraCaptureProps = {
   modalKey?: string;
+  children?: ReactNode | ((props: CameraCaptureTriggerRenderProps) => ReactNode);
   value?: CapturedMedia[];
   onChange?: (items: CapturedMedia[]) => void;
   /** Media types the camera can take. Default "image". */
