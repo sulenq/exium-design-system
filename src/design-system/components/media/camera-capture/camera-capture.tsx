@@ -682,7 +682,6 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
               alignSelf={"center"}
               rounded={"full"}
               layerStyle={"darkGlass"}
-              bg={"blackAlpha.600"}
               role={"radiogroup"}
               aria-label={t["camera_capture.mode"]()}
               visibility={isRecording ? "hidden" : "visible"}
