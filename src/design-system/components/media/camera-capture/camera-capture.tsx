@@ -547,7 +547,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
             rounded={"full"}
             zIndex={"popover"}
             variant={"glass"}
-            aria-label={"Tutup"}
+            aria-label={t["common.close"]()}
             onClick={handleClose}
           />
         </HStack>

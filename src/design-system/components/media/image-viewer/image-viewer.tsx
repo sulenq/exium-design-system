@@ -6,6 +6,7 @@ import { CloseButton } from "@/design-system/components/button/close-button/clos
 import type { ImageViewerProps } from "@/design-system/components/media/image-viewer/image-viewer.type";
 import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
 import { Modal } from "@/design-system/components/overlay/modal/modal";
+import { t } from "@/shared/libs/i18n";
 
 export const ImageViewer = (props: ImageViewerProps) => {
   // Props
@@ -54,7 +55,7 @@ export const ImageViewer = (props: ImageViewerProps) => {
           zIndex={"popover"}
           // colorPalette={"light"}
           variant={"glass"}
-          aria-label={"Tutup"}
+          aria-label={t["common.close"]()}
           onClick={onClose}
         />
 

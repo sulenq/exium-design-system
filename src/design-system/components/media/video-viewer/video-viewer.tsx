@@ -7,6 +7,7 @@ import { VideoPlayer } from "@/design-system/components/media/video-player/video
 import type { VideoViewerProps } from "@/design-system/components/media/video-viewer/video-viewer.type";
 import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
 import { Modal } from "@/design-system/components/overlay/modal/modal";
+import { t } from "@/shared/libs/i18n";
 
 export const VideoViewer = (props: VideoViewerProps) => {
   // Props
@@ -55,7 +56,7 @@ export const VideoViewer = (props: VideoViewerProps) => {
           rounded={"full"}
           zIndex={"popover"}
           variant={"glass"}
-          aria-label={"Tutup"}
+          aria-label={t["common.close"]()}
           onClick={onClose}
         />
 
