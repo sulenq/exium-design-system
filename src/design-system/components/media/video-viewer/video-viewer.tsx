@@ -2,7 +2,7 @@
 
 "use client";
 
-import { HeaderCloseButton } from "@/design-system/components/button/close-button/close-button";
+import { CloseButton } from "@/design-system/components/button/close-button/close-button";
 import { VideoPlayer } from "@/design-system/components/media/video-player/video-player";
 import type { VideoViewerProps } from "@/design-system/components/media/video-viewer/video-viewer.type";
 import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
@@ -47,11 +47,15 @@ export const VideoViewer = (props: VideoViewerProps) => {
         overflow={"hidden"}
         pos={"relative"}
       >
-        <HeaderCloseButton
+        <CloseButton
           pos={"fixed"}
           top={3}
           right={3}
+          size={"xs"}
+          rounded={"full"}
           zIndex={"popover"}
+          colorPalette={"light"}
+          variant={"solid"}
           aria-label={"Tutup"}
           onClick={onClose}
         />
@@ -63,10 +67,11 @@ export const VideoViewer = (props: VideoViewerProps) => {
         )}
 
         <Modal.Body p={0}>
-          {src && <VideoPlayer src={src} autoPlay={autoPlay} {...playerProps} />}
+          {src && (
+            <VideoPlayer src={src} autoPlay={autoPlay} {...playerProps} />
+          )}
         </Modal.Body>
       </Modal.Content>
     </Modal.Root>
   );
 };
-

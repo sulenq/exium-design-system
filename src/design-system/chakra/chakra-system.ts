@@ -162,26 +162,6 @@ export const chakraConfig = defineConfig({
         an4: { value: "#6b72807a" },
         placeholder: { value: "#9ca3af91" },
 
-        light: {
-          solid: { value: "#ffffff" },
-          contrast: { value: "#171717" },
-          fg: { value: "#ffffff" },
-          muted: { value: "rgba(255, 255, 255, 0.28)" },
-          subtle: { value: "rgba(255, 255, 255, 0.16)" },
-          emphasized: { value: "rgba(255, 255, 255, 0.45)" },
-          focusRing: { value: "#ffffff" },
-        },
-
-        dark: {
-          solid: { value: "#171717" },
-          contrast: { value: "#ffffff" },
-          fg: { value: "#171717" },
-          muted: { value: "rgba(23, 23, 23, 0.28)" },
-          subtle: { value: "rgba(23, 23, 23, 0.16)" },
-          emphasized: { value: "rgba(23, 23, 23, 0.45)" },
-          focusRing: { value: "#171717" },
-        },
-
         neutral: {
           50: { value: "#f1f1f1" },
           100: { value: "#ededed" },
@@ -938,6 +918,26 @@ export const chakraConfig = defineConfig({
               _dark: "{colors.neutral.800}",
             },
           },
+        },
+
+        light: {
+          solid: { value: "#ffffff" },
+          contrast: { value: "#171717" },
+          fg: { value: "#ffffff" },
+          muted: { value: "rgba(255, 255, 255, 0.28)" },
+          subtle: { value: "rgba(255, 255, 255, 0.16)" },
+          emphasized: { value: "rgba(255, 255, 255, 0.45)" },
+          focusRing: { value: "#ffffff" },
+        },
+
+        dark: {
+          solid: { value: "#171717" },
+          contrast: { value: "#ffffff" },
+          fg: { value: "#171717" },
+          muted: { value: "rgba(23, 23, 23, 0.28)" },
+          subtle: { value: "rgba(23, 23, 23, 0.16)" },
+          emphasized: { value: "rgba(23, 23, 23, 0.45)" },
+          focusRing: { value: "#171717" },
         },
 
         // slight blue tint gray (light mode only, neutral for dark mode)
