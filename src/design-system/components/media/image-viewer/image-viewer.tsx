@@ -36,7 +36,15 @@ export const ImageViewer = (props: ImageViewerProps) => {
     >
       {children && <Modal.Trigger asChild>{children}</Modal.Trigger>}
 
-      <Modal.Content bg={"black"} p={0} overflow={"hidden"} pos={"relative"}>
+      <Modal.Content
+        bg={"black"}
+        p={0}
+        rounded={0}
+        w={"fit-content"}
+        maxW={"90vw"}
+        overflow={"hidden"}
+        pos={"relative"}
+      >
         <HeaderCloseButton
           pos={"fixed"}
           top={3}
@@ -70,4 +78,3 @@ export const ImageViewer = (props: ImageViewerProps) => {
     </Modal.Root>
   );
 };
-
