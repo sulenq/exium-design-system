@@ -15,7 +15,14 @@ import { forwardRef } from "react";
 export const Slider = forwardRef<HTMLDivElement, SliderProps>(
   function Slider(props, ref) {
     // Props
-    const { label, showValue = false, marks, onHold, ...restProps } = props;
+    const {
+      label,
+      showValue = false,
+      marks,
+      onHold,
+      bouncy = true,
+      ...restProps
+    } = props;
 
     // Hooks
     const {
@@ -67,12 +74,14 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
         )}
 
         <ChakraSlider.Control
-          ref={controlRef}
+          ref={bouncy ? controlRef : undefined}
           // h={"20px"}
-          data-active={isHolding ? "" : undefined}
+          data-active={bouncy && isHolding ? "" : undefined}
           cursor={"pointer"}
           transform={
-            "translate(var(--bounce-x, 0px), var(--bounce-y, 0px)) scaleX(var(--bounce-scale-x, 1)) scaleY(var(--bounce-scale-y, 1))"
+            bouncy
+              ? "translate(var(--bounce-x, 0px), var(--bounce-y, 0px)) scaleX(var(--bounce-scale-x, 1)) scaleY(var(--bounce-scale-y, 1))"
+              : undefined
           }
           transition={
             isHolding
