@@ -487,14 +487,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
           gap={3}
           bg={"linear-gradient(to bottom, rgba(0,0,0,0.6), transparent)"}
         >
-          <IconButton
-            variant={"whiteAlphaGhost"}
-            color={"white"}
-            aria-label={t["camera_capture.close"]()}
-            onClick={handleClose}
-          >
-            <AppIcon icon={XIcon} />
-          </IconButton>
+          <Box w={10} flexShrink={0} />
 
           {hint && (
             <P
@@ -509,21 +502,14 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
             </P>
           )}
 
-          {allowSwitchCamera && (
-            <IconButton
-              variant={"whiteAlphaGhost"}
-              color={"white"}
-              disabled={isRecording}
-              aria-label={t["camera_capture.switch_camera"]()}
-              onClick={() =>
-                setFacing((current) =>
-                  current === "user" ? "environment" : "user",
-                )
-              }
-            >
-              <AppIcon icon={SwitchCameraIcon} />
-            </IconButton>
-          )}
+          <IconButton
+            variant={"whiteAlphaGhost"}
+            color={"white"}
+            aria-label={t["camera_capture.close"]()}
+            onClick={handleClose}
+          >
+            <AppIcon icon={XIcon} />
+          </IconButton>
         </HStack>
 
         {status === "requesting" && (
@@ -715,13 +701,34 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
           <HStack
             position={"relative"}
             w={"full"}
-            maxW={"420px"}
+            maxW={"220px"}
             mx={"auto"}
             minH={"72px"}
             justify={"space-between"}
             align={"center"}
           >
-            <Box flex={1}>
+            <Box
+              flex={1}
+              display={"flex"}
+              justifyContent={"start"}
+              alignItems={"center"}
+              gap={2}
+            >
+              {allowSwitchCamera && (
+                <IconButton
+                  variant={"darkGlass"}
+                  rounded={"full"}
+                  disabled={isRecording}
+                  aria-label={t["camera_capture.switch_camera"]()}
+                  onClick={() =>
+                    setFacing((current) =>
+                      current === "user" ? "environment" : "user",
+                    )
+                  }
+                >
+                  <AppIcon icon={SwitchCameraIcon} />
+                </IconButton>
+              )}
               {isFull && (
                 <P fontSize={"xs"} color={"whiteAlpha.800"}>
                   {t["camera_capture.max_reached"]({ max: String(maxItems) })}
@@ -753,7 +760,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
                   outlineOffset: "3px",
                 }}
               >
-                <button
+                <Button
                   ref={shutterRef}
                   type={"button"}
                   disabled={
@@ -768,22 +775,24 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
                   {retakeId && !isRecording && (
                     <AppIcon icon={RefreshCwIcon} boxSize={7} />
                   )}
-                </button>
+                </Button>
               </Box>
             </Box>
 
             <Box flex={1} display={"flex"} justifyContent={"end"}>
-              <Button
+              <IconButton
                 primary={true}
+                rounded={"full"}
                 border={"none"}
                 outline={"none"}
-                pl={3}
                 disabled={items.length === 0 || isRecording}
+                aria-label={t["camera_capture.done"]({
+                  count: String(items.length),
+                })}
                 onClick={() => onDone(items)}
               >
                 <AppIcon icon={CheckIcon} />
-                {t["camera_capture.done"]({ count: String(items.length) })}
-              </Button>
+              </IconButton>
             </Box>
           </HStack>
         </VStack>
