@@ -118,16 +118,9 @@ export const CameraCapture = (props: CameraCaptureProps) => {
   }
 
   return (
-    <VStack w={"full"} gap={3} align={"stretch"}>
+    <VStack w={"full"} gap={4} align={"stretch"}>
       {items.length > 0 && (
-        <HStack
-          as={"ul"}
-          gap={2}
-          wrap={"wrap"}
-          listStyleType={"none"}
-          p={0}
-          m={0}
-        >
+        <HStack as={"ul"} gap={2} wrap={"wrap"} listStyleType={"none"}>
           {items.map((item, index) => {
             const thumb = (
               <Box w={"full"} h={"full"} cursor={"pointer"}>
@@ -164,7 +157,7 @@ export const CameraCapture = (props: CameraCaptureProps) => {
                 )}
                 <IconButton
                   size={"2xs"}
-                  variant={"solid"}
+                  variant={"lightGlass"}
                   pos={"absolute"}
                   top={1}
                   right={1}
@@ -601,6 +594,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
             display={"flex"}
             alignItems={"center"}
             justifyContent={"center"}
+            mb={4}
           >
             {items.length > 0 && (
               <HStack
@@ -632,8 +626,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
                       <HStack gap={1}>
                         <IconButton
                           size={"xs"}
-                          variant={"solid"}
-                          colorPalette={"gray"}
+                          variant={"darkGlass"}
                           aria-pressed={isRetake}
                           aria-label={t["camera_capture.retake_item"]({
                             index: String(index + 1),
@@ -645,8 +638,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
 
                         <IconButton
                           size={"xs"}
-                          variant={"solid"}
-                          colorPalette={"gray"}
+                          variant={"darkGlass"}
                           aria-label={t["camera_capture.remove_item"]({
                             index: String(index + 1),
                           })}
