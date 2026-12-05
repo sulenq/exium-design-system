@@ -107,7 +107,7 @@ export const buttonRecipe = defineRecipe({
           borderRadius: "inherit",
           pointerEvents: "none",
           background:
-            "radial-gradient(ellipse 65% 30% at 50% 100%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 75%)",
+            "radial-gradient(ellipse 65% 30% at 50% 100%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 75%)",
         },
         _hover: {
           bg: "rgba(255, 255, 255, 0.75)",
@@ -139,7 +139,7 @@ export const buttonRecipe = defineRecipe({
           borderRadius: "inherit",
           pointerEvents: "none",
           background:
-            "radial-gradient(ellipse 80% 45% at 50% 105%, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0) 70%)",
+            "radial-gradient(ellipse 80% 45% at 50% 105%, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 70%)",
         },
         _hover: {
           bg: "rgba(37, 37, 37, 0.75)",
@@ -181,9 +181,9 @@ export const buttonRecipe = defineRecipe({
           borderRadius: "inherit",
           pointerEvents: "none",
           background: {
-            base: "radial-gradient(ellipse 65% 30% at 50% 100%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 75%)",
+            base: "radial-gradient(ellipse 65% 30% at 50% 100%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 75%)",
             _dark:
-              "radial-gradient(ellipse 80% 45% at 50% 105%, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0) 70%)",
+              "radial-gradient(ellipse 80% 45% at 50% 105%, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 70%)",
           },
         },
 
