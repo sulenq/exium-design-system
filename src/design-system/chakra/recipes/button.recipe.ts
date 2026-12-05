@@ -215,13 +215,13 @@ export const buttonRecipe = defineRecipe({
         _hover: {
           bg: {
             base: "rgba(255, 255, 255, 0.65)",
-            _dark: "rgba(255, 255, 255, 0.18)",
+            _dark: "rgba(255, 255, 255, 0.08)",
           },
         },
         _active: {
           bg: {
             base: "rgba(255, 255, 255, 0.8)",
-            _dark: "rgba(255, 255, 255, 0.25)",
+            _dark: "rgba(255, 255, 255, 0.14)",
           },
         },
       },
