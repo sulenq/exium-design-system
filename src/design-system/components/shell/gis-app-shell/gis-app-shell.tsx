@@ -492,7 +492,7 @@ const Content = (props: GisContentProps) => {
         minW={isSmallViewport ? 0 : [0, null, "360px"]}
         w={"full"}
         minH={isSmallViewport ? 0 : "300px"}
-        layerStyle={"frosted"}
+        layerStyle={"rimlessGlass"}
         bg={"bg.canvasAlpha"}
         // bg={"bg.canvas"}
         pointerEvents={"auto"}
