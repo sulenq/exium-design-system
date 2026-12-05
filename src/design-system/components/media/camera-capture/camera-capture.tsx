@@ -51,6 +51,8 @@ import {
   PlayIcon,
   ArrowsClockwiseIcon as RefreshCwIcon,
   CameraRotateIcon as SwitchCameraIcon,
+  LightningIcon as FlashOnIcon,
+  LightningSlashIcon as FlashOffIcon,
   VideoCameraIcon as VideoIcon,
   XIcon,
 } from "@phosphor-icons/react";
@@ -295,6 +297,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
   const [isBusy, setIsBusy] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState<number | null>(null);
   const [isShutterBlinking, setIsShutterBlinking] = useState(false);
+  const [flashEnabled, setFlashEnabled] = useState(false);
   const [location, setLocation] = useState<CapturedMediaLocation | undefined>(
     undefined,
   );
@@ -326,6 +329,13 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
     ?.getVideoTracks()[0]
     ?.getSettings().facingMode;
   const isMirrored = activeFacingMode ? activeFacingMode === "user" : true;
+  const supportsTorch = Boolean(
+    (
+      stream?.getVideoTracks()[0]?.getCapabilities?.() as
+        | (MediaTrackCapabilities & { torch?: boolean })
+        | undefined
+    )?.torch,
+  );
 
   // Effects
   useEffect(() => {
@@ -541,7 +551,28 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
           gap={3}
           bg={"linear-gradient(to bottom, rgba(0,0,0,0.6), transparent)"}
         >
-          <Box w={10} flexShrink={0} />
+          <IconButton
+            size={"xs"}
+            rounded={"full"}
+            variant={"glass"}
+            disabled={!supportsTorch}
+            aria-pressed={flashEnabled}
+            aria-label={t["camera_capture.switch_camera"]()}
+            onClick={() => {
+              const next = !flashEnabled;
+              setFlashEnabled(next);
+              const track = stream?.getVideoTracks()[0];
+              if (track?.applyConstraints) {
+                void track
+                  .applyConstraints({
+                    advanced: [{ torch: next } as MediaTrackConstraintSet],
+                  })
+                  .catch(() => {});
+              }
+            }}
+          >
+            <AppIcon icon={flashEnabled ? FlashOnIcon : FlashOffIcon} />
+          </IconButton>
 
           {hint && (
             <P
@@ -754,95 +785,79 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
 
           <HStack
             position={"relative"}
-            w={"full"}
-            maxW={"220px"}
+            gap={4}
+            w={"fit"}
             mx={"auto"}
             minH={"72px"}
             justify={"space-between"}
             align={"center"}
           >
-            <Box
-              flex={1}
-              display={"flex"}
-              justifyContent={"start"}
-              alignItems={"center"}
-              gap={2}
-            >
-              {allowSwitchCamera && (
-                <IconButton
-                  variant={"glass"}
-                  rounded={"full"}
-                  disabled={isRecording}
-                  aria-label={t["camera_capture.switch_camera"]()}
-                  onClick={() =>
-                    setFacing((current) =>
-                      current === "user" ? "environment" : "user",
-                    )
-                  }
-                >
-                  <AppIcon icon={SwitchCameraIcon} />
-                </IconButton>
-              )}
-            </Box>
+            {allowSwitchCamera && (
+              <IconButton
+                variant={"glass"}
+                rounded={"full"}
+                disabled={isRecording}
+                aria-label={t["camera_capture.switch_camera"]()}
+                onClick={() =>
+                  setFacing((current) =>
+                    current === "user" ? "environment" : "user",
+                  )
+                }
+              >
+                <AppIcon icon={SwitchCameraIcon} />
+              </IconButton>
+            )}
 
             {/* Shutter — always centered */}
             <Box
-              position={"absolute"}
-              left={"50%"}
-              transform={"translateX(-50%)"}
+              asChild
+              w={"72px"}
+              h={"72px"}
+              rounded={"full"}
+              border={"4px solid white"}
+              bg={mode === "video" ? "red.500" : "whiteAlpha.300"}
+              display={"flex"}
+              alignItems={"center"}
+              justifyContent={"center"}
+              cursor={"pointer"}
+              _disabled={{ opacity: 0.4, cursor: "not-allowed" }}
+              _focusVisible={{
+                outline: "3px solid",
+                outlineColor: "yellow.400",
+                outlineOffset: "3px",
+              }}
             >
-              <Box
-                asChild
-                w={"72px"}
-                h={"72px"}
-                rounded={"full"}
-                border={"4px solid white"}
-                bg={mode === "video" ? "red.500" : "whiteAlpha.300"}
-                display={"flex"}
-                alignItems={"center"}
-                justifyContent={"center"}
-                cursor={"pointer"}
-                _disabled={{ opacity: 0.4, cursor: "not-allowed" }}
-                _focusVisible={{
-                  outline: "3px solid",
-                  outlineColor: "yellow.400",
-                  outlineOffset: "3px",
-                }}
+              <Button
+                ref={shutterRef}
+                type={"button"}
+                disabled={
+                  status !== "active" || isBusy || (isFull && !isRecording)
+                }
+                aria-label={shutterLabel}
+                onClick={handleShutter}
               >
-                <Button
-                  ref={shutterRef}
-                  type={"button"}
-                  disabled={
-                    status !== "active" || isBusy || (isFull && !isRecording)
-                  }
-                  aria-label={shutterLabel}
-                  onClick={handleShutter}
-                >
-                  {isRecording && (
-                    <Box w={"24px"} h={"24px"} rounded={"sm"} bg={"white"} />
-                  )}
-                  {retakeId && !isRecording && (
-                    <AppIcon icon={RefreshCwIcon} boxSize={7} />
-                  )}
-                </Button>
-              </Box>
+                {isRecording && (
+                  <Box w={"24px"} h={"24px"} rounded={"sm"} bg={"white"} />
+                )}
+                {retakeId && !isRecording && (
+                  <AppIcon icon={RefreshCwIcon} boxSize={7} />
+                )}
+              </Button>
             </Box>
 
-            <Box flex={1} display={"flex"} justifyContent={"end"}>
-              <IconButton
-                primary={true}
-                rounded={"full"}
-                border={"none"}
-                outline={"none"}
-                disabled={items.length === 0 || isRecording}
-                aria-label={t["camera_capture.done"]({
-                  count: String(items.length),
-                })}
-                onClick={() => onDone(items)}
-              >
-                <AppIcon icon={CheckIcon} />
-              </IconButton>
-            </Box>
+            <IconButton
+              primary={true}
+              rounded={"full"}
+              border={"none"}
+              outline={"none"}
+              disabled={items.length === 0 || isRecording}
+              aria-label={t["camera_capture.done"]({
+                count: String(items.length),
+              })}
+              onClick={() => onDone(items)}
+            >
+              <AppIcon icon={CheckIcon} />
+            </IconButton>
           </HStack>
         </VStack>
       </VStack>
