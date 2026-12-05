@@ -6,14 +6,16 @@ import {
   Button,
   IconButton,
 } from "@/design-system/components/button/button/button";
+import { CloseButton } from "@/design-system/components/button/close-button/close-button";
 import { Loader } from "@/design-system/components/feedback/loader/loader";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
-import { Box } from "@/design-system/components/layout/box/box";
+import { Box, Circle } from "@/design-system/components/layout/box/box";
 import { Center } from "@/design-system/components/layout/center/center";
 import {
   HStack,
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
+import { SimpleGrid } from "@/design-system/components/layout/grid/grid";
 import { CameraFrameOverlay } from "@/design-system/components/media/camera-capture/camera-capture.frame";
 import type {
   CameraCaptureProps,
@@ -35,11 +37,11 @@ import {
 } from "@/design-system/components/media/camera-capture/camera-capture.utils";
 import type { CameraFacingMode } from "@/design-system/components/media/camera/camera.type";
 import { useCameraStream } from "@/design-system/components/media/camera/use-camera-stream";
-import { P } from "@/design-system/components/typography/p/p";
 import { ImageViewer } from "@/design-system/components/media/image-viewer/image-viewer";
 import { VideoViewer } from "@/design-system/components/media/video-viewer/video-viewer";
 import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
 import { Modal } from "@/design-system/components/overlay/modal/modal";
+import { P } from "@/design-system/components/typography/p/p";
 import { t } from "@/shared/libs/i18n";
 import { useFieldContext } from "@chakra-ui/react";
 import {
@@ -49,7 +51,6 @@ import {
   PlayIcon,
   ArrowsClockwiseIcon as RefreshCwIcon,
   CameraRotateIcon as SwitchCameraIcon,
-  TrashIcon as Trash2Icon,
   VideoCameraIcon as VideoIcon,
   XIcon,
 } from "@phosphor-icons/react";
@@ -62,7 +63,6 @@ import {
   type MouseEvent,
   type ReactElement,
 } from "react";
-import { CloseButton } from "@/design-system/components/button/close-button/close-button";
 
 /**
  * Camera-only file input: no gallery picker. Opens a fullscreen camera with an optional
@@ -701,26 +701,20 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
                 );
               })}
 
-              <Box
+              <Circle
                 pos={"absolute"}
                 top={-2}
                 right={-2}
                 minW={5}
                 h={5}
                 px={1}
-                rounded={"full"}
                 bg={"blue.500"}
                 color={"white"}
                 fontSize={"xs"}
                 fontWeight={"bold"}
-                display={"flex"}
-                alignItems={"center"}
-                justifyContent={"center"}
-                border={"2px solid"}
-                borderColor={"black"}
               >
                 {items.length}
-              </Box>
+              </Circle>
             </Button>
           )}
 
@@ -868,14 +862,14 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
                 : `${items.length}`}
             </Modal.Title>
           </Modal.Header>
+
           <Modal.Body>
-            <HStack gap={3} wrap={"wrap"}>
+            <SimpleGrid columns={{ base: 3, sm: 4 }} gap={3}>
               {items.map((item, idx) => (
                 <Box
                   key={item.id}
                   pos={"relative"}
-                  w={"88px"}
-                  h={"88px"}
+                  aspectRatio={1}
                   rounded={"md"}
                   overflow={"hidden"}
                   bg={"bg.subtle"}
@@ -902,7 +896,8 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
                   )}
                   <IconButton
                     size={"2xs"}
-                    variant={"solid"}
+                    variant={"glass"}
+                    rounded={"full"}
                     pos={"absolute"}
                     top={1}
                     right={1}
@@ -914,11 +909,11 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
                       handleDelete(item);
                     }}
                   >
-                    <AppIcon icon={Trash2Icon} />
+                    <AppIcon icon={XIcon} />
                   </IconButton>
                 </Box>
               ))}
-            </HStack>
+            </SimpleGrid>
           </Modal.Body>
         </Modal.Content>
       </Modal.Root>
