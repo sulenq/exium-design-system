@@ -869,7 +869,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
         close={galleryDisclosure.close}
         size={"md"}
       >
-        <Modal.Content layerStyle={"glass"}>
+        <Modal.Content>
           <Modal.Header>
             <Modal.Title>
               {maxItems > 1

@@ -2546,15 +2546,13 @@ export const chakraConfig = defineConfig({
           isolation: "isolate",
           bg: "bg.bodyAlpha",
           border: "1px solid",
-          borderColor: {
-            base: "rgba(255, 255, 255, 0.85) !important",
-            _dark: "an0 !important",
-          },
-          backdropFilter: "blur(10px) saturate(160%)",
-          WebkitBackdropFilter: "blur(10px) saturate(160%)",
+          borderColor: "#9b9b9b1a !important",
+          backdropFilter: "blur(16px) saturate(180%)",
+          WebkitBackdropFilter: "blur(16px) saturate(180%)",
+          color: "fg",
           boxShadow: {
-            base: "inset 0 1px 0 0 #ffffff, 0 1px 3px rgba(0, 0, 0, 0.04)",
-            _dark: "inset 0 1px 0 0 rgba(255, 255, 255, 0.1)",
+            base: "inset 0 1px 0 0 rgba(255, 255, 255, 0.95)",
+            _dark: "inset 0 1px 0 0 rgba(255, 255, 255, 0.2)",
           },
           backgroundImage: {
             base: "linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 30%)",
@@ -2568,9 +2566,9 @@ export const chakraConfig = defineConfig({
             borderRadius: "inherit",
             pointerEvents: "none",
             background: {
-              base: "radial-gradient(ellipse 65% 30% at 50% 100%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 75%)",
+              base: "radial-gradient(ellipse 65% 30% at 50% 100%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 75%)",
               _dark:
-                "radial-gradient(ellipse 80% 45% at 50% 105%, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0) 70%)",
+                "radial-gradient(ellipse 80% 45% at 50% 105%, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 70%)",
             },
           },
         },
@@ -2609,13 +2607,22 @@ export const chakraConfig = defineConfig({
           isolation: "isolate",
           bg: "rgba(255, 255, 255, 0.72)",
           border: "1px solid",
-          borderColor: "rgba(0, 0, 0, 0.08)",
+          borderColor: "rgba(0, 0, 0, 0.08) !important",
           backdropFilter: "blur(16px) saturate(180%)",
           WebkitBackdropFilter: "blur(16px) saturate(180%)",
           color: "#171717",
           boxShadow: "inset 0 1px 0 0 rgba(255, 255, 255, 0.95)",
           backgroundImage:
             "linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 30%)",
+          _after: {
+            content: '""',
+            position: "absolute",
+            inset: "0",
+            borderRadius: "inherit",
+            pointerEvents: "none",
+            background:
+              "radial-gradient(ellipse 65% 30% at 50% 100%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 75%)",
+          },
         },
       },
       darkGlass: {
@@ -2624,13 +2631,22 @@ export const chakraConfig = defineConfig({
           isolation: "isolate",
           bg: "rgba(23, 23, 23, 0.72)",
           border: "1px solid",
-          borderColor: "rgba(255, 255, 255, 0.12)",
+          borderColor: "rgba(255, 255, 255, 0.12) !important",
           backdropFilter: "blur(16px) saturate(180%)",
           WebkitBackdropFilter: "blur(16px) saturate(180%)",
           color: "#ffffff",
           boxShadow: "inset 0 1px 0 0 rgba(255, 255, 255, 0.2)",
           backgroundImage:
             "linear-gradient(180deg, rgba(255, 255, 255, 0.008) 0%, rgba(255, 255, 255, 0) 30%)",
+          _after: {
+            content: '""',
+            position: "absolute",
+            inset: "0",
+            borderRadius: "inherit",
+            pointerEvents: "none",
+            background:
+              "radial-gradient(ellipse 80% 45% at 50% 105%, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 70%)",
+          },
         },
       },
     },
