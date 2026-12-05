@@ -638,7 +638,7 @@ export const chakraConfig = defineConfig({
         xs: { value: "0.75rem" }, // 12px
         sm: { value: "0.8125rem" }, // 13px
         md: { value: "0.875rem" }, // 14px
-        lg: { value: "1rem" }, // 16px
+        lg: { value: "1rem" }, // 5px
         xl: { value: "1.125rem" }, // 18px
         "2xl": { value: "1.3125rem" }, // 21px
         "3xl": { value: "1.625rem" }, // 26px
@@ -2510,7 +2510,7 @@ export const chakraConfig = defineConfig({
         "2xs": { value: "4px" },
         xs: { value: "8px" },
         sm: { value: "12px" },
-        md: { value: "16px" },
+        md: { value: "5px" },
         lg: { value: "24px" },
         xl: { value: "32px" },
         "2xl": { value: "48px" },
@@ -2613,8 +2613,8 @@ export const chakraConfig = defineConfig({
           bg: "rgba(255, 255, 255, 0.72)",
           border: "1px solid",
           borderColor: "rgba(0, 0, 0, 0.08) !important",
-          backdropFilter: "blur(16px) saturate(180%)",
-          WebkitBackdropFilter: "blur(16px) saturate(180%)",
+          backdropFilter: "blur(5px) saturate(180%)",
+          WebkitBackdropFilter: "blur(5px) saturate(180%)",
           color: "#171717",
           boxShadow: "inset 0 1px 0 0 rgba(255, 255, 255, 0.95)",
           backgroundImage:
@@ -2637,8 +2637,8 @@ export const chakraConfig = defineConfig({
           bg: "rgba(23, 23, 23, 0.72)",
           border: "1px solid",
           borderColor: "rgba(255, 255, 255, 0.12) !important",
-          backdropFilter: "blur(16px) saturate(180%)",
-          WebkitBackdropFilter: "blur(16px) saturate(180%)",
+          backdropFilter: "blur(5px) saturate(180%)",
+          WebkitBackdropFilter: "blur(5px) saturate(180%)",
           color: "#ffffff",
           boxShadow: "inset 0 1px 0 0 rgba(255, 255, 255, 0.2)",
           backgroundImage:
