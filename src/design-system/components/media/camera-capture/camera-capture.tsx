@@ -627,7 +627,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
           {isRecording && (
             <Box
               pos={"absolute"}
-              bottom={-40}
+              bottom={-12}
               left={"50%"}
               transform={"translateX(-50%)"}
             >
