@@ -2547,8 +2547,8 @@ export const chakraConfig = defineConfig({
           bg: "bg.bodyAlpha",
           border: "1px solid",
           borderColor: "#9b9b9b1a !important",
-          backdropFilter: "blur(16px) saturate(180%)",
-          WebkitBackdropFilter: "blur(16px) saturate(180%)",
+          backdropFilter: "blur(5px) saturate(180%)",
+          WebkitBackdropFilter: "blur(5px) saturate(180%)",
           color: "fg",
           boxShadow: {
             base: "inset 0 1px 0 0 rgba(255, 255, 255, 0.95)",
@@ -2573,32 +2573,37 @@ export const chakraConfig = defineConfig({
           },
         },
       },
-      frosted: {
+      rimlessGlass: {
         value: {
+          position: "relative",
+          isolation: "isolate",
           bg: "bg.bodyAlpha",
-          backdropFilter: "blur(5px)",
-          WebkitBackdropFilter: "blur(5px)",
-        },
-      },
-      frostedInverted: {
-        value: {
-          bg: "bg.frostedInverted",
-          backdropFilter: "blur(5px)",
-          WebkitBackdropFilter: "blur(5px)",
-        },
-      },
-      frostedLight: {
-        value: {
-          bg: "{colors.frostedLight}",
-          backdropFilter: "blur(5px)",
-          WebkitBackdropFilter: "blur(5px)",
-        },
-      },
-      frostedDark: {
-        value: {
-          bg: "{colors.frostedDark}",
-          backdropFilter: "blur(5px)",
-          WebkitBackdropFilter: "blur(5px)",
+          border: "1px solid",
+          borderColor: "#9b9b9b1a !important",
+          backdropFilter: "blur(5px) saturate(180%)",
+          WebkitBackdropFilter: "blur(5px) saturate(180%)",
+          color: "fg",
+          // boxShadow: {
+          //   base: "inset 0 1px 0 0 rgba(255, 255, 255, 0.95)",
+          //   _dark: "inset 0 1px 0 0 rgba(255, 255, 255, 0.2)",
+          // },
+          backgroundImage: {
+            base: "linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 30%)",
+            _dark:
+              "linear-gradient(180deg, rgba(255, 255, 255, 0.008) 0%, rgba(255, 255, 255, 0) 30%)",
+          },
+          _after: {
+            content: '""',
+            position: "absolute",
+            inset: "0",
+            borderRadius: "inherit",
+            pointerEvents: "none",
+            background: {
+              base: "radial-gradient(ellipse 65% 30% at 50% 100%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 75%)",
+              _dark:
+                "radial-gradient(ellipse 80% 45% at 50% 105%, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 70%)",
+            },
+          },
         },
       },
       lightGlass: {
@@ -2647,6 +2652,35 @@ export const chakraConfig = defineConfig({
             background:
               "radial-gradient(ellipse 80% 45% at 50% 105%, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 70%)",
           },
+        },
+      },
+
+      frosted: {
+        value: {
+          bg: "bg.bodyAlpha",
+          backdropFilter: "blur(5px)",
+          WebkitBackdropFilter: "blur(5px)",
+        },
+      },
+      frostedInverted: {
+        value: {
+          bg: "bg.frostedInverted",
+          backdropFilter: "blur(5px)",
+          WebkitBackdropFilter: "blur(5px)",
+        },
+      },
+      frostedLight: {
+        value: {
+          bg: "{colors.frostedLight}",
+          backdropFilter: "blur(5px)",
+          WebkitBackdropFilter: "blur(5px)",
+        },
+      },
+      frostedDark: {
+        value: {
+          bg: "{colors.frostedDark}",
+          backdropFilter: "blur(5px)",
+          WebkitBackdropFilter: "blur(5px)",
         },
       },
     },
