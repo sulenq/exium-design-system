@@ -185,7 +185,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         userSelect={"none"}
         minW={minW}
         maxW={maxW}
-        overflow={"hidden"}
         touchAction={bouncy ? "none" : undefined}
         transform={
           bouncy
