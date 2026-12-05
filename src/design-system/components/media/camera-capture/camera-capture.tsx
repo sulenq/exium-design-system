@@ -666,14 +666,15 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
           )}
 
           {items.length > 0 && (
-            <Box
-              as={"button"}
+            <Button
+              variant={"plain"}
+              p={0}
+              minW={0}
               pos={"absolute"}
               left={4}
               bottom={"calc(env(safe-area-inset-bottom) + 24px)"}
               w={"56px"}
               h={"56px"}
-              cursor={"pointer"}
               aria-label={t["camera_capture.done"]({
                 count: String(items.length),
               })}
@@ -720,7 +721,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
               >
                 {items.length}
               </Box>
-            </Box>
+            </Button>
           )}
 
           {accept === "both" && canRecord && (
