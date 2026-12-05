@@ -146,8 +146,8 @@ export const chakraConfig = defineConfig({
         canvasLight: { value: "#e8e8e8" },
         canvasDark: { value: "#141414" },
 
-        canvasLightAlpha: { value: "#e8e8e8d9" },
-        canvasDarkAlpha: { value: "#141414d9" },
+        canvasLightAlpha: { value: "rgba(232, 232, 232, 0.45)" },
+        canvasDarkAlpha: { value: "rgba(20, 20, 20, 0.55)" },
 
         bodyLight: { value: "#f7f7f7" },
         bodyDark: { value: "#1b1b1b" },
