@@ -295,6 +295,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
   const [retakeId, setRetakeId] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState<number | null>(null);
+  const [isShutterBlinking, setIsShutterBlinking] = useState(false);
   const [location, setLocation] = useState<CapturedMediaLocation | undefined>(
     undefined,
   );
@@ -451,8 +452,11 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
   }
 
   function handleShutter() {
-    if (mode === "image") void handlePhoto();
-    else if (isRecording) handleStopRecording();
+    if (mode === "image") {
+      setIsShutterBlinking(true);
+      setTimeout(() => setIsShutterBlinking(false), 120);
+      void handlePhoto();
+    } else if (isRecording) handleStopRecording();
     else handleStartRecording();
   }
 
@@ -501,6 +505,17 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
           objectFit: "cover",
           transform: isMirrored ? "scaleX(-1)" : undefined,
         }}
+      />
+
+      {/* Subtle shutter blink overlay */}
+      <Box
+        pos={"absolute"}
+        inset={0}
+        bg={"black"}
+        pointerEvents={"none"}
+        zIndex={3}
+        opacity={isShutterBlinking ? 0.85 : 0}
+        transition={"opacity 120ms ease-out"}
       />
 
       <VStack
