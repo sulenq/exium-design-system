@@ -48,7 +48,6 @@ import {
   CheckIcon,
   PlayIcon,
   ArrowsClockwiseIcon as RefreshCwIcon,
-  ArrowCounterClockwiseIcon as RotateCcwIcon,
   CameraRotateIcon as SwitchCameraIcon,
   TrashIcon as Trash2Icon,
   VideoCameraIcon as VideoIcon,
@@ -303,6 +302,9 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
   // Hooks
   const discardDisclosure = usePopDisclosure({
     modalKey: `${modalKey}.confirm-discard`,
+  });
+  const galleryDisclosure = usePopDisclosure({
+    modalKey: `${modalKey}.gallery`,
   });
   const { videoRef, stream, status, restart } = useCameraStream({
     enabled: true,
@@ -642,8 +644,9 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
           )}
         </Box>
 
-        {/* Bottom: preview strip, mode, shutter, done */}
+        {/* Bottom: mode, shutter, done + stacked items */}
         <VStack
+          pos={"relative"}
           flexShrink={0}
           px={4}
           pt={6}
@@ -662,71 +665,63 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
             </P>
           )}
 
-          <Box
-            h={"88px"}
-            w={"full"}
-            display={"flex"}
-            alignItems={"center"}
-            justifyContent={"center"}
-            mb={4}
-          >
-            {items.length > 0 && (
-              <HStack
-                as={"ul"}
-                gap={2}
-                w={"full"}
-                overflowX={"auto"}
-                listStyleType={"none"}
-                p={0}
-                m={0}
-                justify={"center"}
-                visibility={isRecording ? "hidden" : "visible"}
-                pointerEvents={isRecording ? "none" : "auto"}
-              >
-                {items.map((item, index) => {
-                  const isRetake = retakeId === item.id;
-                  return (
-                    <VStack as={"li"} key={item.id} gap={1} flexShrink={0}>
-                      <Box
-                        w={"64px"}
-                        h={"64px"}
-                        rounded={"md"}
-                        overflow={"hidden"}
-                        outline={isRetake ? "3px solid" : undefined}
-                        outlineColor={"yellow.400"}
-                      >
-                        <CapturedThumbnail item={item} index={index} />
-                      </Box>
-                      <HStack gap={1}>
-                        <IconButton
-                          size={"xs"}
-                          variant={"glass"}
-                          aria-pressed={isRetake}
-                          aria-label={t["camera_capture.retake_item"]({
-                            index: String(index + 1),
-                          })}
-                          onClick={() => setRetakeId(isRetake ? null : item.id)}
-                        >
-                          <AppIcon icon={RotateCcwIcon} />
-                        </IconButton>
+          {items.length > 0 && (
+            <Box
+              as={"button"}
+              pos={"absolute"}
+              left={4}
+              bottom={"calc(env(safe-area-inset-bottom) + 24px)"}
+              w={"56px"}
+              h={"56px"}
+              cursor={"pointer"}
+              aria-label={t["camera_capture.done"]({
+                count: String(items.length),
+              })}
+              visibility={isRecording ? "hidden" : "visible"}
+              pointerEvents={isRecording ? "none" : "auto"}
+              onClick={() => galleryDisclosure.open()}
+            >
+              {items.slice(-3).map((item, idx, arr) => {
+                const offset = (arr.length - 1 - idx) * 4;
+                return (
+                  <Box
+                    key={item.id}
+                    pos={"absolute"}
+                    inset={0}
+                    rounded={"md"}
+                    overflow={"hidden"}
+                    border={"2px solid"}
+                    borderColor={"white"}
+                    shadow={"md"}
+                    transform={`translate(${offset}px, -${offset}px)`}
+                  >
+                    <CapturedThumbnail item={item} index={idx} />
+                  </Box>
+                );
+              })}
 
-                        <IconButton
-                          size={"xs"}
-                          variant={"glass"}
-                          aria-label={t["camera_capture.remove_item"]({
-                            index: String(index + 1),
-                          })}
-                          onClick={() => handleDelete(item)}
-                        >
-                          <AppIcon icon={Trash2Icon} />
-                        </IconButton>
-                      </HStack>
-                    </VStack>
-                  );
-                })}
-              </HStack>
-            )}
-          </Box>
+              <Box
+                pos={"absolute"}
+                top={-2}
+                right={-2}
+                minW={5}
+                h={5}
+                px={1}
+                rounded={"full"}
+                bg={"blue.500"}
+                color={"white"}
+                fontSize={"xs"}
+                fontWeight={"bold"}
+                display={"flex"}
+                alignItems={"center"}
+                justifyContent={"center"}
+                border={"2px solid"}
+                borderColor={"black"}
+              >
+                {items.length}
+              </Box>
+            </Box>
+          )}
 
           {accept === "both" && canRecord && (
             <HStack
@@ -856,6 +851,76 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
           </HStack>
         </VStack>
       </VStack>
+
+      <Modal.Root
+        modalKey={galleryDisclosure.modalKey}
+        opened={galleryDisclosure.isOpen}
+        open={galleryDisclosure.open}
+        close={galleryDisclosure.close}
+        size={"md"}
+      >
+        <Modal.Content>
+          <Modal.Header>
+            <Modal.Title>
+              {maxItems > 1
+                ? `${items.length} / ${maxItems}`
+                : `${items.length}`}
+            </Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            <HStack gap={3} wrap={"wrap"}>
+              {items.map((item, idx) => (
+                <Box
+                  key={item.id}
+                  pos={"relative"}
+                  w={"88px"}
+                  h={"88px"}
+                  rounded={"md"}
+                  overflow={"hidden"}
+                  bg={"bg.subtle"}
+                >
+                  {item.type === "video" ? (
+                    <VideoViewer
+                      modalKey={`${galleryDisclosure.modalKey}.vid-${item.id}`}
+                      src={item.previewUrl}
+                    >
+                      <Box w={"full"} h={"full"} cursor={"pointer"}>
+                        <CapturedThumbnail item={item} index={idx} />
+                      </Box>
+                    </VideoViewer>
+                  ) : (
+                    <ImageViewer
+                      modalKey={`${galleryDisclosure.modalKey}.img-${item.id}`}
+                      src={item.previewUrl}
+                      alt={item.file.name}
+                    >
+                      <Box w={"full"} h={"full"} cursor={"pointer"}>
+                        <CapturedThumbnail item={item} index={idx} />
+                      </Box>
+                    </ImageViewer>
+                  )}
+                  <IconButton
+                    size={"2xs"}
+                    variant={"solid"}
+                    pos={"absolute"}
+                    top={1}
+                    right={1}
+                    aria-label={t["camera_capture.remove_item"]({
+                      index: String(idx + 1),
+                    })}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDelete(item);
+                    }}
+                  >
+                    <AppIcon icon={Trash2Icon} />
+                  </IconButton>
+                </Box>
+              ))}
+            </HStack>
+          </Modal.Body>
+        </Modal.Content>
+      </Modal.Root>
 
       <Modal.Root
         modalKey={discardDisclosure.modalKey}
