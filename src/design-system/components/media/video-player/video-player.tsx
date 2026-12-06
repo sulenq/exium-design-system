@@ -127,8 +127,9 @@ export const VideoPlayer = (props: VideoPlayerProps) => {
       ref={containerRef}
       pos={"relative"}
       overflow={"hidden"}
-      bg={"black"}
       w={"full"}
+      h={"auto"}
+      bg={"black"}
       userSelect={"none"}
       {...restProps}
     >
