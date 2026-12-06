@@ -259,11 +259,17 @@ export const VideoPlayer = (props: VideoPlayerProps) => {
 
               <HStack
                 align={"center"}
-                px={4}
+                px={3}
                 bg={"bodyDarkAlpha"}
                 rounded={"full"}
               >
-                <P fontSize={"xs"} color={"white"} fontFamily={"number"} ml={1}>
+                <P
+                  fontSize={"xs"}
+                  color={"white"}
+                  fontFamily={"number"}
+                  ml={1}
+                  lineClamp={1}
+                >
                   {`${formatTime(currentTime)} / ${formatTime(duration)}`}
                 </P>
               </HStack>
