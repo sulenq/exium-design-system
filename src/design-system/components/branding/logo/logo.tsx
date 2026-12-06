@@ -25,7 +25,7 @@ export const Logo = (props: LogoProps) => {
       return colorMode === "dark" ? "#fff" : "#1b1b1b";
     }
     return (
-      resolveSemanticColor(`${theme.colorPalette}.fg`, colorMode) || "#888888"
+      resolveSemanticColor(`${theme.colorPalette}.solid`, colorMode) || "#1471eb"
     );
   }, [color, theme.colorPalette, colorMode]);
 
@@ -53,7 +53,7 @@ export const Logo = (props: LogoProps) => {
           >
             <stop
               offset={"0%"}
-              stopColor={`color-mix(in srgb, ${resolvedColor} 80%, white)`}
+              stopColor={`color-mix(in srgb, ${resolvedColor} 65%, white)`}
             />
             <stop offset={"75%"} stopColor={resolvedColor} />
           </radialGradient>

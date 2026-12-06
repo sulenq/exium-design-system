@@ -86,7 +86,7 @@ export function useBounceDrag<T extends HTMLElement = HTMLElement>(
       const offsetX = rubberBand(allowedX);
       const offsetY = rubberBand(allowedY);
 
-      const maxStretch = 0.1;
+      const maxStretch = 0.05;
       const stretchDelta =
         stretch && maxOffset > 0
           ? ((Math.abs(offsetX) - Math.abs(offsetY)) / maxOffset) * maxStretch
