@@ -15,7 +15,7 @@ import type {
   VNavNodeProps,
   VNavsProps,
 } from "@/design-system/components/navigation/v-navs/v-navs.type";
-import { NavButton } from "@/design-system/components/navigation/nav/nav";
+import { NavButton } from "@/design-system/components/navigation/nav/nav.button";
 import { findActivePath } from "@/design-system/components/navigation/utils/navs.utils";
 import { Menu } from "@/design-system/components/overlay/menu/menu";
 import { Tooltip } from "@/design-system/components/overlay/tooltip/tooltip";
