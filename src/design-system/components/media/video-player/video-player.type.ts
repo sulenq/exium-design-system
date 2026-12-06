@@ -1,8 +1,8 @@
 // src/design-system/components/media/video-player/video-player.type.ts
 
-import type { BoxProps } from "@/design-system/components/layout/box/box.type";
+import type { StackProps } from "@/design-system/components/layout/flex-box/flex-box.type";
 
-export type VideoPlayerProps = Omit<BoxProps, "children"> & {
+export type VideoPlayerProps = Omit<StackProps, "children"> & {
   src: string;
   poster?: string;
   autoPlay?: boolean;
@@ -11,4 +11,3 @@ export type VideoPlayerProps = Omit<BoxProps, "children"> & {
   controls?: boolean;
   playsInline?: boolean;
 };
-

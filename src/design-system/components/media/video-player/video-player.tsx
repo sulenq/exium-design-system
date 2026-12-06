@@ -8,7 +8,6 @@ import {
 } from "@/design-system/components/button/button/button";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Slider } from "@/design-system/components/input/slider/slider";
-import { Box } from "@/design-system/components/layout/box/box";
 import { Center } from "@/design-system/components/layout/center/center";
 import {
   HStack,
@@ -124,7 +123,7 @@ export const VideoPlayer = (props: VideoPlayerProps) => {
   };
 
   return (
-    <Box
+    <VStack
       ref={containerRef}
       pos={"relative"}
       overflow={"hidden"}
@@ -197,7 +196,12 @@ export const VideoPlayer = (props: VideoPlayerProps) => {
           {/* bottom controls */}
           <HStack justify={"space-between"} w={"full"}>
             <HStack gap={1}>
-              <HStack align={"center"} bg={"bodyDarkAlpha"} rounded={"full"}>
+              <HStack
+                align={"center"}
+                bg={"bodyDarkAlpha"}
+                rounded={"full"}
+                p={1}
+              >
                 <IconButton
                   aria-label={isPlaying ? "Pause" : "Play"}
                   size={"xs"}
@@ -215,7 +219,9 @@ export const VideoPlayer = (props: VideoPlayerProps) => {
 
               <HStack
                 align={"center"}
-                px={4}
+                gap={1}
+                pl={1}
+                pr={4}
                 bg={"bodyDarkAlpha"}
                 rounded={"full"}
               >
@@ -238,9 +244,6 @@ export const VideoPlayer = (props: VideoPlayerProps) => {
                   thickness={"thin"}
                   bouncy={false}
                   colorPalette={"light"}
-                  css={{
-                    "& [data-part='thumb']": { borderColor: "blackAlpha.400" },
-                  }}
                   w={"64px"}
                   min={0}
                   max={100}
@@ -296,6 +299,6 @@ export const VideoPlayer = (props: VideoPlayerProps) => {
           </HStack>
         </VStack>
       )}
-    </Box>
+    </VStack>
   );
 };
