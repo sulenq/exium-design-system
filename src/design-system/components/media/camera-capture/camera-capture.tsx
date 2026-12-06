@@ -521,7 +521,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
           inset: 0,
           width: "100%",
           height: "100%",
-          objectFit: "cover",
+          objectFit: "contain",
           transform: isMirrored ? "scaleX(-1)" : undefined,
         }}
       />
@@ -1039,7 +1039,7 @@ const CapturedThumbnail = (props: { item: CapturedMedia; index: number }) => {
             inset: 0,
             width: "100%",
             height: "100%",
-            objectFit: "cover",
+            objectFit: "contain",
           }}
         />
       </Center>
