@@ -112,13 +112,15 @@ export const VideoPlayer = (props: VideoPlayerProps) => {
     setCurrentTime(nextTime);
   };
 
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
   const handleFullscreen = () => {
     const el = containerRef.current;
     if (!el) return;
     if (document.fullscreenElement) {
-      void document.exitFullscreen();
+      void document.exitFullscreen().then(() => setIsFullscreen(false));
     } else {
-      void el.requestFullscreen?.();
+      void el.requestFullscreen?.().then(() => setIsFullscreen(true));
     }
   };
 
@@ -128,7 +130,8 @@ export const VideoPlayer = (props: VideoPlayerProps) => {
       pos={"relative"}
       overflow={"hidden"}
       w={"full"}
-      h={"auto"}
+      h={isFullscreen ? "100dvh" : "auto"}
+      justify={isFullscreen ? "center" : undefined}
       bg={"black"}
       userSelect={"none"}
       {...restProps}
@@ -150,7 +153,8 @@ export const VideoPlayer = (props: VideoPlayerProps) => {
         style={{
           width: "100%",
           height: "100%",
-          maxHeight: "80dvh",
+          maxHeight: isFullscreen ? "100dvh" : "80dvh",
+          objectFit: "contain",
           display: "block",
           cursor: controls ? "pointer" : undefined,
         }}
