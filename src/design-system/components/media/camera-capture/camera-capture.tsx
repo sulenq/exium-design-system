@@ -242,6 +242,7 @@ export const CameraCapture = (props: CameraCaptureProps) => {
         opened={disclosure.isOpen}
         open={disclosure.open}
         close={disclosure.close}
+        closeOnEscape={false}
         size={"full"}
       >
         <Modal.Content p={0} h={"full"} overflow={"hidden"} bg={"black"}>
@@ -501,7 +502,13 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
       aria-modal={"true"}
       aria-label={t["camera_capture.dialog_label"]()}
       onKeyDown={(event) => {
-        if (event.key === "Escape") handleClose();
+        if (
+          event.key === "Escape" &&
+          !galleryDisclosure.isOpen &&
+          !discardDisclosure.isOpen
+        ) {
+          handleClose();
+        }
       }}
     >
       <video
