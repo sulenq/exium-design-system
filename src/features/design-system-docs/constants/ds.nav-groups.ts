@@ -93,6 +93,7 @@ export const DS_NAV_GROUPS_LIST: NavGroup<DsNavKey>[] = [
           { key: "masked_text" },
           { key: "stat_grid" },
           { key: "timeline" },
+          { key: "schedule_calendar" },
         ],
       },
       {
@@ -154,6 +155,8 @@ export const DS_NAV_GROUPS_LIST: NavGroup<DsNavKey>[] = [
           { key: "select" },
           { key: "slider" },
           { key: "string_array_input" },
+          { key: "signature_pad" },
+          { key: "star_rating" },
           { key: "switch" },
           { key: "textarea" },
           { key: "time_input" },
