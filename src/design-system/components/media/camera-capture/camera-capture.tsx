@@ -887,8 +887,8 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
           <Modal.Header>
             <Modal.Title>
               {maxItems > 1
-                ? `${items.length} / ${maxItems}`
-                : `${items.length}`}
+                ? `Hasil Tangkapan (${items.length}/${maxItems})`
+                : `Hasil Tangkapan (${items.length})`}
             </Modal.Title>
 
             <Modal.CloseButton />
