@@ -111,6 +111,7 @@ export const ScheduleCalendar = (props: ScheduleCalendarProps) => {
             size={"xs"}
             variant={"outline"}
             aria-label={"Previous month"}
+            tooltip={"Bulan sebelumnya"}
             onClick={() => updateDate(new Date(year, month - 1, 1))}
           >
             <AppIcon icon={ChevronLeftIcon} />
@@ -119,6 +120,7 @@ export const ScheduleCalendar = (props: ScheduleCalendarProps) => {
             size={"xs"}
             variant={"outline"}
             aria-label={"Next month"}
+            tooltip={"Bulan berikutnya"}
             onClick={() => updateDate(new Date(year, month + 1, 1))}
           >
             <AppIcon icon={ChevronRightIcon} />
