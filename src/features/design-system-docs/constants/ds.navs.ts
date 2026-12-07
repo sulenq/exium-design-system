@@ -343,6 +343,10 @@ export const DS_NAVS_MAP = {
     icon: GitCommitIcon,
     title: "Timeline",
   },
+  schedule_calendar: {
+    icon: ClockIcon,
+    title: "ScheduleCalendar",
+  },
   file_item: {
     icon: FileIcon,
     title: "File Item",
@@ -459,6 +463,14 @@ export const DS_NAVS_MAP = {
   string_array_input: {
     icon: ListPlusIcon,
     title: "StringArrayInput",
+  },
+  signature_pad: {
+    icon: TextboxIcon,
+    title: "SignaturePad",
+  },
+  star_rating: {
+    icon: ListPlusIcon,
+    title: "StarRating",
   },
   version_input: {
     icon: GitCommitIcon,
