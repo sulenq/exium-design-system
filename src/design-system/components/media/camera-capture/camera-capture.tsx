@@ -90,6 +90,7 @@ export const CameraCapture = (props: CameraCaptureProps) => {
     compress = DEFAULT_COMPRESS,
     withLocation = false,
     withHash = false,
+    watermark = false,
     label,
     disabled: disabledProp,
     invalid: invalidProp,
@@ -255,6 +256,7 @@ export const CameraCapture = (props: CameraCaptureProps) => {
             compress={compress}
             withLocation={withLocation}
             withHash={withHash}
+            watermark={watermark}
             initialItems={items}
             maxItems={maxItems}
             initialFacing={initialFacing}
@@ -281,6 +283,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
     compress,
     withLocation,
     withHash,
+    watermark = false,
     initialItems,
     maxItems,
     initialFacing,
@@ -384,7 +387,11 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
     if (!video || isBusy || isFull) return;
     setIsBusy(true);
     try {
-      const file = await capturePhoto(video, compress);
+      const file = await capturePhoto(
+        video,
+        compress,
+        watermark ? { config: watermark, location } : undefined,
+      );
       addItem(await createCapturedMedia(file, "image", { location, withHash }));
     } finally {
       setIsBusy(false);
