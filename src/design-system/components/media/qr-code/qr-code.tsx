@@ -242,7 +242,7 @@ export const QrCode = (props: QrCodeProps) => {
               p={2}
               w={"fit"}
               h={"fit"}
-              rounded={isCircleVariant ? "full" : 0}
+              rounded={isCircleVariant ? "full" : "full"}
               {...overlayProps}
             >
               {overlay}
