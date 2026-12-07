@@ -1,0 +1,123 @@
+// src/design-system/components/input/star-rating/star-rating.tsx
+
+import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
+import type { StarRatingProps } from "@/design-system/components/input/star-rating/star-rating.type";
+import { Box } from "@/design-system/components/layout/box/box";
+import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
+import { StarIcon } from "lucide-react";
+import { useState } from "react";
+
+const SIZE_MAP = {
+  sm: 4,
+  md: 5,
+  lg: 6,
+} as const;
+
+export const StarRating = (props: StarRatingProps) => {
+  // Props
+  const {
+    value = 0,
+    onChange,
+    max = 5,
+    allowHalf = false,
+    readOnly = false,
+    disabled = false,
+    size = "md",
+    colorPalette = "yellow",
+    ...restProps
+  } = props;
+
+  // States
+  const [hoverValue, setHoverValue] = useState<number | null>(null);
+
+  // Derived Values
+  const activeValue = hoverValue ?? value;
+  const isInteractive = !readOnly && !disabled;
+  const iconBoxSize = SIZE_MAP[size];
+
+  // Handlers
+  const resolveStarValue = (
+    e: React.MouseEvent<HTMLButtonElement>,
+    index: number,
+  ) => {
+    if (!allowHalf) return index + 1;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const isLeftHalf = e.clientX - rect.left < rect.width / 2;
+    return isLeftHalf ? index + 0.5 : index + 1;
+  };
+
+  return (
+    <HStack
+      gap={1}
+      align={"center"}
+      role={readOnly ? "img" : "radiogroup"}
+      aria-label={`Rating ${value} of ${max}`}
+      opacity={disabled ? 0.5 : 1}
+      onMouseLeave={() => setHoverValue(null)}
+      {...restProps}
+    >
+      {Array.from({ length: max }, (_, index) => {
+        const starNumber = index + 1;
+        const isFull = activeValue >= starNumber;
+        const isHalf =
+          !isFull && allowHalf && activeValue >= starNumber - 0.5;
+
+        return (
+          <Box
+            key={starNumber}
+            as={"button"}
+            pos={"relative"}
+            display={"inline-flex"}
+            alignItems={"center"}
+            justifyContent={"center"}
+            p={0.5}
+            bg={"transparent"}
+            border={"none"}
+            cursor={isInteractive ? "pointer" : "default"}
+            onMouseMove={(e) => {
+              if (!isInteractive) return;
+              setHoverValue(
+                resolveStarValue(
+                  e as unknown as React.MouseEvent<HTMLButtonElement>,
+                  index,
+                ),
+              );
+            }}
+            onClick={(e) => {
+              if (!isInteractive) return;
+              onChange?.(
+                resolveStarValue(
+                  e as unknown as React.MouseEvent<HTMLButtonElement>,
+                  index,
+                ),
+              );
+            }}
+          >
+            <AppIcon
+              icon={StarIcon}
+              boxSize={iconBoxSize}
+              color={"fg.subtle"}
+            />
+
+            {(isFull || isHalf) && (
+              <Box
+                pos={"absolute"}
+                inset={0}
+                p={0.5}
+                overflow={"hidden"}
+                w={isHalf ? "50%" : "100%"}
+              >
+                <AppIcon
+                  icon={StarIcon}
+                  boxSize={iconBoxSize}
+                  color={`${colorPalette}.400`}
+                  fill={"currentColor"}
+                />
+              </Box>
+            )}
+          </Box>
+        );
+      })}
+    </HStack>
+  );
+};
