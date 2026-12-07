@@ -10,10 +10,7 @@ import { Box } from "@/design-system/components/layout/box/box";
 import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { P } from "@/design-system/components/typography/p/p";
 import { useThemeStore } from "@/design-system/stores/theme-store";
-import {
-  ArrowCounterClockwiseIcon as RotateCcwIcon,
-  TrashIcon as Trash2Icon,
-} from "@phosphor-icons/react";
+import { ArrowCounterClockwiseIcon as RotateCcwIcon } from "@phosphor-icons/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export const SignaturePad = (props: SignaturePadProps) => {
@@ -40,6 +37,7 @@ export const SignaturePad = (props: SignaturePadProps) => {
   // Refs
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const currentStrokeRef = useRef<SignatureStrokePoint[]>([]);
+  const strokesRef = useRef<SignatureStrokePoint[][]>([]);
 
   // Derived Values
   const isEmpty = strokes.length === 0 && !value;
@@ -118,38 +116,33 @@ export const SignaturePad = (props: SignaturePadProps) => {
     e.currentTarget.setPointerCapture(e.pointerId);
     const point = getPoint(e);
     currentStrokeRef.current = [point];
+    const next = [...strokesRef.current, currentStrokeRef.current];
+    strokesRef.current = next;
     setIsDrawing(true);
-    setStrokes((prev) => [...prev, [point]]);
+    setStrokes(next);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!isDrawing || disabled) return;
     const point = getPoint(e);
     currentStrokeRef.current = [...currentStrokeRef.current, point];
-    setStrokes((prev) => {
-      const next = [...prev];
-      next[next.length - 1] = currentStrokeRef.current;
-      return next;
-    });
+    const next = [...strokesRef.current];
+    next[next.length - 1] = currentStrokeRef.current;
+    strokesRef.current = next;
+    setStrokes(next);
   };
 
   const handlePointerUp = () => {
     if (!isDrawing) return;
     setIsDrawing(false);
     currentStrokeRef.current = [];
-    emitChange(strokes);
+    redraw(strokesRef.current);
+    emitChange(strokesRef.current);
   };
 
-  const handleUndo = () => {
-    if (disabled || strokes.length === 0) return;
-    const next = strokes.slice(0, -1);
-    setStrokes(next);
-    redraw(next);
-    emitChange(next);
-  };
-
-  const handleClear = () => {
+  const handleReset = () => {
     if (disabled) return;
+    strokesRef.current = [];
     setStrokes([]);
     redraw([]);
     onChange?.(null, null);
@@ -203,19 +196,11 @@ export const SignaturePad = (props: SignaturePadProps) => {
           <IconButton
             size={"xs"}
             variant={"glass"}
-            aria-label={"Undo"}
-            onClick={handleUndo}
+            aria-label={"Reset"}
+            tooltip={"Reset"}
+            onClick={handleReset}
           >
             <AppIcon icon={RotateCcwIcon} />
-          </IconButton>
-
-          <IconButton
-            size={"xs"}
-            variant={"glass"}
-            aria-label={"Clear"}
-            onClick={handleClear}
-          >
-            <AppIcon icon={Trash2Icon} />
           </IconButton>
         </HStack>
       )}
