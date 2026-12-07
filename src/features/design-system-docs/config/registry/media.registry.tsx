@@ -13,6 +13,9 @@ import type {
   QrCodeSize,
 } from "@/design-system/components/media/qr-code/qr-code.type";
 import { Image } from "@/design-system/components/media/image/image";
+import { ImageViewer } from "@/design-system/components/media/image-viewer/image-viewer";
+import { VideoPlayer } from "@/design-system/components/media/video-player/video-player";
+import { VideoViewer } from "@/design-system/components/media/video-viewer/video-viewer";
 import { COLOR_PALETTE_OPTIONS } from "@/design-system/constants/colors";
 import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-docs-spec.type";
 import { useState } from "react";
@@ -430,6 +433,174 @@ export const MEDIA_DOCS: Record<string, ComponentDocSpec> = {
         accept={(props.accept as "both") || "both"}
         multiple={Boolean(props.multiple)}
         watermark={Boolean(props.watermark)}
+      />
+    ),
+  },
+
+  image_viewer: {
+    key: "image_viewer",
+    title: "ImageViewer",
+    category: "Media",
+    description:
+      "Dialog fullscreen transparan untuk preview gambar dengan dukungan pinch-to-zoom & pan (touch 2 jari dan trackpad).",
+    importPath:
+      'import { ImageViewer } from "@/design-system/components/media/image-viewer/image-viewer";',
+    component: ImageViewer,
+    defaultProps: {
+      title: "",
+      alt: "Contoh Gambar",
+    },
+    propsSpec: [
+      {
+        name: "modalKey",
+        type: "string",
+        description: "Key unik untuk sinkronisasi URL overlay.",
+      },
+      {
+        name: "src",
+        type: "string",
+        description: "URL gambar yang ditampilkan.",
+      },
+      {
+        name: "alt",
+        type: "string",
+        controlKind: "text",
+        defaultValue: "Contoh Gambar",
+        description: "Teks alternatif gambar.",
+      },
+      {
+        name: "title",
+        type: "string",
+        controlKind: "text",
+        defaultValue: "",
+        description: "Judul opsional di header dialog.",
+      },
+    ],
+    renderPlayground: (props) => (
+      <ImageViewer
+        modalKey={"docs-image-viewer"}
+        src={"https://picsum.photos/seed/exium-viewer/1200/800"}
+        alt={String(props.alt || "Contoh Gambar")}
+        title={props.title ? String(props.title) : undefined}
+      >
+        <Image
+          src={"https://picsum.photos/seed/exium-viewer/400/260"}
+          alt={String(props.alt || "Contoh Gambar")}
+          w={"240px"}
+          rounded={"lg"}
+          cursor={"pointer"}
+        />
+      </ImageViewer>
+    ),
+  },
+
+  video_viewer: {
+    key: "video_viewer",
+    title: "VideoViewer",
+    category: "Media",
+    description:
+      "Dialog untuk memutar preview video dengan VideoPlayer dan kontrol fullscreen.",
+    importPath:
+      'import { VideoViewer } from "@/design-system/components/media/video-viewer/video-viewer";',
+    component: VideoViewer,
+    defaultProps: {
+      title: "",
+      autoPlay: true,
+    },
+    propsSpec: [
+      {
+        name: "modalKey",
+        type: "string",
+        description: "Key unik untuk sinkronisasi URL overlay.",
+      },
+      {
+        name: "src",
+        type: "string",
+        description: "URL video yang diputar.",
+      },
+      {
+        name: "title",
+        type: "string",
+        controlKind: "text",
+        defaultValue: "",
+        description: "Judul opsional di header dialog.",
+      },
+      {
+        name: "autoPlay",
+        type: "boolean",
+        controlKind: "boolean",
+        defaultValue: "true",
+        description: "Otomatis putar saat dialog dibuka.",
+      },
+    ],
+    renderPlayground: (props) => (
+      <VideoViewer
+        modalKey={"docs-video-viewer"}
+        src={"/sample-video.mp4"}
+        title={props.title ? String(props.title) : undefined}
+        autoPlay={Boolean(props.autoPlay)}
+      >
+        <Image
+          src={"/sample-video-thumb.jpg"}
+          alt={"Preview Video"}
+          w={"240px"}
+          rounded={"lg"}
+          cursor={"pointer"}
+        />
+      </VideoViewer>
+    ),
+  },
+
+  video_player: {
+    key: "video_player",
+    title: "VideoPlayer",
+    category: "Media",
+    description:
+      "Pemutar video HTML5 dengan custom controls (play/pause, seekbar, mute/volume, playback speed, dan fullscreen).",
+    importPath:
+      'import { VideoPlayer } from "@/design-system/components/media/video-player/video-player";',
+    component: VideoPlayer,
+    defaultProps: {
+      controls: true,
+      autoPlay: false,
+      loop: false,
+    },
+    propsSpec: [
+      {
+        name: "src",
+        type: "string",
+        description: "URL sumber video.",
+      },
+      {
+        name: "controls",
+        type: "boolean",
+        controlKind: "boolean",
+        defaultValue: "true",
+        description: "Tampilkan custom control bar.",
+      },
+      {
+        name: "autoPlay",
+        type: "boolean",
+        controlKind: "boolean",
+        defaultValue: "false",
+        description: "Putar otomatis saat dimuat.",
+      },
+      {
+        name: "loop",
+        type: "boolean",
+        controlKind: "boolean",
+        defaultValue: "false",
+        description: "Ulangi video secara terus-menerus.",
+      },
+    ],
+    renderPlayground: (props) => (
+      <VideoPlayer
+        src={"/sample-video.mp4"}
+        controls={Boolean(props.controls)}
+        autoPlay={Boolean(props.autoPlay)}
+        loop={Boolean(props.loop)}
+        maxW={"480px"}
+        rounded={"lg"}
       />
     ),
   },
