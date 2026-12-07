@@ -134,7 +134,7 @@ const PinchZoomImage = ({ src, alt }: { src: string; alt?: string }) => {
   );
 };
 import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
-import { Modal } from "@/design-system/components/overlay/modal/modal";
+import { Dialog } from "@/design-system/components/overlay/dialog/dialog";
 import { t } from "@/shared/libs/i18n";
 
 export const ImageViewer = (props: ImageViewerProps) => {
@@ -157,16 +157,16 @@ export const ImageViewer = (props: ImageViewerProps) => {
   const onClose = controlledClose ?? disclosure.close;
 
   return (
-    <Modal.Root
+    <Dialog.Root
       modalKey={modalKey}
       opened={isOpen}
       open={onOpen}
       close={onClose}
       size={"full"}
     >
-      {children && <Modal.Trigger asChild>{children}</Modal.Trigger>}
+      {children && <Dialog.Trigger asChild>{children}</Dialog.Trigger>}
 
-      <Modal.Content
+      <Dialog.Content
         bg={"transparent"}
         shadow={"none"}
         p={0}
@@ -189,13 +189,9 @@ export const ImageViewer = (props: ImageViewerProps) => {
           onClick={onClose}
         />
 
-        {title && (
-          <Modal.Header color={"white"}>
-            <Modal.Title>{title}</Modal.Title>
-          </Modal.Header>
-        )}
+        {title && <Dialog.Header color={"white"}>{title}</Dialog.Header>}
 
-        <Modal.Body
+        <Dialog.Body
           p={0}
           display={"flex"}
           alignItems={"center"}
@@ -204,8 +200,8 @@ export const ImageViewer = (props: ImageViewerProps) => {
           h={"full"}
         >
           {src && <PinchZoomImage src={src} alt={alt} />}
-        </Modal.Body>
-      </Modal.Content>
-    </Modal.Root>
+        </Dialog.Body>
+      </Dialog.Content>
+    </Dialog.Root>
   );
 };

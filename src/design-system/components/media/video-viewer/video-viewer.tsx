@@ -6,7 +6,7 @@ import { CloseButton } from "@/design-system/components/button/close-button/clos
 import { VideoPlayer } from "@/design-system/components/media/video-player/video-player";
 import type { VideoViewerProps } from "@/design-system/components/media/video-viewer/video-viewer.type";
 import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
-import { Modal } from "@/design-system/components/overlay/modal/modal";
+import { Dialog } from "@/design-system/components/overlay/dialog/dialog";
 import { t } from "@/shared/libs/i18n";
 
 export const VideoViewer = (props: VideoViewerProps) => {
@@ -30,16 +30,16 @@ export const VideoViewer = (props: VideoViewerProps) => {
   const onClose = controlledClose ?? disclosure.close;
 
   return (
-    <Modal.Root
+    <Dialog.Root
       modalKey={modalKey}
       opened={isOpen}
       open={onOpen}
       close={onClose}
       size={"lg"}
     >
-      {children && <Modal.Trigger asChild>{children}</Modal.Trigger>}
+      {children && <Dialog.Trigger asChild>{children}</Dialog.Trigger>}
 
-      <Modal.Content
+      <Dialog.Content
         bg={"black"}
         p={0}
         rounded={0}
@@ -60,18 +60,14 @@ export const VideoViewer = (props: VideoViewerProps) => {
           onClick={onClose}
         />
 
-        {title && (
-          <Modal.Header color={"white"}>
-            <Modal.Title>{title}</Modal.Title>
-          </Modal.Header>
-        )}
+        {title && <Dialog.Header color={"white"}>{title}</Dialog.Header>}
 
-        <Modal.Body p={0}>
+        <Dialog.Body p={0}>
           {src && (
             <VideoPlayer src={src} autoPlay={autoPlay} {...playerProps} />
           )}
-        </Modal.Body>
-      </Modal.Content>
-    </Modal.Root>
+        </Dialog.Body>
+      </Dialog.Content>
+    </Dialog.Root>
   );
 };
