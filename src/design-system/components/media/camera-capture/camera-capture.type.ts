@@ -47,6 +47,19 @@ export type CameraCaptureTriggerRenderProps = {
   invalid: boolean;
 };
 
+export type CameraWatermarkPosition =
+  | "bottom-left"
+  | "bottom-right"
+  | "top-left"
+  | "top-right";
+
+export type CameraWatermarkConfig = {
+  timestamp?: boolean;
+  location?: boolean;
+  label?: string;
+  position?: CameraWatermarkPosition;
+};
+
 export type CameraCaptureProps = {
   modalKey?: string;
   children?: ReactNode | ((props: CameraCaptureTriggerRenderProps) => ReactNode);
@@ -72,6 +85,8 @@ export type CameraCaptureProps = {
   withLocation?: boolean;
   /** Attach a SHA-256 hash to each item. */
   withHash?: boolean;
+  /** Burn timestamp, GPS coordinates, or label onto captured photos. */
+  watermark?: boolean | CameraWatermarkConfig;
   /** Text of the open-camera button. */
   label?: string;
   disabled?: boolean;
@@ -106,6 +121,7 @@ export type CameraCaptureSessionProps = Required<
     | "compress"
     | "withLocation"
     | "withHash"
+    | "watermark"
   >
 > & {
   modalKey?: string;

@@ -31,9 +31,10 @@ const CameraCaptureDemo = (props: {
   frameVariant: CameraFrameVariant;
   accept: "image" | "video" | "both";
   multiple: boolean;
+  watermark: boolean;
 }) => {
   // Props
-  const { frameVariant, accept, multiple } = props;
+  const { frameVariant, accept, multiple, watermark } = props;
 
   // States
   const [items, setItems] = useState<CapturedMedia[]>([]);
@@ -51,7 +52,18 @@ const CameraCaptureDemo = (props: {
           frameVariant={frameVariant}
           accept={accept}
           multiple={multiple}
+          withLocation={watermark}
           withHash={true}
+          watermark={
+            watermark
+              ? {
+                  label: "EXIUM",
+                  timestamp: true,
+                  location: true,
+                  position: "bottom-left",
+                }
+              : false
+          }
         />
       </Field>
     </VStack>
@@ -368,6 +380,13 @@ export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
         description: "GPS dan SHA-256 per item.",
       },
       {
+        name: "watermark",
+        type: "boolean | CameraWatermarkConfig",
+        defaultValue: "false",
+        description:
+          "Burn watermark (label, timestamp, koordinat GPS, position) ke hasil foto.",
+      },
+      {
         name: "label / disabled / invalid",
         type: "string / boolean",
         description: "Membaca state invalid dan disabled dari Field.",
@@ -383,6 +402,7 @@ export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
         frameVariant={(props.frameVariant as CameraFrameVariant) || "none"}
         accept={(props.accept as "both") || "both"}
         multiple={Boolean(props.multiple)}
+        watermark={Boolean(props.watermark)}
       />
     ),
   },

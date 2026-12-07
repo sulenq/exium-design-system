@@ -4,6 +4,7 @@ import type {
   CameraCaptureCompress,
   CameraFrameConfig,
   CameraFrameVariant,
+  CameraWatermarkConfig,
   CapturedMedia,
   CapturedMediaLocation,
 } from "@/design-system/components/media/camera-capture/camera-capture.type";
@@ -87,10 +88,68 @@ export function fitWithin(width: number, height: number, maxSide: number) {
   };
 }
 
+function drawWatermark(
+  context: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  watermark: boolean | CameraWatermarkConfig,
+  location?: CapturedMediaLocation,
+) {
+  const cfg: CameraWatermarkConfig =
+    typeof watermark === "object" ? watermark : {};
+  const lines: string[] = [];
+
+  if (cfg.label) lines.push(cfg.label);
+  if (cfg.timestamp !== false) {
+    lines.push(new Date().toLocaleString());
+  }
+  if (cfg.location !== false && location) {
+    lines.push(
+      `${location.latitude.toFixed(6)}, ${location.longitude.toFixed(6)}`,
+    );
+  }
+  if (lines.length === 0) return;
+
+  const fontSize = Math.max(12, Math.round(width * 0.018));
+  const lineHeight = Math.round(fontSize * 1.35);
+  const padX = Math.round(fontSize * 0.75);
+  const padY = Math.round(fontSize * 0.5);
+  const margin = Math.round(fontSize * 0.9);
+  const position = cfg.position ?? "bottom-left";
+
+  context.save();
+  context.font = `600 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+  context.textBaseline = "top";
+
+  const maxLineWidth = Math.max(
+    ...lines.map((line) => context.measureText(line).width),
+  );
+  const boxW = maxLineWidth + padX * 2;
+  const boxH = lines.length * lineHeight + padY * 2;
+
+  const x = position.endsWith("right") ? width - boxW - margin : margin;
+  const y = position.startsWith("top") ? margin : height - boxH - margin;
+
+  context.fillStyle = "rgba(0, 0, 0, 0.55)";
+  context.beginPath();
+  context.roundRect(x, y, boxW, boxH, Math.round(fontSize * 0.45));
+  context.fill();
+
+  context.fillStyle = "#ffffff";
+  lines.forEach((line, index) => {
+    context.fillText(line, x + padX, y + padY + index * lineHeight);
+  });
+  context.restore();
+}
+
 /** Grab the current video frame as a compressed JPEG File. */
 export async function capturePhoto(
   video: HTMLVideoElement,
   compress: CameraCaptureCompress,
+  watermark?: {
+    config: boolean | CameraWatermarkConfig;
+    location?: CapturedMediaLocation;
+  },
 ): Promise<File> {
   const { width, height } = fitWithin(
     video.videoWidth || 1280,
@@ -103,6 +162,9 @@ export async function capturePhoto(
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Canvas 2D is not available");
   context.drawImage(video, 0, 0, width, height);
+  if (watermark?.config) {
+    drawWatermark(context, width, height, watermark.config, watermark.location);
+  }
 
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
