@@ -13,6 +13,7 @@ import { useMemo } from "react";
 import { Countdown } from "@/design-system/components/data-display/countdown/countdown";
 import { FileItem } from "@/design-system/components/data-display/file-item/file-item";
 import { MaskedText } from "@/design-system/components/data-display/masked-text/masked-text";
+import { ScheduleCalendar } from "@/design-system/components/data-display/schedule-calendar/schedule-calendar";
 import { StatGrid } from "@/design-system/components/data-display/stat-grid/stat-grid";
 import { Timeline } from "@/design-system/components/data-display/timeline/timeline";
 import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-docs-spec.type";
@@ -1239,4 +1240,75 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
     ),
   },
 
+  schedule_calendar: {
+    key: "schedule_calendar",
+    title: "ScheduleCalendar",
+    category: "Data Display",
+    description:
+      "Kalender jadwal bulanan dengan event badge per tanggal untuk shift, kampanye, atau jadwal operasional.",
+    importPath:
+      'import { ScheduleCalendar } from "@/design-system/components/data-display/schedule-calendar/schedule-calendar";',
+    component: ScheduleCalendar,
+    defaultProps: { maxEventsPerCell: 3 },
+    propsSpec: [
+      {
+        name: "events",
+        type: "ScheduleCalendarEvent[]",
+        description: "Daftar event dengan id, title, date, dan colorPalette.",
+      },
+      {
+        name: "maxEventsPerCell",
+        type: "number",
+        defaultValue: "3",
+        description: "Maksimal badge event per sel tanggal sebelum overflow.",
+      },
+      {
+        name: "onEventClick",
+        type: "(event: ScheduleCalendarEvent) => void",
+        description: "Callback saat event badge diklik.",
+      },
+      {
+        name: "onSlotClick",
+        type: "(date: Date) => void",
+        description: "Callback saat sel tanggal diklik.",
+      },
+    ],
+    codeExample: (props) => `<ScheduleCalendar
+  maxEventsPerCell={${Number(props.maxEventsPerCell) || 3}}
+  events={[
+    { id: "1", title: "Shift Pagi", date: new Date(), colorPalette: "blue" },
+    { id: "2", title: "Briefing Tim", date: new Date(), colorPalette: "green" },
+  ]}
+/>`,
+    renderPlayground: (props) => {
+      const today = new Date();
+      const addDays = (d: number) =>
+        new Date(today.getFullYear(), today.getMonth(), today.getDate() + d);
+      return (
+        <ScheduleCalendar
+          maxEventsPerCell={Number(props.maxEventsPerCell) || 3}
+          events={[
+            {
+              id: "1",
+              title: "Shift Pagi",
+              date: today,
+              colorPalette: "blue",
+            },
+            {
+              id: "2",
+              title: "Briefing Tim",
+              date: today,
+              colorPalette: "green",
+            },
+            {
+              id: "3",
+              title: "Vaksinasi Ternak",
+              date: addDays(2),
+              colorPalette: "orange",
+            },
+          ]}
+        />
+      );
+    },
+  },
 };
