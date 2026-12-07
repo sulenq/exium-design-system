@@ -731,6 +731,18 @@ export const DS_NAVS_MAP = {
     icon: ImageIcon,
     title: "Image",
   },
+  image_viewer: {
+    icon: ImageIcon,
+    title: "ImageViewer",
+  },
+  video_viewer: {
+    icon: ImageIcon,
+    title: "VideoViewer",
+  },
+  video_player: {
+    icon: ImageIcon,
+    title: "VideoPlayer",
+  },
   qr_code: {
     icon: QrCodeIcon,
     title: "QR Code",

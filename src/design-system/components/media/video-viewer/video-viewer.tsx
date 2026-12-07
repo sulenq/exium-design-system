@@ -35,18 +35,19 @@ export const VideoViewer = (props: VideoViewerProps) => {
       opened={isOpen}
       open={onOpen}
       close={onClose}
-      size={"lg"}
+      size={"full"}
     >
       {children && <Dialog.Trigger asChild>{children}</Dialog.Trigger>}
 
       <Dialog.Content
-        bg={"black"}
+        bg={"transparent"}
+        shadow={"none"}
         p={0}
         rounded={0}
-        w={"fit-content"}
-        maxW={"90vw"}
+        h={"full"}
         overflow={"hidden"}
         pos={"relative"}
+        onClick={onClose}
       >
         <CloseButton
           pos={"fixed"}
@@ -62,7 +63,14 @@ export const VideoViewer = (props: VideoViewerProps) => {
 
         {title && <Dialog.Header color={"white"}>{title}</Dialog.Header>}
 
-        <Dialog.Body p={0}>
+        <Dialog.Body
+          p={0}
+          display={"flex"}
+          alignItems={"center"}
+          justifyContent={"center"}
+          overflow={"hidden"}
+          h={"full"}
+        >
           {src && (
             <VideoPlayer src={src} autoPlay={autoPlay} {...playerProps} />
           )}
