@@ -12,7 +12,10 @@ import { SimpleGrid } from "@/design-system/components/layout/grid/grid";
 import { Badge } from "@/design-system/components/typography/badge/badge";
 import { Heading } from "@/design-system/components/typography/heading/heading";
 import { P } from "@/design-system/components/typography/p/p";
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import {
+  CaretLeftIcon as ChevronLeftIcon,
+  CaretRightIcon as ChevronRightIcon,
+} from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 
 const WEEK_DAYS = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
@@ -195,3 +198,4 @@ export const ScheduleCalendar = (props: ScheduleCalendarProps) => {
     </VStack>
   );
 };
+

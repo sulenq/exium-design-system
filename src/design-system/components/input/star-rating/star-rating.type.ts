@@ -12,3 +12,4 @@ export type StarRatingProps = Omit<StackProps, "onChange"> & {
   size?: "sm" | "md" | "lg";
   colorPalette?: string;
 };
+

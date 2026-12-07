@@ -18,3 +18,4 @@ export type ScheduleCalendarProps = Omit<StackProps, "onChange"> & {
   onSlotClick?: (date: Date) => void;
   maxEventsPerCell?: number;
 };
+

@@ -4,7 +4,7 @@ import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import type { StarRatingProps } from "@/design-system/components/input/star-rating/star-rating.type";
 import { Box } from "@/design-system/components/layout/box/box";
 import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
-import { StarIcon } from "lucide-react";
+import { StarIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 const SIZE_MAP = {
@@ -109,9 +109,9 @@ export const StarRating = (props: StarRatingProps) => {
               >
                 <AppIcon
                   icon={StarIcon}
+                  weight={"fill"}
                   boxSize={iconBoxSize}
                   color={`${colorPalette}.400`}
-                  fill={"currentColor"}
                 />
               </Box>
             )}
@@ -121,3 +121,4 @@ export const StarRating = (props: StarRatingProps) => {
     </HStack>
   );
 };
+
