@@ -354,7 +354,8 @@ export const MEDIA_DOCS: Record<string, ComponentDocSpec> = {
       },
       {
         name: "frameVariant",
-        type: "select",
+        type: "CameraFrameVariant",
+        controlKind: "select",
         options: [
           "none",
           "ktp",
@@ -369,7 +370,8 @@ export const MEDIA_DOCS: Record<string, ComponentDocSpec> = {
       },
       {
         name: "accept",
-        type: "select",
+        type: '"image" | "video" | "both"',
+        controlKind: "select",
         options: ["image", "video", "both"],
         defaultValue: "image",
         description: "Jenis media.",
@@ -377,6 +379,7 @@ export const MEDIA_DOCS: Record<string, ComponentDocSpec> = {
       {
         name: "multiple",
         type: "boolean",
+        controlKind: "boolean",
         defaultValue: "false",
         description: "Izinkan lebih dari satu item.",
       },
@@ -404,7 +407,8 @@ export const MEDIA_DOCS: Record<string, ComponentDocSpec> = {
       },
       {
         name: "watermark",
-        type: "boolean",
+        type: "boolean | CameraWatermarkConfig",
+        controlKind: "boolean",
         defaultValue: "false",
         description:
           "Burn watermark (label, timestamp, koordinat GPS, position) ke hasil foto. Mendukung boolean atau CameraWatermarkConfig.",
