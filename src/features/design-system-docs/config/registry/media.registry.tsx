@@ -1,5 +1,12 @@
 import { Logo } from "@/design-system/components/branding/logo/logo";
+import { Field } from "@/design-system/components/input/field/field";
+import { VStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { Avatar } from "@/design-system/components/media/avatar/avatar";
+import { CameraCapture } from "@/design-system/components/media/camera-capture/camera-capture";
+import type {
+  CameraFrameVariant,
+  CapturedMedia,
+} from "@/design-system/components/media/camera-capture/camera-capture.type";
 import { QrCode } from "@/design-system/components/media/qr-code/qr-code";
 import type {
   QrCodeErrorCorrection,
@@ -8,6 +15,50 @@ import type {
 import { Image } from "@/design-system/components/media/image/image";
 import { COLOR_PALETTE_OPTIONS } from "@/design-system/constants/colors";
 import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-docs-spec.type";
+import { useState } from "react";
+
+const CameraCaptureDemo = (props: {
+  frameVariant: CameraFrameVariant;
+  accept: "image" | "video" | "both";
+  multiple: boolean;
+  watermark: boolean;
+}) => {
+  // Props
+  const { frameVariant, accept, multiple, watermark } = props;
+
+  // States
+  const [items, setItems] = useState<CapturedMedia[]>([]);
+
+  return (
+    <VStack w={"full"} maxW={"420px"} gap={2} align={"stretch"}>
+      <Field
+        label={"Foto dokumen"}
+        helperText={"Kamera dibuka langsung, tanpa galeri"}
+      >
+        <CameraCapture
+          modalKey={"docs-camera-capture"}
+          value={items}
+          onChange={setItems}
+          frameVariant={frameVariant}
+          accept={accept}
+          multiple={multiple}
+          withLocation={watermark}
+          withHash={true}
+          watermark={
+            watermark
+              ? {
+                  label: "EXIUM",
+                  timestamp: true,
+                  location: true,
+                  position: "bottom-left",
+                }
+              : false
+          }
+        />
+      </Field>
+    </VStack>
+  );
+};
 
 export const MEDIA_DOCS: Record<string, ComponentDocSpec> = {
   qr_code: {
@@ -276,6 +327,105 @@ export const MEDIA_DOCS: Record<string, ComponentDocSpec> = {
         objectFit={(props.objectFit as "cover" | "contain" | "fill") || "cover"}
         w={"260px"}
         rounded={"lg"}
+      />
+    ),
+  },
+
+  camera_capture: {
+    key: "camera_capture",
+    title: "CameraCapture",
+    category: "Media",
+    description:
+      "File input khusus kamera, tanpa galeri: kamera fullscreen dengan panduan `frameVariant`, foto dan video, ulangi atau hapus per item, lalu Selesai. Menutup kamera saat ada foto baru akan menanyakan dulu sebelum membuangnya. Opsional GPS dan hash SHA-256 untuk rule foto dipakai ulang. Butuh HTTPS dan izin kamera.",
+    importPath:
+      'import { CameraCapture } from "@/design-system/components/media/camera-capture/camera-capture";',
+    component: CameraCapture,
+    defaultProps: {
+      frameVariant: "none",
+      accept: "both",
+      multiple: true,
+      watermark: false,
+    },
+    propsSpec: [
+      {
+        name: "value / onChange",
+        type: "CapturedMedia[]",
+        description: "Controlled items.",
+      },
+      {
+        name: "frameVariant",
+        type: "select",
+        options: [
+          "none",
+          "ktp",
+          "selfie",
+          "selfie-ktp",
+          "document",
+          "livestock",
+          "scale",
+        ],
+        defaultValue: "none",
+        description: "Panduan overlay di viewfinder.",
+      },
+      {
+        name: "accept",
+        type: "select",
+        options: ["image", "video", "both"],
+        defaultValue: "image",
+        description: "Jenis media.",
+      },
+      {
+        name: "multiple",
+        type: "boolean",
+        defaultValue: "false",
+        description: "Izinkan lebih dari satu item.",
+      },
+      {
+        name: "maxFiles / maxVideoDurationSec",
+        type: "number",
+        defaultValue: "10 / 15",
+        description: "Batas jumlah dan durasi video.",
+      },
+      {
+        name: "facingMode / allowSwitchCamera",
+        type: "string / boolean",
+        description: "Default dari frameVariant: selfie memakai kamera depan.",
+      },
+      {
+        name: "compress",
+        type: "{ maxWidth, quality }",
+        defaultValue: "{ 1600, 0.8 }",
+        description: "Kompresi foto.",
+      },
+      {
+        name: "withLocation / withHash",
+        type: "boolean",
+        description: "GPS dan SHA-256 per item.",
+      },
+      {
+        name: "watermark",
+        type: "boolean",
+        defaultValue: "false",
+        description:
+          "Burn watermark (label, timestamp, koordinat GPS, position) ke hasil foto. Mendukung boolean atau CameraWatermarkConfig.",
+      },
+      {
+        name: "label / disabled / invalid",
+        type: "string / boolean",
+        description: "Membaca state invalid dan disabled dari Field.",
+      },
+    ],
+    a11y: {
+      role: "dialog",
+      notes:
+        'Kamera dibuka sebagai dialog modal; Escape menutup. Fokus pindah ke tombol shutter. Tiap item punya tombol Ulangi dan Hapus berlabel. Timer rekam memakai `role="timer"`.',
+    },
+    renderPlayground: (props) => (
+      <CameraCaptureDemo
+        frameVariant={(props.frameVariant as CameraFrameVariant) || "none"}
+        accept={(props.accept as "both") || "both"}
+        multiple={Boolean(props.multiple)}
+        watermark={Boolean(props.watermark)}
       />
     ),
   },

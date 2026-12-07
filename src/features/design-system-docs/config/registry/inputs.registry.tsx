@@ -2004,11 +2004,6 @@ export const INPUTS_DOCS: Record<string, ComponentDocSpec> = {
         description: "Callback saat tanda tangan berubah.",
       },
     ],
-    codeExample: (props) => `<SignaturePad
-  height={${Number(props.height) || 180}}
-  disabled={${Boolean(props.disabled)}}
-  invalid={${Boolean(props.invalid)}}
-/>`,
     renderPlayground: (props) => (
       <Box w={"full"} maxW={"420px"}>
         <SignaturePad
@@ -2068,14 +2063,6 @@ export const INPUTS_DOCS: Record<string, ComponentDocSpec> = {
         description: "Ukuran ikon bintang.",
       },
     ],
-    codeExample: (props) => `<StarRating
-  value={3.5}
-  max={${Number(props.max) || 5}}
-  allowHalf={${Boolean(props.allowHalf)}}
-  readOnly={${Boolean(props.readOnly)}}
-  disabled={${Boolean(props.disabled)}}
-  size={"${String(props.size || "md")}"}
-/>`,
     renderPlayground: (props) => (
       <StarRating
         value={3.5}

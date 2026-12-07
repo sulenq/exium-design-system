@@ -72,9 +72,14 @@ export const VNavs = <TNavKey extends string>(props: VNavsProps<TNavKey>) => {
                   ) : (
                     <Tooltip
                       content={groupTitle}
-                      positioning={{ placement: "right" }}
+                      positioning={{
+                        placement: "right",
+                        offset: {
+                          mainAxis: 18,
+                        },
+                      }}
                     >
-                      <Center w={"20px"} h={"20px"}>
+                      <Center w={"20px"} h={"20px"} ml={"2px"}>
                         <Circle
                           w={"4px"}
                           h={"4px"}

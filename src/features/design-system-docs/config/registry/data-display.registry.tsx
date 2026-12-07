@@ -1273,13 +1273,6 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
         description: "Callback saat sel tanggal diklik.",
       },
     ],
-    codeExample: (props) => `<ScheduleCalendar
-  maxEventsPerCell={${Number(props.maxEventsPerCell) || 3}}
-  events={[
-    { id: "1", title: "Shift Pagi", date: new Date(), colorPalette: "blue" },
-    { id: "2", title: "Briefing Tim", date: new Date(), colorPalette: "green" },
-  ]}
-/>`,
     renderPlayground: (props) => {
       const today = new Date();
       const addDays = (d: number) =>

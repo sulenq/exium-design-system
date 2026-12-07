@@ -93,28 +93,32 @@ export const StarRating = (props: StarRatingProps) => {
               );
             }}
           >
-            <AppIcon
-              icon={StarIcon}
-              boxSize={iconBoxSize}
-              color={"fg.subtle"}
-            />
+            <Box pos={"relative"} display={"inline-flex"} w={iconBoxSize} h={iconBoxSize}>
+              <AppIcon
+                icon={StarIcon}
+                boxSize={iconBoxSize}
+                color={"fg.subtle"}
+              />
 
-            {(isFull || isHalf) && (
-              <Box
-                pos={"absolute"}
-                inset={0}
-                p={0.5}
-                overflow={"hidden"}
-                w={isHalf ? "50%" : "100%"}
-              >
-                <AppIcon
-                  icon={StarIcon}
-                  weight={"fill"}
-                  boxSize={iconBoxSize}
-                  color={`${colorPalette}.400`}
-                />
-              </Box>
-            )}
+              {(isFull || isHalf) && (
+                <Box
+                  pos={"absolute"}
+                  top={0}
+                  left={0}
+                  bottom={0}
+                  overflow={"hidden"}
+                  w={isHalf ? "50%" : "100%"}
+                  display={"inline-flex"}
+                >
+                  <AppIcon
+                    icon={StarIcon}
+                    weight={"fill"}
+                    boxSize={iconBoxSize}
+                    color={`${colorPalette}.400`}
+                  />
+                </Box>
+              )}
+            </Box>
           </Box>
         );
       })}

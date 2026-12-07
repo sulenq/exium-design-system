@@ -318,6 +318,7 @@ export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
       frameVariant: "none",
       accept: "both",
       multiple: true,
+      watermark: false,
     },
     propsSpec: [
       {
@@ -381,10 +382,10 @@ export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
       },
       {
         name: "watermark",
-        type: "boolean | CameraWatermarkConfig",
+        type: "boolean",
         defaultValue: "false",
         description:
-          "Burn watermark (label, timestamp, koordinat GPS, position) ke hasil foto.",
+          "Burn watermark (label, timestamp, koordinat GPS, position) ke hasil foto. Mendukung boolean atau CameraWatermarkConfig.",
       },
       {
         name: "label / disabled / invalid",
