@@ -10,7 +10,10 @@ import { Box } from "@/design-system/components/layout/box/box";
 import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { P } from "@/design-system/components/typography/p/p";
 import { useThemeStore } from "@/design-system/stores/theme-store";
-import { RotateCcwIcon, Trash2Icon } from "lucide-react";
+import {
+  ArrowCounterClockwiseIcon as RotateCcwIcon,
+  TrashIcon as Trash2Icon,
+} from "@phosphor-icons/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export const SignaturePad = (props: SignaturePadProps) => {
