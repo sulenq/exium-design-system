@@ -10,6 +10,7 @@ import { Box } from "@/design-system/components/layout/box/box";
 import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { P } from "@/design-system/components/typography/p/p";
 import { useThemeStore } from "@/design-system/stores/theme-store";
+import { t } from "@/shared/libs/i18n";
 import { ArrowCounterClockwiseIcon as RotateCcwIcon } from "@phosphor-icons/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -23,7 +24,7 @@ export const SignaturePad = (props: SignaturePadProps) => {
     strokeWidth = 2.5,
     disabled = false,
     invalid = false,
-    placeholder = "Tanda tangan di sini",
+    placeholder,
     ...restProps
   } = props;
 
@@ -171,7 +172,7 @@ export const SignaturePad = (props: SignaturePadProps) => {
           pointerEvents={"none"}
         >
           <P fontSize={"sm"} color={"fg.subtle"}>
-            {placeholder}
+            {placeholder ?? t["signature_pad.placeholder"]()}
           </P>
         </Box>
       )}
@@ -196,8 +197,8 @@ export const SignaturePad = (props: SignaturePadProps) => {
           <IconButton
             size={"xs"}
             variant={"glass"}
-            aria-label={"Reset"}
-            tooltip={"Reset"}
+            aria-label={t["signature_pad.reset"]()}
+            tooltip={t["signature_pad.reset"]()}
             onClick={handleReset}
           >
             <AppIcon icon={RotateCcwIcon} />

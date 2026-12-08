@@ -4,6 +4,7 @@ import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import type { StarRatingProps } from "@/design-system/components/input/star-rating/star-rating.type";
 import { Box } from "@/design-system/components/layout/box/box";
 import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
+import { t } from "@/shared/libs/i18n";
 import { StarIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
@@ -51,7 +52,10 @@ export const StarRating = (props: StarRatingProps) => {
       gap={1}
       align={"center"}
       role={readOnly ? "img" : "radiogroup"}
-      aria-label={`Rating ${value} of ${max}`}
+      aria-label={t["star_rating.aria_label"]({
+        value: String(value),
+        max: String(max),
+      })}
       opacity={disabled ? 0.5 : 1}
       onMouseLeave={() => setHoverValue(null)}
       {...restProps}

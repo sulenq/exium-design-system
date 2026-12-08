@@ -509,5 +509,25 @@
     "unknown": "Tidak diketahui",
     "expand": "Tampilkan induk",
     "collapse": "Sembunyikan induk"
+  },
+  "signature_pad": {
+    "placeholder": "Tanda tangan di sini",
+    "reset": "Reset"
+  },
+  "star_rating": {
+    "aria_label": "Rating {value} dari {max}"
+  },
+  "schedule_calendar": {
+    "today": "Hari ini",
+    "prev_month": "Bulan sebelumnya",
+    "next_month": "Bulan berikutnya",
+    "more_events": "+{count} lainnya",
+    "sun": "Min",
+    "mon": "Sen",
+    "tue": "Sel",
+    "wed": "Rab",
+    "thu": "Kam",
+    "fri": "Jum",
+    "sat": "Sab"
   }
 }
