@@ -100,6 +100,7 @@ export const DsDocsSidebar = (props: DsDocsSidebarProps) => {
               <SearchInput
                 size={"sm"}
                 placeholder={"Filter components..."}
+                value={searchQuery}
                 onValueChange={setSearchQuery}
                 w={"full"}
                 minW={"0"}
