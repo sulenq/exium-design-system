@@ -151,7 +151,6 @@ export const MEDIA_DOCS: Record<string, ComponentDocSpec> = {
         type: "boolean",
         defaultValue: false,
         description: "Menampilkan tombol unduh PNG di bawah kode.",
-        controlKind: "boolean",
       },
       {
         name: "downloadFileName",
