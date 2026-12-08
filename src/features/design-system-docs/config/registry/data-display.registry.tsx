@@ -124,15 +124,15 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
         options: [10, 20, 50, 100],
       },
     ],
-    generateCode: () => `<DataListTable.Root
+    generateCode: () => `<DataViewTable.Root
   headers={dataList.headers}
   items={dataList.items}
   batchActions={dataList.batchActions}
   itemActions={dataList.itemActions}
 >
-  <DataListTable.Header />
-  <DataListTable.Body />
-</DataListTable.Root>`,
+  <DataViewTable.Header />
+  <DataViewTable.Body />
+</DataViewTable.Root>`,
     renderPlayground: (props, onPropChange) => (() => {
 const ALL_DEMO_ITEMS: FormattedListItem<TableDemoItem>[] = [
   {
