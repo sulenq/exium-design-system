@@ -12,13 +12,22 @@ import { SimpleGrid } from "@/design-system/components/layout/grid/grid";
 import { Badge } from "@/design-system/components/typography/badge/badge";
 import { Heading } from "@/design-system/components/typography/heading/heading";
 import { P } from "@/design-system/components/typography/p/p";
+import { getLocale, t } from "@/shared/libs/i18n";
 import {
   CaretLeftIcon as ChevronLeftIcon,
   CaretRightIcon as ChevronRightIcon,
 } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 
-const WEEK_DAYS = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+const WEEK_DAY_KEYS = [
+  "schedule_calendar.sun",
+  "schedule_calendar.mon",
+  "schedule_calendar.tue",
+  "schedule_calendar.wed",
+  "schedule_calendar.thu",
+  "schedule_calendar.fri",
+  "schedule_calendar.sat",
+] as const;
 
 function toDateKey(d: Date | string): string {
   const date = typeof d === "string" ? new Date(d) : d;
@@ -78,7 +87,7 @@ export const ScheduleCalendar = (props: ScheduleCalendarProps) => {
     onDateChange?.(next);
   };
 
-  const monthLabel = activeDate.toLocaleDateString("id-ID", {
+  const monthLabel = activeDate.toLocaleDateString(getLocale(), {
     month: "long",
     year: "numeric",
   });
@@ -105,13 +114,13 @@ export const ScheduleCalendar = (props: ScheduleCalendarProps) => {
             variant={"outline"}
             onClick={() => updateDate(new Date())}
           >
-            {"Hari ini"}
+            {t["schedule_calendar.today"]()}
           </Button>
           <IconButton
             size={"xs"}
             variant={"outline"}
-            aria-label={"Previous month"}
-            tooltip={"Bulan sebelumnya"}
+            aria-label={t["schedule_calendar.prev_month"]()}
+            tooltip={t["schedule_calendar.prev_month"]()}
             onClick={() => updateDate(new Date(year, month - 1, 1))}
           >
             <AppIcon icon={ChevronLeftIcon} />
@@ -119,8 +128,8 @@ export const ScheduleCalendar = (props: ScheduleCalendarProps) => {
           <IconButton
             size={"xs"}
             variant={"outline"}
-            aria-label={"Next month"}
-            tooltip={"Bulan berikutnya"}
+            aria-label={t["schedule_calendar.next_month"]()}
+            tooltip={t["schedule_calendar.next_month"]()}
             onClick={() => updateDate(new Date(year, month + 1, 1))}
           >
             <AppIcon icon={ChevronRightIcon} />
@@ -129,10 +138,10 @@ export const ScheduleCalendar = (props: ScheduleCalendarProps) => {
       </HStack>
 
       <SimpleGrid columns={7} gap={1} w={"full"}>
-        {WEEK_DAYS.map((day) => (
-          <Box key={day} py={1} textAlign={"center"}>
+        {WEEK_DAY_KEYS.map((dayKey) => (
+          <Box key={dayKey} py={1} textAlign={"center"}>
             <P fontSize={"xs"} fontWeight={"semibold"} color={"fg.subtle"}>
-              {day}
+              {t[dayKey]()}
             </P>
           </Box>
         ))}
@@ -190,7 +199,9 @@ export const ScheduleCalendar = (props: ScheduleCalendarProps) => {
 
               {overflowCount > 0 && (
                 <P fontSize={"xs"} color={"fg.subtle"}>
-                  {`+${overflowCount} lainnya`}
+                  {t["schedule_calendar.more_events"]({
+                    count: String(overflowCount),
+                  })}
                 </P>
               )}
             </VStack>
