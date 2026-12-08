@@ -42,6 +42,13 @@ let audioContext: AudioContext | null = null;
 
 export function vibrate(kind: "success" | "rejected") {
   try {
+    if (
+      "userActivation" in navigator &&
+      navigator.userActivation &&
+      !navigator.userActivation.hasBeenActive
+    ) {
+      return;
+    }
     navigator.vibrate?.([...VIBRATION[kind]]);
   } catch {
     // Vibration is best-effort

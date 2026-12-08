@@ -199,7 +199,7 @@ export const QrCode = (props: QrCodeProps) => {
           {qr.data.map((row, y) =>
             row.map((cell, x) => {
               if (!cell) return null;
-              if (isCircleVariant) {
+              if (isCircleVariant || shape === "circle") {
                 const inTopLeft = x < 7 && y < 7;
                 const inTopRight = x >= moduleCount - 7 && y < 7;
                 const inBottomLeft = x < 7 && y >= moduleCount - 7;
@@ -208,6 +208,36 @@ export const QrCode = (props: QrCodeProps) => {
               return renderModule(x + offset, y + offset, `qr-${x}-${y}`);
             }),
           )}
+
+          {/* Solid finder patterns for square variant with circle dots */}
+          {!isCircleVariant &&
+            shape === "circle" &&
+            [
+              { x: offset, y: offset },
+              { x: offset + moduleCount - 7, y: offset },
+              { x: offset, y: offset + moduleCount - 7 },
+            ].map(({ x, y }, idx) => (
+              <g key={`finder-sq-${idx}`}>
+                <rect
+                  x={x + 0.5}
+                  y={y + 0.5}
+                  width={6}
+                  height={6}
+                  rx={1.2}
+                  fill={"none"}
+                  stroke={`url(#${gradId})`}
+                  strokeWidth={1}
+                />
+                <rect
+                  x={x + 2}
+                  y={y + 2}
+                  width={3}
+                  height={3}
+                  rx={0.6}
+                  fill={`url(#${gradId})`}
+                />
+              </g>
+            ))}
 
           {/* Circular finder patterns for circle variant */}
           {isCircleVariant &&
