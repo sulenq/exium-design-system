@@ -34,6 +34,7 @@ export const VNavs = <TNavKey extends string>(props: VNavsProps<TNavKey>) => {
     navs,
     activeKey,
     expanded = true,
+    expandAll = false,
     onNavClick,
     navNodeProps,
     ...restProps
@@ -101,6 +102,7 @@ export const VNavs = <TNavKey extends string>(props: VNavsProps<TNavKey>) => {
                     activeKey={activeKey}
                     activePathKeys={activePathKeys}
                     expanded={expanded}
+                    expandAll={expandAll}
                     onNavClick={onNavClick}
                     navNodeProps={navNodeProps}
                   />
@@ -122,6 +124,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
     activeKey,
     activePathKeys,
     expanded,
+    expandAll = false,
     onNavClick,
     depth = 0,
     isLastChild: _isLastChild = false,
@@ -157,7 +160,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
   const [isOpen, setIsOpen] = useState(isAncestorActive);
   const [prevIsAncestorActive, setPrevIsAncestorActive] =
     useState(isAncestorActive);
-  const opened = isOpen;
+  const opened = expandAll || isOpen;
 
   // Auto-open when newly became an active ancestor from outside
   if (!prevIsAncestorActive && isAncestorActive) {
