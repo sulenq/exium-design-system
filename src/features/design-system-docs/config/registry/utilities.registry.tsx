@@ -189,7 +189,7 @@ export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
     title: "CodeScanner",
     category: "Media",
     description:
-      "Scan QR code dari kamera. Mode `single` berhenti setelah berhasil; `continuous` langsung siap scan berikutnya. `validate` menentukan success atau rejected beserta pesannya. Getar dan nada berbeda untuk tiap hasil, cooldown mencegah QR yang sama terbaca dua kali, dan tersedia fallback ketik manual. Butuh HTTPS dan izin kamera.",
+      "Scan QR code dari kamera. Mode `single` berhenti setelah berhasil; `continuous` langsung siap scan berikutnya. `validate` menentukan success atau rejected beserta pesannya. Getar dan nada berbeda untuk tiap hasil, cooldown mengabaikan QR yang sama selama jeda `cooldownMs`, dan tersedia fallback ketik manual. Butuh HTTPS dan izin kamera.",
     importPath:
       'import { CodeScanner } from "@/design-system/components/media/code-scanner/code-scanner";',
     component: CodeScanner,
