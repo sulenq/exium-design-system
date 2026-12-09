@@ -15,7 +15,15 @@ import { forwardRef } from "react";
 export const Slider = forwardRef<HTMLDivElement, SliderProps>(
   function Slider(props, ref) {
     // Props
-    const { label, showValue = false, marks, onHold, ...restProps } = props;
+    const {
+      label,
+      showValue = false,
+      marks,
+      onHold,
+      bouncy = true,
+      thickness = "normal",
+      ...restProps
+    } = props;
 
     // Hooks
     const {
@@ -54,8 +62,25 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
         w={"full"}
         thumbAlignment={"contain"}
         colorPalette={theme.colorPalette}
-        // css={{ "--slider-thumb-size": isHolding ? "16px" : "12px" }}
         {...restProps}
+        {...(thickness === "thin" && {
+          css: {
+            ...(typeof restProps.css === "object" ? restProps.css : {}),
+            "& [data-part='track']": {
+              h: "4px",
+              ...((restProps.css as Record<string, Record<string, unknown>>)?.[
+                "& [data-part='track']"
+              ] ?? {}),
+            },
+            "& [data-part='thumb']": {
+              w: "12px",
+              h: "12px",
+              ...((restProps.css as Record<string, Record<string, unknown>>)?.[
+                "& [data-part='thumb']"
+              ] ?? {}),
+            },
+          },
+        })}
         disabled={isDisabled}
       >
         {(label || showValue) && (
@@ -67,12 +92,14 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
         )}
 
         <ChakraSlider.Control
-          ref={controlRef}
+          ref={bouncy ? controlRef : undefined}
           // h={"20px"}
-          data-active={isHolding ? "" : undefined}
+          data-active={bouncy && isHolding ? "" : undefined}
           cursor={"pointer"}
           transform={
-            "translate(var(--bounce-x, 0px), var(--bounce-y, 0px)) scaleX(var(--bounce-scale-x, 1)) scaleY(var(--bounce-scale-y, 1))"
+            bouncy
+              ? "translate(var(--bounce-x, 0px), var(--bounce-y, 0px)) scaleX(var(--bounce-scale-x, 1)) scaleY(var(--bounce-scale-y, 1))"
+              : undefined
           }
           transition={
             isHolding
@@ -84,10 +111,10 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
           onPointerCancel={handlePointerUp}
         >
           <ChakraSlider.Track
-            bg={"bg.muted"}
+            bg={"an1"}
             shadow={"none"}
             outline={isHolding ? "4px solid" : ""}
-            outlineColor={"bg.muted !important"}
+            outlineColor={"an1 !important"}
             transition={"150ms ease"}
             h={
               isHolding
@@ -130,7 +157,8 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
               transition={
                 "width 0.18s cubic-bezier(0.4, 0, 0.2, 1), height 0.18s cubic-bezier(0.4, 0, 0.2, 1)"
               }
-              borderColor={`${theme.colorPalette}.fg`}
+              bg={"bg.body"}
+              borderColor={`colorPalette.fg`}
               onPointerDown={handlePointerDown}
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerUp}

@@ -16,6 +16,8 @@ import SelectInput from "@/design-system/components/input/select/select";
 import { Box } from "@/design-system/components/layout/box/box";
 import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { DatePicker } from "@/design-system/components/input/date-picker/date-picker";
+import { SignaturePad } from "@/design-system/components/input/signature-pad/signature-pad";
+import { StarRating } from "@/design-system/components/input/star-rating/star-rating";
 import { Checkbox } from "@/design-system/components/input/checkbox/checkbox";
 import { DateInput } from "@/design-system/components/input/date-input/date-input";
 import { PhoneInput } from "@/design-system/components/input/phone-input/phone-input";
@@ -1965,5 +1967,111 @@ export const INPUTS_DOCS: Record<string, ComponentDocSpec> = {
         <DatePicker key={mode} availableDates={availableDates} maxW={"360px"} />
       );
     },
+  },
+
+  signature_pad: {
+    key: "signature_pad",
+    title: "SignaturePad",
+    category: "Inputs",
+    description:
+      "Canvas tanda tangan digital (mouse & touch) dengan tombol undo/clear dan export PNG dataURL + File.",
+    importPath:
+      'import { SignaturePad } from "@/design-system/components/input/signature-pad/signature-pad";',
+    component: SignaturePad,
+    defaultProps: { height: 180, disabled: false, invalid: false },
+    propsSpec: [
+      {
+        name: "height",
+        type: "number",
+        defaultValue: "180",
+        description: "Tinggi area canvas dalam px.",
+      },
+      {
+        name: "disabled",
+        type: "boolean",
+        defaultValue: "false",
+        description: "Nonaktifkan interaksi canvas.",
+      },
+      {
+        name: "invalid",
+        type: "boolean",
+        defaultValue: "false",
+        description: "Tampilkan border error.",
+      },
+      {
+        name: "onChange",
+        type: "(dataUrl: string | null, file: File | null) => void",
+        description: "Callback saat tanda tangan berubah.",
+      },
+    ],
+    renderPlayground: (props) => (
+      <Box w={"full"} maxW={"420px"}>
+        <SignaturePad
+          height={Number(props.height) || 180}
+          disabled={Boolean(props.disabled)}
+          invalid={Boolean(props.invalid)}
+        />
+      </Box>
+    ),
+  },
+
+  star_rating: {
+    key: "star_rating",
+    title: "StarRating",
+    category: "Inputs",
+    description:
+      "Input rating bintang dengan dukungan half-star, readOnly, dan ukuran fleksibel.",
+    importPath:
+      'import { StarRating } from "@/design-system/components/input/star-rating/star-rating";',
+    component: StarRating,
+    defaultProps: {
+      max: 5,
+      allowHalf: false,
+      readOnly: false,
+      disabled: false,
+      size: "md",
+    },
+    propsSpec: [
+      {
+        name: "value",
+        type: "number",
+        defaultValue: "0",
+        description: "Nilai rating aktif.",
+      },
+      {
+        name: "max",
+        type: "number",
+        defaultValue: "5",
+        description: "Jumlah maksimal bintang.",
+      },
+      {
+        name: "allowHalf",
+        type: "boolean",
+        defaultValue: "false",
+        description: "Izinkan nilai setengah bintang (0.5).",
+      },
+      {
+        name: "readOnly",
+        type: "boolean",
+        defaultValue: "false",
+        description: "Mode tampil saja.",
+      },
+      {
+        name: "size",
+        type: '"sm" | "md" | "lg"',
+        defaultValue: '"md"',
+        description: "Ukuran ikon bintang.",
+      },
+    ],
+    renderPlayground: (props) => (
+      <StarRating
+        value={3.5}
+        max={Number(props.max) || 5}
+        allowHalf={Boolean(props.allowHalf)}
+        readOnly={Boolean(props.readOnly)}
+        disabled={Boolean(props.disabled)}
+        size={(props.size as "sm" | "md" | "lg") || "md"}
+      />
+    ),
   },
 };

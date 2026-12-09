@@ -3,7 +3,7 @@ import { ActionHeaderScrollContainer } from "@/design-system/components/layout/a
 import { AspectRatio } from "@/design-system/components/layout/aspect-ratio/aspect-ratio";
 import { Box } from "@/design-system/components/layout/box/box";
 import { AbsoluteCenter, Center } from "@/design-system/components/layout/center/center";
-import { ClickableContainer } from "@/design-system/components/layout/clickable-container/clickable-container";
+import { LabelContainer } from "@/design-system/components/layout/label-container/label-container";
 import { ConstrainedContainer } from "@/design-system/components/layout/constrained-container/constrained-container";
 import { VStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { Float } from "@/design-system/components/layout/float/float";
@@ -197,15 +197,15 @@ export const LAYOUT_DOCS: Record<string, ComponentDocSpec> = {
     ),
   },
 
-  clickable_container: {
-    key: "clickable_container",
-    title: "ClickableContainer",
+  label_container: {
+    key: "label_container",
+    title: "LabelContainer",
     category: "Layout",
     description:
       "Membuat seluruh area container bisa diklik untuk mendelegasikan interaksi ke elemen target (misalnya memfokuskan Input atau memicu file input tersembunyi), sehingga target klik jauh lebih luas.",
     importPath:
-      'import { ClickableContainer } from "@/design-system/components/layout/clickable-container/clickable-container";',
-    component: ClickableContainer,
+      'import { LabelContainer } from "@/design-system/components/layout/label-container/label-container";',
+    component: LabelContainer,
     defaultProps: { asLabel: true },
     propsSpec: [
       {
@@ -223,7 +223,7 @@ export const LAYOUT_DOCS: Record<string, ComponentDocSpec> = {
     ],
     generateCode: (props) => {
       const asLabelProp = props.asLabel ? "\n  asLabel={true}" : "";
-      return `<ClickableContainer${asLabelProp}
+      return `<LabelContainer${asLabelProp}
   p={4}
   gap={3}
   flexDir={"row"}
@@ -233,10 +233,10 @@ export const LAYOUT_DOCS: Record<string, ComponentDocSpec> = {
   onClick={() => {}}
 >
   <P fontSize={"sm"}>{"Klik kartu ini"}</P>
-</ClickableContainer>`;
+</LabelContainer>`;
     },
     renderPlayground: (props) => (
-      <ClickableContainer
+      <LabelContainer
         asLabel={Boolean(props.asLabel)}
         w={"full"}
         maxW={"md"}
@@ -269,7 +269,7 @@ export const LAYOUT_DOCS: Record<string, ComponentDocSpec> = {
             outline: "none",
           }}
         />
-      </ClickableContainer>
+      </LabelContainer>
     ),
   },
 

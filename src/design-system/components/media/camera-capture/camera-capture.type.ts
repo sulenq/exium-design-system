@@ -26,6 +26,7 @@ export type CapturedMedia = {
   capturedAt: number;
   /** Object URL for previews; revoked when the item is removed. */
   previewUrl: string;
+  thumbnailUrl?: string;
   location?: CapturedMediaLocation;
   /** SHA-256 of the file, hex. Use it to detect a reused photo. */
   hash?: string;
@@ -38,8 +39,30 @@ export type CameraCaptureCompress = {
   quality: number;
 };
 
+import type { ReactNode } from "react";
+
+export type CameraCaptureTriggerRenderProps = {
+  open: () => void;
+  disabled: boolean;
+  invalid: boolean;
+};
+
+export type CameraWatermarkPosition =
+  | "bottom-left"
+  | "bottom-right"
+  | "top-left"
+  | "top-right";
+
+export type CameraWatermarkConfig = {
+  timestamp?: boolean;
+  location?: boolean;
+  label?: string;
+  position?: CameraWatermarkPosition;
+};
+
 export type CameraCaptureProps = {
   modalKey?: string;
+  children?: ReactNode | ((props: CameraCaptureTriggerRenderProps) => ReactNode);
   value?: CapturedMedia[];
   onChange?: (items: CapturedMedia[]) => void;
   /** Media types the camera can take. Default "image". */
@@ -62,6 +85,8 @@ export type CameraCaptureProps = {
   withLocation?: boolean;
   /** Attach a SHA-256 hash to each item. */
   withHash?: boolean;
+  /** Burn timestamp, GPS coordinates, or label onto captured photos. */
+  watermark?: boolean | CameraWatermarkConfig;
   /** Text of the open-camera button. */
   label?: string;
   disabled?: boolean;
@@ -96,8 +121,10 @@ export type CameraCaptureSessionProps = Required<
     | "compress"
     | "withLocation"
     | "withHash"
+    | "watermark"
   >
 > & {
+  modalKey?: string;
   initialItems: CapturedMedia[];
   maxItems: number;
   initialFacing: CameraFacingMode;

@@ -146,8 +146,8 @@ export const chakraConfig = defineConfig({
         canvasLight: { value: "#e8e8e8" },
         canvasDark: { value: "#141414" },
 
-        canvasLightAlpha: { value: "#e8e8e8d9" },
-        canvasDarkAlpha: { value: "#141414d9" },
+        canvasLightAlpha: { value: "rgba(232, 232, 232, 0.45)" },
+        canvasDarkAlpha: { value: "rgba(20, 20, 20, 0.55)" },
 
         bodyLight: { value: "#f7f7f7" },
         bodyDark: { value: "#1b1b1b" },
@@ -155,11 +155,11 @@ export const chakraConfig = defineConfig({
         bodyLightAlpha: { value: "rgba(247, 247, 247, 0.75)" },
         bodyDarkAlpha: { value: "rgba(27, 27, 27, 0.75)" },
 
-        an0: { value: "#6b72800f" },
-        an1: { value: "#6b72801f" },
-        an2: { value: "#6b72802f" },
-        an3: { value: "#6b72803f" },
-        an4: { value: "#6b72804f" },
+        an0: { value: "#6b72801a" },
+        an1: { value: "#6b72802a" },
+        an2: { value: "#6b72804a" },
+        an3: { value: "#6b72806a" },
+        an4: { value: "#6b72808a" },
         placeholder: { value: "#9ca3af91" },
 
         neutral: {
@@ -638,7 +638,7 @@ export const chakraConfig = defineConfig({
         xs: { value: "0.75rem" }, // 12px
         sm: { value: "0.8125rem" }, // 13px
         md: { value: "0.875rem" }, // 14px
-        lg: { value: "1rem" }, // 16px
+        lg: { value: "1rem" }, // 5px
         xl: { value: "1.125rem" }, // 18px
         "2xl": { value: "1.3125rem" }, // 21px
         "3xl": { value: "1.625rem" }, // 26px
@@ -918,6 +918,26 @@ export const chakraConfig = defineConfig({
               _dark: "{colors.neutral.800}",
             },
           },
+        },
+
+        light: {
+          solid: { value: "#ffffff" },
+          contrast: { value: "#171717" },
+          fg: { value: "#ffffff" },
+          muted: { value: "rgba(255, 255, 255, 0.28)" },
+          subtle: { value: "rgba(255, 255, 255, 0.16)" },
+          emphasized: { value: "rgba(255, 255, 255, 0.45)" },
+          focusRing: { value: "#ffffff" },
+        },
+
+        dark: {
+          solid: { value: "#171717" },
+          contrast: { value: "#ffffff" },
+          fg: { value: "#171717" },
+          muted: { value: "rgba(23, 23, 23, 0.28)" },
+          subtle: { value: "rgba(23, 23, 23, 0.16)" },
+          emphasized: { value: "rgba(23, 23, 23, 0.45)" },
+          focusRing: { value: "#171717" },
         },
 
         // slight blue tint gray (light mode only, neutral for dark mode)
@@ -2490,7 +2510,7 @@ export const chakraConfig = defineConfig({
         "2xs": { value: "4px" },
         xs: { value: "8px" },
         sm: { value: "12px" },
-        md: { value: "16px" },
+        md: { value: "5px" },
         lg: { value: "24px" },
         xl: { value: "32px" },
         "2xl": { value: "48px" },
@@ -2526,15 +2546,13 @@ export const chakraConfig = defineConfig({
           isolation: "isolate",
           bg: "bg.bodyAlpha",
           border: "1px solid",
-          borderColor: {
-            base: "rgba(255, 255, 255, 0.85) !important",
-            _dark: "an0 !important",
-          },
-          backdropFilter: "blur(10px) saturate(160%)",
-          WebkitBackdropFilter: "blur(10px) saturate(160%)",
+          borderColor: "#9b9b9b1a !important",
+          backdropFilter: "blur(5px) saturate(180%)",
+          WebkitBackdropFilter: "blur(5px) saturate(180%)",
+          color: "fg",
           boxShadow: {
-            base: "inset 0 1px 0 0 #ffffff, 0 1px 3px rgba(0, 0, 0, 0.04)",
-            _dark: "inset 0 1px 0 0 rgba(255, 255, 255, 0.1)",
+            base: "inset 0 1px 0 0 rgba(255, 255, 255, 0.95)",
+            _dark: "inset 0 1px 0 0 rgba(255, 255, 255, 0.2)",
           },
           backgroundImage: {
             base: "linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 30%)",
@@ -2548,13 +2566,95 @@ export const chakraConfig = defineConfig({
             borderRadius: "inherit",
             pointerEvents: "none",
             background: {
-              base: "radial-gradient(ellipse 65% 30% at 50% 100%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 75%)",
+              base: "radial-gradient(ellipse 65% 30% at 50% 100%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 75%)",
               _dark:
-                "radial-gradient(ellipse 80% 45% at 50% 105%, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0) 70%)",
+                "radial-gradient(ellipse 80% 45% at 50% 105%, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 70%)",
             },
           },
         },
       },
+      rimlessGlass: {
+        value: {
+          position: "relative",
+          isolation: "isolate",
+          bg: "bg.bodyAlpha",
+          border: "1px solid",
+          borderColor: "#9b9b9b1a !important",
+          backdropFilter: "blur(5px) saturate(180%)",
+          WebkitBackdropFilter: "blur(5px) saturate(180%)",
+          color: "fg",
+          // boxShadow: {
+          //   base: "inset 0 1px 0 0 rgba(255, 255, 255, 0.95)",
+          //   _dark: "inset 0 1px 0 0 rgba(255, 255, 255, 0.2)",
+          // },
+          backgroundImage: {
+            base: "linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 30%)",
+            _dark:
+              "linear-gradient(180deg, rgba(255, 255, 255, 0.008) 0%, rgba(255, 255, 255, 0) 30%)",
+          },
+          _after: {
+            content: '""',
+            position: "absolute",
+            inset: "0",
+            borderRadius: "inherit",
+            pointerEvents: "none",
+            background: {
+              base: "radial-gradient(ellipse 65% 30% at 50% 100%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 75%)",
+              _dark:
+                "radial-gradient(ellipse 80% 45% at 50% 105%, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 70%)",
+            },
+          },
+        },
+      },
+      lightGlass: {
+        value: {
+          position: "relative",
+          isolation: "isolate",
+          bg: "rgba(255, 255, 255, 0.72)",
+          border: "1px solid",
+          borderColor: "rgba(0, 0, 0, 0.08) !important",
+          backdropFilter: "blur(5px) saturate(180%)",
+          WebkitBackdropFilter: "blur(5px) saturate(180%)",
+          color: "#171717",
+          boxShadow: "inset 0 1px 0 0 rgba(255, 255, 255, 0.95)",
+          backgroundImage:
+            "linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 30%)",
+          _after: {
+            content: '""',
+            position: "absolute",
+            inset: "0",
+            borderRadius: "inherit",
+            pointerEvents: "none",
+            background:
+              "radial-gradient(ellipse 65% 30% at 50% 100%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 75%)",
+          },
+        },
+      },
+      darkGlass: {
+        value: {
+          position: "relative",
+          isolation: "isolate",
+          bg: "rgba(23, 23, 23, 0.72)",
+          border: "1px solid",
+          borderColor: "rgba(255, 255, 255, 0.12) !important",
+          backdropFilter: "blur(5px) saturate(180%)",
+          WebkitBackdropFilter: "blur(5px) saturate(180%)",
+          color: "#ffffff",
+          boxShadow: "inset 0 1px 0 0 rgba(255, 255, 255, 0.2)",
+          backgroundImage:
+            "linear-gradient(180deg, rgba(255, 255, 255, 0.008) 0%, rgba(255, 255, 255, 0) 30%)",
+          _after: {
+            content: '""',
+            position: "absolute",
+            inset: "0",
+            borderRadius: "inherit",
+            pointerEvents: "none",
+            background:
+              "radial-gradient(ellipse 80% 45% at 50% 105%, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 70%)",
+          },
+        },
+      },
+
       frosted: {
         value: {
           bg: "bg.bodyAlpha",

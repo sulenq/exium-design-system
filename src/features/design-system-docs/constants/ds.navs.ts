@@ -343,6 +343,10 @@ export const DS_NAVS_MAP = {
     icon: GitCommitIcon,
     title: "Timeline",
   },
+  schedule_calendar: {
+    icon: ClockIcon,
+    title: "ScheduleCalendar",
+  },
   file_item: {
     icon: FileIcon,
     title: "File Item",
@@ -392,9 +396,9 @@ export const DS_NAVS_MAP = {
     icon: GridFourIcon,
     title: "Group",
   },
-  clickable_container: {
+  label_container: {
     icon: HandPointingIcon,
-    title: "ClickableContainer",
+    title: "LabelContainer",
   },
   constrained_container: {
     icon: ArrowsInIcon,
@@ -459,6 +463,14 @@ export const DS_NAVS_MAP = {
   string_array_input: {
     icon: ListPlusIcon,
     title: "StringArrayInput",
+  },
+  signature_pad: {
+    icon: TextboxIcon,
+    title: "SignaturePad",
+  },
+  star_rating: {
+    icon: ListPlusIcon,
+    title: "StarRating",
   },
   version_input: {
     icon: GitCommitIcon,
@@ -589,9 +601,9 @@ export const DS_NAVS_MAP = {
     icon: CurrencyCircleDollarIcon,
     title: "CurrencyInput",
   },
-  qr_scanner: {
+  code_scanner: {
     icon: ScanIcon,
-    title: "QrScanner",
+    title: "CodeScanner",
   },
   camera_capture: {
     icon: CameraIcon,
@@ -718,6 +730,18 @@ export const DS_NAVS_MAP = {
   image: {
     icon: ImageIcon,
     title: "Image",
+  },
+  image_viewer: {
+    icon: ImageIcon,
+    title: "ImageViewer",
+  },
+  video_viewer: {
+    icon: ImageIcon,
+    title: "VideoViewer",
+  },
+  video_player: {
+    icon: ImageIcon,
+    title: "VideoPlayer",
   },
   qr_code: {
     icon: QrCodeIcon,

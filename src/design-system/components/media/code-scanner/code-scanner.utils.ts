@@ -1,9 +1,9 @@
-// src/design-system/components/media/qr-scanner/qr-scanner.utils.ts
+// src/design-system/components/media/code-scanner/code-scanner.utils.ts
 
 import type {
   BarcodeDetectorLike,
   NativeBarcodeDetector,
-} from "@/design-system/components/media/qr-scanner/qr-scanner.type";
+} from "@/design-system/components/media/code-scanner/code-scanner.type";
 
 /**
  * Use the browser's BarcodeDetector when it supports the formats (Chrome on Android);
@@ -42,6 +42,13 @@ let audioContext: AudioContext | null = null;
 
 export function vibrate(kind: "success" | "rejected") {
   try {
+    if (
+      "userActivation" in navigator &&
+      navigator.userActivation &&
+      !navigator.userActivation.hasBeenActive
+    ) {
+      return;
+    }
     navigator.vibrate?.([...VIBRATION[kind]]);
   } catch {
     // Vibration is best-effort

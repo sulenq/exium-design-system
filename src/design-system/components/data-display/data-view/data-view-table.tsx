@@ -55,7 +55,11 @@ import { Box, Center } from "@chakra-ui/react";
 import { IconListCheck } from "@tabler/icons-react";
 import { useSearch } from "@tanstack/react-router";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { CaretDownIcon as ChevronDownIcon, CaretUpIcon as ChevronUpIcon, DotsThreeIcon as EllipsisIcon } from "@phosphor-icons/react";
+import {
+  CaretDownIcon as ChevronDownIcon,
+  CaretUpIcon as ChevronUpIcon,
+  DotsThreeIcon as EllipsisIcon,
+} from "@phosphor-icons/react";
 import {
   memo,
   useCallback,
@@ -68,7 +72,7 @@ import {
 
 // ---------------------------------------------------------------------------
 
-const DataListTableRootInternal = <
+const DataViewTableRootInternal = <
   T extends Record<string, unknown> = Record<string, unknown>,
   N extends number = number,
 >(
@@ -260,8 +264,10 @@ const DataListTableRootInternal = <
           point: { x: number; y: number };
         } | null,
       ) => void,
-      modalHost: modalHost as unknown as DataViewTableContextValue<T>["modalHost"],
-      setModalHost: setModalHost as unknown as DataViewTableContextValue<T>["setModalHost"],
+      modalHost:
+        modalHost as unknown as DataViewTableContextValue<T>["modalHost"],
+      setModalHost:
+        setModalHost as unknown as DataViewTableContextValue<T>["setModalHost"],
       renderTdCell: renderTdCellHandler as unknown as (
         column: FormattedTableColumn,
         item: FormattedListItem<T>,
@@ -404,15 +410,19 @@ const DataListTableRootInternal = <
         />
       )}
 
-      {modalHost && (() => {
-        const triggerElement = resolveTriggerElement(modalHost.action.modal, modalHost.item);
-        if (!triggerElement) return null;
-        return (
-          <Box key={`modal-host-${modalHost.modalKey}`} display={"contents"}>
-            {triggerElement}
-          </Box>
-        );
-      })()}
+      {modalHost &&
+        (() => {
+          const triggerElement = resolveTriggerElement(
+            modalHost.action.modal,
+            modalHost.item,
+          );
+          if (!triggerElement) return null;
+          return (
+            <Box key={`modal-host-${modalHost.modalKey}`} display={"contents"}>
+              {triggerElement}
+            </Box>
+          );
+        })()}
 
       {!isEmptyArray(batchActions) && (
         <DataViewBatchActionBar
@@ -428,7 +438,7 @@ const DataListTableRootInternal = <
   );
 };
 
-const DataListTableRoot = DataListTableRootInternal as <
+const DataViewTableRoot = DataViewTableRootInternal as <
   T = Record<string, unknown>,
   N extends number = number,
 >(
@@ -437,7 +447,7 @@ const DataListTableRoot = DataListTableRootInternal as <
   },
 ) => React.ReactElement;
 
-const DataListTableHeader = (props: DataViewTableHeaderProps) => {
+const DataViewTableHeader = (props: DataViewTableHeaderProps) => {
   const {
     canBatchSelect,
     batchActions,
@@ -472,7 +482,7 @@ const DataListTableHeader = (props: DataViewTableHeaderProps) => {
       {...props}
     >
       {canBatchSelect && (
-        <DataListTableCell pos={"sticky"} left={0} zIndex={11}>
+        <DataViewTableCell pos={"sticky"} left={0} zIndex={11}>
           <DataViewBatchActionsTrigger
             batchActions={batchActions}
             selectedItemIds={selectedItemIds}
@@ -491,17 +501,17 @@ const DataListTableHeader = (props: DataViewTableHeaderProps) => {
               <AppIcon icon={IconListCheck} />
             </IconButton>
           </DataViewBatchActionsTrigger>
-        </DataListTableCell>
+        </DataViewTableCell>
       )}
 
       {withNumbering && (
-        <DataListTableCell>
+        <DataViewTableCell>
           <P color={"fg.subtle"}>#</P>
-        </DataListTableCell>
+        </DataViewTableCell>
       )}
 
       {headers.map((header, index) => (
-        <DataListTableCell
+        <DataViewTableCell
           key={index}
           justify={header.align}
           cursor={header.sortable ? "pointer" : "auto"}
@@ -513,12 +523,12 @@ const DataListTableHeader = (props: DataViewTableHeaderProps) => {
           </P>
 
           {header.sortable && (
-            <DataListTableSortIcon
+            <DataViewTableSortIcon
               active={sortConfig.columnIndex === index}
               direction={sortConfig.direction}
             />
           )}
-        </DataListTableCell>
+        </DataViewTableCell>
       ))}
 
       {!isEmptyArray(itemActions) && (
@@ -533,9 +543,9 @@ const DataListTableHeader = (props: DataViewTableHeaderProps) => {
                 (!("showInRow" in action) || action.showInRow !== false),
             ),
           ) && (
-            <DataListTableCell justify={"center"}>
+            <DataViewTableCell justify={"center"}>
               <P fontWeight={"semibold"} color={"fg.subtle"}></P>
-            </DataListTableCell>
+            </DataViewTableCell>
           )}
           {/* Sticky column header for sticky menu & sticky actions */}
           {(() => {
@@ -550,7 +560,7 @@ const DataListTableHeader = (props: DataViewTableHeaderProps) => {
             if (!withStickyMenu && !hasStickyActions) return null;
 
             return (
-              <DataListTableCell
+              <DataViewTableCell
                 pos={"sticky"}
                 top={0}
                 right={0}
@@ -568,7 +578,7 @@ const DataListTableHeader = (props: DataViewTableHeaderProps) => {
   );
 };
 
-const DataListTableRow = memo(
+const DataViewTableRow = memo(
   ({
     item,
     index,
@@ -704,7 +714,8 @@ const DataListTableRow = memo(
     }, []);
 
     const isStickyMenuOpen = activeItemMenuId === item.id;
-    const isMenuOpen = isStickyMenuOpen || activeContextMenu?.item?.id === item.id;
+    const isMenuOpen =
+      isStickyMenuOpen || activeContextMenu?.item?.id === item.id;
     const cellBg = isItemSelected
       ? tintAlpha(`${theme.colorPalette}.subtle`, 40)
       : isMenuOpen
@@ -719,7 +730,10 @@ const DataListTableRow = memo(
 
     return (
       <>
-        <CursorTooltip content={actionTooltipText} disabled={!hasRowActions || !rowContextMenu}>
+        <CursorTooltip
+          content={actionTooltipText}
+          disabled={!hasRowActions || !rowContextMenu}
+        >
           <Box
             ref={measureRef}
             data-index={dataIndex}
@@ -786,7 +800,7 @@ const DataListTableRow = memo(
             )}
 
             {withNumbering && (
-              <DataListTableCell
+              <DataViewTableCell
                 bg={cellBg}
                 _groupHover={cellHoverBg ? { bg: cellHoverBg } : undefined}
                 transition={"background-color 0.1s ease"}
@@ -796,7 +810,7 @@ const DataListTableRow = memo(
                     ? index + 1 + (page - 1) * pageSize
                     : index + 1}
                 </P>
-              </DataListTableCell>
+              </DataViewTableCell>
             )}
 
             {/* Main columns */}
@@ -929,7 +943,7 @@ const DataListTableRow = memo(
 
 const SKELETON_ROW_COUNT = 5;
 
-const DataListTableBody = () => {
+const DataViewTableBody = () => {
   // Hooks
   const {
     canBatchSelect,
@@ -1003,7 +1017,7 @@ const DataListTableBody = () => {
           const isItemSelected = selectedItemIds.includes(item.id);
 
           return (
-            <DataListTableRow
+            <DataViewTableRow
               key={item.id}
               item={item}
               index={index}
@@ -1038,7 +1052,7 @@ const DataListTableBody = () => {
         const isItemSelected = selectedItemIds.includes(item.id);
 
         return (
-          <DataListTableRow
+          <DataViewTableRow
             key={item.id}
             item={item}
             index={index}
@@ -1068,7 +1082,7 @@ const DataListTableBody = () => {
 
 // -------------------------------------------------------------------------------------
 
-const DataListTableCell = (props: StackProps) => {
+const DataViewTableCell = (props: StackProps) => {
   return (
     <HStack
       className="table-cell"
@@ -1085,7 +1099,7 @@ const DataListTableCell = (props: StackProps) => {
   );
 };
 
-const DataListTableSortIcon = ({
+const DataViewTableSortIcon = ({
   active,
   direction,
 }: DataViewTableSortIconProps) => {
@@ -1119,9 +1133,9 @@ const DataListTableSortIcon = ({
 // -------------------------------------------------------------------------------------
 
 export const DataViewTable = {
-  Root: DataListTableRoot,
-  Header: DataListTableHeader,
-  Body: DataListTableBody,
+  Root: DataViewTableRoot,
+  Header: DataViewTableHeader,
+  Body: DataViewTableBody,
 };
 
 // export const DataView = {

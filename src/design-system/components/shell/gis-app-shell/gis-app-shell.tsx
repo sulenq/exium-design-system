@@ -20,7 +20,7 @@ import {
 } from "@/design-system/components/map/map/map.type";
 import { BaseMap, MapShell } from "@/design-system/components/map/map/map";
 import { NavLink } from "@/design-system/components/navigation/link/link";
-import { NavButton } from "@/design-system/components/navigation/nav/nav";
+import { NavButton } from "@/design-system/components/navigation/nav/nav.button";
 import { Sidebar } from "@/design-system/components/navigation/sidebar/sidebar";
 import { HNavs } from "@/design-system/components/navigation/h-navs/h-navs";
 import { VNavs } from "@/design-system/components/navigation/v-navs/v-navs";
@@ -492,7 +492,7 @@ const Content = (props: GisContentProps) => {
         minW={isSmallViewport ? 0 : [0, null, "360px"]}
         w={"full"}
         minH={isSmallViewport ? 0 : "300px"}
-        layerStyle={"frosted"}
+        layerStyle={"rimlessGlass"}
         bg={"bg.canvasAlpha"}
         // bg={"bg.canvas"}
         pointerEvents={"auto"}

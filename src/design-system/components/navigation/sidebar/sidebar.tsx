@@ -101,7 +101,7 @@ export const SidebarRoot = (props: SidebarRootProps) => {
           h={"full"}
           bg={"bg.body"}
           borderRight={restProps.borderRight ?? "1px solid"}
-          borderColor={restProps.borderColor ?? "bg.subtle"}
+          borderColor={restProps.borderColor ?? "border.subtle"}
           align={"start"}
           gap={0}
         >
