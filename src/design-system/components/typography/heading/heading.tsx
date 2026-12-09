@@ -2,6 +2,11 @@
 
 import { Tooltip } from "@/design-system/components/overlay/tooltip/tooltip";
 import type { HeadingProps } from "@/design-system/components/typography/heading/heading.type";
+import { MiddleClampContent } from "@/design-system/components/typography/utils/middle-clamp-content";
+import {
+  getMiddleClampElementProps,
+  splitMiddleClampText,
+} from "@/design-system/components/typography/utils/middle-clamp.utils";
 import { Heading as ChakraHeading } from "@chakra-ui/react";
 import { forwardRef } from "react";
 
@@ -11,13 +16,22 @@ export const Heading = forwardRef<HTMLHeadingElement, HeadingProps>(
     const {
       children,
       lineClamp,
+      middleClamp,
       noTooltip = false,
       minW = 0,
       minWidth,
       ...restProps
     } = props;
 
+    // Derived Values
     const resolvedMinW = minWidth ?? minW;
+    const { isMiddleClamped, head, tail } = splitMiddleClampText(
+      children,
+      middleClamp,
+    );
+    const hasLineClamp =
+      !isMiddleClamped && lineClamp !== undefined && lineClamp !== null;
+    const isClamped = isMiddleClamped || hasLineClamp;
 
     const headingElement = (
       <ChakraHeading
@@ -25,22 +39,28 @@ export const Heading = forwardRef<HTMLHeadingElement, HeadingProps>(
         fontSize={"lg"}
         fontWeight={"semibold"}
         lineHeight={1.2}
-        lineClamp={lineClamp}
+        lineClamp={hasLineClamp ? lineClamp : undefined}
         wordBreak={
-          lineClamp
+          hasLineClamp
             ? Number(lineClamp) > 1
               ? "break-word"
               : "break-all"
             : undefined
         }
-        minW={lineClamp ? resolvedMinW : undefined}
+        minW={isClamped ? resolvedMinW : undefined}
+        {...getMiddleClampElementProps({
+          isMiddleClamped,
+          asProp: restProps.as,
+          textAlign: restProps.textAlign,
+        })}
         {...restProps}
       >
-        {children}
+        {!isMiddleClamped && children}
+        {isMiddleClamped && <MiddleClampContent head={head} tail={tail} />}
       </ChakraHeading>
     );
 
-    if (lineClamp !== undefined && lineClamp !== null && !noTooltip) {
+    if (isClamped && !noTooltip) {
       return (
         <Tooltip
           content={children}

@@ -26,6 +26,7 @@ export const TYPOGRAPHY_DOCS: Record<string, ComponentDocSpec> = {
       fontWeight: "normal",
       color: "fg.default",
       lineClamp: undefined,
+      middleClamp: undefined,
     },
     propsSpec: [
       {
@@ -41,6 +42,14 @@ export const TYPOGRAPHY_DOCS: Record<string, ComponentDocSpec> = {
         defaultValue: undefined,
         description:
           "Batas jumlah baris teks. Saat bernilai, teks otomatis terpotong dan dibungkus Tooltip.",
+        controlKind: "number",
+      },
+      {
+        name: "middleClamp",
+        type: "number",
+        defaultValue: undefined,
+        description:
+          "Jumlah huruf di akhir teks yang tetap terlihat saat teks dipotong di tengah dengan elipsis.",
         controlKind: "number",
       },
       {
@@ -79,8 +88,11 @@ export const TYPOGRAPHY_DOCS: Record<string, ComponentDocSpec> = {
       const clampProp = props.lineClamp
         ? ` lineClamp={${props.lineClamp}}`
         : "";
+      const middleClampProp = props.middleClamp
+        ? ` middleClamp={${props.middleClamp}}`
+        : "";
 
-      return `<P${fsProp}${fwProp}${colorProp}${clampProp}>\n  {"${childrenVal}"}\n</P>`;
+      return `<P${fsProp}${fwProp}${colorProp}${clampProp}${middleClampProp}>\n  {"${childrenVal}"}\n</P>`;
     },
     renderPlayground: (props) => (
       <Box maxW={"300px"}>
@@ -94,6 +106,9 @@ export const TYPOGRAPHY_DOCS: Record<string, ComponentDocSpec> = {
           }
           color={props.color as string}
           lineClamp={props.lineClamp ? Number(props.lineClamp) : undefined}
+          middleClamp={
+            props.middleClamp ? Number(props.middleClamp) : undefined
+          }
         >
           {String(props.children || "Exium Design System Typography Example")}
         </P>
@@ -186,6 +201,7 @@ export const TYPOGRAPHY_DOCS: Record<string, ComponentDocSpec> = {
       children: "Exium Design System Heading",
       fontSize: "xl",
       lineClamp: undefined,
+      middleClamp: undefined,
     },
     propsSpec: [
       {
@@ -201,6 +217,14 @@ export const TYPOGRAPHY_DOCS: Record<string, ComponentDocSpec> = {
         defaultValue: undefined,
         description:
           "Batas jumlah baris judul. Saat bernilai, teks otomatis terpotong dan dibungkus Tooltip.",
+        controlKind: "number",
+      },
+      {
+        name: "middleClamp",
+        type: "number",
+        defaultValue: undefined,
+        description:
+          "Jumlah huruf di akhir judul yang tetap terlihat saat teks dipotong di tengah dengan elipsis.",
         controlKind: "number",
       },
       {
@@ -223,8 +247,11 @@ export const TYPOGRAPHY_DOCS: Record<string, ComponentDocSpec> = {
       const clampProp = props.lineClamp
         ? ` lineClamp={${props.lineClamp}}`
         : "";
+      const middleClampProp = props.middleClamp
+        ? ` middleClamp={${props.middleClamp}}`
+        : "";
 
-      return `<Heading${fsProp}${clampProp}>\n  {"${childrenVal}"}\n</Heading>`;
+      return `<Heading${fsProp}${clampProp}${middleClampProp}>\n  {"${childrenVal}"}\n</Heading>`;
     },
     renderPlayground: (props) => (
       <Box maxW={"320px"}>
@@ -233,6 +260,9 @@ export const TYPOGRAPHY_DOCS: Record<string, ComponentDocSpec> = {
             (props.fontSize as "md" | "lg" | "xl" | "2xl" | "3xl") || "xl"
           }
           lineClamp={props.lineClamp ? Number(props.lineClamp) : undefined}
+          middleClamp={
+            props.middleClamp ? Number(props.middleClamp) : undefined
+          }
         >
           {String(props.children || "Exium Design System Heading")}
         </Heading>
@@ -373,17 +403,31 @@ export const TYPOGRAPHY_DOCS: Record<string, ComponentDocSpec> = {
         description: "Jumlah baris sebelum teks dipotong.",
         controlKind: "number",
       },
+      {
+        name: "middleClamp",
+        type: "number",
+        defaultValue: undefined,
+        description:
+          "Jumlah huruf di akhir URL yang tetap terlihat saat dipotong di tengah dengan elipsis.",
+        controlKind: "number",
+      },
     ],
-    generateCode: (props) => `<Url
+    generateCode: (props) => {
+      const middleClampProp = props.middleClamp
+        ? `\n  middleClamp={${Number(props.middleClamp)}}`
+        : "";
+      return `<Url
   url={"${String(props.url || "")}"}
   isExternalLink={${props.isExternalLink !== false}}
-  lineClamp={${Number(props.lineClamp) || 1}}
-/>`,
+  lineClamp={${Number(props.lineClamp) || 1}}${middleClampProp}
+/>`;
+    },
     renderPlayground: (props) => (
       <Url
         url={String(props.url || "")}
         isExternalLink={props.isExternalLink !== false}
         lineClamp={Number(props.lineClamp) || 1}
+        middleClamp={props.middleClamp ? Number(props.middleClamp) : undefined}
       />
     ),
   },
