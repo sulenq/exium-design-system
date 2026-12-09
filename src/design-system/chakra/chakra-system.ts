@@ -25,10 +25,10 @@ export const chakraConfig = defineConfig({
       fontWeight: "normal",
     },
     "div, p, button, input, span, section, article, li, ul, ol, a, label, strong, em":
-      {
-        fontSize: "md",
-        fontWeight: "normal",
-      },
+    {
+      fontSize: "md",
+      fontWeight: "normal",
+    },
     // Respect OS-level "reduce motion". Durations are shortened instead of removed
     // so `animationend` / `transitionend` still fire for Presence and overlay exit flows.
     "*, *::before, *::after": {
