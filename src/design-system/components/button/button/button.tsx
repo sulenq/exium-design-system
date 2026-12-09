@@ -104,7 +104,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
               py={"1px"}
               display={"inline-block"}
               fontSize={restProps?.fontSize}
-              fontWeight={restProps?.fontWeight ?? "semibold"}
+              fontWeight={restProps?.fontWeight ?? "medium"}
               lineHeight={"normal"}
               lineClamp={
                 clampVal !== undefined && clampVal > 0 ? clampVal : undefined
@@ -152,12 +152,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         colorPalette={
           colorPalette ?? (primary ? theme.colorPalette : "neutral")
         }
-        bg={
-          isSolid
-            ? `radial-gradient(ellipse at 50% 100%, ${tintLight("colorPalette.solid", 20)}, {colors.colorPalette.solid} 75%)`
-            : undefined
-        }
-        borderColor={isSolid ? "bg.body" : ""}
         gap={2}
         rounded={theme.radii.component}
         fontSize={"md"}
@@ -165,6 +159,13 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         userSelect={"none"}
         minW={minW}
         maxW={maxW}
+        bg={
+          isSolid
+            ? `radial-gradient(ellipse at 50% 100%, ${tintLight("colorPalette.solid", 20)}, {colors.colorPalette.solid} 75%)`
+            : undefined
+        }
+        borderColor={isSolid ? "bg.body" : ""}
+        overflow={'hidden'}
         touchAction={bouncy ? "none" : undefined}
         transform={
           bouncy
@@ -272,6 +273,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
         colorPalette={
           colorPalette ?? (primary ? theme.colorPalette : "neutral")
         }
+        overflow={'hidden'}
         bg={
           isSolid
             ? `linear-gradient(35deg, {colors.colorPalette.solid}, ${tintLight("colorPalette.solid", 20)})`
