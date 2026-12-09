@@ -12,26 +12,26 @@ import type { MouseEvent } from "react";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 
-const GROW_DURATION_MS = 500;
-const FADE_OUT_DURATION_MS = 400;
+const GROW_DURATION_MS = 380;
+const FADE_OUT_DURATION_MS = 280;
 
 const growCircle = keyframes`
   from {
     transform: translate(-50%, -50%) scale(0);
   }
   to {
-    transform: translate(-50%, -50%) scale(1.5);
+    transform: translate(-50%, -50%) scale(1.05);
   }
 `;
 
 const fadeOutCircle = keyframes`
   from {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1.5);
+    transform: translate(-50%, -50%) scale(1.05);
   }
   to {
     opacity: 0;
-    transform: translate(-50%, -50%) scale(1.5);
+    transform: translate(-50%, -50%) scale(1.05);
   }
 `;
 

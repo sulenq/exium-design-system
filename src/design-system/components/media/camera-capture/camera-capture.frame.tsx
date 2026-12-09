@@ -36,8 +36,18 @@ export const CameraFrameOverlay = (props: CameraFrameOverlayProps) => {
         aria-hidden
         data-frame={variant}
       >
-        <Box h={"46%"} aspectRatio={config.ratio} rounded={"50%"} border={GUIDE_BORDER} />
-        <Box h={"20%"} aspectRatio={85.6 / 54} rounded={"md"} border={GUIDE_BORDER} />
+        <Box
+          h={"46%"}
+          aspectRatio={config.ratio}
+          rounded={"50%"}
+          border={GUIDE_BORDER}
+        />
+        <Box
+          h={"20%"}
+          aspectRatio={85.6 / 54}
+          rounded={"md"}
+          border={GUIDE_BORDER}
+        />
       </VStack>
     );
   }

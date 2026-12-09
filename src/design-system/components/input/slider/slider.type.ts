@@ -8,4 +8,6 @@ export type SliderProps = ChakraSlider.RootProps & {
   showValue?: boolean;
   marks?: Array<number | { value: number; label: ReactNode }>;
   onHold?: (isActive: boolean) => void;
+  bouncy?: boolean;
+  thickness?: "thin" | "normal";
 };

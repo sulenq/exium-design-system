@@ -10,10 +10,9 @@ import type {
   CameraFrameVariant,
   CapturedMedia,
 } from "@/design-system/components/media/camera-capture/camera-capture.type";
-import { QrScanner } from "@/design-system/components/media/qr-scanner/qr-scanner";
-import type { QrScanResult } from "@/design-system/components/media/qr-scanner/qr-scanner.type";
+import { CodeScanner } from "@/design-system/components/media/code-scanner/code-scanner";
+import type { QrScanResult } from "@/design-system/components/media/code-scanner/code-scanner.type";
 import { QrCode } from "@/design-system/components/media/qr-code/qr-code";
-import { Badge } from "@/design-system/components/typography/badge/badge";
 import { P } from "@/design-system/components/typography/p/p";
 import {
   PrintLayout,
@@ -25,16 +24,17 @@ import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-do
 import { useState } from "react";
 
 // Demo components
-import { FormatNumber } from "@/design-system/components/utilities/format-number/format-number";
 import { DownloadTrigger } from "@/design-system/components/utilities/download-trigger/download-trigger";
+import { FormatNumber } from "@/design-system/components/utilities/format-number/format-number";
 
 const CameraCaptureDemo = (props: {
   frameVariant: CameraFrameVariant;
   accept: "image" | "video" | "both";
   multiple: boolean;
+  watermark: boolean;
 }) => {
   // Props
-  const { frameVariant, accept, multiple } = props;
+  const { frameVariant, accept, multiple, watermark } = props;
 
   // States
   const [items, setItems] = useState<CapturedMedia[]>([]);
@@ -52,14 +52,20 @@ const CameraCaptureDemo = (props: {
           frameVariant={frameVariant}
           accept={accept}
           multiple={multiple}
+          withLocation={watermark}
           withHash={true}
+          watermark={
+            watermark
+              ? {
+                  label: "EXIUM",
+                  timestamp: true,
+                  location: true,
+                  position: "bottom-left",
+                }
+              : false
+          }
         />
       </Field>
-      {items.map((item) => (
-        <P key={item.id} fontSize={"xs"} color={"fg.muted"} lineClamp={1}>
-          {`${item.type} · ${Math.round(item.file.size / 1024)} KB · ${item.hash?.slice(0, 12)}…`}
-        </P>
-      ))}
     </VStack>
   );
 };
@@ -178,15 +184,15 @@ export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
       })(),
   },
 
-  qr_scanner: {
-    key: "qr_scanner",
-    title: "QrScanner",
+  code_scanner: {
+    key: "code_scanner",
+    title: "CodeScanner",
     category: "Media",
     description:
-      "Scan QR code dari kamera. Mode `single` berhenti setelah berhasil; `continuous` langsung siap scan berikutnya. `validate` menentukan success atau rejected beserta pesannya. Getar dan nada berbeda untuk tiap hasil, cooldown mencegah QR yang sama terbaca dua kali, dan tersedia fallback ketik manual. Butuh HTTPS dan izin kamera.",
+      "Scan QR code dari kamera. Mode `single` berhenti setelah berhasil; `continuous` langsung siap scan berikutnya. `validate` menentukan success atau rejected beserta pesannya. Getar dan nada berbeda untuk tiap hasil, cooldown mengabaikan QR yang sama selama jeda `cooldownMs`, dan tersedia fallback ketik manual. Butuh HTTPS dan izin kamera.",
     importPath:
-      'import { QrScanner } from "@/design-system/components/media/qr-scanner/qr-scanner";',
-    component: QrScanner,
+      'import { CodeScanner } from "@/design-system/components/media/code-scanner/code-scanner";',
+    component: CodeScanner,
     defaultProps: { mode: "continuous" },
     propsSpec: [
       {
@@ -261,7 +267,7 @@ export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
     },
     renderPlayground: (props) =>
       (() => {
-        const QrScannerDemo = (props: { mode: "single" | "continuous" }) => {
+        const CodeScannerDemo = (props: { mode: "single" | "continuous" }) => {
           // Props
           const { mode } = props;
 
@@ -270,7 +276,7 @@ export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
 
           return (
             <VStack w={"full"} maxW={"360px"} gap={3} align={"stretch"}>
-              <QrScanner
+              <CodeScanner
                 key={mode}
                 mode={mode}
                 validate={(value) =>
@@ -278,8 +284,6 @@ export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
                     ? { ok: true }
                     : { ok: false, message: "Kode terlalu pendek" }
                 }
-                manualEntry={{ label: "Kode QR", placeholder: "ITEM-0001" }}
-                overlay={<Badge>{`${scans.length} item terbaca`}</Badge>}
                 onScan={(result) =>
                   setScans((current) => [result, ...current].slice(0, 5))
                 }
@@ -294,7 +298,7 @@ export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
           );
         };
         return (
-          <QrScannerDemo
+          <CodeScannerDemo
             mode={(props.mode as "single" | "continuous") || "continuous"}
           />
         );
@@ -311,9 +315,10 @@ export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
       'import { CameraCapture } from "@/design-system/components/media/camera-capture/camera-capture";',
     component: CameraCapture,
     defaultProps: {
-      frameVariant: "livestock",
-      accept: "image",
+      frameVariant: "none",
+      accept: "both",
       multiple: true,
+      watermark: false,
     },
     propsSpec: [
       {
@@ -376,6 +381,13 @@ export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
         description: "GPS dan SHA-256 per item.",
       },
       {
+        name: "watermark",
+        type: "boolean",
+        defaultValue: "false",
+        description:
+          "Burn watermark (label, timestamp, koordinat GPS, position) ke hasil foto. Mendukung boolean atau CameraWatermarkConfig.",
+      },
+      {
         name: "label / disabled / invalid",
         type: "string / boolean",
         description: "Membaca state invalid dan disabled dari Field.",
@@ -388,9 +400,10 @@ export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
     },
     renderPlayground: (props) => (
       <CameraCaptureDemo
-        frameVariant={(props.frameVariant as CameraFrameVariant) || "livestock"}
-        accept={(props.accept as "image") || "image"}
+        frameVariant={(props.frameVariant as CameraFrameVariant) || "none"}
+        accept={(props.accept as "both") || "both"}
         multiple={Boolean(props.multiple)}
+        watermark={Boolean(props.watermark)}
       />
     ),
   },

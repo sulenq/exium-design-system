@@ -18,7 +18,16 @@ import type {
   DsNavKey,
 } from "@/features/design-system-docs/types/ds-docs-navs.type";
 import type { NavItem } from "@/shared/types/nav.type";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { create } from "zustand";
+
+const useDsDocsSidebarSearchStore = create<{
+  searchQuery: string;
+  setSearchQuery: (query: string) => void;
+}>((set) => ({
+  searchQuery: "",
+  setSearchQuery: (searchQuery) => set({ searchQuery }),
+}));
 import { VScrollContainer } from "@/design-system/components/layout/scroll-container/scroll-container";
 import { minimalScrollbarCss } from "@/design-system/styles/scrollbar.css";
 
@@ -36,7 +45,7 @@ export const DsDocsSidebar = (props: DsDocsSidebarProps) => {
   const expanded = isMobileDrawer ? true : sidebarState.opened;
 
   // States
-  const [searchQuery, setSearchQuery] = useState("");
+  const { searchQuery, setSearchQuery } = useDsDocsSidebarSearchStore();
 
   // Derived Values
   const filteredGroups = useMemo(() => {
@@ -91,6 +100,7 @@ export const DsDocsSidebar = (props: DsDocsSidebarProps) => {
               <SearchInput
                 size={"sm"}
                 placeholder={"Filter components..."}
+                value={searchQuery}
                 onValueChange={setSearchQuery}
                 w={"full"}
                 minW={"0"}
@@ -103,6 +113,7 @@ export const DsDocsSidebar = (props: DsDocsSidebarProps) => {
             <StateNoResult query={searchQuery} minH={"200px"} py={4} />
           ) : (
             <VNavs<DsNavKey>
+              expandAll={Boolean(searchQuery.trim())}
               flex={1}
               groups={filteredGroups}
               navs={DS_NAVS_MAP as unknown as Record<DsNavKey, NavItem>}

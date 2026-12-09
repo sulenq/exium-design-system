@@ -7,12 +7,13 @@ import { forwardRef } from "react";
 export const NavButton = forwardRef<HTMLButtonElement, NavButtonProps>(
   function NavButton(props, ref) {
     // Props
-    const { children, clicky = false, ...restProps } = props;
+    const { children, clicky = false, lineClamp = 1, ...restProps } = props;
 
     return (
       <Button
         ref={ref}
         clicky={clicky}
+        lineClamp={lineClamp}
         justifyContent={"start"}
         textAlign={"start"}
         gap={3}

@@ -15,6 +15,7 @@ export function useBounceDrag<T extends HTMLElement = HTMLElement>(
     directions = {},
     maxOffset = 4,
     damping = 0.04,
+    stretch = false,
     onHold,
   } = options;
 
@@ -39,6 +40,7 @@ export function useBounceDrag<T extends HTMLElement = HTMLElement>(
     el.style.setProperty("--bounce-y", "0px");
     el.style.setProperty("--bounce-scale-x", "1");
     el.style.setProperty("--bounce-scale-y", "1");
+    el.style.transformOrigin = "center";
   }, [targetRef]);
 
   // Handlers
@@ -71,30 +73,35 @@ export function useBounceDrag<T extends HTMLElement = HTMLElement>(
       const rawDiffX = (e.clientX - pointerStartRef.current.x) * damping;
       const rawDiffY = (e.clientY - pointerStartRef.current.y) * damping;
 
-      let clampedX = 0;
-      if (rawDiffX > 0 && right) {
-        clampedX = Math.min(maxOffset, rawDiffX);
-      } else if (rawDiffX < 0 && left) {
-        clampedX = Math.max(-maxOffset, rawDiffX);
-      }
+      const rubberBand = (diff: number) => {
+        if (diff === 0) return 0;
+        return Math.sign(diff) * Math.pow(Math.abs(diff), 0.82);
+      };
 
-      let clampedY = 0;
-      if (rawDiffY > 0 && down) {
-        clampedY = Math.min(maxOffset, rawDiffY);
-      } else if (rawDiffY < 0 && up) {
-        clampedY = Math.max(-maxOffset, rawDiffY);
-      }
+      const allowedX =
+        (rawDiffX > 0 && right) || (rawDiffX < 0 && left) ? rawDiffX : 0;
+      const allowedY =
+        (rawDiffY > 0 && down) || (rawDiffY < 0 && up) ? rawDiffY : 0;
 
-      const ratioX = maxOffset > 0 ? Math.abs(clampedX) / maxOffset : 0;
-      const ratioY = maxOffset > 0 ? Math.abs(clampedY) / maxOffset : 0;
-      const maxStretch = 0.04;
-      const scaleX = 1 + (ratioX - ratioY) * maxStretch;
-      const scaleY = 1 + (ratioY - ratioX) * maxStretch;
+      const offsetX = rubberBand(allowedX);
+      const offsetY = rubberBand(allowedY);
 
-      el.style.setProperty("--bounce-x", `${clampedX}px`);
-      el.style.setProperty("--bounce-y", `${clampedY}px`);
+      const maxStretch = 0.05;
+      const stretchDelta =
+        stretch && maxOffset > 0
+          ? ((Math.abs(offsetX) - Math.abs(offsetY)) / maxOffset) * maxStretch
+          : 0;
+      const scaleX = 1 + stretchDelta;
+      const scaleY = 1 - stretchDelta;
+
+      el.style.setProperty("--bounce-x", `${offsetX.toFixed(2)}px`);
+      el.style.setProperty("--bounce-y", `${offsetY.toFixed(2)}px`);
       el.style.setProperty("--bounce-scale-x", scaleX.toFixed(4));
       el.style.setProperty("--bounce-scale-y", scaleY.toFixed(4));
+      if (!up && !down) {
+        el.style.transformOrigin =
+          offsetX > 0 ? "left center" : offsetX < 0 ? "right center" : "center";
+      }
     };
 
     const handleGlobalPointerUp = () => {
@@ -121,6 +128,7 @@ export function useBounceDrag<T extends HTMLElement = HTMLElement>(
     down,
     maxOffset,
     damping,
+    stretch,
     targetRef,
     resetVars,
     onHold,

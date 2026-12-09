@@ -4,7 +4,7 @@ import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { VStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { HScrollContainer } from "@/design-system/components/layout/scroll-container/scroll-container";
 import type { HNavsProps } from "@/design-system/components/navigation/h-navs/h-navs.type";
-import { NavButton } from "@/design-system/components/navigation/nav/nav";
+import { NavButton } from "@/design-system/components/navigation/nav/nav.button";
 import { findActivePath } from "@/design-system/components/navigation/utils/navs.utils";
 import { Menu } from "@/design-system/components/overlay/menu/menu";
 import { P } from "@/design-system/components/typography/p/p";
@@ -92,13 +92,12 @@ export const HNavs = <TNavKey extends string>(props: HNavsProps<TNavKey>) => {
                       />
                     )}
 
-                    <P lineClamp={1}
+                    <P
+                      lineClamp={1}
                       fontSize={"2xs"}
                       fontWeight={isHighlighted ? "semibold" : "medium"}
                       color={
-                        isHighlighted
-                          ? `${theme.colorPalette}.fg`
-                          : "fg.muted"
+                        isHighlighted ? `${theme.colorPalette}.fg` : "fg.muted"
                       }
                       textAlign={"center"}
                       lineHeight={"normal"}
@@ -192,7 +191,8 @@ export const HNavs = <TNavKey extends string>(props: HNavsProps<TNavKey>) => {
                 />
               )}
 
-              <P lineClamp={1}
+              <P
+                lineClamp={1}
                 fontSize={"2xs"}
                 fontWeight={isActive ? "semibold" : "medium"}
                 color={isActive ? `${theme.colorPalette}.fg` : "fg.muted"}

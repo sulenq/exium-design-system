@@ -510,5 +510,25 @@
     "unknown": "Unknown",
     "expand": "Show parents",
     "collapse": "Hide parents"
+  },
+  "signature_pad": {
+    "placeholder": "Sign here",
+    "reset": "Reset"
+  },
+  "star_rating": {
+    "aria_label": "Rating {value} of {max}"
+  },
+  "schedule_calendar": {
+    "today": "Today",
+    "prev_month": "Previous month",
+    "next_month": "Next month",
+    "more_events": "+{count} more",
+    "sun": "Sun",
+    "mon": "Mon",
+    "tue": "Tue",
+    "wed": "Wed",
+    "thu": "Thu",
+    "fri": "Fri",
+    "sat": "Sat"
   }
 }

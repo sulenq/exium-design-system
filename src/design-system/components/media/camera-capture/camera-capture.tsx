@@ -6,14 +6,16 @@ import {
   Button,
   IconButton,
 } from "@/design-system/components/button/button/button";
+import { CloseButton } from "@/design-system/components/button/close-button/close-button";
 import { Loader } from "@/design-system/components/feedback/loader/loader";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
-import { Box } from "@/design-system/components/layout/box/box";
+import { Box, Circle } from "@/design-system/components/layout/box/box";
 import { Center } from "@/design-system/components/layout/center/center";
 import {
   HStack,
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
+import { SimpleGrid } from "@/design-system/components/layout/grid/grid";
 import { CameraFrameOverlay } from "@/design-system/components/media/camera-capture/camera-capture.frame";
 import type {
   CameraCaptureProps,
@@ -35,27 +37,34 @@ import {
 } from "@/design-system/components/media/camera-capture/camera-capture.utils";
 import type { CameraFacingMode } from "@/design-system/components/media/camera/camera.type";
 import { useCameraStream } from "@/design-system/components/media/camera/use-camera-stream";
-import { P } from "@/design-system/components/typography/p/p";
+import { ImageViewer } from "@/design-system/components/media/image-viewer/image-viewer";
+import { VideoViewer } from "@/design-system/components/media/video-viewer/video-viewer";
 import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
 import { Modal } from "@/design-system/components/overlay/modal/modal";
+import { P } from "@/design-system/components/typography/p/p";
 import { t } from "@/shared/libs/i18n";
 import { useFieldContext } from "@chakra-ui/react";
 import {
   CameraIcon,
   CameraSlashIcon as CameraOffIcon,
   CheckIcon,
+  PlayIcon,
   ArrowsClockwiseIcon as RefreshCwIcon,
-  ArrowCounterClockwiseIcon as RotateCcwIcon,
   CameraRotateIcon as SwitchCameraIcon,
-  TrashIcon as Trash2Icon,
+  LightningIcon as FlashOnIcon,
+  LightningSlashIcon as FlashOffIcon,
   VideoCameraIcon as VideoIcon,
   XIcon,
 } from "@phosphor-icons/react";
-import { useEffect, useRef, useState } from "react";
-
-// -------------------------------------------------------------------------------------
-// Inline control
-// -------------------------------------------------------------------------------------
+import {
+  cloneElement,
+  isValidElement,
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactElement,
+} from "react";
 
 /**
  * Camera-only file input: no gallery picker. Opens a fullscreen camera with an optional
@@ -81,9 +90,11 @@ export const CameraCapture = (props: CameraCaptureProps) => {
     compress = DEFAULT_COMPRESS,
     withLocation = false,
     withHash = false,
+    watermark = false,
     label,
     disabled: disabledProp,
     invalid: invalidProp,
+    children,
   } = props;
 
   // Contexts
@@ -110,7 +121,51 @@ export const CameraCapture = (props: CameraCaptureProps) => {
         ? t["camera_capture.take_photo_or_video"]()
         : t["camera_capture.take_photo"]());
 
-  // Handlers
+  const triggerDisabled = disabled || (multiple && items.length >= maxItems);
+
+  const renderTrigger = () => {
+    if (typeof children === "function") {
+      return children({
+        open: () => disclosure.open(),
+        disabled: triggerDisabled,
+        invalid,
+      });
+    }
+
+    if (isValidElement(children)) {
+      const child = children as ReactElement<{
+        onClick?: (e: MouseEvent<HTMLElement>) => void;
+        disabled?: boolean;
+        "aria-invalid"?: boolean;
+      }>;
+      return cloneElement(child, {
+        disabled: child.props.disabled ?? triggerDisabled,
+        "aria-invalid": child.props["aria-invalid"] ?? (invalid || undefined),
+        onClick: (e: MouseEvent<HTMLElement>) => {
+          child.props.onClick?.(e);
+          if (!triggerDisabled) disclosure.open();
+        },
+      });
+    }
+
+    if (children) {
+      return children;
+    }
+
+    return (
+      <Button
+        variant={"outline"}
+        borderColor={invalid ? "border.error" : undefined}
+        disabled={triggerDisabled}
+        aria-invalid={invalid || undefined}
+        onClick={() => disclosure.open()}
+        alignSelf={"start"}
+      >
+        <AppIcon icon={accept === "video" ? VideoIcon : CameraIcon} />
+        {buttonLabel}
+      </Button>
+    );
+  };
   function commit(next: CapturedMedia[]) {
     // Previews of items that left the list are no longer needed
     items.filter((item) => !next.includes(item)).forEach(revokePreview);
@@ -119,71 +174,81 @@ export const CameraCapture = (props: CameraCaptureProps) => {
   }
 
   return (
-    <VStack w={"full"} gap={3} align={"stretch"}>
+    <VStack w={"full"} gap={4} align={"stretch"}>
       {items.length > 0 && (
-        <HStack
-          as={"ul"}
-          gap={2}
-          wrap={"wrap"}
-          listStyleType={"none"}
-          p={0}
-          m={0}
-        >
-          {items.map((item, index) => (
-            <Box
-              as={"li"}
-              key={item.id}
-              pos={"relative"}
-              w={"88px"}
-              h={"88px"}
-              rounded={"md"}
-              overflow={"hidden"}
-              bg={"bg.subtle"}
-            >
-              <CapturedThumbnail item={item} index={index} />
-              <IconButton
-                size={"xs"}
-                variant={"solid"}
-                colorPalette={"gray"}
-                pos={"absolute"}
-                top={1}
-                right={1}
-                disabled={disabled}
-                aria-label={t["camera_capture.remove_item"]({
-                  index: String(index + 1),
-                })}
-                onClick={() =>
-                  commit(items.filter((other) => other.id !== item.id))
-                }
+        <HStack as={"ul"} gap={2} wrap={"wrap"} listStyleType={"none"}>
+          {items.map((item, index) => {
+            const thumb = (
+              <Box w={"full"} h={"full"} cursor={"pointer"}>
+                <CapturedThumbnail item={item} index={index} />
+              </Box>
+            );
+
+            return (
+              <Box
+                as={"li"}
+                key={item.id}
+                pos={"relative"}
+                w={"88px"}
+                h={"88px"}
+                rounded={"md"}
+                overflow={"hidden"}
+                bg={"bg.subtle"}
               >
-                <AppIcon icon={XIcon} />
-              </IconButton>
-            </Box>
-          ))}
+                {item.type === "video" ? (
+                  <VideoViewer
+                    modalKey={`${modalKey}-video-${item.id}`}
+                    src={item.previewUrl}
+                  >
+                    {thumb}
+                  </VideoViewer>
+                ) : (
+                  <ImageViewer
+                    modalKey={`${modalKey}-image-${item.id}`}
+                    src={item.previewUrl}
+                    alt={item.file.name}
+                  >
+                    {thumb}
+                  </ImageViewer>
+                )}
+
+                <IconButton
+                  size={"2xs"}
+                  rounded={"full"}
+                  variant={"glass"}
+                  pos={"absolute"}
+                  top={1}
+                  right={1}
+                  disabled={disabled}
+                  aria-label={t["camera_capture.remove_item"]({
+                    index: String(index + 1),
+                  })}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    commit(items.filter((other) => other.id !== item.id));
+                  }}
+                >
+                  <AppIcon icon={XIcon} size={"sm"} />
+                </IconButton>
+              </Box>
+            );
+          })}
         </HStack>
       )}
 
-      <Button
-        variant={"outline"}
-        borderColor={invalid ? "border.error" : undefined}
-        disabled={disabled || (multiple && items.length >= maxItems)}
-        aria-invalid={invalid || undefined}
-        onClick={() => disclosure.open()}
-        alignSelf={"start"}
-      >
-        <AppIcon icon={accept === "video" ? VideoIcon : CameraIcon} />
-        {buttonLabel}
-      </Button>
+      {renderTrigger()}
 
       <Modal.Root
         modalKey={disclosure.modalKey}
         opened={disclosure.isOpen}
         open={disclosure.open}
         close={disclosure.close}
+        closeOnEscape={false}
         size={"full"}
       >
         <Modal.Content p={0} h={"full"} overflow={"hidden"} bg={"black"}>
           <CameraCaptureView
+            modalKey={disclosure.modalKey}
             accept={accept}
             maxVideoDurationSec={maxVideoDurationSec}
             allowSwitchCamera={allowSwitchCamera}
@@ -191,6 +256,7 @@ export const CameraCapture = (props: CameraCaptureProps) => {
             compress={compress}
             withLocation={withLocation}
             withHash={withHash}
+            watermark={watermark}
             initialItems={items}
             maxItems={maxItems}
             initialFacing={initialFacing}
@@ -206,39 +272,10 @@ export const CameraCapture = (props: CameraCaptureProps) => {
   );
 };
 
-const CapturedThumbnail = (props: { item: CapturedMedia; index: number }) => {
-  // Props
-  const { item, index } = props;
-
-  if (item.type === "video") {
-    return (
-      <video
-        src={item.previewUrl}
-        muted
-        playsInline
-        preload={"metadata"}
-        aria-label={t["camera_capture.video_n"]({ index: String(index + 1) })}
-        style={{ width: "100%", height: "100%", objectFit: "cover" }}
-      />
-    );
-  }
-
-  return (
-    <img
-      src={item.previewUrl}
-      alt={t["camera_capture.photo_n"]({ index: String(index + 1) })}
-      style={{ width: "100%", height: "100%", objectFit: "cover" }}
-    />
-  );
-};
-
-// -------------------------------------------------------------------------------------
-// Fullscreen session
-// -------------------------------------------------------------------------------------
-
 export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
   // Props
   const {
+    modalKey = "camera-capture-view",
     accept,
     maxVideoDurationSec,
     allowSwitchCamera,
@@ -246,6 +283,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
     compress,
     withLocation,
     withHash,
+    watermark = false,
     initialItems,
     maxItems,
     initialFacing,
@@ -262,12 +300,19 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
   const [retakeId, setRetakeId] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState<number | null>(null);
-  const [isConfirmingDiscard, setIsConfirmingDiscard] = useState(false);
+  const [isShutterBlinking, setIsShutterBlinking] = useState(false);
+  const [flashEnabled, setFlashEnabled] = useState(false);
   const [location, setLocation] = useState<CapturedMediaLocation | undefined>(
     undefined,
   );
 
   // Hooks
+  const discardDisclosure = usePopDisclosure({
+    modalKey: `${modalKey}.confirm-discard`,
+  });
+  const galleryDisclosure = usePopDisclosure({
+    modalKey: `${modalKey}.gallery`,
+  });
   const { videoRef, stream, status, restart } = useCameraStream({
     enabled: true,
     facingMode: facing,
@@ -287,9 +332,14 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
   const activeFacingMode = stream
     ?.getVideoTracks()[0]
     ?.getSettings().facingMode;
-  const isMirrored = activeFacingMode
-    ? activeFacingMode === "user"
-    : facing === "user";
+  const isMirrored = activeFacingMode ? activeFacingMode === "user" : true;
+  const supportsTorch = Boolean(
+    (
+      stream?.getVideoTracks()[0]?.getCapabilities?.() as
+        | (MediaTrackCapabilities & { torch?: boolean })
+        | undefined
+    )?.torch,
+  );
 
   // Effects
   useEffect(() => {
@@ -316,7 +366,6 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
     [],
   );
 
-  // Handlers
   function addItem(item: CapturedMedia) {
     setItems((current) => {
       const target =
@@ -338,7 +387,11 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
     if (!video || isBusy || isFull) return;
     setIsBusy(true);
     try {
-      const file = await capturePhoto(video, compress);
+      const file = await capturePhoto(
+        video,
+        compress,
+        watermark ? { config: watermark, location } : undefined,
+      );
       addItem(await createCapturedMedia(file, "image", { location, withHash }));
     } finally {
       setIsBusy(false);
@@ -354,6 +407,17 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
     );
     const chunks: Blob[] = [];
     const startedAt = Date.now();
+    let thumbnailUrl: string | undefined;
+    if (videoRef.current && videoRef.current.videoWidth > 0) {
+      const thumbCanvas = document.createElement("canvas");
+      thumbCanvas.width = videoRef.current.videoWidth;
+      thumbCanvas.height = videoRef.current.videoHeight;
+      const ctx = thumbCanvas.getContext("2d");
+      if (ctx) {
+        ctx.drawImage(videoRef.current, 0, 0);
+        thumbnailUrl = thumbCanvas.toDataURL("image/jpeg", 0.7);
+      }
+    }
     const timer = setInterval(() => {
       const seconds = (Date.now() - startedAt) / 1000;
       setRecordingSeconds(seconds);
@@ -374,7 +438,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
         recorder.mimeType || mimeType || "video/webm",
       );
       void createCapturedMedia(file, "video", { location, withHash }).then(
-        addItem,
+        (media) => addItem({ ...media, thumbnailUrl }),
       );
     };
 
@@ -396,7 +460,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
   function handleClose() {
     if (isRecording) return;
     if (newItems.length > 0) {
-      setIsConfirmingDiscard(true);
+      discardDisclosure.open();
       return;
     }
     onCancel();
@@ -408,8 +472,11 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
   }
 
   function handleShutter() {
-    if (mode === "image") void handlePhoto();
-    else if (isRecording) handleStopRecording();
+    if (mode === "image") {
+      setIsShutterBlinking(true);
+      setTimeout(() => setIsShutterBlinking(false), 120);
+      void handlePhoto();
+    } else if (isRecording) handleStopRecording();
     else handleStartRecording();
   }
 
@@ -437,13 +504,18 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
       h={"full"}
       minH={"320px"}
       bg={"black"}
-      color={"white"}
       overflow={"hidden"}
       role={"dialog"}
       aria-modal={"true"}
       aria-label={t["camera_capture.dialog_label"]()}
       onKeyDown={(event) => {
-        if (event.key === "Escape") handleClose();
+        if (
+          event.key === "Escape" &&
+          !galleryDisclosure.isOpen &&
+          !discardDisclosure.isOpen
+        ) {
+          handleClose();
+        }
       }}
     >
       <video
@@ -456,240 +528,301 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
           inset: 0,
           width: "100%",
           height: "100%",
-          objectFit: "cover",
+          objectFit: "contain",
           transform: isMirrored ? "scaleX(-1)" : undefined,
         }}
       />
 
-      {!isBlocked && <CameraFrameOverlay variant={frameVariant} />}
-
-      {/* Top bar */}
-      <HStack
+      {/* Subtle shutter blink overlay */}
+      <Box
         pos={"absolute"}
-        top={0}
-        left={0}
-        right={0}
-        px={3}
-        pt={"calc(env(safe-area-inset-top) + 12px)"}
-        pb={3}
-        justify={"space-between"}
-        align={"start"}
-        gap={3}
-        bg={"linear-gradient(to bottom, rgba(0,0,0,0.6), transparent)"}
-      >
-        <IconButton
-          variant={"whiteAlphaGhost"}
-          color={"white"}
-          aria-label={t["camera_capture.close"]()}
-          onClick={handleClose}
-        >
-          <AppIcon icon={XIcon} />
-        </IconButton>
+        inset={0}
+        bg={"black"}
+        pointerEvents={"none"}
+        zIndex={3}
+        opacity={isShutterBlinking ? 0.85 : 0}
+        transition={"opacity 120ms ease-out"}
+      />
 
-        {hint && (
-          <P
-            flex={1}
-            textAlign={"center"}
-            fontSize={"sm"}
-            pt={2}
-            aria-live={"polite"}
-          >
-            {hint}
-          </P>
-        )}
-
-        {allowSwitchCamera && (
-          <IconButton
-            variant={"whiteAlphaGhost"}
-            color={"white"}
-            disabled={isRecording}
-            aria-label={t["camera_capture.switch_camera"]()}
-            onClick={() =>
-              setFacing((current) =>
-                current === "user" ? "environment" : "user",
-              )
-            }
-          >
-            <AppIcon icon={SwitchCameraIcon} />
-          </IconButton>
-        )}
-      </HStack>
-
-      {status === "requesting" && (
-        <VStack pos={"absolute"} inset={0} justify={"center"} align={"center"}>
-          <Loader size={"lg"} color={"white"} />
-        </VStack>
-      )}
-
-      {isBlocked && (
-        <VStack
-          pos={"absolute"}
-          inset={0}
-          p={6}
-          gap={3}
-          justify={"center"}
-          align={"center"}
-          textAlign={"center"}
-        >
-          <AppIcon icon={CameraOffIcon} boxSize={8} />
-          <P fontWeight={"semibold"}>
-            {status === "permission-denied"
-              ? t["qr_scanner.permission_denied_title"]()
-              : status === "unsupported"
-                ? t["qr_scanner.unsupported_title"]()
-                : t["qr_scanner.error_title"]()}
-          </P>
-          <P fontSize={"sm"} color={"whiteAlpha.800"} maxW={"300px"}>
-            {status === "permission-denied"
-              ? t["qr_scanner.permission_denied_description"]()
-              : status === "unsupported"
-                ? t["camera_capture.unsupported_description"]()
-                : t["qr_scanner.error_description"]()}
-          </P>
-          {status !== "unsupported" && (
-            <Button onClick={restart}>{t["qr_scanner.retry"]()}</Button>
-          )}
-        </VStack>
-      )}
-
-      {/* Bottom: preview strip, mode, shutter, done */}
       <VStack
-        pos={"absolute"}
-        left={0}
-        right={0}
-        bottom={0}
-        px={4}
-        pt={6}
-        pb={"calc(env(safe-area-inset-bottom) + 16px)"}
-        gap={4}
-        bg={"linear-gradient(to top, rgba(0,0,0,0.75), transparent)"}
+        pos={"relative"}
+        zIndex={1}
+        w={"full"}
+        h={"full"}
+        gap={0}
+        align={"stretch"}
       >
-        {items.length > 0 && (
-          <HStack
-            as={"ul"}
-            gap={2}
-            w={"full"}
-            overflowX={"auto"}
-            listStyleType={"none"}
-            p={0}
-            m={0}
-            justify={"center"}
+        {/* Top bar (Header) */}
+        <HStack
+          pos={"relative"}
+          zIndex={2}
+          flexShrink={0}
+          px={3}
+          pt={"calc(env(safe-area-inset-top) + 12px)"}
+          pb={3}
+          justify={"space-between"}
+          align={"start"}
+          gap={3}
+          bg={"linear-gradient(to bottom, rgba(0,0,0,0.6), transparent)"}
+        >
+          <IconButton
+            size={"xs"}
+            rounded={"full"}
+            variant={"glass"}
+            disabled={!supportsTorch}
+            aria-pressed={flashEnabled}
+            aria-label={t["camera_capture.switch_camera"]()}
+            onClick={() => {
+              const next = !flashEnabled;
+              setFlashEnabled(next);
+              const track = stream?.getVideoTracks()[0];
+              if (track?.applyConstraints) {
+                void track
+                  .applyConstraints({
+                    advanced: [{ torch: next } as MediaTrackConstraintSet],
+                  })
+                  .catch(() => {});
+              }
+            }}
           >
-            {items.map((item, index) => {
-              const isRetake = retakeId === item.id;
-              return (
-                <VStack as={"li"} key={item.id} gap={1} flexShrink={0}>
+            <AppIcon icon={flashEnabled ? FlashOnIcon : FlashOffIcon} />
+          </IconButton>
+
+          {hint && (
+            <P
+              flex={1}
+              color={"white"}
+              textAlign={"center"}
+              fontSize={"sm"}
+              pt={2}
+              aria-live={"polite"}
+            >
+              {hint}
+            </P>
+          )}
+
+          <CloseButton
+            pos={"fixed"}
+            top={3}
+            right={3}
+            size={"xs"}
+            rounded={"full"}
+            zIndex={"popover"}
+            variant={"glass"}
+            aria-label={t["common.close"]()}
+            onClick={handleClose}
+          />
+        </HStack>
+
+        {status === "requesting" && (
+          <VStack
+            pos={"absolute"}
+            inset={0}
+            justify={"center"}
+            align={"center"}
+          >
+            <Loader size={"lg"} color={"white"} />
+          </VStack>
+        )}
+
+        {isBlocked && (
+          <VStack
+            pos={"absolute"}
+            inset={0}
+            p={6}
+            gap={3}
+            justify={"center"}
+            align={"center"}
+            textAlign={"center"}
+          >
+            <AppIcon icon={CameraOffIcon} boxSize={8} />
+            <P fontWeight={"semibold"}>
+              {status === "permission-denied"
+                ? t["qr_scanner.permission_denied_title"]()
+                : status === "unsupported"
+                  ? t["qr_scanner.unsupported_title"]()
+                  : t["qr_scanner.error_title"]()}
+            </P>
+
+            <P fontSize={"sm"} color={"whiteAlpha.800"} maxW={"300px"}>
+              {status === "permission-denied"
+                ? t["qr_scanner.permission_denied_description"]()
+                : status === "unsupported"
+                  ? t["camera_capture.unsupported_description"]()
+                  : t["qr_scanner.error_description"]()}
+            </P>
+            {status !== "unsupported" && (
+              <Button onClick={restart}>{t["qr_scanner.retry"]()}</Button>
+            )}
+          </VStack>
+        )}
+
+        {/* Body (Frame + Recording timer) */}
+        <Box
+          flex={1}
+          minH={0}
+          pos={"relative"}
+          display={"flex"}
+          alignItems={"center"}
+          justifyContent={"center"}
+          pointerEvents={"none"}
+        >
+          {status === "active" && <CameraFrameOverlay variant={frameVariant} />}
+
+          {isRecording && (
+            <Box
+              pos={"absolute"}
+              bottom={"-52px"}
+              left={"50%"}
+              transform={"translateX(-50%)"}
+            >
+              <P
+                role={"timer"}
+                aria-live={"off"}
+                fontFamily={"number"}
+                fontWeight={"semibold"}
+                color={"red.300"}
+              >
+                {`${formatDuration(recordingSeconds ?? 0)} / ${formatDuration(maxVideoDurationSec)}`}
+              </P>
+            </Box>
+          )}
+        </Box>
+
+        {/* Bottom: mode, shutter, done + stacked items */}
+        <VStack
+          pos={"relative"}
+          flexShrink={0}
+          px={4}
+          pt={6}
+          pb={"calc(env(safe-area-inset-bottom) + 16px)"}
+          gap={4}
+          bg={"linear-gradient(to top, rgba(0,0,0,0.75), transparent)"}
+        >
+          {isFull && (
+            <P
+              fontSize={"xs"}
+              color={"whiteAlpha.800"}
+              textAlign={"center"}
+              mb={1}
+            >
+              {t["camera_capture.max_reached"]({ max: String(maxItems) })}
+            </P>
+          )}
+
+          {items.length > 0 && (
+            <Button
+              variant={"plain"}
+              p={0}
+              minW={0}
+              pos={"absolute"}
+              left={4}
+              bottom={"calc(env(safe-area-inset-bottom) + 24px)"}
+              w={"56px"}
+              h={"56px"}
+              aria-label={t["camera_capture.done"]({
+                count: String(items.length),
+              })}
+              visibility={isRecording ? "hidden" : "visible"}
+              pointerEvents={isRecording ? "none" : "auto"}
+              onClick={() => galleryDisclosure.open()}
+            >
+              {items.slice(-3).map((item, idx, arr) => {
+                const offset = (arr.length - 1 - idx) * 4;
+                return (
                   <Box
-                    w={"64px"}
-                    h={"64px"}
+                    key={item.id}
+                    pos={"absolute"}
+                    inset={0}
                     rounded={"md"}
                     overflow={"hidden"}
-                    outline={isRetake ? "3px solid" : undefined}
-                    outlineColor={"yellow.400"}
+                    border={"2px solid"}
+                    borderColor={"white"}
+                    shadow={"md"}
+                    transform={`translate(${offset}px, -${offset}px)`}
                   >
-                    <CapturedThumbnail item={item} index={index} />
+                    <CapturedThumbnail item={item} index={idx} />
                   </Box>
-                  <HStack gap={1}>
-                    <IconButton
-                      size={"xs"}
-                      variant={"solid"}
-                      colorPalette={"gray"}
-                      aria-pressed={isRetake}
-                      aria-label={t["camera_capture.retake_item"]({
-                        index: String(index + 1),
-                      })}
-                      onClick={() => setRetakeId(isRetake ? null : item.id)}
-                    >
-                      <AppIcon icon={RotateCcwIcon} />
-                    </IconButton>
-                    <IconButton
-                      size={"xs"}
-                      variant={"solid"}
-                      colorPalette={"gray"}
-                      aria-label={t["camera_capture.remove_item"]({
-                        index: String(index + 1),
-                      })}
-                      onClick={() => handleDelete(item)}
-                    >
-                      <AppIcon icon={Trash2Icon} />
-                    </IconButton>
-                  </HStack>
-                </VStack>
-              );
-            })}
-          </HStack>
-        )}
+                );
+              })}
 
-        {accept === "both" && canRecord && !isRecording && (
+              <Circle
+                pos={"absolute"}
+                top={-2}
+                right={-2}
+                minW={5}
+                h={5}
+                px={1}
+                bg={"blue.500"}
+                color={"white"}
+                fontSize={"xs"}
+                fontWeight={"bold"}
+              >
+                {items.length}
+              </Circle>
+            </Button>
+          )}
+
+          {accept === "both" && canRecord && (
+            <HStack
+              alignSelf={"center"}
+              rounded={"full"}
+              layerStyle={"glass"}
+              role={"radiogroup"}
+              aria-label={t["camera_capture.mode"]()}
+              visibility={isRecording ? "hidden" : "visible"}
+              pointerEvents={isRecording ? "none" : "auto"}
+            >
+              <Button
+                size={"sm"}
+                rounded={"full"}
+                variant={mode === "image" ? "glass" : "plain"}
+                role={"radio"}
+                aria-checked={mode === "image"}
+                onClick={() => setMode("image")}
+              >
+                {t["camera_capture.mode_photo"]()}
+              </Button>
+
+              <Button
+                size={"sm"}
+                rounded={"full"}
+                variant={mode === "video" ? "glass" : "plain"}
+                role={"radio"}
+                aria-checked={mode === "video"}
+                onClick={() => setMode("video")}
+              >
+                {t["camera_capture.mode_video"]()}
+              </Button>
+            </HStack>
+          )}
+
           <HStack
-            gap={1}
-            p={1}
-            alignSelf={"center"}
-            rounded={"full"}
-            bg={"blackAlpha.600"}
-            role={"radiogroup"}
-            aria-label={t["camera_capture.mode"]()}
+            position={"relative"}
+            gap={4}
+            w={"fit"}
+            mx={"auto"}
+            minH={"72px"}
+            justify={"space-between"}
+            align={"center"}
           >
-            <Button
-              size={"sm"}
-              rounded={"full"}
-              variant={mode === "image" ? "solid" : "ghost"}
-              color={mode === "image" ? undefined : "white"}
-              role={"radio"}
-              aria-checked={mode === "image"}
-              onClick={() => setMode("image")}
-            >
-              {t["camera_capture.mode_photo"]()}
-            </Button>
-            <Button
-              size={"sm"}
-              rounded={"full"}
-              variant={mode === "video" ? "solid" : "ghost"}
-              color={mode === "video" ? undefined : "white"}
-              role={"radio"}
-              aria-checked={mode === "video"}
-              onClick={() => setMode("video")}
-            >
-              {t["camera_capture.mode_video"]()}
-            </Button>
-          </HStack>
-        )}
-
-        {isRecording && (
-          <P
-            role={"timer"}
-            aria-live={"off"}
-            fontFamily={"number"}
-            fontWeight={"semibold"}
-            color={"red.300"}
-          >
-            {`${formatDuration(recordingSeconds ?? 0)} / ${formatDuration(maxVideoDurationSec)}`}
-          </P>
-        )}
-
-        <HStack
-          position={"relative"}
-          w={"full"}
-          maxW={"420px"}
-          mx={"auto"}
-          minH={"72px"}
-          justify={"space-between"}
-          align={"center"}
-        >
-          <Box flex={1}>
-            {isFull && (
-              <P fontSize={"xs"} color={"whiteAlpha.800"}>
-                {t["camera_capture.max_reached"]({ max: String(maxItems) })}
-              </P>
+            {allowSwitchCamera && (
+              <IconButton
+                variant={"glass"}
+                rounded={"full"}
+                disabled={isRecording}
+                aria-label={t["camera_capture.switch_camera"]()}
+                onClick={() =>
+                  setFacing((current) =>
+                    current === "user" ? "environment" : "user",
+                  )
+                }
+              >
+                <AppIcon icon={SwitchCameraIcon} />
+              </IconButton>
             )}
-          </Box>
 
-          {/* Shutter — always centered */}
-          <Box
-            position={"absolute"}
-            left={"50%"}
-            transform={"translateX(-50%)"}
-          >
+            {/* Shutter — always centered */}
             <Box
               asChild
               w={"72px"}
@@ -708,7 +841,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
                 outlineOffset: "3px",
               }}
             >
-              <button
+              <Button
                 ref={shutterRef}
                 type={"button"}
                 disabled={
@@ -723,63 +856,208 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
                 {retakeId && !isRecording && (
                   <AppIcon icon={RefreshCwIcon} boxSize={7} />
                 )}
-              </button>
+              </Button>
             </Box>
-          </Box>
 
-          <Box flex={1} display={"flex"} justifyContent={"end"}>
-            <Button
+            <IconButton
               primary={true}
+              rounded={"full"}
               border={"none"}
               outline={"none"}
               disabled={items.length === 0 || isRecording}
+              aria-label={t["camera_capture.done"]({
+                count: String(items.length),
+              })}
               onClick={() => onDone(items)}
             >
               <AppIcon icon={CheckIcon} />
-              {t["camera_capture.done"]({ count: String(items.length) })}
-            </Button>
-          </Box>
-        </HStack>
+            </IconButton>
+          </HStack>
+        </VStack>
       </VStack>
-      {isConfirmingDiscard && (
-        <Center
-          pos={"absolute"}
-          inset={0}
-          zIndex={10}
-          bg={"blackAlpha.600"}
-          px={4}
-        >
-          <HStack
-            role={"alertdialog"}
-            aria-label={t["camera_capture.discard_title"]({
-              count: String(newItems.length),
-            })}
-            w={"full"}
-            maxW={"420px"}
-            p={4}
-            gap={3}
-            rounded={"lg"}
-            bg={"bg.panel"}
-            color={"fg"}
-            justify={"space-between"}
-            boxShadow={"lg"}
-          >
+
+      <Modal.Root
+        modalKey={galleryDisclosure.modalKey}
+        opened={galleryDisclosure.isOpen}
+        open={galleryDisclosure.open}
+        close={galleryDisclosure.close}
+        size={"md"}
+      >
+        <Modal.Content>
+          <Modal.Header>
+            <Modal.Title>
+              {maxItems > 1
+                ? `Hasil Tangkapan (${items.length}/${maxItems})`
+                : `Hasil Tangkapan (${items.length})`}
+            </Modal.Title>
+
+            <Modal.CloseButton />
+          </Modal.Header>
+
+          <Modal.Body>
+            <SimpleGrid columns={{ base: 3, sm: 4 }} gap={3}>
+              {items.map((item, idx) => (
+                <Box
+                  key={item.id}
+                  pos={"relative"}
+                  aspectRatio={1}
+                  rounded={"md"}
+                  overflow={"hidden"}
+                  bg={"bg.subtle"}
+                >
+                  {item.type === "video" ? (
+                    <VideoViewer
+                      modalKey={`${galleryDisclosure.modalKey}.vid-${item.id}`}
+                      src={item.previewUrl}
+                    >
+                      <Box w={"full"} h={"full"} cursor={"pointer"}>
+                        <CapturedThumbnail item={item} index={idx} />
+                      </Box>
+                    </VideoViewer>
+                  ) : (
+                    <ImageViewer
+                      modalKey={`${galleryDisclosure.modalKey}.img-${item.id}`}
+                      src={item.previewUrl}
+                      alt={item.file.name}
+                    >
+                      <Box w={"full"} h={"full"} cursor={"pointer"}>
+                        <CapturedThumbnail item={item} index={idx} />
+                      </Box>
+                    </ImageViewer>
+                  )}
+                  <IconButton
+                    size={"2xs"}
+                    variant={"glass"}
+                    rounded={"full"}
+                    pos={"absolute"}
+                    top={1}
+                    right={1}
+                    aria-label={t["camera_capture.remove_item"]({
+                      index: String(idx + 1),
+                    })}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDelete(item);
+                    }}
+                  >
+                    <AppIcon icon={XIcon} />
+                  </IconButton>
+                </Box>
+              ))}
+            </SimpleGrid>
+          </Modal.Body>
+        </Modal.Content>
+      </Modal.Root>
+
+      <Modal.Root
+        modalKey={discardDisclosure.modalKey}
+        opened={discardDisclosure.isOpen}
+        open={discardDisclosure.open}
+        close={discardDisclosure.close}
+        size={"xs"}
+      >
+        <Modal.Content>
+          <Modal.Body pt={5}>
             <P fontSize={"sm"} fontWeight={"medium"}>
               {t["camera_capture.discard_title"]({
                 count: String(newItems.length),
               })}
             </P>
-            <HStack gap={2}>
-              <Button size={"sm"} variant={"ghost"} onClick={handleDiscard}>
+          </Modal.Body>
+
+          <Modal.Footer>
+            <HStack gap={2} justify={"end"} w={"full"}>
+              <Button
+                size={"sm"}
+                variant={"ghost"}
+                onClick={() => {
+                  discardDisclosure.close();
+                  setTimeout(() => handleDiscard(), 50);
+                }}
+              >
                 {t["camera_capture.discard"]()}
               </Button>
-              <Button size={"sm"} onClick={() => onDone(items)}>
+
+              <Button
+                size={"sm"}
+                onClick={() => {
+                  discardDisclosure.close();
+                  setTimeout(() => onDone(items), 50);
+                }}
+              >
                 {t["camera_capture.keep"]()}
               </Button>
             </HStack>
-          </HStack>
-        </Center>
-      )}
+          </Modal.Footer>
+        </Modal.Content>
+      </Modal.Root>
     </Box>
+  );
+};
+
+const CapturedThumbnail = (props: { item: CapturedMedia; index: number }) => {
+  // Props
+  const { item, index } = props;
+
+  if (item.type === "video") {
+    if (item.thumbnailUrl) {
+      return (
+        <Center pos={"relative"} w={"full"} h={"full"}>
+          <img
+            src={item.thumbnailUrl}
+            alt={t["camera_capture.video_n"]({ index: String(index + 1) })}
+            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+          />
+
+          <Center
+            pos={"absolute"}
+            inset={0}
+            pointerEvents={"none"}
+            bg={"blackAlpha.300"}
+          >
+            <AppIcon
+              icon={PlayIcon}
+              weight={"fill"}
+              boxSize={5}
+              color={"white"}
+            />
+          </Center>
+        </Center>
+      );
+    }
+    return (
+      <Center pos={"relative"} w={"full"} h={"full"}>
+        <AppIcon icon={VideoIcon} boxSize={5} color={"fg.muted"} />
+
+        <video
+          src={item.previewUrl}
+          autoPlay
+          muted
+          playsInline
+          preload={"auto"}
+          onTimeUpdate={(e) => {
+            if (e.currentTarget.currentTime > 0) {
+              e.currentTarget.pause();
+            }
+          }}
+          aria-label={t["camera_capture.video_n"]({ index: String(index + 1) })}
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            objectFit: "contain",
+          }}
+        />
+      </Center>
+    );
+  }
+
+  return (
+    <img
+      src={item.previewUrl}
+      alt={t["camera_capture.photo_n"]({ index: String(index + 1) })}
+      style={{ width: "100%", height: "100%", objectFit: "cover" }}
+    />
   );
 };

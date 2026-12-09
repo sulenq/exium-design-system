@@ -9,11 +9,11 @@ import type {
 import { Tooltip } from "@/design-system/components/overlay/tooltip/tooltip";
 import { useBounceDrag } from "@/design-system/hooks/use-bounce-drag";
 import { useMergedRefs } from "@/design-system/hooks/use-merge-refs";
+import { useThemeStore } from "@/design-system/stores/theme-store";
 import {
   CLICKY_STYLE_PROPS,
   applyClickyScale,
 } from "@/shared/constants/styles";
-import { useThemeStore } from "@/design-system/stores/theme-store";
 import { isTextTruncated } from "@/shared/utils/dom/text-truncation.utils";
 import { tintLight } from "@/shared/utils/style/color";
 import type { ButtonProps as ChakraButtonProps } from "@chakra-ui/react";
@@ -23,29 +23,6 @@ import {
   Span,
 } from "@chakra-ui/react";
 import { Children, forwardRef, useMemo, useRef, useState } from "react";
-
-const AutoTruncatedButtonTooltip = ({
-  text,
-  children,
-}: {
-  text: string;
-  children: (ref: React.RefObject<HTMLSpanElement | null>) => React.ReactNode;
-}) => {
-  const [open, setOpen] = useState(false);
-  const textRef = useRef<HTMLSpanElement | null>(null);
-
-  return (
-    <Tooltip
-      content={text}
-      open={open}
-      onOpenChange={({ open: nextOpen }) =>
-        setOpen(nextOpen && isTextTruncated(textRef.current))
-      }
-    >
-      {children(textRef)}
-    </Tooltip>
-  );
-};
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   function Button(props, ref) {
@@ -67,6 +44,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       ...restProps
     } = props;
 
+    // States
+    const [isTruncated, setIsTruncated] = useState(false);
+
+    // Refs
+    const textSpanRef = useRef<HTMLSpanElement>(null);
+
     // Hooks
     const {
       ref: bounceRef,
@@ -76,6 +59,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     } = useBounceDrag<HTMLButtonElement>({
       maxOffset: 5,
       damping: 0.05,
+      stretch: true,
     });
 
     const mergedRef = useMergedRefs({
@@ -89,10 +73,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const resolvedVariant = variant || (primary ? "solid" : "ghost");
     const isSolid = resolvedVariant === "solid";
 
-    const formattedChildren = useMemo(() => {
+    const { formattedChildren, clampedText } = useMemo(() => {
       const childArray = Children.toArray(children);
       const result: React.ReactNode[] = [];
       let currentTextGroup: (string | number)[] = [];
+      let firstClampedText = "";
 
       const flushTextGroup = () => {
         if (currentTextGroup.length > 0) {
@@ -100,15 +85,26 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           const hasLineClamp = lineClamp !== undefined && lineClamp !== null;
           const clampVal = hasLineClamp ? Number(lineClamp) : undefined;
 
-          const renderTextNode = (spanRef?: React.Ref<HTMLSpanElement>) => (
+          if (
+            hasLineClamp &&
+            !tooltip &&
+            !firstClampedText &&
+            combinedText.trim()
+          ) {
+            firstClampedText = combinedText;
+          }
+
+          result.push(
             <Span
-              ref={spanRef}
+              key={`button-text-group-${result.length}`}
+              ref={hasLineClamp && !tooltip ? textSpanRef : undefined}
               minW={0}
               maxW={"full"}
               overflow={hasLineClamp ? "hidden" : undefined}
               py={"1px"}
               display={"inline-block"}
               fontSize={restProps?.fontSize}
+              fontWeight={restProps?.fontWeight ?? "semibold"}
               lineHeight={"normal"}
               lineClamp={
                 clampVal !== undefined && clampVal > 0 ? clampVal : undefined
@@ -122,30 +118,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
               }
             >
               {combinedText}
-            </Span>
+            </Span>,
           );
 
-          if (
-            hasLineClamp &&
-            !tooltip &&
-            typeof combinedText === "string" &&
-            combinedText.trim()
-          ) {
-            result.push(
-              <AutoTruncatedButtonTooltip
-                key={`button-tooltip-${result.length}`}
-                text={combinedText}
-              >
-                {(textSpanRef) => renderTextNode(textSpanRef)}
-              </AutoTruncatedButtonTooltip>,
-            );
-          } else {
-            result.push(
-              <span key={`button-text-group-${result.length}`}>
-                {renderTextNode()}
-              </span>,
-            );
-          }
           currentTextGroup = [];
         }
       };
@@ -161,8 +136,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
       flushTextGroup();
 
-      return result;
-    }, [children, lineClamp, restProps?.fontSize, tooltip]);
+      return { formattedChildren: result, clampedText: firstClampedText };
+    }, [
+      children,
+      lineClamp,
+      restProps?.fontSize,
+      restProps?.fontWeight,
+      tooltip,
+    ]);
 
     const buttonNode = (
       <ChakraButton
@@ -177,14 +158,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             : undefined
         }
         borderColor={isSolid ? "bg.body" : ""}
-        boxShadow={
-          isSolid
-            ? {
-                base: "inset 0 1px 0 0 rgba(255, 255, 255, 0.5)",
-                _dark: "inset 0 1px 0 0 rgba(255, 255, 255, 0.2)",
-              }
-            : ""
-        }
         gap={2}
         rounded={theme.radii.component}
         fontSize={"md"}
@@ -192,7 +165,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         userSelect={"none"}
         minW={minW}
         maxW={maxW}
-        overflow={"hidden"}
         touchAction={bouncy ? "none" : undefined}
         transform={
           bouncy
@@ -209,6 +181,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
               : undefined
         }
         _active={clicky ? CLICKY_STYLE_PROPS._active : undefined}
+        onPointerEnter={() => {
+          if (lineClamp !== undefined && lineClamp !== null && !tooltip) {
+            setIsTruncated(isTextTruncated(textSpanRef.current));
+          }
+        }}
         onPointerDown={(e) => {
           applyClickyScale(e.currentTarget, clicky);
           if (bouncy) onBouncePointerDown(e);
@@ -228,9 +205,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       </ChakraButton>
     );
 
-    if (tooltip) {
+    const resolvedTooltip =
+      tooltip ?? (isTruncated && clampedText ? clampedText : undefined);
+
+    if (resolvedTooltip) {
       return (
-        <Tooltip content={tooltip} w={maxW}>
+        <Tooltip content={resolvedTooltip} w={maxW}>
           {restProps.disabled ? (
             <Span display={"inline-block"} w={maxW} cursor={"not-allowed"}>
               {buttonNode}
@@ -271,6 +251,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
     } = useBounceDrag<HTMLButtonElement>({
       maxOffset: 5,
       damping: 0.05,
+      stretch: true,
     });
 
     const mergedRef = useMergedRefs({

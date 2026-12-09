@@ -15,7 +15,7 @@ import type {
   VNavNodeProps,
   VNavsProps,
 } from "@/design-system/components/navigation/v-navs/v-navs.type";
-import { NavButton } from "@/design-system/components/navigation/nav/nav";
+import { NavButton } from "@/design-system/components/navigation/nav/nav.button";
 import { findActivePath } from "@/design-system/components/navigation/utils/navs.utils";
 import { Menu } from "@/design-system/components/overlay/menu/menu";
 import { Tooltip } from "@/design-system/components/overlay/tooltip/tooltip";
@@ -34,6 +34,7 @@ export const VNavs = <TNavKey extends string>(props: VNavsProps<TNavKey>) => {
     navs,
     activeKey,
     expanded = true,
+    expandAll = false,
     onNavClick,
     navNodeProps,
     ...restProps
@@ -72,9 +73,14 @@ export const VNavs = <TNavKey extends string>(props: VNavsProps<TNavKey>) => {
                   ) : (
                     <Tooltip
                       content={groupTitle}
-                      positioning={{ placement: "right" }}
+                      positioning={{
+                        placement: "right",
+                        offset: {
+                          mainAxis: 18,
+                        },
+                      }}
                     >
-                      <Center w={"20px"} h={"20px"}>
+                      <Center w={"20px"} h={"20px"} ml={"2px"}>
                         <Circle
                           w={"4px"}
                           h={"4px"}
@@ -96,6 +102,7 @@ export const VNavs = <TNavKey extends string>(props: VNavsProps<TNavKey>) => {
                     activeKey={activeKey}
                     activePathKeys={activePathKeys}
                     expanded={expanded}
+                    expandAll={expandAll}
                     onNavClick={onNavClick}
                     navNodeProps={navNodeProps}
                   />
@@ -117,6 +124,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
     activeKey,
     activePathKeys,
     expanded,
+    expandAll = false,
     onNavClick,
     depth = 0,
     isLastChild: _isLastChild = false,
@@ -152,7 +160,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
   const [isOpen, setIsOpen] = useState(isAncestorActive);
   const [prevIsAncestorActive, setPrevIsAncestorActive] =
     useState(isAncestorActive);
-  const opened = isOpen;
+  const opened = expandAll || isOpen;
 
   // Auto-open when newly became an active ancestor from outside
   if (!prevIsAncestorActive && isAncestorActive) {
@@ -212,32 +220,32 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
           openDelay={0}
         >
           <Menu.Trigger asChild>
-          <NavButton
-            aria-label={navTitle}
-            variant={"ghost"}
-            justifyContent={"center"}
-            w={"40px"}
-            color={
-              isActive || isAncestorActive
-                ? `${theme.colorPalette}.fg`
-                : undefined
-            }
-            _hover={{
-              bg: "bg.muted",
-              ...resolvedNavNodeProps._hover,
-            }}
-            {...resolvedNavNodeProps}
-          >
-            <NavIcon
-              expanded={false}
-              nav={nav}
+            <NavButton
+              aria-label={navTitle}
+              variant={"ghost"}
+              justifyContent={"center"}
+              w={"40px"}
               color={
                 isActive || isAncestorActive
                   ? `${theme.colorPalette}.fg`
-                  : "fg.muted"
+                  : undefined
               }
-            />
-          </NavButton>
+              _hover={{
+                bg: "bg.muted",
+                ...resolvedNavNodeProps._hover,
+              }}
+              {...resolvedNavNodeProps}
+            >
+              <NavIcon
+                expanded={false}
+                nav={nav}
+                color={
+                  isActive || isAncestorActive
+                    ? `${theme.colorPalette}.fg`
+                    : "fg.muted"
+                }
+              />
+            </NavButton>
           </Menu.Trigger>
         </Tooltip>
 
@@ -351,66 +359,66 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
             placement: "right",
           }}
         >
-        <NavButton
-          aria-expanded={opened}
-          size={"md"}
-          variant={"ghost"}
-          w={"full"}
-          h={"40px"}
-          rounded={isSmallViewport ? 0 : theme.radii.component}
-          bg={"transparent"}
-          color={
-            isActive || isAncestorActive
-              ? `${theme.colorPalette}.fg`
-              : undefined
-          }
-          _open={{
-            bg: "transparent",
-          }}
-          _expanded={{
-            bg: "transparent",
-          }}
-          _hover={{
-            bg: "bg.muted",
-            ...resolvedNavNodeProps._hover,
-          }}
-          {...resolvedNavNodeProps}
-        >
-          <NavIcon
-            nav={nav}
-            color={
-              isActive || isAncestorActive
-                ? `${theme.colorPalette}.fg`
-                : "fg.muted"
-            }
-          />
-
-          <P
-            fontWeight={isActive || isAncestorActive ? "semibold" : "medium"}
+          <NavButton
+            aria-expanded={opened}
+            size={"md"}
+            variant={"ghost"}
+            w={"full"}
+            h={"40px"}
+            rounded={isSmallViewport ? 0 : theme.radii.component}
+            bg={"transparent"}
             color={
               isActive || isAncestorActive
                 ? `${theme.colorPalette}.fg`
                 : undefined
             }
-            lineClamp={1}
-            noTooltip={true}
+            _open={{
+              bg: "transparent",
+            }}
+            _expanded={{
+              bg: "transparent",
+            }}
+            _hover={{
+              bg: "bg.muted",
+              ...resolvedNavNodeProps._hover,
+            }}
+            {...resolvedNavNodeProps}
           >
-            {navTitle}
-          </P>
+            <NavIcon
+              nav={nav}
+              color={
+                isActive || isAncestorActive
+                  ? `${theme.colorPalette}.fg`
+                  : "fg.muted"
+              }
+            />
 
-          <AppIcon
-            icon={ChevronDownIcon}
-            size={"sm"}
-            ml={"auto"}
-            color={
-              isActive || isAncestorActive
-                ? `${theme.colorPalette}.fg`
-                : "fg.muted"
-            }
-            transform={opened ? "rotate(180deg)" : undefined}
-            transition={"transform 150ms ease"}
-          />
-        </NavButton>
+            <P
+              fontWeight={isActive || isAncestorActive ? "semibold" : "medium"}
+              color={
+                isActive || isAncestorActive
+                  ? `${theme.colorPalette}.fg`
+                  : undefined
+              }
+              lineClamp={1}
+              noTooltip={true}
+            >
+              {navTitle}
+            </P>
+
+            <AppIcon
+              icon={ChevronDownIcon}
+              size={"sm"}
+              ml={"auto"}
+              color={
+                isActive || isAncestorActive
+                  ? `${theme.colorPalette}.fg`
+                  : "fg.muted"
+              }
+              transform={opened ? "rotate(180deg)" : undefined}
+              transition={"transform 150ms ease"}
+            />
+          </NavButton>
         </Tooltip>
       </Collapsible.Trigger>
 
@@ -470,7 +478,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
               h={`${activeChildIndex * 40 + 20}px`}
               overflow={"visible"}
               pointerEvents={"none"}
-              color={`${theme.colorPalette}.solid`}
+              color={`${theme.colorPalette}.fg`}
               zIndex={2}
             >
               <path

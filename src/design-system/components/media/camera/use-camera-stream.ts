@@ -113,9 +113,17 @@ export function useCameraStream(options: UseCameraStreamOptions): UseCameraStrea
         if (cancelled) return;
         const name = error instanceof DOMException ? error.name : "";
         const isDenied = name === "NotAllowedError" || name === "SecurityError";
+        const isNotFound =
+          name === "NotFoundError" ||
+          name === "DevicesNotFoundError" ||
+          name === "OverconstrainedError";
         setResult({
           key,
-          status: isDenied ? "permission-denied" : "error",
+          status: isDenied
+            ? "permission-denied"
+            : isNotFound
+              ? "unsupported"
+              : "error",
           stream: null,
           torchSupported: false,
         });

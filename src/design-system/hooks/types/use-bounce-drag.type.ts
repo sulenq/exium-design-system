@@ -14,6 +14,7 @@ export type UseBounceDragOptions<T extends HTMLElement = HTMLElement> = {
   directions?: UseBounceDragDirections;
   maxOffset?: number;
   damping?: number;
+  stretch?: boolean;
   onHold?: (isHolding: boolean) => void;
 };
 

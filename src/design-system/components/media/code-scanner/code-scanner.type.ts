@@ -1,4 +1,4 @@
-// src/design-system/components/media/qr-scanner/qr-scanner.type.ts
+// src/design-system/components/media/code-scanner/code-scanner.type.ts
 
 import type { CameraFacingMode } from "@/design-system/components/media/camera/camera.type";
 import type { BoxProps } from "@/design-system/components/layout/box/box.type";
@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 
 export type QrScanResult = {
   value: string;
-  /** Barcode format, e.g. "qr_code", or "manual" when typed. */
+  /** Barcode format, e.g. "qr_code". */
   format: string;
   /** `Date.now()` at detection; use it for rules such as "same animal within 10 s". */
   scannedAt: number;
@@ -14,7 +14,7 @@ export type QrScanResult = {
 
 export type QrScanValidation = { ok: true } | { ok: false; message: string };
 
-export type QrScannerStatus =
+export type CodeScannerStatus =
   | "requesting"
   | "scanning"
   | "success"
@@ -24,7 +24,7 @@ export type QrScannerStatus =
   | "unsupported"
   | "error";
 
-export type QrScannerManualEntry = {
+export type CodeScannerManualEntry = {
   /** Label of the manual input, e.g. "Kode QR". */
   label: string;
   placeholder?: string;
@@ -32,7 +32,7 @@ export type QrScannerManualEntry = {
   pattern?: RegExp;
 };
 
-export type QrScannerProps = Omit<BoxProps, "children" | "onError"> & {
+export type CodeScannerProps = Omit<BoxProps, "children" | "onError"> & {
   /** Called for every accepted scan (after `validate`). */
   onScan: (result: QrScanResult) => void;
   /** Called when `validate` refuses a scan. */
@@ -48,7 +48,7 @@ export type QrScannerProps = Omit<BoxProps, "children" | "onError"> & {
   /** Show a flashlight toggle when the device supports it. Default true. */
   torch?: boolean;
   /** Fallback for damaged or unreadable codes. */
-  manualEntry?: QrScannerManualEntry;
+  manualEntry?: CodeScannerManualEntry;
   facingMode?: CameraFacingMode;
   /** Stop decoding without closing the camera. */
   paused?: boolean;
@@ -63,7 +63,9 @@ export type QrScannerProps = Omit<BoxProps, "children" | "onError"> & {
 };
 
 export type BarcodeDetectorLike = {
-  detect: (source: CanvasImageSource) => Promise<Array<{ rawValue: string; format: string }>>;
+  detect: (
+    source: CanvasImageSource,
+  ) => Promise<Array<{ rawValue: string; format: string }>>;
 };
 
 export type NativeBarcodeDetector = {
