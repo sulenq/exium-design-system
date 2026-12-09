@@ -1,6 +1,6 @@
 // src/design-system/components/navigation/v-navs/v-navs.tsx
 
-import { Fragment, useMemo } from "react";
+import { Fragment, useId, useMemo, useState } from "react";
 
 import { Collapsible } from "@/design-system/components/disclosure/collapsible/collapsible";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
@@ -24,7 +24,6 @@ import { useIsSmallViewport } from "@/design-system/hooks/use-is-small-viewport"
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
 import { CaretDownIcon as ChevronDownIcon } from "@phosphor-icons/react";
-import { useState } from "react";
 import { Center } from "@/design-system/components/layout/center/center";
 
 export const VNavs = <TNavKey extends string>(props: VNavsProps<TNavKey>) => {
@@ -136,6 +135,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
 
   // Hooks
   const isSmallViewport = useIsSmallViewport();
+  const railTriggerId = useId();
 
   // Constants
   const nav = navs[node.key];
@@ -207,12 +207,14 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
   if (!expanded && hasChildren) {
     return (
       <Menu.Root
+        ids={{ trigger: railTriggerId }}
         positioning={{
           placement: "right-start",
           gutter: 8,
         }}
       >
         <Tooltip
+          ids={{ trigger: railTriggerId }}
           content={navTitle}
           positioning={{
             placement: "right",

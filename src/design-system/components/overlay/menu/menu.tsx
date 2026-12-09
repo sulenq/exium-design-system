@@ -11,6 +11,7 @@ import type {
 import { Portal } from "@/design-system/components/utilities/portal/portal";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { Menu as ChakraMenu } from "@chakra-ui/react";
+import { forwardRef } from "react";
 
 const MenuRoot = (props: MenuRootProps) => {
   const { positioning, ...restProps } = props;
@@ -23,9 +24,11 @@ const MenuRoot = (props: MenuRootProps) => {
   );
 };
 
-const MenuTrigger = (props: MenuTriggerProps) => {
-  return <ChakraMenu.Trigger asChild {...props} />;
-};
+const MenuTrigger = forwardRef<HTMLButtonElement, MenuTriggerProps>(
+  function MenuTrigger(props, ref) {
+    return <ChakraMenu.Trigger ref={ref} asChild {...props} />;
+  },
+);
 
 const MenuContextTrigger = (props: MenuContextTriggerProps) => {
   return <ChakraMenu.ContextTrigger asChild {...props} />;
