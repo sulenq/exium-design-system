@@ -21,7 +21,8 @@ export const TYPOGRAPHY_DOCS: Record<string, ComponentDocSpec> = {
       'import { P } from "@/design-system/components/typography/p/p";',
     component: P,
     defaultProps: {
-      children: "Exium Design System Typography Example",
+      children:
+        "Exium Design System Typography Example — Laporan_Keuangan_2026_Final.pdf",
       fontSize: "md",
       fontWeight: "normal",
       color: "fg.default",
@@ -71,7 +72,8 @@ export const TYPOGRAPHY_DOCS: Record<string, ComponentDocSpec> = {
     ],
     generateCode: (props) => {
       const childrenVal = String(
-        props.children || "Exium Design System Typography Example",
+        props.children ||
+          "Exium Design System Typography Example — Laporan_Keuangan_2026_Final.pdf",
       );
       const fsProp =
         props.fontSize && props.fontSize !== "md"
@@ -95,7 +97,7 @@ export const TYPOGRAPHY_DOCS: Record<string, ComponentDocSpec> = {
       return `<P${fsProp}${fwProp}${colorProp}${clampProp}${middleClampProp}>\n  {"${childrenVal}"}\n</P>`;
     },
     renderPlayground: (props) => (
-      <Box maxW={"300px"}>
+      <Box w={"full"} maxW={"260px"}>
         <P
           fontSize={
             (props.fontSize as "xs" | "sm" | "md" | "lg" | "xl" | "2xl") || "md"
@@ -110,7 +112,10 @@ export const TYPOGRAPHY_DOCS: Record<string, ComponentDocSpec> = {
             props.middleClamp ? Number(props.middleClamp) : undefined
           }
         >
-          {String(props.children || "Exium Design System Typography Example")}
+          {String(
+            props.children ||
+              "Exium Design System Typography Example — Laporan_Keuangan_2026_Final.pdf",
+          )}
         </P>
       </Box>
     ),
@@ -198,7 +203,7 @@ export const TYPOGRAPHY_DOCS: Record<string, ComponentDocSpec> = {
       'import { Heading } from "@/design-system/components/typography/heading/heading";',
     component: Heading,
     defaultProps: {
-      children: "Exium Design System Heading",
+      children: "Exium Design System Heading — Ringkasan_Laporan_2026_Final.pdf",
       fontSize: "xl",
       lineClamp: undefined,
       middleClamp: undefined,
@@ -238,7 +243,8 @@ export const TYPOGRAPHY_DOCS: Record<string, ComponentDocSpec> = {
     ],
     generateCode: (props) => {
       const childrenVal = String(
-        props.children || "Exium Design System Heading",
+        props.children ||
+          "Exium Design System Heading — Ringkasan_Laporan_2026_Final.pdf",
       );
       const fsProp =
         props.fontSize && props.fontSize !== "xl"
@@ -254,7 +260,7 @@ export const TYPOGRAPHY_DOCS: Record<string, ComponentDocSpec> = {
       return `<Heading${fsProp}${clampProp}${middleClampProp}>\n  {"${childrenVal}"}\n</Heading>`;
     },
     renderPlayground: (props) => (
-      <Box maxW={"320px"}>
+      <Box w={"full"} maxW={"280px"}>
         <Heading
           fontSize={
             (props.fontSize as "md" | "lg" | "xl" | "2xl" | "3xl") || "xl"
@@ -264,7 +270,10 @@ export const TYPOGRAPHY_DOCS: Record<string, ComponentDocSpec> = {
             props.middleClamp ? Number(props.middleClamp) : undefined
           }
         >
-          {String(props.children || "Exium Design System Heading")}
+          {String(
+            props.children ||
+              "Exium Design System Heading — Ringkasan_Laporan_2026_Final.pdf",
+          )}
         </Heading>
       </Box>
     ),
@@ -375,12 +384,17 @@ export const TYPOGRAPHY_DOCS: Record<string, ComponentDocSpec> = {
     importPath:
       'import { Url } from "@/design-system/components/typography/url/url";',
     component: Url,
-    defaultProps: { url: "https://ternaqin.com/q/7KX9M2QH", lineClamp: 1 },
+    defaultProps: {
+      url: "https://app.ternaqin.com/documents/2026/q4/reports/7KX9M2QH",
+      lineClamp: 1,
+      middleClamp: undefined,
+    },
     propsSpec: [
       {
         name: "url",
         type: "string | null",
-        defaultValue: "https://ternaqin.com/q/7KX9M2QH",
+        defaultValue:
+          "https://app.ternaqin.com/documents/2026/q4/reports/7KX9M2QH",
         description: "URL yang ditampilkan.",
         controlKind: "text",
       },
