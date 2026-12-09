@@ -1,6 +1,11 @@
 // src/design-system/components/typography/p/p.tsx
 
 import { Tooltip } from "@/design-system/components/overlay/tooltip/tooltip";
+import { MiddleClampContent } from "@/design-system/components/typography/utils/middle-clamp-content";
+import {
+  getMiddleClampElementProps,
+  splitMiddleClampText,
+} from "@/design-system/components/typography/utils/middle-clamp.utils";
 import { Span, Text } from "@chakra-ui/react";
 import parse, { domToReact, type DOMNode } from "html-react-parser";
 import { forwardRef } from "react";
@@ -16,16 +21,25 @@ export const P = forwardRef<HTMLParagraphElement, PProps>(
     const {
       children = "",
       lineClamp,
+      middleClamp,
       noTooltip = false,
       minW = 0,
       minWidth,
       ...restProps
     } = props;
 
+    // Derived Values
     const resolvedMinW = minWidth ?? minW;
+    const { isMiddleClamped, head, tail } = splitMiddleClampText(
+      children,
+      middleClamp,
+    );
+    const hasLineClamp =
+      !isMiddleClamped && lineClamp !== undefined && lineClamp !== null;
+    const isClamped = isMiddleClamped || hasLineClamp;
 
     const parsedContent =
-      typeof children === "string"
+      !isMiddleClamped && typeof children === "string"
         ? parse(children, {
             replace: (domNode) => {
               if (
@@ -48,23 +62,31 @@ export const P = forwardRef<HTMLParagraphElement, PProps>(
         ref={ref}
         as={"p"}
         wordBreak={
-          lineClamp
+          hasLineClamp
             ? Number(lineClamp) > 1
               ? "break-word"
               : "break-all"
-            : "break-word"
+            : isMiddleClamped
+              ? undefined
+              : "break-word"
         }
         fontFamily={"inherit"}
         fontWeight={"normal"}
-        lineClamp={lineClamp}
-        minW={lineClamp ? resolvedMinW : undefined}
+        lineClamp={hasLineClamp ? lineClamp : undefined}
+        minW={isClamped ? resolvedMinW : undefined}
+        {...getMiddleClampElementProps({
+          isMiddleClamped,
+          asProp: restProps.as,
+          textAlign: restProps.textAlign,
+        })}
         {...restProps}
       >
-        {parsedContent}
+        {!isMiddleClamped && parsedContent}
+        {isMiddleClamped && <MiddleClampContent head={head} tail={tail} />}
       </Text>
     );
 
-    if (lineClamp !== undefined && lineClamp !== null && !noTooltip) {
+    if (isClamped && !noTooltip) {
       return (
         <Tooltip
           content={children}

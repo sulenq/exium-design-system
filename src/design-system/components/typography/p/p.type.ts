@@ -7,6 +7,8 @@ export type PProps = TextProps & {
   target?: string;
   rel?: string;
   noTooltip?: boolean;
+  /** Keep N trailing characters visible while truncating the middle with ellipsis. */
+  middleClamp?: number;
 };
 
 export type TNumProps = {

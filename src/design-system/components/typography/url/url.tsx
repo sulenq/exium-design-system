@@ -15,6 +15,7 @@ export const Url = memo((props: UrlProps) => {
     isExternalLink = true,
     maxW = "280px",
     lineClamp = 1,
+    middleClamp,
     ...restProps
   } = props;
 
@@ -33,7 +34,8 @@ export const Url = memo((props: UrlProps) => {
         color={"fg.muted"}
         flex={1}
         lineClamp={lineClamp}
-        wordBreak={"break-all"}
+        middleClamp={middleClamp}
+        wordBreak={middleClamp ? undefined : "break-all"}
         _hover={
           isExternalLink
             ? {

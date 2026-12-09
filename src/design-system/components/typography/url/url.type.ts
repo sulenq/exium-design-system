@@ -8,4 +8,6 @@ export type UrlProps = Omit<StackProps, "children"> & {
   isExternalLink?: boolean;
   maxW?: StackProps["maxW"];
   lineClamp?: number;
+  /** Keep N trailing characters visible while truncating the middle with ellipsis. */
+  middleClamp?: number;
 };
