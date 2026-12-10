@@ -21,29 +21,29 @@ export function buildAssemblyPointObject(
   footing.position.y = 0.06;
 
   const pole = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.04, 0.04, 0.55, 12),
+    new THREE.CylinderGeometry(0.04, 0.04, 1.35, 12),
     brushedMetal,
   );
-  pole.position.y = 0.34;
+  pole.position.y = 0.72;
 
   const board = new THREE.Mesh(
     new THREE.BoxGeometry(0.62, 0.62, 0.06),
     emeraldMat,
   );
-  board.position.y = 0.68;
+  board.position.y = 1.6;
   board.castShadow = true;
 
   const inner = new THREE.Mesh(
     new THREE.BoxGeometry(0.5, 0.5, 0.07),
     whiteEnamel,
   );
-  inner.position.y = 0.68;
+  inner.position.y = 1.6;
 
   const core = new THREE.Mesh(
     new THREE.BoxGeometry(0.4, 0.4, 0.08),
     emeraldMat,
   );
-  core.position.y = 0.68;
+  core.position.y = 1.6;
 
   g.add(footing, pole, board, inner, core);
   return g;

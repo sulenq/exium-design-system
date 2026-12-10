@@ -179,6 +179,18 @@ export function buildFloorStructureGroup(
     group.add(zoneMesh);
   }
 
+  const plainFloorMat = new THREE.MeshStandardMaterial({
+    color: slabMat.color,
+    roughness: 0.78,
+    metalness: 0.06,
+  });
+
+  const wallTopCapMat = new THREE.MeshStandardMaterial({
+    color: opts.isDark ? 0x94a3b8 : 0x64748b,
+    roughness: 0.65,
+    metalness: 0.1,
+  });
+
   // 3. Shared materials for cutaway walls & always-visible frames
   const plinthMat = new THREE.MeshStandardMaterial({
     color: opts.isDark ? 0x64748b : 0xcbd5e1,
@@ -220,6 +232,7 @@ export function buildFloorStructureGroup(
         plinthMat,
         upperWallMat,
         frameMat,
+        topCapMat: wallTopCapMat,
         glassMat,
         isCutawayHidden,
         upperWallMeshes,
@@ -229,7 +242,7 @@ export function buildFloorStructureGroup(
 
   // 4. Stairs (simple wedge ramp)
   for (const stair of floor.stairs ?? []) {
-    addStairGroup(group, stair, floor.elevationY, plinthMat, slabMat);
+    addStairGroup(group, stair, floor.elevationY, plinthMat, plainFloorMat);
   }
 
   return { group, floorSurfaceMesh, upperWallMaterials, upperWallMeshes };
@@ -286,6 +299,7 @@ function addCutawayWallSegment(params: {
   plinthMat: THREE.MeshStandardMaterial;
   upperWallMat: THREE.MeshStandardMaterial;
   frameMat: THREE.MeshStandardMaterial;
+  topCapMat: THREE.MeshStandardMaterial;
   glassMat: THREE.MeshStandardMaterial;
   isCutawayHidden: boolean;
   upperWallMeshes: THREE.Mesh[];
@@ -296,6 +310,7 @@ function addCutawayWallSegment(params: {
     plinthMat,
     upperWallMat,
     frameMat,
+    topCapMat,
     glassMat,
     isCutawayHidden,
     upperWallMeshes,
@@ -470,6 +485,9 @@ function addCutawayWallSegment(params: {
     }
   }
 
+  // Subtle top cap on wall matching floor color
+  addBox(length, 0.03, t + 0.01, 0, h + 0.015, topCapMat, true);
+
   parent.add(wg);
 }
 
@@ -533,6 +551,26 @@ function addStairGroup(
   topFaceMesh.castShadow = false;
   topFaceMesh.receiveShadow = false;
   sg.add(topFaceMesh);
+
+  // Subtle horizontal step lines on the stair slope
+  const stepCount = Math.max(2, Math.floor(length / 0.35));
+  const linePts: THREE.Vector3[] = [];
+  for (let i = 1; i < stepCount; i++) {
+    const tRatio = i / stepCount;
+    const lx = -halfL + tRatio * length;
+    const ly = tRatio * effRise + 0.025;
+    linePts.push(
+      new THREE.Vector3(lx, ly, -stair.width / 2 + 0.03),
+      new THREE.Vector3(lx, ly, stair.width / 2 - 0.03),
+    );
+  }
+  const stepLinesGeo = new THREE.BufferGeometry().setFromPoints(linePts);
+  const stepLinesMat = new THREE.LineBasicMaterial({
+    color: 0x475569,
+    transparent: true,
+    opacity: 0.45,
+  });
+  sg.add(new THREE.LineSegments(stepLinesGeo, stepLinesMat));
 
   parent.add(sg);
 }

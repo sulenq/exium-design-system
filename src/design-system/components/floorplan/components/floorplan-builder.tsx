@@ -538,6 +538,7 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
               activePlacementType={activePlacementType}
               onSelectPlacementType={(t) => {
                 setActivePlacementType(t);
+                if (t) selectObject(null);
                 if (t) setActiveTool("select");
               }}
             />
@@ -585,7 +586,7 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
           )}
 
           {/* Floating Selection Mini-Toolbar */}
-          {editableObjects && selectedObject && (
+          {editableObjects && selectedObject && !activePlacementType && (
             <Box
               pos={"absolute"}
               top={3}
