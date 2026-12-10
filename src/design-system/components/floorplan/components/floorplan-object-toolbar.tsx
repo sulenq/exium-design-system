@@ -21,25 +21,27 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
   // Stores
   const { theme } = useThemeStore();
 
-  const surfaceLabel =
-    template?.mountSurface === "ceiling"
-      ? t["floorplan.surface_ceiling"]()
-      : template?.mountSurface === "wall"
-        ? t["floorplan.surface_wall"]()
-        : template?.mountSurface === "floor_or_wall"
-          ? object.attachedTo
-            ? t["floorplan.surface_wall"]()
-            : t["floorplan.surface_floor"]()
-          : t["floorplan.surface_floor"]();
+  const surfaceLabelMap: Record<string, () => string> = {
+    ceiling: t["floorplan.surface_ceiling"],
+    wall: t["floorplan.surface_wall"],
+    floor_or_wall: t["floorplan.surface_floor_or_wall"],
+    floor: t["floorplan.surface_floor"],
+  };
 
-  const supportedSurfaceLabel =
-    template?.mountSurface === "ceiling"
-      ? t["floorplan.surface_ceiling"]()
-      : template?.mountSurface === "wall"
-        ? t["floorplan.surface_wall"]()
-        : template?.mountSurface === "floor_or_wall"
-          ? t["floorplan.surface_floor_or_wall"]()
-          : t["floorplan.surface_floor"]();
+  const activeSurfaceKey =
+    template?.mountSurface === "floor_or_wall"
+      ? object.attachedTo
+        ? "wall"
+        : "floor"
+      : (template?.mountSurface ?? "floor");
+
+  const surfaceLabel = (
+    surfaceLabelMap[activeSurfaceKey] ?? surfaceLabelMap.floor
+  )();
+
+  const supportedSurfaceLabel = (
+    surfaceLabelMap[template?.mountSurface ?? "floor"] ?? surfaceLabelMap.floor
+  )();
 
   return (
     <HStack
@@ -54,7 +56,7 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
         {object.label || template?.label || object.type}
       </P>
 
-      <Badge variant={"subtle"} size={"sm"}>
+      <Badge>
         {surfaceLabel}
       </Badge>
 

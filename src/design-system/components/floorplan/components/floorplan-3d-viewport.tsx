@@ -283,6 +283,43 @@ export const Floorplan3DViewport = (props: Floorplan3DViewportProps) => {
     let lastGhostSnap: SnapSurfaceResult | null = null;
     let lastGhostType: string | null = null;
 
+    // Sims 4-style square floor drag indicator + filled caret pointing toward object face (+Z)
+    const dragIndicator = new THREE.Group();
+    const outerSq = new THREE.Shape();
+    outerSq.moveTo(-0.46, -0.46);
+    outerSq.lineTo(0.46, -0.46);
+    outerSq.lineTo(0.46, 0.46);
+    outerSq.lineTo(-0.46, 0.46);
+    outerSq.closePath();
+    const innerHole = new THREE.Path();
+    innerHole.moveTo(-0.38, -0.38);
+    innerHole.lineTo(0.38, -0.38);
+    innerHole.lineTo(0.38, 0.38);
+    innerHole.lineTo(-0.38, 0.38);
+    innerHole.closePath();
+    outerSq.holes.push(innerHole);
+    const dragSquareGeo = new THREE.ShapeGeometry(outerSq);
+    dragSquareGeo.rotateX(-Math.PI / 2);
+    const dragIndMat = new THREE.MeshBasicMaterial({
+      color: 0x10b981,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.9,
+      depthWrite: false,
+    });
+    const dragSquareMesh = new THREE.Mesh(dragSquareGeo, dragIndMat);
+    const caretShape = new THREE.Shape();
+    caretShape.moveTo(0, 0.78);
+    caretShape.lineTo(-0.16, 0.54);
+    caretShape.lineTo(0.16, 0.54);
+    caretShape.closePath();
+    const caretGeo = new THREE.ShapeGeometry(caretShape);
+    caretGeo.rotateX(Math.PI / 2);
+    const caretMesh = new THREE.Mesh(caretGeo, dragIndMat);
+    dragIndicator.add(dragSquareMesh, caretMesh);
+    dragIndicator.visible = false;
+    scene.add(dragIndicator);
+
     const updateMouseNDC = (e: PointerEvent) => {
       const rect = renderer.domElement.getBoundingClientRect();
       _rayMouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -404,6 +441,13 @@ export const Floorplan3DViewport = (props: Floorplan3DViewportProps) => {
             grp.position.set(snap.x, snap.y, snap.z);
             grp.rotation.y = snap.rotationY;
           }
+          dragIndicator.visible = true;
+          dragIndicator.position.set(
+            snap.x,
+            cur.activeFloor.elevationY + 0.025,
+            snap.z,
+          );
+          dragIndicator.rotation.y = snap.rotationY;
           updateAlignmentGuides(
             snap.mountMode === "wall" ? [] : aligned.guides,
             cur.activeFloor,
@@ -497,6 +541,7 @@ export const Floorplan3DViewport = (props: Floorplan3DViewportProps) => {
       if (draggingObj) {
         const finished = draggingObj;
         draggingObj = null;
+        dragIndicator.visible = false;
         controls.enabled = true;
         renderer.domElement.style.cursor = "grab";
         updateAlignmentGuides([], propsRef.current.activeFloor);
