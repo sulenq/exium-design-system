@@ -1,0 +1,246 @@
+// src/design-system/components/floorplan/components/floorplan-print-sheet.tsx
+
+import { Logo } from "@/design-system/components/branding/logo/logo";
+import { Box } from "@/design-system/components/layout/box/box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
+import { P } from "@/design-system/components/typography/p/p";
+import { PrintLayout } from "@/design-system/components/utilities/print-layout/print-layout";
+import { LegendShapeMark } from "@/design-system/components/floorplan/components/floorplan-legend";
+import { STATUS_COLORS_HEX } from "@/design-system/components/floorplan/constants/floorplan.constants";
+import type {
+  FloorplanObjectTemplate,
+  FloorplanPrintSheetProps,
+} from "@/design-system/components/floorplan/types/floorplan.type";
+import { clusterObjects2D } from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
+import { t } from "@/shared/libs/i18n";
+
+/**
+ * Renders 1 floor per A4 landscape page for physical/PDF printing.
+ */
+export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
+  // Props
+  const {
+    floors,
+    objects,
+    catalog,
+    legendColorBy,
+    title = t["floorplan.default_title"](),
+  } = props;
+
+  const templateMap = new Map<string, FloorplanObjectTemplate>();
+  for (const tpl of catalog) templateMap.set(tpl.type, tpl);
+
+  return (
+    <PrintLayout
+      pageSize={"A4"}
+      orientation={"landscape"}
+      columns={1}
+      margin={"0mm"}
+    >
+      {floors.map((floor, idx) => {
+        const floorObjs = objects.filter((o) => o.floorId === floor.id);
+        const clusters = clusterObjects2D(floorObjs);
+        const pad = 2;
+        const viewW = floor.width + pad * 2;
+        const viewH = floor.depth + pad * 2;
+        const isLast = idx === floors.length - 1;
+
+        return (
+          <VStack
+            key={floor.id}
+            w={"full"}
+            p={"12mm"}
+            bg={"#FFFFFF"}
+            color={"#0F172A"}
+            gap={3}
+            css={{
+              breakAfter: isLast ? "auto" : "page",
+              pageBreakAfter: isLast ? "auto" : "always",
+            }}
+          >
+            <HStack justify={"space-between"} align={"center"} w={"full"}>
+              <HStack gap={2} align={"center"}>
+                <Logo boxSize={18} />
+                <P fontWeight={"bold"} fontSize={"md"} color={"#0F172A"}>
+                  {`${title} — ${floor.name}`}
+                </P>
+              </HStack>
+              <P fontSize={"xs"} color={"#475569"}>
+                {`${floor.width}m × ${floor.depth}m · ${floorObjs.length} object`}
+              </P>
+            </HStack>
+
+            <Box
+              w={"full"}
+              h={"145mm"}
+              border={"1px solid #CBD5E1"}
+              bg={"white"}
+            >
+              <svg
+                viewBox={`${-viewW / 2} ${-viewH / 2} ${viewW} ${viewH}`}
+                style={{ width: "100%", height: "100%" }}
+              >
+                <rect
+                  x={-floor.width / 2}
+                  y={-floor.depth / 2}
+                  width={floor.width}
+                  height={floor.depth}
+                  fill={"#F8FAFC"}
+                  stroke={"#475569"}
+                  strokeWidth={0.14}
+                />
+
+                {(floor.stairs ?? []).map((st) => {
+                  const len = Math.hypot(st.x2 - st.x1, st.z2 - st.z1);
+                  const angle =
+                    (Math.atan2(st.z2 - st.z1, st.x2 - st.x1) * 180) / Math.PI;
+                  return (
+                    <g
+                      key={st.id}
+                      transform={`translate(${st.x1}, ${st.z1}) rotate(${angle})`}
+                    >
+                      <rect
+                        x={0}
+                        y={-st.width / 2}
+                        width={len}
+                        height={st.width}
+                        fill={"#E2E8F0"}
+                        stroke={"#475569"}
+                        strokeWidth={0.08}
+                      />
+                    </g>
+                  );
+                })}
+
+                {floor.segments.map((seg) => (
+                  <g key={seg.id}>
+                    <line
+                      x1={seg.x1}
+                      y1={seg.z1}
+                      x2={seg.x2}
+                      y2={seg.z2}
+                      stroke={seg.kind === "fence" ? "#64748B" : "#0F172A"}
+                      strokeWidth={seg.kind === "fence" ? 0.14 : 0.24}
+                      strokeDasharray={
+                        seg.kind === "fence" ? "0.28 0.2" : undefined
+                      }
+                      strokeLinecap={"round"}
+                    />
+                    {(seg.openings ?? []).map((op) => {
+                      const ox = seg.x1 + op.offsetRatio * (seg.x2 - seg.x1);
+                      const oz = seg.z1 + op.offsetRatio * (seg.z2 - seg.z1);
+                      const angle =
+                        (Math.atan2(seg.z2 - seg.z1, seg.x2 - seg.x1) * 180) /
+                        Math.PI;
+                      return (
+                        <rect
+                          key={op.id}
+                          transform={`translate(${ox}, ${oz}) rotate(${angle})`}
+                          x={-op.width / 2}
+                          y={-0.16}
+                          width={op.width}
+                          height={0.32}
+                          fill={op.kind === "door" ? "#FB923C" : "#38BDF8"}
+                          stroke={"#0F172A"}
+                          strokeWidth={0.05}
+                        />
+                      );
+                    })}
+                  </g>
+                ))}
+
+                {clusters.map((c) => (
+                  <g key={c.id}>
+                    {c.objects.map((obj, idx) => {
+                      const tpl = templateMap.get(obj.type);
+                      const color =
+                        legendColorBy === "category"
+                          ? (tpl?.color ?? "#3B82F6")
+                          : STATUS_COLORS_HEX[obj.status ?? "normal"];
+                      const stepZ = 0.42;
+                      const offsetZ =
+                        c.objects.length > 1
+                          ? -((idx - (c.objects.length - 1) / 2) * stepZ)
+                          : 0;
+                      const r = 0.4;
+                      const shape = tpl?.shape ?? "circle";
+                      return (
+                        <g
+                          key={obj.id}
+                          transform={`translate(${c.x}, ${c.z + offsetZ})`}
+                        >
+                          {shape === "square" && (
+                            <rect
+                              x={-r}
+                              y={-r}
+                              width={r * 2}
+                              height={r * 2}
+                              rx={0.08}
+                              fill={color}
+                              stroke={"#FFFFFF"}
+                              strokeWidth={0.1}
+                            />
+                          )}
+                          {shape === "triangle" && (
+                            <polygon
+                              points={`0,${-r * 1.1} ${r * 1.05},${r * 0.9} ${-r * 1.05},${r * 0.9}`}
+                              fill={color}
+                              stroke={"#FFFFFF"}
+                              strokeWidth={0.1}
+                            />
+                          )}
+                          {shape === "diamond" && (
+                            <polygon
+                              points={`0,${-r * 1.15} ${r * 1.15},0 0,${r * 1.15} ${-r * 1.15},0`}
+                              fill={color}
+                              stroke={"#FFFFFF"}
+                              strokeWidth={0.1}
+                            />
+                          )}
+                          {shape === "hexagon" && (
+                            <polygon
+                              points={`0,${-r} ${(r * 0.87).toFixed(2)},${(-r * 0.5).toFixed(2)} ${(r * 0.87).toFixed(2)},${(r * 0.5).toFixed(2)} 0,${r} ${(-r * 0.87).toFixed(2)},${(r * 0.5).toFixed(2)} ${(-r * 0.87).toFixed(2)},${(-r * 0.5).toFixed(2)}`}
+                              fill={color}
+                              stroke={"#FFFFFF"}
+                              strokeWidth={0.1}
+                            />
+                          )}
+                          {shape === "circle" && (
+                            <circle
+                              r={r}
+                              fill={color}
+                              stroke={"#FFFFFF"}
+                              strokeWidth={0.1}
+                            />
+                          )}
+                        </g>
+                      );
+                    })}
+                  </g>
+                ))}
+              </svg>
+            </Box>
+
+            <HStack gap={3} wrap={"wrap"} w={"full"}>
+              {catalog.map((tpl) => (
+                <HStack key={tpl.type} gap={1} align={"center"}>
+                  <LegendShapeMark
+                    shape={tpl.shape}
+                    color={tpl.color ?? "#475569"}
+                    size={10}
+                  />
+                  <P fontSize={"2xs"} color={"#0F172A"}>
+                    {tpl.label}
+                  </P>
+                </HStack>
+              ))}
+            </HStack>
+          </VStack>
+        );
+      })}
+    </PrintLayout>
+  );
+};

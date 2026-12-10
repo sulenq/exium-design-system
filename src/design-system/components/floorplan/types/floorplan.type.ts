@@ -1,0 +1,294 @@
+// src/design-system/components/floorplan/types/floorplan.type.ts
+
+import type { ReactNode } from "react";
+import type * as THREE from "three";
+
+export type FloorplanViewMode = "2d" | "3d";
+export type Floorplan3DDisplayMode = "single" | "all";
+export type FloorplanLegendColorBy = "status" | "category";
+
+export type Floorplan2DTool =
+  | "select"
+  | "wall"
+  | "door"
+  | "window"
+  | "fence"
+  | "stair";
+
+export type StructureSegmentKind = "wall" | "fence";
+export type WallOpeningKind = "door" | "window";
+
+export type WallOpening2D = {
+  id: string;
+  kind: WallOpeningKind;
+  /** Center position along segment (0..1). */
+  offsetRatio: number;
+  /** Custom opening width in meters (configured in 2D). */
+  width: number;
+};
+
+export type FloorStructureSegment2D = {
+  id: string;
+  kind: StructureSegmentKind;
+  x1: number;
+  z1: number;
+  x2: number;
+  z2: number;
+  openings?: WallOpening2D[];
+};
+
+export type FloorStair2D = {
+  id: string;
+  /** Foot of the stair (start). */
+  x1: number;
+  z1: number;
+  /** Top of the stair (end). */
+  x2: number;
+  z2: number;
+  width: number;
+  elevationStart: number;
+  elevationEnd: number;
+};
+
+export type FloorZone2D = {
+  id: string;
+  name: string;
+  color: string;
+  x: number;
+  z: number;
+  width: number;
+  depth: number;
+};
+
+export type FloorPlanData = {
+  id: string;
+  name: string;
+  level: number;
+  elevationY: number;
+  width: number;
+  depth: number;
+  floorColor?: string;
+  segments: FloorStructureSegment2D[];
+  stairs?: FloorStair2D[];
+  zones?: FloorZone2D[];
+};
+
+export type ObjectMountSurface =
+  | "floor"
+  | "wall"
+  | "ceiling"
+  | "floor_or_wall";
+
+export type ObjectFaceAxis = "+z" | "-z" | "+x" | "-x";
+
+export type ObjectLegendShape =
+  | "circle"
+  | "square"
+  | "triangle"
+  | "diamond"
+  | "hexagon";
+
+export type FloorplanObjectStatus =
+  | "normal"
+  | "warning"
+  | "critical"
+  | "offline";
+
+export type FloorplanObjectSize = {
+  width: number;
+  height: number;
+  depth: number;
+};
+
+export type FloorplanObjectBuildProps = {
+  statusColor: number;
+  isSelected: boolean;
+  isGhost: boolean;
+  isDark: boolean;
+};
+
+export type FloorplanObjectBuilder = (
+  props: FloorplanObjectBuildProps,
+) => THREE.Group;
+
+export type FloorplanObjectTemplate = {
+  type: string;
+  label: string;
+  category?: string;
+  mountSurface: ObjectMountSurface;
+  faceAxis?: ObjectFaceAxis;
+  mountHeight?: number;
+  shape: ObjectLegendShape;
+  icon?: ReactNode;
+  color?: string;
+  defaultSize?: FloorplanObjectSize;
+  modelUrl?: string;
+  renderObject3D?: (
+    obj: PlacedFloorplanObject,
+    template: FloorplanObjectTemplate,
+    buildProps: FloorplanObjectBuildProps,
+  ) => THREE.Object3D;
+};
+
+export type ObjectAttachment = {
+  kind: "wall" | "stair";
+  id: string;
+  offsetRatio: number;
+  /** +1 or -1 side relative to segment normal. */
+  side: 1 | -1;
+};
+
+export type PlacedFloorplanObject = {
+  id: string;
+  floorId: string;
+  type: string;
+  label?: string;
+  x: number;
+  y: number;
+  z: number;
+  rotationY?: number;
+  status?: FloorplanObjectStatus;
+  attachedTo?: ObjectAttachment;
+  unattached?: boolean;
+  meta?: Record<string, unknown>;
+};
+
+export type Floorplan2DCluster = {
+  id: string;
+  x: number;
+  z: number;
+  objects: PlacedFloorplanObject[];
+};
+
+export type WallExtrusionMetrics = {
+  length: number;
+  centerX: number;
+  centerZ: number;
+  angleY: number;
+  dx: number;
+  dz: number;
+};
+
+export type SnapSurfaceResult = {
+  valid: boolean;
+  x: number;
+  y: number;
+  z: number;
+  rotationY: number;
+  attachedTo?: ObjectAttachment;
+  mountMode: "floor" | "wall" | "ceiling";
+};
+
+export type AlignmentGuide2D = {
+  axis: "x" | "z";
+  value: number;
+};
+
+export type FloorplanBuilderProps = {
+  floors?: FloorPlanData[];
+  defaultFloors?: FloorPlanData[];
+  onFloorsChange?: (floors: FloorPlanData[]) => void;
+
+  objects?: PlacedFloorplanObject[];
+  defaultObjects?: PlacedFloorplanObject[];
+  onObjectsChange?: (objects: PlacedFloorplanObject[]) => void;
+
+  catalog?: FloorplanObjectTemplate[];
+  activeFloorId?: string;
+  onActiveFloorChange?: (floorId: string) => void;
+
+  selectedObjectId?: string | null;
+  onSelectedObjectChange?: (objectId: string | null) => void;
+
+  /** Locks the entire builder to view-only mode (hides View Only toggle). */
+  readOnly?: boolean;
+  canEditStructure?: boolean;
+  canEditObjects?: boolean;
+
+  /** Controlled or uncontrolled View Only toggle when user has edit permission. */
+  viewOnly?: boolean;
+  defaultViewOnly?: boolean;
+  onViewOnlyChange?: (viewOnly: boolean) => void;
+
+  defaultViewMode?: FloorplanViewMode;
+  legendColorBy?: FloorplanLegendColorBy;
+  gridSnapStep?: number;
+  title?: string;
+  height?: string | number;
+};
+
+export type Floorplan2DViewProps = {
+  floor: FloorPlanData;
+  objects: PlacedFloorplanObject[];
+  catalog: FloorplanObjectTemplate[];
+  selectedObjectId: string | null;
+  activeTool: Floorplan2DTool;
+  activePlacementType: string | null;
+  editableStructure: boolean;
+  editableObjects: boolean;
+  openingWidth: number;
+  legendColorBy: FloorplanLegendColorBy;
+  gridSnapStep: number;
+  blueprintUrl?: string | null;
+  onSelectObject: (objectId: string | null) => void;
+  onFloorChange: (nextFloor: FloorPlanData) => void;
+  onPlaceObject: (
+    type: string,
+    coords: { x: number; z: number },
+  ) => void;
+  onMoveObject: (
+    objectId: string,
+    coords: { x: number; z: number },
+  ) => void;
+  onUndoStructure?: () => void;
+};
+
+export type Floorplan3DViewportProps = {
+  floors: FloorPlanData[];
+  activeFloorId: string;
+  objects: PlacedFloorplanObject[];
+  catalog: FloorplanObjectTemplate[];
+  selectedObjectId: string | null;
+  activePlacementType: string | null;
+  editableObjects: boolean;
+  gridSnapStep: number;
+  onSelectFloor: (floorId: string) => void;
+  onSelectObject: (objectId: string | null) => void;
+  onPlaceObject: (
+    type: string,
+    snapResult: SnapSurfaceResult,
+    keepPlacementMode?: boolean,
+  ) => void;
+  onMoveObject: (objectId: string, snapResult: SnapSurfaceResult) => void;
+  onCancelPlacement: () => void;
+};
+
+export type FloorplanObjectPaletteProps = {
+  catalog: FloorplanObjectTemplate[];
+  activePlacementType: string | null;
+  onSelectPlacementType: (type: string | null) => void;
+};
+
+export type FloorplanObjectToolbarProps = {
+  object: PlacedFloorplanObject;
+  template?: FloorplanObjectTemplate;
+  onDuplicate: (objectId: string) => void;
+  onDelete: (objectId: string) => void;
+  onClose: () => void;
+};
+
+export type FloorplanLegendProps = {
+  catalog: FloorplanObjectTemplate[];
+  objects: PlacedFloorplanObject[];
+  colorBy: FloorplanLegendColorBy;
+  hiddenTypes?: Record<string, boolean>;
+  onToggleType?: (type: string) => void;
+};
+
+export type FloorplanPrintSheetProps = {
+  floors: FloorPlanData[];
+  objects: PlacedFloorplanObject[];
+  catalog: FloorplanObjectTemplate[];
+  legendColorBy: FloorplanLegendColorBy;
+  title?: string;
+};

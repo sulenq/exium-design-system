@@ -27,16 +27,7 @@ export const buttonRecipe = defineRecipe({
         isolation: "isolate",
         bg: "colorPalette.solid",
         color: "colorPalette.contrast",
-        boxShadow: "inset 0 1px 0 0 rgba(255, 255, 255, 0.35)",
-        _after: {
-          content: '""',
-          position: "absolute",
-          inset: "0",
-          borderRadius: "inherit",
-          pointerEvents: "none",
-          background:
-            "radial-gradient(ellipse 80% 45% at 50% 105%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 70%)",
-        },
+        // boxShadow: "inset 0 1px 0 0 rgba(255, 255, 255, 0.35)",
       },
       subtle: {
         bg: "colorPalette.subtle",

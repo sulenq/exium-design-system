@@ -1,0 +1,881 @@
+// src/design-system/components/floorplan/components/floorplan-3d-viewport.tsx
+
+import { Button, IconButton } from "@/design-system/components/button/button/button";
+import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
+import { Box } from "@/design-system/components/layout/box/box";
+import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
+import { P } from "@/design-system/components/typography/p/p";
+import { useColorMode } from "@/design-system/hooks/use-color-mode";
+import { useThemeStore } from "@/design-system/stores/theme-store";
+import { t } from "@/shared/libs/i18n";
+import {
+  DEFAULT_GRID_SNAP_STEP,
+} from "@/design-system/components/floorplan/constants/floorplan.constants";
+import type {
+  FloorPlanData,
+  Floorplan3DViewportProps,
+  FloorplanObjectTemplate,
+  PlacedFloorplanObject,
+  SnapSurfaceResult,
+} from "@/design-system/components/floorplan/types/floorplan.type";
+import { buildPlacedObjectGroup } from "@/design-system/components/floorplan/utils/floorplan-3d-object.utils";
+import { buildFloorStructureGroup } from "@/design-system/components/floorplan/utils/floorplan-3d-structure.utils";
+import {
+  computeAlignmentSnap,
+  getStairwellHolesForFloor,
+  resolveObjectSurfacePlacement,
+} from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
+import {
+  ArrowCounterClockwiseIcon,
+  ArrowDownIcon,
+  CrosshairIcon,
+  MinusSquareIcon,
+  SquareHalfIcon,
+  WallIcon,
+} from "@phosphor-icons/react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const _rayMouse = new THREE.Vector2();
+const _hitPoint = new THREE.Vector3();
+
+function detectSoftwareWebGL(): boolean {
+  try {
+    const canvas = document.createElement("canvas");
+    const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
+    if (!gl) return true;
+    const ext = gl.getExtension("WEBGL_debug_renderer_info");
+    const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
+    const gpu = String(gl.getParameter(param) || "");
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+  } catch {
+    return true;
+  }
+}
+
+export const Floorplan3DViewport = (props: Floorplan3DViewportProps) => {
+  // Props
+  const {
+    floors,
+    activeFloorId,
+    objects,
+    catalog,
+    selectedObjectId,
+    activePlacementType,
+    editableObjects,
+    gridSnapStep = DEFAULT_GRID_SNAP_STEP,
+    onSelectFloor,
+    onSelectObject,
+    onPlaceObject,
+    onMoveObject,
+    onCancelPlacement,
+  } = props;
+
+  // Stores & Hooks
+  const { theme } = useThemeStore();
+  const { colorMode } = useColorMode();
+  const isDark = colorMode === "dark";
+
+  // Refs
+  const mountRef = useRef<HTMLDivElement | null>(null);
+  const engineRef = useRef<{
+    renderer: THREE.WebGLRenderer;
+    scene: THREE.Scene;
+    camera: THREE.PerspectiveCamera;
+    controls: OrbitControls;
+    structureRoot: THREE.Group;
+    objectsRoot: THREE.Group;
+    ghostRoot: THREE.Group;
+    guidesRoot: THREE.Group;
+    upperWallMaterials: THREE.MeshStandardMaterial[];
+    upperWallMeshes: THREE.Mesh[];
+    objectHitboxes: THREE.Mesh[];
+    objectGroups: Map<string, THREE.Group>;
+    requestRender: () => void;
+    setTopDownView: () => void;
+    resetView: () => void;
+  } | null>(null);
+
+  // States
+  const [wallVisibility, setWallVisibility] = useState<
+    "full" | "transparent" | "none"
+  >("full");
+  const wallOpacity =
+    wallVisibility === "full" ? 1 : wallVisibility === "transparent" ? 0.35 : 0;
+  const [webglError] = useState(() => {
+    try {
+      const canvas = document.createElement("canvas");
+      const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
+      if (!gl) return true;
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      return false;
+    } catch {
+      return true;
+    }
+  });
+
+  // Derived Values
+  const activeFloor = useMemo(
+    () => floors.find((f) => f.id === activeFloorId) || floors[0],
+    [floors, activeFloorId],
+  );
+
+  const templateMap = useMemo(() => {
+    const m = new Map<string, FloorplanObjectTemplate>();
+    for (const tpl of catalog) m.set(tpl.type, tpl);
+    return m;
+  }, [catalog]);
+
+  const propsRef = useRef({
+    floors,
+    activeFloor,
+    objects,
+    templateMap,
+    selectedObjectId,
+    activePlacementType,
+    editableObjects,
+    gridSnapStep,
+    isDark,
+    onSelectObject,
+    onPlaceObject,
+    onMoveObject,
+    onCancelPlacement,
+  });
+
+  useEffect(() => {
+    propsRef.current = {
+      floors,
+      activeFloor,
+      objects,
+      templateMap,
+      selectedObjectId,
+      activePlacementType,
+      editableObjects,
+      gridSnapStep,
+      isDark,
+      onSelectObject,
+      onPlaceObject,
+      onMoveObject,
+      onCancelPlacement,
+    };
+  });
+
+  // Effect 1: Mount WebGLRenderer & Scene ONCE
+  useEffect(() => {
+    const container = mountRef.current;
+    if (!container) return;
+
+    const isSoftwareGl = detectSoftwareWebGL();
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: !isSoftwareGl,
+        powerPreference: "high-performance",
+      });
+    } catch {
+      return;
+    }
+
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+    renderer.setPixelRatio(
+      isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2),
+    );
+    renderer.shadowMap.enabled = !isSoftwareGl;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const width = Math.max(container.clientWidth, 320);
+    const height = Math.max(container.clientHeight, 320);
+    renderer.setSize(width, height);
+    renderer.domElement.style.display = "block";
+    renderer.domElement.style.width = "100%";
+    renderer.domElement.style.height = "100%";
+    container.innerHTML = "";
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const bgHex = propsRef.current.isDark ? 0x0f172a : 0xdce4ee;
+    scene.background = new THREE.Color(bgHex);
+    scene.fog = new THREE.Fog(bgHex, 52, 130);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = envTex;
+    pmrem.dispose();
+
+    const hemi = new THREE.HemisphereLight(0xdbeafe, 0x94a3b8, 0.72);
+    scene.add(hemi);
+
+    const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.5);
+    keyLight.position.set(22, 34, 18);
+    keyLight.castShadow = !isSoftwareGl;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.camera.left = -24;
+    keyLight.shadow.camera.right = 24;
+    keyLight.shadow.camera.top = 24;
+    keyLight.shadow.camera.bottom = -24;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.5);
+    rimLight.position.set(-20, 14, -18);
+    scene.add(rimLight);
+
+    const grid = new THREE.GridHelper(48, 24, 0x64748b, 0x94a3b8);
+    grid.position.y = -0.36;
+    (grid.material as THREE.Material).transparent = true;
+    (grid.material as THREE.Material).opacity = 0.55;
+    scene.add(grid);
+
+    const structureRoot = new THREE.Group();
+    const objectsRoot = new THREE.Group();
+    const ghostRoot = new THREE.Group();
+    const guidesRoot = new THREE.Group();
+    scene.add(structureRoot, objectsRoot, ghostRoot, guidesRoot);
+
+    const camera = new THREE.PerspectiveCamera(40, width / height, 0.2, 220);
+    const initY = propsRef.current.activeFloor?.elevationY ?? 0;
+    camera.position.set(18, initY + 17, 20);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = !isSoftwareGl;
+    controls.dampingFactor = 0.08;
+    controls.maxPolarAngle = Math.PI / 2 - 0.04;
+    controls.minDistance = 5;
+    controls.maxDistance = 72;
+    controls.screenSpacePanning = false;
+    controls.mouseButtons = {
+      LEFT: THREE.MOUSE.PAN,
+      MIDDLE: THREE.MOUSE.DOLLY,
+      RIGHT: THREE.MOUSE.ROTATE,
+    };
+    controls.target.set(0, initY + 0.8, 0);
+    controls.update();
+
+    let frameId = 0;
+    let disposed = false;
+    let renderQueued = false;
+
+    const requestRender = () => {
+      if (disposed || renderQueued) return;
+      renderQueued = true;
+      frameId = requestAnimationFrame(() => {
+        renderQueued = false;
+        if (disposed) return;
+        controls.update();
+        renderer.render(scene, camera);
+      });
+    };
+
+    controls.addEventListener("change", requestRender);
+
+    // Raycasting & Sims-lite direct drag state
+    const raycaster = new THREE.Raycaster();
+    let pointerDownXY = { x: 0, y: 0 };
+    let draggingObj: {
+      object: PlacedFloorplanObject;
+      template: FloorplanObjectTemplate;
+      lastSnap: SnapSurfaceResult;
+    } | null = null;
+    let lastGhostSnap: SnapSurfaceResult | null = null;
+    let lastGhostType: string | null = null;
+
+    const updateMouseNDC = (e: PointerEvent) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      _rayMouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      _rayMouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    };
+
+    const raycastFloorPlane = (floorY: number) => {
+      raycaster.setFromCamera(_rayMouse, camera);
+      const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -floorY);
+      return raycaster.ray.intersectPlane(plane, _hitPoint);
+    };
+
+    const updateAlignmentGuides = (guides: { axis: "x" | "z"; value: number }[], floor: FloorPlanData) => {
+      while (guidesRoot.children.length > 0) {
+        guidesRoot.remove(guidesRoot.children[0]);
+      }
+      if (guides.length === 0) return;
+      const mat = new THREE.LineBasicMaterial({
+        color: 0xea580c,
+        transparent: true,
+        opacity: 0.75,
+      });
+      for (const g of guides) {
+        const pts =
+          g.axis === "x"
+            ? [
+                new THREE.Vector3(g.value, floor.elevationY + 0.04, -floor.depth / 2),
+                new THREE.Vector3(g.value, floor.elevationY + 0.04, floor.depth / 2),
+              ]
+            : [
+                new THREE.Vector3(-floor.width / 2, floor.elevationY + 0.04, g.value),
+                new THREE.Vector3(floor.width / 2, floor.elevationY + 0.04, g.value),
+              ];
+        const line = new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints(pts),
+          mat,
+        );
+        guidesRoot.add(line);
+      }
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.button !== 0) return;
+      pointerDownXY = { x: e.clientX, y: e.clientY };
+
+      const cur = propsRef.current;
+      const eng = engineRef.current;
+      if (!eng || !cur.editableObjects || cur.activePlacementType) return;
+
+      updateMouseNDC(e);
+      raycaster.setFromCamera(_rayMouse, camera);
+      const hits = raycaster.intersectObjects(eng.objectHitboxes, false);
+      if (hits.length > 0) {
+        const objId = hits[0].object.userData.objectId as string;
+        const foundObj = cur.objects.find((o) => o.id === objId);
+        const tpl = foundObj ? cur.templateMap.get(foundObj.type) : undefined;
+        if (foundObj && tpl) {
+          controls.enabled = false;
+          renderer.domElement.style.cursor = "grabbing";
+          cur.onSelectObject(foundObj.id);
+          draggingObj = {
+            object: foundObj,
+            template: tpl,
+            lastSnap: {
+              valid: true,
+              x: foundObj.x,
+              y: foundObj.y,
+              z: foundObj.z,
+              rotationY: foundObj.rotationY ?? 0,
+              attachedTo: foundObj.attachedTo,
+              mountMode:
+                tpl.mountSurface === "ceiling"
+                  ? "ceiling"
+                  : foundObj.attachedTo
+                    ? "wall"
+                    : "floor",
+            },
+          };
+        }
+      }
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      const cur = propsRef.current;
+      const eng = engineRef.current;
+      if (!eng || !cur.activeFloor) return;
+
+      updateMouseNDC(e);
+
+      // 1. Direct Drag (Sims-lite 60fps)
+      if (draggingObj) {
+        const hit = raycastFloorPlane(cur.activeFloor.elevationY);
+        if (!hit) return;
+
+        const floorObjs = cur.objects.filter(
+          (o) => o.floorId === cur.activeFloor.id,
+        );
+        const aligned = computeAlignmentSnap({
+          x: hit.x,
+          z: hit.z,
+          floorObjects: floorObjs,
+          excludeObjectId: draggingObj.object.id,
+        });
+
+        const snap = resolveObjectSurfacePlacement({
+          x: aligned.x,
+          z: aligned.z,
+          floor: cur.activeFloor,
+          template: draggingObj.template,
+          gridSnapStep: cur.gridSnapStep,
+          disableSnap: e.altKey,
+          stairwellHoles: getStairwellHolesForFloor(cur.activeFloor, cur.floors),
+        });
+
+        if (snap.valid) {
+          draggingObj.lastSnap = snap;
+          const grp = eng.objectGroups.get(draggingObj.object.id);
+          if (grp) {
+            grp.position.set(snap.x, snap.y, snap.z);
+            grp.rotation.y = snap.rotationY;
+          }
+          updateAlignmentGuides(
+            snap.mountMode === "wall" ? [] : aligned.guides,
+            cur.activeFloor,
+          );
+          requestRender();
+        }
+        return;
+      }
+
+      // 2. Ghost Preview during Placement Mode
+      if (cur.editableObjects && cur.activePlacementType) {
+        const tpl = cur.templateMap.get(cur.activePlacementType);
+        if (!tpl) return;
+
+        const hit = raycastFloorPlane(cur.activeFloor.elevationY);
+        if (!hit) return;
+
+        const snap = resolveObjectSurfacePlacement({
+          x: hit.x,
+          z: hit.z,
+          floor: cur.activeFloor,
+          template: tpl,
+          gridSnapStep: cur.gridSnapStep,
+          disableSnap: e.altKey,
+          stairwellHoles: getStairwellHolesForFloor(cur.activeFloor, cur.floors),
+        });
+
+        const validChanged = lastGhostSnap?.valid !== snap.valid;
+        lastGhostSnap = snap;
+
+        if (
+          ghostRoot.children.length === 0 ||
+          lastGhostType !== tpl.type ||
+          validChanged
+        ) {
+          while (ghostRoot.children.length > 0) {
+            ghostRoot.remove(ghostRoot.children[0]);
+          }
+          const { group: ghostGrp } = buildPlacedObjectGroup({
+            object: {
+              id: "__ghost__",
+              floorId: cur.activeFloor.id,
+              type: tpl.type,
+              x: snap.x,
+              y: snap.y,
+              z: snap.z,
+              rotationY: snap.rotationY,
+            },
+            template: tpl,
+            isSelected: false,
+            isGhost: true,
+            isGhostValid: snap.valid,
+            isDark: cur.isDark,
+          });
+          ghostRoot.add(ghostGrp);
+          lastGhostType = tpl.type;
+        }
+
+        const activeGhost = ghostRoot.children[0];
+        if (activeGhost) {
+          activeGhost.position.set(snap.x, snap.y, snap.z);
+          activeGhost.rotation.y = snap.rotationY;
+        }
+        renderer.domElement.style.cursor = snap.valid
+          ? "crosshair"
+          : "not-allowed";
+        requestRender();
+        return;
+      }
+
+      // Clear stale ghost if placement mode exited
+      if (ghostRoot.children.length > 0) {
+        while (ghostRoot.children.length > 0) {
+          ghostRoot.remove(ghostRoot.children[0]);
+        }
+        lastGhostType = null;
+        lastGhostSnap = null;
+        requestRender();
+      }
+
+      // Hover cursor feedback over objects
+      raycaster.setFromCamera(_rayMouse, camera);
+      const hits = raycaster.intersectObjects(eng.objectHitboxes, false);
+      renderer.domElement.style.cursor =
+        hits.length > 0 && cur.editableObjects ? "grab" : "default";
+    };
+
+    const onPointerUp = (e: PointerEvent) => {
+      if (e.button !== 0) return;
+
+      if (draggingObj) {
+        const finished = draggingObj;
+        draggingObj = null;
+        controls.enabled = true;
+        renderer.domElement.style.cursor = "grab";
+        updateAlignmentGuides([], propsRef.current.activeFloor);
+        propsRef.current.onMoveObject(finished.object.id, finished.lastSnap);
+        requestRender();
+        return;
+      }
+
+      const moved = Math.hypot(
+        e.clientX - pointerDownXY.x,
+        e.clientY - pointerDownXY.y,
+      );
+      if (moved > 5) return;
+
+      const cur = propsRef.current;
+      const eng = engineRef.current;
+      if (!eng || !cur.activeFloor) return;
+
+      // Place object on click
+      if (
+        cur.editableObjects &&
+        cur.activePlacementType &&
+        lastGhostSnap?.valid
+      ) {
+        cur.onPlaceObject(cur.activePlacementType, lastGhostSnap, e.shiftKey);
+        return;
+      }
+
+      // Select object or deselect on empty floor
+      updateMouseNDC(e);
+      raycaster.setFromCamera(_rayMouse, camera);
+      const hits = raycaster.intersectObjects(eng.objectHitboxes, false);
+      if (hits.length > 0) {
+        cur.onSelectObject(hits[0].object.userData.objectId as string);
+      } else {
+        cur.onSelectObject(null);
+      }
+    };
+
+    const el = renderer.domElement;
+    el.addEventListener("pointerdown", onPointerDown);
+    el.addEventListener("pointermove", onPointerMove);
+    el.addEventListener("pointerup", onPointerUp);
+    el.addEventListener("contextmenu", (ev) => ev.preventDefault());
+
+    const resizeObserver = new ResizeObserver(() => {
+      if (disposed || !container) return;
+      const w = Math.max(container.clientWidth, 280);
+      const h = Math.max(container.clientHeight, 260);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      requestRender();
+    });
+    resizeObserver.observe(container);
+
+    const setTopDownView = () => {
+      const y = propsRef.current.activeFloor?.elevationY ?? 0;
+      controls.target.set(0, y, 0);
+      camera.position.set(0, y + 26, 0.01);
+      controls.update();
+      requestRender();
+    };
+
+    const resetView = () => {
+      const y = propsRef.current.activeFloor?.elevationY ?? 0;
+      controls.target.set(0, y + 0.8, 0);
+      camera.position.set(18, y + 17, 20);
+      controls.update();
+      requestRender();
+    };
+
+    engineRef.current = {
+      renderer,
+      scene,
+      camera,
+      controls,
+      structureRoot,
+      objectsRoot,
+      ghostRoot,
+      guidesRoot,
+      upperWallMaterials: [],
+      upperWallMeshes: [],
+      objectHitboxes: [],
+      objectGroups: new Map(),
+      requestRender,
+      setTopDownView,
+      resetView,
+    };
+
+    requestRender();
+
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(frameId);
+      resizeObserver.disconnect();
+      controls.removeEventListener("change", requestRender);
+      el.removeEventListener("pointerdown", onPointerDown);
+      el.removeEventListener("pointermove", onPointerMove);
+      el.removeEventListener("pointerup", onPointerUp);
+      controls.dispose();
+      envTex.dispose();
+      renderer.dispose();
+      engineRef.current = null;
+    };
+  }, []);
+
+  // Effect 2: Sync Theme Background
+  useEffect(() => {
+    const eng = engineRef.current;
+    if (!eng) return;
+    const bgHex = isDark ? 0x0f172a : 0xdce4ee;
+    eng.scene.background = new THREE.Color(bgHex);
+    eng.scene.fog = new THREE.Fog(bgHex, 52, 130);
+    eng.requestRender();
+  }, [isDark]);
+
+  // Effect 3: Rebuild Structure ONLY when floors/displayMode/darkMode change
+  useEffect(() => {
+    const eng = engineRef.current;
+    if (!eng) return;
+
+    while (eng.structureRoot.children.length > 0) {
+      eng.structureRoot.remove(eng.structureRoot.children[0]);
+    }
+    eng.upperWallMaterials = [];
+    eng.upperWallMeshes = [];
+
+    const maxAniso = eng.renderer.capabilities.getMaxAnisotropy();
+    const visibleFloors = activeFloor ? [activeFloor] : [];
+
+    for (const fl of visibleFloors) {
+      const { group, upperWallMaterials, upperWallMeshes } =
+        buildFloorStructureGroup(fl, {
+          wallOpacity,
+          maxAnisotropy: maxAniso,
+          isDark,
+          stairwellHoles: getStairwellHolesForFloor(fl, floors),
+        });
+      group.position.y = fl.elevationY;
+      eng.structureRoot.add(group);
+      eng.upperWallMaterials.push(...upperWallMaterials);
+      eng.upperWallMeshes.push(...upperWallMeshes);
+    }
+
+    eng.requestRender();
+  }, [floors, activeFloor, isDark, wallOpacity]);
+
+  // Effect 4: Update Cutaway Wall Opacity in-place
+  useEffect(() => {
+    const eng = engineRef.current;
+    if (!eng) return;
+    const hidden = wallOpacity <= 0.02;
+    eng.upperWallMaterials.forEach((mat) => {
+      Object.assign(mat, {
+        opacity: wallOpacity,
+        transparent: wallOpacity < 0.99,
+        needsUpdate: true,
+      });
+    });
+    eng.upperWallMeshes.forEach((mesh) => {
+      Object.assign(mesh, {
+        visible: !hidden,
+        castShadow: !hidden,
+      });
+    });
+    eng.requestRender();
+  }, [wallOpacity]);
+
+  // Effect 5: Sync Placed Objects independently from Structure
+  useEffect(() => {
+    const eng = engineRef.current;
+    if (!eng) return;
+
+    while (eng.objectsRoot.children.length > 0) {
+      eng.objectsRoot.remove(eng.objectsRoot.children[0]);
+    }
+    eng.objectHitboxes = [];
+    eng.objectGroups.clear();
+
+    for (const obj of objects) {
+      if (obj.floorId !== activeFloor?.id) continue;
+      const tpl = templateMap.get(obj.type);
+      if (!tpl) continue;
+
+      const { group, hitMesh } = buildPlacedObjectGroup({
+        object: obj,
+        template: tpl,
+        isSelected: obj.id === selectedObjectId,
+        isDark,
+      });
+      group.position.set(obj.x, obj.y, obj.z);
+      group.rotation.y = obj.rotationY ?? 0;
+      eng.objectsRoot.add(group);
+      eng.objectHitboxes.push(hitMesh);
+      eng.objectGroups.set(obj.id, group);
+    }
+
+    eng.requestRender();
+  }, [
+    objects,
+    activeFloor?.id,
+    selectedObjectId,
+    templateMap,
+    isDark,
+  ]);
+
+  if (webglError) {
+    return (
+      <Box
+        w={"full"}
+        h={"full"}
+        display={"flex"}
+        alignItems={"center"}
+        justifyContent={"center"}
+        bg={"bg.subtle"}
+        rounded={theme.radii.container}
+        p={6}
+      >
+        <P fontSize={"sm"} color={"fg.muted"}>
+          {t["floorplan.webgl_unavailable"]()}
+        </P>
+      </Box>
+    );
+  }
+
+  return (
+    <Box
+      pos={"relative"}
+      w={"full"}
+      h={"full"}
+      overflow={"hidden"}
+      rounded={theme.radii.container}
+      border={"1px solid"}
+      borderColor={"border.subtle"}
+    >
+      <Box ref={mountRef} w={"full"} h={"full"} />
+
+      {/* Placement Mode Banner */}
+      {editableObjects && activePlacementType && (
+        <Box
+          pos={"absolute"}
+          top={3}
+          left={3}
+          zIndex={10}
+          bg={`${theme.colorPalette}.solid`}
+          color={"white"}
+          px={3}
+          py={1.5}
+          rounded={theme.radii.component}
+          shadow={"sm"}
+        >
+          <HStack gap={2} align={"center"}>
+            <AppIcon icon={CrosshairIcon} />
+            <P fontSize={"xs"} fontWeight={"semibold"}>
+              {t["floorplan.placement_hint"]({
+                label:
+                  templateMap.get(activePlacementType)?.label ??
+                  activePlacementType,
+              })}
+            </P>
+          </HStack>
+        </Box>
+      )}
+
+      {/* Bottom Floating 3D Control Dock (Separated Glass Containers) */}
+      <HStack
+        pos={"absolute"}
+        bottom={3}
+        left={"50%"}
+        transform={"translateX(-50%)"}
+        zIndex={10}
+        gap={2}
+        pointerEvents={"none"}
+      >
+        {floors.length > 1 && (
+          <HStack
+            gap={1}
+            p={1}
+            bg={"bg.body/80"}
+            backdropFilter={"blur(12px)"}
+            border={"1px solid"}
+            borderColor={"border.subtle"}
+            rounded={theme.radii.container}
+            shadow={"sm"}
+            pointerEvents={"auto"}
+          >
+            {floors.map((fl) => (
+              <Button
+                key={fl.id}
+                size={"xs"}
+                variant={fl.id === activeFloor?.id ? "solid" : "ghost"}
+                primary={fl.id === activeFloor?.id}
+                onClick={() => onSelectFloor(fl.id)}
+              >
+                {`Lt.${fl.level}`}
+              </Button>
+            ))}
+          </HStack>
+        )}
+
+        <HStack
+          gap={0.5}
+          p={1}
+          bg={"bg.body/80"}
+          backdropFilter={"blur(12px)"}
+          border={"1px solid"}
+          borderColor={"border.subtle"}
+          rounded={theme.radii.container}
+          shadow={"sm"}
+          align={"center"}
+          pointerEvents={"auto"}
+        >
+          {(
+            [
+              {
+                id: "full",
+                label: t["floorplan.wall_full"](),
+                icon: WallIcon,
+              },
+              {
+                id: "transparent",
+                label: t["floorplan.wall_transparent"](),
+                icon: SquareHalfIcon,
+              },
+              {
+                id: "none",
+                label: t["floorplan.wall_none"](),
+                icon: MinusSquareIcon,
+              },
+            ] as const
+          ).map((mode) => (
+            <IconButton
+              key={mode.id}
+              size={"xs"}
+              variant={wallVisibility === mode.id ? "solid" : "ghost"}
+              primary={wallVisibility === mode.id}
+              aria-label={mode.label}
+              tooltip={mode.label}
+              onClick={() => setWallVisibility(mode.id)}
+            >
+              <AppIcon icon={mode.icon} />
+            </IconButton>
+          ))}
+        </HStack>
+
+        <HStack
+          gap={0.5}
+          p={1}
+          bg={"bg.body/80"}
+          backdropFilter={"blur(12px)"}
+          border={"1px solid"}
+          borderColor={"border.subtle"}
+          rounded={theme.radii.container}
+          shadow={"sm"}
+          align={"center"}
+          pointerEvents={"auto"}
+        >
+          <IconButton
+            size={"xs"}
+            variant={"ghost"}
+            aria-label={t["floorplan.top_down"]()}
+            tooltip={t["floorplan.top_down"]()}
+            onClick={() => engineRef.current?.setTopDownView()}
+          >
+            <AppIcon icon={ArrowDownIcon} />
+          </IconButton>
+
+          <IconButton
+            size={"xs"}
+            variant={"ghost"}
+            aria-label={t["floorplan.reset_camera"]()}
+            tooltip={t["floorplan.reset_camera"]()}
+            onClick={() => engineRef.current?.resetView()}
+          >
+            <AppIcon icon={ArrowCounterClockwiseIcon} />
+          </IconButton>
+        </HStack>
+      </HStack>
+    </Box>
+  );
+};

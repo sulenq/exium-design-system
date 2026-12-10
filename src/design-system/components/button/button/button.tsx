@@ -161,7 +161,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         maxW={maxW}
         bg={
           isSolid
-            ? `radial-gradient(ellipse at 50% 100%, ${tintLight("colorPalette.solid", 20)}, {colors.colorPalette.solid} 75%)`
+            ? `radial-gradient(ellipse at 50% 100%, ${tintLight("colorPalette.solid", 15)}, {colors.colorPalette.solid} 75%)`
             : undefined
         }
         borderColor={isSolid ? "bg.body" : ""}
