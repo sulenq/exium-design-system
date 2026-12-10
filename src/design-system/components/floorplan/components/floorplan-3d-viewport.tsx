@@ -94,6 +94,7 @@ export const Floorplan3DViewport = (props: Floorplan3DViewportProps) => {
     upperWallMeshes: THREE.Mesh[];
     objectHitboxes: THREE.Mesh[];
     objectGroups: Map<string, THREE.Group>;
+    dragIndicator: THREE.Group;
     requestRender: () => void;
     setTopDownView: () => void;
     resetView: () => void;
@@ -448,10 +449,7 @@ export const Floorplan3DViewport = (props: Floorplan3DViewportProps) => {
             snap.z,
           );
           dragIndicator.rotation.y = snap.rotationY;
-          updateAlignmentGuides(
-            snap.mountMode === "wall" ? [] : aligned.guides,
-            cur.activeFloor,
-          );
+          updateAlignmentGuides([], cur.activeFloor);
           requestRender();
         }
         return;
@@ -541,7 +539,9 @@ export const Floorplan3DViewport = (props: Floorplan3DViewportProps) => {
       if (draggingObj) {
         const finished = draggingObj;
         draggingObj = null;
-        dragIndicator.visible = false;
+        if (propsRef.current.selectedObjectId !== finished.object.id) {
+          dragIndicator.visible = false;
+        }
         controls.enabled = true;
         renderer.domElement.style.cursor = "grab";
         updateAlignmentGuides([], propsRef.current.activeFloor);
@@ -627,6 +627,7 @@ export const Floorplan3DViewport = (props: Floorplan3DViewportProps) => {
       upperWallMeshes: [],
       objectHitboxes: [],
       objectGroups: new Map(),
+      dragIndicator,
       requestRender,
       setTopDownView,
       resetView,
@@ -740,10 +741,25 @@ export const Floorplan3DViewport = (props: Floorplan3DViewportProps) => {
       eng.objectGroups.set(obj.id, group);
     }
 
+    const selectedObj = selectedObjectId
+      ? objects.find((o) => o.id === selectedObjectId)
+      : undefined;
+    if (selectedObj && activeFloor) {
+      eng.dragIndicator.visible = true;
+      eng.dragIndicator.position.set(
+        selectedObj.x,
+        activeFloor.elevationY + 0.025,
+        selectedObj.z,
+      );
+      eng.dragIndicator.rotation.y = selectedObj.rotationY ?? 0;
+    } else {
+      eng.dragIndicator.visible = false;
+    }
+
     eng.requestRender();
   }, [
     objects,
-    activeFloor?.id,
+    activeFloor,
     selectedObjectId,
     templateMap,
     isDark,
