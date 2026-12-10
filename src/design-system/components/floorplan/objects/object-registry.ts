@@ -40,6 +40,7 @@ export const DEFAULT_FLOORPLAN_OBJECT_CATALOG: FloorplanObjectTemplate[] = [
     label: "Hydrant Box",
     category: "Pemadam",
     mountSurface: "wall",
+    mountHeight: 1.05,
     faceAxis: "+z",
     shape: "square",
     color: "#B91C1C",

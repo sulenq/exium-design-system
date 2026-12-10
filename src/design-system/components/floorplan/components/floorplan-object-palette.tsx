@@ -1,19 +1,19 @@
 // src/design-system/components/floorplan/components/floorplan-object-palette.tsx
 
 import { Button } from "@/design-system/components/button/button/button";
+import { LegendShapeMark } from "@/design-system/components/floorplan/components/floorplan-legend";
+import type { FloorplanObjectPaletteProps } from "@/design-system/components/floorplan/types/floorplan.type";
 import { SearchInput } from "@/design-system/components/input/search-input/search-input";
 import {
   HStack,
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
-import { SimpleGrid } from "@/design-system/components/layout/grid/grid";
 import { P } from "@/design-system/components/typography/p/p";
-import { LegendShapeMark } from "@/design-system/components/floorplan/components/floorplan-legend";
-import type { FloorplanObjectPaletteProps } from "@/design-system/components/floorplan/types/floorplan.type";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
 import { isEmptyArray } from "@/shared/utils/data/array";
 import { useMemo, useState } from "react";
+import { VScrollContainer } from "../../layout/scroll-container/scroll-container";
 
 export const FloorplanObjectPalette = (props: FloorplanObjectPaletteProps) => {
   // Props
@@ -50,6 +50,7 @@ export const FloorplanObjectPalette = (props: FloorplanObjectPaletteProps) => {
         <P fontSize={"xs"} fontWeight={"semibold"}>
           {t["floorplan.object_list"]()}
         </P>
+
         {activePlacementType && (
           <Button
             size={"xs"}
@@ -76,14 +77,14 @@ export const FloorplanObjectPalette = (props: FloorplanObjectPaletteProps) => {
       )}
 
       {!isEmptyArray(filteredCatalog) && (
-        <SimpleGrid columns={2} gap={1.5} w={"full"}>
+        <VScrollContainer  gap={1} w={"full"}>
           {filteredCatalog.map((tpl) => {
             const isActive = activePlacementType === tpl.type;
             return (
               <Button
                 key={tpl.type}
                 size={"sm"}
-                variant={isActive ? "solid" : "outline"}
+                variant={isActive ? "solid" : "ghost"}
                 primary={isActive}
                 justifyContent={"flex-start"}
                 px={2}
@@ -103,7 +104,7 @@ export const FloorplanObjectPalette = (props: FloorplanObjectPaletteProps) => {
               </Button>
             );
           })}
-        </SimpleGrid>
+        </VScrollContainer>
       )}
     </VStack>
   );

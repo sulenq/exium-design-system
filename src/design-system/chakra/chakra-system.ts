@@ -2552,7 +2552,7 @@ export const chakraConfig = defineConfig({
           color: "fg",
           boxShadow: {
             base: "inset 0 1px 0 0 rgba(255, 255, 255, 0.95)",
-            _dark: "inset 0 1px 0 0 rgba(255, 255, 255, 0.2)",
+            _dark: "inset 0 1px 0 0 rgba(255, 255, 255, 0.1)",
           },
           backgroundImage: {
             base: "linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 30%)",

@@ -11,7 +11,7 @@ export function buildHydrantObject(
   props: FloorplanObjectBuildProps,
 ): THREE.Group {
   const g = new THREE.Group();
-  const { redBody, darkMatte, brassMat, whiteEnamel, statusAccent } =
+  const { redBody, statusAccent } =
     createStandardObjectPalette(props.statusColor);
 
   const box = new THREE.Mesh(
@@ -23,31 +23,19 @@ export function buildHydrantObject(
 
   const frame = new THREE.Mesh(
     new THREE.BoxGeometry(0.72, 0.91, 0.05),
-    darkMatte,
+    redBody,
   );
   frame.position.set(0, 0.425, 0.13);
 
   const glass = new THREE.Mesh(
     new THREE.PlaneGeometry(0.46, 0.42),
     new THREE.MeshStandardMaterial({
-      color: 0x0f172a,
+      color: 0x7f1d1d,
       roughness: 0.15,
       metalness: 0.65,
     }),
   );
-  glass.position.set(0, 0.54, 0.16);
-
-  const hoseCoil = new THREE.Mesh(
-    new THREE.TorusGeometry(0.14, 0.036, 10, 20),
-    whiteEnamel,
-  );
-  hoseCoil.position.set(0, 0.54, 0.17);
-
-  const valve = new THREE.Mesh(
-    new THREE.TorusGeometry(0.065, 0.018, 8, 14),
-    brassMat,
-  );
-  valve.position.set(0, 0.2, 0.17);
+  glass.position.set(0, 0.425, 0.16);
 
   const topBar = new THREE.Mesh(
     new THREE.BoxGeometry(0.42, 0.05, 0.05),
@@ -55,6 +43,6 @@ export function buildHydrantObject(
   );
   topBar.position.set(0, 0.9, 0.1);
 
-  g.add(box, frame, glass, hoseCoil, valve, topBar);
+  g.add(box, frame, glass, topBar);
   return g;
 }

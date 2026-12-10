@@ -17,9 +17,10 @@ import type {
   ObjectLegendShape,
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import { useThemeStore } from "@/design-system/stores/theme-store";
+import { isEmptyArray } from "@/shared/utils/data/array";
 import { t } from "@/shared/libs/i18n";
 import { CaretDownIcon, CaretUpIcon } from "@phosphor-icons/react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 export const LegendShapeMark = (props: {
   shape: ObjectLegendShape;
@@ -59,13 +60,20 @@ export const LegendShapeMark = (props: {
 
 export const FloorplanLegend = (props: FloorplanLegendProps) => {
   // Props
-  const { catalog, colorBy, hiddenTypes = {}, onToggleType } = props;
+  const { catalog, objects, colorBy, hiddenTypes = {}, onToggleType } = props;
 
   // Stores
   const { theme } = useThemeStore();
 
   // States
   const [collapsed, setCollapsed] = useState(true);
+
+  // Derived Values
+  const visibleCatalog = useMemo(() => {
+    if (!objects || isEmptyArray(objects)) return catalog;
+    const presentTypes = new Set(objects.map((o) => o.type));
+    return catalog.filter((tpl) => presentTypes.has(tpl.type));
+  }, [catalog, objects]);
 
   const statuses: FloorplanObjectStatus[] = [
     "normal",
@@ -105,7 +113,7 @@ export const FloorplanLegend = (props: FloorplanLegendProps) => {
             <P fontSize={"2xs"} color={"fg.subtle"} fontWeight={"semibold"}>
               {t["floorplan.legend_types"]()}
             </P>
-            {catalog.map((tpl) => {
+            {visibleCatalog.map((tpl) => {
               const isHidden = Boolean(hiddenTypes[tpl.type]);
               return (
                 <HStack
