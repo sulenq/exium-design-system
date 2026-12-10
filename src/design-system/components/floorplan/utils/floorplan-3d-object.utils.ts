@@ -146,7 +146,7 @@ export function buildPlacedObjectGroup(params: {
   }
 
   // Selection ring
-  if (isSelected || isGhost) {
+  if (isGhost) {
     const ringColor = isGhost ? (isGhostValid ? 0x22c55e : 0xef4444) : 0xea580c;
     const selRing = new THREE.Mesh(
       new THREE.RingGeometry(0.44, 0.56, 28),
