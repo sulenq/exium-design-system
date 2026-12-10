@@ -145,24 +145,7 @@ export function buildPlacedObjectGroup(params: {
     group.add(shadow);
   }
 
-  // Selection ring
-  if (isGhost) {
-    const ringColor = isGhost ? (isGhostValid ? 0x22c55e : 0xef4444) : 0xea580c;
-    const selRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.44, 0.56, 28),
-      new THREE.MeshBasicMaterial({
-        color: ringColor,
-        side: THREE.DoubleSide,
-        transparent: true,
-        opacity: 0.92,
-        depthTest: false,
-      }),
-    );
-    selRing.rotation.x = -Math.PI / 2;
-    selRing.position.y = isCeiling ? -0.32 : 0.03;
-    selRing.renderOrder = 20;
-    group.add(selRing);
-  }
+  // Selection ring removed in favor of Sims 4-style floor indicator
 
   // Invisible hitbox for reliable clicking & dragging
   const hitMesh = new THREE.Mesh(

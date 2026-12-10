@@ -509,6 +509,13 @@ export const Floorplan3DViewport = (props: Floorplan3DViewportProps) => {
           activeGhost.position.set(snap.x, snap.y, snap.z);
           activeGhost.rotation.y = snap.rotationY;
         }
+        dragIndicator.visible = true;
+        dragIndicator.position.set(
+          snap.x,
+          cur.activeFloor.elevationY + 0.025,
+          snap.z,
+        );
+        dragIndicator.rotation.y = snap.rotationY;
         renderer.domElement.style.cursor = snap.valid
           ? "crosshair"
           : "not-allowed";
@@ -523,6 +530,9 @@ export const Floorplan3DViewport = (props: Floorplan3DViewportProps) => {
         }
         lastGhostType = null;
         lastGhostSnap = null;
+        if (!cur.selectedObjectId) {
+          dragIndicator.visible = false;
+        }
         requestRender();
       }
 

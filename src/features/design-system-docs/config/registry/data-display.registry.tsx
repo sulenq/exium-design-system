@@ -1462,10 +1462,10 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
           stairs: [
             {
               id: "st-1",
-              x1: 5.5,
-              z1: -6.2,
-              x2: 9.7,
-              z2: -6.2,
+              x1: 5.6,
+              z1: -6.4,
+              x2: 9.9,
+              z2: -6.4,
               width: 1.2,
               elevationStart: 0,
               elevationEnd: 3.0,
@@ -1550,10 +1550,10 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
           stairs: [
             {
               id: "st-2",
-              x1: 5.5,
-              z1: -6.2,
-              x2: 9.7,
-              z2: -6.2,
+              x1: 9.3,
+              z1: -2.0,
+              x2: 9.3,
+              z2: 1.8,
               width: 1.2,
               elevationStart: 3.0,
               elevationEnd: 6.0,
