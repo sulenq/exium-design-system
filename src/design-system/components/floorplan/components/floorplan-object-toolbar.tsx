@@ -43,16 +43,12 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
 
   return (
     <HStack
-      bg={"bg.body/95"}
-      backdropFilter={"blur(10px)"}
-      border={"1px solid"}
-      borderColor={"border.subtle"}
-      rounded={theme.radii.container}
+      layerStyle={'glass'}
+      gap={2}
       px={3}
       py={1.5}
-      gap={2}
       align={"center"}
-      shadow={"md"}
+      rounded={theme.radii.container}
     >
       <P fontSize={"xs"} fontWeight={"semibold"} lineClamp={1}>
         {object.label || template?.label || object.type}
@@ -85,9 +81,10 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
                 <P fontSize={"xs"} color={"fg.muted"}>
                   {t["floorplan.supported_surface"]()}
                 </P>
-                <Badge variant={"outline"} size={"sm"}>
+                
+                <P fontSize={"xs"}>
                   {supportedSurfaceLabel}
-                </Badge>
+                </P>
               </HStack>
 
               <HStack justify={"space-between"} gap={2}>

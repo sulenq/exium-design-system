@@ -1,13 +1,6 @@
 // src/design-system/components/floorplan/components/floorplan-3d-viewport.tsx
 
-import { Button, IconButton } from "@/design-system/components/button/button/button";
-import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
-import { Box } from "@/design-system/components/layout/box/box";
-import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
-import { P } from "@/design-system/components/typography/p/p";
-import { useColorMode } from "@/design-system/hooks/use-color-mode";
-import { useThemeStore } from "@/design-system/stores/theme-store";
-import { t } from "@/shared/libs/i18n";
+import { IconButton } from "@/design-system/components/button/button/button";
 import {
   DEFAULT_GRID_SNAP_STEP,
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
@@ -25,6 +18,13 @@ import {
   getStairwellHolesForFloor,
   resolveObjectSurfacePlacement,
 } from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
+import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
+import { Box } from "@/design-system/components/layout/box/box";
+import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
+import { P } from "@/design-system/components/typography/p/p";
+import { useColorMode } from "@/design-system/hooks/use-color-mode";
+import { useThemeStore } from "@/design-system/stores/theme-store";
+import { t } from "@/shared/libs/i18n";
 import {
   ArrowCounterClockwiseIcon,
   ArrowDownIcon,
@@ -67,7 +67,7 @@ export const Floorplan3DViewport = (props: Floorplan3DViewportProps) => {
     activePlacementType,
     editableObjects,
     gridSnapStep = DEFAULT_GRID_SNAP_STEP,
-    onSelectFloor,
+    // onSelectFloor,
     onSelectObject,
     onPlaceObject,
     onMoveObject,
@@ -751,6 +751,7 @@ export const Floorplan3DViewport = (props: Floorplan3DViewportProps) => {
         >
           <HStack gap={2} align={"center"}>
             <AppIcon icon={CrosshairIcon} />
+            
             <P fontSize={"xs"} fontWeight={"semibold"}>
               {t["floorplan.placement_hint"]({
                 label:
@@ -772,32 +773,6 @@ export const Floorplan3DViewport = (props: Floorplan3DViewportProps) => {
         gap={2}
         pointerEvents={"none"}
       >
-        {floors.length > 1 && (
-          <HStack
-            gap={1}
-            p={1}
-            bg={"bg.body/80"}
-            backdropFilter={"blur(12px)"}
-            border={"1px solid"}
-            borderColor={"border.subtle"}
-            rounded={theme.radii.container}
-            shadow={"sm"}
-            pointerEvents={"auto"}
-          >
-            {floors.map((fl) => (
-              <Button
-                key={fl.id}
-                size={"xs"}
-                variant={fl.id === activeFloor?.id ? "solid" : "ghost"}
-                primary={fl.id === activeFloor?.id}
-                onClick={() => onSelectFloor(fl.id)}
-              >
-                {`Lt.${fl.level}`}
-              </Button>
-            ))}
-          </HStack>
-        )}
-
         <HStack
           gap={0.5}
           p={1}

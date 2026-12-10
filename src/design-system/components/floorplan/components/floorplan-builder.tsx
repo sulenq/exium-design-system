@@ -1,6 +1,7 @@
 // src/design-system/components/floorplan/components/floorplan-builder.tsx
 
 import { Button, IconButton } from "@/design-system/components/button/button/button";
+import { FocusSelectInput } from "@/design-system/components/input/focus-select/focus-select";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { NumberInput } from "@/design-system/components/input/number-input/number-input";
 import { Box } from "@/design-system/components/layout/box/box";
@@ -71,7 +72,7 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
     defaultViewOnly = false,
     onViewOnlyChange,
     defaultViewMode = "3d",
-    legendColorBy = "status",
+    legendColorBy = "category",
     gridSnapStep = DEFAULT_GRID_SNAP_STEP,
     title = t["floorplan.default_title"](),
     height = "620px",
@@ -346,20 +347,21 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
           <P fontSize={"sm"} fontWeight={"semibold"}>
             {title}
           </P>
-          {floors.length > 1 && viewMode === "2d" && (
-            <HStack gap={1}>
-              {floors.map((fl) => (
-                <Button
-                  key={fl.id}
-                  size={"xs"}
-                  variant={fl.id === activeFloor.id ? "solid" : "outline"}
-                  primary={fl.id === activeFloor.id}
-                  onClick={() => selectFloor(fl.id)}
-                >
-                  {`Lt.${fl.level}`}
-                </Button>
-              ))}
-            </HStack>
+          {floors.length > 1 && (
+            <Box w={"180px"}>
+              <FocusSelectInput
+                modalKey={"floorplan-floor-select"}
+                size={"xs"}
+                options={floors.map((fl) => ({
+                  value: fl.id,
+                  label: `Lt.${fl.level} - ${fl.name}`,
+                }))}
+                value={activeFloor.id}
+                onValueChange={(next) => {
+                  if (next) selectFloor(next);
+                }}
+              />
+            </Box>
           )}
         </HStack>
 

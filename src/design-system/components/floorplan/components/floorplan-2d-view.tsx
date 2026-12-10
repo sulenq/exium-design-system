@@ -727,16 +727,20 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
             />
             <circle cx={draftStart.x} cy={draftStart.z} r={0.22} fill={"#EA580C"} />
             <circle cx={hoverPt.x} cy={hoverPt.z} r={0.18} fill={"#EA580C"} />
-            <text
-              x={(draftStart.x + hoverPt.x) / 2}
-              y={(draftStart.z + hoverPt.z) / 2 - 0.35 / panZoom.zoom}
-              textAnchor={"middle"}
-              fontSize={0.32 / panZoom.zoom}
-              fill={"#EA580C"}
-              fontWeight={700}
+            <g
+              transform={`translate(${(draftStart.x + hoverPt.x) / 2}, ${(draftStart.z + hoverPt.z) / 2 - 10 * (viewW / 800)}) scale(${viewW / 800})`}
             >
-              {`${draftLength.toFixed(1)}m`}
-            </text>
+              <text
+                x={0}
+                y={0}
+                textAnchor={"middle"}
+                fontSize={14}
+                fill={"#EA580C"}
+                fontWeight={700}
+              >
+                {`${draftLength.toFixed(1)}m`}
+              </text>
+            </g>
           </g>
         )}
 
