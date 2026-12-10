@@ -16,6 +16,11 @@ import { MaskedText } from "@/design-system/components/data-display/masked-text/
 import { ScheduleCalendar } from "@/design-system/components/data-display/schedule-calendar/schedule-calendar";
 import { StatGrid } from "@/design-system/components/data-display/stat-grid/stat-grid";
 import { Timeline } from "@/design-system/components/data-display/timeline/timeline";
+import { FloorplanBuilder } from "@/design-system/components/floorplan/components/floorplan-builder";
+import type {
+  FloorPlanData,
+  PlacedFloorplanObject,
+} from "@/design-system/components/floorplan/types/floorplan.type";
 import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-docs-spec.type";
 import { Sparkle as PhosphorSparkleIcon } from "@phosphor-icons/react";
 
@@ -1301,6 +1306,189 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
             },
           ]}
         />
+      );
+    },
+  },
+
+  floorplan_builder: {
+    key: "floorplan_builder",
+    title: "FloorplanBuilder",
+    category: "Data Display",
+    description:
+      "Builder denah 2D (tembok, pintu, jendela, fence, tangga) dan penataan object 3D bergaya Sims-lite dengan wall cutaway, auto-face, cluster stack 2D, legenda, toggle View Only, dan cetak A4 per lantai.",
+    importPath:
+      'import { FloorplanBuilder } from "@/design-system/components/floorplan/components/floorplan-builder";',
+    component: FloorplanBuilder,
+    defaultProps: {
+      readOnly: false,
+      canEditStructure: true,
+      canEditObjects: true,
+      legendColorBy: "status",
+      gridSnapStep: 0.25,
+    },
+    propsSpec: [
+      {
+        name: "readOnly",
+        type: "boolean",
+        defaultValue: false,
+        description: "Kunci seluruh builder ke mode View Only.",
+        controlKind: "boolean",
+      },
+      {
+        name: "canEditStructure",
+        type: "boolean",
+        defaultValue: true,
+        description: "Izinkan edit struktur ruang di mode 2D.",
+        controlKind: "boolean",
+      },
+      {
+        name: "canEditObjects",
+        type: "boolean",
+        defaultValue: true,
+        description: "Izinkan taruh, geser, dan hapus object.",
+        controlKind: "boolean",
+      },
+      {
+        name: "legendColorBy",
+        type: '"status" | "category"',
+        defaultValue: "status",
+        description: "Mode pewarnaan marker & legenda 2D.",
+        controlKind: "select",
+        options: ["status", "category"],
+      },
+    ],
+    generateCode: (props) => `<FloorplanBuilder
+  defaultFloors={SAMPLE_FLOORS}
+  defaultObjects={SAMPLE_OBJECTS}
+  readOnly={${Boolean(props.readOnly)}}
+  canEditStructure={${props.canEditStructure !== false}}
+  canEditObjects={${props.canEditObjects !== false}}
+  legendColorBy={"${String(props.legendColorBy || "status")}"}
+/>`,
+    renderPlayground: (props) => {
+      const sampleFloors: FloorPlanData[] = [
+        {
+          id: "fl-1",
+          name: "Lantai 1 — Operasional",
+          level: 1,
+          elevationY: 0,
+          width: 16,
+          depth: 12,
+          segments: [
+            {
+              id: "w-n",
+              kind: "wall",
+              x1: -8,
+              z1: -6,
+              x2: 8,
+              z2: -6,
+              openings: [
+                { id: "op-w1", kind: "window", offsetRatio: 0.35, width: 1.6 },
+              ],
+            },
+            {
+              id: "w-s",
+              kind: "wall",
+              x1: -8,
+              z1: 6,
+              x2: 8,
+              z2: 6,
+              openings: [
+                { id: "op-d1", kind: "door", offsetRatio: 0.5, width: 1.4 },
+              ],
+            },
+            { id: "w-w", kind: "wall", x1: -8, z1: -6, x2: -8, z2: 6 },
+            { id: "w-e", kind: "wall", x1: 8, z1: -6, x2: 8, z2: 6 },
+            { id: "f-1", kind: "fence", x1: -2, z1: 0, x2: 4, z2: 0 },
+          ],
+          stairs: [
+            {
+              id: "st-1",
+              x1: 3.5,
+              z1: -5.3,
+              x2: 7.9,
+              z2: -5.3,
+              width: 1.2,
+              elevationStart: 0,
+              elevationEnd: 3.0,
+            },
+          ],
+        },
+        {
+          id: "fl-2",
+          name: "Lantai 2 — Kantor",
+          level: 2,
+          elevationY: 3.0,
+          width: 16,
+          depth: 12,
+          segments: [
+            { id: "w2-n", kind: "wall", x1: -8, z1: -6, x2: 8, z2: -6 },
+            { id: "w2-s", kind: "wall", x1: -8, z1: 6, x2: 8, z2: 6 },
+            { id: "w2-w", kind: "wall", x1: -8, z1: -6, x2: -8, z2: 6 },
+            { id: "w2-e", kind: "wall", x1: 8, z1: -6, x2: 8, z2: 6 },
+          ],
+        },
+      ];
+
+      const sampleObjects: PlacedFloorplanObject[] = [
+        {
+          id: "o-1",
+          floorId: "fl-1",
+          type: "APAR",
+          label: "APAR-01",
+          x: -4,
+          y: 0,
+          z: 2,
+          status: "normal",
+        },
+        {
+          id: "o-2",
+          floorId: "fl-1",
+          type: "SPRINKLER",
+          label: "SPR-01",
+          x: -4.05,
+          y: 2.96,
+          z: 2.05,
+          status: "normal",
+        },
+        {
+          id: "o-3",
+          floorId: "fl-1",
+          type: "HYDRANT",
+          label: "HYD-01",
+          x: -7.73,
+          y: 1.45,
+          z: -2,
+          rotationY: Math.PI / 2,
+          status: "warning",
+        },
+        {
+          id: "o-4",
+          floorId: "fl-1",
+          type: "EMERGENCY_EXIT",
+          label: "EXIT-01",
+          x: 0,
+          y: 2.35,
+          z: 5.82,
+          rotationY: Math.PI,
+          status: "normal",
+        },
+      ];
+
+      return (
+        <Box w={"full"}>
+          <FloorplanBuilder
+            defaultFloors={sampleFloors}
+            defaultObjects={sampleObjects}
+            readOnly={Boolean(props.readOnly)}
+            canEditStructure={props.canEditStructure !== false}
+            canEditObjects={props.canEditObjects !== false}
+            legendColorBy={
+              (props.legendColorBy as "status" | "category") || "status"
+            }
+            height={"520px"}
+          />
+        </Box>
       );
     },
   },

@@ -94,6 +94,7 @@ export const DS_NAV_GROUPS_LIST: NavGroup<DsNavKey>[] = [
           { key: "stat_grid" },
           { key: "timeline" },
           { key: "schedule_calendar" },
+          { key: "floorplan_builder" },
         ],
       },
       {

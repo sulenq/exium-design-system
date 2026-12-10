@@ -1,0 +1,209 @@
+// src/design-system/components/floorplan/utils/floorplan-geometry.utils.test.ts
+
+import {
+  STANDARD_CEILING_MOUNT_HEIGHT,
+  STANDARD_WALL_MOUNT_HEIGHT,
+} from "@/design-system/components/floorplan/constants/floorplan.constants";
+import type {
+  FloorPlanData,
+  FloorplanObjectTemplate,
+  PlacedFloorplanObject,
+} from "@/design-system/components/floorplan/types/floorplan.type";
+import {
+  clusterObjects2D,
+  computeAlignmentSnap,
+  computeWallExtrusionMetrics,
+  getStairwellHolesForFloor,
+  resolveObjectSurfacePlacement,
+  validateOpeningPlacement,
+} from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
+import { describe, expect, it } from "vitest";
+
+const SAMPLE_FLOOR: FloorPlanData = {
+  id: "fl-1",
+  name: "Lantai 1",
+  level: 1,
+  elevationY: 0,
+  width: 20,
+  depth: 16,
+  segments: [
+    {
+      id: "w-1",
+      kind: "wall",
+      x1: -6,
+      z1: 0,
+      x2: 6,
+      z2: 0,
+      openings: [{ id: "op-1", kind: "window", offsetRatio: 0.5, width: 1.6 }],
+    },
+    { id: "f-1", kind: "fence", x1: -6, z1: 4, x2: 6, z2: 4 },
+  ],
+  stairs: [
+    {
+      id: "st-1",
+      x1: 2,
+      z1: -4,
+      x2: 6,
+      z2: -4,
+      width: 1.2,
+      elevationStart: 0,
+      elevationEnd: 3.0,
+    },
+  ],
+};
+
+const WALL_TEMPLATE: FloorplanObjectTemplate = {
+  type: "HYDRANT",
+  label: "Hydrant",
+  mountSurface: "wall",
+  faceAxis: "+z",
+  shape: "square",
+  defaultSize: { width: 0.8, height: 0.85, depth: 0.34 },
+};
+
+const FLOOR_TEMPLATE: FloorplanObjectTemplate = {
+  type: "APAR",
+  label: "APAR",
+  mountSurface: "floor",
+  shape: "circle",
+};
+
+const CEILING_TEMPLATE: FloorplanObjectTemplate = {
+  type: "SPRINKLER",
+  label: "Sprinkler",
+  mountSurface: "ceiling",
+  shape: "triangle",
+};
+
+describe("floorplan-geometry.utils", () => {
+  it("computes wall extrusion metrics", () => {
+    const metrics = computeWallExtrusionMetrics({
+      x1: 0,
+      z1: 0,
+      x2: 4,
+      z2: 0,
+    });
+    expect(metrics.length).toBe(4);
+    expect(metrics.centerX).toBe(2);
+    expect(metrics.angleY).toBeCloseTo(0);
+  });
+
+  it("validates openings on walls and rejects overlaps or fences", () => {
+    const wall = SAMPLE_FLOOR.segments[0];
+    const fence = SAMPLE_FLOOR.segments[1];
+
+    expect(validateOpeningPlacement(fence, 0.5, 1.2).valid).toBe(false);
+    expect(validateOpeningPlacement(wall, 0.5, 1.2).valid).toBe(false);
+    expect(validateOpeningPlacement(wall, 0.2, 1.2).valid).toBe(true);
+  });
+
+  it("requires a wall or stair side-wall for wall-mounted objects and ignores windows", () => {
+    const invalid = resolveObjectSurfacePlacement({
+      x: 0,
+      z: 6,
+      floor: SAMPLE_FLOOR,
+      template: WALL_TEMPLATE,
+    });
+    expect(invalid.valid).toBe(false);
+
+    // Placed right at the window position (x=0, z=0.2) — still valid & snapped to wall
+    const valid = resolveObjectSurfacePlacement({
+      x: 0,
+      z: 0.25,
+      floor: SAMPLE_FLOOR,
+      template: WALL_TEMPLATE,
+    });
+    expect(valid.valid).toBe(true);
+    expect(valid.attachedTo?.id).toBe("w-1");
+    expect(valid.y).toBe(STANDARD_WALL_MOUNT_HEIGHT);
+    expect(valid.z).toBeGreaterThan(0);
+  });
+
+  it("snaps wall-mounted objects onto stair side walls with interpolated Y", () => {
+    const onStair = resolveObjectSurfacePlacement({
+      x: 4,
+      z: -3.25,
+      floor: SAMPLE_FLOOR,
+      template: WALL_TEMPLATE,
+    });
+    expect(onStair.valid).toBe(true);
+    expect(onStair.attachedTo?.kind).toBe("stair");
+    expect(onStair.y).toBeGreaterThan(1.5);
+  });
+
+  it("places floor and ceiling objects freely at uniform elevations", () => {
+    const floorRes = resolveObjectSurfacePlacement({
+      x: 1.12,
+      z: -2.14,
+      floor: SAMPLE_FLOOR,
+      template: FLOOR_TEMPLATE,
+    });
+    expect(floorRes.valid).toBe(true);
+    expect(floorRes.y).toBe(0);
+    expect(floorRes.x).toBe(1);
+    expect(floorRes.z).toBe(-2.25);
+
+    const ceilRes = resolveObjectSurfacePlacement({
+      x: 1.12,
+      z: -2.14,
+      floor: SAMPLE_FLOOR,
+      template: CEILING_TEMPLATE,
+    });
+    expect(ceilRes.valid).toBe(true);
+    expect(ceilRes.y).toBe(STANDARD_CEILING_MOUNT_HEIGHT);
+  });
+
+  it("clusters nearby 2D objects and computes alignment guides", () => {
+    const objs: PlacedFloorplanObject[] = [
+      { id: "1", floorId: "fl-1", type: "APAR", x: 2, y: 0, z: 2 },
+      { id: "2", floorId: "fl-1", type: "SPRINKLER", x: 2.1, y: 2.9, z: 2.05 },
+      { id: "3", floorId: "fl-1", type: "HYDRANT", x: 6, y: 1.45, z: 2 },
+    ];
+    const clusters = clusterObjects2D(objs);
+    expect(clusters).toHaveLength(2);
+    expect(clusters[0].objects).toHaveLength(2);
+
+    const aligned = computeAlignmentSnap({
+      x: 6.08,
+      z: 4,
+      floorObjects: objs,
+    });
+    expect(aligned.x).toBe(6);
+    expect(aligned.guides[0]).toEqual({ axis: "x", value: 6 });
+  });
+
+  it("blocks floor objects inside stairwell holes while allowing ceiling/wall objects", () => {
+    const upperFloor: FloorPlanData = {
+      id: "fl-2",
+      name: "Lantai 2",
+      level: 2,
+      elevationY: 3.0,
+      width: 20,
+      depth: 16,
+      segments: [],
+    };
+    const holes = getStairwellHolesForFloor(upperFloor, [
+      SAMPLE_FLOOR,
+      upperFloor,
+    ]);
+    expect(holes).toHaveLength(1);
+
+    const floorInHole = resolveObjectSurfacePlacement({
+      x: 4,
+      z: -4,
+      floor: upperFloor,
+      template: FLOOR_TEMPLATE,
+      stairwellHoles: holes,
+    });
+    expect(floorInHole.valid).toBe(false);
+
+    const ceilingAboveHole = resolveObjectSurfacePlacement({
+      x: 4,
+      z: -4,
+      floor: upperFloor,
+      template: CEILING_TEMPLATE,
+      stairwellHoles: holes,
+    });
+    expect(ceilingAboveHole.valid).toBe(true);
+  });
+});

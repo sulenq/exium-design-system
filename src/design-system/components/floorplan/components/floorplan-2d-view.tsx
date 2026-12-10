@@ -1,0 +1,933 @@
+// src/design-system/components/floorplan/components/floorplan-2d-view.tsx
+
+import { IconButton } from "@/design-system/components/button/button/button";
+import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
+import { Box } from "@/design-system/components/layout/box/box";
+import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
+import { P } from "@/design-system/components/typography/p/p";
+import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
+import { t } from "@/shared/libs/i18n";
+import { FloorplanLegend } from "@/design-system/components/floorplan/components/floorplan-legend";
+import {
+  MIN_SEGMENT_LENGTH,
+  MIN_STAIR_LENGTH,
+  STATUS_COLORS_HEX,
+  STRUCTURE_GRID_SNAP_STEP,
+} from "@/design-system/components/floorplan/constants/floorplan.constants";
+import type {
+  Floorplan2DViewProps,
+  FloorplanObjectTemplate,
+  PlacedFloorplanObject,
+} from "@/design-system/components/floorplan/types/floorplan.type";
+import {
+  clusterObjects2D,
+  createOpening,
+  findNearestEndpoint,
+  getSpiderfyOffsets,
+  projectPointOnSegment,
+  snapPointToGrid,
+  validateOpeningPlacement,
+} from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
+import { useEffect, useMemo, useRef, useState } from "react";
+
+function renderSvgShape(
+  shape: FloorplanObjectTemplate["shape"],
+  fill: string,
+  r = 0.45,
+) {
+  if (shape === "square") {
+    return (
+      <rect
+        x={-r}
+        y={-r}
+        width={r * 2}
+        height={r * 2}
+        rx={0.1}
+        fill={fill}
+        stroke={"#FFFFFF"}
+        strokeWidth={0.1}
+      />
+    );
+  }
+  if (shape === "triangle") {
+    return (
+      <polygon
+        points={`0,${-r * 1.1} ${r * 1.05},${r * 0.9} ${-r * 1.05},${r * 0.9}`}
+        fill={fill}
+        stroke={"#FFFFFF"}
+        strokeWidth={0.1}
+      />
+    );
+  }
+  if (shape === "diamond") {
+    return (
+      <polygon
+        points={`0,${-r * 1.15} ${r * 1.15},0 0,${r * 1.15} ${-r * 1.15},0`}
+        fill={fill}
+        stroke={"#FFFFFF"}
+        strokeWidth={0.1}
+      />
+    );
+  }
+  if (shape === "hexagon") {
+    const pts = Array.from({ length: 6 }, (_, i) => {
+      const a = (i / 6) * Math.PI * 2 - Math.PI / 2;
+      return `${(Math.cos(a) * r).toFixed(2)},${(Math.sin(a) * r).toFixed(2)}`;
+    }).join(" ");
+    return (
+      <polygon
+        points={pts}
+        fill={fill}
+        stroke={"#FFFFFF"}
+        strokeWidth={0.1}
+      />
+    );
+  }
+  return (
+    <circle r={r} fill={fill} stroke={"#FFFFFF"} strokeWidth={0.1} />
+  );
+}
+
+export const Floorplan2DView = (props: Floorplan2DViewProps) => {
+  // Props
+  const {
+    floor,
+    objects,
+    catalog,
+    selectedObjectId,
+    activeTool,
+    activePlacementType,
+    editableStructure,
+    editableObjects,
+    openingWidth,
+    legendColorBy,
+    blueprintUrl,
+    onSelectObject,
+    onFloorChange,
+    onPlaceObject,
+    onMoveObject,
+  } = props;
+
+  // Refs
+  const svgRef = useRef<SVGSVGElement | null>(null);
+
+  // States
+  const [draftStart, setDraftStart] = useState<{ x: number; z: number } | null>(
+    null,
+  );
+  const [hoverPt, setHoverPt] = useState<{ x: number; z: number } | null>(null);
+  const [draggingObjectId, setDraggingObjectId] = useState<string | null>(null);
+  const draggingObjectRef = useRef<string | null>(null);
+  const [expandedClusterId, setExpandedClusterId] = useState<string | null>(
+    null,
+  );
+  const [hiddenTypes, setHiddenTypes] = useState<Record<string, boolean>>({});
+  const [selectedStructureId, setSelectedStructureId] = useState<{
+    kind: "segment" | "stair" | "opening";
+    id: string;
+    parentId?: string;
+  } | null>(null);
+  const [panZoom, setPanZoom] = useState({ panX: 0, panZ: 0, zoom: 1 });
+  const panDragRef = useRef<{
+    startClientX: number;
+    startClientY: number;
+    startPanX: number;
+    startPanZ: number;
+    moved: boolean;
+  } | null>(null);
+
+  // Derived Values
+  const pad = 2.5;
+  const baseViewW = floor.width + pad * 2;
+  const baseViewH = floor.depth + pad * 2;
+  const viewW = baseViewW / panZoom.zoom;
+  const viewH = baseViewH / panZoom.zoom;
+  const minX = panZoom.panX - viewW / 2;
+  const minZ = panZoom.panZ - viewH / 2;
+
+  const isStructureTool =
+    editableStructure &&
+    (activeTool === "wall" ||
+      activeTool === "fence" ||
+      activeTool === "door" ||
+      activeTool === "window" ||
+      activeTool === "stair");
+
+  const templateMap = useMemo(() => {
+    const map = new Map<string, FloorplanObjectTemplate>();
+    for (const tpl of catalog) map.set(tpl.type, tpl);
+    return map;
+  }, [catalog]);
+
+  const visibleObjects = useMemo(
+    () => objects.filter((o) => !hiddenTypes[o.type]),
+    [objects, hiddenTypes],
+  );
+
+  const clusters = useMemo(
+    () => clusterObjects2D(visibleObjects),
+    [visibleObjects],
+  );
+
+  // Opening hover preview when door/window tool is active
+  const openingPreview = useMemo(() => {
+    if (
+      !editableStructure ||
+      (activeTool !== "door" && activeTool !== "window") ||
+      !hoverPt
+    ) {
+      return null;
+    }
+
+    let best: {
+      segmentId: string;
+      x: number;
+      z: number;
+      angleDeg: number;
+      offsetRatio: number;
+      valid: boolean;
+    } | null = null;
+    let bestDist = 1.0;
+
+    for (const seg of floor.segments) {
+      if (seg.kind !== "wall") continue;
+      const proj = projectPointOnSegment(
+        hoverPt.x,
+        hoverPt.z,
+        seg.x1,
+        seg.z1,
+        seg.x2,
+        seg.z2,
+      );
+      if (proj.distance < bestDist) {
+        bestDist = proj.distance;
+        const check = validateOpeningPlacement(seg, proj.t, openingWidth);
+        const cx = seg.x1 + check.clampedRatio * (seg.x2 - seg.x1);
+        const cz = seg.z1 + check.clampedRatio * (seg.z2 - seg.z1);
+        best = {
+          segmentId: seg.id,
+          x: cx,
+          z: cz,
+          angleDeg:
+            (Math.atan2(seg.z2 - seg.z1, seg.x2 - seg.x1) * 180) / Math.PI,
+          offsetRatio: check.clampedRatio,
+          valid: check.valid,
+        };
+      }
+    }
+    return best;
+  }, [editableStructure, activeTool, hoverPt, floor.segments, openingWidth]);
+
+  // Helpers
+  const clientToWorld = (clientX: number, clientY: number) => {
+    const svg = svgRef.current;
+    if (!svg) return { x: 0, z: 0 };
+    const rect = svg.getBoundingClientRect();
+    const rx = (clientX - rect.left) / rect.width;
+    const ry = (clientY - rect.top) / rect.height;
+    return {
+      x: minX + rx * viewW,
+      z: minZ + ry * viewH,
+    };
+  };
+
+  const snapStructurePoint = (rawX: number, rawZ: number) => {
+    const magnet = findNearestEndpoint(
+      rawX,
+      rawZ,
+      floor.segments,
+      floor.stairs ?? [],
+    );
+    if (magnet) return magnet;
+    return snapPointToGrid(rawX, rawZ, STRUCTURE_GRID_SNAP_STEP);
+  };
+
+  const getObjectColor = (obj: PlacedFloorplanObject) => {
+    if (legendColorBy === "category") {
+      return templateMap.get(obj.type)?.color ?? "#3B82F6";
+    }
+    return STATUS_COLORS_HEX[obj.status ?? "normal"];
+  };
+
+  // Handlers
+  const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (e.button !== 0 || isStructureTool || activePlacementType) return;
+    panDragRef.current = {
+      startClientX: e.clientX,
+      startClientY: e.clientY,
+      startPanX: panZoom.panX,
+      startPanZ: panZoom.panZ,
+      moved: false,
+    };
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    const raw = clientToWorld(e.clientX, e.clientY);
+    const activeDragId = draggingObjectRef.current ?? draggingObjectId;
+    if (activeDragId && editableObjects) {
+      onMoveObject(activeDragId, { x: raw.x, z: raw.z });
+      return;
+    }
+
+    if (panDragRef.current) {
+      const drag = panDragRef.current;
+      const svg = svgRef.current;
+      if (svg) {
+        const rect = svg.getBoundingClientRect();
+        const dxPx = e.clientX - drag.startClientX;
+        const dyPx = e.clientY - drag.startClientY;
+        if (Math.hypot(dxPx, dyPx) > 3) {
+          drag.moved = true;
+        }
+        const scaleX = viewW / Math.max(rect.width, 1);
+        const scaleZ = viewH / Math.max(rect.height, 1);
+        const nextPanX = drag.startPanX - dxPx * scaleX;
+        const nextPanZ = drag.startPanZ - dyPx * scaleZ;
+        setPanZoom((prev) => ({
+          ...prev,
+          panX: nextPanX,
+          panZ: nextPanZ,
+        }));
+      }
+      return;
+    }
+
+    if (isStructureTool) {
+      setHoverPt(
+        activeTool === "door" || activeTool === "window"
+          ? raw
+          : snapStructurePoint(raw.x, raw.z),
+      );
+    } else {
+      setHoverPt(raw);
+    }
+  };
+
+  const handlePointerUp = () => {
+    if (draggingObjectRef.current || draggingObjectId) {
+      draggingObjectRef.current = null;
+      setDraggingObjectId(null);
+    }
+    if (panDragRef.current) {
+      const wasPan = panDragRef.current.moved;
+      panDragRef.current = null;
+      if (wasPan) return;
+    }
+  };
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const onNativeWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const factor = e.deltaY < 0 ? 1.12 : 0.89;
+      setPanZoom((prev) => ({
+        ...prev,
+        zoom: Math.max(
+          0.5,
+          Math.min(4, Number((prev.zoom * factor).toFixed(2))),
+        ),
+      }));
+    };
+    svg.addEventListener("wheel", onNativeWheel, { passive: false });
+    return () => svg.removeEventListener("wheel", onNativeWheel);
+  }, []);
+
+  const handleSvgClick = (e: React.MouseEvent<SVGSVGElement>) => {
+    const raw = clientToWorld(e.clientX, e.clientY);
+
+    // 1. Place object in 2D if placement mode is active
+    if (editableObjects && activePlacementType && !isStructureTool) {
+      onPlaceObject(activePlacementType, { x: raw.x, z: raw.z });
+      return;
+    }
+
+    // 2. Place door or window on wall
+    if (
+      editableStructure &&
+      (activeTool === "door" || activeTool === "window") &&
+      openingPreview?.valid
+    ) {
+      const nextSegments = floor.segments.map((seg) => {
+        if (seg.id !== openingPreview.segmentId) return seg;
+        const nextOp = createOpening(
+          activeTool,
+          openingPreview.offsetRatio,
+          openingWidth,
+        );
+        return {
+          ...seg,
+          openings: [...(seg.openings ?? []), nextOp],
+        };
+      });
+      onFloorChange({ ...floor, segments: nextSegments });
+      return;
+    }
+
+    // 3. Draw wall, fence, or stair (2-click)
+    if (
+      editableStructure &&
+      (activeTool === "wall" ||
+        activeTool === "fence" ||
+        activeTool === "stair")
+    ) {
+      const snapped = snapStructurePoint(raw.x, raw.z);
+      if (!draftStart) {
+        setDraftStart(snapped);
+        return;
+      }
+
+      const len = Math.hypot(snapped.x - draftStart.x, snapped.z - draftStart.z);
+      if (activeTool === "stair") {
+        if (len >= MIN_STAIR_LENGTH) {
+          const nextStair = {
+            id: `st-${crypto.randomUUID().slice(0, 8)}`,
+            x1: draftStart.x,
+            z1: draftStart.z,
+            x2: snapped.x,
+            z2: snapped.z,
+            width: 1.2,
+            elevationStart: floor.elevationY,
+            elevationEnd: floor.elevationY + 3.0,
+          };
+          onFloorChange({
+            ...floor,
+            stairs: [...(floor.stairs ?? []), nextStair],
+          });
+        }
+        setDraftStart(null);
+        return;
+      }
+
+      if (len >= MIN_SEGMENT_LENGTH) {
+        const nextSeg = {
+          id: `seg-${crypto.randomUUID().slice(0, 8)}`,
+          kind: activeTool,
+          x1: draftStart.x,
+          z1: draftStart.z,
+          x2: snapped.x,
+          z2: snapped.z,
+          openings: [],
+        };
+        onFloorChange({
+          ...floor,
+          segments: [...floor.segments, nextSeg],
+        });
+        setDraftStart(snapped);
+      } else {
+        setDraftStart(null);
+      }
+      return;
+    }
+
+    // 4. Select mode: clear selections on empty click
+    setSelectedStructureId(null);
+    setExpandedClusterId(null);
+    onSelectObject(null);
+  };
+
+  const handleDeleteSelectedStructure = () => {
+    if (!editableStructure || !selectedStructureId) return;
+    if (selectedStructureId.kind === "segment") {
+      onFloorChange({
+        ...floor,
+        segments: floor.segments.filter((s) => s.id !== selectedStructureId.id),
+      });
+    } else if (selectedStructureId.kind === "stair") {
+      onFloorChange({
+        ...floor,
+        stairs: (floor.stairs ?? []).filter(
+          (st) => st.id !== selectedStructureId.id,
+        ),
+      });
+    } else if (
+      selectedStructureId.kind === "opening" &&
+      selectedStructureId.parentId
+    ) {
+      onFloorChange({
+        ...floor,
+        segments: floor.segments.map((s) =>
+          s.id === selectedStructureId.parentId
+            ? {
+                ...s,
+                openings: (s.openings ?? []).filter(
+                  (op) => op.id !== selectedStructureId.id,
+                ),
+              }
+            : s,
+        ),
+      });
+    }
+    setSelectedStructureId(null);
+  };
+
+  const draftLength =
+    draftStart && hoverPt
+      ? Math.hypot(hoverPt.x - draftStart.x, hoverPt.z - draftStart.z)
+      : 0;
+
+  return (
+    <Box
+      pos={"relative"}
+      w={"full"}
+      h={"full"}
+      display={"flex"}
+      alignItems={"center"}
+      justifyContent={"center"}
+      bg={"bg.subtle"}
+      overflow={"hidden"}
+      userSelect={"none"}
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          setDraftStart(null);
+          setSelectedStructureId(null);
+          setExpandedClusterId(null);
+        }
+        if (
+          (e.key === "Delete" || e.key === "Backspace") &&
+          selectedStructureId
+        ) {
+          handleDeleteSelectedStructure();
+        }
+      }}
+    >
+      <svg
+        ref={svgRef}
+        viewBox={`${minX} ${minZ} ${viewW} ${viewH}`}
+        preserveAspectRatio={"xMidYMid meet"}
+        style={{
+          width: "100%",
+          height: "100%",
+          cursor:
+            isStructureTool || activePlacementType ? "crosshair" : "grab",
+        }}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onClick={handleSvgClick}
+        onContextMenu={(e) => {
+          e.preventDefault();
+          setDraftStart(null);
+        }}
+        role={"img"}
+        aria-label={`Denah 2D ${floor.name}`}
+      >
+        <defs>
+          <pattern
+            id={"exium-fg-grid-2d"}
+            width={1}
+            height={1}
+            patternUnits={"userSpaceOnUse"}
+          >
+            <path
+              d={"M 1 0 L 0 0 0 1"}
+              fill={"none"}
+              stroke={"rgba(100, 116, 139, 0.25)"}
+              strokeWidth={0.04}
+            />
+          </pattern>
+        </defs>
+
+        {/* Optional Blueprint Underlay */}
+        {blueprintUrl && (
+          <image
+            href={blueprintUrl}
+            x={-floor.width / 2}
+            y={-floor.depth / 2}
+            width={floor.width}
+            height={floor.depth}
+            opacity={0.4}
+            preserveAspectRatio={"none"}
+          />
+        )}
+
+        {/* Floor slab */}
+        <rect
+          x={-floor.width / 2}
+          y={-floor.depth / 2}
+          width={floor.width}
+          height={floor.depth}
+          fill={floor.floorColor || "url(#exium-fg-grid-2d)"}
+          fillOpacity={floor.floorColor ? 0.35 : 1}
+          stroke={"#64748B"}
+          strokeWidth={0.14}
+        />
+        <rect
+          x={-floor.width / 2}
+          y={-floor.depth / 2}
+          width={floor.width}
+          height={floor.depth}
+          fill={"url(#exium-fg-grid-2d)"}
+          pointerEvents={"none"}
+        />
+
+        {/* Zones */}
+        {(floor.zones ?? []).map((z) => (
+          <g key={z.id} pointerEvents={"none"}>
+            <rect
+              x={z.x - z.width / 2}
+              y={z.z - z.depth / 2}
+              width={z.width}
+              height={z.depth}
+              fill={z.color}
+              fillOpacity={0.12}
+              stroke={z.color}
+              strokeOpacity={0.4}
+              strokeWidth={0.06}
+              strokeDasharray={"0.3 0.2"}
+            />
+            <text
+              x={z.x}
+              y={z.z}
+              textAnchor={"middle"}
+              dominantBaseline={"middle"}
+              fontSize={0.62}
+              fill={"#475569"}
+              fontWeight={600}
+            >
+              {z.name}
+            </text>
+          </g>
+        ))}
+
+        {/* Stairs */}
+        {(floor.stairs ?? []).map((st) => {
+          const dx = st.x2 - st.x1;
+          const dz = st.z2 - st.z1;
+          const len = Math.hypot(dx, dz);
+          const angle = (Math.atan2(dz, dx) * 180) / Math.PI;
+          const isSel =
+            selectedStructureId?.kind === "stair" &&
+            selectedStructureId.id === st.id;
+          return (
+            <g
+              key={st.id}
+              transform={`translate(${st.x1}, ${st.z1}) rotate(${angle})`}
+              style={{ cursor: editableStructure ? "pointer" : "default" }}
+              onClick={(ev) => {
+                if (!editableStructure || activeTool !== "select") return;
+                ev.stopPropagation();
+                setSelectedStructureId({ kind: "stair", id: st.id });
+              }}
+            >
+              <rect
+                x={0}
+                y={-st.width / 2}
+                width={len}
+                height={st.width}
+                fill={"rgba(100, 116, 139, 0.22)"}
+                stroke={isSel ? "#EA580C" : "var(--chakra-colors-fg-muted)"}
+                strokeWidth={isSel ? 0.12 : 0.08}
+              />
+              <line
+                x1={0.2}
+                y1={0}
+                x2={Math.max(0.3, len - 0.25)}
+                y2={0}
+                stroke={"var(--chakra-colors-fg-muted)"}
+                strokeWidth={0.08}
+              />
+              <polygon
+                points={`${len - 0.15},0 ${len - 0.45},-0.22 ${len - 0.45},0.22`}
+                fill={"var(--chakra-colors-fg-muted)"}
+              />
+            </g>
+          );
+        })}
+
+        {/* Walls & Fences */}
+        {floor.segments.map((seg) => {
+          const isFence = seg.kind === "fence";
+          const isSel =
+            selectedStructureId?.kind === "segment" &&
+            selectedStructureId.id === seg.id;
+          const angleDeg =
+            (Math.atan2(seg.z2 - seg.z1, seg.x2 - seg.x1) * 180) / Math.PI;
+
+          return (
+            <g key={seg.id}>
+              <line
+                x1={seg.x1}
+                y1={seg.z1}
+                x2={seg.x2}
+                y2={seg.z2}
+                stroke={
+                  isSel
+                    ? "#EA580C"
+                    : isFence
+                      ? "var(--chakra-colors-fg-subtle)"
+                      : "var(--chakra-colors-fg-muted)"
+                }
+                strokeWidth={isFence ? 0.14 : 0.24}
+                strokeDasharray={isFence ? "0.28 0.2" : undefined}
+                strokeLinecap={"round"}
+                style={{ cursor: editableStructure ? "pointer" : "default" }}
+                onClick={(ev) => {
+                  if (!editableStructure || activeTool !== "select") return;
+                  ev.stopPropagation();
+                  setSelectedStructureId({ kind: "segment", id: seg.id });
+                }}
+              />
+
+              {/* Door & Window openings */}
+              {(seg.openings ?? []).map((op) => {
+                const ox = seg.x1 + op.offsetRatio * (seg.x2 - seg.x1);
+                const oz = seg.z1 + op.offsetRatio * (seg.z2 - seg.z1);
+                const isOpSel =
+                  selectedStructureId?.kind === "opening" &&
+                  selectedStructureId.id === op.id;
+
+                return (
+                  <g
+                    key={op.id}
+                    transform={`translate(${ox}, ${oz}) rotate(${angleDeg})`}
+                    style={{
+                      cursor: editableStructure ? "pointer" : "default",
+                    }}
+                    onClick={(ev) => {
+                      if (!editableStructure || activeTool !== "select") return;
+                      ev.stopPropagation();
+                      setSelectedStructureId({
+                        kind: "opening",
+                        id: op.id,
+                        parentId: seg.id,
+                      });
+                    }}
+                  >
+                    <rect
+                      x={-op.width / 2}
+                      y={-0.16}
+                      width={op.width}
+                      height={0.32}
+                      fill={op.kind === "door" ? "#FB923C" : "#38BDF8"}
+                      stroke={isOpSel ? "#EA580C" : "#0F172A"}
+                      strokeWidth={isOpSel ? 0.1 : 0.05}
+                      rx={0.04}
+                    />
+                  </g>
+                );
+              })}
+            </g>
+          );
+        })}
+
+        {/* Draft line preview for wall/fence/stair */}
+        {draftStart && hoverPt && isStructureTool && (
+          <g pointerEvents={"none"}>
+            <line
+              x1={draftStart.x}
+              y1={draftStart.z}
+              x2={hoverPt.x}
+              y2={hoverPt.z}
+              stroke={"#EA580C"}
+              strokeWidth={0.14}
+              strokeDasharray={"0.25 0.2"}
+            />
+            <circle cx={draftStart.x} cy={draftStart.z} r={0.22} fill={"#EA580C"} />
+            <circle cx={hoverPt.x} cy={hoverPt.z} r={0.18} fill={"#EA580C"} />
+            <text
+              x={(draftStart.x + hoverPt.x) / 2}
+              y={(draftStart.z + hoverPt.z) / 2 - 0.35 / panZoom.zoom}
+              textAnchor={"middle"}
+              fontSize={0.32 / panZoom.zoom}
+              fill={"#EA580C"}
+              fontWeight={700}
+            >
+              {`${draftLength.toFixed(1)}m`}
+            </text>
+          </g>
+        )}
+
+        {/* Opening hover preview */}
+        {openingPreview && (
+          <g
+            transform={`translate(${openingPreview.x}, ${openingPreview.z}) rotate(${openingPreview.angleDeg})`}
+            pointerEvents={"none"}
+          >
+            <rect
+              x={-openingWidth / 2}
+              y={-0.18}
+              width={openingWidth}
+              height={0.36}
+              fill={openingPreview.valid ? "#22C55E" : "#EF4444"}
+              fillOpacity={0.75}
+              rx={0.05}
+            />
+          </g>
+        )}
+
+        {/* Objects & Cluster Stacks (auto-dimmed while drawing structure) */}
+        <g
+          opacity={isStructureTool ? 0.35 : 1}
+          style={{ pointerEvents: isStructureTool ? "none" : "auto" }}
+        >
+          {clusters.map((cluster) => {
+            const isMulti = cluster.objects.length > 1;
+            const isExpanded = expandedClusterId === cluster.id;
+
+            if (isMulti && isExpanded) {
+              const offsets = getSpiderfyOffsets(cluster.objects.length);
+              const topFirst = [...cluster.objects].reverse();
+              return (
+                <g key={cluster.id}>
+                  <circle
+                    cx={cluster.x}
+                    cy={cluster.z}
+                    r={0.16}
+                    fill={"#475569"}
+                  />
+                  {topFirst.map((obj, idx) => {
+                    const off = offsets[idx];
+                    const ox = cluster.x + off.dx;
+                    const oz = cluster.z + off.dz;
+                    const tpl = templateMap.get(obj.type);
+                    const isSel = obj.id === selectedObjectId;
+                    return (
+                      <g key={obj.id}>
+                        <line
+                          x1={cluster.x}
+                          y1={cluster.z}
+                          x2={ox}
+                          y2={oz}
+                          stroke={"#94A3B8"}
+                          strokeWidth={0.06}
+                        />
+                        <g
+                          transform={`translate(${ox}, ${oz})`}
+                          style={{ cursor: "pointer" }}
+                          onClick={(ev) => {
+                            ev.stopPropagation();
+                            onSelectObject(obj.id);
+                          }}
+                        >
+                          {isSel && (
+                            <circle
+                              r={0.62}
+                              fill={"none"}
+                              stroke={"#EA580C"}
+                              strokeWidth={0.12}
+                            />
+                          )}
+                          {renderSvgShape(
+                            tpl?.shape ?? "circle",
+                            getObjectColor(obj),
+                            0.38,
+                          )}
+                          <title>{obj.label || tpl?.label || obj.type}</title>
+                        </g>
+                      </g>
+                    );
+                  })}
+                </g>
+              );
+            }
+
+            return (
+              <g key={cluster.id}>
+                {cluster.objects.map((obj, idx) => {
+                  const tpl = templateMap.get(obj.type);
+                  const isSel = obj.id === selectedObjectId;
+                  const stepZ = 0.42;
+                  const offsetZ = isMulti
+                    ? -((idx - (cluster.objects.length - 1) / 2) * stepZ)
+                    : 0;
+                  return (
+                    <g
+                      key={obj.id}
+                      transform={`translate(${cluster.x}, ${cluster.z + offsetZ})`}
+                      style={{ cursor: editableObjects ? "grab" : "pointer" }}
+                      onPointerDown={(ev) => {
+                        if (!editableObjects) return;
+                        ev.stopPropagation();
+                        panDragRef.current = null;
+                        draggingObjectRef.current = obj.id;
+                        onSelectObject(obj.id);
+                        setDraggingObjectId(obj.id);
+                      }}
+                      onClick={(ev) => {
+                        ev.stopPropagation();
+                        if (isMulti && !isExpanded) {
+                          setExpandedClusterId(cluster.id);
+                        }
+                        onSelectObject(obj.id);
+                      }}
+                    >
+                      {isSel && (
+                        <circle
+                          r={0.62}
+                          fill={"none"}
+                          stroke={"#EA580C"}
+                          strokeWidth={0.12}
+                        />
+                      )}
+                      {renderSvgShape(
+                        tpl?.shape ?? "circle",
+                        getObjectColor(obj),
+                        0.42,
+                      )}
+                      <title>{obj.label || tpl?.label || obj.type}</title>
+                    </g>
+                  );
+                })}
+              </g>
+            );
+          })}
+        </g>
+      </svg>
+
+      {/* Top-Left Floor Context Badge & Reset Pan/Zoom */}
+      <HStack
+        pos={"absolute"}
+        top={3}
+        left={3}
+        gap={1.5}
+        align={"center"}
+      >
+        <Box
+          bg={"bg.body/90"}
+          backdropFilter={"blur(8px)"}
+          border={"1px solid"}
+          borderColor={"border.subtle"}
+          rounded={"md"}
+          px={2.5}
+          py={1}
+          pointerEvents={"none"}
+        >
+          <P fontSize={"xs"} fontWeight={"medium"}>
+            {`${floor.name} · ${floor.width}m × ${floor.depth}m`}
+          </P>
+        </Box>
+
+        {(panZoom.zoom !== 1 ||
+          panZoom.panX !== 0 ||
+          panZoom.panZ !== 0) && (
+          <IconButton
+            size={"xs"}
+            variant={"outline"}
+            bg={"bg.body/90"}
+            aria-label={t["floorplan.reset_2d"]()}
+            tooltip={t["floorplan.reset_2d"]()}
+            onClick={() => setPanZoom({ panX: 0, panZ: 0, zoom: 1 })}
+          >
+            <AppIcon icon={ArrowCounterClockwiseIcon} />
+          </IconButton>
+        )}
+      </HStack>
+
+      {/* Bottom-Right Legend */}
+      <Box pos={"absolute"} bottom={3} right={3} zIndex={5}>
+        <FloorplanLegend
+          catalog={catalog}
+          objects={objects}
+          colorBy={legendColorBy}
+          hiddenTypes={hiddenTypes}
+          onToggleType={(type) =>
+            setHiddenTypes((prev) => ({ ...prev, [type]: !prev[type] }))
+          }
+        />
+      </Box>
+    </Box>
+  );
+};
