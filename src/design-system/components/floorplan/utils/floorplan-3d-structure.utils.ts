@@ -141,7 +141,7 @@ export function buildFloorStructureGroup(
     floorSurfaceMesh = new THREE.Mesh(slabGeo, slabMat);
     floorSurfaceMesh.position.set(0, -slabThickness, 0);
   }
-  floorSurfaceMesh.receiveShadow = true;
+  floorSurfaceMesh.receiveShadow = false;
   floorSurfaceMesh.userData = { isFloorSurface: true, floorId: floor.id };
   group.add(floorSurfaceMesh);
 
@@ -229,7 +229,7 @@ export function buildFloorStructureGroup(
 
   // 4. Stairs (simple wedge ramp)
   for (const stair of floor.stairs ?? []) {
-    addStairGroup(group, stair, floor.elevationY, slabMat);
+    addStairGroup(group, stair, floor.elevationY, plinthMat, slabMat);
   }
 
   return { group, floorSurfaceMesh, upperWallMaterials, upperWallMeshes };
@@ -478,6 +478,7 @@ function addStairGroup(
   stair: FloorStair2D,
   floorBaseY: number,
   rampMat: THREE.MeshStandardMaterial,
+  topFaceMat: THREE.MeshStandardMaterial,
 ) {
   const dx = stair.x2 - stair.x1;
   const dz = stair.z2 - stair.z1;
@@ -517,9 +518,21 @@ function addStairGroup(
   });
   rampGeo.translate(0, 0, -stair.width / 2);
   const rampMesh = new THREE.Mesh(rampGeo, rampMat);
-  rampMesh.castShadow = true;
-  rampMesh.receiveShadow = true;
+  rampMesh.castShadow = false;
+  rampMesh.receiveShadow = false;
   sg.add(rampMesh);
+
+  // Top slope face uses floor material
+  const effRise = rise >= 0 ? Math.max(0.1, rise) : rise;
+  const slopeLen = Math.hypot(length, effRise);
+  const slopeAngle = Math.atan2(effRise, length);
+  const topFaceGeo = new THREE.BoxGeometry(slopeLen, 0.02, stair.width);
+  const topFaceMesh = new THREE.Mesh(topFaceGeo, topFaceMat);
+  topFaceMesh.position.set(0, effRise / 2 + 0.01, 0);
+  topFaceMesh.rotation.z = slopeAngle;
+  topFaceMesh.castShadow = false;
+  topFaceMesh.receiveShadow = false;
+  sg.add(topFaceMesh);
 
   parent.add(sg);
 }
