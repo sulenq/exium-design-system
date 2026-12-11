@@ -161,7 +161,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         maxW={maxW}
         bg={
           isSolid
-            ? `radial-gradient(ellipse at 50% 100%, ${tintLight("colorPalette.solid", 15)}, {colors.colorPalette.solid} 75%)`
+            ? `radial-gradient(ellipse at 50% 100%, ${tintLight("{colors.colorPalette.solid}", 15)}, {colors.colorPalette.solid} 75%)`
             : undefined
         }
         borderColor={isSolid ? "bg.body" : ""}
@@ -276,7 +276,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
         overflow={"hidden"}
         bg={
           isSolid
-            ? `linear-gradient(35deg, {colors.colorPalette.solid}, ${tintLight("colorPalette.solid", 20)})`
+            ? `linear-gradient(35deg, {colors.colorPalette.solid}, ${tintLight("{colors.colorPalette.solid}", 20)})`
             : undefined
         }
         rounded={theme.radii.component}
