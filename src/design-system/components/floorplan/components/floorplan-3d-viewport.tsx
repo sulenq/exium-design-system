@@ -172,6 +172,7 @@ export const Floorplan3DViewport = (props: Floorplan3DViewportProps) => {
     try {
       renderer = new THREE.WebGLRenderer({
         antialias: !isSoftwareGl,
+        alpha: true,
         powerPreference: "high-performance",
       });
     } catch {
@@ -198,7 +199,7 @@ export const Floorplan3DViewport = (props: Floorplan3DViewportProps) => {
 
     const scene = new THREE.Scene();
     const bgHex = propsRef.current.isDark ? 0x0f172a : 0xdce4ee;
-    scene.background = new THREE.Color(bgHex);
+    scene.background = null;
     scene.fog = new THREE.Fog(bgHex, 52, 130);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -684,7 +685,7 @@ export const Floorplan3DViewport = (props: Floorplan3DViewportProps) => {
     const eng = engineRef.current;
     if (!eng) return;
     const bgHex = isDark ? 0x0f172a : 0xdce4ee;
-    eng.scene.background = new THREE.Color(bgHex);
+    eng.scene.background = null;
     eng.scene.fog = new THREE.Fog(bgHex, 52, 130);
     eng.requestRender();
   }, [isDark]);
@@ -813,9 +814,8 @@ export const Floorplan3DViewport = (props: Floorplan3DViewportProps) => {
       w={"full"}
       h={"full"}
       overflow={"hidden"}
+      bg={"bg.subtle"}
       rounded={theme.radii.container}
-      border={"1px solid"}
-      borderColor={"border.subtle"}
     >
       <Box ref={mountRef} w={"full"} h={"full"} />
 
