@@ -165,6 +165,7 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
 
   const selectFloor = (id: string) => {
     if (controlledFloorId === undefined) setInternalFloorId(id);
+    selectObject(null);
     onActiveFloorChange?.(id);
   };
 

@@ -78,6 +78,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
 
   // Refs
   const mountRef = useRef<HTMLDivElement | null>(null);
+  const prevElevationRef = useRef<number | null>(null);
   const engineRef = useRef<{
     renderer: THREE.WebGLRenderer;
     scene: THREE.Scene;
@@ -701,16 +702,33 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     eng.upperWallMeshes = [];
 
     const maxAniso = eng.renderer.capabilities.getMaxAnisotropy();
-    const visibleFloors = activeFloor ? [activeFloor] : [];
+    const visibleFloors = activeFloor
+      ? floors.filter((fl) => fl.level <= activeFloor.level)
+      : [];
 
     for (const fl of visibleFloors) {
-      const { group, upperWallMaterials, upperWallMeshes } =
-        buildFloorStructureGroup(fl, {
+      const isActive = fl.id === activeFloor?.id;
+      const isOneBelow =
+        activeFloor !== undefined && fl.level === activeFloor.level - 1;
+      const floorData = isActive
+        ? fl
+        : {
+            ...fl,
+            stairs: isOneBelow ? fl.stairs : [],
+            zones: [],
+          };
+      const { group, floorSurfaceMesh, upperWallMaterials, upperWallMeshes } =
+        buildFloorStructureGroup(floorData, {
           wallOpacity,
           maxAnisotropy: maxAniso,
           isDark,
-          stairwellHoles: getStairwellHolesForFloor(fl, floors),
+          stairwellHoles: isActive
+            ? getStairwellHolesForFloor(fl, floors)
+            : [],
         });
+      if (!isActive) {
+        floorSurfaceMesh.visible = false;
+      }
       group.position.y = fl.elevationY;
       eng.structureRoot.add(group);
       eng.upperWallMaterials.push(...upperWallMaterials);
@@ -719,6 +737,42 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
 
     eng.requestRender();
   }, [floors, activeFloor, isDark, wallOpacity]);
+
+  // Effect 3b: Smoothly transition camera & orbit target vertically when active floor changes
+  useEffect(() => {
+    const eng = engineRef.current;
+    const nextY = activeFloor?.elevationY ?? 0;
+    if (prevElevationRef.current === null) {
+      prevElevationRef.current = nextY;
+      return;
+    }
+    const deltaY = nextY - prevElevationRef.current;
+    prevElevationRef.current = nextY;
+    if (!eng || deltaY === 0) return;
+
+    const startCamY = eng.camera.position.y;
+    const startTargetY = eng.controls.target.y;
+    const targetCamY = startCamY + deltaY;
+    const targetCtrlY = startTargetY + deltaY;
+    const startTime = performance.now();
+    const duration = 240;
+    let rafId = 0;
+
+    const step = (now: number) => {
+      const t = Math.min(1, (now - startTime) / duration);
+      const ease = 1 - Math.pow(1 - t, 3);
+      eng.camera.position.y = startCamY + (targetCamY - startCamY) * ease;
+      eng.controls.target.y = startTargetY + (targetCtrlY - startTargetY) * ease;
+      eng.controls.update();
+      eng.requestRender();
+      if (t < 1) {
+        rafId = requestAnimationFrame(step);
+      }
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [activeFloor?.elevationY]);
 
   // Effect 4: Update Cutaway Wall Opacity in-place
   useEffect(() => {
