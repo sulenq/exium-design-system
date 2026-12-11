@@ -949,20 +949,22 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
 
       {/* Top-Left Floor Context Badge & Reset Pan/Zoom */}
       <HStack pos={"absolute"} top={3} left={3} gap={1.5} align={"center"}>
-        <Box
-          bg={"bg.body/90"}
-          backdropFilter={"blur(8px)"}
-          border={"1px solid"}
-          borderColor={"border.subtle"}
-          rounded={"md"}
-          px={2.5}
-          py={1}
-          pointerEvents={"none"}
-        >
-          <P fontSize={"xs"} fontWeight={"medium"}>
-            {`${floor.name} · ${floor.width}m × ${floor.depth}m`}
-          </P>
-        </Box>
+        {(activePlacementType || isStructureTool) && (
+          <Box
+            bg={"blue.600"}
+            color={"white"}
+            rounded={"md"}
+            px={2.5}
+            py={1}
+            pointerEvents={"none"}
+          >
+            <P fontSize={"xs"} fontWeight={"medium"}>
+              {activePlacementType
+                ? `Klik di denah untuk menaruh ${activePlacementType} · Esc untuk batal`
+                : "Klik di denah untuk menggambar · Esc untuk batal"}
+            </P>
+          </Box>
+        )}
 
         {(panZoom.zoom !== 1 || panZoom.panX !== 0 || panZoom.panZ !== 0) && (
           <IconButton

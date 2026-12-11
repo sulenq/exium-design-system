@@ -139,7 +139,14 @@ export const FloorplanPalette = (props: FloorplanPaletteProps) => {
               onSelectPlacementType(null);
             }}
           >
-            <AppIcon icon={CursorIcon} />
+            <AppIcon
+              icon={CursorIcon}
+              weight={
+                activeTool === "select" && !activePlacementType
+                  ? "fill"
+                  : "regular"
+              }
+            />
           </IconButton>
         </HStack>
       </HStack>

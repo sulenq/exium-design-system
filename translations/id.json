@@ -566,7 +566,7 @@
     "top_down": "Tampak Atas",
     "reset_camera": "Reset Kamera",
     "webgl_unavailable": "WebGL tidak tersedia di perangkat ini. Gunakan mode 2D.",
-    "placement_hint": "Klik di area 3D untuk meletakkan {label} · Esc batal",
+    "placement_hint": "Klik di area 3D untuk meletakkan {label} · Esc untuk batal",
     "stack_hint": "{count} object di titik ini (klik untuk buka)",
     "object_specs": "Spesifikasi Object",
     "surface_floor_or_wall": "Lantai / Tembok",
