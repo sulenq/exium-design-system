@@ -202,7 +202,7 @@ export const buttonRecipe = defineRecipe({
 
       glassGhost: {
         bg: "transparent",
-        color: "fg",
+        color: "colorPalette.fg",
         _hover: {
           bg: {
             base: "rgba(255, 255, 255, 0.65)",

@@ -1,15 +1,14 @@
 // src/design-system/components/floorplan/components/floorplan-object-toolbar.tsx
 
 import { IconButton } from "@/design-system/components/button/button/button";
+import type { FloorplanObjectToolbarProps } from "@/design-system/components/floorplan/types/floorplan.type";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import {
   HStack,
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
 import { Popover } from "@/design-system/components/overlay/popover/popover";
-import { Badge } from "@/design-system/components/typography/badge/badge";
 import { P } from "@/design-system/components/typography/p/p";
-import type { FloorplanObjectToolbarProps } from "@/design-system/components/floorplan/types/floorplan.type";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
 import { CopyIcon, InfoIcon, TrashIcon, XIcon } from "@phosphor-icons/react";
@@ -28,16 +27,16 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
     floor: t["floorplan.surface_floor"],
   };
 
-  const activeSurfaceKey =
-    template?.mountSurface === "floor_or_wall"
-      ? object.attachedTo
-        ? "wall"
-        : "floor"
-      : (template?.mountSurface ?? "floor");
+  // const activeSurfaceKey =
+  //   template?.mountSurface === "floor_or_wall"
+  //     ? object.attachedTo
+  //       ? "wall"
+  //       : "floor"
+  //     : (template?.mountSurface ?? "floor");
 
-  const surfaceLabel = (
-    surfaceLabelMap[activeSurfaceKey] ?? surfaceLabelMap.floor
-  )();
+  // const surfaceLabel = (
+  //   surfaceLabelMap[activeSurfaceKey] ?? surfaceLabelMap.floor
+  // )();
 
   const supportedSurfaceLabel = (
     surfaceLabelMap[template?.mountSurface ?? "floor"] ?? surfaceLabelMap.floor
@@ -45,67 +44,69 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
 
   return (
     <HStack
-      layerStyle={'glass'}
-      gap={2}
-      px={3}
-      py={1.5}
+      layerStyle={"glass"}
+      gap={1}
+      p={1}
       align={"center"}
       rounded={theme.radii.container}
     >
-      <P fontSize={"xs"} fontWeight={"semibold"} lineClamp={1}>
+      <P fontSize={"xs"} fontWeight={"semibold"} lineClamp={1} mx={3}>
         {object.label || template?.label || object.type}
       </P>
 
-      <Badge>
-        {surfaceLabel}
-      </Badge>
-
-      <Popover.Root positioning={{ placement: "bottom-end" }}>
+      <Popover.Root
+        positioning={{
+          offset: {
+            mainAxis: 12,
+            crossAxis: -12,
+          },
+        }}
+      >
         <Popover.Trigger>
           <IconButton
-            size={"xs"}
-            variant={"ghost"}
             aria-label={t["floorplan.object_specs"]()}
+            variant={"glassGhost"}
+            size={"xs"}
             tooltip={t["floorplan.object_specs"]()}
           >
             <AppIcon icon={InfoIcon} />
           </IconButton>
         </Popover.Trigger>
 
-        <Popover.Content w={"220px"}>
+        <Popover.Content w={"280px"} layerStyle={"glass"}>
           <Popover.Body p={3}>
-            <VStack gap={2} align={"stretch"}>
+            <VStack gap={4} align={"stretch"}>
               <P fontSize={"xs"} fontWeight={"semibold"}>
                 {t["floorplan.object_specs"]()}
               </P>
 
-              <HStack justify={"space-between"} gap={2}>
-                <P fontSize={"xs"} color={"fg.muted"}>
-                  {t["floorplan.supported_surface"]()}
-                </P>
-                
-                <P fontSize={"xs"}>
-                  {supportedSurfaceLabel}
-                </P>
-              </HStack>
+              <VStack gap={2}>
+                <HStack justify={"space-between"} gap={2}>
+                  <P fontSize={"xs"} color={"fg.muted"}>
+                    {t["floorplan.supported_surface"]()}
+                  </P>
 
-              <HStack justify={"space-between"} gap={2}>
-                <P fontSize={"xs"} color={"fg.muted"}>
-                  {t["floorplan.current_position"]()}
-                </P>
-                <P fontSize={"xs"} fontFamily={"mono"}>
-                  {`${object.x.toFixed(1)}, ${object.y.toFixed(1)}, ${object.z.toFixed(1)}`}
-                </P>
-              </HStack>
+                  <P fontSize={"xs"}>{supportedSurfaceLabel}</P>
+                </HStack>
+
+                <HStack justify={"space-between"} gap={2}>
+                  <P fontSize={"xs"} color={"fg.muted"}>
+                    {t["floorplan.current_position"]()}
+                  </P>
+                  <P fontSize={"xs"} fontFamily={"mono"}>
+                    {`${object.x.toFixed(1)}, ${object.y.toFixed(1)}, ${object.z.toFixed(1)}`}
+                  </P>
+                </HStack>
+              </VStack>
             </VStack>
           </Popover.Body>
         </Popover.Content>
       </Popover.Root>
 
       <IconButton
-        size={"xs"}
-        variant={"ghost"}
         aria-label={t["floorplan.duplicate_object"]()}
+        variant={"glassGhost"}
+        size={"xs"}
         tooltip={t["floorplan.duplicate_object"]()}
         onClick={() => onDuplicate(object.id)}
       >
@@ -113,10 +114,10 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
       </IconButton>
 
       <IconButton
-        size={"xs"}
-        variant={"ghost"}
-        colorPalette={"red"}
         aria-label={t["floorplan.delete_object"]()}
+        variant={"glassGhost"}
+        size={"xs"}
+        colorPalette={"red"}
         tooltip={t["floorplan.delete_object"]()}
         onClick={() => onDelete(object.id)}
       >
@@ -124,9 +125,9 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
       </IconButton>
 
       <IconButton
-        size={"xs"}
-        variant={"ghost"}
         aria-label={t["floorplan.close_selection"]()}
+        variant={"glassGhost"}
+        size={"xs"}
         onClick={onClose}
       >
         <AppIcon icon={XIcon} />
