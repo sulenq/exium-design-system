@@ -223,12 +223,6 @@ export const Floorplan3DViewport = (props: Floorplan3DViewportProps) => {
     rimLight.position.set(-20, 14, -18);
     scene.add(rimLight);
 
-    const grid = new THREE.GridHelper(48, 24, 0x64748b, 0x94a3b8);
-    grid.position.y = -0.36;
-    (grid.material as THREE.Material).transparent = true;
-    (grid.material as THREE.Material).opacity = 0.55;
-    scene.add(grid);
-
     const structureRoot = new THREE.Group();
     const objectsRoot = new THREE.Group();
     const ghostRoot = new THREE.Group();
