@@ -8,7 +8,7 @@ import { Tabs } from "@/design-system/components/disclosure/tabs/tabs";
 import { LegendShapeMark } from "@/design-system/components/floorplan/components/floorplan-legend";
 import type {
   Floorplan2DTool,
-  FloorplanObjectPaletteProps,
+  FloorplanPaletteProps,
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { SearchInput } from "@/design-system/components/input/search-input/search-input";
@@ -34,7 +34,7 @@ import {
 } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 
-export const FloorplanObjectPalette = (props: FloorplanObjectPaletteProps) => {
+export const FloorplanPalette = (props: FloorplanPaletteProps) => {
   // Props
   const {
     catalog,

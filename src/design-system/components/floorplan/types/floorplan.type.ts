@@ -78,11 +78,7 @@ export type FloorPlanData = {
   zones?: FloorZone2D[];
 };
 
-export type ObjectMountSurface =
-  | "floor"
-  | "wall"
-  | "ceiling"
-  | "floor_or_wall";
+export type ObjectMountSurface = "floor" | "wall" | "ceiling" | "floor_or_wall";
 
 export type ObjectFaceAxis = "+z" | "-z" | "+x" | "-x";
 
@@ -237,14 +233,8 @@ export type Floorplan2DViewProps = {
   blueprintUrl?: string | null;
   onSelectObject: (objectId: string | null) => void;
   onFloorChange: (nextFloor: FloorPlanData) => void;
-  onPlaceObject: (
-    type: string,
-    coords: { x: number; z: number },
-  ) => void;
-  onMoveObject: (
-    objectId: string,
-    coords: { x: number; z: number },
-  ) => void;
+  onPlaceObject: (type: string, coords: { x: number; z: number }) => void;
+  onMoveObject: (objectId: string, coords: { x: number; z: number }) => void;
   onUndoStructure?: () => void;
 };
 
@@ -268,7 +258,7 @@ export type Floorplan3DViewportProps = {
   onCancelPlacement: () => void;
 };
 
-export type FloorplanObjectPaletteProps = {
+export type FloorplanPaletteProps = {
   catalog: FloorplanObjectTemplate[];
   activePlacementType: string | null;
   onSelectPlacementType: (type: string | null) => void;

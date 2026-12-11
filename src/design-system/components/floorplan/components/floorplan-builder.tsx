@@ -16,7 +16,7 @@ import { P } from "@/design-system/components/typography/p/p";
 import { usePrint } from "@/design-system/components/utilities/print-layout/print-layout";
 import { Floorplan2DView } from "@/design-system/components/floorplan/components/floorplan-2d-view";
 import { Floorplan3DViewport } from "@/design-system/components/floorplan/components/floorplan-3d-viewport";
-import { FloorplanObjectPalette } from "@/design-system/components/floorplan/components/floorplan-object-palette";
+import { FloorplanPalette } from "@/design-system/components/floorplan/components/floorplan-palette";
 import { FloorplanObjectToolbar } from "@/design-system/components/floorplan/components/floorplan-object-toolbar";
 import { FloorplanPrintSheet } from "@/design-system/components/floorplan/components/floorplan-print-sheet";
 import {
@@ -605,7 +605,7 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
       <HStack w={"full"} h={height} gap={3} align={"stretch"}>
         {editableObjects && (
           <Box w={"230px"} flexShrink={0} overflowY={"auto"}>
-            <FloorplanObjectPalette
+            <FloorplanPalette
               catalog={catalog}
               activePlacementType={activePlacementType}
               onSelectPlacementType={(t) => {
