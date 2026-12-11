@@ -165,27 +165,6 @@ export function buildFloorStructureGroup(
   floorSurfaceMesh.userData = { isFloorSurface: true, floorId: floor.id };
   group.add(floorSurfaceMesh);
 
-  if (holes.length > 0) {
-    const holeMat = new THREE.MeshBasicMaterial({
-      color: toThreeColor(palette.stairwellHole),
-      side: THREE.DoubleSide,
-    });
-    for (const st of holes) {
-      const dx = st.x2 - st.x1;
-      const dz = st.z2 - st.z1;
-      const len = Math.hypot(dx, dz);
-      if (len < 0.2) continue;
-      const holeMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(len, st.width),
-        holeMat,
-      );
-      holeMesh.rotation.x = -Math.PI / 2;
-      holeMesh.rotation.z = -Math.atan2(dz, dx);
-      holeMesh.position.set((st.x1 + st.x2) / 2, 0.002, (st.z1 + st.z2) / 2);
-      group.add(holeMesh);
-    }
-  }
-
   // 2. Optional zone overlays
   for (const zone of floor.zones ?? []) {
     const zoneMat = new THREE.MeshStandardMaterial({
