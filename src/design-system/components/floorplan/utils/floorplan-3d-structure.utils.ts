@@ -91,24 +91,26 @@ export function buildFloorStructureGroup(
   const floorTex = getArchitecturalFloorTexture(opts.maxAnisotropy);
   const slabMat = new THREE.MeshStandardMaterial({
     color: new THREE.Color(
-      opts.isDark ? "#334155" : floor.floorColor || "#94A3B8",
+      opts.isDark ? "#333a44" : floor.floorColor || "#94A3B8",
     ),
     map: floorTex,
     roughness: 0.78,
     metalness: 0.06,
   });
 
+  const slabW = floor.width + STANDARD_WALL_THICKNESS;
+  const slabD = floor.depth + STANDARD_WALL_THICKNESS;
   const holes = opts.stairwellHoles ?? [];
   let floorSurfaceMesh: THREE.Mesh;
   if (holes.length === 0) {
     floorSurfaceMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(floor.width, slabThickness, floor.depth),
+      new THREE.BoxGeometry(slabW, slabThickness, slabD),
       slabMat,
     );
     floorSurfaceMesh.position.set(0, -slabThickness / 2, 0);
   } else {
-    const hw = floor.width / 2;
-    const hd = floor.depth / 2;
+    const hw = slabW / 2;
+    const hd = slabD / 2;
     const shape = new THREE.Shape();
     shape.moveTo(-hw, -hd);
     shape.lineTo(hw, -hd);
@@ -316,8 +318,13 @@ function addCutawayWallSegment(params: {
     upperWallMeshes,
   } = params;
 
-  const { length, centerX, centerZ, angleY } = computeWallExtrusionMetrics(seg);
-  if (length < 0.1) return;
+  const {
+    length: rawLength,
+    centerX,
+    centerZ,
+    angleY,
+  } = computeWallExtrusionMetrics(seg);
+  if (rawLength < 0.1) return;
 
   const wg = new THREE.Group();
   wg.position.set(centerX, 0, centerZ);
@@ -326,6 +333,7 @@ function addCutawayWallSegment(params: {
   const h = STANDARD_WALL_HEIGHT;
   const plinthH = WALL_PLINTH_HEIGHT;
   const t = STANDARD_WALL_THICKNESS;
+  const length = rawLength + t;
 
   const sortedOpenings: WallOpening2D[] = [...(seg.openings ?? [])].sort(
     (a, b) => a.offsetRatio - b.offsetRatio,
@@ -418,14 +426,7 @@ function addCutawayWallSegment(params: {
         doorH / 2,
         frameMat,
       );
-      addBox(
-        frameT,
-        doorH,
-        frameD,
-        span.end - frameT / 2,
-        doorH / 2,
-        frameMat,
-      );
+      addBox(frameT, doorH, frameD, span.end - frameT / 2, doorH / 2, frameMat);
       addBox(spanW, frameT, frameD, spanX, doorH - frameT / 2, frameMat);
     } else {
       // Window: sill = 1.10m, height = 1.10m, top aligned at 2.20m

@@ -492,6 +492,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       alignItems={"center"}
       justifyContent={"center"}
       bg={"bg.subtle"}
+      rounded={"xl"}
       overflow={"hidden"}
       userSelect={"none"}
       tabIndex={0}
