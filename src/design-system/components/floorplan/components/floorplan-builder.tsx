@@ -1,6 +1,9 @@
 // src/design-system/components/floorplan/components/floorplan-builder.tsx
 
-import { Button, IconButton } from "@/design-system/components/button/button/button";
+import {
+  Button,
+  IconButton,
+} from "@/design-system/components/button/button/button";
 import { FocusSelectInput } from "@/design-system/components/input/focus-select/focus-select";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { NumberInput } from "@/design-system/components/input/number-input/number-input";
@@ -39,6 +42,8 @@ import { t } from "@/shared/libs/i18n";
 import {
   AppWindowIcon,
   ArrowUUpLeftIcon,
+  CaretDownIcon,
+  CaretUpIcon,
   CubeIcon,
   CursorIcon,
   DoorOpenIcon,
@@ -114,11 +119,19 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
 
   const editableStructure = !isViewOnly && canEditStructure;
   const editableObjects = !isViewOnly && canEditObjects;
-  const hasAnyEditPermission = !readOnly && (canEditStructure || canEditObjects);
+  const hasAnyEditPermission =
+    !readOnly && (canEditStructure || canEditObjects);
 
   const activeFloor = useMemo(
     () => floors.find((f) => f.id === activeFloorId) ?? floors[0],
     [floors, activeFloorId],
+  );
+  const sortedFloors = useMemo(
+    () => [...floors].sort((a, b) => a.level - b.level),
+    [floors],
+  );
+  const activeFloorIndex = sortedFloors.findIndex(
+    (f) => f.id === activeFloor?.id,
   );
 
   const floorObjects = useMemo(
@@ -256,7 +269,9 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
   ) => {
     if (!activeFloor) return;
     const target = objects.find((o) => o.id === objectId);
-    const tpl = target ? catalog.find((t) => t.type === target.type) : undefined;
+    const tpl = target
+      ? catalog.find((t) => t.type === target.type)
+      : undefined;
     if (!target || !tpl) return;
 
     const snap = resolveObjectSurfacePlacement({
@@ -325,7 +340,12 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
 
   if (!activeFloor) {
     return (
-      <Box p={6} border={"1px solid"} borderColor={"border.subtle"} rounded={"md"}>
+      <Box
+        p={6}
+        border={"1px solid"}
+        borderColor={"border.subtle"}
+        rounded={"md"}
+      >
         <P fontSize={"sm"} color={"fg.muted"}>
           {t["floorplan.no_floors"]()}
         </P>
@@ -362,6 +382,34 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
                 }}
               />
             </Box>
+          )}
+          {floors.length > 1 && (
+            <HStack gap={1}>
+              <IconButton
+                size={"xs"}
+                variant={"outline"}
+                aria-label={t["floorplan.floor_prev"]()}
+                tooltip={t["floorplan.floor_prev"]()}
+                disabled={activeFloorIndex <= 0}
+                onClick={() =>
+                  selectFloor(sortedFloors[activeFloorIndex - 1].id)
+                }
+              >
+                <AppIcon icon={CaretDownIcon} />
+              </IconButton>
+              <IconButton
+                size={"xs"}
+                variant={"outline"}
+                aria-label={t["floorplan.floor_next"]()}
+                tooltip={t["floorplan.floor_next"]()}
+                disabled={activeFloorIndex >= sortedFloors.length - 1}
+                onClick={() =>
+                  selectFloor(sortedFloors[activeFloorIndex + 1].id)
+                }
+              >
+                <AppIcon icon={CaretUpIcon} />
+              </IconButton>
+            </HStack>
           )}
         </HStack>
 
@@ -434,12 +482,36 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
         >
           {(
             [
-              { id: "select", label: t["floorplan.tool_select"](), icon: CursorIcon },
-              { id: "wall", label: t["floorplan.tool_wall"](), icon: SquareIcon },
-              { id: "door", label: t["floorplan.tool_door"](), icon: DoorOpenIcon },
-              { id: "window", label: t["floorplan.tool_window"](), icon: AppWindowIcon },
-              { id: "fence", label: t["floorplan.tool_fence"](), icon: WallIcon },
-              { id: "stair", label: t["floorplan.tool_stair"](), icon: StairsIcon },
+              {
+                id: "select",
+                label: t["floorplan.tool_select"](),
+                icon: CursorIcon,
+              },
+              {
+                id: "wall",
+                label: t["floorplan.tool_wall"](),
+                icon: SquareIcon,
+              },
+              {
+                id: "door",
+                label: t["floorplan.tool_door"](),
+                icon: DoorOpenIcon,
+              },
+              {
+                id: "window",
+                label: t["floorplan.tool_window"](),
+                icon: AppWindowIcon,
+              },
+              {
+                id: "fence",
+                label: t["floorplan.tool_fence"](),
+                icon: WallIcon,
+              },
+              {
+                id: "stair",
+                label: t["floorplan.tool_stair"](),
+                icon: StairsIcon,
+              },
             ] as const
           ).map((tool) => (
             <Button
@@ -587,12 +659,7 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
 
           {/* Floating Selection Mini-Toolbar */}
           {editableObjects && selectedObject && !activePlacementType && (
-            <Box
-              pos={"absolute"}
-              top={3}
-              right={3}
-              zIndex={15}
-            >
+            <Box pos={"absolute"} top={3} right={3} zIndex={15}>
               <FloorplanObjectToolbar
                 object={selectedObject}
                 template={selectedTemplate}

@@ -532,6 +532,8 @@
     "sat": "Sat"
   },
   "floorplan": {
+    "floor_prev": "Down 1 floor",
+    "floor_next": "Up 1 floor",
     "default_title": "Floorplan",
     "no_floors": "No floor data available.",
     "print": "Print Floorplan",

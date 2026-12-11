@@ -1,9 +1,7 @@
 // src/design-system/components/floorplan/components/floorplan-3d-viewport.tsx
 
 import { IconButton } from "@/design-system/components/button/button/button";
-import {
-  DEFAULT_GRID_SNAP_STEP,
-} from "@/design-system/components/floorplan/constants/floorplan.constants";
+import { DEFAULT_GRID_SNAP_STEP } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import type {
   FloorPlanData,
   Floorplan3DViewportProps,
@@ -333,7 +331,10 @@ export const Floorplan3DViewport = (props: Floorplan3DViewportProps) => {
       return raycaster.ray.intersectPlane(plane, _hitPoint);
     };
 
-    const updateAlignmentGuides = (guides: { axis: "x" | "z"; value: number }[], floor: FloorPlanData) => {
+    const updateAlignmentGuides = (
+      guides: { axis: "x" | "z"; value: number }[],
+      floor: FloorPlanData,
+    ) => {
       while (guidesRoot.children.length > 0) {
         guidesRoot.remove(guidesRoot.children[0]);
       }
@@ -347,12 +348,28 @@ export const Floorplan3DViewport = (props: Floorplan3DViewportProps) => {
         const pts =
           g.axis === "x"
             ? [
-                new THREE.Vector3(g.value, floor.elevationY + 0.04, -floor.depth / 2),
-                new THREE.Vector3(g.value, floor.elevationY + 0.04, floor.depth / 2),
+                new THREE.Vector3(
+                  g.value,
+                  floor.elevationY + 0.04,
+                  -floor.depth / 2,
+                ),
+                new THREE.Vector3(
+                  g.value,
+                  floor.elevationY + 0.04,
+                  floor.depth / 2,
+                ),
               ]
             : [
-                new THREE.Vector3(-floor.width / 2, floor.elevationY + 0.04, g.value),
-                new THREE.Vector3(floor.width / 2, floor.elevationY + 0.04, g.value),
+                new THREE.Vector3(
+                  -floor.width / 2,
+                  floor.elevationY + 0.04,
+                  g.value,
+                ),
+                new THREE.Vector3(
+                  floor.width / 2,
+                  floor.elevationY + 0.04,
+                  g.value,
+                ),
               ];
         const line = new THREE.Line(
           new THREE.BufferGeometry().setFromPoints(pts),
@@ -432,7 +449,10 @@ export const Floorplan3DViewport = (props: Floorplan3DViewportProps) => {
           template: draggingObj.template,
           gridSnapStep: cur.gridSnapStep,
           disableSnap: e.altKey,
-          stairwellHoles: getStairwellHolesForFloor(cur.activeFloor, cur.floors),
+          stairwellHoles: getStairwellHolesForFloor(
+            cur.activeFloor,
+            cur.floors,
+          ),
         });
 
         if (snap.valid) {
@@ -470,7 +490,10 @@ export const Floorplan3DViewport = (props: Floorplan3DViewportProps) => {
           template: tpl,
           gridSnapStep: cur.gridSnapStep,
           disableSnap: e.altKey,
-          stairwellHoles: getStairwellHolesForFloor(cur.activeFloor, cur.floors),
+          stairwellHoles: getStairwellHolesForFloor(
+            cur.activeFloor,
+            cur.floors,
+          ),
         });
 
         const validChanged = lastGhostSnap?.valid !== snap.valid;
@@ -767,13 +790,7 @@ export const Floorplan3DViewport = (props: Floorplan3DViewportProps) => {
     }
 
     eng.requestRender();
-  }, [
-    objects,
-    activeFloor,
-    selectedObjectId,
-    templateMap,
-    isDark,
-  ]);
+  }, [objects, activeFloor, selectedObjectId, templateMap, isDark]);
 
   if (webglError) {
     return (
@@ -822,7 +839,7 @@ export const Floorplan3DViewport = (props: Floorplan3DViewportProps) => {
         >
           <HStack gap={2} align={"center"}>
             <AppIcon icon={CrosshairIcon} />
-            
+
             <P fontSize={"xs"} fontWeight={"semibold"}>
               {t["floorplan.placement_hint"]({
                 label:

@@ -22,7 +22,7 @@ export const DEFAULT_WINDOW_WIDTH = 1.6;
 
 export const MIN_SEGMENT_LENGTH = 0.5;
 export const MIN_STAIR_LENGTH = 0.5;
-export const DEFAULT_STAIR_WIDTH = 1.2;
+export const DEFAULT_STAIR_WIDTH = 1.0; // 2 grid squares (DEFAULT_GRID_SNAP_STEP * 2)
 export const STAIR_SIDE_WALL_HEIGHT = 0.9;
 export const STAIR_SIDE_WALL_THICKNESS = 0.12;
 

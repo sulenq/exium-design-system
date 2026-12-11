@@ -421,6 +421,7 @@ export function resolveObjectSurfacePlacement(params: {
       objDepth,
       HYBRID_WALL_SNAP_RADIUS,
       step,
+      template.mountHeight ?? STANDARD_WALL_MOUNT_HEIGHT,
     );
     if (wallHit) {
       return {
