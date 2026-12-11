@@ -298,9 +298,11 @@ export const Floorplan3DViewport = (props: Floorplan3DViewportProps) => {
       side: THREE.DoubleSide,
       transparent: true,
       opacity: 0.9,
+      depthTest: false,
       depthWrite: false,
     });
     const dragSquareMesh = new THREE.Mesh(dragSquareGeo, dragIndMat);
+    dragSquareMesh.renderOrder = 999;
     const caretShape = new THREE.Shape();
     caretShape.moveTo(0, 0.78);
     caretShape.lineTo(-0.16, 0.54);

@@ -165,7 +165,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             : undefined
         }
         borderColor={isSolid ? "bg.body" : ""}
-        overflow={'hidden'}
+        overflow={"hidden"}
         touchAction={bouncy ? "none" : undefined}
         transform={
           bouncy
@@ -273,7 +273,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
         colorPalette={
           colorPalette ?? (primary ? theme.colorPalette : "neutral")
         }
-        overflow={'hidden'}
+        overflow={"hidden"}
         bg={
           isSolid
             ? `linear-gradient(35deg, {colors.colorPalette.solid}, ${tintLight("colorPalette.solid", 20)})`
