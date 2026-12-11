@@ -1,9 +1,10 @@
 // src/design-system/components/input/segment-group/segment-group-input.tsx
 
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
-import type { SegmentGroupInputProps } from "@/design-system/components/input/segment-group/segmented-control.type";
 import { SegmentGroup } from "@/design-system/components/input/segment-group/segment-group";
+import type { SegmentGroupInputProps } from "@/design-system/components/input/segment-group/segmented-control.type";
 import { P } from "@/design-system/components/typography/p/p";
+import { tintLight } from "@/shared/utils/style/color";
 import * as React from "react";
 
 export const SegmentGroupInput = React.forwardRef<
@@ -12,12 +13,13 @@ export const SegmentGroupInput = React.forwardRef<
 >(function SegmentGroupInput(props, ref) {
   // Props
   const { options, itemProps, colorPalette, flexItem, ...restProps } = props;
-  const indicatorBg = colorPalette ? `${colorPalette}.solid` : undefined;
   const activeIndicatorColor = colorPalette ? `${colorPalette}.contrast` : "fg";
 
   return (
     <SegmentGroup.Root ref={ref} {...restProps}>
-      <SegmentGroup.Indicator bg={indicatorBg} />
+      <SegmentGroup.Indicator
+        bg={`radial-gradient(ellipse at 50% 100%, ${tintLight(`${colorPalette}.solid`, 15)}, {colors.${colorPalette}.solid} 75%)`}
+      />
 
       {options.map((option) => (
         <SegmentGroup.Item
@@ -38,7 +40,9 @@ export const SegmentGroupInput = React.forwardRef<
 
           {option.label && (
             <SegmentGroup.ItemText>
-              <P lineClamp={1} fontSize={"sm"}>{option.label}</P>
+              <P lineClamp={1} fontSize={"sm"}>
+                {option.label}
+              </P>
             </SegmentGroup.ItemText>
           )}
 

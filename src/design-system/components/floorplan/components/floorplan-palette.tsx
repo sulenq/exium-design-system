@@ -4,7 +4,7 @@ import {
   Button,
   IconButton,
 } from "@/design-system/components/button/button/button";
-import { Tabs } from "@/design-system/components/disclosure/tabs/tabs";
+import { SegmentGroup } from "@/design-system/components/input/segment-group/segment-group";
 import { LegendShapeMark } from "@/design-system/components/floorplan/components/floorplan-legend";
 import type {
   Floorplan2DTool,
@@ -33,6 +33,7 @@ import {
   WallIcon,
 } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
+import { Box } from "@/design-system/components/layout/box/box";
 
 export const FloorplanPalette = (props: FloorplanPaletteProps) => {
   // Props
@@ -62,7 +63,6 @@ export const FloorplanPalette = (props: FloorplanPaletteProps) => {
     label: string;
     icon: typeof CursorIcon;
   }> = [
-    { tool: "select", label: t["floorplan.tool_select"](), icon: CursorIcon },
     { tool: "wall", label: t["floorplan.tool_wall"](), icon: WallIcon },
     { tool: "door", label: t["floorplan.tool_door"](), icon: DoorOpenIcon },
     {
@@ -86,39 +86,40 @@ export const FloorplanPalette = (props: FloorplanPaletteProps) => {
 
   return (
     <VStack
-      gap={3}
       w={"full"}
-      p={2}
       bg={"bg.body"}
       border={"1px solid"}
       borderColor={"border.subtle"}
       rounded={theme.radii.container}
       overflowY={"auto"}
     >
-      <Tabs.Root
-        value={activeTab}
-        size={"sm"}
-        w={"full"}
-        overflowY={"auto"}
-        onValueChange={(e) => setTab(e.value as "objects" | "structure")}
-      >
-        <HStack
-          justify={"space-between"}
-          align={"center"}
-          mb={2}
-          borderBottom={"1px solid"}
-          borderColor={"border"}
+      <HStack justify={"space-between"} align={"center"} w={"full"} p={2}>
+        <SegmentGroup.Root
+          size={"sm"}
+          value={activeTab}
+          onValueChange={(e) => {
+            if (e.value) setTab(e.value as "objects" | "structure");
+          }}
         >
-          <Tabs.List gap={0} border={"none"}>
-            <Tooltip content={t["floorplan.object_list"]()}>
-              <Tabs.Trigger
-                value={"objects"}
-                aria-label={t["floorplan.object_list"]()}
-              >
-                <AppIcon icon={CubeIcon} mx={"auto"} />
-              </Tabs.Trigger>
-            </Tooltip>
+          <SegmentGroup.Indicator />
 
+          <SegmentGroup.Item
+            value={"objects"}
+            aria-label={t["floorplan.object_list"]()}
+          >
+            <Tooltip content={t["floorplan.object_list"]()}>
+              <SegmentGroup.ItemText>
+                <AppIcon icon={CubeIcon} />
+              </SegmentGroup.ItemText>
+            </Tooltip>
+            <SegmentGroup.ItemHiddenInput />
+          </SegmentGroup.Item>
+
+          <SegmentGroup.Item
+            value={"structure"}
+            disabled={!is2DView}
+            aria-label={"Elemen Denah"}
+          >
             <Tooltip
               content={
                 is2DView
@@ -126,22 +127,15 @@ export const FloorplanPalette = (props: FloorplanPaletteProps) => {
                   : "Tab struktur hanya aktif di 2D View"
               }
             >
-              <Tabs.Trigger
-                value={"structure"}
-                disabled={!is2DView}
-                aria-label={"Elemen Denah"}
-              >
-                <AppIcon icon={MapTrifoldIcon} mx={"auto"} />
-              </Tabs.Trigger>
+              <SegmentGroup.ItemText>
+                <AppIcon icon={MapTrifoldIcon} />
+              </SegmentGroup.ItemText>
             </Tooltip>
-          </Tabs.List>
+            <SegmentGroup.ItemHiddenInput />
+          </SegmentGroup.Item>
+        </SegmentGroup.Root>
 
-          {activeTab === "objects" && activePlacementType && (
-            <Button size={"xs"} onClick={() => onSelectPlacementType(null)}>
-              {t["action.cancel"]()}
-            </Button>
-          )}
-
+        <HStack gap={1} align={"center"}>
           {activeTab === "structure" && onUndoStructure && (
             <IconButton
               size={"xs"}
@@ -154,10 +148,30 @@ export const FloorplanPalette = (props: FloorplanPaletteProps) => {
               <AppIcon icon={ArrowUUpLeftIcon} />
             </IconButton>
           )}
-        </HStack>
 
-        <Tabs.Content value={"objects"} pt={1} overflowY={"auto"}>
-          <VStack gap={2} overflowY={"auto"} w={"full"}>
+          <IconButton
+            size={"xs"}
+            variant={
+              activeTool === "select" && !activePlacementType
+                ? "solid"
+                : "ghost"
+            }
+            primary={activeTool === "select" && !activePlacementType}
+            aria-label={t["floorplan.tool_select"]()}
+            tooltip={t["floorplan.tool_select"]()}
+            onClick={() => {
+              onSelectTool?.("select");
+              onSelectPlacementType(null);
+            }}
+          >
+            <AppIcon icon={CursorIcon} />
+          </IconButton>
+        </HStack>
+      </HStack>
+
+      {activeTab === "objects" && (
+        <VStack overflowY={"auto"} w={"full"}>
+          <Box p={2}>
             <SearchInput
               size={"sm"}
               w={"full"}
@@ -171,62 +185,62 @@ export const FloorplanPalette = (props: FloorplanPaletteProps) => {
                 {t["floorplan.object_not_found"]()}
               </P>
             )}
+          </Box>
 
-            {!isEmptyArray(filteredCatalog) && (
-              <VScrollContainer gap={1} w={"full"}>
-                {filteredCatalog.map((tpl) => {
-                  const isActive = activePlacementType === tpl.type;
-                  return (
-                    <Button
-                      key={tpl.type}
-                      size={"sm"}
-                      variant={isActive ? "subtle" : "ghost"}
-                      justifyContent={"flex-start"}
-                      px={2}
-                      gap={1.5}
-                      onClick={() =>
-                        onSelectPlacementType(isActive ? null : tpl.type)
-                      }
-                    >
-                      <LegendShapeMark
-                        shape={tpl.shape}
-                        color={tpl.color ?? "#475569"}
-                        size={11}
-                      />
+          {!isEmptyArray(filteredCatalog) && (
+            <VScrollContainer gap={1} w={"full"} p={2}>
+              {filteredCatalog.map((tpl) => {
+                const isActive = activePlacementType === tpl.type;
+                return (
+                  <Button
+                    key={tpl.type}
+                    size={"sm"}
+                    variant={isActive ? "subtle" : "ghost"}
+                    justifyContent={"flex-start"}
+                    px={2}
+                    gap={1.5}
+                    onClick={() =>
+                      onSelectPlacementType(isActive ? null : tpl.type)
+                    }
+                  >
+                    <LegendShapeMark
+                      shape={tpl.shape}
+                      color={tpl.color ?? "#475569"}
+                      size={11}
+                    />
 
-                      <P fontSize={"xs"} lineClamp={1} noTooltip={true}>
-                        {tpl.label}
-                      </P>
-                    </Button>
-                  );
-                })}
-              </VScrollContainer>
-            )}
-          </VStack>
-        </Tabs.Content>
+                    <P fontSize={"xs"} lineClamp={1} noTooltip={true}>
+                      {tpl.label}
+                    </P>
+                  </Button>
+                );
+              })}
+            </VScrollContainer>
+          )}
+        </VStack>
+      )}
 
-        <Tabs.Content value={"structure"} pt={1} overflowY={"auto"}>
-          <VScrollContainer gap={2} w={"full"}>
-            {structureTools.map(({ tool, label, icon }) => {
-              const isActive = activeTool === tool && !activePlacementType;
-              return (
-                <Button
-                  key={tool}
-                  size={"sm"}
-                  variant={isActive ? "subtle" : "ghost"}
-                  justifyContent={"flex-start"}
-                  px={2}
-                  gap={1.5}
-                  onClick={() => onSelectTool?.(tool)}
-                >
-                  <AppIcon icon={icon} />
-                  {label}
-                </Button>
-              );
-            })}
-          </VScrollContainer>
-        </Tabs.Content>
-      </Tabs.Root>
+      {activeTab === "structure" && (
+        <VScrollContainer gap={2} w={"full"} pt={1}>
+          {structureTools.map(({ tool, label, icon }) => {
+            const isActive = activeTool === tool && !activePlacementType;
+            return (
+              <Button
+                key={tool}
+                size={"sm"}
+                variant={isActive ? "subtle" : "ghost"}
+                justifyContent={"flex-start"}
+                px={2}
+                gap={1.5}
+                onClick={() => onSelectTool?.(tool)}
+              >
+                <AppIcon icon={icon} />
+                {label}
+              </Button>
+            );
+          })}
+        </VScrollContainer>
+      )}
     </VStack>
   );
 };

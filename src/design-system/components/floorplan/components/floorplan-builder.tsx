@@ -39,7 +39,6 @@ import { usePrint } from "@/design-system/components/utilities/print-layout/prin
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
 import {
-  ArrowUUpLeftIcon,
   CaretDownIcon,
   CaretUpIcon,
   CubeIcon,
@@ -97,7 +96,7 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
   const [activePlacementType, setActivePlacementType] = useState<string | null>(
     null,
   );
-  const [openingWidth, setOpeningWidth] = useState(DEFAULT_DOOR_WIDTH);
+  const [openingWidth] = useState(DEFAULT_DOOR_WIDTH);
   const [floorUndoStack, setFloorUndoStack] = useState<FloorPlanData[][]>([]);
 
   // Derived Values
@@ -365,7 +364,7 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
             <Box w={"180px"}>
               <FocusSelectInput
                 modalKey={"floorplan-floor-select"}
-                size={"xs"}
+                size={"sm"}
                 options={floors.map((fl) => ({
                   value: fl.id,
                   label: `Lt.${fl.level} - ${fl.name}`,
