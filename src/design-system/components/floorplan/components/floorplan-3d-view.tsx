@@ -717,19 +717,33 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             stairs: isOneBelow ? fl.stairs : [],
             zones: [],
           };
-      const { group, floorSurfaceMesh, upperWallMaterials, upperWallMeshes } =
+      const { group, upperWallMaterials, upperWallMeshes } =
         buildFloorStructureGroup(floorData, {
           wallOpacity,
           maxAnisotropy: maxAniso,
           isDark,
-          stairwellHoles: isActive
-            ? getStairwellHolesForFloor(fl, floors)
-            : [],
+          stairwellHoles:
+            isActive || isOneBelow
+              ? getStairwellHolesForFloor(fl, floors)
+              : [],
         });
-      if (!isActive) {
-        floorSurfaceMesh.visible = false;
+      if (!isActive && !isOneBelow) {
+        const roofGeo = new THREE.PlaneGeometry(fl.width, fl.depth);
+        roofGeo.rotateX(-Math.PI / 2);
+        const roofMat = new THREE.MeshStandardMaterial({
+          color: isDark ? 0x6a717a : 0xe2e8f0,
+          roughness: 0.78,
+          metalness: 0.06,
+          side: THREE.DoubleSide,
+        });
+        const roofMesh = new THREE.Mesh(roofGeo, roofMat);
+        roofMesh.position.y = 2.98;
+        group.add(roofMesh);
       }
       group.position.y = fl.elevationY;
+      if (!isActive) {
+        group.scale.y = 0.97;
+      }
       eng.structureRoot.add(group);
       eng.upperWallMaterials.push(...upperWallMaterials);
       eng.upperWallMeshes.push(...upperWallMeshes);
@@ -762,7 +776,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       const t = Math.min(1, (now - startTime) / duration);
       const ease = 1 - Math.pow(1 - t, 3);
       eng.camera.position.y = startCamY + (targetCamY - startCamY) * ease;
-      eng.controls.target.y = startTargetY + (targetCtrlY - startTargetY) * ease;
+      eng.controls.target.y =
+        startTargetY + (targetCtrlY - startTargetY) * ease;
       eng.controls.update();
       eng.requestRender();
       if (t < 1) {

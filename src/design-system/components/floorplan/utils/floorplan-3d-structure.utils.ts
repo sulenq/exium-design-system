@@ -104,7 +104,7 @@ export function buildFloorStructureGroup(
   const upperWallMeshes: THREE.Mesh[] = [];
 
   // 1. Floor slab (with optional stairwell cutout holes)
-  // const slabThickness = 0.1;
+  const slabThickness = 0.08;
   const floorTex = getArchitecturalFloorTexture(opts.maxAnisotropy);
   const palette = opts.isDark
     ? FLOORPLAN_3D_COLORS.dark
@@ -114,7 +114,11 @@ export function buildFloorStructureGroup(
     map: floorTex,
     roughness: 0.78,
     metalness: 0.06,
-    side: THREE.DoubleSide,
+  });
+  const slabSideMat = new THREE.MeshStandardMaterial({
+    color: toThreeColor(palette.wallBody),
+    roughness: 0.72,
+    metalness: 0.08,
   });
 
   const slabW = floor.width;
@@ -122,9 +126,18 @@ export function buildFloorStructureGroup(
   const holes = opts.stairwellHoles ?? [];
   let floorSurfaceMesh: THREE.Mesh;
   if (holes.length === 0) {
-    const planeGeo = new THREE.PlaneGeometry(slabW, slabD);
-    planeGeo.rotateX(-Math.PI / 2);
-    floorSurfaceMesh = new THREE.Mesh(planeGeo, slabMat);
+    floorSurfaceMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(slabW, slabThickness, slabD),
+      [
+        slabSideMat,
+        slabSideMat,
+        slabMat,
+        slabSideMat,
+        slabSideMat,
+        slabSideMat,
+      ],
+    );
+    floorSurfaceMesh.position.set(0, -slabThickness / 2 + 0.01, 0);
   } else {
     const hw = slabW / 2;
     const hd = slabD / 2;
@@ -157,9 +170,13 @@ export function buildFloorStructureGroup(
       shape.holes.push(holePath);
     }
 
-    const slabGeo = new THREE.ShapeGeometry(shape);
+    const slabGeo = new THREE.ExtrudeGeometry(shape, {
+      depth: slabThickness,
+      bevelEnabled: false,
+    });
     slabGeo.rotateX(-Math.PI / 2);
-    floorSurfaceMesh = new THREE.Mesh(slabGeo, slabMat);
+    floorSurfaceMesh = new THREE.Mesh(slabGeo, [slabMat, slabSideMat]);
+    floorSurfaceMesh.position.set(0, -slabThickness + 0.01, 0);
   }
   floorSurfaceMesh.receiveShadow = false;
   floorSurfaceMesh.userData = { isFloorSurface: true, floorId: floor.id };
