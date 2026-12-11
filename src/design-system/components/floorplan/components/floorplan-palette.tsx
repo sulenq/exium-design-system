@@ -44,6 +44,7 @@ export const FloorplanPalette = (props: FloorplanPaletteProps) => {
     onSelectTool,
     canUndoStructure = false,
     onUndoStructure,
+    is2DView = true,
   } = props;
 
   // Stores
@@ -52,6 +53,9 @@ export const FloorplanPalette = (props: FloorplanPaletteProps) => {
   // States
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState<"objects" | "structure">("objects");
+
+  // Derived Values
+  const activeTab = !is2DView && tab === "structure" ? "objects" : tab;
 
   const structureTools: Array<{
     tool: Floorplan2DTool;
@@ -92,7 +96,7 @@ export const FloorplanPalette = (props: FloorplanPaletteProps) => {
       overflowY={"auto"}
     >
       <Tabs.Root
-        value={tab}
+        value={activeTab}
         size={"sm"}
         w={"full"}
         overflowY={"auto"}
@@ -115,20 +119,30 @@ export const FloorplanPalette = (props: FloorplanPaletteProps) => {
               </Tabs.Trigger>
             </Tooltip>
 
-            <Tooltip content={"Elemen Denah"}>
-              <Tabs.Trigger value={"structure"} aria-label={"Elemen Denah"}>
+            <Tooltip
+              content={
+                is2DView
+                  ? "Elemen Denah"
+                  : "Tab struktur hanya aktif di 2D View"
+              }
+            >
+              <Tabs.Trigger
+                value={"structure"}
+                disabled={!is2DView}
+                aria-label={"Elemen Denah"}
+              >
                 <AppIcon icon={MapTrifoldIcon} mx={"auto"} />
               </Tabs.Trigger>
             </Tooltip>
           </Tabs.List>
 
-          {tab === "objects" && activePlacementType && (
+          {activeTab === "objects" && activePlacementType && (
             <Button size={"xs"} onClick={() => onSelectPlacementType(null)}>
               {t["action.cancel"]()}
             </Button>
           )}
 
-          {tab === "structure" && onUndoStructure && (
+          {activeTab === "structure" && onUndoStructure && (
             <IconButton
               size={"xs"}
               variant={"ghost"}

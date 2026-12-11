@@ -186,7 +186,7 @@ export function buildFloorStructureGroup(
   });
 
   const wallTopCapMat = new THREE.MeshStandardMaterial({
-    color: opts.isDark ? 0x94a3b8 : 0x64748b,
+    color: opts.isDark ? 0x94a3b8 : 0xe2e8f0,
     roughness: 0.65,
     metalness: 0.1,
   });

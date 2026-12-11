@@ -519,6 +519,7 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
               }}
               canUndoStructure={floorUndoStack.length > 0}
               onUndoStructure={handleUndoStructure}
+              is2DView={viewMode === "2d"}
               onSelectPlacementType={(t) => {
                 setActivePlacementType(t);
                 if (t) selectObject(null);
