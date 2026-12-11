@@ -390,7 +390,7 @@ export const Floorplan3DViewport = (props: Floorplan3DViewportProps) => {
         const objId = hits[0].object.userData.objectId as string;
         const foundObj = cur.objects.find((o) => o.id === objId);
         const tpl = foundObj ? cur.templateMap.get(foundObj.type) : undefined;
-        if (foundObj && tpl) {
+        if (foundObj && tpl && cur.selectedObjectId === objId) {
           controls.enabled = false;
           renderer.domElement.style.cursor = "grabbing";
           cur.onSelectObject(foundObj.id);
