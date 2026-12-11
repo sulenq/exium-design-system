@@ -1,10 +1,10 @@
-// src/design-system/components/floorplan/components/floorplan-3d-viewport.tsx
+// src/design-system/components/floorplan/components/floorplan-3d-view.tsx
 
 import { IconButton } from "@/design-system/components/button/button/button";
 import { DEFAULT_GRID_SNAP_STEP } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import type {
   FloorPlanData,
-  Floorplan3DViewportProps,
+  Floorplan3DViewProps,
   FloorplanObjectTemplate,
   PlacedFloorplanObject,
   SnapSurfaceResult,
@@ -53,7 +53,7 @@ function detectSoftwareWebGL(): boolean {
   }
 }
 
-export const Floorplan3DViewport = (props: Floorplan3DViewportProps) => {
+export const Floorplan3DView = (props: Floorplan3DViewProps) => {
   // Props
   const {
     floors,
