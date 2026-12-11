@@ -666,15 +666,15 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                 strokeDasharray={"0.14 0.1"}
               />
               <line
-                x1={len * 0.3}
+                x1={len * 0.42}
                 y1={0}
-                x2={-len * 0.3}
+                x2={-len * 0.42}
                 y2={0}
                 stroke={"#64748b"}
                 strokeWidth={0.05}
               />
               <polyline
-                points={`${-len * 0.3 + 0.22},-0.16 ${-len * 0.3},0 ${-len * 0.3 + 0.22},0.16`}
+                points={`${-len * 0.42 + 0.24},-0.18 ${-len * 0.42},0 ${-len * 0.42 + 0.24},0.18`}
                 fill={"none"}
                 stroke={"#64748b"}
                 strokeWidth={0.05}
