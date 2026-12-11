@@ -512,6 +512,11 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
             <FloorplanPalette
               catalog={catalog}
               activePlacementType={activePlacementType}
+              activeTool={activeTool}
+              onSelectTool={(tool) => {
+                setActiveTool(tool);
+                setActivePlacementType(null);
+              }}
               canUndoStructure={floorUndoStack.length > 0}
               onUndoStructure={handleUndoStructure}
               onSelectPlacementType={(t) => {
