@@ -21,14 +21,20 @@ import * as THREE from "three";
 
 const FLOORPLAN_3D_COLORS = {
   light: {
-    wallTopCap: "#ffffff",
-    wallBody: "#e2e2e2ff",
-    floor: "#b4bac1ff",
+    wallTopCap: "#f4f4f4",
+    wallBody: "#d4d4d4",
+    openingFrame: "#3e4042ff",
+    windowGlass: "#93c5fd",
+    stairwellHole: "#5c5c5cff",
+    floor: "#989898",
   },
   dark: {
-    wallTopCap: "#9aa4b1",
-    wallBody: "#9aa4b1",
-    floor: "#686d75ff",
+    wallTopCap: "#6a717a",
+    wallBody: "#565c64",
+    openingFrame: "#000000ff",
+    windowGlass: "#93c5fd",
+    stairwellHole: "#424242ff",
+    floor: "#3a3e44",
   },
 } as const;
 
@@ -159,6 +165,27 @@ export function buildFloorStructureGroup(
   floorSurfaceMesh.userData = { isFloorSurface: true, floorId: floor.id };
   group.add(floorSurfaceMesh);
 
+  if (holes.length > 0) {
+    const holeMat = new THREE.MeshBasicMaterial({
+      color: toThreeColor(palette.stairwellHole),
+      side: THREE.DoubleSide,
+    });
+    for (const st of holes) {
+      const dx = st.x2 - st.x1;
+      const dz = st.z2 - st.z1;
+      const len = Math.hypot(dx, dz);
+      if (len < 0.2) continue;
+      const holeMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(len, st.width),
+        holeMat,
+      );
+      holeMesh.rotation.x = -Math.PI / 2;
+      holeMesh.rotation.z = -Math.atan2(dz, dx);
+      holeMesh.position.set((st.x1 + st.x2) / 2, 0.002, (st.z1 + st.z2) / 2);
+      group.add(holeMesh);
+    }
+  }
+
   // 2. Optional zone overlays
   for (const zone of floor.zones ?? []) {
     const zoneMat = new THREE.MeshStandardMaterial({
@@ -210,13 +237,13 @@ export function buildFloorStructureGroup(
   upperWallMaterials.push(upperWallMat);
 
   const frameMat = new THREE.MeshStandardMaterial({
-    color: opts.isDark ? 0x1e293b : 0x334155,
+    color: toThreeColor(palette.openingFrame),
     roughness: 0.4,
     metalness: 0.45,
   });
 
   const glassMat = new THREE.MeshStandardMaterial({
-    color: 0x93c5fd,
+    color: toThreeColor(palette.windowGlass),
     roughness: 0.12,
     metalness: 0.2,
     transparent: true,
