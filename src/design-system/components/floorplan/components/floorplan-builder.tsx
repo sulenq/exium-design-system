@@ -297,6 +297,18 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
   };
 
   // Global keyboard shortcuts with input focus guard
+  // Effects
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setActivePlacementType(null);
+        setActiveTool("select");
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;

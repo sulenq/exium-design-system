@@ -4,7 +4,6 @@ import {
   Button,
   IconButton,
 } from "@/design-system/components/button/button/button";
-import { SegmentGroup } from "@/design-system/components/input/segment-group/segment-group";
 import { LegendShapeMark } from "@/design-system/components/floorplan/components/floorplan-legend";
 import type {
   Floorplan2DTool,
@@ -12,12 +11,13 @@ import type {
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { SearchInput } from "@/design-system/components/input/search-input/search-input";
+import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
+import { Box } from "@/design-system/components/layout/box/box";
 import {
   HStack,
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
 import { VScrollContainer } from "@/design-system/components/layout/scroll-container/scroll-container";
-import { Tooltip } from "@/design-system/components/overlay/tooltip/tooltip";
 import { P } from "@/design-system/components/typography/p/p";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
@@ -33,7 +33,6 @@ import {
   WallIcon,
 } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
-import { Box } from "@/design-system/components/layout/box/box";
 
 export const FloorplanPalette = (props: FloorplanPaletteProps) => {
   // Props
@@ -94,52 +93,29 @@ export const FloorplanPalette = (props: FloorplanPaletteProps) => {
       overflowY={"auto"}
     >
       <HStack justify={"space-between"} align={"center"} w={"full"} p={2}>
-        <SegmentGroup.Root
+        <SegmentGroupInput
           size={"sm"}
           value={activeTab}
           onValueChange={(e) => {
             if (e.value) setTab(e.value as "objects" | "structure");
           }}
-        >
-          <SegmentGroup.Indicator />
-
-          <SegmentGroup.Item
-            value={"objects"}
-            aria-label={t["floorplan.object_list"]()}
-          >
-            <Tooltip content={t["floorplan.object_list"]()}>
-              <SegmentGroup.ItemText>
-                <AppIcon icon={CubeIcon} />
-              </SegmentGroup.ItemText>
-            </Tooltip>
-            <SegmentGroup.ItemHiddenInput />
-          </SegmentGroup.Item>
-
-          <SegmentGroup.Item
-            value={"structure"}
-            disabled={!is2DView}
-            aria-label={"Elemen Denah"}
-          >
-            <Tooltip
-              content={
-                is2DView
-                  ? "Elemen Denah"
-                  : "Tab struktur hanya aktif di 2D View"
-              }
-            >
-              <SegmentGroup.ItemText>
-                <AppIcon icon={MapTrifoldIcon} />
-              </SegmentGroup.ItemText>
-            </Tooltip>
-            <SegmentGroup.ItemHiddenInput />
-          </SegmentGroup.Item>
-        </SegmentGroup.Root>
+          options={[
+            {
+              value: "objects",
+              leftIcon: CubeIcon,
+            },
+            {
+              value: "structure",
+              leftIcon: MapTrifoldIcon,
+              disabled: !is2DView,
+            },
+          ]}
+        />
 
         <HStack gap={1} align={"center"}>
           {activeTab === "structure" && onUndoStructure && (
             <IconButton
               size={"xs"}
-              variant={"ghost"}
               disabled={!canUndoStructure}
               aria-label={t["floorplan.undo_structure"]()}
               tooltip={t["floorplan.undo_structure"]()}
@@ -151,12 +127,11 @@ export const FloorplanPalette = (props: FloorplanPaletteProps) => {
 
           <IconButton
             size={"xs"}
-            variant={
+            color={
               activeTool === "select" && !activePlacementType
-                ? "solid"
-                : "ghost"
+                ? `${theme.colorPalette}.fg`
+                : undefined
             }
-            primary={activeTool === "select" && !activePlacementType}
             aria-label={t["floorplan.tool_select"]()}
             tooltip={t["floorplan.tool_select"]()}
             onClick={() => {

@@ -138,11 +138,11 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
                 return (
                   <ChakraSlider.Range
                     w={rangeSize}
-                    bg={`linear-gradient(to right, {colors.colorPalette.solid}, ${tintLight("colorPalette.solid", 20)})`}
+                    bg={`linear-gradient(to right, {colors.colorPalette.solid}, ${tintLight("{colors.colorPalette.solid}", 20)})`}
                     _vertical={{
                       w: undefined,
                       h: rangeSize,
-                      bg: `linear-gradient(to top, {colors.colorPalette.solid}, ${tintLight("colorPalette.solid", 20)})`,
+                      bg: `linear-gradient(to top, {colors.colorPalette.solid}, ${tintLight("{colors.colorPalette.solid}", 20)})`,
                     }}
                     rounded={theme.radii.component}
                   />

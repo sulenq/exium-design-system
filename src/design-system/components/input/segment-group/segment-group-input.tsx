@@ -12,13 +12,13 @@ export const SegmentGroupInput = React.forwardRef<
   SegmentGroupInputProps
 >(function SegmentGroupInput(props, ref) {
   // Props
-  const { options, itemProps, colorPalette, flexItem, ...restProps } = props;
-  const activeIndicatorColor = colorPalette ? `${colorPalette}.contrast` : "fg";
+  const { options, itemProps, flexItem, ...restProps } = props;
+  const activeIndicatorColor = "colorPalette.contrast";
 
   return (
     <SegmentGroup.Root ref={ref} {...restProps}>
       <SegmentGroup.Indicator
-        bg={`radial-gradient(ellipse at 50% 100%, ${tintLight(`${colorPalette}.solid`, 15)}, {colors.${colorPalette}.solid} 75%)`}
+        bg={`radial-gradient(ellipse at 50% 100%, ${tintLight("{colors.colorPalette.solid}", 15)}, {colors.colorPalette.solid} 75%)`}
       />
 
       {options.map((option) => (

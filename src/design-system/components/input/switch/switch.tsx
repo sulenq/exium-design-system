@@ -149,7 +149,7 @@ export const SwitchControl = (props: SwitchControlProps) => {
       h={sizeSpec.controlH}
       p={"2px"}
       _checked={{
-        bg: `linear-gradient(to right, {colors.colorPalette.solid}, ${tintLight("colorPalette.solid", 20)})`,
+        bg: `linear-gradient(to right, {colors.colorPalette.solid}, ${tintLight("{colors.colorPalette.solid}", 20)})`,
       }}
       {...restProps}
     >
