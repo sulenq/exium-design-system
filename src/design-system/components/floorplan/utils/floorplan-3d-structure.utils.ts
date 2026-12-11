@@ -19,6 +19,21 @@ import type {
 import { computeWallExtrusionMetrics } from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
 import * as THREE from "three";
 
+const FLOORPLAN_3D_COLORS = {
+  light: {
+    floor: "#b2bece",
+    wallTopCap: "#f1f5f9",
+    wallBody: "#f1f5f9",
+  },
+  dark: {
+    floor: "#686d75ff",
+    wallTopCap: "#9aa4b1",
+    wallBody: "#9aa4b1",
+  },
+} as const;
+
+const toThreeColor = (hex: string) => new THREE.Color(hex.slice(0, 7));
+
 let cachedFloorTexture: THREE.CanvasTexture | null = null;
 
 function getArchitecturalFloorTexture(
@@ -32,11 +47,11 @@ function getArchitecturalFloorTexture(
   canvas.height = size;
   const ctx = canvas.getContext("2d");
   if (ctx) {
-    ctx.fillStyle = "#EAECEF";
+    ctx.fillStyle = "#f1f5f9";
     ctx.fillRect(0, 0, size, size);
 
-    ctx.strokeStyle = "rgba(51, 65, 85, 0.42)";
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = "rgba(100, 116, 139, 0.28)";
+    ctx.lineWidth = 1.5;
     const step = size / 4;
     for (let i = 0; i <= 4; i++) {
       ctx.beginPath();
@@ -55,16 +70,12 @@ function getArchitecturalFloorTexture(
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(6, 4);
+  tex.repeat.set(5, 5);
   tex.anisotropy = Math.min(8, maxAnisotropy || 1);
   cachedFloorTexture = tex;
   return tex;
 }
 
-/**
- * Builds 1 floor slab, zone overlays, cutaway walls (with doors/windows),
- * fences, and stairs.
- */
 export function buildFloorStructureGroup(
   floor: FloorPlanData,
   opts: {
@@ -87,27 +98,27 @@ export function buildFloorStructureGroup(
   const upperWallMeshes: THREE.Mesh[] = [];
 
   // 1. Floor slab (with optional stairwell cutout holes)
-  const slabThickness = 0.28;
+  // const slabThickness = 0.1;
   const floorTex = getArchitecturalFloorTexture(opts.maxAnisotropy);
+  const palette = opts.isDark
+    ? FLOORPLAN_3D_COLORS.dark
+    : FLOORPLAN_3D_COLORS.light;
   const slabMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(
-      opts.isDark ? "#333a44" : floor.floorColor || "#94A3B8",
-    ),
+    color: toThreeColor(palette.floor),
     map: floorTex,
     roughness: 0.78,
     metalness: 0.06,
+    side: THREE.DoubleSide,
   });
 
-  const slabW = floor.width + STANDARD_WALL_THICKNESS;
-  const slabD = floor.depth + STANDARD_WALL_THICKNESS;
+  const slabW = floor.width;
+  const slabD = floor.depth;
   const holes = opts.stairwellHoles ?? [];
   let floorSurfaceMesh: THREE.Mesh;
   if (holes.length === 0) {
-    floorSurfaceMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(slabW, slabThickness, slabD),
-      slabMat,
-    );
-    floorSurfaceMesh.position.set(0, -slabThickness / 2, 0);
+    const planeGeo = new THREE.PlaneGeometry(slabW, slabD);
+    planeGeo.rotateX(-Math.PI / 2);
+    floorSurfaceMesh = new THREE.Mesh(planeGeo, slabMat);
   } else {
     const hw = slabW / 2;
     const hd = slabD / 2;
@@ -126,39 +137,27 @@ export function buildFloorStructureGroup(
       const nx = (-dz / len) * (st.width / 2);
       const nz = (dx / len) * (st.width / 2);
       // Note: Shape Y maps to -Z after rotateX(-PI/2)
-      const holePath = new THREE.Path();
-      holePath.moveTo(st.x1 - nx, -(st.z1 - nz));
-      holePath.lineTo(st.x2 - nx, -(st.z2 - nz));
-      holePath.lineTo(st.x2 + nx, -(st.z2 + nz));
-      holePath.lineTo(st.x1 + nx, -(st.z1 + nz));
+      const holePts = [
+        new THREE.Vector2(st.x1 - nx, -(st.z1 - nz)),
+        new THREE.Vector2(st.x2 - nx, -(st.z2 - nz)),
+        new THREE.Vector2(st.x2 + nx, -(st.z2 + nz)),
+        new THREE.Vector2(st.x1 + nx, -(st.z1 + nz)),
+      ];
+      if (!THREE.ShapeUtils.isClockWise(holePts)) {
+        holePts.reverse();
+      }
+      const holePath = new THREE.Path(holePts);
       holePath.closePath();
       shape.holes.push(holePath);
     }
 
-    const slabGeo = new THREE.ExtrudeGeometry(shape, {
-      depth: slabThickness,
-      bevelEnabled: false,
-    });
+    const slabGeo = new THREE.ShapeGeometry(shape);
     slabGeo.rotateX(-Math.PI / 2);
     floorSurfaceMesh = new THREE.Mesh(slabGeo, slabMat);
-    floorSurfaceMesh.position.set(0, -slabThickness, 0);
   }
   floorSurfaceMesh.receiveShadow = false;
   floorSurfaceMesh.userData = { isFloorSurface: true, floorId: floor.id };
   group.add(floorSurfaceMesh);
-
-  // Perimeter trim
-  const trimMat = new THREE.MeshStandardMaterial({
-    color: opts.isDark ? 0x1e293b : 0x94a3b8,
-    roughness: 0.55,
-    metalness: 0.2,
-  });
-  const trimMesh = new THREE.Mesh(
-    new THREE.BoxGeometry(floor.width + 0.35, 0.14, floor.depth + 0.35),
-    trimMat,
-  );
-  trimMesh.position.set(0, -slabThickness - 0.03, 0);
-  group.add(trimMesh);
 
   // 2. Optional zone overlays
   for (const zone of floor.zones ?? []) {
@@ -188,21 +187,21 @@ export function buildFloorStructureGroup(
   });
 
   const wallTopCapMat = new THREE.MeshStandardMaterial({
-    color: opts.isDark ? 0x94a3b8 : 0xe2e8f0,
+    color: toThreeColor(palette.wallTopCap),
     roughness: 0.65,
     metalness: 0.1,
   });
 
   // 3. Shared materials for cutaway walls & always-visible frames
   const plinthMat = new THREE.MeshStandardMaterial({
-    color: opts.isDark ? 0x64748b : 0xcbd5e1,
+    color: toThreeColor(palette.wallBody),
     roughness: 0.62,
     metalness: 0.1,
   });
 
   const isCutawayHidden = opts.wallOpacity <= 0.02;
   const upperWallMat = new THREE.MeshStandardMaterial({
-    color: opts.isDark ? 0x64748b : 0xcbd5e1,
+    color: toThreeColor(palette.wallBody),
     roughness: 0.62,
     metalness: 0.1,
     transparent: opts.wallOpacity < 0.99,

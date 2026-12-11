@@ -26,7 +26,6 @@ import { t } from "@/shared/libs/i18n";
 import {
   ArrowCounterClockwiseIcon,
   ArrowDownIcon,
-  CrosshairIcon,
   MinusSquareIcon,
   SquareHalfIcon,
   WallIcon,
@@ -828,22 +827,17 @@ export const Floorplan3DViewport = (props: Floorplan3DViewportProps) => {
           zIndex={10}
           bg={`${theme.colorPalette}.solid`}
           color={"white"}
-          px={3}
-          py={1.5}
-          rounded={theme.radii.component}
-          shadow={"sm"}
+          px={2.5}
+          py={1}
+          rounded={"md"}
         >
-          <HStack gap={2} align={"center"}>
-            <AppIcon icon={CrosshairIcon} />
-
-            <P fontSize={"xs"} fontWeight={"semibold"}>
-              {t["floorplan.placement_hint"]({
-                label:
-                  templateMap.get(activePlacementType)?.label ??
-                  activePlacementType,
-              })}
-            </P>
-          </HStack>
+          <P fontSize={"xs"} fontWeight={"medium"}>
+            {t["floorplan.placement_hint"]({
+              label:
+                templateMap.get(activePlacementType)?.label ??
+                activePlacementType,
+            })}
+          </P>
         </Box>
       )}
 
