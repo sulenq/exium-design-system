@@ -553,6 +553,7 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
               openingWidth={openingWidth}
               legendColorBy={legendColorBy}
               gridSnapStep={gridSnapStep}
+              stairwellHoles={getStairwellHolesForFloor(activeFloor, floors)}
               onSelectObject={selectObject}
               onFloorChange={handleFloorChange}
               onPlaceObject={handlePlaceObject2D}
