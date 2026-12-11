@@ -230,6 +230,7 @@ export type Floorplan2DViewProps = {
   openingWidth: number;
   legendColorBy: FloorplanLegendColorBy;
   gridSnapStep: number;
+  stairwellHoles?: FloorStair2D[];
   blueprintUrl?: string | null;
   onSelectObject: (objectId: string | null) => void;
   onFloorChange: (nextFloor: FloorPlanData) => void;
@@ -238,7 +239,7 @@ export type Floorplan2DViewProps = {
   onUndoStructure?: () => void;
 };
 
-export type Floorplan3DViewportProps = {
+export type Floorplan3DViewProps = {
   floors: FloorPlanData[];
   activeFloorId: string;
   objects: PlacedFloorplanObject[];

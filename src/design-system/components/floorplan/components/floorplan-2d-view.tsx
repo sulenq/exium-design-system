@@ -240,10 +240,10 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   };
 
   const getObjectColor = (obj: PlacedFloorplanObject) => {
-    if (legendColorBy === "category") {
-      return templateMap.get(obj.type)?.color ?? "#3B82F6";
+    if (legendColorBy === "status" && obj.status && obj.status !== "normal") {
+      return STATUS_COLORS_HEX[obj.status];
     }
-    return STATUS_COLORS_HEX[obj.status ?? "normal"];
+    return templateMap.get(obj.type)?.color ?? "#3B82F6";
   };
 
   // Handlers

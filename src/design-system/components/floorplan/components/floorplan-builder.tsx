@@ -5,7 +5,7 @@ import {
   IconButton,
 } from "@/design-system/components/button/button/button";
 import { Floorplan2DView } from "@/design-system/components/floorplan/components/floorplan-2d-view";
-import { Floorplan3DViewport } from "@/design-system/components/floorplan/components/floorplan-3d-viewport";
+import { Floorplan3DView } from "@/design-system/components/floorplan/components/floorplan-3d-view";
 import { FloorplanObjectToolbar } from "@/design-system/components/floorplan/components/floorplan-object-toolbar";
 import { FloorplanPalette } from "@/design-system/components/floorplan/components/floorplan-palette";
 import { FloorplanPrintSheet } from "@/design-system/components/floorplan/components/floorplan-print-sheet";
@@ -453,7 +453,6 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
               }
             />
           </HStack>
-
         </HStack>
 
         <HStack gap={2} align={"center"} wrap={"wrap"}>
@@ -563,7 +562,7 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
           )}
 
           {viewMode === "3d" && (
-            <Floorplan3DViewport
+            <Floorplan3DView
               floors={floors}
               activeFloorId={activeFloor.id}
               objects={objects}
