@@ -531,6 +531,8 @@
     "sat": "Sab"
   },
   "floorplan": {
+    "floor_prev": "Turun 1 lantai",
+    "floor_next": "Naik 1 lantai",
     "default_title": "Denah Ruangan",
     "no_floors": "Data lantai belum tersedia.",
     "print": "Cetak Denah",

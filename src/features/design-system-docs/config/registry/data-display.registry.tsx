@@ -1394,7 +1394,7 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
               x2: 10,
               z2: 7,
               openings: [
-                { id: "op1-d1", kind: "door", offsetRatio: 0.5, width: 1.8 },
+                { id: "op1-d1", kind: "door", offsetRatio: 0.5, width: 1.0 },
               ],
             },
             { id: "w1-w", kind: "wall", x1: -10, z1: -7, x2: -10, z2: 7 },
@@ -1408,7 +1408,7 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
               x2: 0,
               z2: 0,
               openings: [
-                { id: "op1-igd", kind: "door", offsetRatio: 0.7, width: 1.4 },
+                { id: "op1-igd", kind: "door", offsetRatio: 0.7, width: 1.0 },
               ],
             },
             { id: "w1-igd-s", kind: "wall", x1: -10, z1: 0, x2: 0, z2: 0 },
@@ -1684,7 +1684,7 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
           type: "P3K",
           label: "P3K-01",
           x: 9.73,
-          y: 1.45,
+          y: 0.9,
           z: 0,
           rotationY: -Math.PI / 2,
           status: "normal",

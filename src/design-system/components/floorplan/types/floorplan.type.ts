@@ -37,6 +37,8 @@ export type FloorStructureSegment2D = {
   openings?: WallOpening2D[];
 };
 
+export type FloorStairShape = "straight" | "l-shape" | "u-shape";
+
 export type FloorStair2D = {
   id: string;
   /** Foot of the stair (start). */
@@ -48,6 +50,9 @@ export type FloorStair2D = {
   width: number;
   elevationStart: number;
   elevationEnd: number;
+  shape?: FloorStairShape;
+  /** Polyline vertices for multi-segment stairs (L-shape: 3 pts, U-shape: 4 pts). */
+  points?: Array<{ x: number; z: number }>;
 };
 
 export type FloorZone2D = {
@@ -267,6 +272,8 @@ export type FloorplanObjectPaletteProps = {
   catalog: FloorplanObjectTemplate[];
   activePlacementType: string | null;
   onSelectPlacementType: (type: string | null) => void;
+  activeTool?: Floorplan2DTool;
+  onSelectTool?: (tool: Floorplan2DTool) => void;
 };
 
 export type FloorplanObjectToolbarProps = {

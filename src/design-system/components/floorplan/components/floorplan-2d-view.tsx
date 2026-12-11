@@ -75,17 +75,10 @@ function renderSvgShape(
       return `${(Math.cos(a) * r).toFixed(2)},${(Math.sin(a) * r).toFixed(2)}`;
     }).join(" ");
     return (
-      <polygon
-        points={pts}
-        fill={fill}
-        stroke={"#FFFFFF"}
-        strokeWidth={0.1}
-      />
+      <polygon points={pts} fill={fill} stroke={"#FFFFFF"} strokeWidth={0.1} />
     );
   }
-  return (
-    <circle r={r} fill={fill} stroke={"#FFFFFF"} strokeWidth={0.1} />
-  );
+  return <circle r={r} fill={fill} stroke={"#FFFFFF"} strokeWidth={0.1} />;
 }
 
 export const Floorplan2DView = (props: Floorplan2DViewProps) => {
@@ -115,6 +108,9 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   const [draftStart, setDraftStart] = useState<{ x: number; z: number } | null>(
     null,
   );
+  const [stairDraftPoints, setStairDraftPoints] = useState<
+    Array<{ x: number; z: number }>
+  >([]);
   const [hoverPt, setHoverPt] = useState<{ x: number; z: number } | null>(null);
   const [draggingObjectId, setDraggingObjectId] = useState<string | null>(null);
   const draggingObjectRef = useRef<string | null>(null);
@@ -373,32 +369,52 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         activeTool === "stair")
     ) {
       const snapped = snapStructurePoint(raw.x, raw.z);
+      if (activeTool === "stair") {
+        const lastPt = stairDraftPoints[stairDraftPoints.length - 1];
+        if (!lastPt) {
+          setStairDraftPoints([snapped]);
+          return;
+        }
+        const segLen = Math.hypot(snapped.x - lastPt.x, snapped.z - lastPt.z);
+        if (segLen < MIN_STAIR_LENGTH) return;
+        const nextPoints = [...stairDraftPoints, snapped];
+        if (nextPoints.length >= 4) {
+          const first = nextPoints[0];
+          const last = nextPoints[nextPoints.length - 1];
+          onFloorChange({
+            ...floor,
+            stairs: [
+              ...(floor.stairs ?? []),
+              {
+                id: `st-${crypto.randomUUID().slice(0, 8)}`,
+                x1: first.x,
+                z1: first.z,
+                x2: last.x,
+                z2: last.z,
+                width: 1.0,
+                elevationStart: floor.elevationY,
+                elevationEnd: floor.elevationY + 3.0,
+                shape: "u-shape",
+                points: nextPoints,
+              },
+            ],
+          });
+          setStairDraftPoints([]);
+        } else {
+          setStairDraftPoints(nextPoints);
+        }
+        return;
+      }
+
       if (!draftStart) {
         setDraftStart(snapped);
         return;
       }
 
-      const len = Math.hypot(snapped.x - draftStart.x, snapped.z - draftStart.z);
-      if (activeTool === "stair") {
-        if (len >= MIN_STAIR_LENGTH) {
-          const nextStair = {
-            id: `st-${crypto.randomUUID().slice(0, 8)}`,
-            x1: draftStart.x,
-            z1: draftStart.z,
-            x2: snapped.x,
-            z2: snapped.z,
-            width: 1.2,
-            elevationStart: floor.elevationY,
-            elevationEnd: floor.elevationY + 3.0,
-          };
-          onFloorChange({
-            ...floor,
-            stairs: [...(floor.stairs ?? []), nextStair],
-          });
-        }
-        setDraftStart(null);
-        return;
-      }
+      const len = Math.hypot(
+        snapped.x - draftStart.x,
+        snapped.z - draftStart.z,
+      );
 
       if (len >= MIN_SEGMENT_LENGTH) {
         const nextSeg = {
@@ -500,10 +516,40 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         style={{
           width: "100%",
           height: "100%",
-          cursor:
-            isStructureTool || activePlacementType ? "crosshair" : "grab",
+          cursor: isStructureTool || activePlacementType ? "crosshair" : "grab",
         }}
         onPointerDown={handlePointerDown}
+        onDoubleClick={() => {
+          if (activeTool === "stair" && stairDraftPoints.length >= 2) {
+            const first = stairDraftPoints[0];
+            const last = stairDraftPoints[stairDraftPoints.length - 1];
+            const shape =
+              stairDraftPoints.length === 2
+                ? "straight"
+                : stairDraftPoints.length === 3
+                  ? "l-shape"
+                  : "u-shape";
+            onFloorChange({
+              ...floor,
+              stairs: [
+                ...(floor.stairs ?? []),
+                {
+                  id: `st-${crypto.randomUUID().slice(0, 8)}`,
+                  x1: first.x,
+                  z1: first.z,
+                  x2: last.x,
+                  z2: last.z,
+                  width: 1.0,
+                  elevationStart: floor.elevationY,
+                  elevationEnd: floor.elevationY + 3.0,
+                  shape,
+                  points: stairDraftPoints,
+                },
+              ],
+            });
+            setStairDraftPoints([]);
+          }
+        }}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onClick={handleSvgClick}
@@ -714,6 +760,20 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         })}
 
         {/* Draft line preview for wall/fence/stair */}
+        {stairDraftPoints.length > 0 && activeTool === "stair" && (
+          <polyline
+            points={[...stairDraftPoints, ...(hoverPt ? [hoverPt] : [])]
+              .map((p) => `${p.x},${p.z}`)
+              .join(" ")}
+            fill={"none"}
+            stroke={"#2563eb"}
+            strokeWidth={1.0}
+            strokeOpacity={0.35}
+            strokeLinecap={"round"}
+            strokeLinejoin={"round"}
+          />
+        )}
+
         {draftStart && hoverPt && isStructureTool && (
           <g pointerEvents={"none"}>
             <line
@@ -725,7 +785,12 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
               strokeWidth={0.14}
               strokeDasharray={"0.25 0.2"}
             />
-            <circle cx={draftStart.x} cy={draftStart.z} r={0.22} fill={"#EA580C"} />
+            <circle
+              cx={draftStart.x}
+              cy={draftStart.z}
+              r={0.22}
+              fill={"#EA580C"}
+            />
             <circle cx={hoverPt.x} cy={hoverPt.z} r={0.18} fill={"#EA580C"} />
             <g
               transform={`translate(${(draftStart.x + hoverPt.x) / 2}, ${(draftStart.z + hoverPt.z) / 2 - 10 * (viewW / 800)}) scale(${viewW / 800})`}
@@ -882,13 +947,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       </svg>
 
       {/* Top-Left Floor Context Badge & Reset Pan/Zoom */}
-      <HStack
-        pos={"absolute"}
-        top={3}
-        left={3}
-        gap={1.5}
-        align={"center"}
-      >
+      <HStack pos={"absolute"} top={3} left={3} gap={1.5} align={"center"}>
         <Box
           bg={"bg.body/90"}
           backdropFilter={"blur(8px)"}
@@ -904,9 +963,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           </P>
         </Box>
 
-        {(panZoom.zoom !== 1 ||
-          panZoom.panX !== 0 ||
-          panZoom.panZ !== 0) && (
+        {(panZoom.zoom !== 1 || panZoom.panX !== 0 || panZoom.panZ !== 0) && (
           <IconButton
             size={"xs"}
             variant={"outline"}
