@@ -99,6 +99,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     onFloorChange,
     onPlaceObject,
     onMoveObject,
+    stairwellHoles = [],
   } = props;
 
   // Refs
@@ -638,6 +639,49 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
             </text>
           </g>
         ))}
+
+        {/* Stairwell holes from floor below (with reverse/downward arrow) */}
+        {stairwellHoles.map((st) => {
+          const dx = st.x2 - st.x1;
+          const dz = st.z2 - st.z1;
+          const len = Math.hypot(dx, dz);
+          if (len < 0.2) return null;
+          const angleDeg = (Math.atan2(dz, dx) * 180) / Math.PI;
+          const cx = (st.x1 + st.x2) / 2;
+          const cz = (st.z1 + st.z2) / 2;
+          return (
+            <g
+              key={`hole-${st.id}`}
+              transform={`translate(${cx}, ${cz}) rotate(${angleDeg})`}
+              pointerEvents={"none"}
+            >
+              <rect
+                x={-len / 2}
+                y={-st.width / 2}
+                width={len}
+                height={st.width}
+                fill={"rgba(100, 116, 139, 0.14)"}
+                stroke={"#64748b"}
+                strokeWidth={0.04}
+                strokeDasharray={"0.14 0.1"}
+              />
+              <line
+                x1={len * 0.3}
+                y1={0}
+                x2={-len * 0.3}
+                y2={0}
+                stroke={"#64748b"}
+                strokeWidth={0.05}
+              />
+              <polyline
+                points={`${-len * 0.3 + 0.22},-0.16 ${-len * 0.3},0 ${-len * 0.3 + 0.22},0.16`}
+                fill={"none"}
+                stroke={"#64748b"}
+                strokeWidth={0.05}
+              />
+            </g>
+          );
+        })}
 
         {/* Stairs */}
         {(floor.stairs ?? []).map((st) => {
