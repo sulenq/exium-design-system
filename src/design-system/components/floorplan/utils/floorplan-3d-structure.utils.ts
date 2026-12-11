@@ -121,8 +121,8 @@ export function buildFloorStructureGroup(
     metalness: 0.08,
   });
 
-  const slabW = floor.width;
-  const slabD = floor.depth;
+  const slabW = floor.width + STANDARD_WALL_THICKNESS;
+  const slabD = floor.depth + STANDARD_WALL_THICKNESS;
   const holes = opts.stairwellHoles ?? [];
   let floorSurfaceMesh: THREE.Mesh;
   if (holes.length === 0) {

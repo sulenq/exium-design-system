@@ -723,9 +723,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           maxAnisotropy: maxAniso,
           isDark,
           stairwellHoles:
-            isActive || isOneBelow
-              ? getStairwellHolesForFloor(fl, floors)
-              : [],
+            isActive || isOneBelow ? getStairwellHolesForFloor(fl, floors) : [],
         });
       if (!isActive && !isOneBelow) {
         const roofGeo = new THREE.PlaneGeometry(fl.width, fl.depth);
