@@ -264,6 +264,8 @@ export type FloorplanPaletteProps = {
   onSelectPlacementType: (type: string | null) => void;
   activeTool?: Floorplan2DTool;
   onSelectTool?: (tool: Floorplan2DTool) => void;
+  canUndoStructure?: boolean;
+  onUndoStructure?: () => void;
 };
 
 export type FloorplanObjectToolbarProps = {

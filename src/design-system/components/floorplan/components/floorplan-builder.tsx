@@ -4,25 +4,14 @@ import {
   Button,
   IconButton,
 } from "@/design-system/components/button/button/button";
-import { FocusSelectInput } from "@/design-system/components/input/focus-select/focus-select";
-import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
-import { NumberInput } from "@/design-system/components/input/number-input/number-input";
-import { Box } from "@/design-system/components/layout/box/box";
-import {
-  HStack,
-  VStack,
-} from "@/design-system/components/layout/flex-box/flex-box";
-import { P } from "@/design-system/components/typography/p/p";
-import { usePrint } from "@/design-system/components/utilities/print-layout/print-layout";
 import { Floorplan2DView } from "@/design-system/components/floorplan/components/floorplan-2d-view";
 import { Floorplan3DViewport } from "@/design-system/components/floorplan/components/floorplan-3d-viewport";
-import { FloorplanPalette } from "@/design-system/components/floorplan/components/floorplan-palette";
 import { FloorplanObjectToolbar } from "@/design-system/components/floorplan/components/floorplan-object-toolbar";
+import { FloorplanPalette } from "@/design-system/components/floorplan/components/floorplan-palette";
 import { FloorplanPrintSheet } from "@/design-system/components/floorplan/components/floorplan-print-sheet";
 import {
   DEFAULT_DOOR_WIDTH,
   DEFAULT_GRID_SNAP_STEP,
-  DEFAULT_WINDOW_WIDTH,
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import { DEFAULT_FLOORPLAN_OBJECT_CATALOG } from "@/design-system/components/floorplan/objects/object-registry";
 import type {
@@ -37,22 +26,26 @@ import {
   getStairwellHolesForFloor,
   resolveObjectSurfacePlacement,
 } from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
+import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
+import { FocusSelectInput } from "@/design-system/components/input/focus-select/focus-select";
+import { NumberInput } from "@/design-system/components/input/number-input/number-input";
+import { Box } from "@/design-system/components/layout/box/box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
+import { P } from "@/design-system/components/typography/p/p";
+import { usePrint } from "@/design-system/components/utilities/print-layout/print-layout";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
 import {
-  AppWindowIcon,
   ArrowUUpLeftIcon,
   CaretDownIcon,
   CaretUpIcon,
   CubeIcon,
-  CursorIcon,
-  DoorOpenIcon,
   EyeIcon,
   MapTrifoldIcon,
   PrinterIcon,
-  SquareIcon,
-  StairsIcon,
-  WallIcon,
 } from "@phosphor-icons/react";
 import { useEffect, useMemo, useState } from "react";
 
@@ -354,7 +347,11 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
   }
 
   return (
-    <VStack w={"full"} gap={3}>
+    <VStack w={"full"} gap={3} overflowY={"auto"}>
+      <P fontSize={"sm"} fontWeight={"semibold"}>
+        {title}
+      </P>
+
       {/* Top Bar: Title, Floor Switcher, 2D/3D Switch, View Only Toggle, & Print */}
       <HStack
         w={"full"}
@@ -364,9 +361,6 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
         gap={2}
       >
         <HStack gap={2} align={"center"}>
-          <P fontSize={"sm"} fontWeight={"semibold"}>
-            {title}
-          </P>
           {floors.length > 1 && (
             <Box w={"180px"}>
               <FocusSelectInput
@@ -411,6 +405,44 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
               </IconButton>
             </HStack>
           )}
+
+          <HStack gap={1.5} align={"center"} pl={2}>
+            <P fontSize={"xs"} color={"fg.muted"}>
+              {t["floorplan.floor_dimensions"]()}
+            </P>
+            <NumberInput
+              size={"xs"}
+              w={"72px"}
+              min={4}
+              max={100}
+              step={1}
+              value={String(activeFloor.width)}
+              onValueChange={(d) =>
+                handleFloorChange({
+                  ...activeFloor,
+                  width: Math.max(4, Number(d.value) || activeFloor.width),
+                })
+              }
+            />
+            <P fontSize={"xs"} color={"fg.muted"}>
+              {"×"}
+            </P>
+            <NumberInput
+              size={"xs"}
+              w={"72px"}
+              min={4}
+              max={100}
+              step={1}
+              value={String(activeFloor.depth)}
+              onValueChange={(d) =>
+                handleFloorChange({
+                  ...activeFloor,
+                  depth: Math.max(4, Number(d.value) || activeFloor.depth),
+                })
+              }
+            />
+          </HStack>
+
         </HStack>
 
         <HStack gap={2} align={"center"} wrap={"wrap"}>
@@ -467,147 +499,21 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
         </HStack>
       </HStack>
 
-      {/* 2D Structure Editing Toolbar */}
-      {viewMode === "2d" && editableStructure && (
-        <HStack
-          w={"full"}
-          gap={1.5}
-          p={2}
-          bg={"bg.body"}
-          border={"1px solid"}
-          borderColor={"border.subtle"}
-          rounded={theme.radii.component}
-          wrap={"wrap"}
-          align={"center"}
-        >
-          {(
-            [
-              {
-                id: "select",
-                label: t["floorplan.tool_select"](),
-                icon: CursorIcon,
-              },
-              {
-                id: "wall",
-                label: t["floorplan.tool_wall"](),
-                icon: SquareIcon,
-              },
-              {
-                id: "door",
-                label: t["floorplan.tool_door"](),
-                icon: DoorOpenIcon,
-              },
-              {
-                id: "window",
-                label: t["floorplan.tool_window"](),
-                icon: AppWindowIcon,
-              },
-              {
-                id: "fence",
-                label: t["floorplan.tool_fence"](),
-                icon: WallIcon,
-              },
-              {
-                id: "stair",
-                label: t["floorplan.tool_stair"](),
-                icon: StairsIcon,
-              },
-            ] as const
-          ).map((tool) => (
-            <Button
-              key={tool.id}
-              size={"xs"}
-              variant={activeTool === tool.id ? "solid" : "ghost"}
-              primary={activeTool === tool.id}
-              onClick={() => {
-                setActiveTool(tool.id);
-                if (tool.id !== "select") setActivePlacementType(null);
-                if (tool.id === "door") setOpeningWidth(DEFAULT_DOOR_WIDTH);
-                if (tool.id === "window") setOpeningWidth(DEFAULT_WINDOW_WIDTH);
-              }}
-            >
-              <AppIcon icon={tool.icon} />
-              {tool.label}
-            </Button>
-          ))}
-
-          {(activeTool === "door" || activeTool === "window") && (
-            <HStack gap={1.5} align={"center"} pl={2}>
-              <P fontSize={"xs"} color={"fg.muted"}>
-                {t["floorplan.opening_width"]()}
-              </P>
-              <NumberInput
-                size={"xs"}
-                w={"80px"}
-                min={0.6}
-                max={4}
-                step={0.1}
-                value={String(openingWidth)}
-                onValueChange={(d) =>
-                  setOpeningWidth(Math.max(0.6, Number(d.value) || 1.2))
-                }
-              />
-            </HStack>
-          )}
-
-          <HStack gap={1.5} align={"center"} pl={2}>
-            <P fontSize={"xs"} color={"fg.muted"}>
-              {t["floorplan.floor_dimensions"]()}
-            </P>
-            <NumberInput
-              size={"xs"}
-              w={"72px"}
-              min={4}
-              max={100}
-              step={1}
-              value={String(activeFloor.width)}
-              onValueChange={(d) =>
-                handleFloorChange({
-                  ...activeFloor,
-                  width: Math.max(4, Number(d.value) || activeFloor.width),
-                })
-              }
-            />
-            <P fontSize={"xs"} color={"fg.muted"}>
-              {"×"}
-            </P>
-            <NumberInput
-              size={"xs"}
-              w={"72px"}
-              min={4}
-              max={100}
-              step={1}
-              value={String(activeFloor.depth)}
-              onValueChange={(d) =>
-                handleFloorChange({
-                  ...activeFloor,
-                  depth: Math.max(4, Number(d.value) || activeFloor.depth),
-                })
-              }
-            />
-          </HStack>
-
-          <IconButton
-            size={"xs"}
-            variant={"ghost"}
-            ml={"auto"}
-            disabled={floorUndoStack.length === 0}
-            aria-label={t["floorplan.undo_structure"]()}
-            tooltip={t["floorplan.undo_structure"]()}
-            onClick={handleUndoStructure}
-          >
-            <AppIcon icon={ArrowUUpLeftIcon} />
-          </IconButton>
-        </HStack>
-      )}
-
       {/* Main Content Area: Optional Left Palette + Canvas */}
-      <HStack w={"full"} h={height} gap={3} align={"stretch"}>
+      <HStack
+        align={"stretch"}
+        gap={3}
+        overflowY={"auto"}
+        w={"full"}
+        h={height}
+      >
         {editableObjects && (
           <Box w={"230px"} flexShrink={0} overflowY={"auto"}>
             <FloorplanPalette
               catalog={catalog}
               activePlacementType={activePlacementType}
+              canUndoStructure={floorUndoStack.length > 0}
+              onUndoStructure={handleUndoStructure}
               onSelectPlacementType={(t) => {
                 setActivePlacementType(t);
                 if (t) selectObject(null);
