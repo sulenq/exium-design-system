@@ -21,14 +21,14 @@ import * as THREE from "three";
 
 const FLOORPLAN_3D_COLORS = {
   light: {
-    floor: "#b2bece",
-    wallTopCap: "#f1f5f9",
-    wallBody: "#f1f5f9",
+    wallTopCap: "#ffffff",
+    wallBody: "#e2e2e2ff",
+    floor: "#b4bac1ff",
   },
   dark: {
-    floor: "#686d75ff",
     wallTopCap: "#9aa4b1",
     wallBody: "#9aa4b1",
+    floor: "#686d75ff",
   },
 } as const;
 
