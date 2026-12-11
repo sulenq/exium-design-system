@@ -299,6 +299,10 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
   // Global keyboard shortcuts with input focus guard
   // Effects
   useEffect(() => {
+    console.log("[Floorplan Data]", { floors, objects });
+  }, [floors, objects]);
+
+  useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setActivePlacementType(null);

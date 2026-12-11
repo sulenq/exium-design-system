@@ -6,6 +6,7 @@ import {
   HStack,
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
+import { getStairwellHolesForFloor } from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
 import { P } from "@/design-system/components/typography/p/p";
 import { PrintLayout } from "@/design-system/components/utilities/print-layout/print-layout";
 import { LegendShapeMark } from "@/design-system/components/floorplan/components/floorplan-legend";
@@ -93,6 +94,46 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                   strokeWidth={0.14}
                 />
 
+                {getStairwellHolesForFloor(floor, floors).map((st) => {
+                  const len = Math.hypot(st.x2 - st.x1, st.z2 - st.z1);
+                  if (len < 0.2) return null;
+                  const angle =
+                    (Math.atan2(st.z2 - st.z1, st.x2 - st.x1) * 180) / Math.PI;
+                  const cx = (st.x1 + st.x2) / 2;
+                  const cz = (st.z1 + st.z2) / 2;
+                  return (
+                    <g
+                      key={`hole-${st.id}`}
+                      transform={`translate(${cx}, ${cz}) rotate(${angle})`}
+                    >
+                      <rect
+                        x={-len / 2}
+                        y={-st.width / 2}
+                        width={len}
+                        height={st.width}
+                        fill={"#F1F5F9"}
+                        stroke={"#64748B"}
+                        strokeWidth={0.05}
+                        strokeDasharray={"0.14 0.1"}
+                      />
+                      <line
+                        x1={len * 0.42}
+                        y1={0}
+                        x2={-len * 0.42}
+                        y2={0}
+                        stroke={"#64748B"}
+                        strokeWidth={0.05}
+                      />
+                      <polyline
+                        points={`${-len * 0.42 + 0.24},-0.18 ${-len * 0.42},0 ${-len * 0.42 + 0.24},0.18`}
+                        fill={"none"}
+                        stroke={"#64748B"}
+                        strokeWidth={0.05}
+                      />
+                    </g>
+                  );
+                })}
+
                 {(floor.stairs ?? []).map((st) => {
                   const len = Math.hypot(st.x2 - st.x1, st.z2 - st.z1);
                   const angle =
@@ -110,6 +151,20 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                         fill={"#E2E8F0"}
                         stroke={"#475569"}
                         strokeWidth={0.08}
+                      />
+                      <line
+                        x1={len * 0.08}
+                        y1={0}
+                        x2={len * 0.92}
+                        y2={0}
+                        stroke={"#475569"}
+                        strokeWidth={0.06}
+                      />
+                      <polyline
+                        points={`${len * 0.92 - 0.24},-0.18 ${len * 0.92},0 ${len * 0.92 - 0.24},0.18`}
+                        fill={"none"}
+                        stroke={"#475569"}
+                        strokeWidth={0.06}
                       />
                     </g>
                   );
