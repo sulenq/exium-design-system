@@ -9,18 +9,16 @@ import type { FloorplanTopBarProps } from "@/design-system/components/floorplan/
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { FocusSelectInput } from "@/design-system/components/input/focus-select/focus-select";
 import { NumberInput } from "@/design-system/components/input/number-input/number-input";
+import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
 import { Box } from "@/design-system/components/layout/box/box";
 import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { Group } from "@/design-system/components/layout/group/group";
 import { P } from "@/design-system/components/typography/p/p";
-import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
 import {
   ArrowCircleDownIcon,
   ArrowCircleUpIcon,
-  CubeIcon,
   EyeIcon,
-  MapTrifoldIcon,
   PrinterIcon,
 } from "@phosphor-icons/react";
 
@@ -45,9 +43,6 @@ export const FloorplanTopBar = (props: FloorplanTopBarProps) => {
     onToggleViewOnly,
     onViewModeChange,
   } = props;
-
-  // Stores
-  const { theme } = useThemeStore();
 
   return (
     <HStack
@@ -186,31 +181,23 @@ export const FloorplanTopBar = (props: FloorplanTopBarProps) => {
           </Button>
         )}
 
-        <HStack
-          gap={1}
-          p={0.5}
-          bg={"bg.subtle"}
-          rounded={theme.radii.component}
-        >
-          <Button
-            size={"xs"}
-            variant={viewMode === "2d" ? "solid" : "ghost"}
-            primary={viewMode === "2d"}
-            onClick={() => onViewModeChange("2d")}
-          >
-            <AppIcon icon={MapTrifoldIcon} />
-            {t["floorplan.mode_2d"]()}
-          </Button>
-          <Button
-            size={"xs"}
-            variant={viewMode === "3d" ? "solid" : "ghost"}
-            primary={viewMode === "3d"}
-            onClick={() => onViewModeChange("3d")}
-          >
-            <AppIcon icon={CubeIcon} />
-            {t["floorplan.mode_3d"]()}
-          </Button>
-        </HStack>
+        <SegmentGroupInput
+          size={"sm"}
+          value={viewMode}
+          onValueChange={(e) => {
+            if (e.value) onViewModeChange(e.value as "2d" | "3d");
+          }}
+          options={[
+            {
+              value: "2d",
+              label: t["floorplan.mode_2d"](),
+            },
+            {
+              value: "3d",
+              label: t["floorplan.mode_3d"](),
+            },
+          ]}
+        />
       </HStack>
     </HStack>
   );

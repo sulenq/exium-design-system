@@ -2,6 +2,7 @@
 
 import { IconButton } from "@/design-system/components/button/button/button";
 import { Floorplan3DStructureToolbar } from "@/design-system/components/floorplan/components/floorplan-3d-structure-toolbar";
+import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
 import { DEFAULT_GRID_SNAP_STEP } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import type {
   FloorPlanData,
@@ -815,11 +816,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         const isOpeningTool =
           cur.activeTool === "door" || cur.activeTool === "window";
         const openingTarget = isOpeningTool
-          ? resolveOpeningTargetAtPointer(
-              e,
-              cur.activeFloor,
-              eng.structureRoot,
-            )
+          ? resolveOpeningTargetAtPointer(e, cur.activeFloor, eng.structureRoot)
           : null;
         const pt = isOpeningTool ? null : raycastFloorPt(e);
         const target = openingTarget
@@ -1565,69 +1562,50 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
 
       {/* Bottom Floating 3D Control Dock (Separated Glass Containers) */}
       <HStack
+        align={"center"}
+        gap={2}
         pos={"absolute"}
         bottom={3}
         left={"50%"}
         transform={"translateX(-50%)"}
         zIndex={10}
-        gap={2}
         pointerEvents={"none"}
       >
-        <HStack
-          gap={0.5}
-          p={1}
-          bg={"bg.body/80"}
-          backdropFilter={"blur(12px)"}
-          border={"1px solid"}
-          borderColor={"border.subtle"}
-          rounded={theme.radii.container}
-          shadow={"sm"}
-          align={"center"}
-          pointerEvents={"auto"}
-        >
-          {(
-            [
+        <Box layerStyle={"glass"} p={1} rounded={theme.radii.container}>
+          <SegmentGroupInput
+            size={"sm"}
+            options={[
               {
-                id: "full",
-                label: t["floorplan.wall_full"](),
-                icon: WallIcon,
+                value: "full",
+                leftIcon: WallIcon,
               },
               {
-                id: "transparent",
-                label: t["floorplan.wall_transparent"](),
-                icon: SquareHalfIcon,
+                value: "transparent",
+                leftIcon: SquareHalfIcon,
               },
               {
-                id: "none",
-                label: t["floorplan.wall_none"](),
-                icon: MinusSquareIcon,
+                value: "none",
+                leftIcon: MinusSquareIcon,
               },
-            ] as const
-          ).map((mode) => (
-            <IconButton
-              key={mode.id}
-              size={"xs"}
-              variant={wallVisibility === mode.id ? "solid" : "ghost"}
-              primary={wallVisibility === mode.id}
-              aria-label={mode.label}
-              tooltip={mode.label}
-              onClick={() => setWallVisibility(mode.id)}
-            >
-              <AppIcon icon={mode.icon} />
-            </IconButton>
-          ))}
-        </HStack>
+            ]}
+            value={wallVisibility}
+            bg={"transparent"}
+            shadow={"none"}
+            pointerEvents={"auto"}
+            onValueChange={(e) => {
+              if (e.value) {
+                setWallVisibility(e.value as "full" | "transparent" | "none");
+              }
+            }}
+          />
+        </Box>
 
         <HStack
-          gap={0.5}
-          p={1}
-          bg={"bg.body/80"}
-          backdropFilter={"blur(12px)"}
-          border={"1px solid"}
-          borderColor={"border.subtle"}
-          rounded={theme.radii.container}
-          shadow={"sm"}
           align={"center"}
+          gap={0.5}
+          layerStyle={"glass"}
+          p={1}
+          rounded={theme.radii.container}
           pointerEvents={"auto"}
         >
           <IconButton
