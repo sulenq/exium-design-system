@@ -35,6 +35,7 @@ import {
   appendOpeningToFloor,
   appendSegmentToFloor,
   appendStairToFloor,
+  appendWallBoxToFloor,
   deleteStructureFromFloor,
   findStructureAtPoint,
   getOpeningIndicatorTransform,
@@ -127,6 +128,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     onNorthAngleChange,
     isHammerMode = false,
     onDeleteObject,
+    wallBoxSize = { width: 4, depth: 4 },
   } = props;
 
   // Refs
@@ -205,6 +207,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   const isStructureTool =
     editableStructure &&
     (activeTool === "wall" ||
+      activeTool === "wall-box" ||
       activeTool === "fence" ||
       activeTool === "door" ||
       activeTool === "window" ||
@@ -651,7 +654,21 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       return;
     }
 
-    // 3. Draw wall, fence, or place stair
+    // 3. Draw wall, fence, wall-box, or place stair
+    if (editableStructure && activeTool === "wall-box") {
+      const snapped = snapStructurePoint(raw.x, raw.z);
+      onFloorChange(
+        appendWallBoxToFloor(
+          floor,
+          snapped.x,
+          snapped.z,
+          wallBoxSize.width,
+          wallBoxSize.depth,
+        ),
+      );
+      return;
+    }
+
     const stairShapeToPlace = toolToStairShape(activeTool);
     if (editableStructure && stairShapeToPlace) {
       const snapped = snapStructurePoint(raw.x, raw.z);
@@ -1281,6 +1298,21 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
               fill={openingPreview.valid ? "#22C55E" : "#EF4444"}
               fillOpacity={0.75}
               rx={0.05}
+            />
+          </g>
+        )}
+
+        {/* Wall Box hover preview */}
+        {hoverPt && isStructureTool && activeTool === "wall-box" && (
+          <g pointerEvents={"none"}>
+            <rect
+              x={hoverPt.x - wallBoxSize.width / 2}
+              y={hoverPt.z - wallBoxSize.depth / 2}
+              width={wallBoxSize.width}
+              height={wallBoxSize.depth}
+              fill={"rgba(34, 197, 94, 0.14)"}
+              stroke={"#22C55E"}
+              strokeWidth={0.22}
             />
           </g>
         )}

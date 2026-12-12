@@ -84,6 +84,7 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
     null,
   );
   const [openingWidth] = useState(DEFAULT_DOOR_WIDTH);
+  const [wallBoxSize, setWallBoxSize] = useState({ width: 4, depth: 4 });
   const [northAngleDeg, setNorthAngleDeg] = useState(0);
   const [isHammerMode, setIsHammerMode] = useState(false);
   const [undoStack, setUndoStack] = useState<
@@ -431,14 +432,18 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
               activePlacementType={activePlacementType}
               activeTool={activeTool}
               onSelectTool={(tool) => {
+                setIsHammerMode(false);
                 setActiveTool(tool);
                 setActivePlacementType(null);
               }}
+              wallBoxSize={wallBoxSize}
+              onWallBoxSizeChange={setWallBoxSize}
               canUndoStructure={undoStack.length > 0}
               onUndoStructure={handleUndoStructure}
               is2DView={true}
               activeTab={paletteTab}
               onTabChange={(next) => {
+                setIsHammerMode(false);
                 setPaletteTab(next);
                 if (next === "structure") {
                   setActivePlacementType(null);
@@ -448,6 +453,7 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
                 }
               }}
               onSelectPlacementType={(t) => {
+                setIsHammerMode(false);
                 setActivePlacementType(t);
                 if (t) selectObject(null);
                 if (t) setActiveTool("select");
@@ -482,6 +488,7 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
               onNorthAngleChange={setNorthAngleDeg}
               isHammerMode={isHammerMode && !isViewOnly}
               onDeleteObject={handleDeleteObject}
+              wallBoxSize={wallBoxSize}
             />
           )}
 
@@ -511,6 +518,7 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
               onNorthAngleChange={setNorthAngleDeg}
               isHammerMode={isHammerMode && !isViewOnly}
               onDeleteObject={handleDeleteObject}
+              wallBoxSize={wallBoxSize}
             />
           )}
 

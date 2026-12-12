@@ -1,9 +1,6 @@
 // src/design-system/components/floorplan/components/floorplan-top-bar.tsx
 
-import {
-  Button,
-  IconButton,
-} from "@/design-system/components/button/button/button";
+import { IconButton } from "@/design-system/components/button/button/button";
 import { FloorplanFloorManager } from "@/design-system/components/floorplan/components/floorplan-floor-manager";
 import type { FloorplanTopBarProps } from "@/design-system/components/floorplan/types/floorplan.type";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
@@ -161,17 +158,15 @@ export const FloorplanTopBar = (props: FloorplanTopBarProps) => {
       </HStack>
 
       <HStack gap={2} align={"center"} wrap={"wrap"}>
-        {isViewOnly && viewMode === "2d" && (
-          <Button
-            size={"xs"}
-            variant={"outline"}
-            loading={isPrinting}
-            onClick={onPrint}
-          >
-            <AppIcon icon={PrinterIcon} />
-            {t["floorplan.print"]()}
-          </Button>
-        )}
+        <IconButton
+          size={"xs"}
+          variant={"outline"}
+          loading={isPrinting}
+          onClick={onPrint}
+          tooltip={t["floorplan.print"]()}
+        >
+          <AppIcon icon={PrinterIcon} />
+        </IconButton>
 
         {hasAnyEditPermission && !isViewOnly && (
           <HStack gap={1} align={"center"}>
@@ -201,16 +196,15 @@ export const FloorplanTopBar = (props: FloorplanTopBarProps) => {
         )}
 
         {hasAnyEditPermission && (
-          <Button
+          <IconButton
             size={"xs"}
             variant={isViewOnly ? "solid" : "outline"}
             primary={isViewOnly}
-            aria-pressed={isViewOnly}
+            tooltip={t["floorplan.view_only"]()}
             onClick={() => onToggleViewOnly(!isViewOnly)}
           >
             <AppIcon icon={EyeIcon} />
-            {t["floorplan.view_only"]()}
-          </Button>
+          </IconButton>
         )}
 
         <SegmentGroupInput
