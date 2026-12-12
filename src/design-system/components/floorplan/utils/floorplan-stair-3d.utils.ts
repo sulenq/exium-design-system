@@ -2,6 +2,7 @@
 
 import { DEFAULT_STAIR_WIDTH } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import type {
+  FloorPlanData,
   FloorStair2D,
   FloorStairShape,
 } from "@/design-system/components/floorplan/types/floorplan.type";
@@ -42,11 +43,12 @@ export function createDefaultStair(
   }
 
   if (shape === "u-shape") {
+    const stepZ = DEFAULT_STAIR_WIDTH + 0.2;
     const pts = [
       { x: sx, z: sz },
-      { x: sx + 2, z: sz },
-      { x: sx + 2, z: sz + DEFAULT_STAIR_WIDTH },
-      { x: sx, z: sz + DEFAULT_STAIR_WIDTH },
+      { x: sx + 2.5, z: sz },
+      { x: sx + 2.5, z: sz + stepZ },
+      { x: sx, z: sz + stepZ },
     ];
     return {
       id,
@@ -203,3 +205,257 @@ export function resizeLStair(
   };
 }
 
+export function decomposeStairParts(stair: FloorStair2D): {
+  flights: Array<{
+    x1: number;
+    z1: number;
+    x2: number;
+    z2: number;
+    startRatio: number;
+    endRatio: number;
+  }>;
+  landings: Array<{
+    cx: number;
+    cz: number;
+    w: number;
+    d: number;
+    angleY: number;
+    angleDeg: number;
+    elevRatio: number;
+  }>;
+} {
+  const halfW = DEFAULT_STAIR_WIDTH / 2;
+  const pts =
+    stair.points && stair.points.length >= 2
+      ? stair.points
+      : [
+          { x: stair.x1, z: stair.z1 },
+          { x: stair.x2, z: stair.z2 },
+        ];
+
+  if (pts.length === 3) {
+    const [p0, p1, p2] = pts;
+    const len1 = Math.hypot(p1.x - p0.x, p1.z - p0.z) || 1;
+    const len2 = Math.hypot(p2.x - p1.x, p2.z - p1.z) || 1;
+    const u1x = (p1.x - p0.x) / len1;
+    const u1z = (p1.z - p0.z) / len1;
+    const u2x = (p2.x - p1.x) / len2;
+    const u2z = (p2.z - p1.z) / len2;
+    const trim1 = len1 > halfW + 0.2 ? halfW : 0;
+    const trim2 = len2 > halfW + 0.2 ? halfW : 0;
+    const midRatio = len1 / (len1 + len2);
+    const angleY = -Math.atan2(u1z, u1x);
+    return {
+      flights: [
+        {
+          x1: p0.x,
+          z1: p0.z,
+          x2: p1.x - u1x * trim1,
+          z2: p1.z - u1z * trim1,
+          startRatio: 0,
+          endRatio: midRatio,
+        },
+        {
+          x1: p1.x + u2x * trim2,
+          z1: p1.z + u2z * trim2,
+          x2: p2.x,
+          z2: p2.z,
+          startRatio: midRatio,
+          endRatio: 1,
+        },
+      ],
+      landings: [
+        {
+          cx: p1.x,
+          cz: p1.z,
+          w: DEFAULT_STAIR_WIDTH,
+          d: DEFAULT_STAIR_WIDTH,
+          angleY,
+          angleDeg: (-angleY * 180) / Math.PI,
+          elevRatio: midRatio,
+        },
+      ],
+    };
+  }
+
+  if (pts.length >= 4) {
+    const [p0, p1, p2, p3] = pts;
+    const len1 = Math.hypot(p1.x - p0.x, p1.z - p0.z) || 1;
+    const len2 = Math.hypot(p3.x - p2.x, p3.z - p2.z) || 1;
+    const u1x = (p1.x - p0.x) / len1;
+    const u1z = (p1.z - p0.z) / len1;
+    const u2x = (p3.x - p2.x) / len2;
+    const u2z = (p3.z - p2.z) / len2;
+    const trim1 = len1 > halfW + 0.2 ? halfW : 0;
+    const trim2 = len2 > halfW + 0.2 ? halfW : 0;
+    const bridgeSpan = Math.hypot(p2.x - p1.x, p2.z - p1.z);
+    const angleY = -Math.atan2(u1z, u1x);
+    return {
+      flights: [
+        {
+          x1: p0.x,
+          z1: p0.z,
+          x2: p1.x - u1x * trim1,
+          z2: p1.z - u1z * trim1,
+          startRatio: 0,
+          endRatio: 0.5,
+        },
+        {
+          x1: p2.x + u2x * trim2,
+          z1: p2.z + u2z * trim2,
+          x2: p3.x,
+          z2: p3.z,
+          startRatio: 0.5,
+          endRatio: 1,
+        },
+      ],
+      landings: [
+        {
+          cx: (p1.x + p2.x) / 2,
+          cz: (p1.z + p2.z) / 2,
+          w: DEFAULT_STAIR_WIDTH,
+          d: bridgeSpan + DEFAULT_STAIR_WIDTH,
+          angleY,
+          angleDeg: (-angleY * 180) / Math.PI,
+          elevRatio: 0.5,
+        },
+      ],
+    };
+  }
+
+  return {
+    flights: [
+      {
+        x1: pts[0].x,
+        z1: pts[0].z,
+        x2: pts[1].x,
+        z2: pts[1].z,
+        startRatio: 0,
+        endRatio: 1,
+      },
+    ],
+    landings: [],
+  };
+}
+
+export function getStairIndicatorTransform(stair: FloorStair2D): {
+  cx: number;
+  cz: number;
+  rotY: number;
+  w: number;
+  d: number;
+} {
+  const pts =
+    stair.points && stair.points.length >= 2
+      ? stair.points
+      : [
+          { x: stair.x1, z: stair.z1 },
+          { x: stair.x2, z: stair.z2 },
+        ];
+  const p0 = pts[0];
+  const p1 = pts[1] ?? pts[0];
+  const dx = p0.x - p1.x;
+  const dz = p0.z - p1.z;
+  const rotY = Math.atan2(dx, dz);
+
+  // Local axes: +Z = forward (rotY), +X = right
+  const fx = Math.sin(rotY);
+  const fz = Math.cos(rotY);
+  const rx = Math.cos(rotY);
+  const rz = -Math.sin(rotY);
+
+  const halfW = DEFAULT_STAIR_WIDTH / 2;
+  const { flights, landings } = decomposeStairParts(stair);
+  const corners: Array<{ x: number; z: number }> = [];
+
+  for (const f of flights) {
+    const fdx = f.x2 - f.x1;
+    const fdz = f.z2 - f.z1;
+    const flen = Math.hypot(fdx, fdz) || 1;
+    const nx = (-fdz / flen) * halfW;
+    const nz = (fdx / flen) * halfW;
+    corners.push(
+      { x: f.x1 - nx, z: f.z1 - nz },
+      { x: f.x1 + nx, z: f.z1 + nz },
+      { x: f.x2 - nx, z: f.z2 - nz },
+      { x: f.x2 + nx, z: f.z2 + nz },
+    );
+  }
+  for (const l of landings) {
+    const c = Math.cos(l.angleY);
+    const s = Math.sin(l.angleY);
+    const hw = l.w / 2;
+    const hd = l.d / 2;
+    for (const [lx, lz] of [
+      [-hw, -hd],
+      [hw, -hd],
+      [hw, hd],
+      [-hw, hd],
+    ]) {
+      corners.push({ x: l.cx + lx * c + lz * s, z: l.cz - lx * s + lz * c });
+    }
+  }
+
+  if (corners.length === 0) {
+    return { cx: stair.x1, cz: stair.z1, rotY, w: DEFAULT_STAIR_WIDTH, d: 1 };
+  }
+
+  let minR = Infinity;
+  let maxR = -Infinity;
+  let minF = Infinity;
+  let maxF = -Infinity;
+  for (const pt of corners) {
+    const pr = pt.x * rx + pt.z * rz;
+    const pf = pt.x * fx + pt.z * fz;
+    if (pr < minR) minR = pr;
+    if (pr > maxR) maxR = pr;
+    if (pf < minF) minF = pf;
+    if (pf > maxF) maxF = pf;
+  }
+
+  const midR = (minR + maxR) / 2;
+  const midF = (minF + maxF) / 2;
+  return {
+    cx: midR * rx + midF * fx,
+    cz: midR * rz + midF * fz,
+    rotY,
+    w: Math.max(0.5, maxR - minR),
+    d: Math.max(0.5, maxF - minF),
+  };
+}
+
+export function isHoveringPlacementStructure(
+  floor: FloorPlanData,
+  rawX: number,
+  rawZ: number,
+): boolean {
+  for (const st of floor.stairs ?? []) {
+    const pts = st.points ?? [
+      { x: st.x1, z: st.z1 },
+      { x: st.x2, z: st.z2 },
+    ];
+    const xs = pts.map((p) => p.x);
+    const zs = pts.map((p) => p.z);
+    const pad = 0.7;
+    if (
+      rawX >= Math.min(...xs) - pad &&
+      rawX <= Math.max(...xs) + pad &&
+      rawZ >= Math.min(...zs) - pad &&
+      rawZ <= Math.max(...zs) + pad
+    ) {
+      return true;
+    }
+  }
+
+  for (const seg of floor.segments) {
+    for (const op of seg.openings ?? []) {
+      const ox = seg.x1 + op.offsetRatio * (seg.x2 - seg.x1);
+      const oz = seg.z1 + op.offsetRatio * (seg.z2 - seg.z1);
+      if (Math.hypot(rawX - ox, rawZ - oz) <= 0.85) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}

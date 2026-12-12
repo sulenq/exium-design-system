@@ -20,6 +20,10 @@ import type {
   WallOpening2D,
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import { computeWallExtrusionMetrics } from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
+import {
+  decomposeStairParts,
+  getStairIndicatorTransform,
+} from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
 import * as THREE from "three";
 
 const FLOORPLAN_3D_COLORS = {
@@ -156,36 +160,28 @@ export function buildFloorStructureGroup(
     shape.closePath();
 
     for (const st of holes) {
-      const pts =
-        st.points && st.points.length >= 2
-          ? st.points
-          : [
-              { x: st.x1, z: st.z1 },
-              { x: st.x2, z: st.z2 },
-            ];
-      for (let i = 0; i < pts.length - 1; i++) {
-        const a = pts[i];
-        const b = pts[i + 1];
-        const dx = b.x - a.x;
-        const dz = b.z - a.z;
-        const len = Math.hypot(dx, dz);
-        if (len < 0.1) continue;
-        const nx = (-dz / len) * (DEFAULT_STAIR_WIDTH / 2);
-        const nz = (dx / len) * (DEFAULT_STAIR_WIDTH / 2);
+      const { cx, cz, rotY, w, d } = getStairIndicatorTransform(st);
+      const hw = w / 2;
+      const hd = d / 2;
+      const c = Math.cos(rotY);
+      const s = Math.sin(rotY);
+      const holePts = [
+        [-hw, -hd],
+        [hw, -hd],
+        [hw, hd],
+        [-hw, hd],
+      ].map(([lx, lz]) => {
+        const wx = cx + lx * c + lz * s;
+        const wz = cz - lx * s + lz * c;
         // Note: Shape Y maps to -Z after rotateX(-PI/2)
-        const holePts = [
-          new THREE.Vector2(a.x - nx, -(a.z - nz)),
-          new THREE.Vector2(b.x - nx, -(b.z - nz)),
-          new THREE.Vector2(b.x + nx, -(b.z + nz)),
-          new THREE.Vector2(a.x + nx, -(a.z + nz)),
-        ];
-        if (!THREE.ShapeUtils.isClockWise(holePts)) {
-          holePts.reverse();
-        }
-        const holePath = new THREE.Path(holePts);
-        holePath.closePath();
-        shape.holes.push(holePath);
+        return new THREE.Vector2(wx, -wz);
+      });
+      if (!THREE.ShapeUtils.isClockWise(holePts)) {
+        holePts.reverse();
       }
+      const holePath = new THREE.Path(holePts);
+      holePath.closePath();
+      shape.holes.push(holePath);
     }
 
     const slabGeo = new THREE.ExtrudeGeometry(shape, {
@@ -715,48 +711,44 @@ function addStairGroup(
   const startLocalY = stair.elevationStart - floorBaseY;
   const endLocalY = stair.elevationEnd - floorBaseY;
   const totalRise = endLocalY - startLocalY;
+  const { flights, landings } = decomposeStairParts(stair);
 
-  const pts =
-    stair.points && stair.points.length >= 2
-      ? stair.points
-      : [
-          { x: stair.x1, z: stair.z1 },
-          { x: stair.x2, z: stair.z2 },
-        ];
-
-  const legLengths = pts
-    .slice(0, -1)
-    .map((p, i) => Math.hypot(pts[i + 1].x - p.x, pts[i + 1].z - p.z));
-  const totalLen = legLengths.reduce((acc, l) => acc + l, 0);
-  if (totalLen < 0.2) return;
-
-  let accLen = 0;
-  for (let i = 0; i < pts.length - 1; i++) {
-    const a = pts[i];
-    const b = pts[i + 1];
-    const segLen = legLengths[i];
-    const segStartY = startLocalY + (accLen / totalLen) * totalRise;
-    accLen += segLen;
-    const segEndY = startLocalY + (accLen / totalLen) * totalRise;
-
+  for (const f of flights) {
     addStairLeg(
       parent,
-      a.x,
-      a.z,
-      b.x,
-      b.z,
-      segStartY,
-      segEndY,
+      f.x1,
+      f.z1,
+      f.x2,
+      f.z2,
+      startLocalY + f.startRatio * totalRise,
+      startLocalY + f.endRatio * totalRise,
       stairW,
       rampMat,
       topFaceMat,
     );
+  }
 
-    if (i < pts.length - 2) {
-      const landingGeo = new THREE.BoxGeometry(stairW, 0.14, stairW);
-      const landingMesh = new THREE.Mesh(landingGeo, topFaceMat);
-      landingMesh.position.set(b.x, segEndY - 0.06, b.z);
-      parent.add(landingMesh);
-    }
+  for (const l of landings) {
+    const landingY = startLocalY + l.elevRatio * totalRise;
+    const thickness = 0.16;
+    const landingGrp = new THREE.Group();
+    landingGrp.position.set(l.cx, landingY, l.cz);
+    landingGrp.rotation.y = l.angleY;
+
+    const body = new THREE.Mesh(
+      new THREE.BoxGeometry(l.w, thickness, l.d),
+      rampMat,
+    );
+    body.position.set(0, -thickness / 2, 0);
+    landingGrp.add(body);
+
+    const cap = new THREE.Mesh(
+      new THREE.BoxGeometry(l.w, 0.02, l.d),
+      topFaceMat,
+    );
+    cap.position.set(0, 0.01, 0);
+    landingGrp.add(cap);
+
+    parent.add(landingGrp);
   }
 }

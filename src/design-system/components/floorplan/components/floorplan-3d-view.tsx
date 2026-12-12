@@ -16,10 +16,16 @@ import {
   buildSegmentDrawGhostGroup,
   buildStructureHoverGhostGroup,
   clearGroupChildren,
+  createFloorDragIndicator,
+  updateFloorDragIndicator,
 } from "@/design-system/components/floorplan/utils/floorplan-3d-ghost.utils";
 import { buildPlacedObjectGroup } from "@/design-system/components/floorplan/utils/floorplan-3d-object.utils";
 import { buildFloorStructureGroup } from "@/design-system/components/floorplan/utils/floorplan-3d-structure.utils";
-import { translateStair } from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
+import {
+  getStairIndicatorTransform,
+  isHoveringPlacementStructure,
+  translateStair,
+} from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
 import {
   appendOpeningToFloor,
   appendSegmentToFloor,
@@ -321,43 +327,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     let lastGhostSnap: SnapSurfaceResult | null = null;
     let lastGhostType: string | null = null;
 
-    // Sims 4-style square floor drag indicator + filled caret pointing toward object face (+Z)
-    const dragIndicator = new THREE.Group();
-    const outerSq = new THREE.Shape();
-    outerSq.moveTo(-0.46, -0.46);
-    outerSq.lineTo(0.46, -0.46);
-    outerSq.lineTo(0.46, 0.46);
-    outerSq.lineTo(-0.46, 0.46);
-    outerSq.closePath();
-    const innerHole = new THREE.Path();
-    innerHole.moveTo(-0.38, -0.38);
-    innerHole.lineTo(0.38, -0.38);
-    innerHole.lineTo(0.38, 0.38);
-    innerHole.lineTo(-0.38, 0.38);
-    innerHole.closePath();
-    outerSq.holes.push(innerHole);
-    const dragSquareGeo = new THREE.ShapeGeometry(outerSq);
-    dragSquareGeo.rotateX(-Math.PI / 2);
-    const dragIndMat = new THREE.MeshBasicMaterial({
-      color: 0x10b981,
-      side: THREE.DoubleSide,
-      transparent: true,
-      opacity: 0.9,
-      depthTest: false,
-      depthWrite: false,
-    });
-    const dragSquareMesh = new THREE.Mesh(dragSquareGeo, dragIndMat);
-    dragSquareMesh.renderOrder = 999;
-    const caretShape = new THREE.Shape();
-    caretShape.moveTo(0, 0.78);
-    caretShape.lineTo(-0.16, 0.54);
-    caretShape.lineTo(0.16, 0.54);
-    caretShape.closePath();
-    const caretGeo = new THREE.ShapeGeometry(caretShape);
-    caretGeo.rotateX(Math.PI / 2);
-    const caretMesh = new THREE.Mesh(caretGeo, dragIndMat);
-    dragIndicator.add(dragSquareMesh, caretMesh);
-    dragIndicator.visible = false;
+    // Sims 4-style square floor drag indicator + filled caret pointing toward object/structure face (+Z)
+    const dragIndicator = createFloorDragIndicator();
     scene.add(dragIndicator);
 
     const updateMouseNDC = (e: PointerEvent) => {
@@ -595,6 +566,15 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             draggingStair.lastDx = dx;
             draggingStair.lastDz = dz;
             const moved = translateStair(draggingStair.stair, dx, dz);
+            const ind = getStairIndicatorTransform(moved);
+            updateFloorDragIndicator(dragIndicator, {
+              x: ind.cx,
+              y: cur.activeFloor.elevationY + 0.025,
+              z: ind.cz,
+              rotY: ind.rotY,
+              w: ind.w,
+              d: ind.d,
+            });
             cur.onFloorChange({
               ...cur.activeFloor,
               stairs: (cur.activeFloor.stairs ?? []).map((s) =>
@@ -647,13 +627,12 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             grp.position.set(snap.x, snap.y, snap.z);
             grp.rotation.y = snap.rotationY;
           }
-          dragIndicator.visible = true;
-          dragIndicator.position.set(
-            snap.x,
-            cur.activeFloor.elevationY + 0.025,
-            snap.z,
-          );
-          dragIndicator.rotation.y = snap.rotationY;
+          updateFloorDragIndicator(dragIndicator, {
+            x: snap.x,
+            y: cur.activeFloor.elevationY + 0.025,
+            z: snap.z,
+            rotY: snap.rotationY,
+          });
           updateAlignmentGuides([], cur.activeFloor);
           requestRender();
         }
@@ -669,7 +648,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         renderer.domElement.style.cursor = "crosshair";
         const pt = raycastFloorPt(e);
         if (pt) {
-          const ghost = buildStructureHoverGhostGroup({
+          const res = buildStructureHoverGhostGroup({
             tool: cur.activeTool,
             floor: cur.activeFloor,
             x: pt.x,
@@ -679,7 +658,16 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             isDark: cur.isDark,
           });
           clearGroupChildren(ghostRoot);
-          if (ghost) ghostRoot.add(ghost);
+          if (res) {
+            ghostRoot.add(res.group);
+            if (res.indicator) {
+              updateFloorDragIndicator(dragIndicator, res.indicator);
+            } else {
+              dragIndicator.visible = false;
+            }
+          } else {
+            dragIndicator.visible = false;
+          }
           requestRender();
         }
         return;
@@ -742,13 +730,12 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           activeGhost.position.set(snap.x, snap.y, snap.z);
           activeGhost.rotation.y = snap.rotationY;
         }
-        dragIndicator.visible = true;
-        dragIndicator.position.set(
-          snap.x,
-          cur.activeFloor.elevationY + 0.025,
-          snap.z,
-        );
-        dragIndicator.rotation.y = snap.rotationY;
+        updateFloorDragIndicator(dragIndicator, {
+          x: snap.x,
+          y: cur.activeFloor.elevationY + 0.025,
+          z: snap.z,
+          rotY: snap.rotationY,
+        });
         renderer.domElement.style.cursor = snap.valid
           ? "crosshair"
           : "not-allowed";
@@ -763,13 +750,24 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         }
         lastGhostType = null;
         lastGhostSnap = null;
-        if (!cur.selectedObjectId) {
+        if (!cur.selectedObjectId && !cur.selectedStairId) {
           dragIndicator.visible = false;
         }
         requestRender();
       }
 
-      // Hover cursor feedback over objects
+      // Hover cursor feedback over placement structures or objects
+      if (cur.editableStructure && cur.activeTool === "select") {
+        const pt = raycastFloorPt(e);
+        const hoveringStairOrOpening = pt
+          ? isHoveringPlacementStructure(cur.activeFloor, pt.rawX, pt.rawZ)
+          : false;
+        renderer.domElement.style.cursor = hoveringStairOrOpening
+          ? "grab"
+          : "default";
+        return;
+      }
+
       raycaster.setFromCamera(_rayMouse, camera);
       const hits = raycaster.intersectObjects(eng.objectHitboxes, false);
       renderer.domElement.style.cursor =
@@ -1146,19 +1144,28 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       ? objects.find((o) => o.id === selectedObjectId)
       : undefined;
     if (selectedObj && activeFloor) {
-      eng.dragIndicator.visible = true;
-      eng.dragIndicator.position.set(
-        selectedObj.x,
-        activeFloor.elevationY + 0.025,
-        selectedObj.z,
-      );
-      eng.dragIndicator.rotation.y = selectedObj.rotationY ?? 0;
+      updateFloorDragIndicator(eng.dragIndicator, {
+        x: selectedObj.x,
+        y: activeFloor.elevationY + 0.025,
+        z: selectedObj.z,
+        rotY: selectedObj.rotationY ?? 0,
+      });
+    } else if (selectedStair && activeFloor) {
+      const ind = getStairIndicatorTransform(selectedStair);
+      updateFloorDragIndicator(eng.dragIndicator, {
+        x: ind.cx,
+        y: activeFloor.elevationY + 0.025,
+        z: ind.cz,
+        rotY: ind.rotY,
+        w: ind.w,
+        d: ind.d,
+      });
     } else {
       eng.dragIndicator.visible = false;
     }
 
     eng.requestRender();
-  }, [objects, activeFloor, selectedObjectId, templateMap, isDark]);
+  }, [objects, activeFloor, selectedObjectId, selectedStair, templateMap, isDark]);
 
   if (webglError) {
     return (

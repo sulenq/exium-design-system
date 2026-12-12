@@ -22,7 +22,11 @@ import type {
   FloorplanObjectTemplate,
   PlacedFloorplanObject,
 } from "@/design-system/components/floorplan/types/floorplan.type";
-import { createDefaultStair } from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
+import {
+  createDefaultStair,
+  decomposeStairParts,
+  getStairIndicatorTransform,
+} from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
 import {
   appendOpeningToFloor,
   appendStairToFloor,
@@ -243,7 +247,13 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       }
     }
     return best;
-  }, [editableStructure, activeTool, hoverPt, floor.segments, activeOpeningWidth]);
+  }, [
+    editableStructure,
+    activeTool,
+    hoverPt,
+    floor.segments,
+    activeOpeningWidth,
+  ]);
 
   const stairHoverPreview = useMemo(() => {
     if (!editableStructure || !hoverPt) return null;
@@ -305,7 +315,10 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   // Handlers
   const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     const isMiddle = e.button === 1;
-    if (!isMiddle && (e.button !== 0 || isStructureTool || activePlacementType)) {
+    if (
+      !isMiddle &&
+      (e.button !== 0 || isStructureTool || activePlacementType)
+    ) {
       return;
     }
     if (isMiddle) e.preventDefault();
@@ -697,95 +710,75 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           </g>
         ))}
 
-        {/* Stairwell holes from floor below (with reverse/downward arrow) */}
+        {/* Stairwell holes from floor below (single bounding box with downward arrow) */}
         {stairwellHoles.map((st) => {
-          const pts =
-            st.points && st.points.length >= 2
-              ? st.points
-              : [
-                  { x: st.x1, z: st.z1 },
-                  { x: st.x2, z: st.z2 },
-                ];
+          const { cx, cz, rotY, w, d } = getStairIndicatorTransform(st);
+          const angleDeg = (-rotY * 180) / Math.PI;
           return (
-            <g key={`hole-${st.id}`} pointerEvents={"none"}>
-              {pts.slice(0, -1).map((a, idx) => {
-                const b = pts[idx + 1];
-                const dx = b.x - a.x;
-                const dz = b.z - a.z;
-                const len = Math.hypot(dx, dz);
-                if (len < 0.2) return null;
-                const angleDeg = (Math.atan2(dz, dx) * 180) / Math.PI;
-                const cx = (a.x + b.x) / 2;
-                const cz = (a.z + b.z) / 2;
-                return (
-                  <g
-                    key={`hole-leg-${idx}`}
-                    transform={`translate(${cx}, ${cz}) rotate(${angleDeg})`}
-                  >
-                    <rect
-                      x={-len / 2}
-                      y={-DEFAULT_STAIR_WIDTH / 2}
-                      width={len}
-                      height={DEFAULT_STAIR_WIDTH}
-                      fill={"rgba(100, 116, 139, 0.14)"}
-                      stroke={"#64748b"}
-                      strokeWidth={0.04}
-                      strokeDasharray={"0.14 0.1"}
-                    />
-                    <line
-                      x1={len * 0.42}
-                      y1={0}
-                      x2={-len * 0.42}
-                      y2={0}
-                      stroke={"#64748b"}
-                      strokeWidth={0.05}
-                    />
-                    <polyline
-                      points={`${-len * 0.42 + 0.24},-0.18 ${-len * 0.42},0 ${-len * 0.42 + 0.24},0.18`}
-                      fill={"none"}
-                      stroke={"#64748b"}
-                      strokeWidth={0.05}
-                    />
-                  </g>
-                );
-              })}
+            <g
+              key={`hole-${st.id}`}
+              transform={`translate(${cx}, ${cz}) rotate(${angleDeg})`}
+              pointerEvents={"none"}
+            >
+              <rect
+                x={-w / 2}
+                y={-d / 2}
+                width={w}
+                height={d}
+                fill={"rgba(100, 116, 139, 0.14)"}
+                stroke={"#64748b"}
+                strokeWidth={0.04}
+                strokeDasharray={"0.14 0.1"}
+              />
+              <line
+                x1={0}
+                y1={-d * 0.42}
+                x2={0}
+                y2={d * 0.42}
+                stroke={"#64748b"}
+                strokeWidth={0.05}
+              />
+              <polyline
+                points={`-0.18,${d * 0.42 - 0.24} 0,${d * 0.42} 0.18,${d * 0.42 - 0.24}`}
+                fill={"none"}
+                stroke={"#64748b"}
+                strokeWidth={0.05}
+              />
             </g>
           );
         })}
 
         {/* Stairs */}
         {(floor.stairs ?? []).map((st) => {
-          const pts =
-            st.points && st.points.length >= 2
-              ? st.points
-              : [
-                  { x: st.x1, z: st.z1 },
-                  { x: st.x2, z: st.z2 },
-                ];
+          const { flights, landings } = decomposeStairParts(st);
           const isSel =
             selectedStructureId?.kind === "stair" &&
             selectedStructureId.id === st.id;
           return (
             <g
               key={st.id}
-              style={{ cursor: editableStructure ? "pointer" : "default" }}
+              style={{
+                cursor:
+                  editableStructure && activeTool === "select"
+                    ? "grab"
+                    : "default",
+              }}
               onClick={(ev) => {
                 if (!editableStructure || activeTool !== "select") return;
                 ev.stopPropagation();
                 setSelectedStructureId({ kind: "stair", id: st.id });
               }}
             >
-              {pts.slice(0, -1).map((a, idx) => {
-                const b = pts[idx + 1];
-                const dx = b.x - a.x;
-                const dz = b.z - a.z;
+              {flights.map((f, idx) => {
+                const dx = f.x2 - f.x1;
+                const dz = f.z2 - f.z1;
                 const len = Math.hypot(dx, dz);
                 if (len < 0.2) return null;
                 const angle = (Math.atan2(dz, dx) * 180) / Math.PI;
                 return (
                   <g
-                    key={`stair-leg-${idx}`}
-                    transform={`translate(${a.x}, ${a.z}) rotate(${angle})`}
+                    key={`stair-flight-${idx}`}
+                    transform={`translate(${f.x1}, ${f.z1}) rotate(${angle})`}
                   >
                     <rect
                       x={0}
@@ -799,20 +792,33 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                       strokeWidth={isSel ? 0.12 : 0.08}
                     />
                     <line
-                      x1={0.2}
+                      x1={0.15}
                       y1={0}
-                      x2={Math.max(0.3, len - 0.25)}
+                      x2={Math.max(0.25, len - 0.2)}
                       y2={0}
                       stroke={"var(--chakra-colors-fg-muted)"}
                       strokeWidth={0.08}
                     />
                     <polygon
-                      points={`${len - 0.15},0 ${len - 0.45},-0.22 ${len - 0.45},0.22`}
+                      points={`${len - 0.12},0 ${len - 0.4},-0.2 ${len - 0.4},0.2`}
                       fill={"var(--chakra-colors-fg-muted)"}
                     />
                   </g>
                 );
               })}
+              {landings.map((l, idx) => (
+                <rect
+                  key={`stair-landing-${idx}`}
+                  transform={`translate(${l.cx}, ${l.cz}) rotate(${l.angleDeg})`}
+                  x={-l.w / 2}
+                  y={-l.d / 2}
+                  width={l.w}
+                  height={l.d}
+                  fill={"rgba(100, 116, 139, 0.22)"}
+                  stroke={isSel ? "#EA580C" : "var(--chakra-colors-fg-muted)"}
+                  strokeWidth={isSel ? 0.12 : 0.08}
+                />
+              ))}
             </g>
           );
         })}
@@ -843,7 +849,12 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                 strokeWidth={isFence ? 0.14 : 0.24}
                 strokeDasharray={isFence ? "0.28 0.2" : undefined}
                 strokeLinecap={"round"}
-                style={{ cursor: editableStructure ? "pointer" : "default" }}
+                style={{
+                  cursor:
+                    editableStructure && activeTool === "select"
+                      ? "grab"
+                      : "default",
+                }}
                 onClick={(ev) => {
                   if (!editableStructure || activeTool !== "select") return;
                   ev.stopPropagation();
@@ -864,7 +875,10 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                     key={op.id}
                     transform={`translate(${ox}, ${oz}) rotate(${angleDeg})`}
                     style={{
-                      cursor: editableStructure ? "pointer" : "default",
+                      cursor:
+                        editableStructure && activeTool === "select"
+                          ? "grab"
+                          : "default",
                     }}
                     onClick={(ev) => {
                       if (!editableStructure || activeTool !== "select") return;
@@ -992,7 +1006,8 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                 const b = ptsList[idx + 1] ?? arr[idx];
                 const len = Math.hypot(b.x - a.x, b.z - a.z);
                 if (len < 0.2) return null;
-                const angle = (Math.atan2(b.z - a.z, b.x - a.x) * 180) / Math.PI;
+                const angle =
+                  (Math.atan2(b.z - a.z, b.x - a.x) * 180) / Math.PI;
                 return (
                   <g
                     key={`stair-ghost-leg-${idx}`}

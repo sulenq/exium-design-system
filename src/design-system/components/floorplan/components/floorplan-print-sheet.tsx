@@ -21,6 +21,10 @@ import type {
   FloorplanPrintSheetProps,
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import { clusterObjects2D } from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
+import {
+  decomposeStairParts,
+  getStairIndicatorTransform,
+} from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
 import { t } from "@/shared/libs/i18n";
 
 /**
@@ -100,79 +104,55 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                 />
 
                 {getStairwellHolesForFloor(floor, floors).map((st) => {
-                  const pts =
-                    st.points && st.points.length >= 2
-                      ? st.points
-                      : [
-                          { x: st.x1, z: st.z1 },
-                          { x: st.x2, z: st.z2 },
-                        ];
+                  const { cx, cz, rotY, w, d } = getStairIndicatorTransform(st);
+                  const angleDeg = (-rotY * 180) / Math.PI;
                   return (
-                    <g key={`hole-${st.id}`}>
-                      {pts.slice(0, -1).map((a, idx) => {
-                        const b = pts[idx + 1];
-                        const len = Math.hypot(b.x - a.x, b.z - a.z);
-                        if (len < 0.2) return null;
-                        const angle =
-                          (Math.atan2(b.z - a.z, b.x - a.x) * 180) / Math.PI;
-                        const cx = (a.x + b.x) / 2;
-                        const cz = (a.z + b.z) / 2;
-                        return (
-                          <g
-                            key={`hole-leg-${idx}`}
-                            transform={`translate(${cx}, ${cz}) rotate(${angle})`}
-                          >
-                            <rect
-                              x={-len / 2}
-                              y={-DEFAULT_STAIR_WIDTH / 2}
-                              width={len}
-                              height={DEFAULT_STAIR_WIDTH}
-                              fill={"#F1F5F9"}
-                              stroke={"#64748B"}
-                              strokeWidth={0.05}
-                              strokeDasharray={"0.14 0.1"}
-                            />
-                            <line
-                              x1={len * 0.42}
-                              y1={0}
-                              x2={-len * 0.42}
-                              y2={0}
-                              stroke={"#64748B"}
-                              strokeWidth={0.05}
-                            />
-                            <polyline
-                              points={`${-len * 0.42 + 0.24},-0.18 ${-len * 0.42},0 ${-len * 0.42 + 0.24},0.18`}
-                              fill={"none"}
-                              stroke={"#64748B"}
-                              strokeWidth={0.05}
-                            />
-                          </g>
-                        );
-                      })}
+                    <g
+                      key={`hole-${st.id}`}
+                      transform={`translate(${cx}, ${cz}) rotate(${angleDeg})`}
+                    >
+                      <rect
+                        x={-w / 2}
+                        y={-d / 2}
+                        width={w}
+                        height={d}
+                        fill={"#F1F5F9"}
+                        stroke={"#64748B"}
+                        strokeWidth={0.05}
+                        strokeDasharray={"0.14 0.1"}
+                      />
+                      <line
+                        x1={0}
+                        y1={-d * 0.42}
+                        x2={0}
+                        y2={d * 0.42}
+                        stroke={"#64748B"}
+                        strokeWidth={0.05}
+                      />
+                      <polyline
+                        points={`-0.18,${d * 0.42 - 0.24} 0,${d * 0.42} 0.18,${d * 0.42 - 0.24}`}
+                        fill={"none"}
+                        stroke={"#64748B"}
+                        strokeWidth={0.05}
+                      />
                     </g>
                   );
                 })}
 
                 {(floor.stairs ?? []).map((st) => {
-                  const pts =
-                    st.points && st.points.length >= 2
-                      ? st.points
-                      : [
-                          { x: st.x1, z: st.z1 },
-                          { x: st.x2, z: st.z2 },
-                        ];
+                  const { flights, landings } = decomposeStairParts(st);
                   return (
                     <g key={st.id}>
-                      {pts.slice(0, -1).map((a, idx) => {
-                        const b = pts[idx + 1];
-                        const len = Math.hypot(b.x - a.x, b.z - a.z);
+                      {flights.map((f, idx) => {
+                        const len = Math.hypot(f.x2 - f.x1, f.z2 - f.z1);
                         if (len < 0.2) return null;
                         const angle =
-                          (Math.atan2(b.z - a.z, b.x - a.x) * 180) / Math.PI;
+                          (Math.atan2(f.z2 - f.z1, f.x2 - f.x1) * 180) /
+                          Math.PI;
                         return (
                           <g
-                            key={`stair-leg-${idx}`}
-                            transform={`translate(${a.x}, ${a.z}) rotate(${angle})`}
+                            key={`stair-flight-${idx}`}
+                            transform={`translate(${f.x1}, ${f.z1}) rotate(${angle})`}
                           >
                             <rect
                               x={0}
@@ -200,6 +180,19 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                           </g>
                         );
                       })}
+                      {landings.map((l, idx) => (
+                        <rect
+                          key={`stair-landing-${idx}`}
+                          transform={`translate(${l.cx}, ${l.cz}) rotate(${l.angleDeg})`}
+                          x={-l.w / 2}
+                          y={-l.d / 2}
+                          width={l.w}
+                          height={l.d}
+                          fill={"#E2E8F0"}
+                          stroke={"#475569"}
+                          strokeWidth={0.08}
+                        />
+                      ))}
                     </g>
                   );
                 })}
