@@ -2,13 +2,13 @@
 
 "use client";
 
-import type { IconButtonProps } from "@/design-system/components/button/button/button.type";
 import { IconButton } from "@/design-system/components/button/button/button";
-import { CloseButton } from "@/design-system/components/button/close-button/close-button";
+import type { IconButtonProps } from "@/design-system/components/button/button/button.type";
+import { HeaderCloseButton } from "@/design-system/components/button/close-button/close-button";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
-import type { VScrollContainerProps } from "@/design-system/components/layout/scroll-container/scroll-container.type";
 import { Box } from "@/design-system/components/layout/box/box";
 import { VScrollContainer } from "@/design-system/components/layout/scroll-container/scroll-container";
+import type { VScrollContainerProps } from "@/design-system/components/layout/scroll-container/scroll-container.type";
 import type {
   DrawerCloseButtonProps,
   DrawerContentProps,
@@ -418,13 +418,7 @@ const DrawerCloseButton = (props: DrawerCloseButtonProps) => {
 
   return (
     <DrawerCloseTrigger {...closeTriggerProps}>
-      <CloseButton
-        size={"2xs"}
-        variant={"subtle"}
-        bg={"an1"}
-        rounded={"full"}
-        {...restProps}
-      />
+      <HeaderCloseButton {...restProps} />
     </DrawerCloseTrigger>
   );
 };

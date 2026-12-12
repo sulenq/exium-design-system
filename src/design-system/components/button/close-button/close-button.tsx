@@ -26,7 +26,7 @@ export const HeaderCloseButton = ({ ...props }: IconButtonProps) => {
     <CloseButton
       size={"2xs"}
       variant={"subtle"}
-      bg={"an1"}
+      bg={"an0"}
       rounded={"full"}
       {...props}
     />
