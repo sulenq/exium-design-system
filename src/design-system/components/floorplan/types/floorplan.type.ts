@@ -304,3 +304,26 @@ export type FloorplanFloorManagerProps = {
     nextActiveFloorId?: string,
   ) => void;
 };
+
+export type FloorplanTopBarProps = {
+  floors: FloorPlanData[];
+  sortedFloors: FloorPlanData[];
+  activeFloor: FloorPlanData;
+  activeFloorIndex: number;
+  objects: PlacedFloorplanObject[];
+  editableStructure: boolean;
+  hasAnyEditPermission: boolean;
+  isViewOnly: boolean;
+  viewMode: FloorplanViewMode;
+  isPrinting: boolean;
+  onSelectFloor: (floorId: string) => void;
+  onCommitFloors: (nextFloors: FloorPlanData[], pushUndo?: boolean) => void;
+  onCommitObjects: (
+    nextObjects: PlacedFloorplanObject[],
+    pushUndo?: boolean,
+  ) => void;
+  onFloorChange: (nextFloor: FloorPlanData) => void;
+  onPrint: () => void;
+  onToggleViewOnly: (next: boolean) => void;
+  onViewModeChange: (mode: FloorplanViewMode) => void;
+};

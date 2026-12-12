@@ -1,12 +1,8 @@
 // src/design-system/components/floorplan/components/floorplan-builder.tsx
 
-import {
-  Button,
-  IconButton,
-} from "@/design-system/components/button/button/button";
 import { Floorplan2DView } from "@/design-system/components/floorplan/components/floorplan-2d-view";
 import { Floorplan3DView } from "@/design-system/components/floorplan/components/floorplan-3d-view";
-import { FloorplanFloorManager } from "@/design-system/components/floorplan/components/floorplan-floor-manager";
+import { FloorplanTopBar } from "@/design-system/components/floorplan/components/floorplan-top-bar";
 import { FloorplanObjectToolbar } from "@/design-system/components/floorplan/components/floorplan-object-toolbar";
 import { FloorplanPalette } from "@/design-system/components/floorplan/components/floorplan-palette";
 import { FloorplanPrintSheet } from "@/design-system/components/floorplan/components/floorplan-print-sheet";
@@ -27,9 +23,6 @@ import {
   getStairwellHolesForFloor,
   resolveObjectSurfacePlacement,
 } from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
-import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
-import { FocusSelectInput } from "@/design-system/components/input/focus-select/focus-select";
-import { NumberInput } from "@/design-system/components/input/number-input/number-input";
 import { Box } from "@/design-system/components/layout/box/box";
 import {
   HStack,
@@ -37,16 +30,7 @@ import {
 } from "@/design-system/components/layout/flex-box/flex-box";
 import { P } from "@/design-system/components/typography/p/p";
 import { usePrint } from "@/design-system/components/utilities/print-layout/print-layout";
-import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
-import {
-  CaretDownIcon,
-  CaretUpIcon,
-  CubeIcon,
-  EyeIcon,
-  MapTrifoldIcon,
-  PrinterIcon,
-} from "@phosphor-icons/react";
 import { useEffect, useMemo, useState } from "react";
 
 export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
@@ -76,8 +60,7 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
     height = "620px",
   } = props;
 
-  // Stores & Hooks
-  const { theme } = useThemeStore();
+  // Hooks
   const { print, isPrinting } = usePrint();
 
   // States
@@ -384,163 +367,25 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
       </P>
 
       {/* Top Bar: Title, Floor Switcher, 2D/3D Switch, View Only Toggle, & Print */}
-      <HStack
-        w={"full"}
-        justify={"space-between"}
-        align={"center"}
-        wrap={"wrap"}
-        gap={2}
-      >
-        <HStack gap={2} align={"center"}>
-          {floors.length > 1 && (
-            <Box w={"180px"}>
-              <FocusSelectInput
-                modalKey={"floorplan-floor-select"}
-                size={"sm"}
-                options={floors.map((fl) => ({
-                  value: fl.id,
-                  label: `Lt.${fl.level} - ${fl.name}`,
-                }))}
-                value={activeFloor.id}
-                onValueChange={(next) => {
-                  if (next) selectFloor(next);
-                }}
-              />
-            </Box>
-          )}
-          {floors.length > 1 && (
-            <HStack gap={1}>
-              <IconButton
-                size={"xs"}
-                variant={"outline"}
-                aria-label={t["floorplan.floor_prev"]()}
-                tooltip={t["floorplan.floor_prev"]()}
-                disabled={activeFloorIndex <= 0}
-                onClick={() =>
-                  selectFloor(sortedFloors[activeFloorIndex - 1].id)
-                }
-              >
-                <AppIcon icon={CaretDownIcon} />
-              </IconButton>
-              <IconButton
-                size={"xs"}
-                variant={"outline"}
-                aria-label={t["floorplan.floor_next"]()}
-                tooltip={t["floorplan.floor_next"]()}
-                disabled={activeFloorIndex >= sortedFloors.length - 1}
-                onClick={() =>
-                  selectFloor(sortedFloors[activeFloorIndex + 1].id)
-                }
-              >
-                <AppIcon icon={CaretUpIcon} />
-              </IconButton>
-            </HStack>
-          )}
-
-          {editableStructure && (
-            <FloorplanFloorManager
-              floors={floors}
-              objects={objects}
-              activeFloorId={activeFloor.id}
-              onCommit={(nextFloors, nextObjects, nextActiveId) => {
-                commitFloors(nextFloors, true);
-                commitObjects(nextObjects, false);
-                if (nextActiveId) selectFloor(nextActiveId);
-              }}
-            />
-          )}
-
-          <HStack gap={1.5} align={"center"} pl={2}>
-            <P fontSize={"xs"} color={"fg.muted"}>
-              {t["floorplan.floor_dimensions"]()}
-            </P>
-            <NumberInput
-              size={"xs"}
-              w={"72px"}
-              min={4}
-              max={100}
-              step={1}
-              value={String(activeFloor.width)}
-              onValueChange={(d) =>
-                handleFloorChange({
-                  ...activeFloor,
-                  width: Math.max(4, Number(d.value) || activeFloor.width),
-                })
-              }
-            />
-            <P fontSize={"xs"} color={"fg.muted"}>
-              {"×"}
-            </P>
-            <NumberInput
-              size={"xs"}
-              w={"72px"}
-              min={4}
-              max={100}
-              step={1}
-              value={String(activeFloor.depth)}
-              onValueChange={(d) =>
-                handleFloorChange({
-                  ...activeFloor,
-                  depth: Math.max(4, Number(d.value) || activeFloor.depth),
-                })
-              }
-            />
-          </HStack>
-        </HStack>
-
-        <HStack gap={2} align={"center"} wrap={"wrap"}>
-          {isViewOnly && viewMode === "2d" && (
-            <Button
-              size={"xs"}
-              variant={"outline"}
-              loading={isPrinting}
-              onClick={print}
-            >
-              <AppIcon icon={PrinterIcon} />
-              {t["floorplan.print"]()}
-            </Button>
-          )}
-
-          {hasAnyEditPermission && (
-            <Button
-              size={"xs"}
-              variant={isViewOnly ? "solid" : "outline"}
-              primary={isViewOnly}
-              aria-pressed={isViewOnly}
-              onClick={() => toggleViewOnly(!isViewOnly)}
-            >
-              <AppIcon icon={EyeIcon} />
-              {t["floorplan.view_only"]()}
-            </Button>
-          )}
-
-          <HStack
-            gap={1}
-            p={0.5}
-            bg={"bg.subtle"}
-            rounded={theme.radii.component}
-          >
-            <Button
-              size={"xs"}
-              variant={viewMode === "2d" ? "solid" : "ghost"}
-              primary={viewMode === "2d"}
-              onClick={() => setViewMode("2d")}
-            >
-              <AppIcon icon={MapTrifoldIcon} />
-              {t["floorplan.mode_2d"]()}
-            </Button>
-            <Button
-              size={"xs"}
-              variant={viewMode === "3d" ? "solid" : "ghost"}
-              primary={viewMode === "3d"}
-              onClick={() => setViewMode("3d")}
-            >
-              <AppIcon icon={CubeIcon} />
-              {t["floorplan.mode_3d"]()}
-            </Button>
-          </HStack>
-        </HStack>
-      </HStack>
+      <FloorplanTopBar
+        floors={floors}
+        sortedFloors={sortedFloors}
+        activeFloor={activeFloor}
+        activeFloorIndex={activeFloorIndex}
+        objects={objects}
+        editableStructure={editableStructure}
+        hasAnyEditPermission={hasAnyEditPermission}
+        isViewOnly={isViewOnly}
+        viewMode={viewMode}
+        isPrinting={isPrinting}
+        onSelectFloor={selectFloor}
+        onCommitFloors={commitFloors}
+        onCommitObjects={commitObjects}
+        onFloorChange={handleFloorChange}
+        onPrint={print}
+        onToggleViewOnly={toggleViewOnly}
+        onViewModeChange={setViewMode}
+      />
 
       {/* Main Content Area: Optional Left Palette + Canvas */}
       <HStack
