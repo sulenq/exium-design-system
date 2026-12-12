@@ -710,10 +710,17 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       const isActive = fl.id === activeFloor?.id;
       const isOneBelow =
         activeFloor !== undefined && fl.level === activeFloor.level - 1;
+      const hw = fl.width / 2 - 0.25;
+      const hd = fl.depth / 2 - 0.25;
       const floorData = isActive
         ? fl
         : {
             ...fl,
+            segments: fl.segments.filter(
+              (seg) =>
+                (Math.abs(seg.x1) >= hw && Math.abs(seg.x2) >= hw) ||
+                (Math.abs(seg.z1) >= hd && Math.abs(seg.z2) >= hd),
+            ),
             stairs: isOneBelow ? fl.stairs : [],
             zones: [],
           };

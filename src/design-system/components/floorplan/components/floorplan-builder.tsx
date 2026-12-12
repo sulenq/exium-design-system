@@ -6,6 +6,7 @@ import {
 } from "@/design-system/components/button/button/button";
 import { Floorplan2DView } from "@/design-system/components/floorplan/components/floorplan-2d-view";
 import { Floorplan3DView } from "@/design-system/components/floorplan/components/floorplan-3d-view";
+import { FloorplanFloorManager } from "@/design-system/components/floorplan/components/floorplan-floor-manager";
 import { FloorplanObjectToolbar } from "@/design-system/components/floorplan/components/floorplan-object-toolbar";
 import { FloorplanPalette } from "@/design-system/components/floorplan/components/floorplan-palette";
 import { FloorplanPrintSheet } from "@/design-system/components/floorplan/components/floorplan-print-sheet";
@@ -434,6 +435,19 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
                 <AppIcon icon={CaretUpIcon} />
               </IconButton>
             </HStack>
+          )}
+
+          {editableStructure && (
+            <FloorplanFloorManager
+              floors={floors}
+              objects={objects}
+              activeFloorId={activeFloor.id}
+              onCommit={(nextFloors, nextObjects, nextActiveId) => {
+                commitFloors(nextFloors, true);
+                commitObjects(nextObjects, false);
+                if (nextActiveId) selectFloor(nextActiveId);
+              }}
+            />
           )}
 
           <HStack gap={1.5} align={"center"} pl={2}>
