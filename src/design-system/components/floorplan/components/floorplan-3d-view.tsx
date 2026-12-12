@@ -109,6 +109,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     openingWidth = 0.9,
     northAngleDeg = 0,
     onNorthAngleChange,
+    isHammerMode = false,
+    onDeleteObject,
   } = props;
 
   // Stores & Hooks
@@ -215,7 +217,21 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     onSelectTool,
     openingWidth,
     selectedStructure,
+    isHammerMode,
+    onDeleteObject,
   });
+
+  useEffect(() => {
+    const eng = engineRef.current;
+    if (!eng) return;
+    if (isHammerMode) {
+      eng.renderer.domElement.style.cursor = "crosshair";
+    } else if (editableStructure && activeTool !== "select") {
+      eng.renderer.domElement.style.cursor = "crosshair";
+    } else {
+      eng.renderer.domElement.style.cursor = "grab";
+    }
+  }, [isHammerMode, editableStructure, activeTool]);
 
   useEffect(() => {
     propsRef.current = {
@@ -238,6 +254,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       onSelectTool,
       openingWidth,
       selectedStructure,
+      isHammerMode,
+      onDeleteObject,
     };
   });
 
@@ -465,6 +483,11 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       const cur = propsRef.current;
       if (!cur.activeFloor) return null;
       updateMouseNDC(e);
+
+      if (cur.isHammerMode) {
+        renderer.domElement.style.cursor = "crosshair";
+        return;
+      }
       raycaster.setFromCamera(_rayMouse, camera);
       const plane = new THREE.Plane(
         new THREE.Vector3(0, 1, 0),
@@ -526,6 +549,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       const cur = propsRef.current;
       const eng = engineRef.current;
       if (!eng) return;
+
+      if (cur.isHammerMode) return;
 
       // 3D Structure editing (draw wall/fence, place door/window/stair, drag stair)
       if (
@@ -744,7 +769,33 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       const eng = engineRef.current;
       if (!eng || !cur.activeFloor) return;
 
+      // Hammer mode: 1-click destroy object or structure
+      if (cur.isHammerMode) {
+        updateMouseNDC(e);
+        raycaster.setFromCamera(_rayMouse, camera);
+        const objHits = raycaster.intersectObjects(eng.objectHitboxes, false);
+        if (objHits.length > 0) {
+          const objId = objHits[0].object.userData.objectId as string;
+          cur.onDeleteObject?.(objId);
+          return;
+        }
+        const { hit } = pickStructureAtEvent(
+          e,
+          cur.activeFloor,
+          eng.structureRoot,
+        );
+        if (hit && cur.onFloorChange) {
+          cur.onFloorChange(deleteStructureFromFloor(cur.activeFloor, hit));
+        }
+        return;
+      }
+
       updateMouseNDC(e);
+
+      if (cur.isHammerMode) {
+        renderer.domElement.style.cursor = "crosshair";
+        return;
+      }
 
       // 1. Direct Drag (Sims-lite 60fps)
       if (draggingObj) {
@@ -1113,6 +1164,27 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       const eng = engineRef.current;
       if (!eng || !cur.activeFloor) return;
 
+      // Hammer mode: 1-click destroy object or structure
+      if (cur.isHammerMode) {
+        updateMouseNDC(e);
+        raycaster.setFromCamera(_rayMouse, camera);
+        const objHits = raycaster.intersectObjects(eng.objectHitboxes, false);
+        if (objHits.length > 0) {
+          const objId = objHits[0].object.userData.objectId as string;
+          cur.onDeleteObject?.(objId);
+          return;
+        }
+        const { hit } = pickStructureAtEvent(
+          e,
+          cur.activeFloor,
+          eng.structureRoot,
+        );
+        if (hit && cur.onFloorChange) {
+          cur.onFloorChange(deleteStructureFromFloor(cur.activeFloor, hit));
+        }
+        return;
+      }
+
       // Place structure (door, window, stair) on click
       if (
         cur.editableStructure &&
@@ -1195,6 +1267,11 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       // Select object or deselect on empty floor (locked when in Structure mode)
       if (cur.editableStructure) return;
       updateMouseNDC(e);
+
+      if (cur.isHammerMode) {
+        renderer.domElement.style.cursor = "crosshair";
+        return;
+      }
       raycaster.setFromCamera(_rayMouse, camera);
       const hits = raycaster.intersectObjects(eng.objectHitboxes, false);
       if (hits.length > 0) {

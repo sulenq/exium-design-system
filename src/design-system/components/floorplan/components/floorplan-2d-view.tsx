@@ -36,6 +36,7 @@ import {
   appendSegmentToFloor,
   appendStairToFloor,
   deleteStructureFromFloor,
+  findStructureAtPoint,
   moveOpeningOnFloor,
   resolveWallSnap,
   toolToStairShape,
@@ -122,6 +123,8 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     stairwellHoles = [],
     northAngleDeg = 0,
     onNorthAngleChange,
+    isHammerMode = false,
+    onDeleteObject,
   } = props;
 
   // Refs
@@ -331,12 +334,21 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   const clientToWorld = (clientX: number, clientY: number) => {
     const svg = svgRef.current;
     if (!svg) return { x: 0, z: 0 };
+    const ctm = svg.getScreenCTM();
+    if (ctm) {
+      const pt = svg.createSVGPoint();
+      pt.x = clientX;
+      pt.y = clientY;
+      const worldPt = pt.matrixTransform(ctm.inverse());
+      return { x: worldPt.x, z: worldPt.y };
+    }
     const rect = svg.getBoundingClientRect();
-    const rx = (clientX - rect.left) / rect.width;
-    const ry = (clientY - rect.top) / rect.height;
+    const scale = Math.min(rect.width / viewW, rect.height / viewH);
+    const offsetX = rect.left + (rect.width - viewW * scale) / 2;
+    const offsetY = rect.top + (rect.height - viewH * scale) / 2;
     return {
-      x: minX + rx * viewW,
-      z: minZ + ry * viewH,
+      x: minX + (clientX - offsetX) / scale,
+      z: minZ + (clientY - offsetY) / scale,
     };
   };
 
@@ -363,7 +375,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     const isMiddle = e.button === 1;
     if (
       !isMiddle &&
-      (e.button !== 0 || isStructureTool || activePlacementType)
+      (e.button !== 0 || isHammerMode || isStructureTool || activePlacementType)
     ) {
       return;
     }
@@ -539,6 +551,14 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   const handleSvgClick = (e: React.MouseEvent<SVGSVGElement>) => {
     const raw = clientToWorld(e.clientX, e.clientY);
 
+    if (isHammerMode) {
+      const hit = findStructureAtPoint(floor, raw.x, raw.z);
+      if (hit) {
+        onFloorChange(deleteStructureFromFloor(floor, hit));
+      }
+      return;
+    }
+
     // 1. Place object in 2D if placement mode is active
     if (editableObjects && activePlacementType && !isStructureTool) {
       onPlaceObject(activePlacementType, { x: raw.x, z: raw.z });
@@ -661,7 +681,10 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         style={{
           width: "100%",
           height: "100%",
-          cursor: isStructureTool || activePlacementType ? "crosshair" : "grab",
+          cursor:
+            isHammerMode || isStructureTool || activePlacementType
+              ? "crosshair"
+              : "grab",
         }}
         onPointerDown={handlePointerDown}
         onDoubleClick={() => {
@@ -838,11 +861,16 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
               key={st.id}
               opacity={isBeingDragged ? 0.55 : 1}
               pointerEvents={
-                isStructureTool || activePlacementType ? "none" : undefined
+                isHammerMode
+                  ? "auto"
+                  : isStructureTool || activePlacementType
+                    ? "none"
+                    : undefined
               }
               style={{
-                cursor:
-                  editableStructure && activeTool === "select"
+                cursor: isHammerMode
+                  ? "crosshair"
+                  : editableStructure && activeTool === "select"
                     ? isSel
                       ? "grab"
                       : "pointer"
@@ -872,6 +900,16 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                 };
               }}
               onClick={(ev) => {
+                if (isHammerMode) {
+                  ev.stopPropagation();
+                  onFloorChange(
+                    deleteStructureFromFloor(floor, {
+                      kind: "stair",
+                      id: st.id,
+                    }),
+                  );
+                  return;
+                }
                 if (!editableStructure || activeTool !== "select") return;
                 ev.stopPropagation();
                 setSelectedStructureId({ kind: "stair", id: st.id });
@@ -958,15 +996,30 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                 strokeDasharray={isFence ? "0.28 0.2" : undefined}
                 strokeLinecap={"round"}
                 pointerEvents={
-                  isStructureTool || activePlacementType ? "none" : undefined
+                  isHammerMode
+                    ? "auto"
+                    : isStructureTool || activePlacementType
+                      ? "none"
+                      : undefined
                 }
                 style={{
-                  cursor:
-                    editableStructure && activeTool === "select"
+                  cursor: isHammerMode
+                    ? "crosshair"
+                    : editableStructure && activeTool === "select"
                       ? "grab"
                       : undefined,
                 }}
                 onClick={(ev) => {
+                  if (isHammerMode) {
+                    ev.stopPropagation();
+                    onFloorChange(
+                      deleteStructureFromFloor(floor, {
+                        kind: "segment",
+                        id: seg.id,
+                      }),
+                    );
+                    return;
+                  }
                   if (!editableStructure || activeTool !== "select") return;
                   ev.stopPropagation();
                   setSelectedStructureId({ kind: "segment", id: seg.id });
@@ -989,13 +1042,16 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                     key={op.id}
                     transform={`translate(${ox}, ${oz}) rotate(${angleDeg})`}
                     pointerEvents={
-                      isStructureTool || activePlacementType
-                        ? "none"
-                        : undefined
+                      isHammerMode
+                        ? "auto"
+                        : isStructureTool || activePlacementType
+                          ? "none"
+                          : undefined
                     }
                     style={{
-                      cursor:
-                        editableStructure && activeTool === "select"
+                      cursor: isHammerMode
+                        ? "crosshair"
+                        : editableStructure && activeTool === "select"
                           ? isOpSel
                             ? "grab"
                             : "pointer"
@@ -1019,6 +1075,17 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                       };
                     }}
                     onClick={(ev) => {
+                      if (isHammerMode) {
+                        ev.stopPropagation();
+                        onFloorChange(
+                          deleteStructureFromFloor(floor, {
+                            kind: "opening",
+                            id: op.id,
+                            parentId: seg.id,
+                          }),
+                        );
+                        return;
+                      }
                       if (!editableStructure || activeTool !== "select") return;
                       ev.stopPropagation();
                       setSelectedStructureId({
@@ -1197,10 +1264,13 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
 
         {/* Objects & Cluster Stacks (locked/non-interactive in Structure or Placement mode) */}
         <g
-          opacity={editableStructure ? 0.35 : 1}
+          opacity={editableStructure && !isHammerMode ? 0.35 : 1}
           style={{
-            pointerEvents:
-              editableStructure || activePlacementType ? "none" : "auto",
+            pointerEvents: isHammerMode
+              ? "auto"
+              : editableStructure || activePlacementType
+                ? "none"
+                : "auto",
           }}
         >
           {clusters.map((cluster) => {
@@ -1238,6 +1308,11 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                           transform={`translate(${ox}, ${oz})`}
                           style={{ cursor: "pointer" }}
                           onClick={(ev) => {
+                            if (isHammerMode) {
+                              ev.stopPropagation();
+                              onDeleteObject?.(obj.id);
+                              return;
+                            }
                             if (editableStructure) return;
                             ev.stopPropagation();
                             onSelectObject(obj.id);
@@ -1290,6 +1365,11 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                         setDraggingObjectId(obj.id);
                       }}
                       onClick={(ev) => {
+                        if (isHammerMode) {
+                          ev.stopPropagation();
+                          onDeleteObject?.(obj.id);
+                          return;
+                        }
                         if (editableStructure) return;
                         ev.stopPropagation();
                         if (isMulti && !isExpanded) {

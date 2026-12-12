@@ -241,6 +241,8 @@ export type Floorplan2DViewProps = {
   onUndoStructure?: () => void;
   northAngleDeg?: number;
   onNorthAngleChange?: (nextDeg: number) => void;
+  isHammerMode?: boolean;
+  onDeleteObject?: (objectId: string) => void;
 };
 
 export type Floorplan3DViewProps = {
@@ -268,6 +270,8 @@ export type Floorplan3DViewProps = {
   openingWidth?: number;
   northAngleDeg?: number;
   onNorthAngleChange?: (nextDeg: number) => void;
+  isHammerMode?: boolean;
+  onDeleteObject?: (objectId: string) => void;
 };
 
 export type FloorplanPaletteProps = {
@@ -339,6 +343,9 @@ export type FloorplanTopBarProps = {
   onPrint: () => void;
   onToggleViewOnly: (next: boolean) => void;
   onViewModeChange: (mode: FloorplanViewMode) => void;
+  isHammerMode?: boolean;
+  onToggleHammer?: (next: boolean) => void;
+  onBulldozeFloor?: () => void;
 };
 
 export type SelectedStructureItem =
