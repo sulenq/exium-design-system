@@ -2,11 +2,7 @@
 
 import { IconButton } from "@/design-system/components/button/button/button";
 import { Floorplan3DStructureToolbar } from "@/design-system/components/floorplan/components/floorplan-3d-structure-toolbar";
-import {
-  DEFAULT_DOOR_WIDTH,
-  DEFAULT_GRID_SNAP_STEP,
-  DEFAULT_WINDOW_WIDTH,
-} from "@/design-system/components/floorplan/constants/floorplan.constants";
+import { DEFAULT_GRID_SNAP_STEP } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import type {
   FloorPlanData,
   FloorStair2D,
@@ -20,14 +16,17 @@ import {
   buildSegmentDrawGhostGroup,
   buildStructureHoverGhostGroup,
   clearGroupChildren,
-  resolveNearestWallSnap,
 } from "@/design-system/components/floorplan/utils/floorplan-3d-ghost.utils";
 import { buildPlacedObjectGroup } from "@/design-system/components/floorplan/utils/floorplan-3d-object.utils";
 import { buildFloorStructureGroup } from "@/design-system/components/floorplan/utils/floorplan-3d-structure.utils";
+import { translateStair } from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
 import {
-  createDefaultStair,
-  translateStair,
-} from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
+  appendOpeningToFloor,
+  appendSegmentToFloor,
+  appendStairToFloor,
+  resolveWallSnap,
+  toolToStairShape,
+} from "@/design-system/components/floorplan/utils/floorplan-structure-actions.utils";
 import {
   computeAlignmentSnap,
   getStairwellHolesForFloor,
@@ -285,9 +284,10 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     controls.minDistance = 5;
     controls.maxDistance = 72;
     controls.screenSpacePanning = false;
+    controls.zoomToCursor = true;
     controls.mouseButtons = {
       LEFT: THREE.MOUSE.PAN,
-      MIDDLE: THREE.MOUSE.DOLLY,
+      MIDDLE: THREE.MOUSE.PAN,
       RIGHT: THREE.MOUSE.ROTATE,
     };
     controls.target.set(0, initY + 0.8, 0);
@@ -791,20 +791,16 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           finished.z2 - finished.z1,
         );
         if (len >= 0.5 && cur.activeFloor && cur.onFloorChange) {
-          cur.onFloorChange({
-            ...cur.activeFloor,
-            segments: [
-              ...cur.activeFloor.segments,
-              {
-                id: `${finished.kind}-${crypto.randomUUID().slice(0, 8)}`,
-                kind: finished.kind,
-                x1: finished.x1,
-                z1: finished.z1,
-                x2: finished.x2,
-                z2: finished.z2,
-              },
-            ],
-          });
+          cur.onFloorChange(
+            appendSegmentToFloor(
+              cur.activeFloor,
+              finished.kind,
+              finished.x1,
+              finished.z1,
+              finished.x2,
+              finished.z2,
+            ),
+          );
         }
         return;
       }
@@ -850,60 +846,33 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         if (cur.activeTool === "door" || cur.activeTool === "window") {
           const pt = raycastFloorPt(e);
           const snap = pt
-            ? resolveNearestWallSnap(cur.activeFloor, pt.rawX, pt.rawZ)
+            ? resolveWallSnap(cur.activeFloor, pt.rawX, pt.rawZ)
             : null;
           if (snap) {
-            const kind = cur.activeTool;
-            const w =
-              kind === "door" ? DEFAULT_DOOR_WIDTH : DEFAULT_WINDOW_WIDTH;
-            cur.onFloorChange({
-              ...cur.activeFloor,
-              segments: cur.activeFloor.segments.map((seg) =>
-                seg.id === snap.segId
-                  ? {
-                      ...seg,
-                      openings: [
-                        ...(seg.openings ?? []),
-                        {
-                          id: `${kind}-${crypto.randomUUID().slice(0, 8)}`,
-                          kind,
-                          offsetRatio: snap.offsetRatio,
-                          width: w,
-                        },
-                      ],
-                    }
-                  : seg,
+            cur.onFloorChange(
+              appendOpeningToFloor(
+                cur.activeFloor,
+                cur.activeTool,
+                snap.segId,
+                snap.offsetRatio,
               ),
-            });
+            );
           }
           return;
         }
 
-        if (
-          cur.activeTool === "stair" ||
-          cur.activeTool === "stair-l" ||
-          cur.activeTool === "stair-u"
-        ) {
+        const stairShapeToPlace = toolToStairShape(cur.activeTool);
+        if (stairShapeToPlace) {
           const pt = raycastFloorPt(e);
           if (pt) {
-            const shape: FloorStairShape =
-              cur.activeTool === "stair-l"
-                ? "l-shape"
-                : cur.activeTool === "stair-u"
-                  ? "u-shape"
-                  : "straight";
-            const nextStair = createDefaultStair(
-              shape,
+            const { nextFloor, stair } = appendStairToFloor(
+              cur.activeFloor,
+              stairShapeToPlace,
               pt.x,
               pt.z,
-              cur.activeFloor.elevationY,
-              cur.activeFloor.elevationY + 3.0,
             );
-            cur.onFloorChange({
-              ...cur.activeFloor,
-              stairs: [...(cur.activeFloor.stairs ?? []), nextStair],
-            });
-            setSelectedStairId(nextStair.id);
+            cur.onFloorChange(nextFloor);
+            setSelectedStairId(stair.id);
             clearGroupChildren(ghostRoot);
             cur.onSelectTool?.("select");
           }
@@ -921,7 +890,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         return;
       }
 
-      // Select object or deselect on empty floor
+      // Select object or deselect on empty floor (locked when in Structure mode)
+      if (cur.editableStructure) return;
       updateMouseNDC(e);
       raycaster.setFromCamera(_rayMouse, camera);
       const hits = raycaster.intersectObjects(eng.objectHitboxes, false);
@@ -933,9 +903,13 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     };
 
     const el = renderer.domElement;
+    const preventMiddleScroll = (ev: MouseEvent) => {
+      if (ev.button === 1) ev.preventDefault();
+    };
     el.addEventListener("pointerdown", onPointerDown);
     el.addEventListener("pointermove", onPointerMove);
     el.addEventListener("pointerup", onPointerUp);
+    el.addEventListener("mousedown", preventMiddleScroll);
     el.addEventListener("contextmenu", (ev) => ev.preventDefault());
 
     const resizeObserver = new ResizeObserver(() => {
@@ -994,6 +968,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       el.removeEventListener("pointerdown", onPointerDown);
       el.removeEventListener("pointermove", onPointerMove);
       el.removeEventListener("pointerup", onPointerUp);
+      el.removeEventListener("mousedown", preventMiddleScroll);
       controls.dispose();
       envTex.dispose();
       renderer.dispose();

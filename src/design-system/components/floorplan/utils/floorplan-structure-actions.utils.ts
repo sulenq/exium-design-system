@@ -1,0 +1,151 @@
+// src/design-system/components/floorplan/utils/floorplan-structure-actions.utils.ts
+
+import {
+  DEFAULT_DOOR_WIDTH,
+  DEFAULT_WINDOW_WIDTH,
+} from "@/design-system/components/floorplan/constants/floorplan.constants";
+import type {
+  FloorPlanData,
+  FloorStair2D,
+  FloorStairShape,
+  Floorplan2DTool,
+  StructureSegmentKind,
+  WallOpeningKind,
+} from "@/design-system/components/floorplan/types/floorplan.type";
+import { createDefaultStair } from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
+
+export function toolToStairShape(
+  tool: Floorplan2DTool,
+): FloorStairShape | null {
+  if (tool === "stair") return "straight";
+  if (tool === "stair-l") return "l-shape";
+  if (tool === "stair-u") return "u-shape";
+  return null;
+}
+
+export function resolveWallSnap(
+  floor: FloorPlanData,
+  rawX: number,
+  rawZ: number,
+  maxDist = 0.6,
+): {
+  segId: string;
+  x: number;
+  z: number;
+  rotY: number;
+  angleDeg: number;
+  offsetRatio: number;
+} | null {
+  let best: {
+    segId: string;
+    x: number;
+    z: number;
+    rotY: number;
+    angleDeg: number;
+    offsetRatio: number;
+  } | null = null;
+  let bestDist = maxDist;
+
+  for (const seg of floor.segments) {
+    if (seg.kind !== "wall") continue;
+    const dx = seg.x2 - seg.x1;
+    const dz = seg.z2 - seg.z1;
+    const lenSq = dx * dx + dz * dz;
+    if (lenSq < 0.01) continue;
+
+    const tRatio = Math.max(
+      0.1,
+      Math.min(0.9, ((rawX - seg.x1) * dx + (rawZ - seg.z1) * dz) / lenSq),
+    );
+    const px = seg.x1 + dx * tRatio;
+    const pz = seg.z1 + dz * tRatio;
+    const d = Math.hypot(rawX - px, rawZ - pz);
+    if (d < bestDist) {
+      bestDist = d;
+      best = {
+        segId: seg.id,
+        x: px,
+        z: pz,
+        rotY: -Math.atan2(dz, dx),
+        angleDeg: (Math.atan2(dz, dx) * 180) / Math.PI,
+        offsetRatio: Number(tRatio.toFixed(3)),
+      };
+    }
+  }
+  return best;
+}
+
+export function appendSegmentToFloor(
+  floor: FloorPlanData,
+  kind: StructureSegmentKind,
+  x1: number,
+  z1: number,
+  x2: number,
+  z2: number,
+): FloorPlanData {
+  return {
+    ...floor,
+    segments: [
+      ...floor.segments,
+      {
+        id: `${kind}-${crypto.randomUUID().slice(0, 8)}`,
+        kind,
+        x1,
+        z1,
+        x2,
+        z2,
+      },
+    ],
+  };
+}
+
+export function appendOpeningToFloor(
+  floor: FloorPlanData,
+  kind: WallOpeningKind,
+  segId: string,
+  offsetRatio: number,
+): FloorPlanData {
+  const width = kind === "door" ? DEFAULT_DOOR_WIDTH : DEFAULT_WINDOW_WIDTH;
+  return {
+    ...floor,
+    segments: floor.segments.map((seg) =>
+      seg.id === segId
+        ? {
+            ...seg,
+            openings: [
+              ...(seg.openings ?? []),
+              {
+                id: `${kind}-${crypto.randomUUID().slice(0, 8)}`,
+                kind,
+                offsetRatio,
+                width,
+              },
+            ],
+          }
+        : seg,
+    ),
+  };
+}
+
+export function appendStairToFloor(
+  floor: FloorPlanData,
+  shape: FloorStairShape,
+  x: number,
+  z: number,
+): { nextFloor: FloorPlanData; stair: FloorStair2D } {
+  const stair = createDefaultStair(
+    shape,
+    x,
+    z,
+    floor.elevationY,
+    floor.elevationY + 3.0,
+  );
+  return {
+    stair,
+    nextFloor: {
+      ...floor,
+      stairs: [...(floor.stairs ?? []), stair],
+    },
+  };
+}
+

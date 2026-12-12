@@ -8,7 +8,6 @@ import {
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import type {
   FloorPlanData,
-  FloorStairShape,
   Floorplan2DTool,
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import {
@@ -16,6 +15,10 @@ import {
   buildStairModelOnly,
 } from "@/design-system/components/floorplan/utils/floorplan-3d-structure.utils";
 import { createDefaultStair } from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
+import {
+  resolveWallSnap,
+  toolToStairShape,
+} from "@/design-system/components/floorplan/utils/floorplan-structure-actions.utils";
 import * as THREE from "three";
 
 /** Apply semi-transparent ghost styling to all meshes under a 3D group (shared by objects & structures). */
@@ -58,55 +61,6 @@ export function clearGroupChildren(group: THREE.Group): void {
   while (group.children.length > 0) {
     group.remove(group.children[0]);
   }
-}
-
-export function resolveNearestWallSnap(
-  floor: FloorPlanData,
-  rawX: number,
-  rawZ: number,
-  maxDist = 0.6,
-): {
-  segId: string;
-  x: number;
-  z: number;
-  rotY: number;
-  offsetRatio: number;
-} | null {
-  let best: {
-    segId: string;
-    x: number;
-    z: number;
-    rotY: number;
-    offsetRatio: number;
-  } | null = null;
-  let bestDist = maxDist;
-
-  for (const seg of floor.segments) {
-    if (seg.kind !== "wall") continue;
-    const dx = seg.x2 - seg.x1;
-    const dz = seg.z2 - seg.z1;
-    const lenSq = dx * dx + dz * dz;
-    if (lenSq < 0.01) continue;
-
-    const tRatio = Math.max(
-      0.1,
-      Math.min(0.9, ((rawX - seg.x1) * dx + (rawZ - seg.z1) * dz) / lenSq),
-    );
-    const px = seg.x1 + dx * tRatio;
-    const pz = seg.z1 + dz * tRatio;
-    const d = Math.hypot(rawX - px, rawZ - pz);
-    if (d < bestDist) {
-      bestDist = d;
-      best = {
-        segId: seg.id,
-        x: px,
-        z: pz,
-        rotY: -Math.atan2(dz, dx),
-        offsetRatio: Number(tRatio.toFixed(3)),
-      };
-    }
-  }
-  return best;
 }
 
 export function buildSegmentDrawGhostGroup(params: {
@@ -179,7 +133,7 @@ export function buildStructureHoverGhostGroup(params: {
   }
 
   if (tool === "door" || tool === "window") {
-    const snap = resolveNearestWallSnap(floor, rawX, rawZ);
+    const snap = resolveWallSnap(floor, rawX, rawZ);
     const model = buildOpeningModelOnly(tool, isDark);
     model.position.set(snap ? snap.x : rawX, elev, snap ? snap.z : rawZ);
     model.rotation.y = snap ? snap.rotY : 0;
@@ -187,13 +141,8 @@ export function buildStructureHoverGhostGroup(params: {
     return model;
   }
 
-  if (tool === "stair" || tool === "stair-l" || tool === "stair-u") {
-    const shape: FloorStairShape =
-      tool === "stair-l"
-        ? "l-shape"
-        : tool === "stair-u"
-          ? "u-shape"
-          : "straight";
+  const shape = toolToStairShape(tool);
+  if (shape) {
     const previewStair = createDefaultStair(shape, x, z, elev, elev + 3.0);
     const model = buildStairModelOnly(previewStair, 0, isDark);
     applyGhostMaterial(model, { opacity: 0.6 });
@@ -202,4 +151,3 @@ export function buildStructureHoverGhostGroup(params: {
 
   return null;
 }
-
