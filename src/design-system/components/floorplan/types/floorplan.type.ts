@@ -13,7 +13,9 @@ export type Floorplan2DTool =
   | "door"
   | "window"
   | "fence"
-  | "stair";
+  | "stair"
+  | "stair-l"
+  | "stair-u";
 
 export type StructureSegmentKind = "wall" | "fence";
 export type WallOpeningKind = "door" | "window";
@@ -257,6 +259,11 @@ export type Floorplan3DViewProps = {
   ) => void;
   onMoveObject: (objectId: string, snapResult: SnapSurfaceResult) => void;
   onCancelPlacement: () => void;
+  editableStructure?: boolean;
+  onFloorChange?: (nextFloor: FloorPlanData) => void;
+  activeTool?: Floorplan2DTool;
+  onSelectTool?: (tool: Floorplan2DTool) => void;
+  openingWidth?: number;
 };
 
 export type FloorplanPaletteProps = {
@@ -268,6 +275,8 @@ export type FloorplanPaletteProps = {
   canUndoStructure?: boolean;
   onUndoStructure?: () => void;
   is2DView?: boolean;
+  activeTab?: "objects" | "structure";
+  onTabChange?: (tab: "objects" | "structure") => void;
 };
 
 export type FloorplanObjectToolbarProps = {
@@ -326,4 +335,15 @@ export type FloorplanTopBarProps = {
   onPrint: () => void;
   onToggleViewOnly: (next: boolean) => void;
   onViewModeChange: (mode: FloorplanViewMode) => void;
+};
+
+export type Floorplan3DStructureToolbarProps = {
+  activeTool: Floorplan2DTool;
+  stairShape: FloorStairShape;
+  selectedStair: FloorStair2D | null;
+  onSelectTool: (tool: Floorplan2DTool) => void;
+  onSelectStairShape: (shape: FloorStairShape) => void;
+  onUpdateStair: (nextStair: FloorStair2D) => void;
+  onDeleteStair: (stairId: string) => void;
+  onCloseStairSelection: () => void;
 };

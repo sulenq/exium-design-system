@@ -17,6 +17,11 @@ import { ScheduleCalendar } from "@/design-system/components/data-display/schedu
 import { StatGrid } from "@/design-system/components/data-display/stat-grid/stat-grid";
 import { Timeline } from "@/design-system/components/data-display/timeline/timeline";
 import { FloorplanBuilder } from "@/design-system/components/floorplan/components/floorplan-builder";
+import {
+  DEFAULT_DOOR_WIDTH,
+  DEFAULT_STAIR_WIDTH,
+  DEFAULT_WINDOW_WIDTH,
+} from "@/design-system/components/floorplan/constants/floorplan.constants";
 import type {
   FloorPlanData,
   PlacedFloorplanObject,
@@ -1383,7 +1388,12 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
               x2: 10,
               z2: -7,
               openings: [
-                { id: "op1-w1", kind: "window", offsetRatio: 0.25, width: 2.0 },
+                {
+                  id: "op1-w1",
+                  kind: "window",
+                  offsetRatio: 0.25,
+                  width: DEFAULT_WINDOW_WIDTH,
+                },
               ],
             },
             {
@@ -1394,7 +1404,12 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
               x2: 10,
               z2: 7,
               openings: [
-                { id: "op1-d1", kind: "door", offsetRatio: 0.5, width: 1.0 },
+                {
+                  id: "op1-d1",
+                  kind: "door",
+                  offsetRatio: 0.5,
+                  width: DEFAULT_DOOR_WIDTH,
+                },
               ],
             },
             { id: "w1-w", kind: "wall", x1: -10, z1: -7, x2: -10, z2: 7 },
@@ -1408,7 +1423,12 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
               x2: 0,
               z2: 0,
               openings: [
-                { id: "op1-igd", kind: "door", offsetRatio: 0.7, width: 1.0 },
+                {
+                  id: "op1-igd",
+                  kind: "door",
+                  offsetRatio: 0.7,
+                  width: DEFAULT_DOOR_WIDTH,
+                },
               ],
             },
             { id: "w1-igd-s", kind: "wall", x1: -10, z1: 0, x2: 0, z2: 0 },
@@ -1429,7 +1449,12 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
               x2: 4.5,
               z2: -2.5,
               openings: [
-                { id: "op1-far", kind: "door", offsetRatio: 0.5, width: 1.0 },
+                {
+                  id: "op1-far",
+                  kind: "door",
+                  offsetRatio: 0.5,
+                  width: DEFAULT_DOOR_WIDTH,
+                },
               ],
             },
             // Tempat Sholat / Mushola (kiri bawah)
@@ -1441,7 +1466,12 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
               x2: -4,
               z2: 2.5,
               openings: [
-                { id: "op1-sholat", kind: "door", offsetRatio: 0.65, width: 1.0 },
+                {
+                  id: "op1-sholat",
+                  kind: "door",
+                  offsetRatio: 0.65,
+                  width: DEFAULT_DOOR_WIDTH,
+                },
               ],
             },
             { id: "w1-sholat-e", kind: "wall", x1: -4, z1: 2.5, x2: -4, z2: 7 },
@@ -1454,7 +1484,12 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
               x2: 10,
               z2: 2.5,
               openings: [
-                { id: "op1-wc", kind: "door", offsetRatio: 0.3, width: 0.9 },
+                {
+                  id: "op1-wc",
+                  kind: "door",
+                  offsetRatio: 0.3,
+                  width: DEFAULT_DOOR_WIDTH,
+                },
               ],
             },
             { id: "w1-wc-w", kind: "wall", x1: 5, z1: 2.5, x2: 5, z2: 7 },
@@ -1466,7 +1501,7 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
               z1: -6.4,
               x2: 9.9,
               z2: -6.4,
-              width: 1.2,
+              width: DEFAULT_STAIR_WIDTH,
               elevationStart: 0,
               elevationEnd: 3.0,
             },
@@ -1488,7 +1523,12 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
               x2: 10,
               z2: -7,
               openings: [
-                { id: "op2-w1", kind: "window", offsetRatio: 0.25, width: 2.0 },
+                {
+                  id: "op2-w1",
+                  kind: "window",
+                  offsetRatio: 0.25,
+                  width: DEFAULT_WINDOW_WIDTH,
+                },
               ],
             },
             {
@@ -1499,7 +1539,12 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
               x2: 10,
               z2: 7,
               openings: [
-                { id: "op2-w2", kind: "window", offsetRatio: 0.5, width: 2.2 },
+                {
+                  id: "op2-w2",
+                  kind: "window",
+                  offsetRatio: 0.5,
+                  width: DEFAULT_WINDOW_WIDTH,
+                },
               ],
             },
             { id: "w2-w", kind: "wall", x1: -10, z1: -7, x2: -10, z2: 7 },
@@ -1514,8 +1559,18 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
               x2: 4,
               z2: -1.5,
               openings: [
-                { id: "op2-poli1", kind: "door", offsetRatio: 0.25, width: 1.0 },
-                { id: "op2-poli2", kind: "door", offsetRatio: 0.75, width: 1.0 },
+                {
+                  id: "op2-poli1",
+                  kind: "door",
+                  offsetRatio: 0.25,
+                  width: DEFAULT_DOOR_WIDTH,
+                },
+                {
+                  id: "op2-poli2",
+                  kind: "door",
+                  offsetRatio: 0.75,
+                  width: DEFAULT_DOOR_WIDTH,
+                },
               ],
             },
             // Poli Gigi (tengah atas)
@@ -1529,7 +1584,12 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
               x2: 1,
               z2: 1.5,
               openings: [
-                { id: "op2-lab", kind: "door", offsetRatio: 0.65, width: 1.1 },
+                {
+                  id: "op2-lab",
+                  kind: "door",
+                  offsetRatio: 0.65,
+                  width: DEFAULT_DOOR_WIDTH,
+                },
               ],
             },
             { id: "w2-lab-e", kind: "wall", x1: 1, z1: 1.5, x2: 1, z2: 7 },
@@ -1542,7 +1602,12 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
               x2: 10,
               z2: 2,
               openings: [
-                { id: "op2-wc", kind: "door", offsetRatio: 0.35, width: 0.9 },
+                {
+                  id: "op2-wc",
+                  kind: "door",
+                  offsetRatio: 0.35,
+                  width: DEFAULT_DOOR_WIDTH,
+                },
               ],
             },
             { id: "w2-wc-w", kind: "wall", x1: 6, z1: 2, x2: 6, z2: 7 },
@@ -1554,7 +1619,7 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
               z1: -2.0,
               x2: 9.3,
               z2: 1.8,
-              width: 1.2,
+              width: DEFAULT_STAIR_WIDTH,
               elevationStart: 3.0,
               elevationEnd: 6.0,
             },
@@ -1576,7 +1641,12 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
               x2: 10,
               z2: -7,
               openings: [
-                { id: "op3-w1", kind: "window", offsetRatio: 0.25, width: 2.0 },
+                {
+                  id: "op3-w1",
+                  kind: "window",
+                  offsetRatio: 0.25,
+                  width: DEFAULT_WINDOW_WIDTH,
+                },
               ],
             },
             {
@@ -1587,7 +1657,12 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
               x2: 10,
               z2: 7,
               openings: [
-                { id: "op3-w2", kind: "window", offsetRatio: 0.5, width: 2.2 },
+                {
+                  id: "op3-w2",
+                  kind: "window",
+                  offsetRatio: 0.5,
+                  width: DEFAULT_WINDOW_WIDTH,
+                },
               ],
             },
             { id: "w3-w", kind: "wall", x1: -10, z1: -7, x2: -10, z2: 7 },
@@ -1602,7 +1677,12 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
               x2: -3,
               z2: 1,
               openings: [
-                { id: "op3-vip", kind: "door", offsetRatio: 0.7, width: 1.1 },
+                {
+                  id: "op3-vip",
+                  kind: "door",
+                  offsetRatio: 0.7,
+                  width: DEFAULT_DOOR_WIDTH,
+                },
               ],
             },
             // Kamar Kelas 1 (tengah atas)
@@ -1615,7 +1695,12 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
               x2: 4,
               z2: -1,
               openings: [
-                { id: "op3-k1", kind: "door", offsetRatio: 0.5, width: 1.1 },
+                {
+                  id: "op3-k1",
+                  kind: "door",
+                  offsetRatio: 0.5,
+                  width: DEFAULT_DOOR_WIDTH,
+                },
               ],
             },
             // WC (kanan bawah)
@@ -1627,7 +1712,12 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
               x2: 10,
               z2: 2.5,
               openings: [
-                { id: "op3-wc", kind: "door", offsetRatio: 0.35, width: 0.9 },
+                {
+                  id: "op3-wc",
+                  kind: "door",
+                  offsetRatio: 0.35,
+                  width: DEFAULT_DOOR_WIDTH,
+                },
               ],
             },
             { id: "w3-wc-w", kind: "wall", x1: 6, z1: 2.5, x2: 6, z2: 7 },

@@ -10,7 +10,12 @@ import { getStairwellHolesForFloor } from "@/design-system/components/floorplan/
 import { P } from "@/design-system/components/typography/p/p";
 import { PrintLayout } from "@/design-system/components/utilities/print-layout/print-layout";
 import { LegendShapeMark } from "@/design-system/components/floorplan/components/floorplan-legend";
-import { STATUS_COLORS_HEX } from "@/design-system/components/floorplan/constants/floorplan.constants";
+import {
+  DEFAULT_DOOR_WIDTH,
+  DEFAULT_STAIR_WIDTH,
+  DEFAULT_WINDOW_WIDTH,
+  STATUS_COLORS_HEX,
+} from "@/design-system/components/floorplan/constants/floorplan.constants";
 import type {
   FloorplanObjectTemplate,
   FloorplanPrintSheetProps,
@@ -95,77 +100,106 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                 />
 
                 {getStairwellHolesForFloor(floor, floors).map((st) => {
-                  const len = Math.hypot(st.x2 - st.x1, st.z2 - st.z1);
-                  if (len < 0.2) return null;
-                  const angle =
-                    (Math.atan2(st.z2 - st.z1, st.x2 - st.x1) * 180) / Math.PI;
-                  const cx = (st.x1 + st.x2) / 2;
-                  const cz = (st.z1 + st.z2) / 2;
+                  const pts =
+                    st.points && st.points.length >= 2
+                      ? st.points
+                      : [
+                          { x: st.x1, z: st.z1 },
+                          { x: st.x2, z: st.z2 },
+                        ];
                   return (
-                    <g
-                      key={`hole-${st.id}`}
-                      transform={`translate(${cx}, ${cz}) rotate(${angle})`}
-                    >
-                      <rect
-                        x={-len / 2}
-                        y={-st.width / 2}
-                        width={len}
-                        height={st.width}
-                        fill={"#F1F5F9"}
-                        stroke={"#64748B"}
-                        strokeWidth={0.05}
-                        strokeDasharray={"0.14 0.1"}
-                      />
-                      <line
-                        x1={len * 0.42}
-                        y1={0}
-                        x2={-len * 0.42}
-                        y2={0}
-                        stroke={"#64748B"}
-                        strokeWidth={0.05}
-                      />
-                      <polyline
-                        points={`${-len * 0.42 + 0.24},-0.18 ${-len * 0.42},0 ${-len * 0.42 + 0.24},0.18`}
-                        fill={"none"}
-                        stroke={"#64748B"}
-                        strokeWidth={0.05}
-                      />
+                    <g key={`hole-${st.id}`}>
+                      {pts.slice(0, -1).map((a, idx) => {
+                        const b = pts[idx + 1];
+                        const len = Math.hypot(b.x - a.x, b.z - a.z);
+                        if (len < 0.2) return null;
+                        const angle =
+                          (Math.atan2(b.z - a.z, b.x - a.x) * 180) / Math.PI;
+                        const cx = (a.x + b.x) / 2;
+                        const cz = (a.z + b.z) / 2;
+                        return (
+                          <g
+                            key={`hole-leg-${idx}`}
+                            transform={`translate(${cx}, ${cz}) rotate(${angle})`}
+                          >
+                            <rect
+                              x={-len / 2}
+                              y={-DEFAULT_STAIR_WIDTH / 2}
+                              width={len}
+                              height={DEFAULT_STAIR_WIDTH}
+                              fill={"#F1F5F9"}
+                              stroke={"#64748B"}
+                              strokeWidth={0.05}
+                              strokeDasharray={"0.14 0.1"}
+                            />
+                            <line
+                              x1={len * 0.42}
+                              y1={0}
+                              x2={-len * 0.42}
+                              y2={0}
+                              stroke={"#64748B"}
+                              strokeWidth={0.05}
+                            />
+                            <polyline
+                              points={`${-len * 0.42 + 0.24},-0.18 ${-len * 0.42},0 ${-len * 0.42 + 0.24},0.18`}
+                              fill={"none"}
+                              stroke={"#64748B"}
+                              strokeWidth={0.05}
+                            />
+                          </g>
+                        );
+                      })}
                     </g>
                   );
                 })}
 
                 {(floor.stairs ?? []).map((st) => {
-                  const len = Math.hypot(st.x2 - st.x1, st.z2 - st.z1);
-                  const angle =
-                    (Math.atan2(st.z2 - st.z1, st.x2 - st.x1) * 180) / Math.PI;
+                  const pts =
+                    st.points && st.points.length >= 2
+                      ? st.points
+                      : [
+                          { x: st.x1, z: st.z1 },
+                          { x: st.x2, z: st.z2 },
+                        ];
                   return (
-                    <g
-                      key={st.id}
-                      transform={`translate(${st.x1}, ${st.z1}) rotate(${angle})`}
-                    >
-                      <rect
-                        x={0}
-                        y={-st.width / 2}
-                        width={len}
-                        height={st.width}
-                        fill={"#E2E8F0"}
-                        stroke={"#475569"}
-                        strokeWidth={0.08}
-                      />
-                      <line
-                        x1={len * 0.08}
-                        y1={0}
-                        x2={len * 0.92}
-                        y2={0}
-                        stroke={"#475569"}
-                        strokeWidth={0.06}
-                      />
-                      <polyline
-                        points={`${len * 0.92 - 0.24},-0.18 ${len * 0.92},0 ${len * 0.92 - 0.24},0.18`}
-                        fill={"none"}
-                        stroke={"#475569"}
-                        strokeWidth={0.06}
-                      />
+                    <g key={st.id}>
+                      {pts.slice(0, -1).map((a, idx) => {
+                        const b = pts[idx + 1];
+                        const len = Math.hypot(b.x - a.x, b.z - a.z);
+                        if (len < 0.2) return null;
+                        const angle =
+                          (Math.atan2(b.z - a.z, b.x - a.x) * 180) / Math.PI;
+                        return (
+                          <g
+                            key={`stair-leg-${idx}`}
+                            transform={`translate(${a.x}, ${a.z}) rotate(${angle})`}
+                          >
+                            <rect
+                              x={0}
+                              y={-DEFAULT_STAIR_WIDTH / 2}
+                              width={len}
+                              height={DEFAULT_STAIR_WIDTH}
+                              fill={"#E2E8F0"}
+                              stroke={"#475569"}
+                              strokeWidth={0.08}
+                            />
+                            <line
+                              x1={len * 0.08}
+                              y1={0}
+                              x2={len * 0.92}
+                              y2={0}
+                              stroke={"#475569"}
+                              strokeWidth={0.06}
+                            />
+                            <polyline
+                              points={`${len * 0.92 - 0.24},-0.18 ${len * 0.92},0 ${len * 0.92 - 0.24},0.18`}
+                              fill={"none"}
+                              stroke={"#475569"}
+                              strokeWidth={0.06}
+                            />
+                          </g>
+                        );
+                      })}
                     </g>
                   );
                 })}
@@ -185,6 +219,10 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                       strokeLinecap={"round"}
                     />
                     {(seg.openings ?? []).map((op) => {
+                      const opW =
+                        op.kind === "door"
+                          ? DEFAULT_DOOR_WIDTH
+                          : DEFAULT_WINDOW_WIDTH;
                       const ox = seg.x1 + op.offsetRatio * (seg.x2 - seg.x1);
                       const oz = seg.z1 + op.offsetRatio * (seg.z2 - seg.z1);
                       const angle =
@@ -194,9 +232,9 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                         <rect
                           key={op.id}
                           transform={`translate(${ox}, ${oz}) rotate(${angle})`}
-                          x={-op.width / 2}
+                          x={-opW / 2}
                           y={-0.16}
-                          width={op.width}
+                          width={opW}
                           height={0.32}
                           fill={op.kind === "door" ? "#FB923C" : "#38BDF8"}
                           stroke={"#0F172A"}
