@@ -114,6 +114,11 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   >([]);
   const [hoverPt, setHoverPt] = useState<{ x: number; z: number } | null>(null);
   const [draggingObjectId, setDraggingObjectId] = useState<string | null>(null);
+  const [dragPreview, setDragPreview] = useState<{
+    id: string;
+    x: number;
+    z: number;
+  } | null>(null);
   const draggingObjectRef = useRef<string | null>(null);
   const [expandedClusterId, setExpandedClusterId] = useState<string | null>(
     null,
@@ -157,8 +162,15 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   }, [catalog]);
 
   const visibleObjects = useMemo(
-    () => objects.filter((o) => !hiddenTypes[o.type]),
-    [objects, hiddenTypes],
+    () =>
+      objects
+        .filter((o) => !hiddenTypes[o.type])
+        .map((o) =>
+          dragPreview && o.id === dragPreview.id
+            ? { ...o, x: dragPreview.x, z: dragPreview.z }
+            : o,
+        ),
+    [objects, hiddenTypes, dragPreview],
   );
 
   const clusters = useMemo(
@@ -262,7 +274,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     const raw = clientToWorld(e.clientX, e.clientY);
     const activeDragId = draggingObjectRef.current ?? draggingObjectId;
     if (activeDragId && editableObjects) {
-      onMoveObject(activeDragId, { x: raw.x, z: raw.z });
+      setDragPreview({ id: activeDragId, x: raw.x, z: raw.z });
       return;
     }
 
@@ -302,6 +314,10 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
 
   const handlePointerUp = () => {
     if (draggingObjectRef.current || draggingObjectId) {
+      if (dragPreview) {
+        onMoveObject(dragPreview.id, { x: dragPreview.x, z: dragPreview.z });
+        setDragPreview(null);
+      }
       draggingObjectRef.current = null;
       setDraggingObjectId(null);
     }

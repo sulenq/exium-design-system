@@ -97,7 +97,9 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
     null,
   );
   const [openingWidth] = useState(DEFAULT_DOOR_WIDTH);
-  const [floorUndoStack, setFloorUndoStack] = useState<FloorPlanData[][]>([]);
+  const [undoStack, setUndoStack] = useState<
+    Array<{ floors: FloorPlanData[]; objects: PlacedFloorplanObject[] }>
+  >([]);
 
   // Derived Values
   const floors = controlledFloors ?? internalFloors;
@@ -147,13 +149,19 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
   // Commit Helpers
   const commitFloors = (nextFloors: FloorPlanData[], pushUndo = false) => {
     if (pushUndo) {
-      setFloorUndoStack((prev) => [...prev.slice(-19), floors]);
+      setUndoStack((prev) => [...prev.slice(-19), { floors, objects }]);
     }
     if (controlledFloors === undefined) setInternalFloors(nextFloors);
     onFloorsChange?.(nextFloors);
   };
 
-  const commitObjects = (nextObjects: PlacedFloorplanObject[]) => {
+  const commitObjects = (
+    nextObjects: PlacedFloorplanObject[],
+    pushUndo = true,
+  ) => {
+    if (pushUndo) {
+      setUndoStack((prev) => [...prev.slice(-19), { floors, objects }]);
+    }
     if (controlledObjects === undefined) setInternalObjects(nextObjects);
     onObjectsChange?.(nextObjects);
   };
@@ -187,10 +195,11 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
   };
 
   const handleUndoStructure = () => {
-    if (floorUndoStack.length === 0) return;
-    const prev = floorUndoStack[floorUndoStack.length - 1];
-    setFloorUndoStack((s) => s.slice(0, -1));
-    commitFloors(prev, false);
+    if (undoStack.length === 0) return;
+    const prev = undoStack[undoStack.length - 1];
+    setUndoStack((s) => s.slice(0, -1));
+    commitFloors(prev.floors, false);
+    commitObjects(prev.objects, false);
   };
 
   const handlePlaceObject3D = (
@@ -238,7 +247,11 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
     handlePlaceObject3D(type, snap, false);
   };
 
-  const handleMoveObject3D = (objectId: string, snap: SnapSurfaceResult) => {
+  const handleMoveObject3D = (
+    objectId: string,
+    snap: SnapSurfaceResult,
+    pushUndo = true,
+  ) => {
     commitObjects(
       objects.map((o) =>
         o.id === objectId
@@ -253,6 +266,7 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
             }
           : o,
       ),
+      pushUndo,
     );
   };
 
@@ -532,7 +546,7 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
                 setActiveTool(tool);
                 setActivePlacementType(null);
               }}
-              canUndoStructure={floorUndoStack.length > 0}
+              canUndoStructure={undoStack.length > 0}
               onUndoStructure={handleUndoStructure}
               is2DView={viewMode === "2d"}
               onSelectPlacementType={(t) => {
