@@ -309,6 +309,7 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        setIsHammerMode(false);
         setActivePlacementType(null);
         setActiveTool("select");
       }

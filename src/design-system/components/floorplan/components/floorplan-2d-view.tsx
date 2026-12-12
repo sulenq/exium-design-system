@@ -37,6 +37,8 @@ import {
   appendStairToFloor,
   deleteStructureFromFloor,
   findStructureAtPoint,
+  getOpeningIndicatorTransform,
+  getSegmentIndicatorTransform,
   moveOpeningOnFloor,
   resolveWallSnap,
   toolToStairShape,
@@ -138,6 +140,13 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     Array<{ x: number; z: number }>
   >([]);
   const [hoverPt, setHoverPt] = useState<{ x: number; z: number } | null>(null);
+  const [hammerHover, setHammerHover] = useState<{
+    x: number;
+    z: number;
+    w: number;
+    d: number;
+    angleDeg: number;
+  } | null>(null);
   const [draggingObjectId, setDraggingObjectId] = useState<string | null>(null);
   const [dragPreview, setDragPreview] = useState<{
     id: string;
@@ -444,6 +453,66 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           panZ: nextPanZ,
         }));
       }
+      return;
+    }
+
+    if (isHammerMode) {
+      const hoveredCluster = clusters.find(
+        (c) => Math.hypot(raw.x - c.x, raw.z - c.z) <= 0.65,
+      );
+      if (hoveredCluster) {
+        setHammerHover({
+          x: hoveredCluster.x,
+          z: hoveredCluster.z,
+          w: 0.96,
+          d: 0.96,
+          angleDeg: 0,
+        });
+        return;
+      }
+      const hit = findStructureAtPoint(floor, raw.x, raw.z);
+      if (hit?.kind === "segment") {
+        const seg = floor.segments.find((s) => s.id === hit.id);
+        if (seg) {
+          const ind = getSegmentIndicatorTransform(seg, 0);
+          setHammerHover({
+            x: ind.x,
+            z: ind.z,
+            w: ind.w,
+            d: ind.d,
+            angleDeg: (-ind.rotY * 180) / Math.PI,
+          });
+          return;
+        }
+      } else if (hit?.kind === "opening") {
+        const seg = floor.segments.find((s) => s.id === hit.parentId);
+        const op = (seg?.openings ?? []).find((o) => o.id === hit.id);
+        if (seg && op) {
+          const ind = getOpeningIndicatorTransform(seg, op, 0);
+          setHammerHover({
+            x: ind.x,
+            z: ind.z,
+            w: ind.w,
+            d: ind.d,
+            angleDeg: (-ind.rotY * 180) / Math.PI,
+          });
+          return;
+        }
+      } else if (hit?.kind === "stair") {
+        const st = (floor.stairs ?? []).find((s) => s.id === hit.id);
+        if (st) {
+          const ind = getStairIndicatorTransform(st);
+          setHammerHover({
+            x: ind.cx,
+            z: ind.cz,
+            w: ind.w,
+            d: ind.d,
+            angleDeg: (-ind.rotY * 180) / Math.PI,
+          });
+          return;
+        }
+      }
+      setHammerHover(null);
       return;
     }
 
@@ -1306,7 +1375,9 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                         />
                         <g
                           transform={`translate(${ox}, ${oz})`}
-                          style={{ cursor: "pointer" }}
+                          style={{
+                            cursor: isHammerMode ? "crosshair" : "pointer",
+                          }}
                           onClick={(ev) => {
                             if (isHammerMode) {
                               ev.stopPropagation();
@@ -1354,7 +1425,11 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                       key={obj.id}
                       transform={`translate(${cluster.x}, ${cluster.z + offsetZ})`}
                       style={{
-                        cursor: editableObjects && isSel ? "grab" : "pointer",
+                        cursor: isHammerMode
+                          ? "crosshair"
+                          : editableObjects && isSel
+                            ? "grab"
+                            : "pointer",
                       }}
                       onPointerDown={(ev) => {
                         if (!editableObjects || !isSel || ev.button !== 0)
@@ -1399,6 +1474,24 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
             );
           })}
         </g>
+
+        {/* Hammer mode green hover indicator underneath target */}
+        {isHammerMode && hammerHover && (
+          <g
+            transform={`translate(${hammerHover.x}, ${hammerHover.z}) rotate(${hammerHover.angleDeg})`}
+            pointerEvents={"none"}
+          >
+            <rect
+              x={-hammerHover.w / 2}
+              y={-hammerHover.d / 2}
+              width={hammerHover.w}
+              height={hammerHover.d}
+              fill={"rgba(16, 185, 129, 0.16)"}
+              stroke={"#10B981"}
+              strokeWidth={0.1}
+            />
+          </g>
+        )}
       </svg>
 
       {/* Top-Left Floor Context Badge & Reset Pan/Zoom */}
