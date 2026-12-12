@@ -226,10 +226,14 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     if (!eng) return;
     if (isHammerMode) {
       eng.renderer.domElement.style.cursor = "crosshair";
-    } else if (editableStructure && activeTool !== "select") {
-      eng.renderer.domElement.style.cursor = "crosshair";
     } else {
-      eng.renderer.domElement.style.cursor = "grab";
+      eng.dragIndicator.visible = false;
+      eng.requestRender();
+      if (editableStructure && activeTool !== "select") {
+        eng.renderer.domElement.style.cursor = "crosshair";
+      } else {
+        eng.renderer.domElement.style.cursor = "grab";
+      }
     }
   }, [isHammerMode, editableStructure, activeTool]);
 
@@ -483,11 +487,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       const cur = propsRef.current;
       if (!cur.activeFloor) return null;
       updateMouseNDC(e);
-
-      if (cur.isHammerMode) {
-        renderer.domElement.style.cursor = "crosshair";
-        return;
-      }
       raycaster.setFromCamera(_rayMouse, camera);
       const plane = new THREE.Plane(
         new THREE.Vector3(0, 1, 0),
@@ -769,31 +768,73 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       const eng = engineRef.current;
       if (!eng || !cur.activeFloor) return;
 
-      // Hammer mode: 1-click destroy object or structure
+      updateMouseNDC(e);
+
       if (cur.isHammerMode) {
-        updateMouseNDC(e);
+        renderer.domElement.style.cursor = "crosshair";
         raycaster.setFromCamera(_rayMouse, camera);
         const objHits = raycaster.intersectObjects(eng.objectHitboxes, false);
         if (objHits.length > 0) {
           const objId = objHits[0].object.userData.objectId as string;
-          cur.onDeleteObject?.(objId);
-          return;
+          const obj = cur.objects.find((o) => o.id === objId);
+          if (obj) {
+            updateFloorDragIndicator(dragIndicator, {
+              x: obj.x,
+              y: cur.activeFloor.elevationY + 0.025,
+              z: obj.z,
+              rotY: obj.rotationY ?? 0,
+            });
+            requestRender();
+            return;
+          }
         }
         const { hit } = pickStructureAtEvent(
           e,
           cur.activeFloor,
           eng.structureRoot,
         );
-        if (hit && cur.onFloorChange) {
-          cur.onFloorChange(deleteStructureFromFloor(cur.activeFloor, hit));
+        if (hit?.kind === "segment") {
+          const seg = cur.activeFloor.segments.find((s) => s.id === hit.id);
+          if (seg) {
+            updateFloorDragIndicator(
+              dragIndicator,
+              getSegmentIndicatorTransform(seg, cur.activeFloor.elevationY),
+            );
+            requestRender();
+            return;
+          }
+        } else if (hit?.kind === "opening") {
+          const seg = cur.activeFloor.segments.find(
+            (s) => s.id === hit.parentId,
+          );
+          const op = (seg?.openings ?? []).find((o) => o.id === hit.id);
+          if (seg && op) {
+            updateFloorDragIndicator(
+              dragIndicator,
+              getOpeningIndicatorTransform(seg, op, cur.activeFloor.elevationY),
+            );
+            requestRender();
+            return;
+          }
+        } else if (hit?.kind === "stair") {
+          const st = (cur.activeFloor.stairs ?? []).find((s) => s.id === hit.id);
+          if (st) {
+            const ind = getStairIndicatorTransform(st);
+            updateFloorDragIndicator(dragIndicator, {
+              x: ind.cx,
+              y: st.elevationStart + 0.025,
+              z: ind.cz,
+              rotY: ind.rotY,
+              w: ind.w,
+              d: ind.d,
+              showArrow: true,
+            });
+            requestRender();
+            return;
+          }
         }
-        return;
-      }
-
-      updateMouseNDC(e);
-
-      if (cur.isHammerMode) {
-        renderer.domElement.style.cursor = "crosshair";
+        dragIndicator.visible = false;
+        requestRender();
         return;
       }
 
@@ -1171,7 +1212,9 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         const objHits = raycaster.intersectObjects(eng.objectHitboxes, false);
         if (objHits.length > 0) {
           const objId = objHits[0].object.userData.objectId as string;
+          dragIndicator.visible = false;
           cur.onDeleteObject?.(objId);
+          requestRender();
           return;
         }
         const { hit } = pickStructureAtEvent(
@@ -1180,7 +1223,9 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           eng.structureRoot,
         );
         if (hit && cur.onFloorChange) {
+          dragIndicator.visible = false;
           cur.onFloorChange(deleteStructureFromFloor(cur.activeFloor, hit));
+          requestRender();
         }
         return;
       }
@@ -1267,11 +1312,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       // Select object or deselect on empty floor (locked when in Structure mode)
       if (cur.editableStructure) return;
       updateMouseNDC(e);
-
-      if (cur.isHammerMode) {
-        renderer.domElement.style.cursor = "crosshair";
-        return;
-      }
       raycaster.setFromCamera(_rayMouse, camera);
       const hits = raycaster.intersectObjects(eng.objectHitboxes, false);
       if (hits.length > 0) {
