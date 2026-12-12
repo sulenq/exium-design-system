@@ -1,6 +1,8 @@
 // src/design-system/components/floorplan/utils/floorplan-3d-ghost.utils.ts
 
 import {
+  DEFAULT_DOOR_WIDTH,
+  DEFAULT_WINDOW_WIDTH,
   STANDARD_FENCE_HEIGHT,
   STANDARD_FENCE_THICKNESS,
   STANDARD_WALL_HEIGHT,
@@ -14,7 +16,10 @@ import {
   buildOpeningModelOnly,
   buildStairModelOnly,
 } from "@/design-system/components/floorplan/utils/floorplan-3d-structure.utils";
-import { createDefaultStair } from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
+import {
+  createDefaultStair,
+  getStairIndicatorTransform,
+} from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
 import {
   resolveWallSnap,
   toolToStairShape,
@@ -103,6 +108,106 @@ export function buildSegmentDrawGhostGroup(params: {
   return grp;
 }
 
+function buildIndicatorSquareGeo(w: number, d: number): THREE.ShapeGeometry {
+  const hw = w / 2;
+  const hd = d / 2;
+  const stroke = 0.08;
+  const outer = new THREE.Shape();
+  outer.moveTo(-hw, -hd);
+  outer.lineTo(hw, -hd);
+  outer.lineTo(hw, hd);
+  outer.lineTo(-hw, hd);
+  outer.closePath();
+
+  const ihw = Math.max(0.05, hw - stroke);
+  const ihd = Math.max(0.05, hd - stroke);
+  const hole = new THREE.Path();
+  hole.moveTo(-ihw, -ihd);
+  hole.lineTo(ihw, -ihd);
+  hole.lineTo(ihw, ihd);
+  hole.lineTo(-ihw, ihd);
+  hole.closePath();
+  outer.holes.push(hole);
+
+  const geo = new THREE.ShapeGeometry(outer);
+  geo.rotateX(-Math.PI / 2);
+  return geo;
+}
+
+export function createFloorDragIndicator(): THREE.Group {
+  const group = new THREE.Group();
+  const mat = new THREE.MeshBasicMaterial({
+    color: 0x10b981,
+    side: THREE.DoubleSide,
+    transparent: true,
+    opacity: 0.9,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const squareMesh = new THREE.Mesh(
+    buildIndicatorSquareGeo(0.92, 0.92),
+    mat,
+  );
+  squareMesh.name = "indicator-square";
+  squareMesh.renderOrder = 999;
+
+  const caretShape = new THREE.Shape();
+  caretShape.moveTo(0, 0.32);
+  caretShape.lineTo(-0.16, 0.08);
+  caretShape.lineTo(0.16, 0.08);
+  caretShape.closePath();
+  const caretGeo = new THREE.ShapeGeometry(caretShape);
+  caretGeo.rotateX(Math.PI / 2);
+  const caretMesh = new THREE.Mesh(caretGeo, mat);
+  caretMesh.name = "indicator-caret";
+  caretMesh.position.z = 0.46;
+  caretMesh.renderOrder = 999;
+
+  group.userData = { lastW: 0.92, lastD: 0.92 };
+  group.add(squareMesh, caretMesh);
+  group.visible = false;
+  return group;
+}
+
+export function updateFloorDragIndicator(
+  indicator: THREE.Group,
+  opts: {
+    x: number;
+    y: number;
+    z: number;
+    rotY: number;
+    w?: number;
+    d?: number;
+  },
+): void {
+  const w = opts.w ?? 0.92;
+  const d = opts.d ?? 0.92;
+  indicator.visible = true;
+  indicator.position.set(opts.x, opts.y, opts.z);
+  indicator.rotation.y = opts.rotY;
+
+  if (
+    Math.abs((indicator.userData.lastW as number) - w) > 0.01 ||
+    Math.abs((indicator.userData.lastD as number) - d) > 0.01
+  ) {
+    const sq = indicator.getObjectByName("indicator-square") as
+      | THREE.Mesh
+      | undefined;
+    const caret = indicator.getObjectByName("indicator-caret") as
+      | THREE.Mesh
+      | undefined;
+    if (sq) {
+      sq.geometry.dispose();
+      sq.geometry = buildIndicatorSquareGeo(w, d);
+    }
+    if (caret) {
+      caret.position.z = d / 2;
+    }
+    indicator.userData.lastW = w;
+    indicator.userData.lastD = d;
+  }
+}
+
 export function buildStructureHoverGhostGroup(params: {
   tool: Floorplan2DTool;
   floor: FloorPlanData;
@@ -111,7 +216,17 @@ export function buildStructureHoverGhostGroup(params: {
   rawX: number;
   rawZ: number;
   isDark: boolean;
-}): THREE.Group | null {
+}): {
+  group: THREE.Group;
+  indicator?: {
+    x: number;
+    y: number;
+    z: number;
+    rotY: number;
+    w: number;
+    d: number;
+  };
+} | null {
   const { tool, floor, x, z, rawX, rawZ, isDark } = params;
   const elev = floor.elevationY;
 
@@ -129,16 +244,29 @@ export function buildStructureHoverGhostGroup(params: {
     );
     dot.position.set(x, elev + h / 2, z);
     grp.add(dot);
-    return grp;
+    return { group: grp };
   }
 
   if (tool === "door" || tool === "window") {
     const snap = resolveWallSnap(floor, rawX, rawZ);
     const model = buildOpeningModelOnly(tool, isDark);
-    model.position.set(snap ? snap.x : rawX, elev, snap ? snap.z : rawZ);
-    model.rotation.y = snap ? snap.rotY : 0;
+    const px = snap ? snap.x : rawX;
+    const pz = snap ? snap.z : rawZ;
+    const rotY = snap ? snap.rotY : 0;
+    model.position.set(px, elev, pz);
+    model.rotation.y = rotY;
     applyGhostMaterial(model, { opacity: 0.6 });
-    return model;
+    return {
+      group: model,
+      indicator: {
+        x: px,
+        y: elev + 0.025,
+        z: pz,
+        rotY,
+        w: tool === "door" ? DEFAULT_DOOR_WIDTH : DEFAULT_WINDOW_WIDTH,
+        d: STANDARD_WALL_THICKNESS + 0.16,
+      },
+    };
   }
 
   const shape = toolToStairShape(tool);
@@ -146,7 +274,18 @@ export function buildStructureHoverGhostGroup(params: {
     const previewStair = createDefaultStair(shape, x, z, elev, elev + 3.0);
     const model = buildStairModelOnly(previewStair, 0, isDark);
     applyGhostMaterial(model, { opacity: 0.6 });
-    return model;
+    const ind = getStairIndicatorTransform(previewStair);
+    return {
+      group: model,
+      indicator: {
+        x: ind.cx,
+        y: elev + 0.025,
+        z: ind.cz,
+        rotY: ind.rotY,
+        w: ind.w,
+        d: ind.d,
+      },
+    };
   }
 
   return null;
