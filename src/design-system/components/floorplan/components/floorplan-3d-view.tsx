@@ -719,7 +719,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           };
       const { group, upperWallMaterials, upperWallMeshes } =
         buildFloorStructureGroup(floorData, {
-          wallOpacity,
+          wallOpacity: isActive ? wallOpacity : 1,
           maxAnisotropy: maxAniso,
           isDark,
           stairwellHoles:
@@ -743,8 +743,10 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         group.scale.y = 0.97;
       }
       eng.structureRoot.add(group);
-      eng.upperWallMaterials.push(...upperWallMaterials);
-      eng.upperWallMeshes.push(...upperWallMeshes);
+      if (isActive) {
+        eng.upperWallMaterials.push(...upperWallMaterials);
+        eng.upperWallMeshes.push(...upperWallMeshes);
+      }
     }
 
     eng.requestRender();
