@@ -213,7 +213,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       return (
         <Tooltip content={resolvedTooltip} w={maxW}>
           {restProps.disabled ? (
-            <Span display={"inline-block"} w={maxW} cursor={"not-allowed"}>
+            <Span
+              display={"inline-block"}
+              w={maxW}
+              cursor={"not-allowed"}
+              css={{
+                ".chakra-group > & > button": { borderRadius: "inherit" },
+              }}
+            >
               {buttonNode}
             </Span>
           ) : (
@@ -319,7 +326,13 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
       return (
         <Tooltip content={tooltip}>
           {restProps.disabled ? (
-            <Span display={"inline-block"} cursor={"not-allowed"}>
+            <Span
+              display={"inline-block"}
+              cursor={"not-allowed"}
+              css={{
+                ".chakra-group > & > button": { borderRadius: "inherit" },
+              }}
+            >
               {buttonNode}
             </Span>
           ) : (
