@@ -24,6 +24,27 @@ import {
 } from "@chakra-ui/react";
 import { Children, forwardRef, useMemo, useRef, useState } from "react";
 
+const DISABLED_TOOLTIP_GROUP_CSS = {
+  ".chakra-group > & > button[data-first]": {
+    borderEndRadius: "0!",
+  },
+  ".chakra-group > & > button[data-between]": {
+    borderRadius: "0!",
+  },
+  ".chakra-group > & > button[data-last]": {
+    borderStartRadius: "0!",
+  },
+};
+
+function getGroupDataProps(restProps: Record<string, unknown>) {
+  return {
+    "data-group-item": restProps["data-group-item"],
+    "data-first": restProps["data-first"],
+    "data-between": restProps["data-between"],
+    "data-last": restProps["data-last"],
+  };
+}
+
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   function Button(props, ref) {
     // Props
@@ -217,9 +238,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
               display={"inline-block"}
               w={maxW}
               cursor={"not-allowed"}
-              css={{
-                ".chakra-group > & > button": { borderRadius: "inherit" },
-              }}
+              {...getGroupDataProps(restProps as Record<string, unknown>)}
+              css={DISABLED_TOOLTIP_GROUP_CSS}
             >
               {buttonNode}
             </Span>
@@ -329,9 +349,8 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
             <Span
               display={"inline-block"}
               cursor={"not-allowed"}
-              css={{
-                ".chakra-group > & > button": { borderRadius: "inherit" },
-              }}
+              {...getGroupDataProps(restProps as Record<string, unknown>)}
+              css={DISABLED_TOOLTIP_GROUP_CSS}
             >
               {buttonNode}
             </Span>
