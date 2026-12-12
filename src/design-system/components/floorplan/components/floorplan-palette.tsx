@@ -139,11 +139,6 @@ export const FloorplanPalette = (props: FloorplanPaletteProps) => {
 
           <IconButton
             size={"xs"}
-            color={
-              activeTool === "select" && !activePlacementType
-                ? `${theme.colorPalette}.fg`
-                : undefined
-            }
             aria-label={t["floorplan.tool_select"]()}
             tooltip={t["floorplan.tool_select"]()}
             onClick={() => {

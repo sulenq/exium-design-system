@@ -7,6 +7,7 @@ import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { P } from "@/design-system/components/typography/p/p";
 import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
 import { t } from "@/shared/libs/i18n";
+import { Floorplan3DStructureToolbar } from "@/design-system/components/floorplan/components/floorplan-3d-structure-toolbar";
 import { FloorplanLegend } from "@/design-system/components/floorplan/components/floorplan-legend";
 import {
   DEFAULT_DOOR_WIDTH,
@@ -17,15 +18,18 @@ import {
   STRUCTURE_GRID_SNAP_STEP,
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import type {
-  FloorStairShape,
   Floorplan2DViewProps,
   FloorplanObjectTemplate,
   PlacedFloorplanObject,
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import { createDefaultStair } from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
 import {
+  appendOpeningToFloor,
+  appendStairToFloor,
+  toolToStairShape,
+} from "@/design-system/components/floorplan/utils/floorplan-structure-actions.utils";
+import {
   clusterObjects2D,
-  createOpening,
   findNearestEndpoint,
   getSpiderfyOffsets,
   projectPointOnSegment,
@@ -134,6 +138,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     parentId?: string;
   } | null>(null);
   const [panZoom, setPanZoom] = useState({ panX: 0, panZ: 0, zoom: 1 });
+  const baseViewRef = useRef({ baseViewW: 21, baseViewH: 17 });
   const panDragRef = useRef<{
     startClientX: number;
     startClientY: number;
@@ -240,6 +245,32 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     return best;
   }, [editableStructure, activeTool, hoverPt, floor.segments, activeOpeningWidth]);
 
+  const stairHoverPreview = useMemo(() => {
+    if (!editableStructure || !hoverPt) return null;
+    const shape = toolToStairShape(activeTool);
+    if (!shape) return null;
+    const snapped = snapPointToGrid(
+      hoverPt.x,
+      hoverPt.z,
+      STRUCTURE_GRID_SNAP_STEP,
+    );
+    return createDefaultStair(
+      shape,
+      snapped.x,
+      snapped.z,
+      floor.elevationY,
+      floor.elevationY + 3.0,
+    );
+  }, [editableStructure, activeTool, hoverPt, floor.elevationY]);
+
+  const selectedStair = useMemo(() => {
+    if (selectedStructureId?.kind !== "stair") return null;
+    return (
+      (floor.stairs ?? []).find((st) => st.id === selectedStructureId.id) ??
+      null
+    );
+  }, [selectedStructureId, floor.stairs]);
+
   // Helpers
   const clientToWorld = (clientX: number, clientY: number) => {
     const svg = svgRef.current;
@@ -273,7 +304,11 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
 
   // Handlers
   const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (e.button !== 0 || isStructureTool || activePlacementType) return;
+    const isMiddle = e.button === 1;
+    if (!isMiddle && (e.button !== 0 || isStructureTool || activePlacementType)) {
+      return;
+    }
+    if (isMiddle) e.preventDefault();
     panDragRef.current = {
       startClientX: e.clientX,
       startClientY: e.clientY,
@@ -342,19 +377,37 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   };
 
   useEffect(() => {
+    baseViewRef.current = { baseViewW, baseViewH };
+  }, [baseViewW, baseViewH]);
+
+  useEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
     const onNativeWheel = (e: WheelEvent) => {
       e.preventDefault();
       e.stopPropagation();
+      const rect = svg.getBoundingClientRect();
+      const rx = (e.clientX - rect.left) / Math.max(rect.width, 1);
+      const ry = (e.clientY - rect.top) / Math.max(rect.height, 1);
       const factor = e.deltaY < 0 ? 1.12 : 0.89;
-      setPanZoom((prev) => ({
-        ...prev,
-        zoom: Math.max(
+      setPanZoom((prev) => {
+        const nextZoom = Math.max(
           0.5,
           Math.min(4, Number((prev.zoom * factor).toFixed(2))),
-        ),
-      }));
+        );
+        const { baseViewW: bw, baseViewH: bh } = baseViewRef.current;
+        const oldW = bw / prev.zoom;
+        const oldH = bh / prev.zoom;
+        const newW = bw / nextZoom;
+        const newH = bh / nextZoom;
+        const worldX = prev.panX - oldW / 2 + rx * oldW;
+        const worldZ = prev.panZ - oldH / 2 + ry * oldH;
+        return {
+          zoom: nextZoom,
+          panX: worldX - (rx - 0.5) * newW,
+          panZ: worldZ - (ry - 0.5) * newH,
+        };
+      });
     };
     svg.addEventListener("wheel", onNativeWheel, { passive: false });
     return () => svg.removeEventListener("wheel", onNativeWheel);
@@ -375,57 +428,38 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       (activeTool === "door" || activeTool === "window") &&
       openingPreview?.valid
     ) {
-      const nextSegments = floor.segments.map((seg) => {
-        if (seg.id !== openingPreview.segmentId) return seg;
-        const nextOp = createOpening(
+      onFloorChange(
+        appendOpeningToFloor(
+          floor,
           activeTool,
+          openingPreview.segmentId,
           openingPreview.offsetRatio,
-          activeOpeningWidth,
-        );
-        return {
-          ...seg,
-          openings: [...(seg.openings ?? []), nextOp],
-        };
-      });
-      onFloorChange({ ...floor, segments: nextSegments });
+        ),
+      );
       return;
     }
 
-    // 3. Draw wall, fence, or stair (2-click)
+    // 3. Draw wall, fence, or place stair
+    const stairShapeToPlace = toolToStairShape(activeTool);
+    if (editableStructure && stairShapeToPlace) {
+      const snapped = snapStructurePoint(raw.x, raw.z);
+      const { nextFloor, stair } = appendStairToFloor(
+        floor,
+        stairShapeToPlace,
+        snapped.x,
+        snapped.z,
+      );
+      onFloorChange(nextFloor);
+      setSelectedStructureId({ kind: "stair", id: stair.id });
+      setStairDraftPoints([]);
+      return;
+    }
+
     if (
       editableStructure &&
-      (activeTool === "wall" ||
-        activeTool === "fence" ||
-        activeTool === "stair" ||
-        activeTool === "stair-l" ||
-        activeTool === "stair-u")
+      (activeTool === "wall" || activeTool === "fence")
     ) {
       const snapped = snapStructurePoint(raw.x, raw.z);
-      if (
-        activeTool === "stair" ||
-        activeTool === "stair-l" ||
-        activeTool === "stair-u"
-      ) {
-        const shape: FloorStairShape =
-          activeTool === "stair-l"
-            ? "l-shape"
-            : activeTool === "stair-u"
-              ? "u-shape"
-              : "straight";
-        const nextStair = createDefaultStair(
-          shape,
-          snapped.x,
-          snapped.z,
-          floor.elevationY,
-          floor.elevationY + 3.0,
-        );
-        onFloorChange({
-          ...floor,
-          stairs: [...(floor.stairs ?? []), nextStair],
-        });
-        setStairDraftPoints([]);
-        return;
-      }
 
       if (!draftStart) {
         setDraftStart(snapped);
@@ -575,6 +609,9 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onClick={handleSvgClick}
+        onMouseDown={(e) => {
+          if (e.button === 1) e.preventDefault();
+        }}
         onContextMenu={(e) => {
           e.preventDefault();
           setDraftStart(null);
@@ -932,10 +969,55 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           </g>
         )}
 
-        {/* Objects & Cluster Stacks (auto-dimmed while drawing structure) */}
+        {/* Stair hover ghost preview */}
+        {stairHoverPreview && (
+          <g pointerEvents={"none"} opacity={0.65}>
+            {(stairHoverPreview.points && stairHoverPreview.points.length >= 2
+              ? stairHoverPreview.points
+              : [
+                  { x: stairHoverPreview.x1, z: stairHoverPreview.z1 },
+                  { x: stairHoverPreview.x2, z: stairHoverPreview.z2 },
+                ]
+            )
+              .slice(0, -1)
+              .map((a, idx, arr) => {
+                const ptsList =
+                  stairHoverPreview.points &&
+                  stairHoverPreview.points.length >= 2
+                    ? stairHoverPreview.points
+                    : [
+                        { x: stairHoverPreview.x1, z: stairHoverPreview.z1 },
+                        { x: stairHoverPreview.x2, z: stairHoverPreview.z2 },
+                      ];
+                const b = ptsList[idx + 1] ?? arr[idx];
+                const len = Math.hypot(b.x - a.x, b.z - a.z);
+                if (len < 0.2) return null;
+                const angle = (Math.atan2(b.z - a.z, b.x - a.x) * 180) / Math.PI;
+                return (
+                  <g
+                    key={`stair-ghost-leg-${idx}`}
+                    transform={`translate(${a.x}, ${a.z}) rotate(${angle})`}
+                  >
+                    <rect
+                      x={0}
+                      y={-DEFAULT_STAIR_WIDTH / 2}
+                      width={len}
+                      height={DEFAULT_STAIR_WIDTH}
+                      fill={"rgba(100, 116, 139, 0.28)"}
+                      stroke={"var(--chakra-colors-fg-muted)"}
+                      strokeWidth={0.08}
+                      strokeDasharray={"0.2 0.14"}
+                    />
+                  </g>
+                );
+              })}
+          </g>
+        )}
+
+        {/* Objects & Cluster Stacks (locked/non-interactive in Structure mode) */}
         <g
-          opacity={isStructureTool ? 0.35 : 1}
-          style={{ pointerEvents: isStructureTool ? "none" : "auto" }}
+          opacity={editableStructure ? 0.35 : 1}
+          style={{ pointerEvents: editableStructure ? "none" : "auto" }}
         >
           {clusters.map((cluster) => {
             const isMulti = cluster.objects.length > 1;
@@ -972,6 +1054,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                           transform={`translate(${ox}, ${oz})`}
                           style={{ cursor: "pointer" }}
                           onClick={(ev) => {
+                            if (editableStructure) return;
                             ev.stopPropagation();
                             onSelectObject(obj.id);
                           }}
@@ -1021,6 +1104,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                         setDraggingObjectId(obj.id);
                       }}
                       onClick={(ev) => {
+                        if (editableStructure) return;
                         ev.stopPropagation();
                         if (isMulti && !isExpanded) {
                           setExpandedClusterId(cluster.id);
@@ -1083,6 +1167,35 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           </IconButton>
         )}
       </HStack>
+
+      {/* Selected Stair Controls in 2D */}
+      {editableStructure && selectedStair && (
+        <Box pos={"absolute"} top={12} left={3} zIndex={12}>
+          <Floorplan3DStructureToolbar
+            activeTool={activeTool}
+            stairShape={selectedStair.shape ?? "straight"}
+            selectedStair={selectedStair}
+            onSelectTool={() => {}}
+            onSelectStairShape={() => {}}
+            onUpdateStair={(nextStair) =>
+              onFloorChange({
+                ...floor,
+                stairs: (floor.stairs ?? []).map((s) =>
+                  s.id === nextStair.id ? nextStair : s,
+                ),
+              })
+            }
+            onDeleteStair={(stairId) => {
+              onFloorChange({
+                ...floor,
+                stairs: (floor.stairs ?? []).filter((s) => s.id !== stairId),
+              });
+              setSelectedStructureId(null);
+            }}
+            onCloseStairSelection={() => setSelectedStructureId(null)}
+          />
+        </Box>
+      )}
 
       {/* Bottom-Right Legend */}
       <Box pos={"absolute"} bottom={3} right={3} zIndex={5}>
