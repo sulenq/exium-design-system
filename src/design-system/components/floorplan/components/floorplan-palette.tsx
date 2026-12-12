@@ -113,7 +113,7 @@ export const FloorplanPalette = (props: FloorplanPaletteProps) => {
         />
 
         <HStack gap={1} align={"center"}>
-          {activeTab === "structure" && onUndoStructure && (
+          {onUndoStructure && (
             <IconButton
               size={"xs"}
               disabled={!canUndoStructure}
