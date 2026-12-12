@@ -1571,34 +1571,31 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         zIndex={10}
         pointerEvents={"none"}
       >
-        <Box layerStyle={"glass"} p={1} rounded={theme.radii.container}>
-          <SegmentGroupInput
-            size={"sm"}
-            options={[
-              {
-                value: "full",
-                leftIcon: WallIcon,
-              },
-              {
-                value: "transparent",
-                leftIcon: SquareHalfIcon,
-              },
-              {
-                value: "none",
-                leftIcon: MinusSquareIcon,
-              },
-            ]}
-            value={wallVisibility}
-            bg={"transparent"}
-            shadow={"none"}
-            pointerEvents={"auto"}
-            onValueChange={(e) => {
-              if (e.value) {
-                setWallVisibility(e.value as "full" | "transparent" | "none");
-              }
-            }}
-          />
-        </Box>
+        <SegmentGroupInput
+          variant={"glass"}
+          size={"sm"}
+          options={[
+            {
+              value: "full",
+              leftIcon: WallIcon,
+            },
+            {
+              value: "transparent",
+              leftIcon: SquareHalfIcon,
+            },
+            {
+              value: "none",
+              leftIcon: MinusSquareIcon,
+            },
+          ]}
+          value={wallVisibility}
+          pointerEvents={"auto"}
+          onValueChange={(e) => {
+            if (e.value) {
+              setWallVisibility(e.value as "full" | "transparent" | "none");
+            }
+          }}
+        />
 
         <HStack
           align={"center"}
