@@ -52,10 +52,7 @@ export const DS_NAV_GROUPS_LIST: NavGroup<DsNavKey>[] = [
     items: [
       {
         key: "cat_branding",
-        children: [
-          { key: "brand_watermark" },
-          { key: "logo" },
-        ],
+        children: [{ key: "brand_watermark" }, { key: "logo" }],
       },
       {
         key: "cat_buttons",
@@ -90,11 +87,11 @@ export const DS_NAV_GROUPS_LIST: NavGroup<DsNavKey>[] = [
           { key: "countdown" },
           { key: "data_table" },
           { key: "file_item" },
+          { key: "floorplan_builder" },
           { key: "masked_text" },
           { key: "stat_grid" },
           { key: "timeline" },
           { key: "schedule_calendar" },
-          { key: "floorplan_builder" },
         ],
       },
       {
@@ -128,9 +125,7 @@ export const DS_NAV_GROUPS_LIST: NavGroup<DsNavKey>[] = [
       },
       {
         key: "cat_icons",
-        children: [
-          { key: "app_icon" },
-        ],
+        children: [{ key: "app_icon" }],
       },
       {
         key: "cat_inputs",

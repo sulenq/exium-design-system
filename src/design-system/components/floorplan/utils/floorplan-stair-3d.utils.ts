@@ -43,7 +43,7 @@ export function createDefaultStair(
   }
 
   if (shape === "u-shape") {
-    const stepZ = DEFAULT_STAIR_WIDTH + 0.2;
+    const stepZ = DEFAULT_STAIR_WIDTH;
     const pts = [
       { x: sx, z: sz },
       { x: sx + 2.5, z: sz },
@@ -137,6 +137,15 @@ export function getStairDimensions(stair: FloorStair2D): {
       lengthY: Number(leg2.toFixed(2)),
     };
   }
+  if (stair.shape === "u-shape" && stair.points && stair.points.length >= 4) {
+    const [p0, p1] = stair.points;
+    const len = Math.hypot(p1.x - p0.x, p1.z - p0.z);
+    return {
+      length: Number(len.toFixed(2)),
+      lengthX: Number(len.toFixed(2)),
+      lengthY: Number(len.toFixed(2)),
+    };
+  }
   const len = Math.hypot(stair.x2 - stair.x1, stair.z2 - stair.z1);
   return {
     length: Number(len.toFixed(2)),
@@ -202,6 +211,42 @@ export function resizeLStair(
     x2: np2.x,
     z2: np2.z,
     points: [p0, np1, np2],
+  };
+}
+
+export function resizeUStair(
+  stair: FloorStair2D,
+  nextLength: number,
+): FloorStair2D {
+  if (!stair.points || stair.points.length < 4) return stair;
+  const [p0, p1, p2, p3] = stair.points;
+  const len = Math.max(1, nextLength);
+
+  const dx = p1.x - p0.x;
+  const dz = p1.z - p0.z;
+  const cur = Math.hypot(dx, dz) || 1;
+  const ux = dx / cur;
+  const uz = dz / cur;
+
+  const np1 = {
+    x: snapHalf(p0.x + ux * len),
+    z: snapHalf(p0.z + uz * len),
+  };
+  const bridgeX = p2.x - p1.x;
+  const bridgeZ = p2.z - p1.z;
+  const np2 = {
+    x: snapHalf(np1.x + bridgeX),
+    z: snapHalf(np1.z + bridgeZ),
+  };
+
+  return {
+    ...stair,
+    width: DEFAULT_STAIR_WIDTH,
+    x1: p0.x,
+    z1: p0.z,
+    x2: p3.x,
+    z2: p3.z,
+    points: [p0, np1, np2, p3],
   };
 }
 

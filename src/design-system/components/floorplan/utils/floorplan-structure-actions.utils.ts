@@ -3,13 +3,18 @@
 import {
   DEFAULT_DOOR_WIDTH,
   DEFAULT_WINDOW_WIDTH,
+  STANDARD_FENCE_THICKNESS,
+  STANDARD_WALL_THICKNESS,
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import type {
   FloorPlanData,
   FloorStair2D,
   FloorStairShape,
+  FloorStructureSegment2D,
   Floorplan2DTool,
+  SelectedStructureItem,
   StructureSegmentKind,
+  WallOpening2D,
   WallOpeningKind,
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import { createDefaultStair } from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
@@ -146,6 +151,206 @@ export function appendStairToFloor(
       ...floor,
       stairs: [...(floor.stairs ?? []), stair],
     },
+  };
+}
+
+export function findStructureAtPoint(
+  floor: FloorPlanData,
+  rawX: number,
+  rawZ: number,
+): SelectedStructureItem | null {
+  // 1. Wall openings (door / window)
+  let bestOp: { segId: string; opId: string; dist: number } | null = null;
+  for (const seg of floor.segments) {
+    for (const op of seg.openings ?? []) {
+      const ox = seg.x1 + op.offsetRatio * (seg.x2 - seg.x1);
+      const oz = seg.z1 + op.offsetRatio * (seg.z2 - seg.z1);
+      const d = Math.hypot(rawX - ox, rawZ - oz);
+      if (d <= 0.85 && (!bestOp || d < bestOp.dist)) {
+        bestOp = { segId: seg.id, opId: op.id, dist: d };
+      }
+    }
+  }
+  if (bestOp) {
+    return { kind: "opening", id: bestOp.opId, parentId: bestOp.segId };
+  }
+
+  // 2. Stairs
+  for (const st of floor.stairs ?? []) {
+    const pts = st.points ?? [
+      { x: st.x1, z: st.z1 },
+      { x: st.x2, z: st.z2 },
+    ];
+    const xs = pts.map((p) => p.x);
+    const zs = pts.map((p) => p.z);
+    const pad = 0.7;
+    if (
+      rawX >= Math.min(...xs) - pad &&
+      rawX <= Math.max(...xs) + pad &&
+      rawZ >= Math.min(...zs) - pad &&
+      rawZ <= Math.max(...zs) + pad
+    ) {
+      return { kind: "stair", id: st.id };
+    }
+  }
+
+  // 3. Walls & Fences
+  let bestSeg: { id: string; dist: number } | null = null;
+  for (const seg of floor.segments) {
+    const dx = seg.x2 - seg.x1;
+    const dz = seg.z2 - seg.z1;
+    const lenSq = dx * dx + dz * dz;
+    if (lenSq < 0.01) continue;
+    const t = Math.max(
+      0,
+      Math.min(1, ((rawX - seg.x1) * dx + (rawZ - seg.z1) * dz) / lenSq),
+    );
+    const px = seg.x1 + dx * t;
+    const pz = seg.z1 + dz * t;
+    const d = Math.hypot(rawX - px, rawZ - pz);
+    if (d <= 0.45 && (!bestSeg || d < bestSeg.dist)) {
+      bestSeg = { id: seg.id, dist: d };
+    }
+  }
+  if (bestSeg) {
+    return { kind: "segment", id: bestSeg.id };
+  }
+
+  return null;
+}
+
+export function getSegmentIndicatorTransform(
+  seg: FloorStructureSegment2D,
+  elevationY: number,
+): {
+  x: number;
+  y: number;
+  z: number;
+  rotY: number;
+  w: number;
+  d: number;
+  showArrow: boolean;
+} {
+  const dx = seg.x2 - seg.x1;
+  const dz = seg.z2 - seg.z1;
+  const w = Math.max(0.4, Math.hypot(dx, dz));
+  const thick =
+    seg.kind === "fence" ? STANDARD_FENCE_THICKNESS : STANDARD_WALL_THICKNESS;
+  return {
+    x: (seg.x1 + seg.x2) / 2,
+    y: elevationY + 0.025,
+    z: (seg.z1 + seg.z2) / 2,
+    rotY: -Math.atan2(dz, dx),
+    w,
+    d: thick + 0.24,
+    showArrow: false,
+  };
+}
+
+export function getOpeningIndicatorTransform(
+  seg: FloorStructureSegment2D,
+  op: WallOpening2D,
+  elevationY: number,
+): {
+  x: number;
+  y: number;
+  z: number;
+  rotY: number;
+  w: number;
+  d: number;
+  showArrow: boolean;
+} {
+  const dx = seg.x2 - seg.x1;
+  const dz = seg.z2 - seg.z1;
+  return {
+    x: seg.x1 + dx * op.offsetRatio,
+    y: elevationY + 0.025,
+    z: seg.z1 + dz * op.offsetRatio,
+    rotY: -Math.atan2(dz, dx),
+    w: op.kind === "door" ? DEFAULT_DOOR_WIDTH : DEFAULT_WINDOW_WIDTH,
+    d: STANDARD_WALL_THICKNESS + 0.16,
+    showArrow: false,
+  };
+}
+
+export function deleteStructureFromFloor(
+  floor: FloorPlanData,
+  item: SelectedStructureItem,
+): FloorPlanData {
+  if (item.kind === "segment") {
+    return {
+      ...floor,
+      segments: floor.segments.filter((s) => s.id !== item.id),
+    };
+  }
+  if (item.kind === "stair") {
+    return {
+      ...floor,
+      stairs: (floor.stairs ?? []).filter((st) => st.id !== item.id),
+    };
+  }
+  return {
+    ...floor,
+    segments: floor.segments.map((s) =>
+      s.id === item.parentId
+        ? {
+            ...s,
+            openings: (s.openings ?? []).filter((op) => op.id !== item.id),
+          }
+        : s,
+    ),
+  };
+}
+
+export function moveOpeningOnFloor(
+  floor: FloorPlanData,
+  oldSegId: string,
+  openingId: string,
+  targetSegId: string,
+  offsetRatio: number,
+): FloorPlanData {
+  let targetOp: WallOpening2D | null = null;
+  for (const s of floor.segments) {
+    if (s.id === oldSegId) {
+      targetOp = (s.openings ?? []).find((o) => o.id === openingId) ?? null;
+    }
+  }
+  if (!targetOp) return floor;
+
+  const updatedOp: WallOpening2D = { ...targetOp, offsetRatio };
+  if (oldSegId === targetSegId) {
+    return {
+      ...floor,
+      segments: floor.segments.map((s) =>
+        s.id === oldSegId
+          ? {
+              ...s,
+              openings: (s.openings ?? []).map((o) =>
+                o.id === openingId ? updatedOp : o,
+              ),
+            }
+          : s,
+      ),
+    };
+  }
+
+  return {
+    ...floor,
+    segments: floor.segments.map((s) => {
+      if (s.id === oldSegId) {
+        return {
+          ...s,
+          openings: (s.openings ?? []).filter((o) => o.id !== openingId),
+        };
+      }
+      if (s.id === targetSegId) {
+        return {
+          ...s,
+          openings: [...(s.openings ?? []), updatedOp],
+        };
+      }
+      return s;
+    }),
   };
 }
 
