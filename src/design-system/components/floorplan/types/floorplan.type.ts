@@ -293,3 +293,14 @@ export type FloorplanPrintSheetProps = {
   legendColorBy: FloorplanLegendColorBy;
   title?: string;
 };
+
+export type FloorplanFloorManagerProps = {
+  floors: FloorPlanData[];
+  objects: PlacedFloorplanObject[];
+  activeFloorId: string;
+  onCommit: (
+    nextFloors: FloorPlanData[],
+    nextObjects: PlacedFloorplanObject[],
+    nextActiveFloorId?: string,
+  ) => void;
+};
