@@ -21,7 +21,10 @@ import {
   updateFloorDragIndicator,
 } from "@/design-system/components/floorplan/utils/floorplan-3d-ghost.utils";
 import { buildPlacedObjectGroup } from "@/design-system/components/floorplan/utils/floorplan-3d-object.utils";
-import { buildFloorStructureGroup } from "@/design-system/components/floorplan/utils/floorplan-3d-structure.utils";
+import {
+  addExposedRoofSlabs,
+  buildFloorStructureGroup,
+} from "@/design-system/components/floorplan/utils/floorplan-3d-structure.utils";
 import {
   getStairIndicatorTransform,
   isHoveringPlacementStructure,
@@ -1036,18 +1039,9 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           stairwellHoles:
             isActive || isOneBelow ? getStairwellHolesForFloor(fl, floors) : [],
         });
-      if (!isActive && !isOneBelow) {
-        const roofGeo = new THREE.PlaneGeometry(fl.width, fl.depth);
-        roofGeo.rotateX(-Math.PI / 2);
-        const roofMat = new THREE.MeshStandardMaterial({
-          color: isDark ? 0x6a717a : 0xe2e8f0,
-          roughness: 0.78,
-          metalness: 0.06,
-          side: THREE.DoubleSide,
-        });
-        const roofMesh = new THREE.Mesh(roofGeo, roofMat);
-        roofMesh.position.y = 2.98;
-        group.add(roofMesh);
+      if (!isActive) {
+        const upperFloor = visibleFloors.find((u) => u.level === fl.level + 1);
+        addExposedRoofSlabs(group, fl, upperFloor, isDark);
       }
       group.position.y = fl.elevationY;
       if (!isActive) {
@@ -1175,7 +1169,14 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     }
 
     eng.requestRender();
-  }, [objects, activeFloor, selectedObjectId, selectedStair, templateMap, isDark]);
+  }, [
+    objects,
+    activeFloor,
+    selectedObjectId,
+    selectedStair,
+    templateMap,
+    isDark,
+  ]);
 
   if (webglError) {
     return (

@@ -125,6 +125,7 @@ export const FloorplanTopBar = (props: FloorplanTopBarProps) => {
             {t["floorplan.floor_dimensions"]()}
           </P>
           <NumberInput
+            key={`${activeFloor.id}-width`}
             size={"xs"}
             w={"72px"}
             min={4}
@@ -142,6 +143,7 @@ export const FloorplanTopBar = (props: FloorplanTopBarProps) => {
             {"×"}
           </P>
           <NumberInput
+            key={`${activeFloor.id}-depth`}
             size={"xs"}
             w={"72px"}
             min={4}
