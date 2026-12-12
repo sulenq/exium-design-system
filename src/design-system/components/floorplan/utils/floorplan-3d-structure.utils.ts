@@ -335,6 +335,137 @@ function addFenceSegment(
   parent.add(fg);
 }
 
+function addOpeningFrame(
+  parent: THREE.Group,
+  kind: "door" | "window",
+  spanW: number,
+  spanX: number,
+  wallThickness: number,
+  frameMat: THREE.MeshStandardMaterial,
+  glassMat: THREE.MeshStandardMaterial,
+) {
+  const frameT = 0.06;
+  const frameD = wallThickness + 0.04;
+  const addBox = (
+    w: number,
+    bh: number,
+    d: number,
+    x: number,
+    y: number,
+    mat: THREE.MeshStandardMaterial,
+  ) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, bh, d), mat);
+    mesh.position.set(x, y, 0);
+    parent.add(mesh);
+  };
+
+  if (kind === "door") {
+    const doorH = STANDARD_DOOR_HEIGHT;
+    addBox(
+      frameT,
+      doorH,
+      frameD,
+      spanX - spanW / 2 + frameT / 2,
+      doorH / 2,
+      frameMat,
+    );
+    addBox(
+      frameT,
+      doorH,
+      frameD,
+      spanX + spanW / 2 - frameT / 2,
+      doorH / 2,
+      frameMat,
+    );
+    addBox(spanW, frameT, frameD, spanX, doorH - frameT / 2, frameMat);
+    return;
+  }
+
+  const sillH = STANDARD_WINDOW_SILL_HEIGHT;
+  const winH = STANDARD_WINDOW_HEIGHT;
+  const topY = sillH + winH;
+  addBox(
+    frameT,
+    winH,
+    frameD,
+    spanX - spanW / 2 + frameT / 2,
+    sillH + winH / 2,
+    frameMat,
+  );
+  addBox(
+    frameT,
+    winH,
+    frameD,
+    spanX + spanW / 2 - frameT / 2,
+    sillH + winH / 2,
+    frameMat,
+  );
+  addBox(spanW, frameT, frameD, spanX, sillH + frameT / 2, frameMat);
+  addBox(spanW, frameT, frameD, spanX, topY - frameT / 2, frameMat);
+  addBox(
+    Math.max(0.05, spanW - frameT * 2),
+    Math.max(0.05, winH - frameT * 2),
+    0.02,
+    spanX,
+    sillH + winH / 2,
+    glassMat,
+  );
+}
+
+/** Pure SSOT door/window 3D model without wall surround (for ghost previews). */
+export function buildOpeningModelOnly(
+  kind: "door" | "window",
+  isDark: boolean,
+): THREE.Group {
+  const palette = isDark ? FLOORPLAN_3D_COLORS.dark : FLOORPLAN_3D_COLORS.light;
+  const frameMat = new THREE.MeshStandardMaterial({
+    color: toThreeColor(palette.openingFrame),
+    roughness: 0.45,
+    metalness: 0.35,
+  });
+  const glassMat = new THREE.MeshStandardMaterial({
+    color: toThreeColor(palette.windowGlass),
+    transparent: true,
+    opacity: 0.45,
+    roughness: 0.1,
+    metalness: 0.15,
+  });
+  const width = kind === "door" ? DEFAULT_DOOR_WIDTH : DEFAULT_WINDOW_WIDTH;
+  const group = new THREE.Group();
+  addOpeningFrame(
+    group,
+    kind,
+    width,
+    0,
+    STANDARD_WALL_THICKNESS,
+    frameMat,
+    glassMat,
+  );
+  return group;
+}
+
+/** Pure SSOT stair 3D model without floor slab (for ghost previews). */
+export function buildStairModelOnly(
+  stair: FloorStair2D,
+  floorBaseY: number,
+  isDark: boolean,
+): THREE.Group {
+  const palette = isDark ? FLOORPLAN_3D_COLORS.dark : FLOORPLAN_3D_COLORS.light;
+  const rampMat = new THREE.MeshStandardMaterial({
+    color: toThreeColor(palette.wallBody),
+    roughness: 0.72,
+    metalness: 0.08,
+  });
+  const topFaceMat = new THREE.MeshStandardMaterial({
+    color: toThreeColor(palette.floor),
+    roughness: 0.78,
+    metalness: 0.06,
+  });
+  const group = new THREE.Group();
+  addStairGroup(group, stair, floorBaseY, rampMat, topFaceMat);
+  return group;
+}
+
 function addCutawayWallSegment(params: {
   parent: THREE.Group;
   seg: FloorStructureSegment2D;
@@ -443,8 +574,6 @@ function addCutawayWallSegment(params: {
     }
 
     const op = span.opening;
-    const frameT = 0.06;
-    const frameD = t + 0.04;
 
     if (op.kind === "door") {
       const doorH = STANDARD_DOOR_HEIGHT;
@@ -458,18 +587,7 @@ function addCutawayWallSegment(params: {
         upperWallMat,
         true,
       );
-
-      // Door frame (left, right, top header — open at bottom to floor)
-      addBox(
-        frameT,
-        doorH,
-        frameD,
-        span.start + frameT / 2,
-        doorH / 2,
-        frameMat,
-      );
-      addBox(frameT, doorH, frameD, span.end - frameT / 2, doorH / 2, frameMat);
-      addBox(spanW, frameT, frameD, spanX, doorH - frameT / 2, frameMat);
+      addOpeningFrame(wg, "door", spanW, spanX, t, frameMat, glassMat);
     } else {
       // Window: sill = 1.10m, height = 1.10m, top aligned at 2.20m
       const sillH = STANDARD_WINDOW_SILL_HEIGHT;
@@ -497,34 +615,7 @@ function addCutawayWallSegment(params: {
         upperWallMat,
         true,
       );
-
-      // Full 4-sided window frame + glass — ALWAYS visible
-      addBox(
-        frameT,
-        winH,
-        frameD,
-        span.start + frameT / 2,
-        sillH + winH / 2,
-        frameMat,
-      );
-      addBox(
-        frameT,
-        winH,
-        frameD,
-        span.end - frameT / 2,
-        sillH + winH / 2,
-        frameMat,
-      );
-      addBox(spanW, frameT, frameD, spanX, sillH + frameT / 2, frameMat);
-      addBox(spanW, frameT, frameD, spanX, topY - frameT / 2, frameMat);
-      addBox(
-        Math.max(0.05, spanW - frameT * 2),
-        Math.max(0.05, winH - frameT * 2),
-        0.02,
-        spanX,
-        sillH + winH / 2,
-        glassMat,
-      );
+      addOpeningFrame(wg, "window", spanW, spanX, t, frameMat, glassMat);
     }
   }
 
