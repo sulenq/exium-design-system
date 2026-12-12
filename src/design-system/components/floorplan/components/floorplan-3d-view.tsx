@@ -2,6 +2,7 @@
 
 import { IconButton } from "@/design-system/components/button/button/button";
 import { Floorplan3DStructureToolbar } from "@/design-system/components/floorplan/components/floorplan-3d-structure-toolbar";
+import { FloorplanCompass } from "@/design-system/components/floorplan/components/floorplan-compass";
 import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
 import { DEFAULT_GRID_SNAP_STEP } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import type {
@@ -106,6 +107,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     activeTool = "select",
     onSelectTool,
     openingWidth = 0.9,
+    northAngleDeg = 0,
+    onNorthAngleChange,
   } = props;
 
   // Stores & Hooks
@@ -138,6 +141,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
   // States
   const [selectedStructure, setSelectedStructure] =
     useState<SelectedStructureItem | null>(null);
+  const [cameraAzimuthDeg, setCameraAzimuthDeg] = useState(0);
   const [wallVisibility, setWallVisibility] = useState<
     "full" | "transparent" | "none"
   >("full");
@@ -340,7 +344,23 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       });
     };
 
-    controls.addEventListener("change", requestRender);
+    let lastAzimuthDeg = 0;
+    const handleControlsChange = () => {
+      requestRender();
+      const azDeg = Math.round(
+        (Math.atan2(
+          camera.position.x - controls.target.x,
+          camera.position.z - controls.target.z,
+        ) *
+          180) /
+          Math.PI,
+      );
+      if (azDeg !== lastAzimuthDeg) {
+        lastAzimuthDeg = azDeg;
+        setCameraAzimuthDeg(azDeg);
+      }
+    };
+    controls.addEventListener("change", handleControlsChange);
 
     // Raycasting & Sims-lite direct drag state
     const raycaster = new THREE.Raycaster();
@@ -1559,6 +1579,15 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             />
           </Box>
         )}
+
+      {/* Bottom-Left Compass */}
+      <Box pos={"absolute"} bottom={3} left={3} zIndex={10}>
+        <FloorplanCompass
+          northAngleDeg={northAngleDeg}
+          cameraAzimuthDeg={cameraAzimuthDeg}
+          onNorthAngleChange={onNorthAngleChange}
+        />
+      </Box>
 
       {/* Bottom Floating 3D Control Dock (Separated Glass Containers) */}
       <HStack
