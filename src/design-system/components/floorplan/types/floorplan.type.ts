@@ -239,6 +239,8 @@ export type Floorplan2DViewProps = {
   onPlaceObject: (type: string, coords: { x: number; z: number }) => void;
   onMoveObject: (objectId: string, coords: { x: number; z: number }) => void;
   onUndoStructure?: () => void;
+  northAngleDeg?: number;
+  onNorthAngleChange?: (nextDeg: number) => void;
 };
 
 export type Floorplan3DViewProps = {
@@ -264,6 +266,8 @@ export type Floorplan3DViewProps = {
   activeTool?: Floorplan2DTool;
   onSelectTool?: (tool: Floorplan2DTool) => void;
   openingWidth?: number;
+  northAngleDeg?: number;
+  onNorthAngleChange?: (nextDeg: number) => void;
 };
 
 export type FloorplanPaletteProps = {
@@ -358,4 +362,10 @@ export type WallSnapMatch = {
   rotY: number;
   angleDeg: number;
   offsetRatio: number;
+};
+
+export type FloorplanCompassProps = {
+  northAngleDeg: number;
+  cameraAzimuthDeg?: number;
+  onNorthAngleChange?: (nextDeg: number) => void;
 };

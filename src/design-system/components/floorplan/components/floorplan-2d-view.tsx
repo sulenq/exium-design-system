@@ -8,6 +8,7 @@ import { P } from "@/design-system/components/typography/p/p";
 import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
 import { t } from "@/shared/libs/i18n";
 import { Floorplan3DStructureToolbar } from "@/design-system/components/floorplan/components/floorplan-3d-structure-toolbar";
+import { FloorplanCompass } from "@/design-system/components/floorplan/components/floorplan-compass";
 import { FloorplanLegend } from "@/design-system/components/floorplan/components/floorplan-legend";
 import {
   DEFAULT_DOOR_WIDTH,
@@ -119,6 +120,8 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     onPlaceObject,
     onMoveObject,
     stairwellHoles = [],
+    northAngleDeg = 0,
+    onNorthAngleChange,
   } = props;
 
   // Refs
@@ -1371,6 +1374,14 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           />
         </Box>
       )}
+
+      {/* Bottom-Left Compass */}
+      <Box pos={"absolute"} bottom={3} left={3} zIndex={10}>
+        <FloorplanCompass
+          northAngleDeg={northAngleDeg}
+          onNorthAngleChange={onNorthAngleChange}
+        />
+      </Box>
 
       {/* Bottom-Right Legend */}
       <Box pos={"absolute"} bottom={3} right={3} zIndex={5}>

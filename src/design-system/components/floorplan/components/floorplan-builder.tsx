@@ -84,6 +84,7 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
     null,
   );
   const [openingWidth] = useState(DEFAULT_DOOR_WIDTH);
+  const [northAngleDeg, setNorthAngleDeg] = useState(0);
   const [undoStack, setUndoStack] = useState<
     Array<{ floors: FloorPlanData[]; objects: PlacedFloorplanObject[] }>
   >([]);
@@ -452,6 +453,8 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
               onPlaceObject={handlePlaceObject2D}
               onMoveObject={handleMoveObject2D}
               onUndoStructure={handleUndoStructure}
+              northAngleDeg={northAngleDeg}
+              onNorthAngleChange={setNorthAngleDeg}
             />
           )}
 
@@ -477,6 +480,8 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
               activeTool={activeTool}
               onSelectTool={setActiveTool}
               openingWidth={openingWidth}
+              northAngleDeg={northAngleDeg}
+              onNorthAngleChange={setNorthAngleDeg}
             />
           )}
 
