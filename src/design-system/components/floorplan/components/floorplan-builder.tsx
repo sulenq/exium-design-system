@@ -85,6 +85,7 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
   );
   const [openingWidth] = useState(DEFAULT_DOOR_WIDTH);
   const [northAngleDeg, setNorthAngleDeg] = useState(0);
+  const [isHammerMode, setIsHammerMode] = useState(false);
   const [undoStack, setUndoStack] = useState<
     Array<{ floors: FloorPlanData[]; objects: PlacedFloorplanObject[] }>
   >([]);
@@ -387,8 +388,31 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
         onCommitObjects={commitObjects}
         onFloorChange={handleFloorChange}
         onPrint={print}
-        onToggleViewOnly={toggleViewOnly}
+        onToggleViewOnly={(next) => {
+          if (next) setIsHammerMode(false);
+          toggleViewOnly(next);
+        }}
         onViewModeChange={setViewMode}
+        isHammerMode={isHammerMode && !isViewOnly}
+        onToggleHammer={(next) => {
+          setIsHammerMode(next);
+          if (next) {
+            setActivePlacementType(null);
+            selectObject(null);
+          }
+        }}
+        onBulldozeFloor={() => {
+          setUndoStack((prev) => [...prev.slice(-19), { floors, objects }]);
+          const nextFloors = floors.map((f) =>
+            f.id === activeFloor.id ? { ...f, segments: [], stairs: [] } : f,
+          );
+          const nextObjects = objects.filter(
+            (o) => o.floorId !== activeFloor.id,
+          );
+          commitFloors(nextFloors, false);
+          commitObjects(nextObjects, false);
+          selectObject(null);
+        }}
       />
 
       {/* Main Content Area: Optional Left Palette + Canvas */}
@@ -455,6 +479,8 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
               onUndoStructure={handleUndoStructure}
               northAngleDeg={northAngleDeg}
               onNorthAngleChange={setNorthAngleDeg}
+              isHammerMode={isHammerMode && !isViewOnly}
+              onDeleteObject={handleDeleteObject}
             />
           )}
 
@@ -482,6 +508,8 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
               openingWidth={openingWidth}
               northAngleDeg={northAngleDeg}
               onNorthAngleChange={setNorthAngleDeg}
+              isHammerMode={isHammerMode && !isViewOnly}
+              onDeleteObject={handleDeleteObject}
             />
           )}
 

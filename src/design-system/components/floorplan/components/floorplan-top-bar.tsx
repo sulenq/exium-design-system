@@ -18,7 +18,9 @@ import { t } from "@/shared/libs/i18n";
 import {
   ArrowCircleDownIcon,
   ArrowCircleUpIcon,
+  BulldozerIcon,
   EyeIcon,
+  HammerIcon,
   PrinterIcon,
 } from "@phosphor-icons/react";
 
@@ -42,6 +44,9 @@ export const FloorplanTopBar = (props: FloorplanTopBarProps) => {
     onPrint,
     onToggleViewOnly,
     onViewModeChange,
+    isHammerMode = false,
+    onToggleHammer,
+    onBulldozeFloor,
   } = props;
 
   return (
@@ -166,6 +171,33 @@ export const FloorplanTopBar = (props: FloorplanTopBarProps) => {
             <AppIcon icon={PrinterIcon} />
             {t["floorplan.print"]()}
           </Button>
+        )}
+
+        {hasAnyEditPermission && !isViewOnly && (
+          <HStack gap={1} align={"center"}>
+            <IconButton
+              size={"xs"}
+              variant={isHammerMode ? "solid" : "outline"}
+              colorPalette={isHammerMode ? "red" : undefined}
+              aria-pressed={isHammerMode}
+              aria-label={"Hammer"}
+              tooltip={"Hammer (klik untuk hapus)"}
+              onClick={() => onToggleHammer?.(!isHammerMode)}
+            >
+              <AppIcon icon={HammerIcon} />
+            </IconButton>
+
+            <IconButton
+              size={"xs"}
+              variant={"outline"}
+              colorPalette={"red"}
+              aria-label={"Bulldoze"}
+              tooltip={"Bulldoze lantai aktif"}
+              onClick={() => onBulldozeFloor?.()}
+            >
+              <AppIcon icon={BulldozerIcon} />
+            </IconButton>
+          </HStack>
         )}
 
         {hasAnyEditPermission && (
