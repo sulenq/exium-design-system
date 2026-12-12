@@ -35,7 +35,7 @@ const FLOORPLAN_3D_COLORS = {
     stairwellHole: "#5c5c5cff",
     floor: "#989898",
     stairFace: "#727579ff",
-    stairStepLine: "#334155",
+    stairStepLine: "#45474aff",
   },
   dark: {
     wallTopCap: "#6a717a",
@@ -45,7 +45,7 @@ const FLOORPLAN_3D_COLORS = {
     stairwellHole: "#424242ff",
     floor: "#3a3e44",
     stairFace: "#30363bff",
-    stairStepLine: "#111827",
+    stairStepLine: "#1d1e20ff",
   },
 } as const;
 
