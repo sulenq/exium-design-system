@@ -16,8 +16,8 @@ import { P } from "@/design-system/components/typography/p/p";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
 import {
-  CaretDownIcon,
-  CaretUpIcon,
+  ArrowCircleDownIcon,
+  ArrowCircleUpIcon,
   CubeIcon,
   EyeIcon,
   MapTrifoldIcon,
@@ -89,7 +89,7 @@ export const FloorplanTopBar = (props: FloorplanTopBarProps) => {
                 onSelectFloor(sortedFloors[activeFloorIndex - 1].id)
               }
             >
-              <AppIcon icon={CaretDownIcon} />
+              <AppIcon icon={ArrowCircleDownIcon} />
             </IconButton>
 
             <IconButton
@@ -102,7 +102,7 @@ export const FloorplanTopBar = (props: FloorplanTopBarProps) => {
                 onSelectFloor(sortedFloors[activeFloorIndex + 1].id)
               }
             >
-              <AppIcon icon={CaretUpIcon} />
+              <AppIcon icon={ArrowCircleUpIcon} />
             </IconButton>
           </Group>
         )}
