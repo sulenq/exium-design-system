@@ -29,6 +29,7 @@ import {
 } from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
 import {
   appendOpeningToFloor,
+  appendSegmentToFloor,
   appendStairToFloor,
   toolToStairShape,
 } from "@/design-system/components/floorplan/utils/floorplan-structure-actions.utils";
@@ -485,23 +486,18 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       );
 
       if (len >= MIN_SEGMENT_LENGTH) {
-        const nextSeg = {
-          id: `seg-${crypto.randomUUID().slice(0, 8)}`,
-          kind: activeTool,
-          x1: draftStart.x,
-          z1: draftStart.z,
-          x2: snapped.x,
-          z2: snapped.z,
-          openings: [],
-        };
-        onFloorChange({
-          ...floor,
-          segments: [...floor.segments, nextSeg],
-        });
-        setDraftStart(snapped);
-      } else {
-        setDraftStart(null);
+        onFloorChange(
+          appendSegmentToFloor(
+            floor,
+            activeTool,
+            draftStart.x,
+            draftStart.z,
+            snapped.x,
+            snapped.z,
+          ),
+        );
       }
+      setDraftStart(null);
       return;
     }
 

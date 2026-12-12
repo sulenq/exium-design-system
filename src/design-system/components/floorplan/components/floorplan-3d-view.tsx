@@ -21,10 +21,7 @@ import {
   updateFloorDragIndicator,
 } from "@/design-system/components/floorplan/utils/floorplan-3d-ghost.utils";
 import { buildPlacedObjectGroup } from "@/design-system/components/floorplan/utils/floorplan-3d-object.utils";
-import {
-  addExposedRoofSlabs,
-  buildFloorStructureGroup,
-} from "@/design-system/components/floorplan/utils/floorplan-3d-structure.utils";
+import { buildFloorStructureGroup } from "@/design-system/components/floorplan/utils/floorplan-3d-structure.utils";
 import {
   getStairIndicatorTransform,
   isHoveringPlacementStructure,
@@ -1039,10 +1036,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           stairwellHoles:
             isActive || isOneBelow ? getStairwellHolesForFloor(fl, floors) : [],
         });
-      if (!isActive) {
-        const upperFloor = visibleFloors.find((u) => u.level === fl.level + 1);
-        addExposedRoofSlabs(group, fl, upperFloor, isDark);
-      }
       group.position.y = fl.elevationY;
       if (!isActive) {
         group.scale.y = 0.97;
