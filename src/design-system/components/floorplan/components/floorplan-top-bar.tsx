@@ -63,6 +63,7 @@ export const FloorplanTopBar = (props: FloorplanTopBarProps) => {
             <FocusSelectInput
               modalKey={"floorplan-floor-select"}
               size={"sm"}
+              clearable={false}
               options={floors.map((fl) => ({
                 value: fl.id,
                 label: `Lt.${fl.level} - ${fl.name}`,
