@@ -13,6 +13,7 @@ import type {
   FloorStair2D,
   Floorplan2DTool,
   SelectedStructureItem,
+  WallBoxSize,
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import {
   buildOpeningModelOnly,
@@ -309,6 +310,7 @@ export function buildStructureHoverGhostGroup(params: {
   rawX: number;
   rawZ: number;
   preferredSegId?: string;
+  wallBoxSize?: WallBoxSize;
   isDark: boolean;
 }): {
   group: THREE.Group;
@@ -322,7 +324,17 @@ export function buildStructureHoverGhostGroup(params: {
     showArrow?: boolean;
   };
 } | null {
-  const { tool, floor, x, z, rawX, rawZ, preferredSegId, isDark } = params;
+  const {
+    tool,
+    floor,
+    x,
+    z,
+    rawX,
+    rawZ,
+    preferredSegId,
+    wallBoxSize = { width: 4, depth: 4 },
+    isDark,
+  } = params;
   const elev = floor.elevationY;
 
   if (tool === "wall" || tool === "fence") {
@@ -340,6 +352,43 @@ export function buildStructureHoverGhostGroup(params: {
     dot.position.set(x, elev + h / 2, z);
     grp.add(dot);
     return { group: grp };
+  }
+
+  if (tool === "wall-box") {
+    const w = Math.max(1, wallBoxSize.width);
+    const d = Math.max(1, wallBoxSize.depth);
+    const h = STANDARD_WALL_HEIGHT;
+    const t = STANDARD_WALL_THICKNESS;
+    const grp = new THREE.Group();
+    const mat = new THREE.MeshStandardMaterial({
+      color: 0x22c55e,
+      transparent: true,
+      opacity: 0.45,
+      depthWrite: false,
+    });
+    const sides = [
+      { bw: w + t, bd: t, px: x, pz: z - d / 2 },
+      { bw: w + t, bd: t, px: x, pz: z + d / 2 },
+      { bw: t, bd: Math.max(0.1, d - t), px: x - w / 2, pz: z },
+      { bw: t, bd: Math.max(0.1, d - t), px: x + w / 2, pz: z },
+    ];
+    for (const s of sides) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(s.bw, h, s.bd), mat);
+      m.position.set(s.px, elev + h / 2, s.pz);
+      grp.add(m);
+    }
+    return {
+      group: grp,
+      indicator: {
+        x,
+        y: elev + 0.025,
+        z,
+        rotY: 0,
+        w,
+        d,
+        showArrow: false,
+      },
+    };
   }
 
   if (tool === "door" || tool === "window") {

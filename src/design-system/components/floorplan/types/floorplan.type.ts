@@ -10,12 +10,18 @@ export type FloorplanLegendColorBy = "status" | "category";
 export type Floorplan2DTool =
   | "select"
   | "wall"
+  | "wall-box"
   | "door"
   | "window"
   | "fence"
   | "stair"
   | "stair-l"
   | "stair-u";
+
+export type WallBoxSize = {
+  width: number;
+  depth: number;
+};
 
 export type StructureSegmentKind = "wall" | "fence";
 export type WallOpeningKind = "door" | "window";
@@ -243,6 +249,7 @@ export type Floorplan2DViewProps = {
   onNorthAngleChange?: (nextDeg: number) => void;
   isHammerMode?: boolean;
   onDeleteObject?: (objectId: string) => void;
+  wallBoxSize?: WallBoxSize;
 };
 
 export type Floorplan3DViewProps = {
@@ -272,6 +279,7 @@ export type Floorplan3DViewProps = {
   onNorthAngleChange?: (nextDeg: number) => void;
   isHammerMode?: boolean;
   onDeleteObject?: (objectId: string) => void;
+  wallBoxSize?: WallBoxSize;
 };
 
 export type FloorplanPaletteProps = {
@@ -285,6 +293,8 @@ export type FloorplanPaletteProps = {
   is2DView?: boolean;
   activeTab?: "objects" | "structure";
   onTabChange?: (tab: "objects" | "structure") => void;
+  wallBoxSize?: WallBoxSize;
+  onWallBoxSizeChange?: (next: WallBoxSize) => void;
 };
 
 export type FloorplanObjectToolbarProps = {

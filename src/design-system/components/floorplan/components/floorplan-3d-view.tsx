@@ -36,6 +36,7 @@ import {
   appendOpeningToFloor,
   appendSegmentToFloor,
   appendStairToFloor,
+  appendWallBoxToFloor,
   deleteStructureFromFloor,
   findStructureAtPoint,
   getOpeningIndicatorTransform,
@@ -111,6 +112,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     onNorthAngleChange,
     isHammerMode = false,
     onDeleteObject,
+    wallBoxSize = { width: 4, depth: 4 },
   } = props;
 
   // Stores & Hooks
@@ -219,6 +221,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     selectedStructure,
     isHammerMode,
     onDeleteObject,
+    wallBoxSize,
   });
 
   useEffect(() => {
@@ -260,6 +263,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       selectedStructure,
       isHammerMode,
       onDeleteObject,
+      wallBoxSize,
     };
   });
 
@@ -573,8 +577,9 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           return;
         }
 
-        // Door, window, and stair placement happen on pointerUp (click)
+        // Door, window, wall-box, and stair placement happen on pointerUp (click)
         if (
+          cur.activeTool === "wall-box" ||
           cur.activeTool === "door" ||
           cur.activeTool === "window" ||
           cur.activeTool === "stair" ||
@@ -951,6 +956,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             rawX: target.rawX,
             rawZ: target.rawZ,
             preferredSegId: target.preferredSegId,
+            wallBoxSize: cur.wallBoxSize,
             isDark: cur.isDark,
           });
           clearGroupChildren(ghostRoot);
@@ -1237,6 +1243,22 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         cur.activeTool !== "select" &&
         cur.onFloorChange
       ) {
+        if (cur.activeTool === "wall-box") {
+          const pt = raycastFloorPt(e);
+          if (pt) {
+            cur.onFloorChange(
+              appendWallBoxToFloor(
+                cur.activeFloor,
+                pt.x,
+                pt.z,
+                cur.wallBoxSize.width,
+                cur.wallBoxSize.depth,
+              ),
+            );
+          }
+          return;
+        }
+
         if (cur.activeTool === "door" || cur.activeTool === "window") {
           const target = resolveOpeningTargetAtPointer(
             e,

@@ -14,6 +14,7 @@ import { NumberInput } from "@/design-system/components/input/number-input/numbe
 import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { P } from "@/design-system/components/typography/p/p";
 import { useThemeStore } from "@/design-system/stores/theme-store";
+import { t } from "@/shared/libs/i18n";
 import { ArrowClockwiseIcon, TrashIcon, XIcon } from "@phosphor-icons/react";
 
 export const Floorplan3DStructureToolbar = (
@@ -72,7 +73,7 @@ export const Floorplan3DStructureToolbar = (
             stairShapeSelected === "u-shape") && (
             <HStack gap={1} align={"center"} px={1}>
               <P fontSize={"xs"} color={"fg.muted"}>
-                {"P"}
+                {t["floorplan.dim_length"]()}
               </P>
               <NumberInput
                 size={"xs"}

@@ -127,6 +127,32 @@ export function appendSegmentToFloor(
   };
 }
 
+export function appendWallBoxToFloor(
+  floor: FloorPlanData,
+  centerX: number,
+  centerZ: number,
+  width: number,
+  depth: number,
+): FloorPlanData {
+  const w = Math.max(1, width);
+  const d = Math.max(1, depth);
+  const x1 = centerX - w / 2;
+  const x2 = centerX + w / 2;
+  const z1 = centerZ - d / 2;
+  const z2 = centerZ + d / 2;
+  const prefix = `wall-${crypto.randomUUID().slice(0, 8)}`;
+  return {
+    ...floor,
+    segments: [
+      ...floor.segments,
+      { id: `${prefix}-n`, kind: "wall", x1, z1, x2, z2: z1 },
+      { id: `${prefix}-e`, kind: "wall", x1: x2, z1, x2, z2 },
+      { id: `${prefix}-s`, kind: "wall", x1: x2, z1: z2, x2: x1, z2 },
+      { id: `${prefix}-w`, kind: "wall", x1, z1: z2, x2: x1, z2: z1 },
+    ],
+  };
+}
+
 export function appendOpeningToFloor(
   floor: FloorPlanData,
   kind: WallOpeningKind,
