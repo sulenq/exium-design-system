@@ -12,6 +12,7 @@ import type {
   FloorPlanData,
   FloorStair2D,
   Floorplan2DTool,
+  SelectedStructureItem,
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import {
   buildOpeningModelOnly,
@@ -67,6 +68,52 @@ export function clearGroupChildren(group: THREE.Group): void {
   while (group.children.length > 0) {
     group.remove(group.children[0]);
   }
+}
+
+export function setStructureItemVisible(
+  structureRoot: THREE.Object3D,
+  key: "stairId" | "openingId",
+  id: string,
+  visible: boolean,
+): void {
+  structureRoot.traverse((child) => {
+    if (child.userData?.[key] === id) {
+      child.visible = visible;
+    }
+  });
+}
+
+export function raycastStructureFromMeshes(
+  raycaster: THREE.Raycaster,
+  structureRoot: THREE.Object3D,
+  activeFloorId: string,
+): SelectedStructureItem | null {
+  const activeFloorGroup = structureRoot.children.find(
+    (c) => c.userData?.floorId === activeFloorId,
+  );
+  if (!activeFloorGroup) return null;
+
+  const hits = raycaster.intersectObjects(activeFloorGroup.children, true);
+  for (const hit of hits) {
+    let cur: THREE.Object3D | null = hit.object;
+    while (cur && cur !== activeFloorGroup) {
+      if (cur.userData?.openingId && cur.userData?.segmentId) {
+        return {
+          kind: "opening",
+          id: cur.userData.openingId as string,
+          parentId: cur.userData.segmentId as string,
+        };
+      }
+      if (cur.userData?.stairId) {
+        return { kind: "stair", id: cur.userData.stairId as string };
+      }
+      if (cur.userData?.segmentId) {
+        return { kind: "segment", id: cur.userData.segmentId as string };
+      }
+      cur = cur.parent;
+    }
+  }
+  return null;
 }
 
 export function buildSegmentDrawGhostGroup(params: {
@@ -179,13 +226,23 @@ export function updateFloorDragIndicator(
     rotY: number;
     w?: number;
     d?: number;
+    showArrow?: boolean;
   },
 ): void {
   const w = opts.w ?? 0.92;
   const d = opts.d ?? 0.92;
+  const showArrow = opts.showArrow ?? true;
   indicator.visible = true;
   indicator.position.set(opts.x, opts.y, opts.z);
   indicator.rotation.y = opts.rotY;
+
+  const caret = indicator.getObjectByName("indicator-caret") as
+    | THREE.Mesh
+    | undefined;
+  if (caret) {
+    caret.visible = showArrow;
+    caret.position.z = d / 2;
+  }
 
   if (
     Math.abs((indicator.userData.lastW as number) - w) > 0.01 ||
@@ -194,15 +251,9 @@ export function updateFloorDragIndicator(
     const sq = indicator.getObjectByName("indicator-square") as
       | THREE.Mesh
       | undefined;
-    const caret = indicator.getObjectByName("indicator-caret") as
-      | THREE.Mesh
-      | undefined;
     if (sq) {
       sq.geometry.dispose();
       sq.geometry = buildIndicatorSquareGeo(w, d);
-    }
-    if (caret) {
-      caret.position.z = d / 2;
     }
     indicator.userData.lastW = w;
     indicator.userData.lastD = d;
@@ -226,6 +277,7 @@ export function buildStructureHoverGhostGroup(params: {
     rotY: number;
     w: number;
     d: number;
+    showArrow?: boolean;
   };
 } | null {
   const { tool, floor, x, z, rawX, rawZ, isDark } = params;
@@ -266,6 +318,7 @@ export function buildStructureHoverGhostGroup(params: {
         rotY,
         w: tool === "door" ? DEFAULT_DOOR_WIDTH : DEFAULT_WINDOW_WIDTH,
         d: STANDARD_WALL_THICKNESS + 0.16,
+        showArrow: false,
       },
     };
   }
@@ -277,6 +330,44 @@ export function buildStructureHoverGhostGroup(params: {
   }
 
   return null;
+}
+
+export function buildOpeningDragGhostGroup(params: {
+  kind: "door" | "window";
+  x: number;
+  elevationY: number;
+  z: number;
+  rotY: number;
+  isDark: boolean;
+}): {
+  group: THREE.Group;
+  indicator: {
+    x: number;
+    y: number;
+    z: number;
+    rotY: number;
+    w: number;
+    d: number;
+    showArrow: boolean;
+  };
+} {
+  const { kind, x, elevationY, z, rotY, isDark } = params;
+  const model = buildOpeningModelOnly(kind, isDark);
+  model.position.set(x, elevationY, z);
+  model.rotation.y = rotY;
+  applyGhostMaterial(model, { opacity: 0.6 });
+  return {
+    group: model,
+    indicator: {
+      x,
+      y: elevationY + 0.025,
+      z,
+      rotY,
+      w: kind === "door" ? DEFAULT_DOOR_WIDTH : DEFAULT_WINDOW_WIDTH,
+      d: STANDARD_WALL_THICKNESS + 0.16,
+      showArrow: false,
+    },
+  };
 }
 
 export function buildStairDragGhostGroup(

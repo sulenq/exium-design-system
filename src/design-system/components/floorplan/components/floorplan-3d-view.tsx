@@ -6,31 +6,38 @@ import { DEFAULT_GRID_SNAP_STEP } from "@/design-system/components/floorplan/con
 import type {
   FloorPlanData,
   FloorStair2D,
-  FloorStairShape,
   Floorplan3DViewProps,
   FloorplanObjectTemplate,
   PlacedFloorplanObject,
+  SelectedStructureItem,
   SnapSurfaceResult,
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import {
+  buildOpeningDragGhostGroup,
   buildSegmentDrawGhostGroup,
   buildStairDragGhostGroup,
   buildStructureHoverGhostGroup,
   clearGroupChildren,
   createFloorDragIndicator,
+  raycastStructureFromMeshes,
+  setStructureItemVisible,
   updateFloorDragIndicator,
 } from "@/design-system/components/floorplan/utils/floorplan-3d-ghost.utils";
 import { buildPlacedObjectGroup } from "@/design-system/components/floorplan/utils/floorplan-3d-object.utils";
 import { buildFloorStructureGroup } from "@/design-system/components/floorplan/utils/floorplan-3d-structure.utils";
 import {
   getStairIndicatorTransform,
-  isHoveringPlacementStructure,
   translateStair,
 } from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
 import {
   appendOpeningToFloor,
   appendSegmentToFloor,
   appendStairToFloor,
+  deleteStructureFromFloor,
+  findStructureAtPoint,
+  getOpeningIndicatorTransform,
+  getSegmentIndicatorTransform,
+  moveOpeningOnFloor,
   resolveWallSnap,
   toolToStairShape,
 } from "@/design-system/components/floorplan/utils/floorplan-structure-actions.utils";
@@ -127,8 +134,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
   } | null>(null);
 
   // States
-  const [stairShape, setStairShape] = useState<FloorStairShape>("straight");
-  const [selectedStairId, setSelectedStairId] = useState<string | null>(null);
+  const [selectedStructure, setSelectedStructure] =
+    useState<SelectedStructureItem | null>(null);
   const [wallVisibility, setWallVisibility] = useState<
     "full" | "transparent" | "none"
   >("full");
@@ -152,11 +159,29 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     [floors, activeFloorId],
   );
 
-  const selectedStair = useMemo(
-    () =>
-      (activeFloor?.stairs ?? []).find((s) => s.id === selectedStairId) ?? null,
-    [activeFloor, selectedStairId],
-  );
+  const selectedSegment = useMemo(() => {
+    if (selectedStructure?.kind !== "segment" || !activeFloor) return null;
+    return (
+      activeFloor.segments.find((s) => s.id === selectedStructure.id) ?? null
+    );
+  }, [activeFloor, selectedStructure]);
+
+  const selectedOpening = useMemo(() => {
+    if (selectedStructure?.kind !== "opening" || !activeFloor) return null;
+    const seg = activeFloor.segments.find(
+      (s) => s.id === selectedStructure.parentId,
+    );
+    const op = (seg?.openings ?? []).find((o) => o.id === selectedStructure.id);
+    return seg && op ? { opening: op, segmentId: seg.id } : null;
+  }, [activeFloor, selectedStructure]);
+
+  const selectedStair = useMemo(() => {
+    if (selectedStructure?.kind !== "stair" || !activeFloor) return null;
+    return (
+      (activeFloor.stairs ?? []).find((s) => s.id === selectedStructure.id) ??
+      null
+    );
+  }, [activeFloor, selectedStructure]);
 
   const templateMap = useMemo(() => {
     const m = new Map<string, FloorplanObjectTemplate>();
@@ -183,8 +208,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     activeTool,
     onSelectTool,
     openingWidth,
-    stairShape,
-    selectedStairId,
+    selectedStructure,
   });
 
   useEffect(() => {
@@ -207,8 +231,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       activeTool,
       onSelectTool,
       openingWidth,
-      stairShape,
-      selectedStairId,
+      selectedStructure,
     };
   });
 
@@ -407,6 +430,14 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       lastDx: number;
       lastDz: number;
     } | null = null;
+    let draggingOpening: {
+      kind: "door" | "window";
+      openingId: string;
+      origSegId: string;
+      targetSegId: string;
+      offsetRatio: number;
+      moved: boolean;
+    } | null = null;
     const _planeHit = new THREE.Vector3();
     const raycastFloorPt = (e: PointerEvent) => {
       const cur = propsRef.current;
@@ -425,6 +456,22 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         rawX: _planeHit.x,
         rawZ: _planeHit.z,
       };
+    };
+
+    const pickStructureAtEvent = (
+      e: PointerEvent,
+      floor: FloorPlanData,
+      structureRootObj: THREE.Object3D,
+    ) => {
+      const pt = raycastFloorPt(e);
+      const meshHit = raycastStructureFromMeshes(
+        raycaster,
+        structureRootObj,
+        floor.id,
+      );
+      const hit =
+        meshHit ?? (pt ? findStructureAtPoint(floor, pt.rawX, pt.rawZ) : null);
+      return { hit, pt };
     };
 
     const onPointerDown = (e: PointerEvent) => {
@@ -469,25 +516,23 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         }
 
         if (cur.activeTool === "select") {
-          const pt = raycastFloorPt(e);
-          if (pt) {
-            const hitStair = (cur.activeFloor.stairs ?? []).find((st) => {
-              const pts = st.points ?? [
-                { x: st.x1, z: st.z1 },
-                { x: st.x2, z: st.z2 },
-              ];
-              const xs = pts.map((p) => p.x);
-              const zs = pts.map((p) => p.z);
-              const pad = 0.7;
-              return (
-                pt.rawX >= Math.min(...xs) - pad &&
-                pt.rawX <= Math.max(...xs) + pad &&
-                pt.rawZ >= Math.min(...zs) - pad &&
-                pt.rawZ <= Math.max(...zs) + pad
-              );
-            });
+          const { hit, pt } = pickStructureAtEvent(
+            e,
+            cur.activeFloor,
+            eng.structureRoot,
+          );
+          const isAlreadySelected =
+            hit !== null &&
+            cur.selectedStructure?.kind === hit.kind &&
+            cur.selectedStructure.id === hit.id;
+          if (!isAlreadySelected || !hit) {
+            return;
+          }
+          if (hit.kind === "stair" && pt) {
+            const hitStair = (cur.activeFloor.stairs ?? []).find(
+              (s) => s.id === hit.id,
+            );
             if (hitStair) {
-              setSelectedStairId(hitStair.id);
               controls.enabled = false;
               renderer.domElement.style.cursor = "grabbing";
               draggingStair = {
@@ -498,10 +543,26 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
                 lastDx: 0,
                 lastDz: 0,
               };
-              return;
             }
-            setSelectedStairId(null);
+          } else if (hit.kind === "opening") {
+            const seg = cur.activeFloor.segments.find(
+              (s) => s.id === hit.parentId,
+            );
+            const op = (seg?.openings ?? []).find((o) => o.id === hit.id);
+            if (seg && op) {
+              controls.enabled = false;
+              renderer.domElement.style.cursor = "grabbing";
+              draggingOpening = {
+                kind: op.kind,
+                openingId: op.id,
+                origSegId: seg.id,
+                targetSegId: seg.id,
+                offsetRatio: op.offsetRatio,
+                moved: false,
+              };
+            }
           }
+          return;
         }
       }
 
@@ -559,6 +620,41 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         return;
       }
 
+      if (draggingOpening) {
+        const pt = raycastFloorPt(e);
+        const cur = propsRef.current;
+        if (pt && cur.activeFloor) {
+          const snap = resolveWallSnap(cur.activeFloor, pt.rawX, pt.rawZ, 1.5);
+          if (snap) {
+            draggingOpening.targetSegId = snap.segId;
+            draggingOpening.offsetRatio = snap.offsetRatio;
+            draggingOpening.moved = true;
+            const eng = engineRef.current;
+            if (eng) {
+              setStructureItemVisible(
+                eng.structureRoot,
+                "openingId",
+                draggingOpening.openingId,
+                false,
+              );
+            }
+            const res = buildOpeningDragGhostGroup({
+              kind: draggingOpening.kind,
+              x: snap.x,
+              elevationY: cur.activeFloor.elevationY,
+              z: snap.z,
+              rotY: snap.rotY,
+              isDark: cur.isDark,
+            });
+            clearGroupChildren(ghostRoot);
+            ghostRoot.add(res.group);
+            updateFloorDragIndicator(dragIndicator, res.indicator);
+            requestRender();
+          }
+        }
+        return;
+      }
+
       if (draggingStair) {
         const pt = raycastFloorPt(e);
         const cur = propsRef.current;
@@ -570,6 +666,15 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             draggingStair.lastDz = dz;
             const moved = translateStair(draggingStair.stair, dx, dz);
             draggingStair.movedStair = moved;
+            const eng = engineRef.current;
+            if (eng) {
+              setStructureItemVisible(
+                eng.structureRoot,
+                "stairId",
+                draggingStair.stair.id,
+                false,
+              );
+            }
             const res = buildStairDragGhostGroup(moved, cur.isDark);
             clearGroupChildren(ghostRoot);
             ghostRoot.add(res.group);
@@ -614,22 +719,55 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           ),
         });
 
+        const origGrp = eng.objectGroups.get(draggingObj.object.id);
+        if (origGrp) origGrp.visible = false;
+
         if (snap.valid) {
           draggingObj.lastSnap = snap;
-          const grp = eng.objectGroups.get(draggingObj.object.id);
-          if (grp) {
-            grp.position.set(snap.x, snap.y, snap.z);
-            grp.rotation.y = snap.rotationY;
-          }
-          updateFloorDragIndicator(dragIndicator, {
-            x: snap.x,
-            y: cur.activeFloor.elevationY + 0.025,
-            z: snap.z,
-            rotY: snap.rotationY,
-          });
-          updateAlignmentGuides([], cur.activeFloor);
-          requestRender();
         }
+        const validChanged = lastGhostSnap?.valid !== snap.valid;
+        lastGhostSnap = snap;
+
+        if (
+          ghostRoot.children.length === 0 ||
+          lastGhostType !== draggingObj.template.type ||
+          validChanged
+        ) {
+          clearGroupChildren(ghostRoot);
+          const { group: ghostGrp } = buildPlacedObjectGroup({
+            object: {
+              ...draggingObj.object,
+              x: snap.x,
+              y: snap.y,
+              z: snap.z,
+              rotationY: snap.rotationY,
+            },
+            template: draggingObj.template,
+            isSelected: false,
+            isGhost: true,
+            isGhostValid: snap.valid,
+            isDark: cur.isDark,
+          });
+          ghostRoot.add(ghostGrp);
+          lastGhostType = draggingObj.template.type;
+        }
+
+        const activeGhost = ghostRoot.children[0];
+        if (activeGhost) {
+          activeGhost.position.set(snap.x, snap.y, snap.z);
+          activeGhost.rotation.y = snap.rotationY;
+        }
+        updateFloorDragIndicator(dragIndicator, {
+          x: snap.x,
+          y: cur.activeFloor.elevationY + 0.025,
+          z: snap.z,
+          rotY: snap.rotationY,
+        });
+        updateAlignmentGuides([], cur.activeFloor);
+        renderer.domElement.style.cursor = snap.valid
+          ? "grabbing"
+          : "not-allowed";
+        requestRender();
         return;
       }
 
@@ -744,21 +882,29 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         }
         lastGhostType = null;
         lastGhostSnap = null;
-        if (!cur.selectedObjectId && !cur.selectedStairId) {
+        if (!cur.selectedObjectId && !cur.selectedStructure) {
           dragIndicator.visible = false;
         }
         requestRender();
       }
 
-      // Hover cursor feedback over placement structures or objects
+      // Hover cursor feedback over structures or objects
       if (cur.editableStructure && cur.activeTool === "select") {
         const pt = raycastFloorPt(e);
-        const hoveringStairOrOpening = pt
-          ? isHoveringPlacementStructure(cur.activeFloor, pt.rawX, pt.rawZ)
-          : false;
-        renderer.domElement.style.cursor = hoveringStairOrOpening
-          ? "grab"
-          : "default";
+        const meshHit = raycastStructureFromMeshes(
+          raycaster,
+          eng.structureRoot,
+          cur.activeFloor.id,
+        );
+        const hit =
+          meshHit ??
+          (pt ? findStructureAtPoint(cur.activeFloor, pt.rawX, pt.rawZ) : null);
+        renderer.domElement.style.cursor =
+          hit?.kind === "stair" || hit?.kind === "opening"
+            ? "grab"
+            : hit?.kind === "segment"
+              ? "pointer"
+              : "default";
         return;
       }
 
@@ -797,10 +943,55 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         return;
       }
 
+      if (draggingOpening) {
+        const finished = draggingOpening;
+        draggingOpening = null;
+        clearGroupChildren(ghostRoot);
+        const eng = engineRef.current;
+        if (eng) {
+          setStructureItemVisible(
+            eng.structureRoot,
+            "openingId",
+            finished.openingId,
+            true,
+          );
+        }
+        controls.enabled = true;
+        renderer.domElement.style.cursor = "grab";
+        const cur = propsRef.current;
+        if (finished.moved && cur.activeFloor && cur.onFloorChange) {
+          cur.onFloorChange(
+            moveOpeningOnFloor(
+              cur.activeFloor,
+              finished.origSegId,
+              finished.openingId,
+              finished.targetSegId,
+              finished.offsetRatio,
+            ),
+          );
+          setSelectedStructure({
+            kind: "opening",
+            id: finished.openingId,
+            parentId: finished.targetSegId,
+          });
+        }
+        requestRender();
+        return;
+      }
+
       if (draggingStair) {
         const finished = draggingStair;
         draggingStair = null;
         clearGroupChildren(ghostRoot);
+        const eng = engineRef.current;
+        if (eng) {
+          setStructureItemVisible(
+            eng.structureRoot,
+            "stairId",
+            finished.stair.id,
+            true,
+          );
+        }
         controls.enabled = true;
         renderer.domElement.style.cursor = "grab";
         const cur = propsRef.current;
@@ -823,6 +1014,12 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       if (draggingObj) {
         const finished = draggingObj;
         draggingObj = null;
+        clearGroupChildren(ghostRoot);
+        lastGhostType = null;
+        lastGhostSnap = null;
+        const eng = engineRef.current;
+        const origGrp = eng?.objectGroups.get(finished.object.id);
+        if (origGrp) origGrp.visible = true;
         if (propsRef.current.selectedObjectId !== finished.object.id) {
           dragIndicator.visible = false;
         }
@@ -880,7 +1077,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               pt.z,
             );
             cur.onFloorChange(nextFloor);
-            setSelectedStairId(stair.id);
+            setSelectedStructure({ kind: "stair", id: stair.id });
             clearGroupChildren(ghostRoot);
             cur.onSelectTool?.("select");
           }
@@ -895,6 +1092,21 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         lastGhostSnap?.valid
       ) {
         cur.onPlaceObject(cur.activePlacementType, lastGhostSnap, e.shiftKey);
+        return;
+      }
+
+      // Select or deselect structure on clean tap/click (must select first before dragging)
+      if (
+        cur.editableStructure &&
+        !cur.activePlacementType &&
+        cur.activeTool === "select"
+      ) {
+        const { hit } = pickStructureAtEvent(
+          e,
+          cur.activeFloor,
+          eng.structureRoot,
+        );
+        setSelectedStructure(hit);
         return;
       }
 
@@ -933,8 +1145,13 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
 
     const setTopDownView = () => {
       const y = propsRef.current.activeFloor?.elevationY ?? 0;
-      controls.target.set(0, y, 0);
-      camera.position.set(0, y + 26, 0.01);
+      const dist = Math.max(8, camera.position.distanceTo(controls.target));
+      controls.target.y = y;
+      camera.position.set(
+        controls.target.x,
+        y + dist,
+        controls.target.z + 0.01,
+      );
       controls.update();
       requestRender();
     };
@@ -1147,7 +1364,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         z: selectedObj.z,
         rotY: selectedObj.rotationY ?? 0,
       });
-    } else if (selectedStair && activeFloor) {
+    } else if (editableStructure && selectedStair && activeFloor) {
       const ind = getStairIndicatorTransform(selectedStair);
       updateFloorDragIndicator(eng.dragIndicator, {
         x: ind.cx,
@@ -1157,6 +1374,27 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         w: ind.w,
         d: ind.d,
       });
+    } else if (editableStructure && selectedOpening && activeFloor) {
+      const seg = activeFloor.segments.find(
+        (s) => s.id === selectedOpening.segmentId,
+      );
+      if (seg) {
+        updateFloorDragIndicator(
+          eng.dragIndicator,
+          getOpeningIndicatorTransform(
+            seg,
+            selectedOpening.opening,
+            activeFloor.elevationY,
+          ),
+        );
+      } else {
+        eng.dragIndicator.visible = false;
+      }
+    } else if (editableStructure && selectedSegment && activeFloor) {
+      updateFloorDragIndicator(
+        eng.dragIndicator,
+        getSegmentIndicatorTransform(selectedSegment, activeFloor.elevationY),
+      );
     } else {
       eng.dragIndicator.visible = false;
     }
@@ -1166,7 +1404,10 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     objects,
     activeFloor,
     selectedObjectId,
+    editableStructure,
     selectedStair,
+    selectedOpening,
+    selectedSegment,
     templateMap,
     isDark,
   ]);
@@ -1224,47 +1465,38 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         </Box>
       )}
 
-      {/* 3D Structure Toolbar */}
-      {editableStructure && !activePlacementType && (
-        <Box
-          pos={"absolute"}
-          top={3}
-          left={3}
-          zIndex={12}
-          pointerEvents={"none"}
-        >
-          <Floorplan3DStructureToolbar
-            activeTool={activeTool}
-            stairShape={stairShape}
-            selectedStair={selectedStair}
-            onSelectTool={(tool) => {
-              onSelectTool?.(tool);
-              if (tool !== "select") setSelectedStairId(null);
-            }}
-            onSelectStairShape={setStairShape}
-            onUpdateStair={(nextStair) => {
-              if (!onFloorChange || !activeFloor) return;
-              onFloorChange({
-                ...activeFloor,
-                stairs: (activeFloor.stairs ?? []).map((s) =>
-                  s.id === nextStair.id ? nextStair : s,
-                ),
-              });
-            }}
-            onDeleteStair={(stairId) => {
-              if (!onFloorChange || !activeFloor) return;
-              onFloorChange({
-                ...activeFloor,
-                stairs: (activeFloor.stairs ?? []).filter(
-                  (s) => s.id !== stairId,
-                ),
-              });
-              setSelectedStairId(null);
-            }}
-            onCloseStairSelection={() => setSelectedStairId(null)}
-          />
-        </Box>
-      )}
+      {/* Selected Structure Mini-Toolbar (same top-right position & glass style as Object Toolbar) */}
+      {editableStructure &&
+        !activePlacementType &&
+        selectedStructure &&
+        activeFloor && (
+          <Box pos={"absolute"} top={3} right={3} zIndex={15}>
+            <Floorplan3DStructureToolbar
+              selectedSegment={selectedSegment}
+              selectedOpening={selectedOpening}
+              selectedStair={selectedStair}
+              onUpdateStair={(nextStair) => {
+                if (!onFloorChange || !activeFloor) return;
+                onFloorChange({
+                  ...activeFloor,
+                  stairs: (activeFloor.stairs ?? []).map((s) =>
+                    s.id === nextStair.id ? nextStair : s,
+                  ),
+                });
+              }}
+              onDelete={() => {
+                if (!onFloorChange || !activeFloor || !selectedStructure) {
+                  return;
+                }
+                onFloorChange(
+                  deleteStructureFromFloor(activeFloor, selectedStructure),
+                );
+                setSelectedStructure(null);
+              }}
+              onClose={() => setSelectedStructure(null)}
+            />
+          </Box>
+        )}
 
       {/* Bottom Floating 3D Control Dock (Separated Glass Containers) */}
       <HStack

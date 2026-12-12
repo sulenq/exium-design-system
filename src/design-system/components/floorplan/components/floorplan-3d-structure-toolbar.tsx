@@ -6,6 +6,7 @@ import {
   getStairDimensions,
   resizeLStair,
   resizeStraightStair,
+  resizeUStair,
   rotateStair90,
 } from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
@@ -20,10 +21,12 @@ export const Floorplan3DStructureToolbar = (
 ) => {
   // Props
   const {
+    selectedSegment,
+    selectedOpening,
     selectedStair,
     onUpdateStair,
-    onDeleteStair,
-    onCloseStairSelection,
+    onDelete,
+    onClose,
   } = props;
 
   // Stores
@@ -33,44 +36,47 @@ export const Floorplan3DStructureToolbar = (
   const dims = selectedStair ? getStairDimensions(selectedStair) : null;
   const stairShapeSelected = selectedStair?.shape ?? "straight";
 
-  if (!selectedStair || !dims) return null;
+  if (!selectedSegment && !selectedOpening && !selectedStair) return null;
+
+  const label = selectedStair
+    ? stairShapeSelected === "l-shape"
+      ? "Tangga L"
+      : stairShapeSelected === "u-shape"
+        ? "Tangga U"
+        : "Tangga 1 Arah"
+    : selectedOpening
+      ? selectedOpening.opening.kind === "door"
+        ? "Pintu"
+        : "Jendela"
+      : selectedSegment?.kind === "fence"
+        ? "Pagar"
+        : "Tembok";
 
   return (
     <HStack
-      gap={2}
-      p={1.5}
-      bg={"bg.panel/90"}
-      backdropFilter={"blur(10px)"}
-      border={"1px solid"}
-      borderColor={"border.subtle"}
-      rounded={theme.radii.component}
-      shadow={"sm"}
+      layerStyle={"glass"}
+      gap={1}
+      p={1}
       align={"center"}
-      wrap={"wrap"}
+      rounded={theme.radii.container}
       pointerEvents={"auto"}
+      wrap={"wrap"}
     >
-          <P fontSize={"xs"} fontWeight={"semibold"}>
-            {"Tangga"}
-          </P>
+      <P fontSize={"xs"} fontWeight={"semibold"} lineClamp={1} mx={3}>
+        {label}
+      </P>
 
-          <IconButton
-            size={"xs"}
-            variant={"outline"}
-            aria-label={"Putar 90°"}
-            tooltip={"Putar 90°"}
-            onClick={() => onUpdateStair(rotateStair90(selectedStair))}
-          >
-            <AppIcon icon={ArrowClockwiseIcon} />
-          </IconButton>
-
-          {stairShapeSelected === "straight" && (
-            <HStack gap={1} align={"center"}>
+      {selectedStair && dims && (
+        <>
+          {(stairShapeSelected === "straight" ||
+            stairShapeSelected === "u-shape") && (
+            <HStack gap={1} align={"center"} px={1}>
               <P fontSize={"xs"} color={"fg.muted"}>
-                {"Panjang"}
+                {"P"}
               </P>
               <NumberInput
                 size={"xs"}
-                w={"68px"}
+                w={"64px"}
                 min={1}
                 max={20}
                 step={0.5}
@@ -78,7 +84,11 @@ export const Floorplan3DStructureToolbar = (
                 onValueChange={(d) => {
                   const val = Number(d.value);
                   if (Number.isFinite(val) && val >= 1) {
-                    onUpdateStair(resizeStraightStair(selectedStair, val));
+                    onUpdateStair(
+                      stairShapeSelected === "u-shape"
+                        ? resizeUStair(selectedStair, val)
+                        : resizeStraightStair(selectedStair, val),
+                    );
                   }
                 }}
               />
@@ -86,13 +96,13 @@ export const Floorplan3DStructureToolbar = (
           )}
 
           {stairShapeSelected === "l-shape" && (
-            <HStack gap={1.5} align={"center"}>
+            <HStack gap={1} align={"center"} px={1}>
               <P fontSize={"xs"} color={"fg.muted"}>
                 {"X"}
               </P>
               <NumberInput
                 size={"xs"}
-                w={"64px"}
+                w={"60px"}
                 min={1}
                 max={20}
                 step={0.5}
@@ -111,7 +121,7 @@ export const Floorplan3DStructureToolbar = (
               </P>
               <NumberInput
                 size={"xs"}
-                w={"64px"}
+                w={"60px"}
                 min={1}
                 max={20}
                 step={0.5}
@@ -130,25 +140,36 @@ export const Floorplan3DStructureToolbar = (
 
           <IconButton
             size={"xs"}
-            variant={"outline"}
-            colorPalette={"red"}
-            aria-label={"Hapus tangga"}
-            tooltip={"Hapus tangga"}
-            onClick={() => onDeleteStair(selectedStair.id)}
+            variant={"glassGhost"}
+            aria-label={"Putar 90°"}
+            tooltip={"Putar 90°"}
+            onClick={() => onUpdateStair(rotateStair90(selectedStair))}
           >
-            <AppIcon icon={TrashIcon} />
+            <AppIcon icon={ArrowClockwiseIcon} />
           </IconButton>
+        </>
+      )}
 
-          <IconButton
-            size={"xs"}
-            variant={"ghost"}
-            aria-label={"Tutup"}
-            tooltip={"Tutup"}
-            onClick={onCloseStairSelection}
-          >
-            <AppIcon icon={XIcon} />
-          </IconButton>
+      <IconButton
+        size={"xs"}
+        variant={"glassGhost"}
+        colorPalette={"red"}
+        aria-label={"Hapus struktur"}
+        tooltip={"Hapus struktur"}
+        onClick={onDelete}
+      >
+        <AppIcon icon={TrashIcon} />
+      </IconButton>
+
+      <IconButton
+        size={"xs"}
+        variant={"glassGhost"}
+        aria-label={"Tutup"}
+        tooltip={"Tutup"}
+        onClick={onClose}
+      >
+        <AppIcon icon={XIcon} />
+      </IconButton>
     </HStack>
   );
 };
-

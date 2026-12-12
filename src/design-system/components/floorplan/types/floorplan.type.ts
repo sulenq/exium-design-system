@@ -337,13 +337,16 @@ export type FloorplanTopBarProps = {
   onViewModeChange: (mode: FloorplanViewMode) => void;
 };
 
+export type SelectedStructureItem =
+  | { kind: "segment"; id: string }
+  | { kind: "opening"; id: string; parentId: string }
+  | { kind: "stair"; id: string };
+
 export type Floorplan3DStructureToolbarProps = {
-  activeTool: Floorplan2DTool;
-  stairShape: FloorStairShape;
-  selectedStair: FloorStair2D | null;
-  onSelectTool: (tool: Floorplan2DTool) => void;
-  onSelectStairShape: (shape: FloorStairShape) => void;
+  selectedSegment?: FloorStructureSegment2D | null;
+  selectedOpening?: { opening: WallOpening2D; segmentId: string } | null;
+  selectedStair?: FloorStair2D | null;
   onUpdateStair: (nextStair: FloorStair2D) => void;
-  onDeleteStair: (stairId: string) => void;
-  onCloseStairSelection: () => void;
+  onDelete: () => void;
+  onClose: () => void;
 };
