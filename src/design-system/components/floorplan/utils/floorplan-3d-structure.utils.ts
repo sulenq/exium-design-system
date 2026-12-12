@@ -317,13 +317,15 @@ function addFenceSegment(
   midRail.position.y = h * 0.5;
   fg.add(topRail, midRail);
 
-  // Vertical posts every ~1.2m
+  // Vertical posts terminate cleanly below the top rail to avoid Z-fighting
+  const postH = h - 0.08;
+  const postW = t * 0.85;
   const postCount = Math.max(2, Math.ceil(length / 1.2) + 1);
-  const postGeo = new THREE.BoxGeometry(t, h, t);
+  const postGeo = new THREE.BoxGeometry(postW, postH, postW);
   for (let i = 0; i < postCount; i++) {
     const px = -length / 2 + (i / (postCount - 1)) * length;
     const post = new THREE.Mesh(postGeo, postMat);
-    post.position.set(px, h / 2, 0);
+    post.position.set(px, postH / 2, 0);
     post.castShadow = true;
     fg.add(post);
   }
