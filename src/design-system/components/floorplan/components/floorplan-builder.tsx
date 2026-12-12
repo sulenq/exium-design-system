@@ -64,6 +64,9 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
   const { print, isPrinting } = usePrint();
 
   // States
+  const [paletteTab, setPaletteTab] = useState<"objects" | "structure">(
+    "objects",
+  );
   const [internalFloors, setInternalFloors] =
     useState<FloorPlanData[]>(defaultFloors);
   const [internalObjects, setInternalObjects] =
@@ -407,7 +410,17 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
               }}
               canUndoStructure={undoStack.length > 0}
               onUndoStructure={handleUndoStructure}
-              is2DView={viewMode === "2d"}
+              is2DView={true}
+              activeTab={paletteTab}
+              onTabChange={(next) => {
+                setPaletteTab(next);
+                if (next === "structure") {
+                  setActivePlacementType(null);
+                  selectObject(null);
+                } else {
+                  setActiveTool("select");
+                }
+              }}
               onSelectPlacementType={(t) => {
                 setActivePlacementType(t);
                 if (t) selectObject(null);
@@ -426,8 +439,10 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
               selectedObjectId={selectedObjectId}
               activeTool={activeTool}
               activePlacementType={activePlacementType}
-              editableStructure={editableStructure}
-              editableObjects={editableObjects}
+              editableStructure={editableStructure && paletteTab === "structure"}
+              editableObjects={
+                editableObjects && (isViewOnly || paletteTab === "objects")
+              }
               openingWidth={openingWidth}
               legendColorBy={legendColorBy}
               gridSnapStep={gridSnapStep}
@@ -448,13 +463,20 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
               catalog={catalog}
               selectedObjectId={selectedObjectId}
               activePlacementType={activePlacementType}
-              editableObjects={editableObjects}
+              editableObjects={
+                editableObjects && (isViewOnly || paletteTab === "objects")
+              }
               gridSnapStep={gridSnapStep}
               onSelectFloor={selectFloor}
               onSelectObject={selectObject}
               onPlaceObject={handlePlaceObject3D}
               onMoveObject={handleMoveObject3D}
               onCancelPlacement={() => setActivePlacementType(null)}
+              editableStructure={editableStructure && paletteTab === "structure"}
+              onFloorChange={handleFloorChange}
+              activeTool={activeTool}
+              onSelectTool={setActiveTool}
+              openingWidth={openingWidth}
             />
           )}
 

@@ -1,6 +1,9 @@
 // src/design-system/components/floorplan/utils/floorplan-3d-structure.utils.ts
 
 import {
+  DEFAULT_DOOR_WIDTH,
+  DEFAULT_STAIR_WIDTH,
+  DEFAULT_WINDOW_WIDTH,
   STANDARD_DOOR_HEIGHT,
   STANDARD_FENCE_HEIGHT,
   STANDARD_FENCE_THICKNESS,
@@ -44,41 +47,46 @@ let cachedFloorTexture: THREE.CanvasTexture | null = null;
 
 function getArchitecturalFloorTexture(
   maxAnisotropy: number,
+  slabW: number,
+  slabD: number,
 ): THREE.CanvasTexture {
-  if (cachedFloorTexture) return cachedFloorTexture;
+  if (!cachedFloorTexture) {
+    const size = 512;
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      ctx.fillStyle = "#f1f5f9";
+      ctx.fillRect(0, 0, size, size);
 
-  const size = 512;
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext("2d");
-  if (ctx) {
-    ctx.fillStyle = "#f1f5f9";
-    ctx.fillRect(0, 0, size, size);
+      ctx.strokeStyle = "rgba(100, 116, 139, 0.28)";
+      ctx.lineWidth = 1.5;
+      const step = size / 4;
+      for (let i = 0; i <= 4; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * step, 0);
+        ctx.lineTo(i * step, size);
+        ctx.stroke();
 
-    ctx.strokeStyle = "rgba(100, 116, 139, 0.28)";
-    ctx.lineWidth = 1.5;
-    const step = size / 4;
-    for (let i = 0; i <= 4; i++) {
-      ctx.beginPath();
-      ctx.moveTo(i * step, 0);
-      ctx.lineTo(i * step, size);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(0, i * step);
-      ctx.lineTo(size, i * step);
-      ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, i * step);
+        ctx.lineTo(size, i * step);
+        ctx.stroke();
+      }
     }
+
+    const base = new THREE.CanvasTexture(canvas);
+    base.colorSpace = THREE.SRGBColorSpace;
+    base.wrapS = THREE.RepeatWrapping;
+    base.wrapT = THREE.RepeatWrapping;
+    base.anisotropy = Math.min(8, maxAnisotropy || 1);
+    cachedFloorTexture = base;
   }
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(5, 5);
-  tex.anisotropy = Math.min(8, maxAnisotropy || 1);
-  cachedFloorTexture = tex;
+  const tex = cachedFloorTexture.clone();
+  tex.needsUpdate = true;
+  tex.repeat.set(Math.max(0.25, slabW / 4), Math.max(0.25, slabD / 4));
   return tex;
 }
 
@@ -105,7 +113,9 @@ export function buildFloorStructureGroup(
 
   // 1. Floor slab (with optional stairwell cutout holes)
   const slabThickness = 0.08;
-  const floorTex = getArchitecturalFloorTexture(opts.maxAnisotropy);
+  const slabW = floor.width + STANDARD_WALL_THICKNESS;
+  const slabD = floor.depth + STANDARD_WALL_THICKNESS;
+  const floorTex = getArchitecturalFloorTexture(opts.maxAnisotropy, slabW, slabD);
   const palette = opts.isDark
     ? FLOORPLAN_3D_COLORS.dark
     : FLOORPLAN_3D_COLORS.light;
@@ -120,9 +130,6 @@ export function buildFloorStructureGroup(
     roughness: 0.72,
     metalness: 0.08,
   });
-
-  const slabW = floor.width + STANDARD_WALL_THICKNESS;
-  const slabD = floor.depth + STANDARD_WALL_THICKNESS;
   const holes = opts.stairwellHoles ?? [];
   let floorSurfaceMesh: THREE.Mesh;
   if (holes.length === 0) {
@@ -149,25 +156,36 @@ export function buildFloorStructureGroup(
     shape.closePath();
 
     for (const st of holes) {
-      const dx = st.x2 - st.x1;
-      const dz = st.z2 - st.z1;
-      const len = Math.hypot(dx, dz);
-      if (len < 0.1) continue;
-      const nx = (-dz / len) * (st.width / 2);
-      const nz = (dx / len) * (st.width / 2);
-      // Note: Shape Y maps to -Z after rotateX(-PI/2)
-      const holePts = [
-        new THREE.Vector2(st.x1 - nx, -(st.z1 - nz)),
-        new THREE.Vector2(st.x2 - nx, -(st.z2 - nz)),
-        new THREE.Vector2(st.x2 + nx, -(st.z2 + nz)),
-        new THREE.Vector2(st.x1 + nx, -(st.z1 + nz)),
-      ];
-      if (!THREE.ShapeUtils.isClockWise(holePts)) {
-        holePts.reverse();
+      const pts =
+        st.points && st.points.length >= 2
+          ? st.points
+          : [
+              { x: st.x1, z: st.z1 },
+              { x: st.x2, z: st.z2 },
+            ];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i];
+        const b = pts[i + 1];
+        const dx = b.x - a.x;
+        const dz = b.z - a.z;
+        const len = Math.hypot(dx, dz);
+        if (len < 0.1) continue;
+        const nx = (-dz / len) * (DEFAULT_STAIR_WIDTH / 2);
+        const nz = (dx / len) * (DEFAULT_STAIR_WIDTH / 2);
+        // Note: Shape Y maps to -Z after rotateX(-PI/2)
+        const holePts = [
+          new THREE.Vector2(a.x - nx, -(a.z - nz)),
+          new THREE.Vector2(b.x - nx, -(b.z - nz)),
+          new THREE.Vector2(b.x + nx, -(b.z + nz)),
+          new THREE.Vector2(a.x + nx, -(a.z + nz)),
+        ];
+        if (!THREE.ShapeUtils.isClockWise(holePts)) {
+          holePts.reverse();
+        }
+        const holePath = new THREE.Path(holePts);
+        holePath.closePath();
+        shape.holes.push(holePath);
       }
-      const holePath = new THREE.Path(holePts);
-      holePath.closePath();
-      shape.holes.push(holePath);
     }
 
     const slabGeo = new THREE.ExtrudeGeometry(shape, {
@@ -366,9 +384,11 @@ function addCutawayWallSegment(params: {
   const spans: { start: number; end: number; opening?: WallOpening2D }[] = [];
 
   for (const op of sortedOpenings) {
+    const opWidth =
+      op.kind === "door" ? DEFAULT_DOOR_WIDTH : DEFAULT_WINDOW_WIDTH;
     const center = -length / 2 + op.offsetRatio * length;
-    const opStart = Math.max(-length / 2, center - op.width / 2);
-    const opEnd = Math.min(length / 2, center + op.width / 2);
+    const opStart = Math.max(-length / 2, center - opWidth / 2);
+    const opEnd = Math.min(length / 2, center + opWidth / 2);
     if (opStart > cursor + 0.02) {
       spans.push({ start: cursor, end: opStart });
     }
@@ -514,31 +534,28 @@ function addCutawayWallSegment(params: {
   parent.add(wg);
 }
 
-function addStairGroup(
+function addStairLeg(
   parent: THREE.Group,
-  stair: FloorStair2D,
-  floorBaseY: number,
+  x1: number,
+  z1: number,
+  x2: number,
+  z2: number,
+  startY: number,
+  endY: number,
+  stairW: number,
   rampMat: THREE.MeshStandardMaterial,
   topFaceMat: THREE.MeshStandardMaterial,
 ) {
-  const dx = stair.x2 - stair.x1;
-  const dz = stair.z2 - stair.z1;
+  const dx = x2 - x1;
+  const dz = z2 - z1;
   const length = Math.hypot(dx, dz);
   if (length < 0.2) return;
 
-  const startLocalY = stair.elevationStart - floorBaseY;
-  const endLocalY = stair.elevationEnd - floorBaseY;
-  const rise = endLocalY - startLocalY;
-
+  const rise = endY - startY;
   const sg = new THREE.Group();
-  sg.position.set(
-    (stair.x1 + stair.x2) / 2,
-    startLocalY,
-    (stair.z1 + stair.z2) / 2,
-  );
+  sg.position.set((x1 + x2) / 2, startY, (z1 + z2) / 2);
   sg.rotation.y = -Math.atan2(dz, dx);
 
-  // Simple wedge / ramp profile extruded along stair width
   const shape = new THREE.Shape();
   const halfL = length / 2;
   if (rise >= 0) {
@@ -554,20 +571,19 @@ function addStairGroup(
   }
 
   const rampGeo = new THREE.ExtrudeGeometry(shape, {
-    depth: stair.width,
+    depth: stairW,
     bevelEnabled: false,
   });
-  rampGeo.translate(0, 0, -stair.width / 2);
+  rampGeo.translate(0, 0, -stairW / 2);
   const rampMesh = new THREE.Mesh(rampGeo, rampMat);
   rampMesh.castShadow = false;
   rampMesh.receiveShadow = false;
   sg.add(rampMesh);
 
-  // Top slope face uses floor material
   const effRise = rise >= 0 ? Math.max(0.1, rise) : rise;
   const slopeLen = Math.hypot(length, effRise);
   const slopeAngle = Math.atan2(effRise, length);
-  const topFaceGeo = new THREE.BoxGeometry(slopeLen, 0.02, stair.width);
+  const topFaceGeo = new THREE.BoxGeometry(slopeLen, 0.02, stairW);
   const topFaceMesh = new THREE.Mesh(topFaceGeo, topFaceMat);
   topFaceMesh.position.set(0, effRise / 2 + 0.01, 0);
   topFaceMesh.rotation.z = slopeAngle;
@@ -575,7 +591,6 @@ function addStairGroup(
   topFaceMesh.receiveShadow = false;
   sg.add(topFaceMesh);
 
-  // Subtle horizontal step lines on the stair slope
   const stepCount = Math.max(2, Math.floor(length / 0.35));
   const linePts: THREE.Vector3[] = [];
   for (let i = 1; i < stepCount; i++) {
@@ -583,8 +598,8 @@ function addStairGroup(
     const lx = -halfL + tRatio * length;
     const ly = tRatio * effRise + 0.025;
     linePts.push(
-      new THREE.Vector3(lx, ly, -stair.width / 2 + 0.03),
-      new THREE.Vector3(lx, ly, stair.width / 2 - 0.03),
+      new THREE.Vector3(lx, ly, -stairW / 2 + 0.03),
+      new THREE.Vector3(lx, ly, stairW / 2 - 0.03),
     );
   }
   const stepLinesGeo = new THREE.BufferGeometry().setFromPoints(linePts);
@@ -596,4 +611,61 @@ function addStairGroup(
   sg.add(new THREE.LineSegments(stepLinesGeo, stepLinesMat));
 
   parent.add(sg);
+}
+
+function addStairGroup(
+  parent: THREE.Group,
+  stair: FloorStair2D,
+  floorBaseY: number,
+  rampMat: THREE.MeshStandardMaterial,
+  topFaceMat: THREE.MeshStandardMaterial,
+) {
+  const stairW = DEFAULT_STAIR_WIDTH;
+  const startLocalY = stair.elevationStart - floorBaseY;
+  const endLocalY = stair.elevationEnd - floorBaseY;
+  const totalRise = endLocalY - startLocalY;
+
+  const pts =
+    stair.points && stair.points.length >= 2
+      ? stair.points
+      : [
+          { x: stair.x1, z: stair.z1 },
+          { x: stair.x2, z: stair.z2 },
+        ];
+
+  const legLengths = pts
+    .slice(0, -1)
+    .map((p, i) => Math.hypot(pts[i + 1].x - p.x, pts[i + 1].z - p.z));
+  const totalLen = legLengths.reduce((acc, l) => acc + l, 0);
+  if (totalLen < 0.2) return;
+
+  let accLen = 0;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i];
+    const b = pts[i + 1];
+    const segLen = legLengths[i];
+    const segStartY = startLocalY + (accLen / totalLen) * totalRise;
+    accLen += segLen;
+    const segEndY = startLocalY + (accLen / totalLen) * totalRise;
+
+    addStairLeg(
+      parent,
+      a.x,
+      a.z,
+      b.x,
+      b.z,
+      segStartY,
+      segEndY,
+      stairW,
+      rampMat,
+      topFaceMat,
+    );
+
+    if (i < pts.length - 2) {
+      const landingGeo = new THREE.BoxGeometry(stairW, 0.14, stairW);
+      const landingMesh = new THREE.Mesh(landingGeo, topFaceMat);
+      landingMesh.position.set(b.x, segEndY - 0.06, b.z);
+      parent.add(landingMesh);
+    }
+  }
 }

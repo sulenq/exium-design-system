@@ -1,9 +1,20 @@
 // src/design-system/components/floorplan/components/floorplan-3d-view.tsx
 
 import { IconButton } from "@/design-system/components/button/button/button";
-import { DEFAULT_GRID_SNAP_STEP } from "@/design-system/components/floorplan/constants/floorplan.constants";
+import { Floorplan3DStructureToolbar } from "@/design-system/components/floorplan/components/floorplan-3d-structure-toolbar";
+import {
+  DEFAULT_DOOR_WIDTH,
+  DEFAULT_GRID_SNAP_STEP,
+  DEFAULT_WINDOW_WIDTH,
+  STANDARD_FENCE_HEIGHT,
+  STANDARD_FENCE_THICKNESS,
+  STANDARD_WALL_HEIGHT,
+  STANDARD_WALL_THICKNESS,
+} from "@/design-system/components/floorplan/constants/floorplan.constants";
 import type {
   FloorPlanData,
+  FloorStair2D,
+  FloorStairShape,
   Floorplan3DViewProps,
   FloorplanObjectTemplate,
   PlacedFloorplanObject,
@@ -11,6 +22,10 @@ import type {
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import { buildPlacedObjectGroup } from "@/design-system/components/floorplan/utils/floorplan-3d-object.utils";
 import { buildFloorStructureGroup } from "@/design-system/components/floorplan/utils/floorplan-3d-structure.utils";
+import {
+  createDefaultStair,
+  translateStair,
+} from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
 import {
   computeAlignmentSnap,
   getStairwellHolesForFloor,
@@ -69,6 +84,11 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     onPlaceObject,
     onMoveObject,
     onCancelPlacement,
+    editableStructure = false,
+    onFloorChange,
+    activeTool = "select",
+    onSelectTool,
+    openingWidth = 0.9,
   } = props;
 
   // Stores & Hooks
@@ -99,6 +119,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
   } | null>(null);
 
   // States
+  const [stairShape, setStairShape] = useState<FloorStairShape>("straight");
+  const [selectedStairId, setSelectedStairId] = useState<string | null>(null);
   const [wallVisibility, setWallVisibility] = useState<
     "full" | "transparent" | "none"
   >("full");
@@ -122,6 +144,12 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     [floors, activeFloorId],
   );
 
+  const selectedStair = useMemo(
+    () =>
+      (activeFloor?.stairs ?? []).find((s) => s.id === selectedStairId) ?? null,
+    [activeFloor, selectedStairId],
+  );
+
   const templateMap = useMemo(() => {
     const m = new Map<string, FloorplanObjectTemplate>();
     for (const tpl of catalog) m.set(tpl.type, tpl);
@@ -142,6 +170,13 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     onPlaceObject,
     onMoveObject,
     onCancelPlacement,
+    editableStructure,
+    onFloorChange,
+    activeTool,
+    onSelectTool,
+    openingWidth,
+    stairShape,
+    selectedStairId,
   });
 
   useEffect(() => {
@@ -159,6 +194,13 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       onPlaceObject,
       onMoveObject,
       onCancelPlacement,
+      editableStructure,
+      onFloorChange,
+      activeTool,
+      onSelectTool,
+      openingWidth,
+      stairShape,
+      selectedStairId,
     };
   });
 
@@ -376,13 +418,118 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       }
     };
 
+    let drawingStructure: {
+      kind: "wall" | "fence";
+      x1: number;
+      z1: number;
+      x2: number;
+      z2: number;
+    } | null = null;
+    let draggingStair: {
+      stair: FloorStair2D;
+      startX: number;
+      startZ: number;
+      lastDx: number;
+      lastDz: number;
+    } | null = null;
+    const _planeHit = new THREE.Vector3();
+    const raycastFloorPt = (e: PointerEvent) => {
+      const cur = propsRef.current;
+      if (!cur.activeFloor) return null;
+      updateMouseNDC(e);
+      raycaster.setFromCamera(_rayMouse, camera);
+      const plane = new THREE.Plane(
+        new THREE.Vector3(0, 1, 0),
+        -cur.activeFloor.elevationY,
+      );
+      if (!raycaster.ray.intersectPlane(plane, _planeHit)) return null;
+      const step = cur.gridSnapStep || 0.5;
+      return {
+        x: Math.round(_planeHit.x / step) * step,
+        z: Math.round(_planeHit.z / step) * step,
+        rawX: _planeHit.x,
+        rawZ: _planeHit.z,
+      };
+    };
+
     const onPointerDown = (e: PointerEvent) => {
       if (e.button !== 0) return;
       pointerDownXY = { x: e.clientX, y: e.clientY };
 
       const cur = propsRef.current;
       const eng = engineRef.current;
-      if (!eng || !cur.editableObjects || cur.activePlacementType) return;
+      if (!eng) return;
+
+      // 3D Structure editing (draw wall/fence, place door/window/stair, drag stair)
+      if (
+        cur.editableStructure &&
+        !cur.activePlacementType &&
+        cur.activeFloor
+      ) {
+        if (cur.activeTool === "wall" || cur.activeTool === "fence") {
+          const pt = raycastFloorPt(e);
+          if (pt) {
+            controls.enabled = false;
+            renderer.domElement.style.cursor = "crosshair";
+            drawingStructure = {
+              kind: cur.activeTool,
+              x1: pt.x,
+              z1: pt.z,
+              x2: pt.x,
+              z2: pt.z,
+            };
+          }
+          return;
+        }
+
+        // Door, window, and stair placement happen on pointerUp (click)
+        if (
+          cur.activeTool === "door" ||
+          cur.activeTool === "window" ||
+          cur.activeTool === "stair" ||
+          cur.activeTool === "stair-l" ||
+          cur.activeTool === "stair-u"
+        ) {
+          return;
+        }
+
+        if (cur.activeTool === "select") {
+          const pt = raycastFloorPt(e);
+          if (pt) {
+            const hitStair = (cur.activeFloor.stairs ?? []).find((st) => {
+              const pts = st.points ?? [
+                { x: st.x1, z: st.z1 },
+                { x: st.x2, z: st.z2 },
+              ];
+              const xs = pts.map((p) => p.x);
+              const zs = pts.map((p) => p.z);
+              const pad = 0.7;
+              return (
+                pt.rawX >= Math.min(...xs) - pad &&
+                pt.rawX <= Math.max(...xs) + pad &&
+                pt.rawZ >= Math.min(...zs) - pad &&
+                pt.rawZ <= Math.max(...zs) + pad
+              );
+            });
+            if (hitStair) {
+              setSelectedStairId(hitStair.id);
+              controls.enabled = false;
+              renderer.domElement.style.cursor = "grabbing";
+              draggingStair = {
+                stair: hitStair,
+                startX: pt.x,
+                startZ: pt.z,
+                lastDx: 0,
+                lastDz: 0,
+              };
+              return;
+            }
+            setSelectedStairId(null);
+          }
+        }
+      }
+
+      if (!cur.editableObjects || cur.activePlacementType) return;
 
       updateMouseNDC(e);
       raycaster.setFromCamera(_rayMouse, camera);
@@ -417,7 +564,129 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       }
     };
 
+    const clearStructureGhost = () => {
+      while (ghostRoot.children.length > 0) {
+        ghostRoot.remove(ghostRoot.children[0]);
+      }
+    };
+
+    const setStructureGhostGroup = (group: THREE.Group) => {
+      clearStructureGhost();
+      group.traverse((child) => {
+        if ((child as THREE.Mesh).isMesh) {
+          const m = child as THREE.Mesh;
+          m.renderOrder = 20;
+          const mats = Array.isArray(m.material) ? m.material : [m.material];
+          const cloned = mats.map((mat) => {
+            const c = mat.clone();
+            c.transparent = true;
+            c.opacity = 0.55;
+            c.depthWrite = false;
+            return c;
+          });
+          m.material = Array.isArray(m.material) ? cloned : cloned[0];
+        }
+      });
+      ghostRoot.add(group);
+      requestRender();
+    };
+
+    const setStructureGhostBox = (
+      cx: number,
+      cy: number,
+      cz: number,
+      w: number,
+      h: number,
+      d: number,
+      rotY: number,
+      valid: boolean,
+      linePts?: { x1: number; z1: number; x2: number; z2: number; y: number },
+    ) => {
+      clearStructureGhost();
+      const color = valid ? 0x22c55e : 0xef4444;
+      const geo = new THREE.BoxGeometry(w, h, d);
+      const mat = new THREE.MeshStandardMaterial({
+        color,
+        transparent: true,
+        opacity: 0.45,
+        depthWrite: false,
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(cx, cy, cz);
+      mesh.rotation.y = rotY;
+      ghostRoot.add(mesh);
+
+      if (linePts) {
+        const lineGeo = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(linePts.x1, linePts.y, linePts.z1),
+          new THREE.Vector3(linePts.x2, linePts.y, linePts.z2),
+        ]);
+        const lineMat = new THREE.LineBasicMaterial({ color });
+        ghostRoot.add(new THREE.Line(lineGeo, lineMat));
+      }
+      requestRender();
+    };
+
     const onPointerMove = (e: PointerEvent) => {
+      if (drawingStructure) {
+        const pt = raycastFloorPt(e);
+        const cur = propsRef.current;
+        if (pt && cur.activeFloor) {
+          drawingStructure.x2 = pt.x;
+          drawingStructure.z2 = pt.z;
+          const dx = drawingStructure.x2 - drawingStructure.x1;
+          const dz = drawingStructure.z2 - drawingStructure.z1;
+          const len = Math.hypot(dx, dz);
+          const h =
+            drawingStructure.kind === "fence"
+              ? STANDARD_FENCE_HEIGHT
+              : STANDARD_WALL_HEIGHT;
+          const thick =
+            drawingStructure.kind === "fence"
+              ? STANDARD_FENCE_THICKNESS
+              : STANDARD_WALL_THICKNESS;
+          setStructureGhostBox(
+            (drawingStructure.x1 + drawingStructure.x2) / 2,
+            cur.activeFloor.elevationY + h / 2,
+            (drawingStructure.z1 + drawingStructure.z2) / 2,
+            Math.max(0.2, len),
+            h,
+            thick,
+            -Math.atan2(dz, dx),
+            len >= 0.5,
+            {
+              x1: drawingStructure.x1,
+              z1: drawingStructure.z1,
+              x2: drawingStructure.x2,
+              z2: drawingStructure.z2,
+              y: cur.activeFloor.elevationY + 0.04,
+            },
+          );
+        }
+        return;
+      }
+
+      if (draggingStair) {
+        const pt = raycastFloorPt(e);
+        const cur = propsRef.current;
+        if (pt && cur.activeFloor && cur.onFloorChange) {
+          const dx = pt.x - draggingStair.startX;
+          const dz = pt.z - draggingStair.startZ;
+          if (dx !== draggingStair.lastDx || dz !== draggingStair.lastDz) {
+            draggingStair.lastDx = dx;
+            draggingStair.lastDz = dz;
+            const moved = translateStair(draggingStair.stair, dx, dz);
+            cur.onFloorChange({
+              ...cur.activeFloor,
+              stairs: (cur.activeFloor.stairs ?? []).map((s) =>
+                s.id === moved.id ? moved : s,
+              ),
+            });
+          }
+        }
+        return;
+      }
+
       const cur = propsRef.current;
       const eng = engineRef.current;
       if (!eng || !cur.activeFloor) return;
@@ -468,6 +737,137 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           dragIndicator.rotation.y = snap.rotationY;
           updateAlignmentGuides([], cur.activeFloor);
           requestRender();
+        }
+        return;
+      }
+
+      // 1b. Structure Hover Ghost Preview
+      if (
+        cur.editableStructure &&
+        !cur.activePlacementType &&
+        cur.activeTool !== "select"
+      ) {
+        renderer.domElement.style.cursor = "crosshair";
+        const pt = raycastFloorPt(e);
+        if (pt) {
+          const elev = cur.activeFloor.elevationY;
+          if (cur.activeTool === "wall" || cur.activeTool === "fence") {
+            const h =
+              cur.activeTool === "fence"
+                ? STANDARD_FENCE_HEIGHT
+                : STANDARD_WALL_HEIGHT;
+            setStructureGhostBox(
+              pt.x,
+              elev + h / 2,
+              pt.z,
+              0.24,
+              h,
+              0.24,
+              0,
+              true,
+            );
+          } else if (cur.activeTool === "door" || cur.activeTool === "window") {
+            let bestSeg: (typeof cur.activeFloor.segments)[number] | null =
+              null;
+            let bestDist = 0.6;
+            let bestPx = pt.rawX;
+            let bestPz = pt.rawZ;
+            for (const seg of cur.activeFloor.segments) {
+              if (seg.kind !== "wall") continue;
+              const dx = seg.x2 - seg.x1;
+              const dz = seg.z2 - seg.z1;
+              const lenSq = dx * dx + dz * dz;
+              if (lenSq < 0.01) continue;
+              const tRatio = Math.max(
+                0.1,
+                Math.min(
+                  0.9,
+                  ((pt.rawX - seg.x1) * dx + (pt.rawZ - seg.z1) * dz) / lenSq,
+                ),
+              );
+              const px = seg.x1 + dx * tRatio;
+              const pz = seg.z1 + dz * tRatio;
+              const d = Math.hypot(pt.rawX - px, pt.rawZ - pz);
+              if (d < bestDist) {
+                bestDist = d;
+                bestSeg = seg;
+                bestPx = px;
+                bestPz = pz;
+              }
+            }
+            const w =
+              cur.activeTool === "door"
+                ? DEFAULT_DOOR_WIDTH
+                : DEFAULT_WINDOW_WIDTH;
+            const rotY = bestSeg
+              ? -Math.atan2(bestSeg.z2 - bestSeg.z1, bestSeg.x2 - bestSeg.x1)
+              : 0;
+            const previewSegFloor: FloorPlanData = {
+              ...cur.activeFloor,
+              width: 0,
+              depth: 0,
+              segments: [
+                {
+                  id: "preview-seg",
+                  kind: "wall",
+                  x1: -w / 2 - 0.1,
+                  z1: 0,
+                  x2: w / 2 + 0.1,
+                  z2: 0,
+                  openings: [
+                    {
+                      id: "preview-op",
+                      kind: cur.activeTool,
+                      offsetRatio: 0.5,
+                      width: w,
+                    },
+                  ],
+                },
+              ],
+              stairs: [],
+            };
+            const { group } = buildFloorStructureGroup(previewSegFloor, {
+              wallOpacity: 0.65,
+              maxAnisotropy: 1,
+              isDark: cur.isDark,
+            });
+            group.position.set(bestPx, 0, bestPz);
+            group.rotation.y = rotY;
+            setStructureGhostGroup(group);
+          } else if (
+            cur.activeTool === "stair" ||
+            cur.activeTool === "stair-l" ||
+            cur.activeTool === "stair-u"
+          ) {
+            const shape: FloorStairShape =
+              cur.activeTool === "stair-l"
+                ? "l-shape"
+                : cur.activeTool === "stair-u"
+                  ? "u-shape"
+                  : "straight";
+            const previewStair = createDefaultStair(
+              shape,
+              pt.x,
+              pt.z,
+              elev,
+              elev + 3.0,
+            );
+            const { group } = buildFloorStructureGroup(
+              {
+                ...cur.activeFloor,
+                width: 0,
+                depth: 0,
+                segments: [],
+                stairs: [previewStair],
+              },
+              {
+                wallOpacity: 0.55,
+                maxAnisotropy: 1,
+                isDark: cur.isDark,
+              },
+            );
+            setStructureGhostGroup(group);
+          }
         }
         return;
       }
@@ -566,6 +966,43 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     const onPointerUp = (e: PointerEvent) => {
       if (e.button !== 0) return;
 
+      if (drawingStructure) {
+        const finished = drawingStructure;
+        drawingStructure = null;
+        clearStructureGhost();
+        controls.enabled = true;
+        renderer.domElement.style.cursor = "crosshair";
+        const cur = propsRef.current;
+        const len = Math.hypot(
+          finished.x2 - finished.x1,
+          finished.z2 - finished.z1,
+        );
+        if (len >= 0.5 && cur.activeFloor && cur.onFloorChange) {
+          cur.onFloorChange({
+            ...cur.activeFloor,
+            segments: [
+              ...cur.activeFloor.segments,
+              {
+                id: `${finished.kind}-${crypto.randomUUID().slice(0, 8)}`,
+                kind: finished.kind,
+                x1: finished.x1,
+                z1: finished.z1,
+                x2: finished.x2,
+                z2: finished.z2,
+              },
+            ],
+          });
+        }
+        return;
+      }
+
+      if (draggingStair) {
+        draggingStair = null;
+        controls.enabled = true;
+        renderer.domElement.style.cursor = "default";
+        return;
+      }
+
       if (draggingObj) {
         const finished = draggingObj;
         draggingObj = null;
@@ -589,6 +1026,101 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       const cur = propsRef.current;
       const eng = engineRef.current;
       if (!eng || !cur.activeFloor) return;
+
+      // Place structure (door, window, stair) on click
+      if (
+        cur.editableStructure &&
+        !cur.activePlacementType &&
+        cur.activeTool !== "select" &&
+        cur.onFloorChange
+      ) {
+        if (cur.activeTool === "door" || cur.activeTool === "window") {
+          const pt = raycastFloorPt(e);
+          if (pt) {
+            let bestSegId: string | null = null;
+            let bestDist = 0.6;
+            let bestRatio = 0.5;
+            for (const seg of cur.activeFloor.segments) {
+              if (seg.kind !== "wall") continue;
+              const dx = seg.x2 - seg.x1;
+              const dz = seg.z2 - seg.z1;
+              const lenSq = dx * dx + dz * dz;
+              if (lenSq < 0.01) continue;
+              const tRatio = Math.max(
+                0.1,
+                Math.min(
+                  0.9,
+                  ((pt.rawX - seg.x1) * dx + (pt.rawZ - seg.z1) * dz) / lenSq,
+                ),
+              );
+              const px = seg.x1 + dx * tRatio;
+              const pz = seg.z1 + dz * tRatio;
+              const d = Math.hypot(pt.rawX - px, pt.rawZ - pz);
+              if (d < bestDist) {
+                bestDist = d;
+                bestSegId = seg.id;
+                bestRatio = Number(tRatio.toFixed(3));
+              }
+            }
+            if (bestSegId) {
+              const kind = cur.activeTool;
+              const w =
+                kind === "door" ? DEFAULT_DOOR_WIDTH : DEFAULT_WINDOW_WIDTH;
+              cur.onFloorChange({
+                ...cur.activeFloor,
+                segments: cur.activeFloor.segments.map((seg) =>
+                  seg.id === bestSegId
+                    ? {
+                        ...seg,
+                        openings: [
+                          ...(seg.openings ?? []),
+                          {
+                            id: `${kind}-${crypto.randomUUID().slice(0, 8)}`,
+                            kind,
+                            offsetRatio: bestRatio,
+                            width: w,
+                          },
+                        ],
+                      }
+                    : seg,
+                ),
+              });
+            }
+          }
+          return;
+        }
+
+        if (
+          cur.activeTool === "stair" ||
+          cur.activeTool === "stair-l" ||
+          cur.activeTool === "stair-u"
+        ) {
+          const pt = raycastFloorPt(e);
+          if (pt) {
+            const shape: FloorStairShape =
+              cur.activeTool === "stair-l"
+                ? "l-shape"
+                : cur.activeTool === "stair-u"
+                  ? "u-shape"
+                  : "straight";
+            const nextStair = createDefaultStair(
+              shape,
+              pt.x,
+              pt.z,
+              cur.activeFloor.elevationY,
+              cur.activeFloor.elevationY + 3.0,
+            );
+            cur.onFloorChange({
+              ...cur.activeFloor,
+              stairs: [...(cur.activeFloor.stairs ?? []), nextStair],
+            });
+            setSelectedStairId(nextStair.id);
+            clearStructureGhost();
+            cur.onSelectTool?.("select");
+          }
+          return;
+        }
+      }
 
       // Place object on click
       if (
@@ -914,6 +1446,48 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
                 activePlacementType,
             })}
           </P>
+        </Box>
+      )}
+
+      {/* 3D Structure Toolbar */}
+      {editableStructure && !activePlacementType && (
+        <Box
+          pos={"absolute"}
+          top={3}
+          left={3}
+          zIndex={12}
+          pointerEvents={"none"}
+        >
+          <Floorplan3DStructureToolbar
+            activeTool={activeTool}
+            stairShape={stairShape}
+            selectedStair={selectedStair}
+            onSelectTool={(tool) => {
+              onSelectTool?.(tool);
+              if (tool !== "select") setSelectedStairId(null);
+            }}
+            onSelectStairShape={setStairShape}
+            onUpdateStair={(nextStair) => {
+              if (!onFloorChange || !activeFloor) return;
+              onFloorChange({
+                ...activeFloor,
+                stairs: (activeFloor.stairs ?? []).map((s) =>
+                  s.id === nextStair.id ? nextStair : s,
+                ),
+              });
+            }}
+            onDeleteStair={(stairId) => {
+              if (!onFloorChange || !activeFloor) return;
+              onFloorChange({
+                ...activeFloor,
+                stairs: (activeFloor.stairs ?? []).filter(
+                  (s) => s.id !== stairId,
+                ),
+              });
+              setSelectedStairId(null);
+            }}
+            onCloseStairSelection={() => setSelectedStairId(null)}
+          />
         </Box>
       )}
 

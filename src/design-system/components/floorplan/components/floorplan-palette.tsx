@@ -45,6 +45,8 @@ export const FloorplanPalette = (props: FloorplanPaletteProps) => {
     canUndoStructure = false,
     onUndoStructure,
     is2DView = true,
+    activeTab: controlledTab,
+    onTabChange,
   } = props;
 
   // Stores
@@ -52,7 +54,14 @@ export const FloorplanPalette = (props: FloorplanPaletteProps) => {
 
   // States
   const [query, setQuery] = useState("");
-  const [tab, setTab] = useState<"objects" | "structure">("objects");
+  const [internalTab, setInternalTab] = useState<"objects" | "structure">(
+    "objects",
+  );
+  const tab = controlledTab ?? internalTab;
+  const setTab = (next: "objects" | "structure") => {
+    setInternalTab(next);
+    onTabChange?.(next);
+  };
 
   // Derived Values
   const activeTab = !is2DView && tab === "structure" ? "objects" : tab;
@@ -63,13 +72,16 @@ export const FloorplanPalette = (props: FloorplanPaletteProps) => {
     icon: typeof CursorIcon;
   }> = [
     { tool: "wall", label: t["floorplan.tool_wall"](), icon: WallIcon },
+    { tool: "fence", label: "Pagar", icon: WallIcon },
     { tool: "door", label: t["floorplan.tool_door"](), icon: DoorOpenIcon },
     {
       tool: "window",
       label: t["floorplan.tool_window"](),
       icon: AppWindowIcon,
     },
-    { tool: "stair", label: t["floorplan.tool_stair"](), icon: StairsIcon },
+    { tool: "stair", label: "Tangga 1 Arah", icon: StairsIcon },
+    { tool: "stair-l", label: "Tangga Letter L", icon: StairsIcon },
+    { tool: "stair-u", label: "Tangga Letter U", icon: StairsIcon },
   ];
 
   // Derived Values
@@ -203,9 +215,10 @@ export const FloorplanPalette = (props: FloorplanPaletteProps) => {
       )}
 
       {activeTab === "structure" && (
-        <VScrollContainer gap={2} w={"full"} pt={1}>
+        <VScrollContainer gap={2} w={"full"} p={2}>
           {structureTools.map(({ tool, label, icon }) => {
             const isActive = activeTool === tool && !activePlacementType;
+
             return (
               <Button
                 key={tool}
