@@ -16,6 +16,7 @@ import type {
   StructureSegmentKind,
   WallOpening2D,
   WallOpeningKind,
+  WallSnapMatch,
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import { createDefaultStair } from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
 
@@ -28,52 +29,74 @@ export function toolToStairShape(
   return null;
 }
 
+function snapPointToWallSegment(
+  seg: FloorPlanData["segments"][number],
+  rawX: number,
+  rawZ: number,
+): (WallSnapMatch & { dist: number }) | null {
+  if (seg.kind !== "wall") return null;
+  const dx = seg.x2 - seg.x1;
+  const dz = seg.z2 - seg.z1;
+  const lenSq = dx * dx + dz * dz;
+  if (lenSq < 0.01) return null;
+
+  const clampedRatio = Math.max(
+    0.1,
+    Math.min(0.9, ((rawX - seg.x1) * dx + (rawZ - seg.z1) * dz) / lenSq),
+  );
+  // Compute snap coordinates using the exact quantized offsetRatio stored on the opening
+  const offsetRatio = Number(clampedRatio.toFixed(3));
+  const px = seg.x1 + dx * offsetRatio;
+  const pz = seg.z1 + dz * offsetRatio;
+  return {
+    segId: seg.id,
+    x: px,
+    z: pz,
+    rotY: -Math.atan2(dz, dx),
+    angleDeg: (Math.atan2(dz, dx) * 180) / Math.PI,
+    offsetRatio,
+    dist: Math.hypot(rawX - px, rawZ - pz),
+  };
+}
+
 export function resolveWallSnap(
   floor: FloorPlanData,
   rawX: number,
   rawZ: number,
   maxDist = 0.6,
-): {
-  segId: string;
-  x: number;
-  z: number;
-  rotY: number;
-  angleDeg: number;
-  offsetRatio: number;
-} | null {
-  let best: {
-    segId: string;
-    x: number;
-    z: number;
-    rotY: number;
-    angleDeg: number;
-    offsetRatio: number;
-  } | null = null;
+  preferredSegId?: string,
+): WallSnapMatch | null {
+  if (preferredSegId) {
+    const preferred = floor.segments.find((s) => s.id === preferredSegId);
+    if (preferred) {
+      const snapped = snapPointToWallSegment(preferred, rawX, rawZ);
+      if (snapped && snapped.dist < maxDist) {
+        return {
+          segId: snapped.segId,
+          x: snapped.x,
+          z: snapped.z,
+          rotY: snapped.rotY,
+          angleDeg: snapped.angleDeg,
+          offsetRatio: snapped.offsetRatio,
+        };
+      }
+    }
+  }
+
+  let best: WallSnapMatch | null = null;
   let bestDist = maxDist;
 
   for (const seg of floor.segments) {
-    if (seg.kind !== "wall") continue;
-    const dx = seg.x2 - seg.x1;
-    const dz = seg.z2 - seg.z1;
-    const lenSq = dx * dx + dz * dz;
-    if (lenSq < 0.01) continue;
-
-    const tRatio = Math.max(
-      0.1,
-      Math.min(0.9, ((rawX - seg.x1) * dx + (rawZ - seg.z1) * dz) / lenSq),
-    );
-    const px = seg.x1 + dx * tRatio;
-    const pz = seg.z1 + dz * tRatio;
-    const d = Math.hypot(rawX - px, rawZ - pz);
-    if (d < bestDist) {
-      bestDist = d;
+    const snapped = snapPointToWallSegment(seg, rawX, rawZ);
+    if (snapped && snapped.dist < bestDist) {
+      bestDist = snapped.dist;
       best = {
-        segId: seg.id,
-        x: px,
-        z: pz,
-        rotY: -Math.atan2(dz, dx),
-        angleDeg: (Math.atan2(dz, dx) * 180) / Math.PI,
-        offsetRatio: Number(tRatio.toFixed(3)),
+        segId: snapped.segId,
+        x: snapped.x,
+        z: snapped.z,
+        rotY: snapped.rotY,
+        angleDeg: snapped.angleDeg,
+        offsetRatio: snapped.offsetRatio,
       };
     }
   }

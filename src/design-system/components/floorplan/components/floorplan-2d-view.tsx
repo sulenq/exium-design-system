@@ -834,13 +834,16 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
             <g
               key={st.id}
               opacity={isBeingDragged ? 0.55 : 1}
+              pointerEvents={
+                isStructureTool || activePlacementType ? "none" : undefined
+              }
               style={{
                 cursor:
                   editableStructure && activeTool === "select"
                     ? isSel
                       ? "grab"
                       : "pointer"
-                    : "default",
+                    : undefined,
               }}
               onPointerDown={(ev) => {
                 if (
@@ -951,11 +954,14 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                 strokeWidth={isFence ? 0.14 : 0.24}
                 strokeDasharray={isFence ? "0.28 0.2" : undefined}
                 strokeLinecap={"round"}
+                pointerEvents={
+                  isStructureTool || activePlacementType ? "none" : undefined
+                }
                 style={{
                   cursor:
                     editableStructure && activeTool === "select"
                       ? "grab"
-                      : "default",
+                      : undefined,
                 }}
                 onClick={(ev) => {
                   if (!editableStructure || activeTool !== "select") return;
@@ -979,13 +985,18 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                   <g
                     key={op.id}
                     transform={`translate(${ox}, ${oz}) rotate(${angleDeg})`}
+                    pointerEvents={
+                      isStructureTool || activePlacementType
+                        ? "none"
+                        : undefined
+                    }
                     style={{
                       cursor:
                         editableStructure && activeTool === "select"
                           ? isOpSel
                             ? "grab"
                             : "pointer"
-                          : "default",
+                          : undefined,
                     }}
                     onPointerDown={(ev) => {
                       if (
@@ -1181,10 +1192,13 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           </g>
         )}
 
-        {/* Objects & Cluster Stacks (locked/non-interactive in Structure mode) */}
+        {/* Objects & Cluster Stacks (locked/non-interactive in Structure or Placement mode) */}
         <g
           opacity={editableStructure ? 0.35 : 1}
-          style={{ pointerEvents: editableStructure ? "none" : "auto" }}
+          style={{
+            pointerEvents:
+              editableStructure || activePlacementType ? "none" : "auto",
+          }}
         >
           {clusters.map((cluster) => {
             const isMulti = cluster.objects.length > 1;
@@ -1262,11 +1276,11 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                       key={obj.id}
                       transform={`translate(${cluster.x}, ${cluster.z + offsetZ})`}
                       style={{
-                        cursor:
-                          editableObjects && isSel ? "grab" : "pointer",
+                        cursor: editableObjects && isSel ? "grab" : "pointer",
                       }}
                       onPointerDown={(ev) => {
-                        if (!editableObjects || !isSel || ev.button !== 0) return;
+                        if (!editableObjects || !isSel || ev.button !== 0)
+                          return;
                         ev.stopPropagation();
                         panDragRef.current = null;
                         draggingObjectRef.current = obj.id;

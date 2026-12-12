@@ -20,6 +20,7 @@ import {
   clearGroupChildren,
   createFloorDragIndicator,
   raycastStructureFromMeshes,
+  raycastWallPointFromMeshes,
   setStructureItemVisible,
   updateFloorDragIndicator,
 } from "@/design-system/components/floorplan/utils/floorplan-3d-ghost.utils";
@@ -458,6 +459,29 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       };
     };
 
+    const resolveOpeningTargetAtPointer = (
+      e: PointerEvent,
+      floor: FloorPlanData,
+      structureRootObj: THREE.Object3D,
+    ) => {
+      updateMouseNDC(e);
+      raycaster.setFromCamera(_rayMouse, camera);
+      const wallHit = raycastWallPointFromMeshes(
+        raycaster,
+        structureRootObj,
+        floor,
+      );
+      if (wallHit) {
+        return {
+          rawX: wallHit.x,
+          rawZ: wallHit.z,
+          preferredSegId: wallHit.segId,
+        };
+      }
+      const floorPt = raycastFloorPt(e);
+      return floorPt ? { rawX: floorPt.rawX, rawZ: floorPt.rawZ } : null;
+    };
+
     const pickStructureAtEvent = (
       e: PointerEvent,
       floor: FloorPlanData,
@@ -621,23 +645,33 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       }
 
       if (draggingOpening) {
-        const pt = raycastFloorPt(e);
         const cur = propsRef.current;
-        if (pt && cur.activeFloor) {
-          const snap = resolveWallSnap(cur.activeFloor, pt.rawX, pt.rawZ, 1.5);
+        const eng = engineRef.current;
+        if (cur.activeFloor && eng) {
+          const target = resolveOpeningTargetAtPointer(
+            e,
+            cur.activeFloor,
+            eng.structureRoot,
+          );
+          const snap = target
+            ? resolveWallSnap(
+                cur.activeFloor,
+                target.rawX,
+                target.rawZ,
+                1.5,
+                target.preferredSegId,
+              )
+            : null;
           if (snap) {
             draggingOpening.targetSegId = snap.segId;
             draggingOpening.offsetRatio = snap.offsetRatio;
             draggingOpening.moved = true;
-            const eng = engineRef.current;
-            if (eng) {
-              setStructureItemVisible(
-                eng.structureRoot,
-                "openingId",
-                draggingOpening.openingId,
-                false,
-              );
-            }
+            setStructureItemVisible(
+              eng.structureRoot,
+              "openingId",
+              draggingOpening.openingId,
+              false,
+            );
             const res = buildOpeningDragGhostGroup({
               kind: draggingOpening.kind,
               x: snap.x,
@@ -778,15 +812,36 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         cur.activeTool !== "select"
       ) {
         renderer.domElement.style.cursor = "crosshair";
-        const pt = raycastFloorPt(e);
-        if (pt) {
+        const isOpeningTool =
+          cur.activeTool === "door" || cur.activeTool === "window";
+        const openingTarget = isOpeningTool
+          ? resolveOpeningTargetAtPointer(
+              e,
+              cur.activeFloor,
+              eng.structureRoot,
+            )
+          : null;
+        const pt = isOpeningTool ? null : raycastFloorPt(e);
+        const target = openingTarget
+          ? {
+              x: openingTarget.rawX,
+              z: openingTarget.rawZ,
+              rawX: openingTarget.rawX,
+              rawZ: openingTarget.rawZ,
+              preferredSegId: openingTarget.preferredSegId,
+            }
+          : pt
+            ? { x: pt.x, z: pt.z, rawX: pt.rawX, rawZ: pt.rawZ }
+            : null;
+        if (target) {
           const res = buildStructureHoverGhostGroup({
             tool: cur.activeTool,
             floor: cur.activeFloor,
-            x: pt.x,
-            z: pt.z,
-            rawX: pt.rawX,
-            rawZ: pt.rawZ,
+            x: target.x,
+            z: target.z,
+            rawX: target.rawX,
+            rawZ: target.rawZ,
+            preferredSegId: target.preferredSegId,
             isDark: cur.isDark,
           });
           clearGroupChildren(ghostRoot);
@@ -1049,9 +1104,19 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         cur.onFloorChange
       ) {
         if (cur.activeTool === "door" || cur.activeTool === "window") {
-          const pt = raycastFloorPt(e);
-          const snap = pt
-            ? resolveWallSnap(cur.activeFloor, pt.rawX, pt.rawZ)
+          const target = resolveOpeningTargetAtPointer(
+            e,
+            cur.activeFloor,
+            eng.structureRoot,
+          );
+          const snap = target
+            ? resolveWallSnap(
+                cur.activeFloor,
+                target.rawX,
+                target.rawZ,
+                0.6,
+                target.preferredSegId,
+              )
             : null;
           if (snap) {
             cur.onFloorChange(

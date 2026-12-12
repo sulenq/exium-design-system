@@ -83,6 +83,47 @@ export function setStructureItemVisible(
   });
 }
 
+function isObjectChainVisible(
+  obj: THREE.Object3D,
+  stopAt: THREE.Object3D,
+): boolean {
+  let cur: THREE.Object3D | null = obj;
+  while (cur && cur !== stopAt) {
+    if (!cur.visible) return false;
+    cur = cur.parent;
+  }
+  return true;
+}
+
+export function raycastWallPointFromMeshes(
+  raycaster: THREE.Raycaster,
+  structureRoot: THREE.Object3D,
+  floor: FloorPlanData,
+): { x: number; z: number; segId: string } | null {
+  const activeFloorGroup = structureRoot.children.find(
+    (c) => c.userData?.floorId === floor.id,
+  );
+  if (!activeFloorGroup) return null;
+
+  const hits = raycaster.intersectObjects(activeFloorGroup.children, true);
+  for (const hit of hits) {
+    if (!isObjectChainVisible(hit.object, activeFloorGroup)) continue;
+    let cur: THREE.Object3D | null = hit.object;
+    while (cur && cur !== activeFloorGroup) {
+      if (cur.userData?.segmentId) {
+        const segId = cur.userData.segmentId as string;
+        const seg = floor.segments.find((s) => s.id === segId);
+        if (seg?.kind === "wall") {
+          return { x: hit.point.x, z: hit.point.z, segId };
+        }
+        break;
+      }
+      cur = cur.parent;
+    }
+  }
+  return null;
+}
+
 export function raycastStructureFromMeshes(
   raycaster: THREE.Raycaster,
   structureRoot: THREE.Object3D,
@@ -267,6 +308,7 @@ export function buildStructureHoverGhostGroup(params: {
   z: number;
   rawX: number;
   rawZ: number;
+  preferredSegId?: string;
   isDark: boolean;
 }): {
   group: THREE.Group;
@@ -280,7 +322,7 @@ export function buildStructureHoverGhostGroup(params: {
     showArrow?: boolean;
   };
 } | null {
-  const { tool, floor, x, z, rawX, rawZ, isDark } = params;
+  const { tool, floor, x, z, rawX, rawZ, preferredSegId, isDark } = params;
   const elev = floor.elevationY;
 
   if (tool === "wall" || tool === "fence") {
@@ -301,7 +343,7 @@ export function buildStructureHoverGhostGroup(params: {
   }
 
   if (tool === "door" || tool === "window") {
-    const snap = resolveWallSnap(floor, rawX, rawZ);
+    const snap = resolveWallSnap(floor, rawX, rawZ, 0.6, preferredSegId);
     const model = buildOpeningModelOnly(tool, isDark);
     const px = snap ? snap.x : rawX;
     const pz = snap ? snap.z : rawZ;
