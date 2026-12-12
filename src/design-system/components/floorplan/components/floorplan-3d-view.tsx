@@ -1452,17 +1452,27 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       const isActive = fl.id === activeFloor?.id;
       const isOneBelow =
         activeFloor !== undefined && fl.level === activeFloor.level - 1;
-      const hw = fl.width / 2 - 0.25;
-      const hd = fl.depth / 2 - 0.25;
+      let outerSegments = fl.segments;
+      if (!isActive && fl.segments.length > 0) {
+        const xs = fl.segments.flatMap((s) => [s.x1, s.x2]);
+        const zs = fl.segments.flatMap((s) => [s.z1, s.z2]);
+        const minX = Math.min(...xs) + 0.25;
+        const maxX = Math.max(...xs) - 0.25;
+        const minZ = Math.min(...zs) + 0.25;
+        const maxZ = Math.max(...zs) - 0.25;
+        outerSegments = fl.segments.filter(
+          (seg) =>
+            (seg.x1 <= minX && seg.x2 <= minX) ||
+            (seg.x1 >= maxX && seg.x2 >= maxX) ||
+            (seg.z1 <= minZ && seg.z2 <= minZ) ||
+            (seg.z1 >= maxZ && seg.z2 >= maxZ),
+        );
+      }
       const floorData = isActive
         ? fl
         : {
             ...fl,
-            segments: fl.segments.filter(
-              (seg) =>
-                (Math.abs(seg.x1) >= hw && Math.abs(seg.x2) >= hw) ||
-                (Math.abs(seg.z1) >= hd && Math.abs(seg.z2) >= hd),
-            ),
+            segments: outerSegments,
             stairs: isOneBelow ? fl.stairs : [],
             zones: [],
           };
