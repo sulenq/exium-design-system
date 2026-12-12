@@ -11,6 +11,7 @@ import { FocusSelectInput } from "@/design-system/components/input/focus-select/
 import { NumberInput } from "@/design-system/components/input/number-input/number-input";
 import { Box } from "@/design-system/components/layout/box/box";
 import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
+import { Group } from "@/design-system/components/layout/group/group";
 import { P } from "@/design-system/components/typography/p/p";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
@@ -73,8 +74,10 @@ export const FloorplanTopBar = (props: FloorplanTopBarProps) => {
             />
           </Box>
         )}
+
+        {/* Floor stepper */}
         {floors.length > 1 && (
-          <HStack gap={1}>
+          <Group gap={1} attached>
             <IconButton
               size={"xs"}
               variant={"outline"}
@@ -87,6 +90,7 @@ export const FloorplanTopBar = (props: FloorplanTopBarProps) => {
             >
               <AppIcon icon={CaretDownIcon} />
             </IconButton>
+
             <IconButton
               size={"xs"}
               variant={"outline"}
@@ -99,7 +103,7 @@ export const FloorplanTopBar = (props: FloorplanTopBarProps) => {
             >
               <AppIcon icon={CaretUpIcon} />
             </IconButton>
-          </HStack>
+          </Group>
         )}
 
         {editableStructure && (
