@@ -319,6 +319,7 @@ export type FloorplanPrintSheetProps = {
   catalog: FloorplanObjectTemplate[];
   legendColorBy: FloorplanLegendColorBy;
   title?: string;
+  northAngleDeg?: number;
 };
 
 export type FloorplanFloorManagerProps = {

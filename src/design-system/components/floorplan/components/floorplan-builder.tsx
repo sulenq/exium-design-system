@@ -544,6 +544,7 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
         catalog={catalog}
         legendColorBy={legendColorBy}
         title={title}
+        northAngleDeg={northAngleDeg}
       />
     </VStack>
   );

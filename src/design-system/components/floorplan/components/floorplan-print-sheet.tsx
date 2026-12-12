@@ -38,6 +38,7 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
     catalog,
     legendColorBy,
     title = t["floorplan.default_title"](),
+    northAngleDeg = 0,
   } = props;
 
   const templateMap = new Map<string, FloorplanObjectTemplate>();
@@ -84,6 +85,7 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
             </HStack>
 
             <Box
+              pos={"relative"}
               w={"full"}
               h={"145mm"}
               border={"1px solid #CBD5E1"}
@@ -308,6 +310,39 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                   </g>
                 ))}
               </svg>
+              <Box
+                pos={"absolute"}
+                bottom={3}
+                left={3}
+                w={"42px"}
+                h={"42px"}
+                bg={"#FFFFFF"}
+                border={"1px solid #CBD5E1"}
+                rounded={"full"}
+                display={"flex"}
+                alignItems={"center"}
+                justifyContent={"center"}
+              >
+                <svg
+                  viewBox={"0 0 40 40"}
+                  width={"100%"}
+                  height={"100%"}
+                  style={{ transform: `rotate(${northAngleDeg}deg)` }}
+                >
+                  <polygon points={"20,11 16.5,20 23.5,20"} fill={"#EF4444"} />
+                  <polygon points={"20,31 16.5,20 23.5,20"} fill={"#94A3B8"} />
+                  <text
+                    x={20}
+                    y={9}
+                    textAnchor={"middle"}
+                    fontSize={7.5}
+                    fontWeight={800}
+                    fill={"#0F172A"}
+                  >
+                    {"U"}
+                  </text>
+                </svg>
+              </Box>
             </Box>
 
             <HStack gap={3} wrap={"wrap"} w={"full"}>
