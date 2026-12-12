@@ -10,6 +10,7 @@ import type {
   FloorplanObjectTemplate,
   PlacedFloorplanObject,
 } from "@/design-system/components/floorplan/types/floorplan.type";
+import { applyGhostMaterial } from "@/design-system/components/floorplan/utils/floorplan-3d-ghost.utils";
 import * as THREE from "three";
 
 let cachedShadowTex: THREE.CanvasTexture | null = null;
@@ -110,18 +111,10 @@ export function buildPlacedObjectGroup(params: {
   }
 
   if (isGhost) {
-    const tint = isGhostValid ? 0x22c55e : 0xef4444;
-    visual.traverse((child) => {
-      if ((child as THREE.Mesh).isMesh) {
-        const mesh = child as THREE.Mesh;
-        const mat = (mesh.material as THREE.MeshStandardMaterial).clone();
-        mat.transparent = true;
-        mat.opacity = 0.55;
-        mat.emissive = new THREE.Color(tint);
-        mat.emissiveIntensity = isGhostValid ? 0.25 : 0.65;
-        mesh.material = mat;
-        mesh.castShadow = false;
-      }
+    applyGhostMaterial(visual, {
+      opacity: 0.55,
+      tintHex: isGhostValid ? 0x22c55e : 0xef4444,
+      emissiveIntensity: isGhostValid ? 0.25 : 0.65,
     });
   }
 

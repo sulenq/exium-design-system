@@ -6,10 +6,6 @@ import {
   DEFAULT_DOOR_WIDTH,
   DEFAULT_GRID_SNAP_STEP,
   DEFAULT_WINDOW_WIDTH,
-  STANDARD_FENCE_HEIGHT,
-  STANDARD_FENCE_THICKNESS,
-  STANDARD_WALL_HEIGHT,
-  STANDARD_WALL_THICKNESS,
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import type {
   FloorPlanData,
@@ -20,6 +16,12 @@ import type {
   PlacedFloorplanObject,
   SnapSurfaceResult,
 } from "@/design-system/components/floorplan/types/floorplan.type";
+import {
+  buildSegmentDrawGhostGroup,
+  buildStructureHoverGhostGroup,
+  clearGroupChildren,
+  resolveNearestWallSnap,
+} from "@/design-system/components/floorplan/utils/floorplan-3d-ghost.utils";
 import { buildPlacedObjectGroup } from "@/design-system/components/floorplan/utils/floorplan-3d-object.utils";
 import { buildFloorStructureGroup } from "@/design-system/components/floorplan/utils/floorplan-3d-structure.utils";
 import {
@@ -564,69 +566,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       }
     };
 
-    const clearStructureGhost = () => {
-      while (ghostRoot.children.length > 0) {
-        ghostRoot.remove(ghostRoot.children[0]);
-      }
-    };
-
-    const setStructureGhostGroup = (group: THREE.Group) => {
-      clearStructureGhost();
-      group.traverse((child) => {
-        if ((child as THREE.Mesh).isMesh) {
-          const m = child as THREE.Mesh;
-          m.renderOrder = 20;
-          const mats = Array.isArray(m.material) ? m.material : [m.material];
-          const cloned = mats.map((mat) => {
-            const c = mat.clone();
-            c.transparent = true;
-            c.opacity = 0.55;
-            c.depthWrite = false;
-            return c;
-          });
-          m.material = Array.isArray(m.material) ? cloned : cloned[0];
-        }
-      });
-      ghostRoot.add(group);
-      requestRender();
-    };
-
-    const setStructureGhostBox = (
-      cx: number,
-      cy: number,
-      cz: number,
-      w: number,
-      h: number,
-      d: number,
-      rotY: number,
-      valid: boolean,
-      linePts?: { x1: number; z1: number; x2: number; z2: number; y: number },
-    ) => {
-      clearStructureGhost();
-      const color = valid ? 0x22c55e : 0xef4444;
-      const geo = new THREE.BoxGeometry(w, h, d);
-      const mat = new THREE.MeshStandardMaterial({
-        color,
-        transparent: true,
-        opacity: 0.45,
-        depthWrite: false,
-      });
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.set(cx, cy, cz);
-      mesh.rotation.y = rotY;
-      ghostRoot.add(mesh);
-
-      if (linePts) {
-        const lineGeo = new THREE.BufferGeometry().setFromPoints([
-          new THREE.Vector3(linePts.x1, linePts.y, linePts.z1),
-          new THREE.Vector3(linePts.x2, linePts.y, linePts.z2),
-        ]);
-        const lineMat = new THREE.LineBasicMaterial({ color });
-        ghostRoot.add(new THREE.Line(lineGeo, lineMat));
-      }
-      requestRender();
-    };
-
     const onPointerMove = (e: PointerEvent) => {
       if (drawingStructure) {
         const pt = raycastFloorPt(e);
@@ -634,34 +573,14 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         if (pt && cur.activeFloor) {
           drawingStructure.x2 = pt.x;
           drawingStructure.z2 = pt.z;
-          const dx = drawingStructure.x2 - drawingStructure.x1;
-          const dz = drawingStructure.z2 - drawingStructure.z1;
-          const len = Math.hypot(dx, dz);
-          const h =
-            drawingStructure.kind === "fence"
-              ? STANDARD_FENCE_HEIGHT
-              : STANDARD_WALL_HEIGHT;
-          const thick =
-            drawingStructure.kind === "fence"
-              ? STANDARD_FENCE_THICKNESS
-              : STANDARD_WALL_THICKNESS;
-          setStructureGhostBox(
-            (drawingStructure.x1 + drawingStructure.x2) / 2,
-            cur.activeFloor.elevationY + h / 2,
-            (drawingStructure.z1 + drawingStructure.z2) / 2,
-            Math.max(0.2, len),
-            h,
-            thick,
-            -Math.atan2(dz, dx),
-            len >= 0.5,
-            {
-              x1: drawingStructure.x1,
-              z1: drawingStructure.z1,
-              x2: drawingStructure.x2,
-              z2: drawingStructure.z2,
-              y: cur.activeFloor.elevationY + 0.04,
-            },
+          clearGroupChildren(ghostRoot);
+          ghostRoot.add(
+            buildSegmentDrawGhostGroup({
+              ...drawingStructure,
+              elevationY: cur.activeFloor.elevationY,
+            }),
           );
+          requestRender();
         }
         return;
       }
@@ -750,124 +669,18 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         renderer.domElement.style.cursor = "crosshair";
         const pt = raycastFloorPt(e);
         if (pt) {
-          const elev = cur.activeFloor.elevationY;
-          if (cur.activeTool === "wall" || cur.activeTool === "fence") {
-            const h =
-              cur.activeTool === "fence"
-                ? STANDARD_FENCE_HEIGHT
-                : STANDARD_WALL_HEIGHT;
-            setStructureGhostBox(
-              pt.x,
-              elev + h / 2,
-              pt.z,
-              0.24,
-              h,
-              0.24,
-              0,
-              true,
-            );
-          } else if (cur.activeTool === "door" || cur.activeTool === "window") {
-            let bestSeg: (typeof cur.activeFloor.segments)[number] | null =
-              null;
-            let bestDist = 0.6;
-            let bestPx = pt.rawX;
-            let bestPz = pt.rawZ;
-            for (const seg of cur.activeFloor.segments) {
-              if (seg.kind !== "wall") continue;
-              const dx = seg.x2 - seg.x1;
-              const dz = seg.z2 - seg.z1;
-              const lenSq = dx * dx + dz * dz;
-              if (lenSq < 0.01) continue;
-              const tRatio = Math.max(
-                0.1,
-                Math.min(
-                  0.9,
-                  ((pt.rawX - seg.x1) * dx + (pt.rawZ - seg.z1) * dz) / lenSq,
-                ),
-              );
-              const px = seg.x1 + dx * tRatio;
-              const pz = seg.z1 + dz * tRatio;
-              const d = Math.hypot(pt.rawX - px, pt.rawZ - pz);
-              if (d < bestDist) {
-                bestDist = d;
-                bestSeg = seg;
-                bestPx = px;
-                bestPz = pz;
-              }
-            }
-            const w =
-              cur.activeTool === "door"
-                ? DEFAULT_DOOR_WIDTH
-                : DEFAULT_WINDOW_WIDTH;
-            const rotY = bestSeg
-              ? -Math.atan2(bestSeg.z2 - bestSeg.z1, bestSeg.x2 - bestSeg.x1)
-              : 0;
-            const previewSegFloor: FloorPlanData = {
-              ...cur.activeFloor,
-              width: 0,
-              depth: 0,
-              segments: [
-                {
-                  id: "preview-seg",
-                  kind: "wall",
-                  x1: -w / 2 - 0.1,
-                  z1: 0,
-                  x2: w / 2 + 0.1,
-                  z2: 0,
-                  openings: [
-                    {
-                      id: "preview-op",
-                      kind: cur.activeTool,
-                      offsetRatio: 0.5,
-                      width: w,
-                    },
-                  ],
-                },
-              ],
-              stairs: [],
-            };
-            const { group } = buildFloorStructureGroup(previewSegFloor, {
-              wallOpacity: 0.65,
-              maxAnisotropy: 1,
-              isDark: cur.isDark,
-            });
-            group.position.set(bestPx, 0, bestPz);
-            group.rotation.y = rotY;
-            setStructureGhostGroup(group);
-          } else if (
-            cur.activeTool === "stair" ||
-            cur.activeTool === "stair-l" ||
-            cur.activeTool === "stair-u"
-          ) {
-            const shape: FloorStairShape =
-              cur.activeTool === "stair-l"
-                ? "l-shape"
-                : cur.activeTool === "stair-u"
-                  ? "u-shape"
-                  : "straight";
-            const previewStair = createDefaultStair(
-              shape,
-              pt.x,
-              pt.z,
-              elev,
-              elev + 3.0,
-            );
-            const { group } = buildFloorStructureGroup(
-              {
-                ...cur.activeFloor,
-                width: 0,
-                depth: 0,
-                segments: [],
-                stairs: [previewStair],
-              },
-              {
-                wallOpacity: 0.55,
-                maxAnisotropy: 1,
-                isDark: cur.isDark,
-              },
-            );
-            setStructureGhostGroup(group);
-          }
+          const ghost = buildStructureHoverGhostGroup({
+            tool: cur.activeTool,
+            floor: cur.activeFloor,
+            x: pt.x,
+            z: pt.z,
+            rawX: pt.rawX,
+            rawZ: pt.rawZ,
+            isDark: cur.isDark,
+          });
+          clearGroupChildren(ghostRoot);
+          if (ghost) ghostRoot.add(ghost);
+          requestRender();
         }
         return;
       }
@@ -969,7 +782,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       if (drawingStructure) {
         const finished = drawingStructure;
         drawingStructure = null;
-        clearStructureGhost();
+        clearGroupChildren(ghostRoot);
         controls.enabled = true;
         renderer.domElement.style.cursor = "crosshair";
         const cur = propsRef.current;
@@ -1036,56 +849,32 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       ) {
         if (cur.activeTool === "door" || cur.activeTool === "window") {
           const pt = raycastFloorPt(e);
-          if (pt) {
-            let bestSegId: string | null = null;
-            let bestDist = 0.6;
-            let bestRatio = 0.5;
-            for (const seg of cur.activeFloor.segments) {
-              if (seg.kind !== "wall") continue;
-              const dx = seg.x2 - seg.x1;
-              const dz = seg.z2 - seg.z1;
-              const lenSq = dx * dx + dz * dz;
-              if (lenSq < 0.01) continue;
-              const tRatio = Math.max(
-                0.1,
-                Math.min(
-                  0.9,
-                  ((pt.rawX - seg.x1) * dx + (pt.rawZ - seg.z1) * dz) / lenSq,
-                ),
-              );
-              const px = seg.x1 + dx * tRatio;
-              const pz = seg.z1 + dz * tRatio;
-              const d = Math.hypot(pt.rawX - px, pt.rawZ - pz);
-              if (d < bestDist) {
-                bestDist = d;
-                bestSegId = seg.id;
-                bestRatio = Number(tRatio.toFixed(3));
-              }
-            }
-            if (bestSegId) {
-              const kind = cur.activeTool;
-              const w =
-                kind === "door" ? DEFAULT_DOOR_WIDTH : DEFAULT_WINDOW_WIDTH;
-              cur.onFloorChange({
-                ...cur.activeFloor,
-                segments: cur.activeFloor.segments.map((seg) =>
-                  seg.id === bestSegId
-                    ? {
-                        ...seg,
-                        openings: [
-                          ...(seg.openings ?? []),
-                          {
-                            id: `${kind}-${crypto.randomUUID().slice(0, 8)}`,
-                            kind,
-                            offsetRatio: bestRatio,
-                            width: w,
-                          },
-                        ],
-                      }
-                    : seg,
-                ),
-              });
-            }
+          const snap = pt
+            ? resolveNearestWallSnap(cur.activeFloor, pt.rawX, pt.rawZ)
+            : null;
+          if (snap) {
+            const kind = cur.activeTool;
+            const w =
+              kind === "door" ? DEFAULT_DOOR_WIDTH : DEFAULT_WINDOW_WIDTH;
+            cur.onFloorChange({
+              ...cur.activeFloor,
+              segments: cur.activeFloor.segments.map((seg) =>
+                seg.id === snap.segId
+                  ? {
+                      ...seg,
+                      openings: [
+                        ...(seg.openings ?? []),
+                        {
+                          id: `${kind}-${crypto.randomUUID().slice(0, 8)}`,
+                          kind,
+                          offsetRatio: snap.offsetRatio,
+                          width: w,
+                        },
+                      ],
+                    }
+                  : seg,
+              ),
+            });
           }
           return;
         }
@@ -1115,7 +904,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               stairs: [...(cur.activeFloor.stairs ?? []), nextStair],
             });
             setSelectedStairId(nextStair.id);
-            clearStructureGhost();
+            clearGroupChildren(ghostRoot);
             cur.onSelectTool?.("select");
           }
           return;
