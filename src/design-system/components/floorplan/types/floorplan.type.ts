@@ -350,3 +350,12 @@ export type Floorplan3DStructureToolbarProps = {
   onDelete: () => void;
   onClose: () => void;
 };
+
+export type WallSnapMatch = {
+  segId: string;
+  x: number;
+  z: number;
+  rotY: number;
+  angleDeg: number;
+  offsetRatio: number;
+};

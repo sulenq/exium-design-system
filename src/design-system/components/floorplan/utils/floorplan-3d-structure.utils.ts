@@ -540,7 +540,7 @@ function addCutawayWallSegment(params: {
   for (const op of sortedOpenings) {
     const opWidth =
       op.kind === "door" ? DEFAULT_DOOR_WIDTH : DEFAULT_WINDOW_WIDTH;
-    const center = -length / 2 + op.offsetRatio * length;
+    const center = -rawLength / 2 + op.offsetRatio * rawLength;
     const opStart = Math.max(-length / 2, center - opWidth / 2);
     const opEnd = Math.min(length / 2, center + opWidth / 2);
     if (opStart > cursor + 0.02) {
