@@ -14,6 +14,7 @@ import type {
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import {
   buildSegmentDrawGhostGroup,
+  buildStairDragGhostGroup,
   buildStructureHoverGhostGroup,
   clearGroupChildren,
   createFloorDragIndicator,
@@ -400,6 +401,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     } | null = null;
     let draggingStair: {
       stair: FloorStair2D;
+      movedStair: FloorStair2D;
       startX: number;
       startZ: number;
       lastDx: number;
@@ -490,6 +492,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               renderer.domElement.style.cursor = "grabbing";
               draggingStair = {
                 stair: hitStair,
+                movedStair: hitStair,
                 startX: pt.x,
                 startZ: pt.z,
                 lastDx: 0,
@@ -559,28 +562,19 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       if (draggingStair) {
         const pt = raycastFloorPt(e);
         const cur = propsRef.current;
-        if (pt && cur.activeFloor && cur.onFloorChange) {
+        if (pt && cur.activeFloor) {
           const dx = pt.x - draggingStair.startX;
           const dz = pt.z - draggingStair.startZ;
           if (dx !== draggingStair.lastDx || dz !== draggingStair.lastDz) {
             draggingStair.lastDx = dx;
             draggingStair.lastDz = dz;
             const moved = translateStair(draggingStair.stair, dx, dz);
-            const ind = getStairIndicatorTransform(moved);
-            updateFloorDragIndicator(dragIndicator, {
-              x: ind.cx,
-              y: cur.activeFloor.elevationY + 0.025,
-              z: ind.cz,
-              rotY: ind.rotY,
-              w: ind.w,
-              d: ind.d,
-            });
-            cur.onFloorChange({
-              ...cur.activeFloor,
-              stairs: (cur.activeFloor.stairs ?? []).map((s) =>
-                s.id === moved.id ? moved : s,
-              ),
-            });
+            draggingStair.movedStair = moved;
+            const res = buildStairDragGhostGroup(moved, cur.isDark);
+            clearGroupChildren(ghostRoot);
+            ghostRoot.add(res.group);
+            updateFloorDragIndicator(dragIndicator, res.indicator);
+            requestRender();
           }
         }
         return;
@@ -804,9 +798,25 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       }
 
       if (draggingStair) {
+        const finished = draggingStair;
         draggingStair = null;
+        clearGroupChildren(ghostRoot);
         controls.enabled = true;
-        renderer.domElement.style.cursor = "default";
+        renderer.domElement.style.cursor = "grab";
+        const cur = propsRef.current;
+        if (
+          (finished.lastDx !== 0 || finished.lastDz !== 0) &&
+          cur.activeFloor &&
+          cur.onFloorChange
+        ) {
+          cur.onFloorChange({
+            ...cur.activeFloor,
+            stairs: (cur.activeFloor.stairs ?? []).map((s) =>
+              s.id === finished.movedStair.id ? finished.movedStair : s,
+            ),
+          });
+        }
+        requestRender();
         return;
       }
 

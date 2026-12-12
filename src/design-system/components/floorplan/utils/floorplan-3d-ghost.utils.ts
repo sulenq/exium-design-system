@@ -10,6 +10,7 @@ import {
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import type {
   FloorPlanData,
+  FloorStair2D,
   Floorplan2DTool,
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import {
@@ -272,21 +273,38 @@ export function buildStructureHoverGhostGroup(params: {
   const shape = toolToStairShape(tool);
   if (shape) {
     const previewStair = createDefaultStair(shape, x, z, elev, elev + 3.0);
-    const model = buildStairModelOnly(previewStair, 0, isDark);
-    applyGhostMaterial(model, { opacity: 0.6 });
-    const ind = getStairIndicatorTransform(previewStair);
-    return {
-      group: model,
-      indicator: {
-        x: ind.cx,
-        y: elev + 0.025,
-        z: ind.cz,
-        rotY: ind.rotY,
-        w: ind.w,
-        d: ind.d,
-      },
-    };
+    return buildStairDragGhostGroup(previewStair, isDark);
   }
 
   return null;
+}
+
+export function buildStairDragGhostGroup(
+  stair: FloorStair2D,
+  isDark: boolean,
+): {
+  group: THREE.Group;
+  indicator: {
+    x: number;
+    y: number;
+    z: number;
+    rotY: number;
+    w: number;
+    d: number;
+  };
+} {
+  const model = buildStairModelOnly(stair, 0, isDark);
+  applyGhostMaterial(model, { opacity: 0.6 });
+  const ind = getStairIndicatorTransform(stair);
+  return {
+    group: model,
+    indicator: {
+      x: ind.cx,
+      y: stair.elevationStart + 0.025,
+      z: ind.cz,
+      rotY: ind.rotY,
+      w: ind.w,
+      d: ind.d,
+    },
+  };
 }
