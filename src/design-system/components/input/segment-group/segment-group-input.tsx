@@ -3,7 +3,9 @@
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { SegmentGroup } from "@/design-system/components/input/segment-group/segment-group";
 import type { SegmentGroupInputProps } from "@/design-system/components/input/segment-group/segmented-control.type";
+import { Box } from "@/design-system/components/layout/box/box";
 import { P } from "@/design-system/components/typography/p/p";
+import { useThemeStore } from "@/design-system/stores/theme-store";
 import { tintLight } from "@/shared/utils/style/color";
 import * as React from "react";
 
@@ -12,11 +14,23 @@ export const SegmentGroupInput = React.forwardRef<
   SegmentGroupInputProps
 >(function SegmentGroupInput(props, ref) {
   // Props
-  const { options, itemProps, flexItem, ...restProps } = props;
+  const {
+    options,
+    itemProps,
+    flexItem,
+    variant = "default",
+    ...restProps
+  } = props;
+  const { theme } = useThemeStore();
   const activeIndicatorColor = "colorPalette.contrast";
 
-  return (
-    <SegmentGroup.Root ref={ref} {...restProps}>
+  const segmentRoot = (
+    <SegmentGroup.Root
+      ref={ref}
+      bg={variant === "glass" ? "transparent" : undefined}
+      shadow={variant === "glass" ? "none" : undefined}
+      {...restProps}
+    >
       <SegmentGroup.Indicator
         bg={`radial-gradient(ellipse at 50% 100%, ${tintLight("{colors.colorPalette.solid}", 15)}, {colors.colorPalette.solid} 75%)`}
       />
@@ -53,4 +67,14 @@ export const SegmentGroupInput = React.forwardRef<
       ))}
     </SegmentGroup.Root>
   );
+
+  if (variant === "glass") {
+    return (
+      <Box layerStyle={"glass"} p={1} rounded={theme.radii.container}>
+        {segmentRoot}
+      </Box>
+    );
+  }
+
+  return segmentRoot;
 });

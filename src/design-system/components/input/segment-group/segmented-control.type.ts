@@ -17,4 +17,5 @@ export type SegmentGroupInputProps = ChakraSegmentGroup.RootProps & {
   itemProps?: Omit<ChakraSegmentGroup.ItemProps, "value">;
   colorPalette?: string;
   flexItem?: boolean;
+  variant?: "default" | "glass";
 };
