@@ -97,7 +97,13 @@ export const ColorModeToggleTrigger = (
       } else {
         toggleColorMode();
       }
-      setTransition((prev) => (prev ? { ...prev, phase: "fading-out" } : null));
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setTransition((prev) =>
+            prev ? { ...prev, phase: "fading-out" } : null,
+          );
+        });
+      });
       return;
     }
     setTransition(null);
@@ -116,10 +122,10 @@ export const ColorModeToggleTrigger = (
             w={`${transition.radius * 2}px`}
             h={`${transition.radius * 2}px`}
             rounded={"full"}
-            bg={transition.nextBg}
+            bg={`radial-gradient(circle, ${transition.nextBg} 68%, transparent 100%)`}
             pointerEvents={"none"}
             zIndex={99999}
-            filter={"blur(50px)"}
+            willChange={"transform, opacity"}
             animation={
               transition.phase === "growing"
                 ? `${growCircle} ${GROW_DURATION_MS}ms cubic-bezier(0.4, 0, 0.2, 1) forwards`
