@@ -113,6 +113,24 @@ function detectSoftwareWebGL(): boolean {
   }
 }
 
+function computeDefaultCameraOffsets(
+  lotWidth: number,
+  lotDepth: number,
+  aspect: number,
+): { yOffset: number; zOffset: number; maxDistance: number } {
+  const fovHalfRad = (20 * Math.PI) / 180;
+  const tanHalfV = Math.tan(fovHalfRad);
+  const tanHalfH = tanHalfV * Math.max(0.5, aspect);
+  const distForW = ((lotWidth / 2) * 1.16) / tanHalfH;
+  const distForD = (((lotDepth / 2) * 0.68 + 1.8) * 1.16) / tanHalfV;
+  const dist = Math.max(24, distForW, distForD);
+  return {
+    yOffset: dist * 0.633,
+    zOffset: dist * 0.774,
+    maxDistance: Math.max(72, dist * 2.4),
+  };
+}
+
 export const Floorplan3DView = (props: Floorplan3DViewProps) => {
   // Props
   const {
@@ -402,16 +420,27 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     const guidesRoot = new THREE.Group();
     scene.add(structureRoot, objectsRoot, ghostRoot, guidesRoot);
 
-    const camera = new THREE.PerspectiveCamera(40, width / height, 0.2, 220);
-    const initY = propsRef.current.activeFloor?.elevationY ?? 0;
-    camera.position.set(0, initY + 18, 22);
+    const initFloor = propsRef.current.activeFloor;
+    const initY = initFloor?.elevationY ?? 0;
+    const initPose = computeDefaultCameraOffsets(
+      initFloor?.width ?? 16,
+      initFloor?.depth ?? 12,
+      width / height,
+    );
+    const camera = new THREE.PerspectiveCamera(
+      40,
+      width / height,
+      0.2,
+      Math.max(220, initPose.maxDistance * 3),
+    );
+    camera.position.set(0, initY + initPose.yOffset, initPose.zOffset);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.08;
     controls.maxPolarAngle = Math.PI / 2 - 0.04;
     controls.minDistance = 5;
-    controls.maxDistance = 72;
+    controls.maxDistance = initPose.maxDistance;
     controls.screenSpacePanning = false;
     controls.zoomToCursor = true;
     controls.mouseButtons = {
@@ -2115,9 +2144,18 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     };
 
     const resetView = () => {
-      const y = propsRef.current.activeFloor?.elevationY ?? 0;
+      const fl = propsRef.current.activeFloor;
+      const y = fl?.elevationY ?? 0;
+      const pose = computeDefaultCameraOffsets(
+        fl?.width ?? 16,
+        fl?.depth ?? 12,
+        camera.aspect,
+      );
+      controls.maxDistance = pose.maxDistance;
+      camera.far = Math.max(220, pose.maxDistance * 3);
+      camera.updateProjectionMatrix();
       controls.target.set(0, y + 0.8, 0);
-      camera.position.set(0, y + 18, 22);
+      camera.position.set(0, y + pose.yOffset, pose.zOffset);
       controls.update();
       lastCameraMoved = false;
       setIsCameraMoved(false);
