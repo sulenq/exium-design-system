@@ -95,7 +95,7 @@ export function getBlockIndicatorTransform(
     rotY: block.rotationY,
     w: block.width + 0.16,
     d: block.depth + 0.16,
-    showArrow: block.kind === "ramp" || block.kind === "prism",
+    showArrow: false,
   };
 }
 

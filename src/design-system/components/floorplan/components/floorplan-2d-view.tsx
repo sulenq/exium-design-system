@@ -1290,16 +1290,16 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                     cy={0}
                     rx={hw}
                     ry={hd}
-                    fill={"rgba(148, 163, 184, 0.34)"}
-                    stroke={isSel ? "#EA580C" : "var(--chakra-colors-fg-muted)"}
+                    fill={STRUCTURE_2D_COLORS.blockFill}
+                    stroke={isSel ? "#EA580C" : STRUCTURE_2D_COLORS.block}
                     strokeWidth={isSel ? 0.12 : 0.08}
                   />
                 )}
                 {blk.kind === "prism" && (
                   <polygon
                     points={`0,${-hd} ${hw},${hd} ${-hw},${hd}`}
-                    fill={"rgba(148, 163, 184, 0.34)"}
-                    stroke={isSel ? "#EA580C" : "var(--chakra-colors-fg-muted)"}
+                    fill={STRUCTURE_2D_COLORS.blockFill}
+                    stroke={isSel ? "#EA580C" : STRUCTURE_2D_COLORS.block}
                     strokeWidth={isSel ? 0.12 : 0.08}
                   />
                 )}
@@ -1309,8 +1309,8 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                     y={-hd}
                     width={displayBlock.width}
                     height={displayBlock.depth}
-                    fill={"rgba(148, 163, 184, 0.34)"}
-                    stroke={isSel ? "#EA580C" : "var(--chakra-colors-fg-muted)"}
+                    fill={STRUCTURE_2D_COLORS.blockFill}
+                    stroke={isSel ? "#EA580C" : STRUCTURE_2D_COLORS.block}
                     strokeWidth={isSel ? 0.12 : 0.08}
                   />
                 )}
@@ -1321,13 +1321,13 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                       y1={0}
                       x2={hw * 0.65}
                       y2={0}
-                      stroke={"var(--chakra-colors-fg-muted)"}
+                      stroke={STRUCTURE_2D_COLORS.block}
                       strokeWidth={0.07}
                     />
                     <polyline
                       points={`${hw * 0.65 - 0.22},-0.16 ${hw * 0.65},0 ${hw * 0.65 - 0.22},0.16`}
                       fill={"none"}
-                      stroke={"var(--chakra-colors-fg-muted)"}
+                      stroke={STRUCTURE_2D_COLORS.block}
                       strokeWidth={0.07}
                     />
                   </>

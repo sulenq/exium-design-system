@@ -17,6 +17,7 @@ import {
   floorPolygonToSvgPath,
   getEffectiveFloorPolygons,
 } from "@/design-system/components/floorplan/utils/floorplan-polygon.utils";
+import { STRUCTURE_2D_COLORS } from "@/design-system/components/floorplan/constants/structure-colors.constants";
 import { STRUCTURE_SSOT_LIST } from "@/design-system/components/floorplan/registries/structure-ssot.registry";
 import {
   DEFAULT_DOOR_WIDTH,
@@ -223,16 +224,16 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                           cy={0}
                           rx={hw}
                           ry={hd}
-                          fill={"#E2E8F0"}
-                          stroke={"#475569"}
+                          fill={STRUCTURE_2D_COLORS.blockFill}
+                          stroke={STRUCTURE_2D_COLORS.block}
                           strokeWidth={0.08}
                         />
                       )}
                       {blk.kind === "prism" && (
                         <polygon
                           points={`0,${-hd} ${hw},${hd} ${-hw},${hd}`}
-                          fill={"#E2E8F0"}
-                          stroke={"#475569"}
+                          fill={STRUCTURE_2D_COLORS.blockFill}
+                          stroke={STRUCTURE_2D_COLORS.block}
                           strokeWidth={0.08}
                         />
                       )}
@@ -242,8 +243,8 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                           y={-hd}
                           width={blk.width}
                           height={blk.depth}
-                          fill={"#E2E8F0"}
-                          stroke={"#475569"}
+                          fill={STRUCTURE_2D_COLORS.blockFill}
+                          stroke={STRUCTURE_2D_COLORS.block}
                           strokeWidth={0.08}
                         />
                       )}
@@ -254,13 +255,13 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                             y1={0}
                             x2={hw * 0.65}
                             y2={0}
-                            stroke={"#475569"}
+                            stroke={STRUCTURE_2D_COLORS.block}
                             strokeWidth={0.06}
                           />
                           <polyline
                             points={`${hw * 0.65 - 0.22},-0.16 ${hw * 0.65},0 ${hw * 0.65 - 0.22},0.16`}
                             fill={"none"}
-                            stroke={"#475569"}
+                            stroke={STRUCTURE_2D_COLORS.block}
                             strokeWidth={0.06}
                           />
                         </>
