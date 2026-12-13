@@ -9,7 +9,11 @@ import {
 import { getStairwellHolesForFloor } from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
 import { P } from "@/design-system/components/typography/p/p";
 import { PrintLayout } from "@/design-system/components/utilities/print-layout/print-layout";
-import { LegendShapeMark } from "@/design-system/components/floorplan/components/floorplan-legend";
+import {
+  LegendShapeMark,
+  StructureLegendMark,
+} from "@/design-system/components/floorplan/components/floorplan-legend";
+import { STRUCTURE_SSOT_LIST } from "@/design-system/components/floorplan/registries/structure-ssot.registry";
 import {
   DEFAULT_DOOR_WIDTH,
   DEFAULT_STAIR_WIDTH,
@@ -355,6 +359,14 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                   />
                   <P fontSize={"2xs"} color={"#0F172A"}>
                     {tpl.label}
+                  </P>
+                </HStack>
+              ))}
+              {STRUCTURE_SSOT_LIST.map((entry) => (
+                <HStack key={entry.key} gap={1} align={"center"}>
+                  <StructureLegendMark legend={entry.legend} size={10} />
+                  <P fontSize={"2xs"} color={"#0F172A"}>
+                    {entry.getLabel()}
                   </P>
                 </HStack>
               ))}
