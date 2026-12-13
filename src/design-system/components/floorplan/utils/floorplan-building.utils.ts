@@ -41,9 +41,12 @@ export function computeBuildingBounds(
       }
     }
     for (const blk of fl.blocks ?? []) {
-      const r = Math.max(blk.width, blk.depth) / 2;
-      include(blk.x - r, blk.z - r);
-      include(blk.x + r, blk.z + r);
+      const cos = Math.abs(Math.cos(blk.rotationY));
+      const sin = Math.abs(Math.sin(blk.rotationY));
+      const halfX = (blk.width * cos + blk.depth * sin) / 2;
+      const halfZ = (blk.width * sin + blk.depth * cos) / 2;
+      include(blk.x - halfX, blk.z - halfZ);
+      include(blk.x + halfX, blk.z + halfZ);
     }
     for (const lbl of fl.labels ?? []) {
       include(lbl.x, lbl.z);
