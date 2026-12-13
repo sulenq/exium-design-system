@@ -1286,20 +1286,24 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           ref={buildingGroupRef}
           pointerEvents={isMoveBuildingMode ? "none" : undefined}
         >
-          {/* Custom Floor Slabs */}
-          {effectiveFloorPolygons.map((poly) => (
-            <path
-              key={poly.id}
-              d={floorPolygonToSvgPath(poly)}
-              fillRule={"evenodd"}
-              fill={
-                poly.color || floor.floorColor || STRUCTURE_2D_COLORS.floorFill
-              }
-              stroke={STRUCTURE_2D_COLORS.floor}
-              strokeWidth={0.1}
-              pointerEvents={"none"}
-            />
-          ))}
+          {/* Custom Floor Slabs (unified fill + outer stroke, no internal seams) */}
+          {effectiveFloorPolygons.length > 0 && (
+            <g pointerEvents={"none"}>
+              <path
+                d={effectiveFloorPolygons.map(floorPolygonToSvgPath).join(" ")}
+                fillRule={"nonzero"}
+                fill={"none"}
+                stroke={STRUCTURE_2D_COLORS.floor}
+                strokeWidth={0.12}
+              />
+              <path
+                d={effectiveFloorPolygons.map(floorPolygonToSvgPath).join(" ")}
+                fillRule={"nonzero"}
+                fill={floor.floorColor || STRUCTURE_2D_COLORS.floorFill}
+                stroke={"none"}
+              />
+            </g>
+          )}
 
           {/* Zones */}
           {(floor.zones ?? []).map((z) => (
