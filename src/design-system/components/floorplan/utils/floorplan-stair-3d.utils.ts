@@ -127,19 +127,20 @@ export function getStairDimensions(stair: FloorStair2D): {
   lengthX: number;
   lengthY: number;
 } {
+  const halfW = DEFAULT_STAIR_WIDTH / 2;
   if (stair.shape === "l-shape" && stair.points && stair.points.length >= 3) {
     const [p0, p1, p2] = stair.points;
-    const leg1 = Math.hypot(p1.x - p0.x, p1.z - p0.z);
-    const leg2 = Math.hypot(p2.x - p1.x, p2.z - p1.z);
+    const leg1 = Math.hypot(p1.x - p0.x, p1.z - p0.z) + halfW;
+    const leg2 = Math.hypot(p2.x - p1.x, p2.z - p1.z) + halfW;
     return {
-      length: leg1 + leg2,
+      length: Number((leg1 + leg2).toFixed(2)),
       lengthX: Number(leg1.toFixed(2)),
       lengthY: Number(leg2.toFixed(2)),
     };
   }
   if (stair.shape === "u-shape" && stair.points && stair.points.length >= 4) {
     const [p0, p1] = stair.points;
-    const len = Math.hypot(p1.x - p0.x, p1.z - p0.z);
+    const len = Math.hypot(p1.x - p0.x, p1.z - p0.z) + halfW;
     return {
       length: Number(len.toFixed(2)),
       lengthX: Number(len.toFixed(2)),
@@ -179,8 +180,9 @@ export function resizeLStair(
 ): FloorStair2D {
   if (!stair.points || stair.points.length < 3) return stair;
   const [p0, p1, p2] = stair.points;
-  const lx = Math.max(1, nextLengthX);
-  const ly = Math.max(1, nextLengthY);
+  const halfW = DEFAULT_STAIR_WIDTH / 2;
+  const lx = Math.max(halfW, nextLengthX - halfW);
+  const ly = Math.max(halfW, nextLengthY - halfW);
 
   const d1x = p1.x - p0.x;
   const d1z = p1.z - p0.z;
@@ -220,7 +222,8 @@ export function resizeUStair(
 ): FloorStair2D {
   if (!stair.points || stair.points.length < 4) return stair;
   const [p0, p1, p2, p3] = stair.points;
-  const len = Math.max(1, nextLength);
+  const halfW = DEFAULT_STAIR_WIDTH / 2;
+  const len = Math.max(halfW, nextLength - halfW);
 
   const dx = p1.x - p0.x;
   const dz = p1.z - p0.z;

@@ -852,7 +852,8 @@ function addStairGroup(
   const stairContainer = new THREE.Group();
   stairContainer.userData = { stairId: stair.id };
 
-  const isUShape = stair.shape === "u-shape";
+  const isSlabOnly =
+    stair.shape === "u-shape" || stair.shape === "l-shape" || flights.length > 1;
   for (const f of flights) {
     addStairLeg(
       stairContainer,
@@ -866,7 +867,7 @@ function addStairGroup(
       rampMat,
       topFaceMat,
       stepLineMat,
-      isUShape,
+      isSlabOnly,
     );
   }
 

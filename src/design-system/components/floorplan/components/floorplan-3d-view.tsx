@@ -57,6 +57,7 @@ import {
   getSegmentIndicatorTransform,
   moveOpeningOnFloor,
   resolveWallSnap,
+  snapBlockToLotAndGrid,
   toolToBlockKind,
   toolToStairShape,
 } from "@/design-system/components/floorplan/utils/floorplan-structure-actions.utils";
@@ -795,8 +796,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               draggingBlock = {
                 block: hitBlock,
                 movedBlock: hitBlock,
-                startX: pt.x,
-                startZ: pt.z,
+                startX: pt.rawX,
+                startZ: pt.rawZ,
                 lastDx: 0,
                 lastDz: 0,
               };
@@ -882,14 +883,21 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         const cur = propsRef.current;
         const eng = engineRef.current;
         if (pt && cur.activeFloor && eng) {
-          const dx = pt.x - draggingBlock.startX;
-          const dz = pt.z - draggingBlock.startZ;
-          draggingBlock.lastDx = dx;
-          draggingBlock.lastDz = dz;
+          const dx = pt.rawX - draggingBlock.startX;
+          const dz = pt.rawZ - draggingBlock.startZ;
+          const snappedPos = snapBlockToLotAndGrid(
+            draggingBlock.block,
+            draggingBlock.block.x + dx,
+            draggingBlock.block.z + dz,
+            cur.activeFloor.width,
+            cur.activeFloor.depth,
+          );
+          draggingBlock.lastDx = snappedPos.x - draggingBlock.block.x;
+          draggingBlock.lastDz = snappedPos.z - draggingBlock.block.z;
           draggingBlock.movedBlock = {
             ...draggingBlock.block,
-            x: draggingBlock.block.x + dx,
-            z: draggingBlock.block.z + dz,
+            x: snappedPos.x,
+            z: snappedPos.z,
           };
           setStructureItemVisible(
             eng.structureRoot,
@@ -1784,8 +1792,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             const { nextFloor, block } = appendBlockToFloor(
               cur.activeFloor,
               blockKindToPlace,
-              pt.x,
-              pt.z,
+              pt.rawX,
+              pt.rawZ,
             );
             cur.onFloorChange(nextFloor);
             setSelectedStructure({ kind: "block", id: block.id });
@@ -2398,10 +2406,22 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
                 }}
                 onUpdateBlock={(nextBlock) => {
                   if (!onFloorChange || !activeFloor) return;
+                  const snappedPos = snapBlockToLotAndGrid(
+                    nextBlock,
+                    nextBlock.x,
+                    nextBlock.z,
+                    activeFloor.width,
+                    activeFloor.depth,
+                  );
+                  const alignedBlock = {
+                    ...nextBlock,
+                    x: snappedPos.x,
+                    z: snappedPos.z,
+                  };
                   onFloorChange({
                     ...activeFloor,
                     blocks: (activeFloor.blocks ?? []).map((b) =>
-                      b.id === nextBlock.id ? nextBlock : b,
+                      b.id === alignedBlock.id ? alignedBlock : b,
                     ),
                   });
                 }}

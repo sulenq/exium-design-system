@@ -28,6 +28,7 @@ import {
   createDefaultBlock,
   getBlockIndicatorTransform,
   resolveWallSnap,
+  snapBlockToLotAndGrid,
   toolToBlockKind,
   toolToStairShape,
 } from "@/design-system/components/floorplan/utils/floorplan-structure-actions.utils";
@@ -382,8 +383,17 @@ export function buildStructureHoverGhostGroup(params: {
   const blockKind = toolToBlockKind(tool);
   if (blockKind) {
     const previewBlock = createDefaultBlock(blockKind, x, z);
+    const snappedPos = snapBlockToLotAndGrid(
+      previewBlock,
+      rawX,
+      rawZ,
+      floor.width,
+      floor.depth,
+    );
+    previewBlock.x = snappedPos.x;
+    previewBlock.z = snappedPos.z;
     const model = buildBlockModelOnly(previewBlock, isDark);
-    model.position.set(x, elev, z);
+    model.position.set(previewBlock.x, elev, previewBlock.z);
     applyGhostMaterial(model, { opacity: 0.6 });
     return {
       group: model,

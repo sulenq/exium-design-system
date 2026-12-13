@@ -49,6 +49,7 @@ import {
   getSegmentIndicatorTransform,
   moveOpeningOnFloor,
   resolveWallSnap,
+  snapBlockToLotAndGrid,
   toolToBlockKind,
   toolToStairShape,
 } from "@/design-system/components/floorplan/utils/floorplan-structure-actions.utils";
@@ -509,13 +510,19 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
 
     if (draggingBlockRef.current && editableStructure) {
       const drag = draggingBlockRef.current;
-      const snapped = snapStructurePoint(raw.x, raw.z);
-      const dx = snapped.x - drag.startX;
-      const dz = snapped.z - drag.startZ;
+      const dx = raw.x - drag.startX;
+      const dz = raw.z - drag.startZ;
+      const snappedPos = snapBlockToLotAndGrid(
+        drag.block,
+        drag.block.x + dx,
+        drag.block.z + dz,
+        floor.width,
+        floor.depth,
+      );
       setBlockDragPreview({
         ...drag.block,
-        x: drag.block.x + dx,
-        z: drag.block.z + dz,
+        x: snappedPos.x,
+        z: snappedPos.z,
       });
       return;
     }
@@ -904,12 +911,11 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
 
     const blockKindToPlace = toolToBlockKind(activeTool);
     if (editableStructure && blockKindToPlace) {
-      const snapped = snapStructurePoint(raw.x, raw.z);
       const { nextFloor, block } = appendBlockToFloor(
         floor,
         blockKindToPlace,
-        snapped.x,
-        snapped.z,
+        raw.x,
+        raw.z,
       );
       onFloorChange(nextFloor);
       setSelectedStructureId({ kind: "block", id: block.id });
@@ -1261,11 +1267,10 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                   ev.stopPropagation();
                   panDragRef.current = null;
                   const raw = clientToWorld(ev.clientX, ev.clientY);
-                  const snapped = snapStructurePoint(raw.x, raw.z);
                   draggingBlockRef.current = {
                     block: blk,
-                    startX: snapped.x,
-                    startZ: snapped.z,
+                    startX: raw.x,
+                    startZ: raw.z,
                   };
                 }}
                 onClick={(ev) => {
@@ -2117,14 +2122,26 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                   ),
                 })
               }
-              onUpdateBlock={(nextBlock) =>
+              onUpdateBlock={(nextBlock) => {
+                const snappedPos = snapBlockToLotAndGrid(
+                  nextBlock,
+                  nextBlock.x,
+                  nextBlock.z,
+                  floor.width,
+                  floor.depth,
+                );
+                const alignedBlock = {
+                  ...nextBlock,
+                  x: snappedPos.x,
+                  z: snappedPos.z,
+                };
                 onFloorChange({
                   ...floor,
                   blocks: (floor.blocks ?? []).map((b) =>
-                    b.id === nextBlock.id ? nextBlock : b,
+                    b.id === alignedBlock.id ? alignedBlock : b,
                   ),
-                })
-              }
+                });
+              }}
               onDelete={handleDeleteSelectedStructure}
               onClose={() => setSelectedStructureId(null)}
             />

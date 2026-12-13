@@ -6,6 +6,7 @@ import {
   STANDARD_DECORATIVE_BLOCK_HEIGHT,
   STANDARD_FENCE_THICKNESS,
   STANDARD_WALL_THICKNESS,
+  STRUCTURE_GRID_SNAP_STEP,
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import type {
   DecorativeBlockKind,
@@ -60,13 +61,58 @@ export function createDefaultBlock(
   };
 }
 
+export function snapBlockToLotAndGrid(
+  block: Pick<FloorDecorativeBlock2D, "width" | "depth" | "rotationY">,
+  rawCenterX: number,
+  rawCenterZ: number,
+  floorWidth: number,
+  floorDepth: number,
+  step = STRUCTURE_GRID_SNAP_STEP,
+): { x: number; z: number } {
+  const cos = Math.abs(Math.cos(block.rotationY));
+  const sin = Math.abs(Math.sin(block.rotationY));
+  const spanX = block.width * cos + block.depth * sin;
+  const spanZ = block.width * sin + block.depth * cos;
+  const halfSpanX = spanX / 2;
+  const halfSpanZ = spanZ / 2;
+
+  const snappedX =
+    Math.round((rawCenterX - halfSpanX) / step) * step + halfSpanX;
+  const snappedZ =
+    Math.round((rawCenterZ - halfSpanZ) / step) * step + halfSpanZ;
+
+  const hw = floorWidth / 2;
+  const hd = floorDepth / 2;
+  const minX = spanX <= floorWidth ? -hw + halfSpanX : -hw;
+  const maxX = spanX <= floorWidth ? hw - halfSpanX : hw;
+  const minZ = spanZ <= floorDepth ? -hd + halfSpanZ : -hd;
+  const maxZ = spanZ <= floorDepth ? hd - halfSpanZ : hd;
+
+  return {
+    x: Number(Math.max(minX, Math.min(maxX, snappedX)).toFixed(4)),
+    z: Number(Math.max(minZ, Math.min(maxZ, snappedZ)).toFixed(4)),
+  };
+}
+
 export function appendBlockToFloor(
   floor: FloorPlanData,
   kind: DecorativeBlockKind,
   x: number,
   z: number,
 ): { nextFloor: FloorPlanData; block: FloorDecorativeBlock2D } {
-  const block = createDefaultBlock(kind, x, z);
+  const draft = createDefaultBlock(kind, x, z);
+  const snapped = snapBlockToLotAndGrid(
+    draft,
+    x,
+    z,
+    floor.width,
+    floor.depth,
+  );
+  const block: FloorDecorativeBlock2D = {
+    ...draft,
+    x: snapped.x,
+    z: snapped.z,
+  };
   return {
     nextFloor: {
       ...floor,
