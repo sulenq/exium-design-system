@@ -2,6 +2,8 @@
 
 import type { FloorplanCompassProps } from "@/design-system/components/floorplan/types/floorplan.type";
 import { Box } from "@/design-system/components/layout/box/box";
+import { Tooltip } from "@/design-system/components/overlay/tooltip/tooltip";
+import { toast } from "@/design-system/components/toast";
 import { useRef, useState } from "react";
 
 const normalizeDeg = (deg: number) => ((deg % 360) + 360) % 360;
@@ -59,28 +61,31 @@ export const FloorplanCompass = (props: FloorplanCompassProps) => {
     setIsDragging(false);
     if (finalNorth !== null && onNorthAngleChange) {
       onNorthAngleChange(finalNorth);
+      toast.success(`Arah utara disimpan (${Math.round(normalizeDeg(finalNorth))}°)`);
     }
   };
 
   return (
-    <Box
-      ref={containerRef}
-      layerStyle={"glass"}
-      rounded={"full"}
-      w={10}
-      h={10}
-      p={1}
-      display={"flex"}
-      alignItems={"center"}
-      justifyContent={"center"}
-      userSelect={"none"}
-      touchAction={"none"}
-      cursor={isInteractive ? (isDragging ? "grabbing" : "grab") : "default"}
-      title={
+    <Tooltip
+      content={
         isInteractive
           ? `Utara: ${normalizedNorth}° (Seret untuk atur arah utara, double-click reset 0°)`
           : `Utara: ${normalizedNorth}°`
       }
+    >
+      <Box
+        ref={containerRef}
+        layerStyle={"glass"}
+        rounded={"full"}
+        w={10}
+        h={10}
+        p={1}
+        display={"flex"}
+        alignItems={"center"}
+        justifyContent={"center"}
+        userSelect={"none"}
+        touchAction={"none"}
+        cursor={isInteractive ? (isDragging ? "grabbing" : "grab") : "default"}
       onPointerDown={(e) => {
         if (!isInteractive || e.button !== 0) return;
         e.stopPropagation();
@@ -103,13 +108,14 @@ export const FloorplanCompass = (props: FloorplanCompassProps) => {
         e.stopPropagation();
         commitDraftNorth();
       }}
-      onDoubleClick={(e) => {
-        if (!onNorthAngleChange) return;
-        e.stopPropagation();
-        draftNorthRef.current = null;
-        onNorthAngleChange(0);
-      }}
-    >
+        onDoubleClick={(e) => {
+          if (!onNorthAngleChange) return;
+          e.stopPropagation();
+          draftNorthRef.current = null;
+          onNorthAngleChange(0);
+          toast.success("Arah utara direset (0°)");
+        }}
+      >
       <svg
         ref={svgRef}
         viewBox={"0 0 32 32"}
@@ -129,6 +135,7 @@ export const FloorplanCompass = (props: FloorplanCompassProps) => {
           fillOpacity={0.28}
         />
       </svg>
-    </Box>
+      </Box>
+    </Tooltip>
   );
 };
