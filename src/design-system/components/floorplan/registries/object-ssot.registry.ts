@@ -126,4 +126,3 @@ export const OBJECT_BUILDER_REGISTRY: Record<string, FloorplanObjectBuilder> =
       entry.buildModel,
     ]),
   );
-

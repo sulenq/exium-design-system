@@ -342,6 +342,7 @@ export const FloorplanTopBar = () => {
               label: t["floorplan.mode_3d"](),
             },
           ]}
+          ml={1}
         />
       </HStack>
     </HScrollContainer>
