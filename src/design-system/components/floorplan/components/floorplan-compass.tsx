@@ -15,18 +15,20 @@ export const FloorplanCompass = (props: FloorplanCompassProps) => {
 
   // Refs
   const containerRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const draftNorthRef = useRef<number | null>(null);
 
   // Derived Values
   const displayAngle = northAngleDeg + cameraAzimuthDeg;
   const normalizedNorth = Math.round(normalizeDeg(northAngleDeg));
   const isInteractive = Boolean(onNorthAngleChange);
 
-  const updateAngleFromPointer = (
+  const computeNorthFromPointer = (
     clientX: number,
     clientY: number,
     altKey: boolean,
-  ) => {
-    if (!onNorthAngleChange || !containerRef.current) return;
+  ): number | null => {
+    if (!containerRef.current) return null;
     const rect = containerRef.current.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
@@ -35,7 +37,29 @@ export const FloorplanCompass = (props: FloorplanCompassProps) => {
       (Math.atan2(clientX - cx, -(clientY - cy)) * 180) / Math.PI;
     const rawNorth = normalizeDeg(screenAngleDeg - cameraAzimuthDeg);
     const step = altKey ? 1 : 5;
-    onNorthAngleChange(normalizeDeg(Math.round(rawNorth / step) * step));
+    return normalizeDeg(Math.round(rawNorth / step) * step);
+  };
+
+  const applyDraftPreview = (
+    clientX: number,
+    clientY: number,
+    altKey: boolean,
+  ) => {
+    const nextNorth = computeNorthFromPointer(clientX, clientY, altKey);
+    if (nextNorth === null) return;
+    draftNorthRef.current = nextNorth;
+    if (svgRef.current) {
+      svgRef.current.style.transform = `rotate(${nextNorth + cameraAzimuthDeg}deg)`;
+    }
+  };
+
+  const commitDraftNorth = () => {
+    const finalNorth = draftNorthRef.current;
+    draftNorthRef.current = null;
+    setIsDragging(false);
+    if (finalNorth !== null && onNorthAngleChange) {
+      onNorthAngleChange(finalNorth);
+    }
   };
 
   return (
@@ -50,6 +74,7 @@ export const FloorplanCompass = (props: FloorplanCompassProps) => {
       alignItems={"center"}
       justifyContent={"center"}
       userSelect={"none"}
+      touchAction={"none"}
       cursor={isInteractive ? (isDragging ? "grabbing" : "grab") : "default"}
       title={
         isInteractive
@@ -61,25 +86,32 @@ export const FloorplanCompass = (props: FloorplanCompassProps) => {
         e.stopPropagation();
         e.currentTarget.setPointerCapture(e.pointerId);
         setIsDragging(true);
-        updateAngleFromPointer(e.clientX, e.clientY, e.altKey);
+        applyDraftPreview(e.clientX, e.clientY, e.altKey);
       }}
       onPointerMove={(e) => {
         if (!isDragging) return;
         e.stopPropagation();
-        updateAngleFromPointer(e.clientX, e.clientY, e.altKey);
+        applyDraftPreview(e.clientX, e.clientY, e.altKey);
       }}
       onPointerUp={(e) => {
         if (!isDragging) return;
         e.stopPropagation();
-        setIsDragging(false);
+        commitDraftNorth();
+      }}
+      onPointerCancel={(e) => {
+        if (!isDragging) return;
+        e.stopPropagation();
+        commitDraftNorth();
       }}
       onDoubleClick={(e) => {
         if (!onNorthAngleChange) return;
         e.stopPropagation();
+        draftNorthRef.current = null;
         onNorthAngleChange(0);
       }}
     >
       <svg
+        ref={svgRef}
         viewBox={"0 0 32 32"}
         width={"100%"}
         height={"100%"}
