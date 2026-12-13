@@ -2396,8 +2396,11 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           ((editableObjects && Boolean(activePlacementType)) ||
             isStructureTool) && (
             <Box
-              bg={"blue.600"}
-              color={"white"}
+              bg={"bg.panel"}
+              color={"fg"}
+              borderWidth={"1px"}
+              borderColor={"border.subtle"}
+              shadow={"sm"}
               rounded={"md"}
               px={2.5}
               py={1}
