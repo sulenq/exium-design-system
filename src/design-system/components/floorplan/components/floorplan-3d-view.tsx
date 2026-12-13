@@ -27,7 +27,7 @@ import {
   updateFloorDragIndicator,
 } from "@/design-system/components/floorplan/utils/floorplan-3d-ghost.utils";
 import { buildPlacedObjectGroup } from "@/design-system/components/floorplan/utils/floorplan-3d-object.utils";
-import { buildFloorStructureGroup } from "@/design-system/components/floorplan/utils/floorplan-3d-structure.utils";
+import { buildFloorStructureGroup } from "@/design-system/components/floorplan/models/structures/structure-3d.model";
 import {
   getStairIndicatorTransform,
   translateStair,

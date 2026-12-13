@@ -1,6 +1,6 @@
-// src/design-system/components/floorplan/objects/apar.object.ts
+// src/design-system/components/floorplan/models/objects/apar.object.ts
 
-import { createStandardObjectPalette } from "@/design-system/components/floorplan/objects/_object-helpers";
+import { createStandardObjectPalette } from "@/design-system/components/floorplan/models/objects/_object-helpers";
 import type { FloorplanObjectBuildProps } from "@/design-system/components/floorplan/types/floorplan.type";
 import * as THREE from "three";
 

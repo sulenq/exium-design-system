@@ -1,6 +1,6 @@
-// src/design-system/components/floorplan/objects/fire-alarm.object.ts
+// src/design-system/components/floorplan/models/objects/fire-alarm.object.ts
 
-import { createStandardObjectPalette } from "@/design-system/components/floorplan/objects/_object-helpers";
+import { createStandardObjectPalette } from "@/design-system/components/floorplan/models/objects/_object-helpers";
 import type { FloorplanObjectBuildProps } from "@/design-system/components/floorplan/types/floorplan.type";
 import * as THREE from "three";
 

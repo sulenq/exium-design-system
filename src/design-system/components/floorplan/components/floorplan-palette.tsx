@@ -1,12 +1,13 @@
 // src/design-system/components/floorplan/components/floorplan-object-palette.tsx
 
 import { Button } from "@/design-system/components/button/button/button";
-import { LegendShapeMark } from "@/design-system/components/floorplan/components/floorplan-legend";
-import type {
-  Floorplan2DTool,
-  FloorplanPaletteProps,
-} from "@/design-system/components/floorplan/types/floorplan.type";
-import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
+import { StateNoData } from "@/design-system/components/feedback/state-no-data/state.no-data";
+import {
+  LegendShapeMark,
+  StructureLegendMark,
+} from "@/design-system/components/floorplan/components/floorplan-legend";
+import { useFloorplanContext } from "@/design-system/components/floorplan/contexts/floorplan.context";
+import { STRUCTURE_SSOT_LIST } from "@/design-system/components/floorplan/registries/structure-ssot.registry";
 import { NumberInput } from "@/design-system/components/input/number-input/number-input";
 import { SearchInput } from "@/design-system/components/input/search-input/search-input";
 import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
@@ -20,70 +21,32 @@ import { P } from "@/design-system/components/typography/p/p";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
 import { isEmptyArray } from "@/shared/utils/data/array";
-import {
-  AppWindowIcon,
-  CubeFocusIcon,
-  DoorOpenIcon,
-  SquareIcon,
-  StairsIcon,
-  WallIcon,
-} from "@phosphor-icons/react";
+import { CubeFocusIcon, WallIcon } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 
-export const FloorplanPalette = (props: FloorplanPaletteProps) => {
-  // Props
+export const FloorplanPalette = () => {
+  // Contexts
   const {
     catalog,
     activePlacementType,
-    onSelectPlacementType,
+    setActivePlacementType,
     activeTool,
-    onSelectTool,
-    is2DView = true,
-    activeTab: controlledTab,
-    onTabChange,
-    wallBoxSize = { width: 4, depth: 4 },
-    onWallBoxSizeChange,
-  } = props;
+    setActiveTool,
+    setIsHammerMode,
+    selectObject,
+    paletteTab: activeTab,
+    setPaletteTab: setTab,
+    wallBoxSize,
+    setWallBoxSize: onWallBoxSizeChange,
+  } = useFloorplanContext();
+  const is2DView = true;
 
   // Stores
   const { theme } = useThemeStore();
 
   // States
   const [query, setQuery] = useState("");
-  const [internalTab, setInternalTab] = useState<"objects" | "structure">(
-    "objects",
-  );
-  const tab = controlledTab ?? internalTab;
-  const setTab = (next: "objects" | "structure") => {
-    setInternalTab(next);
-    onTabChange?.(next);
-  };
-
-  // Derived Values
-  const activeTab = !is2DView && tab === "structure" ? "objects" : tab;
-
-  const structureTools: Array<{
-    tool: Floorplan2DTool;
-    label: string;
-    icon: typeof WallIcon;
-  }> = [
-    { tool: "wall", label: t["floorplan.tool_wall"](), icon: WallIcon },
-    {
-      tool: "wall-box",
-      label: t["floorplan.tool_wall_box"](),
-      icon: SquareIcon,
-    },
-    { tool: "fence", label: "Pagar", icon: WallIcon },
-    { tool: "door", label: t["floorplan.tool_door"](), icon: DoorOpenIcon },
-    {
-      tool: "window",
-      label: t["floorplan.tool_window"](),
-      icon: AppWindowIcon,
-    },
-    { tool: "stair", label: "Tangga 1 Arah", icon: StairsIcon },
-    { tool: "stair-l", label: "Tangga Letter L", icon: StairsIcon },
-    { tool: "stair-u", label: "Tangga Letter U", icon: StairsIcon },
-  ];
+  const [structureQuery, setStructureQuery] = useState("");
 
   // Derived Values
   const filteredCatalog = useMemo(() => {
@@ -96,22 +59,49 @@ export const FloorplanPalette = (props: FloorplanPaletteProps) => {
     );
   }, [catalog, query]);
 
+  const filteredStructureTools = useMemo(() => {
+    const q = structureQuery.trim().toLowerCase();
+    if (!q) return STRUCTURE_SSOT_LIST;
+    return STRUCTURE_SSOT_LIST.filter(
+      (entry) =>
+        entry.getLabel().toLowerCase().includes(q) ||
+        entry.key.toLowerCase().includes(q),
+    );
+  }, [structureQuery]);
+
   return (
     <VStack
       w={"full"}
+      h={"full"}
       bg={"bg.body"}
       border={"1px solid"}
       borderColor={"border.subtle"}
       rounded={theme.radii.container}
-      overflowY={"auto"}
+      overflow={"hidden"}
     >
-      <HStack justify={"space-between"} align={"center"} w={"full"} p={2}>
+      <HStack
+        justify={"space-between"}
+        align={"center"}
+        w={"full"}
+        p={2}
+        flexShrink={0}
+      >
         <SegmentGroupInput
           flexItem
           size={"sm"}
           value={activeTab}
           onValueChange={(e) => {
-            if (e.value) setTab(e.value as "objects" | "structure");
+            if (e.value) {
+              const next = e.value as "objects" | "structure";
+              setIsHammerMode(false);
+              setTab(next);
+              if (next === "structure") {
+                setActivePlacementType(null);
+                selectObject(null);
+              } else {
+                setActiveTool("select");
+              }
+            }
           }}
           options={[
             {
@@ -122,7 +112,7 @@ export const FloorplanPalette = (props: FloorplanPaletteProps) => {
             {
               value: "structure",
               leftIcon: WallIcon,
-              label: "Structure",
+              label: t["floorplan.tab_structure"](),
               disabled: !is2DView,
             },
           ]}
@@ -131,8 +121,8 @@ export const FloorplanPalette = (props: FloorplanPaletteProps) => {
       </HStack>
 
       {activeTab === "objects" && (
-        <VStack overflowY={"auto"} w={"full"}>
-          <Box p={2}>
+        <VStack flex={1} minH={0} overflow={"hidden"} w={"full"}>
+          <Box p={2} w={"full"} flexShrink={0}>
             <SearchInput
               size={"sm"}
               w={"full"}
@@ -140,13 +130,11 @@ export const FloorplanPalette = (props: FloorplanPaletteProps) => {
               value={query}
               onValueChange={setQuery}
             />
-
-            {isEmptyArray(filteredCatalog) && (
-              <P fontSize={"xs"} color={"fg.subtle"} py={2}>
-                {t["floorplan.object_not_found"]()}
-              </P>
-            )}
           </Box>
+
+          {isEmptyArray(filteredCatalog) && (
+            <StateNoData title={t["floorplan.object_not_found"]()} flex={1} />
+          )}
 
           {!isEmptyArray(filteredCatalog) && (
             <VScrollContainer gap={1} w={"full"} p={2}>
@@ -160,9 +148,15 @@ export const FloorplanPalette = (props: FloorplanPaletteProps) => {
                     justifyContent={"flex-start"}
                     px={2}
                     gap={1.5}
-                    onClick={() =>
-                      onSelectPlacementType(isActive ? null : tpl.type)
-                    }
+                    onClick={() => {
+                      const next = isActive ? null : tpl.type;
+                      setIsHammerMode(false);
+                      setActivePlacementType(next);
+                      if (next) {
+                        selectObject(null);
+                        setActiveTool("select");
+                      }
+                    }}
                   >
                     <LegendShapeMark
                       shape={tpl.shape}
@@ -182,77 +176,100 @@ export const FloorplanPalette = (props: FloorplanPaletteProps) => {
       )}
 
       {activeTab === "structure" && (
-        <VScrollContainer gap={2} w={"full"} p={2}>
-          {structureTools.map(({ tool, label, icon }) => {
-            const isActive = activeTool === tool && !activePlacementType;
+        <VStack flex={1} minH={0} overflow={"hidden"} w={"full"}>
+          <Box p={2} w={"full"} flexShrink={0}>
+            <SearchInput
+              size={"sm"}
+              w={"full"}
+              placeholder={t["floorplan.search_structure"]()}
+              value={structureQuery}
+              onValueChange={setStructureQuery}
+            />
+          </Box>
 
-            return (
-              <Button
-                key={tool}
-                size={"sm"}
-                variant={isActive ? "subtle" : "ghost"}
-                justifyContent={"flex-start"}
-                px={2}
-                gap={1.5}
-                onClick={() => onSelectTool?.(tool)}
-              >
-                <AppIcon icon={icon} />
-                {label}
-              </Button>
-            );
-          })}
-
-          {activeTool === "wall-box" && onWallBoxSizeChange && (
-            <VStack
-              gap={1.5}
-              p={2}
-              mt={1}
-              bg={"bg.subtle"}
-              rounded={theme.radii.component}
-              border={"1px solid"}
-              borderColor={"border.subtle"}
-            >
-              <HStack justify={"space-between"} align={"center"} gap={2}>
-                <P fontSize={"xs"} color={"fg.muted"}>
-                  {t["floorplan.dim_width"]()}
-                </P>
-                <NumberInput
-                  size={"xs"}
-                  w={"78px"}
-                  min={1}
-                  max={50}
-                  step={0.5}
-                  value={String(wallBoxSize.width)}
-                  onValueChange={(d) => {
-                    const val = Number(d.value);
-                    if (Number.isFinite(val) && val >= 1) {
-                      onWallBoxSizeChange({ ...wallBoxSize, width: val });
-                    }
-                  }}
-                />
-              </HStack>
-              <HStack justify={"space-between"} align={"center"} gap={2}>
-                <P fontSize={"xs"} color={"fg.muted"}>
-                  {t["floorplan.dim_length"]()}
-                </P>
-                <NumberInput
-                  size={"xs"}
-                  w={"78px"}
-                  min={1}
-                  max={50}
-                  step={0.5}
-                  value={String(wallBoxSize.depth)}
-                  onValueChange={(d) => {
-                    const val = Number(d.value);
-                    if (Number.isFinite(val) && val >= 1) {
-                      onWallBoxSizeChange({ ...wallBoxSize, depth: val });
-                    }
-                  }}
-                />
-              </HStack>
-            </VStack>
+          {isEmptyArray(filteredStructureTools) && (
+            <StateNoData title={t["common.no_data"]()} flex={1} />
           )}
-        </VScrollContainer>
+
+          {!isEmptyArray(filteredStructureTools) && (
+            <VScrollContainer gap={2} w={"full"} p={2}>
+              {filteredStructureTools.map((entry) => {
+                const isActive =
+                  activeTool === entry.key && !activePlacementType;
+
+                return (
+                  <Button
+                    key={entry.key}
+                    size={"sm"}
+                    variant={isActive ? "subtle" : "ghost"}
+                    justifyContent={"flex-start"}
+                    px={2}
+                    gap={1.5}
+                    onClick={() => {
+                      setIsHammerMode(false);
+                      setActiveTool(entry.key);
+                      setActivePlacementType(null);
+                    }}
+                  >
+                    <StructureLegendMark legend={entry.legend} size={13} />
+                    {entry.getLabel()}
+                  </Button>
+                );
+              })}
+
+              {activeTool === "wall-box" && onWallBoxSizeChange && (
+                <VStack
+                  gap={1.5}
+                  p={2}
+                  mt={1}
+                  bg={"bg.subtle"}
+                  rounded={theme.radii.component}
+                  border={"1px solid"}
+                  borderColor={"border.subtle"}
+                >
+                  <HStack justify={"space-between"} align={"center"} gap={2}>
+                    <P fontSize={"xs"} color={"fg.muted"}>
+                      {t["floorplan.dim_width"]()}
+                    </P>
+                    <NumberInput
+                      size={"xs"}
+                      w={"78px"}
+                      min={1}
+                      max={50}
+                      step={0.5}
+                      value={String(wallBoxSize.width)}
+                      onValueChange={(d) => {
+                        const val = Number(d.value);
+                        if (Number.isFinite(val) && val >= 1) {
+                          onWallBoxSizeChange({ ...wallBoxSize, width: val });
+                        }
+                      }}
+                    />
+                  </HStack>
+                  <HStack justify={"space-between"} align={"center"} gap={2}>
+                    <P fontSize={"xs"} color={"fg.muted"}>
+                      {t["floorplan.dim_length"]()}
+                    </P>
+                    <NumberInput
+                      size={"xs"}
+                      w={"78px"}
+                      min={1}
+                      max={50}
+                      step={0.5}
+                      value={String(wallBoxSize.depth)}
+                      onValueChange={(d) => {
+                        const val = Number(d.value);
+                        if (Number.isFinite(val) && val >= 1) {
+                          onWallBoxSizeChange({ ...wallBoxSize, depth: val });
+                        }
+                      }}
+                    />
+                  </HStack>
+                </VStack>
+              )}
+            </VScrollContainer>
+          )}
+        </VStack>
       )}
     </VStack>
   );

@@ -1,0 +1,415 @@
+// src/design-system/components/floorplan/hooks/use-floorplan-state.ts
+
+import {
+  DEFAULT_DOOR_WIDTH,
+  DEFAULT_GRID_SNAP_STEP,
+} from "@/design-system/components/floorplan/constants/floorplan.constants";
+import { DEFAULT_FLOORPLAN_OBJECT_CATALOG } from "@/design-system/components/floorplan/registries/object-ssot.registry";
+import type {
+  FloorPlanData,
+  Floorplan2DTool,
+  FloorplanBuilderProps,
+  FloorplanContextValue,
+  FloorplanHistorySnapshot,
+  FloorplanObjectTemplate,
+  FloorplanViewMode,
+  PlacedFloorplanObject,
+  SnapSurfaceResult,
+} from "@/design-system/components/floorplan/types/floorplan.type";
+import {
+  getStairwellHolesForFloor,
+  resolveObjectSurfacePlacement,
+} from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
+import { usePrint } from "@/design-system/components/utilities/print-layout/print-layout";
+import { t } from "@/shared/libs/i18n";
+import { useEffect, useMemo, useState } from "react";
+
+export function useFloorplanState(
+  props: FloorplanBuilderProps,
+): FloorplanContextValue | null {
+  const {
+    title = t["floorplan.default_title"](),
+    defaultFloors = [],
+    floors: controlledFloors,
+    onFloorsChange,
+    defaultObjects = [],
+    objects: controlledObjects,
+    onObjectsChange,
+    catalog = DEFAULT_FLOORPLAN_OBJECT_CATALOG,
+    activeFloorId: controlledFloorId,
+    onActiveFloorChange,
+    selectedObjectId: controlledSelectedId,
+    onSelectedObjectChange,
+    defaultViewMode = "3d",
+    defaultViewOnly = false,
+    viewOnly: controlledViewOnly,
+    onViewOnlyChange,
+    readOnly = false,
+    canEditStructure = true,
+    canEditObjects = true,
+    legendColorBy = "status",
+    gridSnapStep = DEFAULT_GRID_SNAP_STEP,
+  } = props;
+
+  // Hooks
+  const { isPrinting, print } = usePrint();
+
+  // States
+  const [paletteTab, setPaletteTab] = useState<"objects" | "structure">(
+    "objects",
+  );
+  const [internalFloors, setInternalFloors] =
+    useState<FloorPlanData[]>(defaultFloors);
+  const [internalObjects, setInternalObjects] =
+    useState<PlacedFloorplanObject[]>(defaultObjects);
+  const [internalFloorId, setInternalFloorId] = useState<string>(
+    () => (controlledFloors ?? defaultFloors)[0]?.id ?? "",
+  );
+  const [internalSelectedId, setInternalSelectedId] = useState<string | null>(
+    null,
+  );
+  const [internalViewOnly, setInternalViewOnly] = useState(defaultViewOnly);
+  const [viewMode, setViewMode] = useState<FloorplanViewMode>(defaultViewMode);
+  const [activeTool, setActiveTool] = useState<Floorplan2DTool>("select");
+  const [activePlacementType, setActivePlacementType] = useState<string | null>(
+    null,
+  );
+  const [openingWidth] = useState(DEFAULT_DOOR_WIDTH);
+  const [wallBoxSize, setWallBoxSize] = useState({ width: 4, depth: 4 });
+  const [northAngleDeg, setNorthAngleDeg] = useState(0);
+  const [isHammerMode, setIsHammerMode] = useState(false);
+  const [undoStack, setUndoStack] = useState<FloorplanHistorySnapshot[]>([]);
+  const [redoStack, setRedoStack] = useState<FloorplanHistorySnapshot[]>([]);
+
+  // Derived Values
+  const floors = controlledFloors ?? internalFloors;
+  const objects = controlledObjects ?? internalObjects;
+  const activeFloorId = controlledFloorId ?? internalFloorId;
+  const selectedObjectId =
+    controlledSelectedId !== undefined
+      ? controlledSelectedId
+      : internalSelectedId;
+  const isViewOnly = readOnly || (controlledViewOnly ?? internalViewOnly);
+
+  const editableStructure = !isViewOnly && canEditStructure;
+  const editableObjects = !isViewOnly && canEditObjects;
+  const hasAnyEditPermission =
+    !readOnly && (canEditStructure || canEditObjects);
+
+  const activeFloor = useMemo(
+    () => floors.find((f) => f.id === activeFloorId) ?? floors[0],
+    [floors, activeFloorId],
+  );
+  const sortedFloors = useMemo(
+    () => [...floors].sort((a, b) => a.level - b.level),
+    [floors],
+  );
+  const activeFloorIndex = sortedFloors.findIndex(
+    (f) => f.id === activeFloor?.id,
+  );
+
+  const floorObjects = useMemo(
+    () =>
+      activeFloor ? objects.filter((o) => o.floorId === activeFloor.id) : [],
+    [objects, activeFloor],
+  );
+
+  const templateMap = useMemo(() => {
+    const map = new Map<string, FloorplanObjectTemplate>();
+    for (const tpl of catalog) map.set(tpl.type, tpl);
+    return map;
+  }, [catalog]);
+
+  const selectedObject = useMemo(
+    () => objects.find((o) => o.id === selectedObjectId) ?? null,
+    [objects, selectedObjectId],
+  );
+  const selectedTemplate = useMemo(
+    () => catalog.find((tpl) => tpl.type === selectedObject?.type),
+    [catalog, selectedObject],
+  );
+
+  // Commit Helpers
+  const commitFloors = (nextFloors: FloorPlanData[], pushUndo = false) => {
+    if (pushUndo) {
+      setUndoStack((prev) => [...prev.slice(-19), { floors, objects }]);
+      setRedoStack([]);
+    }
+    if (controlledFloors === undefined) setInternalFloors(nextFloors);
+    onFloorsChange?.(nextFloors);
+  };
+
+  const commitObjects = (
+    nextObjects: PlacedFloorplanObject[],
+    pushUndo = true,
+  ) => {
+    if (pushUndo) {
+      setUndoStack((prev) => [...prev.slice(-19), { floors, objects }]);
+      setRedoStack([]);
+    }
+    if (controlledObjects === undefined) setInternalObjects(nextObjects);
+    onObjectsChange?.(nextObjects);
+  };
+
+  const selectObject = (id: string | null) => {
+    if (controlledSelectedId === undefined) setInternalSelectedId(id);
+    onSelectedObjectChange?.(id);
+  };
+
+  const selectFloor = (id: string) => {
+    if (controlledFloorId === undefined) setInternalFloorId(id);
+    onActiveFloorChange?.(id);
+    selectObject(null);
+  };
+
+  const toggleViewOnly = (next: boolean) => {
+    if (next) setIsHammerMode(false);
+    if (controlledViewOnly === undefined) setInternalViewOnly(next);
+    onViewOnlyChange?.(next);
+    if (next) {
+      setActivePlacementType(null);
+      selectObject(null);
+    }
+  };
+
+  // Handlers
+  const handleFloorChange = (nextFloor: FloorPlanData) => {
+    const nextFloors = floors.map((f) =>
+      f.id === nextFloor.id ? nextFloor : f,
+    );
+    commitFloors(nextFloors, true);
+  };
+
+  const undo = () => {
+    if (undoStack.length === 0) return;
+    const prev = undoStack[undoStack.length - 1];
+    setUndoStack((s) => s.slice(0, -1));
+    setRedoStack((r) => [...r.slice(-19), { floors, objects }]);
+    commitFloors(prev.floors, false);
+    commitObjects(prev.objects, false);
+  };
+
+  const redo = () => {
+    if (redoStack.length === 0) return;
+    const next = redoStack[redoStack.length - 1];
+    setRedoStack((r) => r.slice(0, -1));
+    setUndoStack((u) => [...u.slice(-19), { floors, objects }]);
+    commitFloors(next.floors, false);
+    commitObjects(next.objects, false);
+  };
+
+  const handlePlaceObject3D = (
+    type: string,
+    snap: SnapSurfaceResult,
+    keepPlacementMode = false,
+  ) => {
+    if (!activeFloor) return;
+    const tpl = templateMap.get(type);
+    const nextObj: PlacedFloorplanObject = {
+      id: `obj-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      floorId: activeFloor.id,
+      type,
+      label: tpl?.label ?? type,
+      x: snap.x,
+      y: snap.y,
+      z: snap.z,
+      rotationY: snap.rotationY,
+      attachedTo: snap.attachedTo,
+      status: "normal",
+    };
+    commitObjects([...objects, nextObj]);
+    selectObject(nextObj.id);
+    if (!keepPlacementMode) {
+      setActivePlacementType(null);
+    }
+  };
+
+  const handlePlaceObject2D = (
+    type: string,
+    coords: { x: number; z: number },
+  ) => {
+    if (!activeFloor) return;
+    const tpl = templateMap.get(type);
+    if (!tpl) return;
+    const snap = resolveObjectSurfacePlacement({
+      x: coords.x,
+      z: coords.z,
+      floor: activeFloor,
+      template: tpl,
+      gridSnapStep,
+      stairwellHoles: getStairwellHolesForFloor(activeFloor, floors),
+    });
+    if (!snap.valid) return;
+    handlePlaceObject3D(type, snap, false);
+  };
+
+  const handleMoveObject3D = (
+    objectId: string,
+    snap: SnapSurfaceResult,
+    pushUndo = true,
+  ) => {
+    commitObjects(
+      objects.map((o) =>
+        o.id === objectId
+          ? {
+              ...o,
+              x: snap.x,
+              y: snap.y,
+              z: snap.z,
+              rotationY: snap.rotationY,
+              attachedTo: snap.attachedTo,
+              unattached: false,
+            }
+          : o,
+      ),
+      pushUndo,
+    );
+  };
+
+  const handleMoveObject2D = (
+    objectId: string,
+    coords: { x: number; z: number },
+  ) => {
+    if (!activeFloor) return;
+    const target = objects.find((o) => o.id === objectId);
+    const tpl = target ? templateMap.get(target.type) : undefined;
+    if (!target || !tpl) return;
+
+    const snap = resolveObjectSurfacePlacement({
+      x: coords.x,
+      z: coords.z,
+      floor: activeFloor,
+      template: tpl,
+      gridSnapStep,
+      stairwellHoles: getStairwellHolesForFloor(activeFloor, floors),
+    });
+    if (!snap.valid) return;
+    handleMoveObject3D(objectId, snap);
+  };
+
+  const handleDuplicateObject = (objectId: string) => {
+    const src = objects.find((o) => o.id === objectId);
+    if (!src) return;
+    const copy: PlacedFloorplanObject = {
+      ...src,
+      id: `obj-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      x: Number((src.x + 0.5).toFixed(2)),
+      z: Number((src.z + 0.5).toFixed(2)),
+    };
+    commitObjects([...objects, copy]);
+    selectObject(copy.id);
+  };
+
+  const handleDeleteObject = (objectId: string) => {
+    commitObjects(objects.filter((o) => o.id !== objectId));
+    if (selectedObjectId === objectId) selectObject(null);
+  };
+
+  const handleBulldozeFloor = () => {
+    if (!activeFloor) return;
+    setUndoStack((prev) => [...prev.slice(-19), { floors, objects }]);
+    setRedoStack([]);
+    const nextFloors = floors.map((f) =>
+      f.id === activeFloor.id
+        ? { ...f, segments: [], stairs: [], wallBoxes: [] }
+        : f,
+    );
+    const nextObjects = objects.filter((o) => o.floorId !== activeFloor.id);
+    commitFloors(nextFloors, false);
+    commitObjects(nextObjects, false);
+    selectObject(null);
+  };
+
+  // Global keyboard shortcuts with input focus guard
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+      if (e.key === "Escape") {
+        setIsHammerMode(false);
+        setActivePlacementType(null);
+        setActiveTool("select");
+        if (controlledSelectedId === undefined) setInternalSelectedId(null);
+        onSelectedObjectChange?.(null);
+      } else if (
+        (e.key === "Delete" || e.key === "Backspace") &&
+        editableObjects &&
+        selectedObjectId
+      ) {
+        const nextObjs = objects.filter((o) => o.id !== selectedObjectId);
+        if (controlledObjects === undefined) setInternalObjects(nextObjs);
+        onObjectsChange?.(nextObjs);
+        if (controlledSelectedId === undefined) setInternalSelectedId(null);
+        onSelectedObjectChange?.(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [
+    editableObjects,
+    selectedObjectId,
+    objects,
+    controlledSelectedId,
+    controlledObjects,
+    onObjectsChange,
+    onSelectedObjectChange,
+  ]);
+
+  if (!activeFloor) return null;
+
+  return {
+    title,
+    floors,
+    sortedFloors,
+    activeFloor,
+    activeFloorIndex,
+    objects,
+    floorObjects,
+    catalog,
+    templateMap,
+    selectedObjectId,
+    selectedObject,
+    selectedTemplate,
+    legendColorBy,
+    gridSnapStep,
+    openingWidth,
+    isViewOnly,
+    editableStructure,
+    editableObjects,
+    hasAnyEditPermission,
+    viewMode,
+    setViewMode,
+    paletteTab,
+    setPaletteTab,
+    activeTool,
+    setActiveTool,
+    activePlacementType,
+    setActivePlacementType,
+    isHammerMode: isHammerMode && !isViewOnly,
+    setIsHammerMode,
+    wallBoxSize,
+    setWallBoxSize,
+    northAngleDeg,
+    setNorthAngleDeg,
+    canUndo: undoStack.length > 0,
+    canRedo: redoStack.length > 0,
+    isPrinting,
+    undo,
+    redo,
+    print,
+    selectFloor,
+    selectObject,
+    commitFloors,
+    commitObjects,
+    handleFloorChange,
+    handlePlaceObject2D,
+    handlePlaceObject3D,
+    handleMoveObject2D,
+    handleMoveObject3D,
+    handleDuplicateObject,
+    handleDeleteObject,
+    handleBulldozeFloor,
+    toggleViewOnly,
+  };
+}

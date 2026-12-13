@@ -400,8 +400,110 @@ export type WallSnapMatch = {
   offsetRatio: number;
 };
 
+export type FloorplanHistorySnapshot = {
+  floors: FloorPlanData[];
+  objects: PlacedFloorplanObject[];
+};
+
+export type StructureToolKey = Exclude<Floorplan2DTool, "select">;
+
+export type StructureLegendShape =
+  | "line"
+  | "dashed-line"
+  | "box"
+  | "door"
+  | "window"
+  | "stair"
+  | "stair-l"
+  | "stair-u";
+
+export type StructureLegendSpec = {
+  shape: StructureLegendShape;
+  color: string;
+  fill?: string;
+  strokeWidth?: number;
+  strokeDasharray?: string;
+};
+
+export type StructureSsotEntry = {
+  key: StructureToolKey;
+  getLabel: () => string;
+  icon: import("react").ComponentType;
+  interaction: "draw" | "place-wall" | "place-floor";
+  legend: StructureLegendSpec;
+};
+
+export type ObjectSsotEntry = FloorplanObjectTemplate & {
+  buildModel: FloorplanObjectBuilder;
+};
+
 export type FloorplanCompassProps = {
   northAngleDeg: number;
   cameraAzimuthDeg?: number;
   onNorthAngleChange?: (nextDeg: number) => void;
+};
+
+export type FloorplanContextValue = {
+  title: string;
+  floors: FloorPlanData[];
+  sortedFloors: FloorPlanData[];
+  activeFloor: FloorPlanData;
+  activeFloorIndex: number;
+  objects: PlacedFloorplanObject[];
+  floorObjects: PlacedFloorplanObject[];
+  catalog: FloorplanObjectTemplate[];
+  templateMap: Map<string, FloorplanObjectTemplate>;
+  selectedObjectId: string | null;
+  selectedObject: PlacedFloorplanObject | null;
+  selectedTemplate: FloorplanObjectTemplate | undefined;
+  legendColorBy: FloorplanLegendColorBy;
+  gridSnapStep: number;
+  openingWidth: number;
+  isViewOnly: boolean;
+  editableStructure: boolean;
+  editableObjects: boolean;
+  hasAnyEditPermission: boolean;
+  viewMode: FloorplanViewMode;
+  setViewMode: (mode: FloorplanViewMode) => void;
+  paletteTab: "objects" | "structure";
+  setPaletteTab: (tab: "objects" | "structure") => void;
+  activeTool: Floorplan2DTool;
+  setActiveTool: (tool: Floorplan2DTool) => void;
+  activePlacementType: string | null;
+  setActivePlacementType: (type: string | null) => void;
+  isHammerMode: boolean;
+  setIsHammerMode: (next: boolean) => void;
+  wallBoxSize: WallBoxSize;
+  setWallBoxSize: (next: WallBoxSize) => void;
+  northAngleDeg: number;
+  setNorthAngleDeg: (next: number) => void;
+  canUndo: boolean;
+  canRedo: boolean;
+  isPrinting: boolean;
+  undo: () => void;
+  redo: () => void;
+  print: () => void;
+  selectFloor: (floorId: string) => void;
+  selectObject: (objectId: string | null) => void;
+  commitFloors: (nextFloors: FloorPlanData[], pushUndo?: boolean) => void;
+  commitObjects: (
+    nextObjects: PlacedFloorplanObject[],
+    pushUndo?: boolean,
+  ) => void;
+  handleFloorChange: (nextFloor: FloorPlanData) => void;
+  handlePlaceObject2D: (type: string, coords: { x: number; z: number }) => void;
+  handlePlaceObject3D: (
+    type: string,
+    snap: SnapSurfaceResult,
+    keepPlacementMode?: boolean,
+  ) => void;
+  handleMoveObject2D: (
+    objectId: string,
+    coords: { x: number; z: number },
+  ) => void;
+  handleMoveObject3D: (objectId: string, snap: SnapSurfaceResult) => void;
+  handleDuplicateObject: (objectId: string) => void;
+  handleDeleteObject: (objectId: string) => void;
+  handleBulldozeFloor: () => void;
+  toggleViewOnly: (next: boolean) => void;
 };

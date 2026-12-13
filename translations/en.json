@@ -557,6 +557,7 @@
     "object_list": "Object List",
     "cancel": "Cancel",
     "search_object": "Search objects...",
+    "search_structure": "Search structures...",
     "object_not_found": "No objects found.",
     "surface_ceiling": "Ceiling",
     "surface_wall": "Wall",
