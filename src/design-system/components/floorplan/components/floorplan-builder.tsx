@@ -11,12 +11,22 @@ import { FloorplanContextProvider } from "@/design-system/components/floorplan/c
 import type { FloorplanBuilderProps } from "@/design-system/components/floorplan/types/floorplan.type";
 import { getStairwellHolesForFloor } from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
 import { Box } from "@/design-system/components/layout/box/box";
+import { Center } from "@/design-system/components/layout/center/center";
 import { useContainerContext } from "@/design-system/components/layout/container/container.context";
 import {
   HStack,
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
 import { P } from "@/design-system/components/typography/p/p";
+
+export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
+  const { height = "560px" } = props;
+  return (
+    <FloorplanContextProvider {...props}>
+      <FloorplanBuilderContent height={height} />
+    </FloorplanContextProvider>
+  );
+};
 
 const FloorplanBuilderContent = (props: { height: string | number }) => {
   // Props
@@ -28,11 +38,9 @@ const FloorplanBuilderContent = (props: { height: string | number }) => {
 
   return (
     <VStack w={"full"} gap={3} overflowY={"auto"}>
-      <Box px={4}>
-        <P fontSize={"sm"} fontWeight={"semibold"}>
-          {floorplanContext.title}
-        </P>
-      </Box>
+      <Center px={4}>
+        <P fontWeight={"semibold"}>{floorplanContext.title}</P>
+      </Center>
 
       <FloorplanTopBar />
 
@@ -164,14 +172,5 @@ const FloorplanBuilderContent = (props: { height: string | number }) => {
         northAngleDeg={floorplanContext.northAngleDeg}
       />
     </VStack>
-  );
-};
-
-export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
-  const { height = "560px" } = props;
-  return (
-    <FloorplanContextProvider {...props}>
-      <FloorplanBuilderContent height={height} />
-    </FloorplanContextProvider>
   );
 };
