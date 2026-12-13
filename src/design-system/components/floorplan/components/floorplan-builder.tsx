@@ -30,9 +30,11 @@ const FloorplanBuilderContent = (props: { height: string | number }) => {
 
   return (
     <VStack w={"full"} gap={3} overflowY={"auto"}>
-      <P fontSize={"sm"} fontWeight={"semibold"}>
-        {floorplanContext.title}
-      </P>
+      <Box px={4}>
+        <P fontSize={"sm"} fontWeight={"semibold"}>
+          {floorplanContext.title}
+        </P>
+      </Box>
 
       <FloorplanTopBar />
 

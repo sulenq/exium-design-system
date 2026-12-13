@@ -3,7 +3,6 @@
 import { IconButton } from "@/design-system/components/button/button/button";
 import { Floorplan3DStructureToolbar } from "@/design-system/components/floorplan/components/floorplan-3d-structure-toolbar";
 import { FloorplanCompass } from "@/design-system/components/floorplan/components/floorplan-compass";
-import { useContainerContext } from "@/design-system/components/layout/container/container.context";
 import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
 import { DEFAULT_GRID_SNAP_STEP } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import type {
@@ -53,7 +52,7 @@ import {
 } from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Box } from "@/design-system/components/layout/box/box";
-import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
+import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { P } from "@/design-system/components/typography/p/p";
 import { useColorMode } from "@/design-system/hooks/use-color-mode";
 import { useThemeStore } from "@/design-system/stores/theme-store";
@@ -118,7 +117,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
 
   // Stores & Hooks
   const { theme } = useThemeStore();
-  const { isSmContainer } = useContainerContext();
   const { colorMode } = useColorMode();
   const isDark = colorMode === "dark";
 
@@ -1718,91 +1716,92 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     >
       <Box ref={mountRef} w={"full"} h={"full"} />
 
-      {/* Placement Mode Banner */}
-      {editableObjects && activePlacementType && (
-        <Box
-          pos={"absolute"}
-          top={3}
-          left={3}
-          zIndex={10}
-          bg={`${theme.colorPalette}.solid`}
-          color={"white"}
-          px={2.5}
-          py={1}
-          rounded={"md"}
-        >
-          <P fontSize={"xs"} fontWeight={"medium"}>
-            {t["floorplan.placement_hint"]({
-              label:
-                templateMap.get(activePlacementType)?.label ??
-                activePlacementType,
-            })}
-          </P>
-        </Box>
-      )}
-
-      {/* Selected Structure Mini-Toolbar (same top-right position & glass style as Object Toolbar) */}
-      {editableStructure &&
-        !activePlacementType &&
-        selectedStructure &&
-        activeFloor && (
-          <Box pos={"absolute"} top={3} right={3} zIndex={15}>
-            <Floorplan3DStructureToolbar
-              selectedSegment={selectedSegment}
-              selectedOpening={selectedOpening}
-              selectedStair={selectedStair}
-              selectedWallBox={
-                selectedStructure?.kind === "wall-box"
-                  ? (activeFloor.wallBoxes ?? []).find(
-                      (b) => b.id === selectedStructure.id,
-                    )
-                  : null
-              }
-              onUpdateWallBox={(nextBox) => {
-                if (!onFloorChange || !activeFloor) return;
-                onFloorChange({
-                  ...activeFloor,
-                  wallBoxes: (activeFloor.wallBoxes ?? []).map((b) =>
-                    b.id === nextBox.id ? nextBox : b,
-                  ),
-                });
-              }}
-              onUpdateStair={(nextStair) => {
-                if (!onFloorChange || !activeFloor) return;
-                onFloorChange({
-                  ...activeFloor,
-                  stairs: (activeFloor.stairs ?? []).map((s) =>
-                    s.id === nextStair.id ? nextStair : s,
-                  ),
-                });
-              }}
-              onDelete={() => {
-                if (!onFloorChange || !activeFloor || !selectedStructure) {
-                  return;
-                }
-                onFloorChange(
-                  deleteStructureFromFloor(activeFloor, selectedStructure),
-                );
-                setSelectedStructure(null);
-              }}
-              onClose={() => setSelectedStructure(null)}
-            />
-          </Box>
-        )}
-
-      {/* Bottom-Left Compass */}
-      <Box
-        pos={"absolute"}
-        bottom={isSmContainer ? 14 : 3}
-        left={3}
-        zIndex={10}
-      >
+      {/* Top-Left Compass */}
+      <Box pos={"absolute"} top={3} left={3} zIndex={10}>
         <FloorplanCompass
           northAngleDeg={northAngleDeg}
           cameraAzimuthDeg={cameraAzimuthDeg}
           onNorthAngleChange={onNorthAngleChange}
         />
       </Box>
+
+      {/* Top-Right Shared Space: Placement Hint & Structure Toolbar */}
+      <VStack
+        pos={"absolute"}
+        top={3}
+        right={3}
+        zIndex={15}
+        align={"end"}
+        gap={2}
+        pointerEvents={"none"}
+      >
+        {editableObjects && activePlacementType && (
+          <Box
+            bg={`${theme.colorPalette}.solid`}
+            color={"white"}
+            px={2.5}
+            py={1}
+            rounded={"md"}
+            pointerEvents={"auto"}
+          >
+            <P fontSize={"xs"} fontWeight={"medium"}>
+              {t["floorplan.placement_hint"]({
+                label:
+                  templateMap.get(activePlacementType)?.label ??
+                  activePlacementType,
+              })}
+            </P>
+          </Box>
+        )}
+
+        {editableStructure &&
+          !activePlacementType &&
+          selectedStructure &&
+          activeFloor && (
+            <Box pointerEvents={"auto"}>
+              <Floorplan3DStructureToolbar
+                selectedSegment={selectedSegment}
+                selectedOpening={selectedOpening}
+                selectedStair={selectedStair}
+                selectedWallBox={
+                  selectedStructure?.kind === "wall-box"
+                    ? (activeFloor.wallBoxes ?? []).find(
+                        (b) => b.id === selectedStructure.id,
+                      )
+                    : null
+                }
+                onUpdateWallBox={(nextBox) => {
+                  if (!onFloorChange || !activeFloor) return;
+                  onFloorChange({
+                    ...activeFloor,
+                    wallBoxes: (activeFloor.wallBoxes ?? []).map((b) =>
+                      b.id === nextBox.id ? nextBox : b,
+                    ),
+                  });
+                }}
+                onUpdateStair={(nextStair) => {
+                  if (!onFloorChange || !activeFloor) return;
+                  onFloorChange({
+                    ...activeFloor,
+                    stairs: (activeFloor.stairs ?? []).map((s) =>
+                      s.id === nextStair.id ? nextStair : s,
+                    ),
+                  });
+                }}
+                onDelete={() => {
+                  if (!onFloorChange || !activeFloor || !selectedStructure) {
+                    return;
+                  }
+                  onFloorChange(
+                    deleteStructureFromFloor(activeFloor, selectedStructure),
+                  );
+                  setSelectedStructure(null);
+                }}
+                onClose={() => setSelectedStructure(null)}
+              />
+            </Box>
+          )}
+      </VStack>
 
       {/* Bottom Control Dock */}
       <HStack
