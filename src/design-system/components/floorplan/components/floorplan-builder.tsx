@@ -111,7 +111,6 @@ const FloorplanBuilderContent = (props: { height: string | number }) => {
               allFloors={floorplanContext.floors}
               allObjects={floorplanContext.objects}
               onDeleteObject={floorplanContext.handleDeleteObject}
-              wallBoxSize={floorplanContext.wallBoxSize}
             />
           )}
 
@@ -155,7 +154,6 @@ const FloorplanBuilderContent = (props: { height: string | number }) => {
               allFloors={floorplanContext.floors}
               allObjects={floorplanContext.objects}
               onDeleteObject={floorplanContext.handleDeleteObject}
-              wallBoxSize={floorplanContext.wallBoxSize}
             />
           )}
 

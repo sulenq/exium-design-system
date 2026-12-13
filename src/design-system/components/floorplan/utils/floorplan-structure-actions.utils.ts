@@ -12,6 +12,7 @@ import type {
   FloorStairShape,
   FloorStructureSegment2D,
   Floorplan2DTool,
+  FloorplanPoint2D,
   SelectedStructureItem,
   StructureSegmentKind,
   WallOpening2D,
@@ -127,29 +128,30 @@ export function appendSegmentToFloor(
   };
 }
 
-export function appendWallBoxToFloor(
+export function appendWallPolygonToFloor(
   floor: FloorPlanData,
-  centerX: number,
-  centerZ: number,
-  width: number,
-  depth: number,
+  points: FloorplanPoint2D[],
 ): FloorPlanData {
-  const w = Math.max(1, width);
-  const d = Math.max(1, depth);
-  const x1 = centerX - w / 2;
-  const x2 = centerX + w / 2;
-  const z1 = centerZ - d / 2;
-  const z2 = centerZ + d / 2;
+  if (points.length < 3) return floor;
   const prefix = `wall-${crypto.randomUUID().slice(0, 8)}`;
+  const nextSegments: FloorStructureSegment2D[] = [];
+  for (let i = 0; i < points.length; i++) {
+    const a = points[i];
+    const b = points[(i + 1) % points.length];
+    if (Math.hypot(b.x - a.x, b.z - a.z) < 0.25) continue;
+    nextSegments.push({
+      id: `${prefix}-${i}`,
+      kind: "wall",
+      x1: a.x,
+      z1: a.z,
+      x2: b.x,
+      z2: b.z,
+    });
+  }
+  if (nextSegments.length === 0) return floor;
   return {
     ...floor,
-    segments: [
-      ...floor.segments,
-      { id: `${prefix}-n`, kind: "wall", x1, z1, x2, z2: z1 },
-      { id: `${prefix}-e`, kind: "wall", x1: x2, z1, x2, z2 },
-      { id: `${prefix}-s`, kind: "wall", x1: x2, z1: z2, x2: x1, z2 },
-      { id: `${prefix}-w`, kind: "wall", x1, z1: z2, x2: x1, z2: z1 },
-    ],
+    segments: [...floor.segments, ...nextSegments],
   };
 }
 

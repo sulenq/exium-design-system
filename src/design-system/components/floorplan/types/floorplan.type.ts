@@ -282,7 +282,6 @@ export type Floorplan2DViewProps = {
   allFloors?: FloorPlanData[];
   allObjects?: PlacedFloorplanObject[];
   onDeleteObject?: (objectId: string) => void;
-  wallBoxSize?: WallBoxSize;
 };
 
 export type Floorplan3DViewProps = {
@@ -317,7 +316,6 @@ export type Floorplan3DViewProps = {
   allFloors?: FloorPlanData[];
   allObjects?: PlacedFloorplanObject[];
   onDeleteObject?: (objectId: string) => void;
-  wallBoxSize?: WallBoxSize;
 };
 
 export type FloorplanPaletteProps = {
@@ -331,8 +329,6 @@ export type FloorplanPaletteProps = {
   is2DView?: boolean;
   activeTab?: "objects" | "structure";
   onTabChange?: (tab: "objects" | "structure") => void;
-  wallBoxSize?: WallBoxSize;
-  onWallBoxSizeChange?: (next: WallBoxSize) => void;
 };
 
 export type FloorplanObjectToolbarProps = {
@@ -510,8 +506,6 @@ export type FloorplanContextValue = {
   handleMoveBuilding: (dx: number, dz: number) => void;
   lotSize: WallBoxSize;
   handleLotSizeChange: (width: number, depth: number) => void;
-  wallBoxSize: WallBoxSize;
-  setWallBoxSize: (next: WallBoxSize) => void;
   northAngleDeg: number;
   setNorthAngleDeg: (next: number) => void;
   canUndo: boolean;
