@@ -1368,231 +1368,395 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
     renderPlayground: (props) => {
       const sampleFloors: FloorPlanData[] = [
         {
-          id: "fl-1",
-          name: "Bar",
-          level: 1,
-          elevationY: 0,
-          width: 32,
-          depth: 46,
-          floorPolygons: [],
-          segments: [
+          "id": "fl-1",
+          "name": "Bar",
+          "level": 1,
+          "elevationY": 0,
+          "width": 32,
+          "depth": 46,
+          "floorPolygons": [],
+          "segments": [
             {
-              id: "wall-d7915f98-0",
-              kind: "wall",
-              x1: 16,
-              z1: 23,
-              x2: 6,
-              z2: 23,
+              "id": "wall-047f4c71",
+              "kind": "wall",
+              "x1": 12,
+              "z1": 8,
+              "x2": 16,
+              "z2": 8
             },
             {
-              id: "wall-d7915f98-1",
-              kind: "wall",
-              x1: 6,
-              z1: 23,
-              x2: 6,
-              z2: 5,
+              "id": "wall-ba0b56b8",
+              "kind": "wall",
+              "x1": 16,
+              "z1": 16,
+              "x2": 15,
+              "z2": 16
             },
             {
-              id: "wall-d7915f98-2",
-              kind: "wall",
-              x1: 6,
-              z1: 5,
-              x2: 16,
-              z2: 5,
-            },
-            {
-              id: "wall-d7915f98-3",
-              kind: "wall",
-              x1: 16,
-              z1: 5,
-              x2: 16,
-              z2: 23,
-            },
-            {
-              id: "wall-a7b4b58a",
-              kind: "wall",
-              x1: 16,
-              z1: 18,
-              x2: 14,
-              z2: 18,
-            },
-            {
-              id: "wall-def921a6",
-              kind: "wall",
-              x1: 14,
-              z1: 18,
-              x2: 14,
-              z2: 13,
-              openings: [
+              "id": "wall-1d7c26ef",
+              "kind": "wall",
+              "x1": 15,
+              "z1": 16,
+              "x2": 15,
+              "z2": 9,
+              "openings": [
                 {
-                  id: "door-f894a4ad",
-                  kind: "door",
-                  offsetRatio: 0.2,
-                  width: 1.2,
+                  "id": "door-5432fe7f",
+                  "kind": "door",
+                  "offsetRatio": 0.1,
+                  "width": 1.2
+                }
+              ]
+            },
+            {
+              "id": "wall-afd7fa27",
+              "kind": "wall",
+              "x1": 15,
+              "z1": 9,
+              "x2": 12,
+              "z2": 9
+            },
+            {
+              "id": "wall-2c902238",
+              "kind": "wall",
+              "x1": 13,
+              "z1": 8,
+              "x2": 13,
+              "z2": 6
+            },
+            {
+              "id": "wall-56e931c9",
+              "kind": "wall",
+              "x1": 16,
+              "z1": 6,
+              "x2": 16,
+              "z2": 23
+            },
+            {
+              "id": "wall-95131ed1",
+              "kind": "wall",
+              "x1": 16,
+              "z1": 6,
+              "x2": 13,
+              "z2": 6
+            },
+            {
+              "id": "wall-b35bfdd3",
+              "kind": "wall",
+              "x1": 13,
+              "z1": 6,
+              "x2": 0,
+              "z2": 6
+            },
+            {
+              "id": "wall-b34bc856",
+              "kind": "wall",
+              "x1": 0,
+              "z1": 6,
+              "x2": 0,
+              "z2": 23
+            },
+            {
+              "id": "wall-eafb4cf0",
+              "kind": "wall",
+              "x1": 7,
+              "z1": 6,
+              "x2": 7,
+              "z2": 15
+            },
+            {
+              "id": "wall-735ff98f",
+              "kind": "wall",
+              "x1": 7,
+              "z1": 14,
+              "x2": 0,
+              "z2": 14,
+              "openings": [
+                {
+                  "id": "door-d8655448",
+                  "kind": "door",
+                  "offsetRatio": 0.857,
+                  "width": 1.2
+                }
+              ]
+            },
+            {
+              "id": "wall-43ed0847",
+              "kind": "wall",
+              "x1": 7,
+              "z1": 23,
+              "x2": 16,
+              "z2": 23,
+              "openings": [
+                {
+                  "id": "door-dbb8af6f",
+                  "kind": "door",
+                  "offsetRatio": 0.556,
+                  "width": 1.2
                 },
+                {
+                  "id": "door-34a01336",
+                  "kind": "door",
+                  "offsetRatio": 0.444,
+                  "width": 1.2
+                }
+              ]
+            },
+            {
+              "id": "wall-455f8b5f",
+              "kind": "wall",
+              "x1": 7,
+              "z1": 23,
+              "x2": 0,
+              "z2": 23,
+              "openings": [
+                {
+                  "id": "door-e3df6a38",
+                  "kind": "door",
+                  "offsetRatio": 0.857,
+                  "width": 1.2
+                },
+                {
+                  "id": "door-665c63e1",
+                  "kind": "door",
+                  "offsetRatio": 0.714,
+                  "width": 1.2
+                }
+              ]
+            }
+          ],
+          "stairs": [
+            {
+              "id": "stair-6bae8b47",
+              "shape": "l-shape",
+              "x1": 12,
+              "z1": 8.5,
+              "x2": 15.5,
+              "z2": 12,
+              "points": [
+                {
+                  "x": 12,
+                  "z": 8.5
+                },
+                {
+                  "x": 15.5,
+                  "z": 8.5
+                },
+                {
+                  "x": 15.5,
+                  "z": 12
+                }
               ],
-            },
-            {
-              id: "wall-00613273",
-              kind: "wall",
-              x1: 14,
-              z1: 13,
-              x2: 14,
-              z2: 8.75,
-            },
+              "width": 1,
+              "elevationStart": 0,
+              "elevationEnd": 3
+            }
           ],
-          stairs: [
+          "blocks": [
             {
-              id: "stair-6bae8b47",
-              shape: "l-shape",
-              x1: 13.5,
-              z1: 7,
-              x2: 15.5,
-              z2: 9,
-              points: [
-                {
-                  x: 13.5,
-                  z: 7,
-                },
-                {
-                  x: 15.5,
-                  z: 7,
-                },
-                {
-                  x: 15.5,
-                  z: 9,
-                },
-              ],
-              width: 1,
-              elevationStart: 0,
-              elevationEnd: 3,
-            },
-          ],
-          blocks: [
-            {
-              id: "blk-e041b1fe",
-              kind: "cube",
-              x: 15.5,
-              z: 21,
-              width: 1,
-              depth: 4,
-              height: 1,
-              rotationY: 0,
+              "id": "blk-e041b1fe",
+              "kind": "cube",
+              "x": 15.5,
+              "z": 21,
+              "width": 1,
+              "depth": 4,
+              "height": 1,
+              "rotationY": 0
             },
             {
-              id: "blk-ca649395",
-              kind: "cube",
-              x: 12.5,
-              z: 21.5,
-              width: 1,
-              depth: 3,
-              height: 1,
-              rotationY: 0,
+              "id": "blk-ca649395",
+              "kind": "cube",
+              "x": 13.5,
+              "z": 21.5,
+              "width": 1,
+              "depth": 3,
+              "height": 1,
+              "rotationY": 0
             },
             {
-              id: "blk-ce3e766f",
-              kind: "cube",
-              x: 12.5,
-              z: 19,
-              width: 1,
-              depth: 2,
-              height: 1.3,
-              rotationY: 0,
+              "id": "blk-ce3e766f",
+              "kind": "cube",
+              "x": 13.5,
+              "z": 19,
+              "width": 1,
+              "depth": 2,
+              "height": 1.3,
+              "rotationY": 0
             },
             {
-              id: "blk-80f852f9",
-              kind: "cube",
-              x: 15.5,
-              z: 18.5,
-              width: 1,
-              depth: 1,
-              height: 3,
-              rotationY: 0,
+              "id": "blk-80f852f9",
+              "kind": "cube",
+              "x": 15.5,
+              "z": 18.5,
+              "width": 1,
+              "depth": 1,
+              "height": 2.1,
+              "rotationY": 0
             },
             {
-              id: "blk-22f664e9",
-              kind: "cube",
-              x: 11.5,
-              z: 16.5,
-              width: 1,
-              depth: 1,
-              height: 1,
-              rotationY: 0,
+              "id": "blk-afe05de3",
+              "kind": "cube",
+              "x": 15.75,
+              "z": 17,
+              "width": 0.5,
+              "depth": 2,
+              "height": 3,
+              "rotationY": 0
             },
             {
-              id: "blk-ed2c03b9",
-              kind: "cube",
-              x: 10.5,
-              z: 16.5,
-              width: 1,
-              depth: 1,
-              height: 1,
-              rotationY: 0,
+              "id": "blk-39224a96",
+              "kind": "cylinder",
+              "x": 13,
+              "z": 13,
+              "width": 1,
+              "depth": 1,
+              "height": 1,
+              "rotationY": 0
             },
             {
-              id: "blk-81984d89",
-              kind: "cube",
-              x: 10.5,
-              z: 15.5,
-              width: 1,
-              depth: 1,
-              height: 1,
-              rotationY: 0,
+              "id": "blk-6aaf66f5",
+              "kind": "cylinder",
+              "x": 13,
+              "z": 11,
+              "width": 1,
+              "depth": 1,
+              "height": 1,
+              "rotationY": 0
             },
             {
-              id: "blk-a5d3b5ae",
-              kind: "cube",
-              x: 11.5,
-              z: 15.5,
-              width: 1,
-              depth: 1,
-              height: 1,
-              rotationY: 0,
+              "id": "blk-7c4f4a67",
+              "kind": "cylinder",
+              "x": 12,
+              "z": 16.25,
+              "width": 3,
+              "depth": 1.5,
+              "height": 1,
+              "rotationY": 0
             },
             {
-              id: "blk-d1155116",
-              kind: "cube",
-              x: 9.5,
-              z: 16.5,
-              width: 1,
-              depth: 1,
-              height: 1,
-              rotationY: 0,
+              "id": "blk-234c849a",
+              "kind": "cube",
+              "x": 7,
+              "z": 18,
+              "width": 2,
+              "depth": 3,
+              "height": 1,
+              "rotationY": 0
             },
             {
-              id: "blk-00fbaf38",
-              kind: "cube",
-              x: 9.5,
-              z: 15.5,
-              width: 1,
-              depth: 1,
-              height: 1,
-              rotationY: 0,
+              "id": "blk-780bb4dc",
+              "kind": "cube",
+              "x": 14.75,
+              "z": 11.75,
+              "width": 0.5,
+              "depth": 5.5,
+              "height": 3,
+              "rotationY": 0
             },
-          ],
+            {
+              "id": "blk-b048f6b3",
+              "kind": "cube",
+              "x": 6.5,
+              "z": 14.75,
+              "width": 1,
+              "depth": 0.5,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-6cbb86d5",
+              "kind": "cylinder",
+              "x": 5,
+              "z": 20.5,
+              "width": 1,
+              "depth": 1,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-58d48b0c",
+              "kind": "cylinder",
+              "x": 3,
+              "z": 20.5,
+              "width": 1,
+              "depth": 1,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-a38c78fe",
+              "kind": "cylinder",
+              "x": 4,
+              "z": 18,
+              "width": 1,
+              "depth": 1,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-2215a632",
+              "kind": "ramp",
+              "x": 2.5,
+              "z": 10.25,
+              "width": 1.5,
+              "depth": 1,
+              "height": 1,
+              "rotationY": 1.5707963267948966
+            },
+            {
+              "id": "blk-8020f833",
+              "kind": "cube",
+              "x": 2.5,
+              "z": 8.5,
+              "width": 1,
+              "depth": 2,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-987b671d",
+              "kind": "cube",
+              "x": 5,
+              "z": 8.5,
+              "width": 1,
+              "depth": 2,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-fcc63e42",
+              "kind": "ramp",
+              "x": 5,
+              "z": 10.25,
+              "width": 1.5,
+              "depth": 1,
+              "height": 1,
+              "rotationY": 1.5707963267948966
+            }
+          ]
         },
         {
-          id: "fl-79f4f485",
-          level: 2,
-          name: "Folkafe",
-          elevationY: 3,
-          width: 32,
-          depth: 46,
-          segments: [],
-          stairs: [],
-          zones: [],
+          "id": "fl-79f4f485",
+          "level": 2,
+          "name": "Folkafe",
+          "elevationY": 3,
+          "width": 32,
+          "depth": 46,
+          "segments": [],
+          "stairs": [],
+          "zones": []
         },
         {
-          id: "fl-437ade79",
-          level: 3,
-          name: "Alva Office",
-          elevationY: 6,
-          width: 32,
-          depth: 46,
-          segments: [],
-          stairs: [],
-          zones: [],
-        },
+          "id": "fl-437ade79",
+          "level": 3,
+          "name": "Alva Office",
+          "elevationY": 6,
+          "width": 32,
+          "depth": 46,
+          "segments": [],
+          "stairs": [],
+          "zones": []
+        }
       ];
 
       const sampleObjects: PlacedFloorplanObject[] = [];
