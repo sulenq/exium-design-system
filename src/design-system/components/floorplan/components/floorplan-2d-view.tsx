@@ -61,6 +61,10 @@ import {
   validateOpeningPlacement,
 } from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
 import {
+  clampBuildingDelta,
+  computeBuildingBounds,
+} from "@/design-system/components/floorplan/utils/floorplan-building.utils";
+import {
   appendFloorPolygonToFloor,
   cutTileFromFloorPolygons,
   doesTileOverlapFloorPolygons,
@@ -142,6 +146,11 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     northAngleDeg = 0,
     onNorthAngleChange,
     isHammerMode = false,
+    isMoveBuildingMode = false,
+    onMoveBuilding,
+    onCancelMoveBuilding,
+    allFloors,
+    allObjects,
     onDeleteObject,
     wallBoxSize = { width: 4, depth: 4 },
   } = props;
@@ -156,6 +165,16 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   const [polygonDraft, setPolygonDraft] = useState<
     Array<{ x: number; z: number }>
   >([]);
+  const [buildingOffset, setBuildingOffset] = useState<{
+    dx: number;
+    dz: number;
+  } | null>(null);
+  const buildingDragRef = useRef<{
+    startX: number;
+    startZ: number;
+    lastDx: number;
+    lastDz: number;
+  } | null>(null);
   const [stairDraftPoints, setStairDraftPoints] = useState<
     Array<{ x: number; z: number }>
   >([]);
@@ -237,6 +256,14 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   const effectiveFloorPolygons = useMemo(
     () => getEffectiveFloorPolygons(floor),
     [floor],
+  );
+
+  const buildingBounds = useMemo(
+    () =>
+      isMoveBuildingMode
+        ? computeBuildingBounds(allFloors ?? [floor], allObjects ?? objects)
+        : null,
+    [isMoveBuildingMode, allFloors, floor, allObjects, objects],
   );
 
   const templateMap = useMemo(() => {
@@ -408,6 +435,17 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
 
   // Handlers
   const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (isMoveBuildingMode && buildingBounds && e.button === 0) {
+      const raw = clientToWorld(e.clientX, e.clientY);
+      buildingDragRef.current = {
+        startX: raw.x,
+        startZ: raw.z,
+        lastDx: 0,
+        lastDz: 0,
+      };
+      e.currentTarget.setPointerCapture(e.pointerId);
+      return;
+    }
     const isMiddle = e.button === 1;
     if (
       !isMiddle &&
@@ -480,6 +518,21 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           panZ: nextPanZ,
         }));
       }
+      return;
+    }
+
+    if (buildingDragRef.current && buildingBounds) {
+      const { dx, dz } = clampBuildingDelta(
+        buildingBounds,
+        floor.width,
+        floor.depth,
+        raw.x - buildingDragRef.current.startX,
+        raw.z - buildingDragRef.current.startZ,
+        0.5,
+      );
+      buildingDragRef.current.lastDx = dx;
+      buildingDragRef.current.lastDz = dz;
+      setBuildingOffset({ dx, dz });
       return;
     }
 
@@ -569,6 +622,15 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   };
 
   const handlePointerUp = () => {
+    if (buildingDragRef.current) {
+      const { lastDx, lastDz } = buildingDragRef.current;
+      buildingDragRef.current = null;
+      setBuildingOffset(null);
+      if (lastDx !== 0 || lastDz !== 0) {
+        onMoveBuilding?.(lastDx, lastDz);
+      }
+      return;
+    }
     if (draggingStairRef.current) {
       const drag = draggingStairRef.current;
       draggingStairRef.current = null;
@@ -681,6 +743,8 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
 
   const handleSvgClick = (e: React.MouseEvent<SVGSVGElement>) => {
     const raw = clientToWorld(e.clientX, e.clientY);
+
+    if (isMoveBuildingMode) return;
 
     if (isHammerMode) {
       const hit = findStructureAtPoint(floor, raw.x, raw.z);
@@ -867,8 +931,11 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         style={{
           width: "100%",
           height: "100%",
-          cursor:
-            isHammerMode || isStructureTool || activePlacementType
+          cursor: isMoveBuildingMode
+            ? buildingOffset
+              ? "grabbing"
+              : "grab"
+            : isHammerMode || isStructureTool || activePlacementType
               ? "crosshair"
               : "grab",
         }}
@@ -967,6 +1034,21 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           strokeDasharray={"0.3 0.2"}
           pointerEvents={"none"}
         />
+
+        {/* Move Building Green Footprint Indicator (no arrow) */}
+        {isMoveBuildingMode && buildingBounds && (
+          <rect
+            x={buildingBounds.minX - 0.2 + (buildingOffset?.dx ?? 0)}
+            y={buildingBounds.minZ - 0.2 + (buildingOffset?.dz ?? 0)}
+            width={buildingBounds.width + 0.4}
+            height={buildingBounds.depth + 0.4}
+            fill={"rgba(34, 197, 94, 0.14)"}
+            stroke={"#22C55E"}
+            strokeWidth={0.12}
+            rx={0.18}
+            pointerEvents={"none"}
+          />
+        )}
 
         {/* Custom Floor Slabs */}
         {effectiveFloorPolygons.map((poly) => (
@@ -1751,6 +1833,34 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         gap={2}
         pointerEvents={"none"}
       >
+        {isMoveBuildingMode && (
+          <HStack
+            bg={"blue.600"}
+            color={"white"}
+            rounded={"md"}
+            px={2.5}
+            py={1}
+            gap={1.5}
+            align={"center"}
+            pointerEvents={"auto"}
+          >
+            <P fontSize={"xs"} fontWeight={"medium"}>
+              {t["floorplan.move_building_hint"]()}
+            </P>
+            {onCancelMoveBuilding && (
+              <IconButton
+                size={"2xs"}
+                variant={"solid"}
+                colorPalette={"red"}
+                aria-label={"Cancel"}
+                onClick={onCancelMoveBuilding}
+              >
+                <AppIcon icon={XIcon} />
+              </IconButton>
+            )}
+          </HStack>
+        )}
+
         {(activePlacementType || isStructureTool) && (
           <HStack
             bg={"blue.600"}

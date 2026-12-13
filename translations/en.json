@@ -577,6 +577,8 @@
     "placement_hint_2d": "Click on plan to place {label} · Esc to cancel",
     "draw_hint_2d": "Click on plan to draw · Esc to cancel",
     "draw_polygon_hint": "Click points to draw floor · Click start point / Enter to close · Esc to cancel",
+    "move_building": "Move Building",
+    "move_building_hint": "Drag building to reposition within lot · Esc to cancel",
     "object_not_found": "No objects found.",
     "surface_ceiling": "Ceiling",
     "surface_wall": "Wall",
