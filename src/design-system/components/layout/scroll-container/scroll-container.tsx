@@ -91,7 +91,7 @@ export const VScrollContainer = forwardRef<
   const scroll = (direction: "up" | "down") => {
     const el = containerRef.current;
     if (!el) return;
-    const amount = el.clientHeight * 0.8;
+    const amount = el.clientHeight * 0.5;
     el.scrollBy({
       top: direction === "up" ? -amount : amount,
       behavior: "smooth",
@@ -218,7 +218,7 @@ export const HScrollContainer = forwardRef<
   const scroll = (direction: "left" | "right") => {
     const el = containerRef.current;
     if (!el) return;
-    const amount = el.clientWidth * 0.8;
+    const amount = el.clientWidth * 0.5;
     el.scrollBy({
       left: direction === "left" ? -amount : amount,
       behavior: "smooth",
