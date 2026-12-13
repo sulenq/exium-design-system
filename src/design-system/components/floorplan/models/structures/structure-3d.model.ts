@@ -176,6 +176,7 @@ export function buildFloorStructureGroup(
         opacity: opts.isDark ? 0.35 : 0.32,
       }),
     );
+    gridLines.userData = { isLotGrid: true };
     group.add(gridLines);
   }
 

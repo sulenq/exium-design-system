@@ -77,7 +77,6 @@ import {
   MinusSquareIcon,
   SquareHalfIcon,
   WallIcon,
-  XIcon,
 } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
@@ -128,7 +127,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     isHammerMode = false,
     isMoveBuildingMode = false,
     onMoveBuilding,
-    onCancelMoveBuilding,
     allFloors,
     allObjects,
     onDeleteObject,
@@ -370,7 +368,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
 
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.2, 220);
     const initY = propsRef.current.activeFloor?.elevationY ?? 0;
-    camera.position.set(18, initY + 17, 20);
+    camera.position.set(0, initY + 18, 22);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = !isSoftwareGl;
@@ -446,7 +444,46 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       bounds: ReturnType<typeof computeBuildingBounds>;
       lastDx: number;
       lastDz: number;
+      savedMats: Map<THREE.Material, { opacity: number; transparent: boolean }>;
     } | null = null;
+
+    const applyBuildingGhost = (
+      savedMats: Map<THREE.Material, { opacity: number; transparent: boolean }>,
+    ) => {
+      const visit = (root: THREE.Object3D) => {
+        root.traverse((child) => {
+          if (!(child as THREE.Mesh).isMesh) return;
+          const mesh = child as THREE.Mesh;
+          if (mesh.userData?.isFloorSurface) return;
+          const mats = Array.isArray(mesh.material)
+            ? mesh.material
+            : [mesh.material];
+          for (const mat of mats) {
+            if (!mat || savedMats.has(mat)) continue;
+            savedMats.set(mat, {
+              opacity: mat.opacity,
+              transparent: mat.transparent,
+            });
+            mat.transparent = true;
+            mat.opacity = Math.min(mat.opacity, 0.45);
+            mat.needsUpdate = true;
+          }
+        });
+      };
+      visit(structureRoot);
+      visit(objectsRoot);
+    };
+
+    const restoreBuildingGhost = (
+      savedMats: Map<THREE.Material, { opacity: number; transparent: boolean }>,
+    ) => {
+      savedMats.forEach((orig, mat) => {
+        mat.opacity = orig.opacity;
+        mat.transparent = orig.transparent;
+        mat.needsUpdate = true;
+      });
+      savedMats.clear();
+    };
 
     // Sims 4-style square floor drag indicator + filled caret pointing toward object/structure face (+Z)
     const dragIndicator = createFloorDragIndicator();
@@ -594,6 +631,45 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       return { hit, pt };
     };
 
+    const offsetLotGrid = (dx: number, dz: number) => {
+      structureRoot.traverse((child) => {
+        if (child.userData?.isLotGrid) {
+          child.position.set(-dx, 0, -dz);
+        }
+      });
+    };
+
+    const isPointerOverBuilding = (
+      e: PointerEvent,
+      bounds: ReturnType<typeof computeBuildingBounds>,
+      floorY: number,
+    ) => {
+      updateMouseNDC(e);
+      raycaster.setFromCamera(_rayMouse, camera);
+      const hits = raycaster.intersectObjects(
+        [structureRoot, objectsRoot],
+        true,
+      );
+      if (
+        hits.some(
+          (h) =>
+            (h.object as THREE.Mesh).isMesh &&
+            !h.object.userData?.isFloorSurface,
+        )
+      ) {
+        return true;
+      }
+      if (!bounds) return false;
+      const pt = raycastFloorPlane(floorY);
+      if (!pt) return false;
+      return (
+        pt.x >= bounds.minX - 0.4 &&
+        pt.x <= bounds.maxX + 0.4 &&
+        pt.z >= bounds.minZ - 0.4 &&
+        pt.z <= bounds.maxZ + 0.4
+      );
+    };
+
     const onPointerDown = (e: PointerEvent) => {
       if (e.button !== 0) return;
       pointerDownXY = { x: e.clientX, y: e.clientY };
@@ -609,16 +685,32 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           cur.allFloors ?? cur.floors,
           cur.allObjects ?? cur.objects,
         );
-        const pt = raycastFloorPt(e);
-        if (bounds && pt) {
+        const isInside = isPointerOverBuilding(
+          e,
+          bounds,
+          cur.activeFloor.elevationY,
+        );
+        updateMouseNDC(e);
+        const pt = raycastFloorPlane(cur.activeFloor.elevationY);
+        if (isInside && bounds && pt) {
+          e.stopPropagation();
+          e.preventDefault();
+          const savedMats = new Map<
+            THREE.Material,
+            { opacity: number; transparent: boolean }
+          >();
+          applyBuildingGhost(savedMats);
           draggingBuilding = {
-            startX: pt.rawX,
-            startZ: pt.rawZ,
+            startX: pt.x,
+            startZ: pt.z,
             bounds,
             lastDx: 0,
             lastDz: 0,
+            savedMats,
           };
           controls.enabled = false;
+          renderer.domElement.style.cursor = "grabbing";
+          requestRender();
         }
         return;
       }
@@ -925,31 +1017,46 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         return;
       }
 
-      if (draggingBuilding && draggingBuilding.bounds && cur.activeFloor) {
-        const pt = raycastFloorPt(e);
-        if (pt) {
-          const { dx, dz } = clampBuildingDelta(
-            draggingBuilding.bounds,
-            cur.activeFloor.width,
-            cur.activeFloor.depth,
-            pt.rawX - draggingBuilding.startX,
-            pt.rawZ - draggingBuilding.startZ,
-            0.5,
+      if (cur.isMoveBuildingMode) {
+        if (draggingBuilding && draggingBuilding.bounds && cur.activeFloor) {
+          updateMouseNDC(e);
+          const pt = raycastFloorPlane(cur.activeFloor.elevationY);
+          if (pt) {
+            const { dx, dz } = clampBuildingDelta(
+              draggingBuilding.bounds,
+              cur.activeFloor.width,
+              cur.activeFloor.depth,
+              pt.x - draggingBuilding.startX,
+              pt.z - draggingBuilding.startZ,
+              0.5,
+            );
+            draggingBuilding.lastDx = dx;
+            draggingBuilding.lastDz = dz;
+            structureRoot.position.set(dx, 0, dz);
+            objectsRoot.position.set(dx, 0, dz);
+            offsetLotGrid(dx, dz);
+            updateFloorDragIndicator(dragIndicator, {
+              x: draggingBuilding.bounds.cx + dx,
+              y: cur.activeFloor.elevationY + 0.025,
+              z: draggingBuilding.bounds.cz + dz,
+              rotY: 0,
+              w: draggingBuilding.bounds.width + 0.4,
+              d: draggingBuilding.bounds.depth + 0.4,
+              showArrow: false,
+            });
+            requestRender();
+          }
+        } else if (cur.activeFloor) {
+          const bounds = computeBuildingBounds(
+            cur.allFloors ?? cur.floors,
+            cur.allObjects ?? cur.objects,
           );
-          draggingBuilding.lastDx = dx;
-          draggingBuilding.lastDz = dz;
-          structureRoot.position.set(dx, 0, dz);
-          objectsRoot.position.set(dx, 0, dz);
-          updateFloorDragIndicator(dragIndicator, {
-            x: draggingBuilding.bounds.cx + dx,
-            y: cur.activeFloor.elevationY + 0.025,
-            z: draggingBuilding.bounds.cz + dz,
-            rotY: 0,
-            w: draggingBuilding.bounds.width + 0.4,
-            d: draggingBuilding.bounds.depth + 0.4,
-            showArrow: false,
-          });
-          requestRender();
+          const over = isPointerOverBuilding(
+            e,
+            bounds,
+            cur.activeFloor.elevationY,
+          );
+          renderer.domElement.style.cursor = over ? "grab" : "default";
         }
         return;
       }
@@ -1264,6 +1371,22 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     const onPointerUp = (e: PointerEvent) => {
       if (e.button !== 0) return;
 
+      if (draggingBuilding) {
+        const { lastDx, lastDz, savedMats } = draggingBuilding;
+        draggingBuilding = null;
+        controls.enabled = true;
+        renderer.domElement.style.cursor = "grab";
+        restoreBuildingGhost(savedMats);
+        structureRoot.position.set(0, 0, 0);
+        objectsRoot.position.set(0, 0, 0);
+        offsetLotGrid(0, 0);
+        if (lastDx !== 0 || lastDz !== 0) {
+          propsRef.current.onMoveBuilding?.(lastDx, lastDz);
+        }
+        requestRender();
+        return;
+      }
+
       if (draggingOpening) {
         const finished = draggingOpening;
         draggingOpening = null;
@@ -1362,18 +1485,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       const eng = engineRef.current;
       if (!eng || !cur.activeFloor) return;
 
-      if (draggingBuilding) {
-        const { lastDx, lastDz } = draggingBuilding;
-        draggingBuilding = null;
-        controls.enabled = true;
-        structureRoot.position.set(0, 0, 0);
-        objectsRoot.position.set(0, 0, 0);
-        if (lastDx !== 0 || lastDz !== 0) {
-          cur.onMoveBuilding?.(lastDx, lastDz);
-        }
-        requestRender();
-        return;
-      }
+      if (cur.isMoveBuildingMode) return;
 
       // Hammer mode: 1-click destroy object or structure
       if (cur.isHammerMode) {
@@ -1630,6 +1742,14 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     const cancelDrawing = () => {
       floorPolygonDraft = [];
       drawingStructure = null;
+      if (draggingBuilding) {
+        restoreBuildingGhost(draggingBuilding.savedMats);
+        draggingBuilding = null;
+        structureRoot.position.set(0, 0, 0);
+        objectsRoot.position.set(0, 0, 0);
+        offsetLotGrid(0, 0);
+      }
+      controls.enabled = true;
       clearGroupChildren(ghostRoot);
       clearGroupChildren(guidesRoot);
       dragIndicator.visible = false;
@@ -1670,9 +1790,10 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     const preventMiddleScroll = (ev: MouseEvent) => {
       if (ev.button === 1) ev.preventDefault();
     };
-    el.addEventListener("pointerdown", onPointerDown);
-    el.addEventListener("pointermove", onPointerMove);
-    el.addEventListener("pointerup", onPointerUp);
+    container.addEventListener("pointerdown", onPointerDown, true);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
     el.addEventListener("dblclick", onDoubleClick);
     el.addEventListener("mousedown", preventMiddleScroll);
     el.addEventListener("contextmenu", (ev) => ev.preventDefault());
@@ -1706,7 +1827,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     const resetView = () => {
       const y = propsRef.current.activeFloor?.elevationY ?? 0;
       controls.target.set(0, y + 0.8, 0);
-      camera.position.set(18, y + 17, 20);
+      camera.position.set(0, y + 18, 22);
       controls.update();
       lastCameraMoved = false;
       setIsCameraMoved(false);
@@ -1742,9 +1863,10 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       resizeObserver.disconnect();
       controls.removeEventListener("start", markCameraMoved);
       controls.removeEventListener("change", handleControlsChange);
-      el.removeEventListener("pointerdown", onPointerDown);
-      el.removeEventListener("pointermove", onPointerMove);
-      el.removeEventListener("pointerup", onPointerUp);
+      container.removeEventListener("pointerdown", onPointerDown, true);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
       el.removeEventListener("dblclick", onDoubleClick);
       el.removeEventListener("mousedown", preventMiddleScroll);
       window.removeEventListener("keydown", onKeyDown);
@@ -1814,7 +1936,13 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
   // Clear active drawing drafts & ghost meshes whenever tool, floor, or edit mode changes
   useEffect(() => {
     engineRef.current?.cancelDrawing();
-  }, [activeTool, activeFloor?.id, editableStructure, isHammerMode]);
+  }, [
+    activeTool,
+    activeFloor?.id,
+    editableStructure,
+    isHammerMode,
+    isMoveBuildingMode,
+  ]);
 
   // Effect 3b: Smoothly transition camera & orbit target vertically when active floor changes
   useEffect(() => {
@@ -2056,34 +2184,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         gap={2}
         pointerEvents={"none"}
       >
-        {isMoveBuildingMode && (
-          <HStack
-            bg={`${theme.colorPalette}.solid`}
-            color={"white"}
-            px={2.5}
-            py={1}
-            gap={1.5}
-            align={"center"}
-            rounded={"md"}
-            pointerEvents={"auto"}
-          >
-            <P fontSize={"xs"} fontWeight={"medium"}>
-              {t["floorplan.move_building_hint"]()}
-            </P>
-            {onCancelMoveBuilding && (
-              <IconButton
-                size={"2xs"}
-                variant={"solid"}
-                colorPalette={"red"}
-                aria-label={"Cancel"}
-                onClick={onCancelMoveBuilding}
-              >
-                <AppIcon icon={XIcon} />
-              </IconButton>
-            )}
-          </HStack>
-        )}
-
         {editableStructure &&
           !activePlacementType &&
           (activeTool === "floor" ||
@@ -2115,23 +2215,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
                   <AppIcon icon={CheckIcon} />
                 </IconButton>
               )}
-              {((activeTool === "floor" && floorDraftCount > 0) ||
-                ((activeTool === "wall" || activeTool === "fence") &&
-                  isDrawingSegment)) && (
-                <IconButton
-                  size={"2xs"}
-                  variant={"solid"}
-                  colorPalette={"red"}
-                  aria-label={"Cancel"}
-                  onClick={() => {
-                    engineRef.current?.cancelDrawing();
-                    setFloorDraftCount(0);
-                    setIsDrawingSegment(false);
-                  }}
-                >
-                  <AppIcon icon={XIcon} />
-                </IconButton>
-              )}
             </HStack>
           )}
 
@@ -2155,31 +2238,18 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         )}
 
         {isMoveBuildingMode && (
-          <HStack
+          <Box
             bg={`${theme.colorPalette}.solid`}
             color={"white"}
             px={2.5}
             py={1}
-            gap={1.5}
-            align={"center"}
             rounded={"md"}
-            pointerEvents={"auto"}
+            pointerEvents={"none"}
           >
             <P fontSize={"xs"} fontWeight={"medium"}>
               {t["floorplan.move_building_hint"]()}
             </P>
-            {onCancelMoveBuilding && (
-              <IconButton
-                size={"2xs"}
-                variant={"solid"}
-                colorPalette={"red"}
-                aria-label={"Cancel"}
-                onClick={onCancelMoveBuilding}
-              >
-                <AppIcon icon={XIcon} />
-              </IconButton>
-            )}
-          </HStack>
+          </Box>
         )}
 
         {editableStructure &&
