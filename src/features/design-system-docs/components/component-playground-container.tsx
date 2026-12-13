@@ -1,6 +1,7 @@
 // src/features/design-system-docs/components/component-playground-container.tsx
 
 import { Box } from "@/design-system/components/layout/box/box";
+import { useThemeStore } from "@/design-system/stores/theme-store";
 import type { ComponentPlaygroundContainerProps } from "@/features/design-system-docs/types/ds-docs-spec.type";
 
 export const ComponentPlaygroundContainer = (
@@ -9,10 +10,13 @@ export const ComponentPlaygroundContainer = (
   // Props
   const { children, minH = "220px" } = props;
 
+  // Stores
+  const { theme } = useThemeStore();
+
   return (
     <Box
       p={6}
-      rounded={"lg"}
+      rounded={theme.radii.container}
       border={"1px solid"}
       borderColor={"border.subtle"}
       bg={"bg.body"}

@@ -58,11 +58,12 @@ export const FloorplanTopBar = (props: FloorplanTopBarProps) => {
       gap={2}
     >
       <HStack
-        layerStyle={"glass"}
         align={"center"}
         gap={2}
         p={1}
         rounded={theme.radii.container}
+        border={"1px solid"}
+        borderColor={"border.subtle"}
       >
         {/* Floor select */}
         <FocusSelectInput
