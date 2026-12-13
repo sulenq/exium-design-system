@@ -88,6 +88,7 @@ export const SidebarRoot = (props: SidebarRootProps) => {
     <SidebarContext.Provider value={contextValue}>
       <Box
         className={"group"}
+        flexShrink={0}
         pos={"relative"}
         zIndex={10}
         w={`${currentWidth}px`}

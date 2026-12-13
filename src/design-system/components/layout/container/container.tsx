@@ -1,27 +1,22 @@
 // src/design-system/components/layout/container/container.tsx
 
+import {
+  ContainerContext,
+  useContainerContext,
+} from "@/design-system/components/layout/container/container.context";
 import type {
   ContainerBodyProps,
-  ContainerContextValue,
   ContainerHeaderProps,
   ContainerRootProps,
 } from "@/design-system/components/layout/container/container.type";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { useRefDimension } from "@/design-system/hooks/use-ref-dimension";
 import { useThemeStore } from "@/design-system/stores/theme-store";
-import { createContext, useContext, useMemo, useRef } from "react";
-
-const ContainerContext = createContext<ContainerContextValue | null>(null);
-
-export function useContainerContext() {
-  const context = useContext(ContainerContext);
-  if (!context) {
-    throw new Error("useContainerContext must be used inside Container.Root");
-  }
-  return context;
-}
-
-// ---------------------------------------------------------------------------
+import { useMemo, useRef } from "react";
+export { useContainerContext };
 
 const ContainerRoot = (props: ContainerRootProps) => {
   // Props
@@ -43,7 +38,7 @@ const ContainerRoot = (props: ContainerRootProps) => {
   );
 
   const content = (
-    <VStack ref={containerRef} w={"full"} align={"stretch"} {...restProps}>
+    <VStack ref={containerRef} w={"full"} {...restProps}>
       {children}
     </VStack>
   );
