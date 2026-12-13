@@ -156,10 +156,12 @@ function snapPointToWallSegment(
   const lenSq = dx * dx + dz * dz;
   if (lenSq < 0.01) return null;
 
-  const clampedRatio = Math.max(
-    0.1,
-    Math.min(0.9, ((rawX - seg.x1) * dx + (rawZ - seg.z1) * dz) / lenSq),
-  );
+  const len = Math.sqrt(lenSq);
+  const rawRatio = ((rawX - seg.x1) * dx + (rawZ - seg.z1) * dz) / lenSq;
+  const snappedDist =
+    Math.round((rawRatio * len) / STRUCTURE_GRID_SNAP_STEP) *
+    STRUCTURE_GRID_SNAP_STEP;
+  const clampedRatio = Math.max(0.1, Math.min(0.9, snappedDist / len));
   // Compute snap coordinates using the exact quantized offsetRatio stored on the opening
   const offsetRatio = Number(clampedRatio.toFixed(3));
   const px = seg.x1 + dx * offsetRatio;
