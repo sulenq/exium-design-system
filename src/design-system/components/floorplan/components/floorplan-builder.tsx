@@ -42,14 +42,14 @@ const FloorplanBuilderContent = (props: { height: string | number }) => {
       pos={isFullscreen ? "fixed" : undefined}
       inset={isFullscreen ? 0 : undefined}
       zIndex={isFullscreen ? 1000 : undefined}
-      bg={isFullscreen ? "bg.canvas" : undefined}
+      bg={isFullscreen ? "bg.body" : undefined}
       p={isFullscreen ? 3 : undefined}
       h={isFullscreen ? "100dvh" : undefined}
       w={"full"}
-      gap={3}
+      gap={2}
       overflowY={isFullscreen ? "hidden" : "auto"}
     >
-      <Center px={4}>
+      <Center px={4} mb={2}>
         <P fontWeight={"semibold"}>{floorplanContext.title}</P>
       </Center>
 
@@ -59,7 +59,7 @@ const FloorplanBuilderContent = (props: { height: string | number }) => {
       <HStack
         flexDirection={isSmContainer ? "column-reverse" : "row"}
         align={"stretch"}
-        gap={3}
+        gap={2}
         w={"full"}
         flex={isFullscreen ? 1 : undefined}
         h={isFullscreen ? "full" : isSmContainer ? "auto" : height}
