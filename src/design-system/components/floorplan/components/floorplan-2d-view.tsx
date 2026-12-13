@@ -1286,7 +1286,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           ref={buildingGroupRef}
           pointerEvents={isMoveBuildingMode ? "none" : undefined}
         >
-          {/* Custom Floor Slabs (unified fill + outer stroke, no internal seams) */}
+          {/* Custom Floor Slabs (unified opaque fill inside group so internal seams are covered) */}
           {effectiveFloorPolygons.length > 0 && (
             <g pointerEvents={"none"}>
               <path
@@ -1294,12 +1294,15 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                 fillRule={"nonzero"}
                 fill={"none"}
                 stroke={STRUCTURE_2D_COLORS.floor}
-                strokeWidth={0.12}
+                strokeWidth={0.14}
               />
               <path
                 d={effectiveFloorPolygons.map(floorPolygonToSvgPath).join(" ")}
                 fillRule={"nonzero"}
-                fill={floor.floorColor || STRUCTURE_2D_COLORS.floorFill}
+                fill={
+                  floor.floorColor ||
+                  (isDark ? "#1e293b" : "#e2e8f0")
+                }
                 stroke={"none"}
               />
             </g>
