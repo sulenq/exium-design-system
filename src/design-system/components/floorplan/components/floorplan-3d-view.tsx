@@ -3,6 +3,7 @@
 import { IconButton } from "@/design-system/components/button/button/button";
 import { Floorplan3DStructureToolbar } from "@/design-system/components/floorplan/components/floorplan-3d-structure-toolbar";
 import { FloorplanCompass } from "@/design-system/components/floorplan/components/floorplan-compass";
+import { STRUCTURE_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/structure-ssot.registry";
 import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
 import { DEFAULT_GRID_SNAP_STEP } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import type {
@@ -126,6 +127,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     onFloorChange,
     activeTool = "select",
     onSelectTool,
+    selectedStructure = null,
+    onSelectStructure,
     openingWidth = 0.9,
     northAngleDeg = 0,
     onNorthAngleChange,
@@ -166,11 +169,10 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
   } | null>(null);
 
   // States
-  const [selectedStructure, setSelectedStructure] =
-    useState<SelectedStructureItem | null>(null);
+  const setSelectedStructure = (item: SelectedStructureItem | null) =>
+    onSelectStructure?.(item);
   const [cameraAzimuthDeg, setCameraAzimuthDeg] = useState(0);
   const [isCameraMoved, setIsCameraMoved] = useState(false);
-  const [isDrawingSegment, setIsDrawingSegment] = useState(false);
   const [wallVisibility, setWallVisibility] = useState<
     "full" | "transparent" | "none"
   >("full");
@@ -193,6 +195,13 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     () => floors.find((f) => f.id === activeFloorId) || floors[0],
     [floors, activeFloorId],
   );
+
+  const isStructureTool =
+    Boolean(editableStructure) &&
+    activeTool !== "select" &&
+    !activePlacementType &&
+    !isHammerMode &&
+    !isMoveBuildingMode;
 
   const selectedSegment = useMemo(() => {
     if (selectedStructure?.kind !== "segment" || !activeFloor) return null;
@@ -252,6 +261,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     onSelectTool,
     openingWidth,
     selectedStructure,
+    onSelectStructure,
     isHammerMode,
     isMoveBuildingMode,
     onMoveBuilding,
@@ -297,6 +307,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       onSelectTool,
       openingWidth,
       selectedStructure,
+      onSelectStructure,
       isHammerMode,
       isMoveBuildingMode,
       onMoveBuilding,
@@ -1552,7 +1563,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               finished.offsetRatio,
             ),
           );
-          setSelectedStructure({
+          cur.onSelectStructure?.({
             kind: "opening",
             id: finished.openingId,
             parentId: finished.targetSegId,
@@ -1696,13 +1707,11 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
                 elevationY: cur.activeFloor.elevationY,
               }),
             );
-            setIsDrawingSegment(true);
             requestRender();
             return;
           }
           const finished = drawingStructure;
           drawingStructure = null;
-          setIsDrawingSegment(false);
           clearGroupChildren(ghostRoot);
           const len = Math.hypot(pt.x - finished.x1, pt.z - finished.z1);
           if (len >= 0.5) {
@@ -1789,16 +1798,13 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         if (blockKindToPlace) {
           const pt = raycastFloorPt(e);
           if (pt) {
-            const { nextFloor, block } = appendBlockToFloor(
+            const { nextFloor } = appendBlockToFloor(
               cur.activeFloor,
               blockKindToPlace,
               pt.rawX,
               pt.rawZ,
             );
             cur.onFloorChange(nextFloor);
-            setSelectedStructure({ kind: "block", id: block.id });
-            clearGroupChildren(ghostRoot);
-            cur.onSelectTool?.("select");
           }
           return;
         }
@@ -1807,16 +1813,13 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         if (stairShapeToPlace) {
           const pt = raycastFloorPt(e);
           if (pt) {
-            const { nextFloor, stair } = appendStairToFloor(
+            const { nextFloor } = appendStairToFloor(
               cur.activeFloor,
               stairShapeToPlace,
               pt.x,
               pt.z,
             );
             cur.onFloorChange(nextFloor);
-            setSelectedStructure({ kind: "stair", id: stair.id });
-            clearGroupChildren(ghostRoot);
-            cur.onSelectTool?.("select");
           }
           return;
         }
@@ -1828,7 +1831,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         cur.activePlacementType &&
         lastGhostSnap?.valid
       ) {
-        cur.onPlaceObject(cur.activePlacementType, lastGhostSnap, e.shiftKey);
+        cur.onPlaceObject(cur.activePlacementType, lastGhostSnap, true);
         return;
       }
 
@@ -1843,7 +1846,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           cur.activeFloor,
           eng.structureRoot,
         );
-        setSelectedStructure(hit);
+        cur.onSelectStructure?.(hit);
         return;
       }
 
@@ -1902,7 +1905,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if (ev.key === "Escape") {
         cancelDrawing();
-        setIsDrawingSegment(false);
       } else if (ev.key === "Enter") {
         const cur = propsRef.current;
         if (
@@ -2329,47 +2331,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         gap={2}
         pointerEvents={"none"}
       >
-        {editableStructure &&
-          !activePlacementType &&
-          (activeTool === "floor" ||
-            activeTool === "wall-box" ||
-            ((activeTool === "wall" || activeTool === "fence") &&
-              isDrawingSegment)) && (
-            <Box
-              bg={`${theme.colorPalette}.solid`}
-              color={"white"}
-              px={2.5}
-              py={1}
-              rounded={"md"}
-              pointerEvents={"none"}
-            >
-              <P fontSize={"xs"} fontWeight={"medium"}>
-                {activeTool === "floor" || activeTool === "wall-box"
-                  ? t["floorplan.draw_polygon_hint"]()
-                  : t["floorplan.draw_hint_2d"]()}
-              </P>
-            </Box>
-          )}
-
-        {editableObjects && activePlacementType && (
-          <Box
-            bg={`${theme.colorPalette}.solid`}
-            color={"white"}
-            px={2.5}
-            py={1}
-            rounded={"md"}
-            pointerEvents={"auto"}
-          >
-            <P fontSize={"xs"} fontWeight={"medium"}>
-              {t["floorplan.placement_hint"]({
-                label:
-                  templateMap.get(activePlacementType)?.label ??
-                  activePlacementType,
-              })}
-            </P>
-          </Box>
-        )}
-
         {isMoveBuildingMode && (
           <Box
             bg={`${theme.colorPalette}.solid`}
@@ -2385,8 +2346,54 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           </Box>
         )}
 
-        {editableStructure &&
+        {!isMoveBuildingMode &&
+          !isHammerMode &&
+          editableObjects &&
+          activePlacementType && (
+            <Box
+              bg={`${theme.colorPalette}.solid`}
+              color={"white"}
+              px={2.5}
+              py={1}
+              rounded={"md"}
+              pointerEvents={"none"}
+            >
+              <P fontSize={"xs"} fontWeight={"medium"}>
+                {t["floorplan.placement_hint"]({
+                  label:
+                    templateMap.get(activePlacementType)?.label ??
+                    activePlacementType,
+                })}
+              </P>
+            </Box>
+          )}
+
+        {isStructureTool && (
+          <Box
+            bg={`${theme.colorPalette}.solid`}
+            color={"white"}
+            px={2.5}
+            py={1}
+            rounded={"md"}
+            pointerEvents={"none"}
+          >
+            <P fontSize={"xs"} fontWeight={"medium"}>
+              {activeTool === "floor" || activeTool === "wall-box"
+                ? t["floorplan.draw_polygon_hint"]()
+                : activeTool === "wall" || activeTool === "fence"
+                  ? t["floorplan.draw_hint_2d"]()
+                  : t["floorplan.placement_hint"]({
+                      label: STRUCTURE_SSOT_REGISTRY[activeTool].getLabel(),
+                    })}
+            </P>
+          </Box>
+        )}
+
+        {!isMoveBuildingMode &&
+          !isHammerMode &&
           !activePlacementType &&
+          !isStructureTool &&
+          editableStructure &&
           selectedStructure &&
           activeFloor && (
             <Box pointerEvents={"auto"}>
