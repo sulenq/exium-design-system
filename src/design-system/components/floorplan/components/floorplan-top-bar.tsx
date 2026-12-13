@@ -10,6 +10,7 @@ import { SegmentGroupInput } from "@/design-system/components/input/segment-grou
 import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { Group } from "@/design-system/components/layout/group/group";
 import { P } from "@/design-system/components/typography/p/p";
+import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
 import {
   BulldozerIcon,
@@ -45,6 +46,9 @@ export const FloorplanTopBar = (props: FloorplanTopBarProps) => {
     onBulldozeFloor,
   } = props;
 
+  // Stores
+  const { theme } = useThemeStore();
+
   return (
     <HStack
       w={"full"}
@@ -53,7 +57,13 @@ export const FloorplanTopBar = (props: FloorplanTopBarProps) => {
       wrap={"wrap"}
       gap={2}
     >
-      <HStack gap={2} align={"center"}>
+      <HStack
+        layerStyle={"glass"}
+        align={"center"}
+        gap={2}
+        p={1}
+        rounded={theme.radii.container}
+      >
         {/* Floor select */}
         <FocusSelectInput
           modalKey={"floorplan-floor-select"}
