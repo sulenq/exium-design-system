@@ -1555,7 +1555,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         top={3}
         left={3}
         zIndex={10}
-        gap={2}
+        gap={1}
         align={"center"}
       >
         <FloorplanCompass
@@ -1564,16 +1564,18 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         />
 
         {(panZoom.zoom !== 1 || panZoom.panX !== 0 || panZoom.panZ !== 0) && (
-          <IconButton
-            size={"xs"}
-            variant={"outline"}
-            bg={"bg.body/90"}
-            aria-label={t["floorplan.reset_2d"]()}
-            tooltip={t["floorplan.reset_2d"]()}
-            onClick={() => setPanZoom({ panX: 0, panZ: 0, zoom: 1 })}
-          >
-            <AppIcon icon={ArrowCounterClockwiseIcon} />
-          </IconButton>
+          <Box layerStyle={"glass"} p={1} rounded={"full"}>
+            <IconButton
+              size={"xs"}
+              layerStyle={"glassGhost"}
+              rounded={"full"}
+              aria-label={t["floorplan.reset_2d"]()}
+              tooltip={t["floorplan.reset_2d"]()}
+              onClick={() => setPanZoom({ panX: 0, panZ: 0, zoom: 1 })}
+            >
+              <AppIcon icon={ArrowCounterClockwiseIcon} />
+            </IconButton>
+          </Box>
         )}
       </HStack>
 
