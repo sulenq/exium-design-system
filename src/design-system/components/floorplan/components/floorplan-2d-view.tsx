@@ -1299,10 +1299,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
               <path
                 d={effectiveFloorPolygons.map(floorPolygonToSvgPath).join(" ")}
                 fillRule={"nonzero"}
-                fill={
-                  floor.floorColor ||
-                  (isDark ? "#1e293b" : "#e2e8f0")
-                }
+                fill={floor.floorColor || "var(--chakra-colors-bg-subtle)"}
                 stroke={"none"}
               />
             </g>
