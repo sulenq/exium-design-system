@@ -2567,8 +2567,11 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       >
         {isMoveBuildingMode && (
           <Box
-            bg={`${theme.colorPalette}.solid`}
-            color={"white"}
+            bg={"bg.panel"}
+            color={"fg"}
+            borderWidth={"1px"}
+            borderColor={"border.subtle"}
+            shadow={"sm"}
             px={2.5}
             py={1}
             rounded={"md"}
@@ -2604,8 +2607,11 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
 
         {isStructureTool && (
           <Box
-            bg={`${theme.colorPalette}.solid`}
-            color={"white"}
+            bg={"bg.panel"}
+            color={"fg"}
+            borderWidth={"1px"}
+            borderColor={"border.subtle"}
+            shadow={"sm"}
             px={2.5}
             py={1}
             rounded={"md"}
