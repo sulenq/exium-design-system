@@ -31,6 +31,7 @@ import {
   decomposeStairParts,
   getStairIndicatorTransform,
 } from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
+import { buildLabelSprite } from "@/design-system/components/floorplan/utils/floorplan-3d-label.utils";
 import * as THREE from "three";
 
 const toThreeColor = (hex: string) => new THREE.Color(hex.slice(0, 7));
@@ -90,6 +91,7 @@ export function buildFloorStructureGroup(
     isDark: boolean;
     stairwellHoles?: FloorStair2D[];
     showLotGrid?: boolean;
+    showLabels?: boolean;
   },
 ): {
   group: THREE.Group;
@@ -383,6 +385,13 @@ export function buildFloorStructureGroup(
       blockTopMat,
     );
     group.add(blkGroup);
+  }
+
+  // 6. Room / Area billboard labels
+  if (opts.showLabels !== false) {
+    for (const lbl of floor.labels ?? []) {
+      group.add(buildLabelSprite(lbl, opts.isDark));
+    }
   }
 
   return { group, floorSurfaceMesh, upperWallMaterials, upperWallMeshes };

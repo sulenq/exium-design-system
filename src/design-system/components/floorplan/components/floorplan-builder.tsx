@@ -126,6 +126,8 @@ const FloorplanBuilderContent = (props: { height: string | number }) => {
               allFloors={floorplanContext.floors}
               allObjects={floorplanContext.objects}
               onDeleteObject={floorplanContext.handleDeleteObject}
+              showLabels={floorplanContext.showLabels}
+              focusRequest={floorplanContext.focusRequest}
             />
           )}
 
@@ -171,6 +173,9 @@ const FloorplanBuilderContent = (props: { height: string | number }) => {
               allFloors={floorplanContext.floors}
               allObjects={floorplanContext.objects}
               onDeleteObject={floorplanContext.handleDeleteObject}
+              showLabels={floorplanContext.showLabels}
+              onToggleLabels={floorplanContext.setShowLabels}
+              focusRequest={floorplanContext.focusRequest}
             />
           )}
 

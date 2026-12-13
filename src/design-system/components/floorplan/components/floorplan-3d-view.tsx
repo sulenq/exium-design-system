@@ -9,6 +9,7 @@ import { DEFAULT_GRID_SNAP_STEP } from "@/design-system/components/floorplan/con
 import type {
   FloorDecorativeBlock2D,
   FloorPlanData,
+  FloorRoomLabel2D,
   FloorStair2D,
   Floorplan3DViewProps,
   FloorplanObjectTemplate,
@@ -18,6 +19,7 @@ import type {
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import {
   buildBlockDragGhostGroup,
+  buildLabelDragGhostGroup,
   buildOpeningDragGhostGroup,
   buildSegmentDrawGhostGroup,
   buildStairDragGhostGroup,
@@ -47,6 +49,7 @@ import {
 } from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
 import {
   appendBlockToFloor,
+  appendLabelToFloor,
   appendOpeningToFloor,
   appendSegmentToFloor,
   appendStairToFloor,
@@ -54,6 +57,7 @@ import {
   deleteStructureFromFloor,
   findStructureAtPoint,
   getBlockIndicatorTransform,
+  getLabelIndicatorTransform,
   getOpeningIndicatorTransform,
   getSegmentIndicatorTransform,
   moveOpeningOnFloor,
@@ -82,6 +86,7 @@ import {
   GridFourIcon,
   MinusSquareIcon,
   SquareHalfIcon,
+  TagIcon,
   WallIcon,
 } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -138,6 +143,9 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     allFloors,
     allObjects,
     onDeleteObject,
+    showLabels = true,
+    onToggleLabels,
+    focusRequest = null,
   } = props;
 
   // Stores & Hooks
@@ -231,6 +239,14 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     if (selectedStructure?.kind !== "block" || !activeFloor) return null;
     return (
       (activeFloor.blocks ?? []).find((b) => b.id === selectedStructure.id) ??
+      null
+    );
+  }, [activeFloor, selectedStructure]);
+
+  const selectedLabel = useMemo(() => {
+    if (selectedStructure?.kind !== "label" || !activeFloor) return null;
+    return (
+      (activeFloor.labels ?? []).find((l) => l.id === selectedStructure.id) ??
       null
     );
   }, [activeFloor, selectedStructure]);
@@ -591,6 +607,14 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       lastDx: number;
       lastDz: number;
     } | null = null;
+    let draggingLabel: {
+      label: FloorRoomLabel2D;
+      movedLabel: FloorRoomLabel2D;
+      startX: number;
+      startZ: number;
+      lastDx: number;
+      lastDz: number;
+    } | null = null;
     let draggingOpening: {
       kind: "door" | "window";
       openingId: string;
@@ -813,6 +837,22 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
                 lastDz: 0,
               };
             }
+          } else if (hit.kind === "label" && pt) {
+            const hitLabel = (cur.activeFloor.labels ?? []).find(
+              (l) => l.id === hit.id,
+            );
+            if (hitLabel) {
+              controls.enabled = false;
+              renderer.domElement.style.cursor = "grabbing";
+              draggingLabel = {
+                label: hitLabel,
+                movedLabel: hitLabel,
+                startX: pt.rawX,
+                startZ: pt.rawZ,
+                lastDx: 0,
+                lastDz: 0,
+              };
+            }
           } else if (hit.kind === "opening") {
             const seg = cur.activeFloor.segments.find(
               (s) => s.id === hit.parentId,
@@ -884,6 +924,56 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               elevationY: cur.activeFloor.elevationY,
             }),
           );
+          requestRender();
+        }
+        return;
+      }
+
+      if (draggingLabel) {
+        const pt = raycastFloorPt(e);
+        const cur = propsRef.current;
+        const eng = engineRef.current;
+        if (pt && cur.activeFloor && eng) {
+          const dx = pt.rawX - draggingLabel.startX;
+          const dz = pt.rawZ - draggingLabel.startZ;
+          const hw = cur.activeFloor.width / 2;
+          const hd = cur.activeFloor.depth / 2;
+          const step = cur.gridSnapStep || 0.5;
+          const sx = Math.max(
+            -hw,
+            Math.min(
+              hw,
+              Math.round((draggingLabel.label.x + dx) / step) * step,
+            ),
+          );
+          const sz = Math.max(
+            -hd,
+            Math.min(
+              hd,
+              Math.round((draggingLabel.label.z + dz) / step) * step,
+            ),
+          );
+          draggingLabel.lastDx = sx - draggingLabel.label.x;
+          draggingLabel.lastDz = sz - draggingLabel.label.z;
+          draggingLabel.movedLabel = {
+            ...draggingLabel.label,
+            x: sx,
+            z: sz,
+          };
+          setStructureItemVisible(
+            eng.structureRoot,
+            "labelId",
+            draggingLabel.label.id,
+            false,
+          );
+          const res = buildLabelDragGhostGroup(
+            draggingLabel.movedLabel,
+            cur.activeFloor.elevationY,
+            cur.isDark,
+          );
+          clearGroupChildren(ghostRoot);
+          ghostRoot.add(res.group);
+          updateFloorDragIndicator(dragIndicator, res.indicator);
           requestRender();
         }
         return;
@@ -1071,6 +1161,18 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               d: ind.d,
               showArrow: true,
             });
+            requestRender();
+            return;
+          }
+        } else if (hit?.kind === "label") {
+          const lbl = (cur.activeFloor.labels ?? []).find(
+            (l) => l.id === hit.id,
+          );
+          if (lbl) {
+            updateFloorDragIndicator(
+              dragIndicator,
+              getLabelIndicatorTransform(lbl, cur.activeFloor.elevationY),
+            );
             requestRender();
             return;
           }
@@ -1505,6 +1607,38 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         return;
       }
 
+      if (draggingLabel) {
+        const finished = draggingLabel;
+        draggingLabel = null;
+        clearGroupChildren(ghostRoot);
+        const eng = engineRef.current;
+        if (eng) {
+          setStructureItemVisible(
+            eng.structureRoot,
+            "labelId",
+            finished.label.id,
+            true,
+          );
+        }
+        controls.enabled = true;
+        renderer.domElement.style.cursor = "grab";
+        const cur = propsRef.current;
+        if (
+          (finished.lastDx !== 0 || finished.lastDz !== 0) &&
+          cur.activeFloor &&
+          cur.onFloorChange
+        ) {
+          cur.onFloorChange({
+            ...cur.activeFloor,
+            labels: (cur.activeFloor.labels ?? []).map((l) =>
+              l.id === finished.movedLabel.id ? finished.movedLabel : l,
+            ),
+          });
+        }
+        requestRender();
+        return;
+      }
+
       if (draggingBlock) {
         const finished = draggingBlock;
         draggingBlock = null;
@@ -1794,6 +1928,20 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           return;
         }
 
+        if (cur.activeTool === "label") {
+          const pt = raycastFloorPt(e);
+          if (pt) {
+            const { nextFloor } = appendLabelToFloor(
+              cur.activeFloor,
+              pt.rawX,
+              pt.rawZ,
+              t["floorplan.default_label_prefix"](),
+            );
+            cur.onFloorChange(nextFloor);
+          }
+          return;
+        }
+
         const blockKindToPlace = toolToBlockKind(cur.activeTool);
         if (blockKindToPlace) {
           const pt = raycastFloorPt(e);
@@ -2051,6 +2199,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         : {
             ...fl,
             zones: [],
+            labels: [],
           };
       const { group, upperWallMaterials, upperWallMeshes } =
         buildFloorStructureGroup(floorData, {
@@ -2059,6 +2208,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           isDark,
           stairwellHoles: getStairwellHolesForFloor(fl, floors),
           showLotGrid: isActive,
+          showLabels,
         });
       group.position.y = fl.elevationY;
       if (!isActive) {
@@ -2072,7 +2222,24 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     }
 
     eng.requestRender();
-  }, [floors, activeFloor, isDark, wallOpacity, editableStructure]);
+  }, [floors, activeFloor, isDark, wallOpacity, editableStructure, showLabels]);
+
+  useEffect(() => {
+    const eng = engineRef.current;
+    if (!eng || !focusRequest || !activeFloor) return;
+    if (focusRequest.floorId !== activeFloor.id) return;
+    const dx = focusRequest.x - eng.controls.target.x;
+    const dz = focusRequest.z - eng.controls.target.z;
+    eng.controls.target.set(
+      focusRequest.x,
+      activeFloor.elevationY,
+      focusRequest.z,
+    );
+    eng.camera.position.x += dx;
+    eng.camera.position.z += dz;
+    eng.controls.update();
+    eng.requestRender();
+  }, [focusRequest, activeFloor]);
 
   // Clear active drawing drafts & ghost meshes whenever tool, floor, or edit mode changes
   useEffect(() => {
@@ -2205,6 +2372,27 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         eng.dragIndicator,
         getBlockIndicatorTransform(selectedBlock, activeFloor.elevationY),
       );
+    } else if (editableStructure && selectedLabel && activeFloor) {
+      updateFloorDragIndicator(
+        eng.dragIndicator,
+        getLabelIndicatorTransform(selectedLabel, activeFloor.elevationY),
+      );
+    } else if (
+      focusRequest &&
+      activeFloor &&
+      focusRequest.floorId === activeFloor.id
+    ) {
+      const focusedLabel = (activeFloor.labels ?? []).find(
+        (l) => l.id === focusRequest.labelId,
+      );
+      if (focusedLabel) {
+        updateFloorDragIndicator(
+          eng.dragIndicator,
+          getLabelIndicatorTransform(focusedLabel, activeFloor.elevationY),
+        );
+      } else {
+        eng.dragIndicator.visible = false;
+      }
     } else if (editableStructure && selectedStair && activeFloor) {
       const ind = getStairIndicatorTransform(selectedStair);
       updateFloorDragIndicator(eng.dragIndicator, {
@@ -2248,8 +2436,10 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     editableStructure,
     selectedStair,
     selectedBlock,
+    selectedLabel,
     selectedOpening,
     selectedSegment,
+    focusRequest,
     templateMap,
     isDark,
     selectedStructure?.id,
@@ -2402,6 +2592,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
                 selectedOpening={selectedOpening}
                 selectedStair={selectedStair}
                 selectedBlock={selectedBlock}
+                selectedLabel={selectedLabel}
                 onUpdateStair={(nextStair) => {
                   if (!onFloorChange || !activeFloor) return;
                   onFloorChange({
@@ -2429,6 +2620,15 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
                     ...activeFloor,
                     blocks: (activeFloor.blocks ?? []).map((b) =>
                       b.id === alignedBlock.id ? alignedBlock : b,
+                    ),
+                  });
+                }}
+                onUpdateLabel={(nextLabel) => {
+                  if (!onFloorChange || !activeFloor) return;
+                  onFloorChange({
+                    ...activeFloor,
+                    labels: (activeFloor.labels ?? []).map((l) =>
+                      l.id === nextLabel.id ? nextLabel : l,
                     ),
                   });
                 }}
@@ -2492,6 +2692,19 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           rounded={theme.radii.container}
           pointerEvents={"auto"}
         >
+          <IconButton
+            size={"xs"}
+            variant={showLabels ? "solid" : "ghost"}
+            primary={showLabels}
+            layerStyle={showLabels ? undefined : "glassGhost"}
+            aria-pressed={showLabels}
+            aria-label={t["floorplan.toggle_labels"]()}
+            tooltip={t["floorplan.toggle_labels"]()}
+            onClick={() => onToggleLabels?.(!showLabels)}
+          >
+            <AppIcon icon={TagIcon} />
+          </IconButton>
+
           <IconButton
             size={"xs"}
             layerStyle={"glassGhost"}

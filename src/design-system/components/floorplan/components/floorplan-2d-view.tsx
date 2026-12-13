@@ -25,6 +25,7 @@ import {
 import { STRUCTURE_2D_COLORS } from "@/design-system/components/floorplan/constants/structure-colors.constants";
 import type {
   FloorDecorativeBlock2D,
+  FloorRoomLabel2D,
   FloorStair2D,
   Floorplan2DViewProps,
   FloorplanObjectTemplate,
@@ -39,6 +40,7 @@ import {
 } from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
 import {
   appendBlockToFloor,
+  appendLabelToFloor,
   appendOpeningToFloor,
   appendSegmentToFloor,
   appendStairToFloor,
@@ -46,6 +48,7 @@ import {
   deleteStructureFromFloor,
   findStructureAtPoint,
   getBlockIndicatorTransform,
+  getLabelIndicatorTransform,
   getOpeningIndicatorTransform,
   getSegmentIndicatorTransform,
   moveOpeningOnFloor,
@@ -155,6 +158,8 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     allFloors,
     allObjects,
     onDeleteObject,
+    showLabels = true,
+    focusRequest = null,
   } = props;
 
   // Refs
@@ -208,6 +213,13 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   } | null>(null);
   const [blockDragPreview, setBlockDragPreview] =
     useState<FloorDecorativeBlock2D | null>(null);
+  const draggingLabelRef = useRef<{
+    label: FloorRoomLabel2D;
+    startX: number;
+    startZ: number;
+  } | null>(null);
+  const [labelDragPreview, setLabelDragPreview] =
+    useState<FloorRoomLabel2D | null>(null);
   const draggingOpeningRef = useRef<{
     kind: "door" | "window";
     openingId: string;
@@ -231,6 +243,22 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   const setSelectedStructureId = (item: SelectedStructureItem | null) =>
     onSelectStructure?.(item);
   const [panZoom, setPanZoom] = useState({ panX: 0, panZ: 0, zoom: 1 });
+  const [appliedFocusNonce, setAppliedFocusNonce] = useState<number | null>(
+    null,
+  );
+  if (
+    focusRequest &&
+    focusRequest.floorId === floor.id &&
+    focusRequest.nonce !== appliedFocusNonce
+  ) {
+    setAppliedFocusNonce(focusRequest.nonce);
+    setPanZoom((prev) => ({
+      ...prev,
+      panX: focusRequest.x,
+      panZ: focusRequest.z,
+      zoom: Math.max(prev.zoom, 1.35),
+    }));
+  }
   const baseViewRef = useRef({ baseViewW: 21, baseViewH: 17 });
   const panDragRef = useRef<{
     startClientX: number;
@@ -263,6 +291,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       activeTool === "stair" ||
       activeTool === "stair-l" ||
       activeTool === "stair-u" ||
+      activeTool === "label" ||
       toolToBlockKind(activeTool) !== null);
 
   const effectiveFloorPolygons = useMemo(
@@ -412,6 +441,13 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     );
   }, [selectedStructureId, floor.blocks]);
 
+  const selectedLabel = useMemo(() => {
+    if (selectedStructureId?.kind !== "label") return null;
+    return (
+      (floor.labels ?? []).find((l) => l.id === selectedStructureId.id) ?? null
+    );
+  }, [selectedStructureId, floor.labels]);
+
   // Helpers
   const clientToWorld = (clientX: number, clientY: number) => {
     const svg = svgRef.current;
@@ -512,6 +548,36 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       const dx = snapped.x - drag.startX;
       const dz = snapped.z - drag.startZ;
       setStairDragPreview(translateStair(drag.stair, dx, dz));
+      return;
+    }
+
+    if (draggingLabelRef.current && editableStructure) {
+      const drag = draggingLabelRef.current;
+      const dx = raw.x - drag.startX;
+      const dz = raw.z - drag.startZ;
+      const hw = floor.width / 2;
+      const hd = floor.depth / 2;
+      const sx = Math.max(
+        -hw,
+        Math.min(
+          hw,
+          Math.round((drag.label.x + dx) / STRUCTURE_GRID_SNAP_STEP) *
+            STRUCTURE_GRID_SNAP_STEP,
+        ),
+      );
+      const sz = Math.max(
+        -hd,
+        Math.min(
+          hd,
+          Math.round((drag.label.z + dz) / STRUCTURE_GRID_SNAP_STEP) *
+            STRUCTURE_GRID_SNAP_STEP,
+        ),
+      );
+      setLabelDragPreview({
+        ...drag.label,
+        x: sx,
+        z: sz,
+      });
       return;
     }
 
@@ -662,6 +728,19 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           });
           return;
         }
+      } else if (hit?.kind === "label") {
+        const lbl = (floor.labels ?? []).find((l) => l.id === hit.id);
+        if (lbl) {
+          const ind = getLabelIndicatorTransform(lbl, floor.elevationY);
+          setHammerHover({
+            x: ind.x,
+            z: ind.z,
+            w: ind.w,
+            d: ind.d,
+            angleDeg: 0,
+          });
+          return;
+        }
       }
       const tileX = Math.floor(raw.x);
       const tileZ = Math.floor(raw.z);
@@ -717,6 +796,21 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           ),
         });
         setStairDragPreview(null);
+      }
+      return;
+    }
+
+    if (draggingLabelRef.current) {
+      const drag = draggingLabelRef.current;
+      draggingLabelRef.current = null;
+      if (labelDragPreview) {
+        onFloorChange({
+          ...floor,
+          labels: (floor.labels ?? []).map((l) =>
+            l.id === drag.label.id ? labelDragPreview : l,
+          ),
+        });
+        setLabelDragPreview(null);
       }
       return;
     }
@@ -915,6 +1009,17 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     }
 
     // 4. Draw wall, fence, or place stair
+
+    if (editableStructure && activeTool === "label") {
+      const { nextFloor } = appendLabelToFloor(
+        floor,
+        raw.x,
+        raw.z,
+        t["floorplan.default_label_prefix"](),
+      );
+      onFloorChange(nextFloor);
+      return;
+    }
 
     const blockKindToPlace = toolToBlockKind(activeTool);
     if (editableStructure && blockKindToPlace) {
@@ -1872,6 +1977,136 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
               );
             })()}
 
+          {isStructureTool && activeTool === "label" && hoverPt && (
+            <g
+              transform={`translate(${hoverPt.x}, ${hoverPt.z})`}
+              pointerEvents={"none"}
+              opacity={0.7}
+            >
+              <rect
+                x={-0.85}
+                y={-0.34}
+                width={1.7}
+                height={0.68}
+                rx={0.34}
+                fill={STRUCTURE_2D_COLORS.labelFill}
+                stroke={"#22C55E"}
+                strokeWidth={0.08}
+                strokeDasharray={"0.2 0.12"}
+              />
+              <text
+                x={0}
+                y={0.02}
+                textAnchor={"middle"}
+                dominantBaseline={"middle"}
+                fontSize={0.38}
+                fontWeight={600}
+                fill={"#16A34A"}
+              >
+                {t["floorplan.default_label_prefix"]()}
+              </text>
+            </g>
+          )}
+
+          {/* Room / Area Labels */}
+          {showLabels &&
+            (floor.labels ?? []).map((lbl) => {
+              const isBeingDragged = labelDragPreview?.id === lbl.id;
+              const displayLabel =
+                isBeingDragged && labelDragPreview ? labelDragPreview : lbl;
+              const isSel =
+                selectedStructureId?.kind === "label" &&
+                selectedStructureId.id === lbl.id;
+              const isFocused =
+                focusRequest?.floorId === floor.id &&
+                focusRequest?.labelId === lbl.id;
+              const text = displayLabel.text.trim() || "Area";
+              const pillW = Math.max(1.3, text.length * 0.24 + 0.65);
+              const pillH = 0.68;
+              return (
+                <g
+                  key={lbl.id}
+                  transform={`translate(${displayLabel.x}, ${displayLabel.z})`}
+                  opacity={isBeingDragged ? 0.55 : 1}
+                  pointerEvents={
+                    isHammerMode
+                      ? "auto"
+                      : isStructureTool || activePlacementType
+                        ? "none"
+                        : undefined
+                  }
+                  style={{
+                    cursor: isHammerMode
+                      ? "crosshair"
+                      : editableStructure && activeTool === "select"
+                        ? isSel
+                          ? "grab"
+                          : "pointer"
+                        : undefined,
+                  }}
+                  onPointerDown={(ev) => {
+                    if (
+                      !editableStructure ||
+                      activeTool !== "select" ||
+                      !isSel ||
+                      ev.button !== 0
+                    ) {
+                      return;
+                    }
+                    ev.stopPropagation();
+                    panDragRef.current = null;
+                    const raw = clientToWorld(ev.clientX, ev.clientY);
+                    draggingLabelRef.current = {
+                      label: lbl,
+                      startX: raw.x,
+                      startZ: raw.z,
+                    };
+                  }}
+                  onClick={(ev) => {
+                    if (isHammerMode) {
+                      ev.stopPropagation();
+                      onFloorChange(
+                        deleteStructureFromFloor(floor, {
+                          kind: "label",
+                          id: lbl.id,
+                        }),
+                      );
+                      return;
+                    }
+                    if (!editableStructure || activeTool !== "select") return;
+                    ev.stopPropagation();
+                    setSelectedStructureId({ kind: "label", id: lbl.id });
+                  }}
+                >
+                  <rect
+                    x={-pillW / 2}
+                    y={-pillH / 2}
+                    width={pillW}
+                    height={pillH}
+                    rx={pillH / 2}
+                    fill={STRUCTURE_2D_COLORS.labelFill}
+                    stroke={
+                      isSel || isFocused
+                        ? "#EA580C"
+                        : STRUCTURE_2D_COLORS.label
+                    }
+                    strokeWidth={isSel || isFocused ? 0.1 : 0.05}
+                  />
+                  <text
+                    x={0}
+                    y={0.02}
+                    textAnchor={"middle"}
+                    dominantBaseline={"middle"}
+                    fontSize={0.4}
+                    fontWeight={600}
+                    fill={STRUCTURE_2D_COLORS.label}
+                  >
+                    {text}
+                  </text>
+                </g>
+              );
+            })}
+
           {/* Objects & Cluster Stacks (locked/non-interactive in Structure or Placement mode) */}
           <g
             opacity={editableStructure && !isHammerMode ? 0.35 : 1}
@@ -2135,6 +2370,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
               selectedOpening={selectedOpening}
               selectedStair={selectedStair}
               selectedBlock={selectedBlock}
+              selectedLabel={selectedLabel}
               onUpdateStair={(nextStair) =>
                 onFloorChange({
                   ...floor,
@@ -2163,6 +2399,14 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                   ),
                 });
               }}
+              onUpdateLabel={(nextLabel) =>
+                onFloorChange({
+                  ...floor,
+                  labels: (floor.labels ?? []).map((l) =>
+                    l.id === nextLabel.id ? nextLabel : l,
+                  ),
+                })
+              }
               onDelete={handleDeleteSelectedStructure}
               onClose={() => setSelectedStructureId(null)}
             />

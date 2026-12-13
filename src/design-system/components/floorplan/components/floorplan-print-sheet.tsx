@@ -293,6 +293,37 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                   </g>
                 ))}
 
+                {(floor.labels ?? []).map((lbl) => {
+                  const text = lbl.text.trim() || "Area";
+                  const pillW = Math.max(1.3, text.length * 0.24 + 0.65);
+                  const pillH = 0.68;
+                  return (
+                    <g key={lbl.id} transform={`translate(${lbl.x}, ${lbl.z})`}>
+                      <rect
+                        x={-pillW / 2}
+                        y={-pillH / 2}
+                        width={pillW}
+                        height={pillH}
+                        rx={pillH / 2}
+                        fill={"#FFFFFF"}
+                        stroke={"#0F172A"}
+                        strokeWidth={0.05}
+                      />
+                      <text
+                        x={0}
+                        y={0.02}
+                        textAnchor={"middle"}
+                        dominantBaseline={"middle"}
+                        fontSize={0.4}
+                        fontWeight={600}
+                        fill={"#0F172A"}
+                      >
+                        {text}
+                      </text>
+                    </g>
+                  );
+                })}
+
                 {clusters.map((c) => (
                   <g key={c.id}>
                     {c.objects.map((obj, idx) => {

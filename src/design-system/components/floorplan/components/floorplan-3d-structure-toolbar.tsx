@@ -12,6 +12,7 @@ import {
   rotateStair90,
 } from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
+import { Input } from "@/design-system/components/input/input/input";
 import { NumberInput } from "@/design-system/components/input/number-input/number-input";
 import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { P } from "@/design-system/components/typography/p/p";
@@ -28,8 +29,10 @@ export const Floorplan3DStructureToolbar = (
     selectedOpening,
     selectedStair,
     selectedBlock,
+    selectedLabel,
     onUpdateStair,
     onUpdateBlock,
+    onUpdateLabel,
     onDelete,
     onClose,
   } = props;
@@ -41,11 +44,19 @@ export const Floorplan3DStructureToolbar = (
   const dims = selectedStair ? getStairDimensions(selectedStair) : null;
   const stairShapeSelected = selectedStair?.shape ?? "straight";
 
-  if (!selectedSegment && !selectedOpening && !selectedStair && !selectedBlock) {
+  if (
+    !selectedSegment &&
+    !selectedOpening &&
+    !selectedStair &&
+    !selectedBlock &&
+    !selectedLabel
+  ) {
     return null;
   }
 
-  const label = selectedBlock
+  const label = selectedLabel
+    ? STRUCTURE_SSOT_REGISTRY.label.getLabel()
+    : selectedBlock
     ? selectedBlock.kind === "ramp"
       ? STRUCTURE_SSOT_REGISTRY["block-ramp"].getLabel()
       : selectedBlock.kind === "cylinder"
@@ -80,6 +91,24 @@ export const Floorplan3DStructureToolbar = (
       <P fontSize={"xs"} fontWeight={"semibold"} lineClamp={1} mx={3}>
         {label}
       </P>
+
+      {selectedLabel && onUpdateLabel && (
+        <HStack gap={1} align={"center"} px={1}>
+          <P fontSize={"xs"} color={"fg.muted"}>
+            {t["floorplan.label_name"]()}
+          </P>
+          <Input
+            size={"xs"}
+            w={"160px"}
+            floatingLabel={false}
+            placeholder={t["floorplan.label_placeholder"]()}
+            value={selectedLabel.text}
+            onChange={(e) =>
+              onUpdateLabel({ ...selectedLabel, text: e.target.value })
+            }
+          />
+        </HStack>
+      )}
 
       {selectedBlock && onUpdateBlock && (
         <HStack gap={1} align={"center"} px={1}>

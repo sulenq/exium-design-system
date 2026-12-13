@@ -21,7 +21,8 @@ export type Floorplan2DTool =
   | "block-cube"
   | "block-ramp"
   | "block-cylinder"
-  | "block-prism";
+  | "block-prism"
+  | "label";
 
 export type WallBoxSize = {
   width: number;
@@ -91,6 +92,21 @@ export type FloorZone2D = {
   depth: number;
 };
 
+export type FloorRoomLabel2D = {
+  id: string;
+  text: string;
+  x: number;
+  z: number;
+};
+
+export type FloorplanLabelFocusRequest = {
+  floorId: string;
+  labelId: string;
+  x: number;
+  z: number;
+  nonce: number;
+};
+
 export type FloorplanPoint2D = {
   x: number;
   z: number;
@@ -129,6 +145,7 @@ export type FloorPlanData = {
   segments: FloorStructureSegment2D[];
   stairs?: FloorStair2D[];
   blocks?: FloorDecorativeBlock2D[];
+  labels?: FloorRoomLabel2D[];
   zones?: FloorZone2D[];
 };
 
@@ -302,6 +319,8 @@ export type Floorplan2DViewProps = {
   allFloors?: FloorPlanData[];
   allObjects?: PlacedFloorplanObject[];
   onDeleteObject?: (objectId: string) => void;
+  showLabels?: boolean;
+  focusRequest?: FloorplanLabelFocusRequest | null;
 };
 
 export type Floorplan3DViewProps = {
@@ -338,6 +357,9 @@ export type Floorplan3DViewProps = {
   allFloors?: FloorPlanData[];
   allObjects?: PlacedFloorplanObject[];
   onDeleteObject?: (objectId: string) => void;
+  showLabels?: boolean;
+  onToggleLabels?: (next: boolean) => void;
+  focusRequest?: FloorplanLabelFocusRequest | null;
 };
 
 export type FloorplanPaletteProps = {
@@ -431,15 +453,18 @@ export type SelectedStructureItem =
   | { kind: "segment"; id: string }
   | { kind: "opening"; id: string; parentId: string }
   | { kind: "stair"; id: string }
-  | { kind: "block"; id: string };
+  | { kind: "block"; id: string }
+  | { kind: "label"; id: string };
 
 export type Floorplan3DStructureToolbarProps = {
   selectedSegment?: FloorStructureSegment2D | null;
   selectedOpening?: { opening: WallOpening2D; segmentId: string } | null;
   selectedStair?: FloorStair2D | null;
   selectedBlock?: FloorDecorativeBlock2D | null;
+  selectedLabel?: FloorRoomLabel2D | null;
   onUpdateStair: (nextStair: FloorStair2D) => void;
   onUpdateBlock?: (nextBlock: FloorDecorativeBlock2D) => void;
+  onUpdateLabel?: (nextLabel: FloorRoomLabel2D) => void;
   onDelete: () => void;
   onClose: () => void;
 };
@@ -473,7 +498,8 @@ export type StructureLegendShape =
   | "block-cube"
   | "block-ramp"
   | "block-cylinder"
-  | "block-prism";
+  | "block-prism"
+  | "label";
 
 export type StructureLegendSpec = {
   shape: StructureLegendShape;
@@ -535,6 +561,10 @@ export type FloorplanContextValue = {
   setIsMoveBuildingMode: (next: boolean) => void;
   selectedStructure: SelectedStructureItem | null;
   setSelectedStructure: (item: SelectedStructureItem | null) => void;
+  showLabels: boolean;
+  setShowLabels: (next: boolean) => void;
+  focusRequest: FloorplanLabelFocusRequest | null;
+  focusFloorLabel: (floorId: string, labelId: string) => void;
   handleMoveBuilding: (dx: number, dz: number) => void;
   lotSize: WallBoxSize;
   handleLotSizeChange: (width: number, depth: number) => void;

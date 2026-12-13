@@ -610,6 +610,14 @@
     "wall_none": "No Wall",
     "floor_dimensions": "Tanah (m):",
     "fullscreen": "Layar Penuh",
-    "exit_fullscreen": "Keluar Layar Penuh"
+    "exit_fullscreen": "Keluar Layar Penuh",
+    "tool_label": "Label Area",
+    "label_name": "Nama",
+    "label_placeholder": "Nama ruangan / area",
+    "search_labels": "Cari ruangan / area...",
+    "search_rooms_tooltip": "Cari ruangan & area",
+    "no_labels_found": "Label ruangan belum ada.",
+    "toggle_labels": "Tampilkan label ruangan",
+    "default_label_prefix": "Area"
   }
 }

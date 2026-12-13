@@ -14,6 +14,7 @@ import {
   PolygonIcon,
   SquareIcon,
   StairsIcon,
+  TagIcon,
   TriangleIcon,
   WallIcon,
 } from "@phosphor-icons/react";
@@ -27,6 +28,17 @@ export const STRUCTURE_SSOT_REGISTRY: Record<
   StructureToolKey,
   StructureSsotEntry
 > = {
+  label: {
+    key: "label",
+    getLabel: () => t["floorplan.tool_label"](),
+    icon: TagIcon,
+    interaction: "place-floor",
+    legend: {
+      shape: "label",
+      color: STRUCTURE_2D_COLORS.label,
+      fill: STRUCTURE_2D_COLORS.labelFill,
+    },
+  },
   floor: {
     key: "floor",
     getLabel: () => t["floorplan.tool_floor"](),

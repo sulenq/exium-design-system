@@ -45,6 +45,9 @@ export function computeBuildingBounds(
       include(blk.x - r, blk.z - r);
       include(blk.x + r, blk.z + r);
     }
+    for (const lbl of fl.labels ?? []) {
+      include(lbl.x, lbl.z);
+    }
   }
 
   for (const obj of objects) {
@@ -144,6 +147,11 @@ export function translateBuilding(
       ...blk,
       x: r(blk.x + dx),
       z: r(blk.z + dz),
+    })),
+    labels: fl.labels?.map((lbl) => ({
+      ...lbl,
+      x: r(lbl.x + dx),
+      z: r(lbl.z + dz),
     })),
     zones: fl.zones?.map((z) => ({
       ...z,
