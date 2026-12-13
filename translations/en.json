@@ -611,6 +611,14 @@
     "wall_none": "No Wall",
     "floor_dimensions": "Plot (m):",
     "fullscreen": "Fullscreen",
-    "exit_fullscreen": "Exit Fullscreen"
+    "exit_fullscreen": "Exit Fullscreen",
+    "tool_label": "Area Label",
+    "label_name": "Name",
+    "label_placeholder": "Room / area name",
+    "search_labels": "Search rooms / areas...",
+    "search_rooms_tooltip": "Search rooms & areas",
+    "no_labels_found": "No room labels found.",
+    "toggle_labels": "Toggle room labels",
+    "default_label_prefix": "Area"
   }
 }

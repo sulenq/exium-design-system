@@ -12,6 +12,7 @@ import type {
   DecorativeBlockKind,
   FloorDecorativeBlock2D,
   FloorPlanData,
+  FloorRoomLabel2D,
   FloorStair2D,
   FloorStairShape,
   FloorStructureSegment2D,
@@ -119,6 +120,66 @@ export function appendBlockToFloor(
       blocks: [...(floor.blocks ?? []), block],
     },
     block,
+  };
+}
+
+export function appendLabelToFloor(
+  floor: FloorPlanData,
+  rawX: number,
+  rawZ: number,
+  defaultPrefix = "Area",
+): { nextFloor: FloorPlanData; label: FloorRoomLabel2D } {
+  const hw = floor.width / 2;
+  const hd = floor.depth / 2;
+  const sx = Math.max(
+    -hw,
+    Math.min(
+      hw,
+      Math.round(rawX / STRUCTURE_GRID_SNAP_STEP) * STRUCTURE_GRID_SNAP_STEP,
+    ),
+  );
+  const sz = Math.max(
+    -hd,
+    Math.min(
+      hd,
+      Math.round(rawZ / STRUCTURE_GRID_SNAP_STEP) * STRUCTURE_GRID_SNAP_STEP,
+    ),
+  );
+  const label: FloorRoomLabel2D = {
+    id: `lbl-${crypto.randomUUID().slice(0, 8)}`,
+    text: `${defaultPrefix} ${(floor.labels?.length ?? 0) + 1}`,
+    x: sx,
+    z: sz,
+  };
+  return {
+    nextFloor: {
+      ...floor,
+      labels: [...(floor.labels ?? []), label],
+    },
+    label,
+  };
+}
+
+export function getLabelIndicatorTransform(
+  label: FloorRoomLabel2D,
+  elevationY: number,
+): {
+  x: number;
+  y: number;
+  z: number;
+  rotY: number;
+  w: number;
+  d: number;
+  showArrow: boolean;
+} {
+  return {
+    x: label.x,
+    y: elevationY + 0.025,
+    z: label.z,
+    rotY: 0,
+    w: Math.max(1.2, Math.min(4.2, label.text.length * 0.24 + 0.7)),
+    d: 0.9,
+    showArrow: false,
   };
 }
 
@@ -378,6 +439,14 @@ export function findStructureAtPoint(
     }
   }
 
+  // 2c. Room / Area labels
+  for (const lbl of floor.labels ?? []) {
+    const halfW = Math.max(0.7, Math.min(2.2, lbl.text.length * 0.14 + 0.3));
+    if (Math.abs(rawX - lbl.x) <= halfW && Math.abs(rawZ - lbl.z) <= 0.55) {
+      return { kind: "label", id: lbl.id };
+    }
+  }
+
   // 3. Walls & Fences
   let bestSeg: { id: string; dist: number } | null = null;
   for (const seg of floor.segments) {
@@ -477,6 +546,12 @@ export function deleteStructureFromFloor(
     return {
       ...floor,
       blocks: (floor.blocks ?? []).filter((b) => b.id !== item.id),
+    };
+  }
+  if (item.kind === "label") {
+    return {
+      ...floor,
+      labels: (floor.labels ?? []).filter((l) => l.id !== item.id),
     };
   }
   return {

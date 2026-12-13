@@ -12,6 +12,9 @@ export const FLOORPLAN_3D_COLORS = {
     floor: "#989898",
     stairFace: "#727579ff",
     stairStepLine: "#45474aff",
+    labelBg: "rgba(255, 255, 255, 0.94)",
+    labelBorder: "#94a3b8",
+    labelText: "#0f172a",
   },
   dark: {
     blockTop: "#5a5c60",
@@ -24,6 +27,9 @@ export const FLOORPLAN_3D_COLORS = {
     floor: "#3d3e41",
     stairFace: "#373839ff",
     stairStepLine: "#1e1e1fff",
+    labelBg: "rgba(24, 24, 27, 0.92)",
+    labelBorder: "#52525b",
+    labelText: "#f8fafc",
   },
 } as const;
 
@@ -40,6 +46,8 @@ export const STRUCTURE_2D_COLORS = {
   stairFill: "rgba(100, 116, 139, 0.22)",
   block: "#404040",
   blockFill: "rgba(115, 115, 115, 0.38)",
+  label: "#0F172A",
+  labelFill: "rgba(255, 255, 255, 0.92)",
   printWall: "#0F172A",
   printFence: "#64748B",
   printDoorFill: "#FB923C",

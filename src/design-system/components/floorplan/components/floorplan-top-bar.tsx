@@ -1,23 +1,30 @@
 // src/design-system/components/floorplan/components/floorplan-top-bar.tsx
 
-import { IconButton } from "@/design-system/components/button/button/button";
+import { Button, IconButton } from "@/design-system/components/button/button/button";
+import { StateNoData } from "@/design-system/components/feedback/state-no-data/state.no-data";
 import { FloorplanFloorManager } from "@/design-system/components/floorplan/components/floorplan-floor-manager";
 import { useFloorplanContext } from "@/design-system/components/floorplan/contexts/floorplan.context";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { FocusSelectInput } from "@/design-system/components/input/focus-select/focus-select";
 import { NumberInput } from "@/design-system/components/input/number-input/number-input";
+import { SearchInput } from "@/design-system/components/input/search-input/search-input";
 import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
 import {
   HStack,
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
-import { HScrollContainer } from "@/design-system/components/layout/scroll-container/scroll-container";
+import {
+  HScrollContainer,
+  VScrollContainer,
+} from "@/design-system/components/layout/scroll-container/scroll-container";
 import { Separator } from "@/design-system/components/layout/separator/separator";
 import { Popover } from "@/design-system/components/overlay/popover/popover";
 import { Tooltip } from "@/design-system/components/overlay/tooltip/tooltip";
+import { Badge } from "@/design-system/components/typography/badge/badge";
 import { P } from "@/design-system/components/typography/p/p";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
+import { isEmptyArray } from "@/shared/utils/data/array";
 import {
   ArrowUUpLeftIcon,
   ArrowUUpRightIcon,
@@ -31,12 +38,19 @@ import {
   EyeIcon,
   GridNineIcon,
   HammerIcon,
+  MagnifyingGlassIcon,
+  MapPinIcon,
   PrinterIcon,
 } from "@phosphor-icons/react";
+import { useMemo, useState } from "react";
 
 export const FloorplanTopBar = () => {
   // Stores
   const { theme } = useThemeStore();
+
+  // States
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [labelQuery, setLabelQuery] = useState("");
 
   // Contexts
   const {
@@ -59,6 +73,7 @@ export const FloorplanTopBar = () => {
     handleLotSizeChange: onLotSizeChange,
     print: onPrint,
     toggleFullscreen,
+    focusFloorLabel,
     toggleViewOnly: onToggleViewOnly,
     setViewMode: onViewModeChange,
     isHammerMode,
@@ -80,6 +95,29 @@ export const FloorplanTopBar = () => {
     !activePlacementType &&
     !isHammerMode &&
     !isMoveBuildingMode;
+
+  // Derived Values
+  const indexedLabels = useMemo(
+    () =>
+      sortedFloors.flatMap((fl) =>
+        (fl.labels ?? []).map((lbl) => ({
+          floor: fl,
+          label: lbl,
+        })),
+      ),
+    [sortedFloors],
+  );
+  const filteredLabels = useMemo(() => {
+    const q = labelQuery.trim().toLowerCase();
+    if (!q) return indexedLabels;
+    return indexedLabels.filter(
+      (item) =>
+        item.label.text.toLowerCase().includes(q) ||
+        item.floor.name.toLowerCase().includes(q) ||
+        `lt ${item.floor.level}`.includes(q) ||
+        `lt. ${item.floor.level}`.includes(q),
+    );
+  }, [indexedLabels, labelQuery]);
 
   // Handlers
   const onSelectPointer = () => {
@@ -332,6 +370,74 @@ export const FloorplanTopBar = () => {
         border={"1px solid"}
         borderColor={"border.subtle"}
       >
+        <Popover.Root
+          open={searchOpen}
+          onOpenChange={(d) => setSearchOpen(d.open)}
+        >
+          <Popover.Trigger>
+            <Tooltip content={t["floorplan.search_rooms_tooltip"]()}>
+              <IconButton
+                size={"xs"}
+                variant={searchOpen ? "solid" : "ghost"}
+                primary={searchOpen}
+                aria-label={t["floorplan.search_rooms_tooltip"]()}
+              >
+                <AppIcon icon={MagnifyingGlassIcon} />
+              </IconButton>
+            </Tooltip>
+          </Popover.Trigger>
+
+          <Popover.Content w={"280px"} p={2}>
+            <VStack gap={2} align={"stretch"}>
+              <SearchInput
+                size={"sm"}
+                w={"full"}
+                placeholder={t["floorplan.search_labels"]()}
+                value={labelQuery}
+                onValueChange={setLabelQuery}
+              />
+
+              {isEmptyArray(filteredLabels) && (
+                <StateNoData
+                  title={t["floorplan.no_labels_found"]()}
+                  py={4}
+                />
+              )}
+
+              {!isEmptyArray(filteredLabels) && (
+                <VScrollContainer maxH={"220px"} gap={1} w={"full"}>
+                  {filteredLabels.map(({ floor, label }) => (
+                    <Button
+                      key={`${floor.id}-${label.id}`}
+                      size={"sm"}
+                      variant={"ghost"}
+                      justifyContent={"space-between"}
+                      w={"full"}
+                      px={2}
+                      gap={2}
+                      onClick={() => {
+                        focusFloorLabel(floor.id, label.id);
+                        setSearchOpen(false);
+                      }}
+                    >
+                      <HStack gap={1.5} align={"center"} minW={0}>
+                        <AppIcon icon={MapPinIcon} />
+                        <P fontSize={"xs"} lineClamp={1} noTooltip={true}>
+                          {label.text}
+                        </P>
+                      </HStack>
+
+                      <Badge variant={"subtle"} flexShrink={0}>
+                        {`Lt. ${floor.level} · ${floor.name}`}
+                      </Badge>
+                    </Button>
+                  ))}
+                </VScrollContainer>
+              )}
+            </VStack>
+          </Popover.Content>
+        </Popover.Root>
+
         {hasAnyEditPermission && (
           <IconButton
             size={"xs"}

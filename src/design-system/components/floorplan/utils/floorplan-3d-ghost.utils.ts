@@ -11,6 +11,7 @@ import {
 import type {
   FloorDecorativeBlock2D,
   FloorPlanData,
+  FloorRoomLabel2D,
   FloorStair2D,
   Floorplan2DTool,
   SelectedStructureItem,
@@ -21,12 +22,17 @@ import {
   buildStairModelOnly,
 } from "@/design-system/components/floorplan/models/structures/structure-3d.model";
 import {
+  LABEL_SPRITE_ELEVATION_OFFSET,
+  buildLabelSprite,
+} from "@/design-system/components/floorplan/utils/floorplan-3d-label.utils";
+import {
   createDefaultStair,
   getStairIndicatorTransform,
 } from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
 import {
   createDefaultBlock,
   getBlockIndicatorTransform,
+  getLabelIndicatorTransform,
   resolveWallSnap,
   snapBlockToLotAndGrid,
   toolToBlockKind,
@@ -78,7 +84,7 @@ export function clearGroupChildren(group: THREE.Group): void {
 
 export function setStructureItemVisible(
   structureRoot: THREE.Object3D,
-  key: "stairId" | "openingId" | "blockId",
+  key: "stairId" | "openingId" | "blockId" | "labelId",
   id: string,
   visible: boolean,
 ): void {
@@ -156,6 +162,9 @@ export function raycastStructureFromMeshes(
       }
       if (cur.userData?.blockId) {
         return { kind: "block", id: cur.userData.blockId as string };
+      }
+      if (cur.userData?.labelId) {
+        return { kind: "label", id: cur.userData.labelId as string };
       }
       if (cur.userData?.segmentId) {
         return { kind: "segment", id: cur.userData.segmentId as string };
@@ -242,10 +251,7 @@ export function createFloorDragIndicator(): THREE.Group {
     depthTest: false,
     depthWrite: false,
   });
-  const squareMesh = new THREE.Mesh(
-    buildIndicatorSquareGeo(0.92, 0.92),
-    mat,
-  );
+  const squareMesh = new THREE.Mesh(buildIndicatorSquareGeo(0.92, 0.92), mat);
   squareMesh.name = "indicator-square";
   squareMesh.renderOrder = 999;
 
@@ -401,7 +407,54 @@ export function buildStructureHoverGhostGroup(params: {
     };
   }
 
+  if (tool === "label") {
+    const previewLabel: FloorRoomLabel2D = {
+      id: "ghost-label",
+      text: "Area",
+      x,
+      z,
+    };
+    const sprite = buildLabelSprite(previewLabel, isDark, {
+      opacity: 0.72,
+      yOffset: elev + LABEL_SPRITE_ELEVATION_OFFSET,
+    });
+    const grp = new THREE.Group();
+    grp.add(sprite);
+    return {
+      group: grp,
+      indicator: getLabelIndicatorTransform(previewLabel, elev),
+    };
+  }
+
   return null;
+}
+
+export function buildLabelDragGhostGroup(
+  label: FloorRoomLabel2D,
+  elevationY: number,
+  isDark: boolean,
+): {
+  group: THREE.Group;
+  indicator: {
+    x: number;
+    y: number;
+    z: number;
+    rotY: number;
+    w: number;
+    d: number;
+    showArrow: boolean;
+  };
+} {
+  const sprite = buildLabelSprite(label, isDark, {
+    opacity: 0.72,
+    yOffset: elevationY + LABEL_SPRITE_ELEVATION_OFFSET,
+  });
+  const grp = new THREE.Group();
+  grp.add(sprite);
+  return {
+    group: grp,
+    indicator: getLabelIndicatorTransform(label, elevationY),
+  };
 }
 
 export function buildBlockDragGhostGroup(

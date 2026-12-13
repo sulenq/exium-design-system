@@ -12,6 +12,7 @@ import type {
   FloorplanBuilderProps,
   FloorplanContextValue,
   FloorplanHistorySnapshot,
+  FloorplanLabelFocusRequest,
   FloorplanObjectTemplate,
   FloorplanViewMode,
   PlacedFloorplanObject,
@@ -86,6 +87,9 @@ export const FloorplanContextProvider = (
   const [isMoveBuildingMode, setIsMoveBuildingMode] = useState(false);
   const [selectedStructure, setSelectedStructureState] =
     useState<SelectedStructureItem | null>(null);
+  const [showLabels, setShowLabels] = useState(true);
+  const [focusRequest, setFocusRequest] =
+    useState<FloorplanLabelFocusRequest | null>(null);
   const [undoStack, setUndoStack] = useState<FloorplanHistorySnapshot[]>([]);
   const [redoStack, setRedoStack] = useState<FloorplanHistorySnapshot[]>([]);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -415,7 +419,14 @@ export const FloorplanContextProvider = (
     setRedoStack([]);
     const nextFloors = floors.map((f) =>
       f.id === activeFloor.id
-        ? { ...f, segments: [], stairs: [], blocks: [], floorPolygons: [] }
+        ? {
+            ...f,
+            segments: [],
+            stairs: [],
+            blocks: [],
+            labels: [],
+            floorPolygons: [],
+          }
         : f,
     );
     const nextObjects = objects.filter((o) => o.floorId !== activeFloor.id);
@@ -473,6 +484,34 @@ export const FloorplanContextProvider = (
 
   const toggleFullscreen = () => setIsFullscreen((prev) => !prev);
 
+  const focusFloorLabel = (floorId: string, labelId: string) => {
+    const targetFloor = floors.find((f) => f.id === floorId);
+    const targetLabel = (targetFloor?.labels ?? []).find(
+      (l) => l.id === labelId,
+    );
+    if (!targetFloor || !targetLabel) return;
+    setShowLabels(true);
+    setIsHammerMode(false);
+    setIsMoveBuildingMode(false);
+    setActivePlacementType(null);
+    setActiveTool("select");
+    selectObject(null);
+    if (controlledFloorId === undefined) setInternalFloorId(floorId);
+    onActiveFloorChange?.(floorId);
+    if (editableStructure) {
+      setSelectedStructureState({ kind: "label", id: labelId });
+    } else {
+      setSelectedStructureState(null);
+    }
+    setFocusRequest({
+      floorId,
+      labelId,
+      x: targetLabel.x,
+      z: targetLabel.z,
+      nonce: Date.now(),
+    });
+  };
+
   if (!activeFloor) {
     return (
       <Box
@@ -522,6 +561,10 @@ export const FloorplanContextProvider = (
     setIsMoveBuildingMode: handleSetIsMoveBuildingMode,
     selectedStructure,
     setSelectedStructure,
+    showLabels,
+    setShowLabels,
+    focusRequest,
+    focusFloorLabel,
     handleMoveBuilding,
     lotSize,
     handleLotSizeChange,

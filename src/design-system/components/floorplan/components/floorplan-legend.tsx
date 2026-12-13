@@ -320,6 +320,29 @@ export const StructureLegendMark = (props: {
           strokeWidth={1.5}
         />
       )}
+      {shape === "label" && (
+        <g>
+          <rect
+            x={1.5}
+            y={4}
+            width={13}
+            height={8}
+            rx={3}
+            fill={fill}
+            stroke={color}
+            strokeWidth={1.4}
+          />
+          <line
+            x1={4.5}
+            y1={8}
+            x2={11.5}
+            y2={8}
+            stroke={color}
+            strokeWidth={1.4}
+            strokeLinecap={"round"}
+          />
+        </g>
+      )}
     </svg>
   );
 };
