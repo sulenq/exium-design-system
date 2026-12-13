@@ -40,20 +40,20 @@ export function buildLabelSprite(
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
   const dpr = 2;
-  const fontPx = 14 * dpr;
+  const fontPx = 15 * dpr;
   const padX = 12 * dpr;
   const padY = 6 * dpr;
 
-  let textW = text.length * 8 * dpr;
+  let textW = text.length * 8.5 * dpr;
   if (ctx) {
     ctx.font = `600 ${fontPx}px Inter, system-ui, -apple-system, sans-serif`;
     textW = Math.ceil(ctx.measureText(text).width);
   }
 
-  const pillW = Math.max(52 * dpr, textW + padX * 2);
+  const pillW = Math.max(54 * dpr, textW + padX * 2);
   const pillH = fontPx + padY * 2;
-  const borderW = 1.5 * dpr;
-  const shadowPad = 4 * dpr;
+  const borderW = 1 * dpr;
+  const shadowPad = 3 * dpr;
 
   canvas.width = pillW + (borderW + shadowPad) * 2;
   canvas.height = pillH + (borderW + shadowPad) * 2;
@@ -105,7 +105,7 @@ export function buildLabelSprite(
   });
 
   const sprite = new THREE.Sprite(material);
-  const worldH = 0.04;
+  const worldH = 0.056;
   const worldW = (canvas.width / canvas.height) * worldH;
   sprite.scale.set(worldW, worldH, 1);
   sprite.position.set(
