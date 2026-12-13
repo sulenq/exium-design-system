@@ -22,6 +22,10 @@ import type {
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import { computeWallExtrusionMetrics } from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
 import {
+  getEffectiveFloorPolygons,
+  isPointInFloorPolygon,
+} from "@/design-system/components/floorplan/utils/floorplan-polygon.utils";
+import {
   decomposeStairParts,
   getStairIndicatorTransform,
 } from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
@@ -83,6 +87,7 @@ export function buildFloorStructureGroup(
     maxAnisotropy: number;
     isDark: boolean;
     stairwellHoles?: FloorStair2D[];
+    showLotGrid?: boolean;
   },
 ): {
   group: THREE.Group;
@@ -97,18 +102,86 @@ export function buildFloorStructureGroup(
   const upperWallMaterials: THREE.MeshStandardMaterial[] = [];
   const upperWallMeshes: THREE.Mesh[] = [];
 
-  // 1. Floor slab (with optional stairwell cutout holes)
+  // 1. Lot raycast surface (invisible plane covering valid buildable lot)
   const slabThickness = 0.08;
-  const slabW = floor.width + STANDARD_WALL_THICKNESS;
-  const slabD = floor.depth + STANDARD_WALL_THICKNESS;
-  const floorTex = getArchitecturalFloorTexture(
-    opts.maxAnisotropy,
-    slabW,
-    slabD,
-  );
   const palette = opts.isDark
     ? FLOORPLAN_3D_COLORS.dark
     : FLOORPLAN_3D_COLORS.light;
+
+  const floorSurfaceMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(floor.width, floor.depth),
+    new THREE.MeshBasicMaterial({
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    }),
+  );
+  floorSurfaceMesh.rotation.x = -Math.PI / 2;
+  floorSurfaceMesh.position.set(0, 0.01, 0);
+  floorSurfaceMesh.userData = { isFloorSurface: true, floorId: floor.id };
+  group.add(floorSurfaceMesh);
+
+  // 1b. Optional lot boundary grid (buildable land guide without slab, aligned to integer world grid matching 2D)
+  if (opts.showLotGrid) {
+    const hw = floor.width / 2;
+    const hd = floor.depth / 2;
+    const gridVerts: number[] = [];
+    // Outer boundary rectangle
+    gridVerts.push(
+      -hw,
+      0.005,
+      -hd,
+      hw,
+      0.005,
+      -hd,
+      hw,
+      0.005,
+      -hd,
+      hw,
+      0.005,
+      hd,
+      hw,
+      0.005,
+      hd,
+      -hw,
+      0.005,
+      hd,
+      -hw,
+      0.005,
+      hd,
+      -hw,
+      0.005,
+      -hd,
+    );
+    // Interior 1m lines aligned to integer world coordinates (identical to 2D SVG userSpaceOnUse pattern)
+    for (let x = Math.ceil(-hw); x <= Math.floor(hw); x += 1) {
+      if (Math.abs(x - -hw) < 1e-4 || Math.abs(x - hw) < 1e-4) continue;
+      gridVerts.push(x, 0.005, -hd, x, 0.005, hd);
+    }
+    for (let z = Math.ceil(-hd); z <= Math.floor(hd); z += 1) {
+      if (Math.abs(z - -hd) < 1e-4 || Math.abs(z - hd) < 1e-4) continue;
+      gridVerts.push(-hw, 0.005, z, hw, 0.005, z);
+    }
+    const gridGeo = new THREE.BufferGeometry();
+    gridGeo.setAttribute(
+      "position",
+      new THREE.Float32BufferAttribute(gridVerts, 3),
+    );
+    const gridLines = new THREE.LineSegments(
+      gridGeo,
+      new THREE.LineBasicMaterial({
+        color: opts.isDark ? 0x94a3b8 : 0x475569,
+        transparent: true,
+        opacity: opts.isDark ? 0.35 : 0.32,
+      }),
+    );
+    group.add(gridLines);
+  }
+
+  // 1c. Floor slabs from polygons (with optional holes & stairwell cutouts)
+  const floorTex = getArchitecturalFloorTexture(opts.maxAnisotropy, 1, 1);
+  floorTex.repeat.set(0.25, 0.25);
   const slabMat = new THREE.MeshStandardMaterial({
     color: toThreeColor(palette.floor),
     map: floorTex,
@@ -120,33 +193,34 @@ export function buildFloorStructureGroup(
     roughness: 0.72,
     metalness: 0.08,
   });
-  const holes = opts.stairwellHoles ?? [];
-  let floorSurfaceMesh: THREE.Mesh;
-  if (holes.length === 0) {
-    floorSurfaceMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(slabW, slabThickness, slabD),
-      [
-        slabSideMat,
-        slabSideMat,
-        slabMat,
-        slabSideMat,
-        slabSideMat,
-        slabSideMat,
-      ],
-    );
-    floorSurfaceMesh.position.set(0, -slabThickness / 2 + 0.01, 0);
-  } else {
-    const hw = slabW / 2;
-    const hd = slabD / 2;
-    const shape = new THREE.Shape();
-    shape.moveTo(-hw, -hd);
-    shape.lineTo(hw, -hd);
-    shape.lineTo(hw, hd);
-    shape.lineTo(-hw, hd);
+  const stairHoles = opts.stairwellHoles ?? [];
+  const floorPolygons = getEffectiveFloorPolygons(floor);
+
+  for (const poly of floorPolygons) {
+    if (poly.points.length < 3) continue;
+    const outerPts = poly.points.map((p) => new THREE.Vector2(p.x, -p.z));
+    if (THREE.ShapeUtils.isClockWise(outerPts)) {
+      outerPts.reverse();
+    }
+    const shape = new THREE.Shape(outerPts);
     shape.closePath();
 
-    for (const st of holes) {
+    if (poly.holes) {
+      for (const holeRing of poly.holes) {
+        if (holeRing.length < 3) continue;
+        const holePts = holeRing.map((p) => new THREE.Vector2(p.x, -p.z));
+        if (!THREE.ShapeUtils.isClockWise(holePts)) {
+          holePts.reverse();
+        }
+        const holePath = new THREE.Path(holePts);
+        holePath.closePath();
+        shape.holes.push(holePath);
+      }
+    }
+
+    for (const st of stairHoles) {
       const { cx, cz, rotY, w, d } = getStairIndicatorTransform(st);
+      if (!isPointInFloorPolygon(cx, cz, poly)) continue;
       const hw = w / 2;
       const hd = d / 2;
       const c = Math.cos(rotY);
@@ -159,7 +233,6 @@ export function buildFloorStructureGroup(
       ].map(([lx, lz]) => {
         const wx = cx + lx * c + lz * s;
         const wz = cz - lx * s + lz * c;
-        // Note: Shape Y maps to -Z after rotateX(-PI/2)
         return new THREE.Vector2(wx, -wz);
       });
       if (!THREE.ShapeUtils.isClockWise(holePts)) {
@@ -175,12 +248,20 @@ export function buildFloorStructureGroup(
       bevelEnabled: false,
     });
     slabGeo.rotateX(-Math.PI / 2);
-    floorSurfaceMesh = new THREE.Mesh(slabGeo, [slabMat, slabSideMat]);
-    floorSurfaceMesh.position.set(0, -slabThickness + 0.01, 0);
+    const polyMat = poly.color
+      ? new THREE.MeshStandardMaterial({
+          color: toThreeColor(poly.color),
+          map: floorTex,
+          roughness: 0.78,
+          metalness: 0.06,
+        })
+      : slabMat;
+    const slabMesh = new THREE.Mesh(slabGeo, [polyMat, slabSideMat]);
+    slabMesh.position.set(0, -slabThickness + 0.01, 0);
+    slabMesh.receiveShadow = false;
+    slabMesh.userData = { floorPolygonId: poly.id, floorId: floor.id };
+    group.add(slabMesh);
   }
-  floorSurfaceMesh.receiveShadow = false;
-  floorSurfaceMesh.userData = { isFloorSurface: true, floorId: floor.id };
-  group.add(floorSurfaceMesh);
 
   // 2. Optional zone overlays
   for (const zone of floor.zones ?? []) {

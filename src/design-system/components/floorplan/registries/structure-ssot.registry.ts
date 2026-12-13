@@ -9,6 +9,7 @@ import { t } from "@/shared/libs/i18n";
 import {
   AppWindowIcon,
   DoorOpenIcon,
+  PolygonIcon,
   SquareIcon,
   StairsIcon,
   WallIcon,
@@ -23,6 +24,17 @@ export const STRUCTURE_SSOT_REGISTRY: Record<
   StructureToolKey,
   StructureSsotEntry
 > = {
+  floor: {
+    key: "floor",
+    getLabel: () => t["floorplan.tool_floor"](),
+    icon: PolygonIcon,
+    interaction: "draw-polygon",
+    legend: {
+      shape: "floor",
+      color: STRUCTURE_2D_COLORS.floor,
+      fill: STRUCTURE_2D_COLORS.floorFill,
+    },
+  },
   wall: {
     key: "wall",
     getLabel: () => t["floorplan.tool_wall"](),

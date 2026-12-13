@@ -9,6 +9,7 @@ export type FloorplanLegendColorBy = "status" | "category";
 
 export type Floorplan2DTool =
   | "select"
+  | "floor"
   | "wall"
   | "wall-box"
   | "door"
@@ -73,6 +74,20 @@ export type FloorZone2D = {
   depth: number;
 };
 
+export type FloorplanPoint2D = {
+  x: number;
+  z: number;
+};
+
+export type FloorPolygon2D = {
+  id: string;
+  /** Outer ring vertices in floor local (x, z) meters. */
+  points: FloorplanPoint2D[];
+  /** Optional cutout hole rings in floor local (x, z) meters. */
+  holes?: FloorplanPoint2D[][];
+  color?: string;
+};
+
 export type FloorPlanData = {
   id: string;
   name: string;
@@ -81,6 +96,8 @@ export type FloorPlanData = {
   width: number;
   depth: number;
   floorColor?: string;
+  /** Custom drawn floor slabs. Undefined falls back to a default rectangle of width x depth; empty array means no slabs. */
+  floorPolygons?: FloorPolygon2D[];
   segments: FloorStructureSegment2D[];
   stairs?: FloorStair2D[];
   zones?: FloorZone2D[];
@@ -396,6 +413,7 @@ export type FloorplanHistorySnapshot = {
 export type StructureToolKey = Exclude<Floorplan2DTool, "select">;
 
 export type StructureLegendShape =
+  | "floor"
   | "line"
   | "dashed-line"
   | "box"
@@ -417,7 +435,7 @@ export type StructureSsotEntry = {
   key: StructureToolKey;
   getLabel: () => string;
   icon: import("react").ComponentType;
-  interaction: "draw" | "place-wall" | "place-floor";
+  interaction: "draw" | "draw-polygon" | "place-wall" | "place-floor";
   legend: StructureLegendSpec;
 };
 

@@ -8,7 +8,11 @@ import {
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
 import { P } from "@/design-system/components/typography/p/p";
-import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
+import {
+  ArrowCounterClockwiseIcon,
+  CheckIcon,
+  XIcon,
+} from "@phosphor-icons/react";
 import { t } from "@/shared/libs/i18n";
 import { Floorplan3DStructureToolbar } from "@/design-system/components/floorplan/components/floorplan-3d-structure-toolbar";
 import { FloorplanCompass } from "@/design-system/components/floorplan/components/floorplan-compass";
@@ -56,6 +60,13 @@ import {
   snapPointToGrid,
   validateOpeningPlacement,
 } from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
+import {
+  appendFloorPolygonToFloor,
+  cutTileFromFloorPolygons,
+  doesTileOverlapFloorPolygons,
+  floorPolygonToSvgPath,
+  getEffectiveFloorPolygons,
+} from "@/design-system/components/floorplan/utils/floorplan-polygon.utils";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 function renderSvgShape(
@@ -142,6 +153,9 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   const [draftStart, setDraftStart] = useState<{ x: number; z: number } | null>(
     null,
   );
+  const [polygonDraft, setPolygonDraft] = useState<
+    Array<{ x: number; z: number }>
+  >([]);
   const [stairDraftPoints, setStairDraftPoints] = useState<
     Array<{ x: number; z: number }>
   >([]);
@@ -210,7 +224,8 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
 
   const isStructureTool =
     editableStructure &&
-    (activeTool === "wall" ||
+    (activeTool === "floor" ||
+      activeTool === "wall" ||
       activeTool === "wall-box" ||
       activeTool === "fence" ||
       activeTool === "door" ||
@@ -218,6 +233,11 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       activeTool === "stair" ||
       activeTool === "stair-l" ||
       activeTool === "stair-u");
+
+  const effectiveFloorPolygons = useMemo(
+    () => getEffectiveFloorPolygons(floor),
+    [floor],
+  );
 
   const templateMap = useMemo(() => {
     const map = new Map<string, FloorplanObjectTemplate>();
@@ -519,6 +539,20 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           return;
         }
       }
+      const tileX = Math.floor(raw.x);
+      const tileZ = Math.floor(raw.z);
+      if (
+        doesTileOverlapFloorPolygons(tileX, tileZ, effectiveFloorPolygons, 1)
+      ) {
+        setHammerHover({
+          x: tileX + 0.5,
+          z: tileZ + 0.5,
+          w: 1,
+          d: 1,
+          angleDeg: 0,
+        });
+        return;
+      }
       setHammerHover(null);
       return;
     }
@@ -624,6 +658,27 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     return () => svg.removeEventListener("wheel", onNativeWheel);
   }, []);
 
+  // Global Escape / Enter shortcuts for 2D drawing so cancel/confirm works even without focus
+  useEffect(() => {
+    const onWindowKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "Escape") {
+        setDraftStart(null);
+        setPolygonDraft([]);
+      } else if (
+        e.key === "Enter" &&
+        activeTool === "floor" &&
+        polygonDraft.length >= 3
+      ) {
+        onFloorChange(appendFloorPolygonToFloor(floor, polygonDraft));
+        setPolygonDraft([]);
+      }
+    };
+    window.addEventListener("keydown", onWindowKeyDown);
+    return () => window.removeEventListener("keydown", onWindowKeyDown);
+  }, [activeTool, polygonDraft, floor, onFloorChange]);
+
   const handleSvgClick = (e: React.MouseEvent<SVGSVGElement>) => {
     const raw = clientToWorld(e.clientX, e.clientY);
 
@@ -631,6 +686,14 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       const hit = findStructureAtPoint(floor, raw.x, raw.z);
       if (hit) {
         onFloorChange(deleteStructureFromFloor(floor, hit));
+        return;
+      }
+      const tileX = Math.floor(raw.x);
+      const tileZ = Math.floor(raw.z);
+      if (
+        doesTileOverlapFloorPolygons(tileX, tileZ, effectiveFloorPolygons, 1)
+      ) {
+        onFloorChange(cutTileFromFloorPolygons(floor, tileX, tileZ, 1));
       }
       return;
     }
@@ -658,7 +721,31 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       return;
     }
 
-    // 3. Draw wall, fence, wall-box, or place stair
+    // 3. Draw custom floor polygon
+    if (editableStructure && activeTool === "floor") {
+      const snapped = snapStructurePoint(raw.x, raw.z);
+      const hw = floor.width / 2;
+      const hd = floor.depth / 2;
+      const pt = {
+        x: Math.max(-hw, Math.min(hw, snapped.x)),
+        z: Math.max(-hd, Math.min(hd, snapped.z)),
+      };
+      if (
+        polygonDraft.length >= 3 &&
+        Math.hypot(pt.x - polygonDraft[0].x, pt.z - polygonDraft[0].z) <= 0.45
+      ) {
+        onFloorChange(appendFloorPolygonToFloor(floor, polygonDraft));
+        setPolygonDraft([]);
+        return;
+      }
+      const last = polygonDraft[polygonDraft.length - 1];
+      if (!last || Math.hypot(pt.x - last.x, pt.z - last.z) >= 0.1) {
+        setPolygonDraft((prev) => [...prev, pt]);
+      }
+      return;
+    }
+
+    // 4. Draw wall, fence, wall-box, or place stair
     if (editableStructure && activeTool === "wall-box") {
       const snapped = snapStructurePoint(raw.x, raw.z);
       onFloorChange(
@@ -753,8 +840,17 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       onKeyDown={(e) => {
         if (e.key === "Escape") {
           setDraftStart(null);
+          setPolygonDraft([]);
           setSelectedStructureId(null);
           setExpandedClusterId(null);
+        }
+        if (
+          e.key === "Enter" &&
+          activeTool === "floor" &&
+          polygonDraft.length >= 3
+        ) {
+          onFloorChange(appendFloorPolygonToFloor(floor, polygonDraft));
+          setPolygonDraft([]);
         }
         if (
           (e.key === "Delete" || e.key === "Backspace") &&
@@ -807,6 +903,14 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
             });
             setStairDraftPoints([]);
           }
+          if (
+            editableStructure &&
+            activeTool === "floor" &&
+            polygonDraft.length >= 3
+          ) {
+            onFloorChange(appendFloorPolygonToFloor(floor, polygonDraft));
+            setPolygonDraft([]);
+          }
         }}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -817,6 +921,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         onContextMenu={(e) => {
           e.preventDefault();
           setDraftStart(null);
+          setPolygonDraft([]);
         }}
         role={"img"}
         aria-label={`Denah 2D ${floor.name}`}
@@ -850,25 +955,33 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           />
         )}
 
-        {/* Floor slab */}
-        <rect
-          x={-floor.width / 2}
-          y={-floor.depth / 2}
-          width={floor.width}
-          height={floor.depth}
-          fill={floor.floorColor || "url(#exium-fg-grid-2d)"}
-          fillOpacity={floor.floorColor ? 0.35 : 1}
-          stroke={"#64748B"}
-          strokeWidth={0.14}
-        />
+        {/* Buildable Lot Grid (no slab, land boundary guide) */}
         <rect
           x={-floor.width / 2}
           y={-floor.depth / 2}
           width={floor.width}
           height={floor.depth}
           fill={"url(#exium-fg-grid-2d)"}
+          stroke={"rgba(100, 116, 139, 0.5)"}
+          strokeWidth={0.08}
+          strokeDasharray={"0.3 0.2"}
           pointerEvents={"none"}
         />
+
+        {/* Custom Floor Slabs */}
+        {effectiveFloorPolygons.map((poly) => (
+          <path
+            key={poly.id}
+            d={floorPolygonToSvgPath(poly)}
+            fillRule={"evenodd"}
+            fill={
+              poly.color || floor.floorColor || STRUCTURE_2D_COLORS.floorFill
+            }
+            stroke={STRUCTURE_2D_COLORS.floor}
+            strokeWidth={0.1}
+            pointerEvents={"none"}
+          />
+        ))}
 
         {/* Zones */}
         {(floor.zones ?? []).map((z) => (
@@ -1327,6 +1440,52 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           </g>
         )}
 
+        {/* Custom Floor Polygon Draft Preview */}
+        {isStructureTool && activeTool === "floor" && polygonDraft.length > 0 && (
+          <g pointerEvents={"none"}>
+            {polygonDraft.length >= 2 && (
+              <polygon
+                points={[...polygonDraft, ...(hoverPt ? [hoverPt] : [])]
+                  .map((p) => `${p.x},${p.z}`)
+                  .join(" ")}
+                fill={"rgba(34, 197, 94, 0.16)"}
+                stroke={"#22C55E"}
+                strokeWidth={0.1}
+                strokeDasharray={"0.25 0.15"}
+              />
+            )}
+            {polygonDraft.length === 1 && hoverPt && (
+              <line
+                x1={polygonDraft[0].x}
+                y1={polygonDraft[0].z}
+                x2={hoverPt.x}
+                y2={hoverPt.z}
+                stroke={"#22C55E"}
+                strokeWidth={0.1}
+                strokeDasharray={"0.25 0.15"}
+              />
+            )}
+            {polygonDraft.map((p, idx) => (
+              <circle
+                key={`poly-pt-${idx}`}
+                cx={p.x}
+                cy={p.z}
+                r={
+                  idx === 0 &&
+                  polygonDraft.length >= 3 &&
+                  hoverPt &&
+                  Math.hypot(hoverPt.x - p.x, hoverPt.z - p.z) <= 0.45
+                    ? 0.28
+                    : 0.14
+                }
+                fill={idx === 0 ? "#16A34A" : "#22C55E"}
+                stroke={"#FFFFFF"}
+                strokeWidth={0.05}
+              />
+            ))}
+          </g>
+        )}
+
         {/* Stair hover ghost preview */}
         {stairHoverPreview &&
           (() => {
@@ -1593,22 +1752,56 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         pointerEvents={"none"}
       >
         {(activePlacementType || isStructureTool) && (
-          <Box
+          <HStack
             bg={"blue.600"}
             color={"white"}
             rounded={"md"}
             px={2.5}
             py={1}
-            pointerEvents={"none"}
+            gap={1.5}
+            align={"center"}
+            pointerEvents={"auto"}
           >
             <P fontSize={"xs"} fontWeight={"medium"}>
               {activePlacementType
                 ? t["floorplan.placement_hint_2d"]({
                     label: activePlacementType,
                   })
-                : t["floorplan.draw_hint_2d"]()}
+                : activeTool === "floor"
+                  ? t["floorplan.draw_polygon_hint"]()
+                  : t["floorplan.draw_hint_2d"]()}
             </P>
-          </Box>
+            {activeTool === "floor" && polygonDraft.length >= 3 && (
+              <IconButton
+                size={"2xs"}
+                variant={"solid"}
+                colorPalette={"green"}
+                aria-label={"Confirm"}
+                onClick={() => {
+                  onFloorChange(appendFloorPolygonToFloor(floor, polygonDraft));
+                  setPolygonDraft([]);
+                }}
+              >
+                <AppIcon icon={CheckIcon} />
+              </IconButton>
+            )}
+            {((activeTool === "floor" && polygonDraft.length > 0) ||
+              ((activeTool === "wall" || activeTool === "fence") &&
+                Boolean(draftStart))) && (
+              <IconButton
+                size={"2xs"}
+                variant={"solid"}
+                colorPalette={"red"}
+                aria-label={"Cancel"}
+                onClick={() => {
+                  setPolygonDraft([]);
+                  setDraftStart(null);
+                }}
+              >
+                <AppIcon icon={XIcon} />
+              </IconButton>
+            )}
+          </HStack>
         )}
 
         {editableStructure && selectedStructureId && (
