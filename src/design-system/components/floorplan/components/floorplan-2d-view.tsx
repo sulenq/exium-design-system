@@ -375,7 +375,19 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       );
       if (proj.distance < bestDist) {
         bestDist = proj.distance;
-        const check = validateOpeningPlacement(seg, proj.t, activeOpeningWidth);
+        const segLen = Math.hypot(seg.x2 - seg.x1, seg.z2 - seg.z1);
+        const snappedT =
+          segLen >= 1
+            ? Math.max(
+                0,
+                Math.min(1, (Math.floor(proj.t * segLen) + 0.5) / segLen),
+              )
+            : proj.t;
+        const check = validateOpeningPlacement(
+          seg,
+          snappedT,
+          activeOpeningWidth,
+        );
         const cx = seg.x1 + check.clampedRatio * (seg.x2 - seg.x1);
         const cz = seg.z1 + check.clampedRatio * (seg.z2 - seg.z1);
         best = {
