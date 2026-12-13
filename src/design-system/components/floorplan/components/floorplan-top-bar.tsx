@@ -7,16 +7,26 @@ import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { FocusSelectInput } from "@/design-system/components/input/focus-select/focus-select";
 import { NumberInput } from "@/design-system/components/input/number-input/number-input";
 import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
-import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { Group } from "@/design-system/components/layout/group/group";
+import { Separator } from "@/design-system/components/layout/separator/separator";
+import { Popover } from "@/design-system/components/overlay/popover/popover";
+import { Tooltip } from "@/design-system/components/overlay/tooltip/tooltip";
 import { P } from "@/design-system/components/typography/p/p";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
 import {
+  ArrowUUpLeftIcon,
+  ArrowUUpRightIcon,
   BulldozerIcon,
   CaretDownIcon,
   CaretUpIcon,
+  CursorIcon,
   EyeIcon,
+  GridNineIcon,
   HammerIcon,
   PrinterIcon,
 } from "@phosphor-icons/react";
@@ -44,6 +54,12 @@ export const FloorplanTopBar = (props: FloorplanTopBarProps) => {
     isHammerMode = false,
     onToggleHammer,
     onBulldozeFloor,
+    canUndo = false,
+    onUndo,
+    canRedo = false,
+    onRedo,
+    isPointerActive = true,
+    onSelectPointer,
   } = props;
 
   // Stores
@@ -57,9 +73,10 @@ export const FloorplanTopBar = (props: FloorplanTopBarProps) => {
       wrap={"wrap"}
       gap={2}
     >
+      {/* Floor control */}
       <HStack
         align={"center"}
-        gap={2}
+        gap={1}
         p={1}
         rounded={theme.radii.container}
         border={"1px solid"}
@@ -79,15 +96,13 @@ export const FloorplanTopBar = (props: FloorplanTopBarProps) => {
             if (next) onSelectFloor(next);
           }}
           variant={"ghost"}
-          layerStyle={"glassGhost"}
-          w={"230px"}
+          w={"226px"}
         />
 
         {/* Floor stepper */}
         <Group gap={1} attached>
           <IconButton
             size={"xs"}
-            variant={"outline"}
             aria-label={t["floorplan.floor_prev"]()}
             tooltip={t["floorplan.floor_prev"]()}
             disabled={activeFloorIndex <= 0}
@@ -98,7 +113,6 @@ export const FloorplanTopBar = (props: FloorplanTopBarProps) => {
 
           <IconButton
             size={"xs"}
-            variant={"outline"}
             aria-label={t["floorplan.floor_next"]()}
             tooltip={t["floorplan.floor_next"]()}
             disabled={activeFloorIndex >= sortedFloors.length - 1}
@@ -121,89 +135,159 @@ export const FloorplanTopBar = (props: FloorplanTopBarProps) => {
             }}
           />
         )}
-
-        <HStack gap={1.5} align={"center"} pl={2}>
-          <P fontSize={"xs"} color={"fg.muted"}>
-            {t["floorplan.floor_dimensions"]()}
-          </P>
-          <NumberInput
-            key={`${activeFloor.id}-width`}
-            size={"xs"}
-            w={"72px"}
-            min={4}
-            max={100}
-            step={1}
-            value={String(activeFloor.width)}
-            onValueChange={(d) =>
-              onFloorChange({
-                ...activeFloor,
-                width: Math.max(4, Number(d.value) || activeFloor.width),
-              })
-            }
-          />
-          <P fontSize={"xs"} color={"fg.muted"}>
-            {"×"}
-          </P>
-          <NumberInput
-            key={`${activeFloor.id}-depth`}
-            size={"xs"}
-            w={"72px"}
-            min={4}
-            max={100}
-            step={1}
-            value={String(activeFloor.depth)}
-            onValueChange={(d) =>
-              onFloorChange({
-                ...activeFloor,
-                depth: Math.max(4, Number(d.value) || activeFloor.depth),
-              })
-            }
-          />
-        </HStack>
       </HStack>
 
-      <HStack gap={2} align={"center"} wrap={"wrap"}>
-        <IconButton
-          size={"xs"}
-          variant={"outline"}
-          loading={isPrinting}
-          onClick={onPrint}
-          tooltip={t["floorplan.print"]()}
+      {/* Lot control */}
+      {hasAnyEditPermission && !isViewOnly && (
+        <HStack
+          align={"center"}
+          gap={1}
+          p={1}
+          rounded={theme.radii.container}
+          border={"1px solid"}
+          borderColor={"border.subtle"}
         >
-          <AppIcon icon={PrinterIcon} />
-        </IconButton>
-
-        {hasAnyEditPermission && !isViewOnly && (
-          <HStack gap={1} align={"center"}>
+          {onSelectPointer && (
             <IconButton
               size={"xs"}
-              variant={isHammerMode ? "solid" : "outline"}
-              colorPalette={isHammerMode ? "red" : undefined}
-              aria-pressed={isHammerMode}
-              aria-label={"Hammer"}
-              tooltip={"Hammer (klik untuk hapus)"}
-              onClick={() => onToggleHammer?.(!isHammerMode)}
+              variant={isPointerActive ? "solid" : "ghost"}
+              primary={isPointerActive}
+              aria-label={t["floorplan.tool_select"]()}
+              tooltip={t["floorplan.tool_select"]()}
+              onClick={onSelectPointer}
             >
-              <AppIcon icon={HammerIcon} />
+              <AppIcon icon={CursorIcon} />
             </IconButton>
+          )}
 
+          {onUndo && (
             <IconButton
               size={"xs"}
-              variant={"outline"}
-              colorPalette={"red"}
-              aria-label={"Bulldoze"}
-              tooltip={"Bulldoze lantai aktif"}
-              onClick={() => onBulldozeFloor?.()}
+              variant={"ghost"}
+              disabled={!canUndo}
+              aria-label={t["floorplan.undo_structure"]()}
+              tooltip={t["floorplan.undo_structure"]()}
+              onClick={onUndo}
             >
-              <AppIcon icon={BulldozerIcon} />
+              <AppIcon icon={ArrowUUpLeftIcon} />
             </IconButton>
-          </HStack>
-        )}
+          )}
 
+          {onRedo && (
+            <IconButton
+              size={"xs"}
+              variant={"ghost"}
+              disabled={!canRedo}
+              aria-label={"Redo"}
+              tooltip={"Redo"}
+              onClick={onRedo}
+            >
+              <AppIcon icon={ArrowUUpRightIcon} />
+            </IconButton>
+          )}
+
+          <Separator />
+
+          {/* Floor dimension */}
+          <Popover.Root>
+            <Popover.Trigger>
+              <Tooltip content={t["floorplan.dimensions"]()}>
+                <IconButton size={"xs"}>
+                  <AppIcon icon={GridNineIcon} />
+                </IconButton>
+              </Tooltip>
+            </Popover.Trigger>
+
+            <Popover.Content>
+              <VStack gap={2} p={2}>
+                <P fontSize={"xs"} color={"fg.muted"}>
+                  {t["floorplan.floor_dimensions"]()}
+                </P>
+
+                <HStack align={"center"} gap={2}>
+                  <NumberInput
+                    key={`${activeFloor.id}-width`}
+                    size={"xs"}
+                    w={"72px"}
+                    min={4}
+                    max={100}
+                    step={1}
+                    value={String(activeFloor.width)}
+                    onValueChange={(d) =>
+                      onFloorChange({
+                        ...activeFloor,
+                        width: Math.max(
+                          4,
+                          Number(d.value) || activeFloor.width,
+                        ),
+                      })
+                    }
+                  />
+
+                  <P fontSize={"xs"} color={"fg.muted"}>
+                    {"×"}
+                  </P>
+
+                  <NumberInput
+                    key={`${activeFloor.id}-depth`}
+                    size={"xs"}
+                    w={"72px"}
+                    min={4}
+                    max={100}
+                    step={1}
+                    value={String(activeFloor.depth)}
+                    onValueChange={(d) =>
+                      onFloorChange({
+                        ...activeFloor,
+                        depth: Math.max(
+                          4,
+                          Number(d.value) || activeFloor.depth,
+                        ),
+                      })
+                    }
+                  />
+                </HStack>
+              </VStack>
+            </Popover.Content>
+          </Popover.Root>
+
+          <IconButton
+            size={"xs"}
+            variant={isHammerMode ? "solid" : "ghost"}
+            colorPalette={isHammerMode ? "red" : undefined}
+            aria-pressed={isHammerMode}
+            aria-label={"Hammer"}
+            tooltip={"Hammer (klik untuk hapus)"}
+            onClick={() => onToggleHammer?.(!isHammerMode)}
+          >
+            <AppIcon icon={HammerIcon} />
+          </IconButton>
+
+          <IconButton
+            size={"xs"}
+            colorPalette={"red"}
+            aria-label={"Bulldoze"}
+            tooltip={"Bulldoze lantai aktif"}
+            onClick={() => onBulldozeFloor?.()}
+          >
+            <AppIcon icon={BulldozerIcon} />
+          </IconButton>
+        </HStack>
+      )}
+
+      {/* View control */}
+      <HStack
+        align={"center"}
+        gap={1}
+        p={1}
+        rounded={theme.radii.container}
+        border={"1px solid"}
+        borderColor={"border.subtle"}
+      >
         {hasAnyEditPermission && (
           <IconButton
             size={"xs"}
-            variant={isViewOnly ? "solid" : "outline"}
+            variant={isViewOnly ? "solid" : "ghost"}
             primary={isViewOnly}
             tooltip={t["floorplan.view_only"]()}
             onClick={() => onToggleViewOnly(!isViewOnly)}
@@ -211,6 +295,18 @@ export const FloorplanTopBar = (props: FloorplanTopBarProps) => {
             <AppIcon icon={EyeIcon} />
           </IconButton>
         )}
+
+        <IconButton
+          size={"xs"}
+          variant={"ghost"}
+          loading={isPrinting}
+          onClick={onPrint}
+          tooltip={t["floorplan.print"]()}
+        >
+          <AppIcon icon={PrinterIcon} />
+        </IconButton>
+
+        {/* <Separator orientation={"horizontal"} w={"1px"} h={"20px"} /> */}
 
         <SegmentGroupInput
           size={"sm"}

@@ -115,8 +115,7 @@ export const FloorplanFloorManager = (props: FloorplanFloorManagerProps) => {
         remaining,
         objects.filter((o) => o.floorId !== id),
       );
-    const nextActive =
-      activeFloorId === id ? nextFloors[0]?.id : activeFloorId;
+    const nextActive = activeFloorId === id ? nextFloors[0]?.id : activeFloorId;
     onCommit(nextFloors, nextObjects, nextActive);
   };
 
@@ -124,7 +123,6 @@ export const FloorplanFloorManager = (props: FloorplanFloorManagerProps) => {
     <>
       <IconButton
         size={"xs"}
-        variant={"outline"}
         aria-label={"Kelola lantai"}
         tooltip={"Kelola lantai"}
         onClick={() => disclosure.open()}
@@ -207,11 +205,7 @@ export const FloorplanFloorManager = (props: FloorplanFloorManagerProps) => {
           </Modal.Body>
 
           <Modal.Footer>
-            <Button
-              w={"full"}
-              primary={true}
-              onClick={handleAddFloor}
-            >
+            <Button w={"full"} primary={true} onClick={handleAddFloor}>
               <AppIcon icon={PlusIcon} />
               {"Tambah Lantai"}
             </Button>

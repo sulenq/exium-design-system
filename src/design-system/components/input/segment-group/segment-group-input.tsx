@@ -21,14 +21,18 @@ export const SegmentGroupInput = React.forwardRef<
     variant = "default",
     ...restProps
   } = props;
+
+  // States
   const { theme } = useThemeStore();
+
   const activeIndicatorColor = "colorPalette.contrast";
 
   const segmentRoot = (
     <SegmentGroup.Root
       ref={ref}
-      bg={variant === "glass" ? "transparent" : undefined}
-      shadow={variant === "glass" ? "none" : undefined}
+      bg={
+        variant === "glass" || variant === "plain" ? "transparent" : undefined
+      }
       {...restProps}
     >
       <SegmentGroup.Indicator

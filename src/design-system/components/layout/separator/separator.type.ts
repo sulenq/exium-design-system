@@ -1,5 +1,7 @@
 // src/design-system/components/layout/separator/separator.type.ts
 
-import type { SeparatorProps as ChakraSeparatorProps } from "@chakra-ui/react";
+import type { BoxProps } from "@/design-system/components/layout/box/box.type";
 
-export type SeparatorProps = ChakraSeparatorProps;
+export type SeparatorProps = BoxProps & {
+  orientation?: "vertical" | "horizontal";
+};
