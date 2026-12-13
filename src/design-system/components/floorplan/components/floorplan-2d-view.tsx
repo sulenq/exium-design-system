@@ -18,6 +18,7 @@ import {
   STATUS_COLORS_HEX,
   STRUCTURE_GRID_SNAP_STEP,
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
+import { STRUCTURE_2D_COLORS } from "@/design-system/components/floorplan/constants/structure-colors.constants";
 import type {
   FloorStair2D,
   Floorplan2DViewProps,
@@ -1254,8 +1255,14 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                           : DEFAULT_WINDOW_WIDTH
                       }
                       height={0.32}
-                      fill={op.kind === "door" ? "#FB923C" : "#38BDF8"}
-                      stroke={isOpSel ? "#EA580C" : "#0F172A"}
+                      fill={
+                        op.kind === "door"
+                          ? STRUCTURE_2D_COLORS.doorFill
+                          : STRUCTURE_2D_COLORS.windowFill
+                      }
+                      stroke={
+                        isOpSel ? "#EA580C" : STRUCTURE_2D_COLORS.printWall
+                      }
                       strokeWidth={isOpSel ? 0.1 : 0.05}
                       rx={0.04}
                     />

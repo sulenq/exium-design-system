@@ -1,22 +1,18 @@
 // src/design-system/components/floorplan/components/floorplan-legend.tsx
 
+import { Collapsible } from "@/design-system/components/disclosure/collapsible/collapsible";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
-import { Box } from "@/design-system/components/layout/box/box";
 import {
   HStack,
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
 import { P } from "@/design-system/components/typography/p/p";
-import {
-  STATUS_COLORS_HEX,
-  STATUS_LABELS,
-} from "@/design-system/components/floorplan/constants/floorplan.constants";
 import type {
   FloorplanLegendProps,
-  FloorplanObjectStatus,
   ObjectLegendShape,
   StructureLegendSpec,
 } from "@/design-system/components/floorplan/types/floorplan.type";
+import { STRUCTURE_SSOT_LIST } from "@/design-system/components/floorplan/registries/structure-ssot.registry";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { isEmptyArray } from "@/shared/utils/data/array";
 import { t } from "@/shared/libs/i18n";
@@ -144,8 +140,22 @@ export const StructureLegendMark = (props: {
             stroke={color}
             strokeWidth={1.4}
           />
-          <line x1={6} y1={3.5} x2={6} y2={12.5} stroke={color} strokeWidth={1} />
-          <line x1={10} y1={3.5} x2={10} y2={12.5} stroke={color} strokeWidth={1} />
+          <line
+            x1={6}
+            y1={3.5}
+            x2={6}
+            y2={12.5}
+            stroke={color}
+            strokeWidth={1}
+          />
+          <line
+            x1={10}
+            y1={3.5}
+            x2={10}
+            y2={12.5}
+            stroke={color}
+            strokeWidth={1}
+          />
         </g>
       )}
       {shape === "stair-l" && (
@@ -170,7 +180,7 @@ export const StructureLegendMark = (props: {
 
 export const FloorplanLegend = (props: FloorplanLegendProps) => {
   // Props
-  const { catalog, objects, colorBy, hiddenTypes = {}, onToggleType } = props;
+  const { catalog, objects, hiddenTypes = {}, onToggleType } = props;
 
   // Stores
   const { theme } = useThemeStore();
@@ -185,44 +195,33 @@ export const FloorplanLegend = (props: FloorplanLegendProps) => {
     return catalog.filter((tpl) => presentTypes.has(tpl.type));
   }, [catalog, objects]);
 
-  const statuses: FloorplanObjectStatus[] = [
-    "normal",
-    "warning",
-    "critical",
-    "offline",
-  ];
-
   return (
-    <VStack
-      bg={"bg.body/90"}
-      backdropFilter={"blur(8px)"}
-      border={"1px solid"}
-      borderColor={"border.subtle"}
+    <Collapsible.Root
+      opened={!collapsed}
+      onOpenChange={(d) => setCollapsed(!d.open)}
+      layerStyle={"glass"}
       rounded={theme.radii.container}
       p={2.5}
-      gap={2}
       maxW={"240px"}
-      shadow={"sm"}
     >
-      <HStack
-        justify={"space-between"}
-        align={"center"}
-        cursor={"pointer"}
-        gap={2}
-        onClick={() => setCollapsed((v) => !v)}
-      >
-        <P fontSize={"xs"} fontWeight={"semibold"}>
-          {t["floorplan.legend"]()}
-        </P>
-        <AppIcon icon={collapsed ? CaretUpIcon : CaretDownIcon} />
-      </HStack>
+      <Collapsible.Trigger>
+        <HStack
+          justify={"space-between"}
+          align={"center"}
+          cursor={"pointer"}
+          gap={2}
+          w={"full"}
+        >
+          <P fontSize={"xs"} fontWeight={"semibold"}>
+            {t["floorplan.legend"]()}
+          </P>
+          <AppIcon icon={collapsed ? CaretUpIcon : CaretDownIcon} />
+        </HStack>
+      </Collapsible.Trigger>
 
-      {!collapsed && (
-        <VStack gap={2}>
+      <Collapsible.Content>
+        <VStack gap={2} pt={2}>
           <VStack gap={1}>
-            <P fontSize={"2xs"} color={"fg.subtle"} fontWeight={"semibold"}>
-              {t["floorplan.legend_types"]()}
-            </P>
             {visibleCatalog.map((tpl) => {
               const isHidden = Boolean(hiddenTypes[tpl.type]);
               return (
@@ -247,35 +246,28 @@ export const FloorplanLegend = (props: FloorplanLegendProps) => {
             })}
           </VStack>
 
-          {colorBy === "status" && (
-            <VStack
-              gap={1}
-              pt={1.5}
-              borderTop={"1px solid"}
-              borderColor={"border.subtle"}
-            >
-              <P fontSize={"2xs"} color={"fg.subtle"} fontWeight={"semibold"}>
-                {t["floorplan.legend_status"]()}
-              </P>
-              <HStack gap={2} wrap={"wrap"}>
-                {statuses.map((st) => (
-                  <HStack key={st} gap={1} align={"center"}>
-                    <Box
-                      w={"8px"}
-                      h={"8px"}
-                      rounded={"full"}
-                      bg={STATUS_COLORS_HEX[st]}
-                    />
-                    <P fontSize={"2xs"} color={"fg.muted"}>
-                      {STATUS_LABELS[st]}
-                    </P>
-                  </HStack>
-                ))}
-              </HStack>
+          <VStack
+            gap={1}
+            pt={1.5}
+            borderTop={"1px solid"}
+            borderColor={"border.subtle"}
+          >
+            <P fontSize={"2xs"} color={"fg.subtle"} fontWeight={"semibold"}>
+              {t["floorplan.tab_structure"]().toUpperCase()}
+            </P>
+            <VStack gap={1}>
+              {STRUCTURE_SSOT_LIST.map((entry) => (
+                <HStack key={entry.key} gap={2} align={"center"}>
+                  <StructureLegendMark legend={entry.legend} size={12} />
+                  <P fontSize={"xs"} lineClamp={1} noTooltip={true}>
+                    {entry.getLabel()}
+                  </P>
+                </HStack>
+              ))}
             </VStack>
-          )}
+          </VStack>
         </VStack>
-      )}
-    </VStack>
+      </Collapsible.Content>
+    </Collapsible.Root>
   );
 };
