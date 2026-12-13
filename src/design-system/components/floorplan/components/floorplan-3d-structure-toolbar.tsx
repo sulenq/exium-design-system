@@ -125,7 +125,7 @@ export const Floorplan3DStructureToolbar = (
             w={"64px"}
             min={0.2}
             max={10}
-            step={0.25}
+            step={0.1}
             value={String(
               selectedBlock.height ?? STANDARD_DECORATIVE_BLOCK_HEIGHT,
             )}
