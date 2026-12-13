@@ -2496,7 +2496,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         display={"flex"}
         alignItems={"center"}
         justifyContent={"center"}
-        bg={"bg.subtle"}
+        bg={"an2"}
         rounded={theme.radii.container}
         p={6}
       >
@@ -2513,7 +2513,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       w={"full"}
       h={"full"}
       overflow={"hidden"}
-      bg={"bg.subtle"}
+      bg={"an2"}
       rounded={theme.radii.container}
     >
       <Box ref={mountRef} w={"full"} h={"full"} />
