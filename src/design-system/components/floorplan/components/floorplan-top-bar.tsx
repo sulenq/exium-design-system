@@ -11,7 +11,6 @@ import {
   HStack,
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
-import { Group } from "@/design-system/components/layout/group/group";
 import { Separator } from "@/design-system/components/layout/separator/separator";
 import { Popover } from "@/design-system/components/overlay/popover/popover";
 import { Tooltip } from "@/design-system/components/overlay/tooltip/tooltip";
@@ -100,27 +99,25 @@ export const FloorplanTopBar = (props: FloorplanTopBarProps) => {
         />
 
         {/* Floor stepper */}
-        <Group gap={1} attached>
-          <IconButton
-            size={"xs"}
-            aria-label={t["floorplan.floor_prev"]()}
-            tooltip={t["floorplan.floor_prev"]()}
-            disabled={activeFloorIndex <= 0}
-            onClick={() => onSelectFloor(sortedFloors[activeFloorIndex - 1].id)}
-          >
-            <AppIcon icon={CaretDownIcon} />
-          </IconButton>
+        <IconButton
+          size={"xs"}
+          aria-label={t["floorplan.floor_prev"]()}
+          tooltip={t["floorplan.floor_prev"]()}
+          disabled={activeFloorIndex <= 0}
+          onClick={() => onSelectFloor(sortedFloors[activeFloorIndex - 1].id)}
+        >
+          <AppIcon icon={CaretDownIcon} />
+        </IconButton>
 
-          <IconButton
-            size={"xs"}
-            aria-label={t["floorplan.floor_next"]()}
-            tooltip={t["floorplan.floor_next"]()}
-            disabled={activeFloorIndex >= sortedFloors.length - 1}
-            onClick={() => onSelectFloor(sortedFloors[activeFloorIndex + 1].id)}
-          >
-            <AppIcon icon={CaretUpIcon} />
-          </IconButton>
-        </Group>
+        <IconButton
+          size={"xs"}
+          aria-label={t["floorplan.floor_next"]()}
+          tooltip={t["floorplan.floor_next"]()}
+          disabled={activeFloorIndex >= sortedFloors.length - 1}
+          onClick={() => onSelectFloor(sortedFloors[activeFloorIndex + 1].id)}
+        >
+          <AppIcon icon={CaretUpIcon} />
+        </IconButton>
 
         {/* Floor manager */}
         {editableStructure && (
