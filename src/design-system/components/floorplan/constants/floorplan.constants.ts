@@ -19,7 +19,7 @@ export const DEFAULT_DOOR_WIDTH = 1.0;
 /** Window height is locked to 1/2 door height (1.10m), top-aligned at 2.20m. */
 export const STANDARD_WINDOW_HEIGHT = 1.1;
 export const STANDARD_WINDOW_SILL_HEIGHT = 1.1;
-export const DEFAULT_WINDOW_WIDTH = 1.6;
+export const DEFAULT_WINDOW_WIDTH = 1.5;
 
 export const MIN_SEGMENT_LENGTH = 0.5;
 export const MIN_STAIR_LENGTH = 0.5;
