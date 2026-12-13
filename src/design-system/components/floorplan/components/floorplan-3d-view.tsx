@@ -615,7 +615,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     };
 
     let drawingStructure: {
-      kind: "wall" | "fence";
+      kind: "wall" | "fence" | "glass-wall";
       x1: number;
       z1: number;
       x2: number;
@@ -1853,7 +1853,11 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         cur.activeTool !== "select" &&
         cur.onFloorChange
       ) {
-        if (cur.activeTool === "wall" || cur.activeTool === "fence") {
+        if (
+          cur.activeTool === "wall" ||
+          cur.activeTool === "fence" ||
+          cur.activeTool === "glass-wall"
+        ) {
           const pt = raycastFloorPt(e);
           if (!pt) return;
           if (!drawingStructure) {
@@ -2608,7 +2612,9 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             <P fontSize={"xs"} fontWeight={"medium"}>
               {activeTool === "floor" || activeTool === "wall-box"
                 ? t["floorplan.draw_polygon_hint"]()
-                : activeTool === "wall" || activeTool === "fence"
+                : activeTool === "wall" ||
+                    activeTool === "fence" ||
+                    activeTool === "glass-wall"
                   ? t["floorplan.draw_hint_2d"]()
                   : t["floorplan.placement_hint"]({
                       label: STRUCTURE_SSOT_REGISTRY[activeTool].getLabel(),
@@ -2667,6 +2673,22 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
                     ...activeFloor,
                     labels: (activeFloor.labels ?? []).map((l) =>
                       l.id === nextLabel.id ? nextLabel : l,
+                    ),
+                  });
+                }}
+                onUpdateOpening={(nextOpening, segmentId) => {
+                  if (!onFloorChange || !activeFloor) return;
+                  onFloorChange({
+                    ...activeFloor,
+                    segments: activeFloor.segments.map((s) =>
+                      s.id === segmentId
+                        ? {
+                            ...s,
+                            openings: (s.openings ?? []).map((o) =>
+                              o.id === nextOpening.id ? nextOpening : o,
+                            ),
+                          }
+                        : s,
                     ),
                   });
                 }}

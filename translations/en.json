@@ -543,6 +543,7 @@
     "tool_select": "Select",
     "tool_wall": "Wall",
     "tool_wall_box": "Wall (Polygon)",
+    "tool_glass_wall": "Glass Wall",
     "tool_floor": "Floor (Polygon)",
     "tool_door": "Door",
     "tool_window": "Window",

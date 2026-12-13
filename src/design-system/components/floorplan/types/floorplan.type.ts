@@ -12,6 +12,7 @@ export type Floorplan2DTool =
   | "floor"
   | "wall"
   | "wall-box"
+  | "glass-wall"
   | "door"
   | "window"
   | "fence"
@@ -29,7 +30,7 @@ export type WallBoxSize = {
   depth: number;
 };
 
-export type StructureSegmentKind = "wall" | "fence";
+export type StructureSegmentKind = "wall" | "fence" | "glass-wall";
 export type WallOpeningKind = "door" | "window";
 
 export type WallOpening2D = {
@@ -465,6 +466,7 @@ export type Floorplan3DStructureToolbarProps = {
   onUpdateStair: (nextStair: FloorStair2D) => void;
   onUpdateBlock?: (nextBlock: FloorDecorativeBlock2D) => void;
   onUpdateLabel?: (nextLabel: FloorRoomLabel2D) => void;
+  onUpdateOpening?: (nextOpening: WallOpening2D, segmentId: string) => void;
   onDelete: () => void;
   onClose: () => void;
 };
@@ -488,6 +490,7 @@ export type StructureToolKey = Exclude<Floorplan2DTool, "select">;
 export type StructureLegendShape =
   | "floor"
   | "line"
+  | "glass-wall"
   | "dashed-line"
   | "box"
   | "door"

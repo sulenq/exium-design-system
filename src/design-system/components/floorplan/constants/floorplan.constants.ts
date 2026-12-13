@@ -14,7 +14,7 @@ export const STANDARD_FENCE_THICKNESS = 0.12;
 export const STANDARD_DECORATIVE_BLOCK_HEIGHT = 1.0;
 
 export const STANDARD_DOOR_HEIGHT = 2.2;
-export const DEFAULT_DOOR_WIDTH = 1.2;
+export const DEFAULT_DOOR_WIDTH = 1.0;
 
 /** Window height is locked to 1/2 door height (1.10m), top-aligned at 2.20m. */
 export const STANDARD_WINDOW_HEIGHT = 1.1;

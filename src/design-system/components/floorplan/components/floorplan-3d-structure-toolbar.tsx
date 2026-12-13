@@ -1,7 +1,11 @@
 // src/design-system/components/floorplan/components/floorplan-3d-structure-toolbar.tsx
 
 import { IconButton } from "@/design-system/components/button/button/button";
-import { STANDARD_DECORATIVE_BLOCK_HEIGHT } from "@/design-system/components/floorplan/constants/floorplan.constants";
+import {
+  DEFAULT_DOOR_WIDTH,
+  DEFAULT_WINDOW_WIDTH,
+  STANDARD_DECORATIVE_BLOCK_HEIGHT,
+} from "@/design-system/components/floorplan/constants/floorplan.constants";
 import { STRUCTURE_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/structure-ssot.registry";
 import type { Floorplan3DStructureToolbarProps } from "@/design-system/components/floorplan/types/floorplan.type";
 import {
@@ -33,6 +37,7 @@ export const Floorplan3DStructureToolbar = (
     onUpdateStair,
     onUpdateBlock,
     onUpdateLabel,
+    onUpdateOpening,
     onDelete,
     onClose,
   } = props;
@@ -76,7 +81,9 @@ export const Floorplan3DStructureToolbar = (
         : STRUCTURE_SSOT_REGISTRY.window.getLabel()
       : selectedSegment?.kind === "fence"
         ? STRUCTURE_SSOT_REGISTRY.fence.getLabel()
-        : STRUCTURE_SSOT_REGISTRY.wall.getLabel();
+        : selectedSegment?.kind === "glass-wall"
+          ? STRUCTURE_SSOT_REGISTRY["glass-wall"].getLabel()
+          : STRUCTURE_SSOT_REGISTRY.wall.getLabel();
 
   return (
     <HStack
@@ -110,6 +117,36 @@ export const Floorplan3DStructureToolbar = (
         </HStack>
       )}
 
+      {selectedOpening && onUpdateOpening && (
+        <HStack gap={1} align={"center"} px={1}>
+          <P fontSize={"xs"} color={"fg.muted"}>
+            {t["floorplan.dim_width"]()}
+          </P>
+          <NumberInput
+            size={"xs"}
+            w={"76px"}
+            min={0.5}
+            max={5}
+            step={0.1}
+            value={String(
+              selectedOpening.opening.width ??
+                (selectedOpening.opening.kind === "door"
+                  ? DEFAULT_DOOR_WIDTH
+                  : DEFAULT_WINDOW_WIDTH),
+            )}
+            onValueChange={(d) => {
+              const val = Number(d.value);
+              if (Number.isFinite(val) && val >= 0.5) {
+                onUpdateOpening(
+                  { ...selectedOpening.opening, width: val },
+                  selectedOpening.segmentId,
+                );
+              }
+            }}
+          />
+        </HStack>
+      )}
+
       {selectedBlock && onUpdateBlock && (
         <HStack gap={1} align={"center"} px={1}>
           <P fontSize={"xs"} color={"fg.muted"}>
@@ -117,7 +154,7 @@ export const Floorplan3DStructureToolbar = (
           </P>
           <NumberInput
             size={"xs"}
-            w={"64px"}
+            w={"76px"}
             min={0.5}
             max={20}
             step={0.5}
@@ -134,7 +171,7 @@ export const Floorplan3DStructureToolbar = (
           </P>
           <NumberInput
             size={"xs"}
-            w={"64px"}
+            w={"76px"}
             min={0.5}
             max={20}
             step={0.5}
@@ -193,7 +230,7 @@ export const Floorplan3DStructureToolbar = (
               </P>
               <NumberInput
                 size={"xs"}
-                w={"64px"}
+                w={"76px"}
                 min={1}
                 max={20}
                 step={0.5}
@@ -219,7 +256,7 @@ export const Floorplan3DStructureToolbar = (
               </P>
               <NumberInput
                 size={"xs"}
-                w={"60px"}
+                w={"76px"}
                 min={1}
                 max={20}
                 step={0.5}
@@ -238,7 +275,7 @@ export const Floorplan3DStructureToolbar = (
               </P>
               <NumberInput
                 size={"xs"}
-                w={"60px"}
+                w={"76px"}
                 min={1}
                 max={20}
                 step={0.5}

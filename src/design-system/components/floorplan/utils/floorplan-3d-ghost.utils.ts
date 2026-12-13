@@ -176,7 +176,7 @@ export function raycastStructureFromMeshes(
 }
 
 export function buildSegmentDrawGhostGroup(params: {
-  kind: "wall" | "fence";
+  kind: "wall" | "fence" | "glass-wall";
   x1: number;
   z1: number;
   x2: number;

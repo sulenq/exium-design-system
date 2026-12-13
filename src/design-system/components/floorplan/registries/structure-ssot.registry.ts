@@ -72,6 +72,17 @@ export const STRUCTURE_SSOT_REGISTRY: Record<
       strokeWidth: 0.24,
     },
   },
+  "glass-wall": {
+    key: "glass-wall",
+    getLabel: () => t["floorplan.tool_glass_wall"](),
+    icon: WallIcon,
+    interaction: "draw",
+    legend: {
+      shape: "glass-wall",
+      color: STRUCTURE_2D_COLORS.glassWall,
+      strokeWidth: 0.2,
+    },
+  },
   fence: {
     key: "fence",
     getLabel: () => t["floorplan.tool_fence"](),
