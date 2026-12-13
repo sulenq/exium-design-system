@@ -13,6 +13,7 @@ import { t } from "@/shared/libs/i18n";
 import { Floorplan3DStructureToolbar } from "@/design-system/components/floorplan/components/floorplan-3d-structure-toolbar";
 import { FloorplanCompass } from "@/design-system/components/floorplan/components/floorplan-compass";
 import { FloorplanLegend } from "@/design-system/components/floorplan/components/floorplan-legend";
+import { STRUCTURE_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/structure-ssot.registry";
 import {
   DEFAULT_DOOR_WIDTH,
   DEFAULT_STAIR_WIDTH,
@@ -140,6 +141,8 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     legendColorBy,
     blueprintUrl,
     onSelectObject,
+    selectedStructure = null,
+    onSelectStructure,
     onFloorChange,
     onPlaceObject,
     onMoveObject,
@@ -224,8 +227,9 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     null,
   );
   const [hiddenTypes, setHiddenTypes] = useState<Record<string, boolean>>({});
-  const [selectedStructureId, setSelectedStructureId] =
-    useState<SelectedStructureItem | null>(null);
+  const selectedStructureId = selectedStructure;
+  const setSelectedStructureId = (item: SelectedStructureItem | null) =>
+    onSelectStructure?.(item);
   const [panZoom, setPanZoom] = useState({ panX: 0, panZ: 0, zoom: 1 });
   const baseViewRef = useRef({ baseViewW: 21, baseViewH: 17 });
   const panDragRef = useRef<{
@@ -247,6 +251,9 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
 
   const isStructureTool =
     editableStructure &&
+    !isHammerMode &&
+    !isMoveBuildingMode &&
+    !activePlacementType &&
     (activeTool === "floor" ||
       activeTool === "wall" ||
       activeTool === "wall-box" ||
@@ -911,28 +918,26 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
 
     const blockKindToPlace = toolToBlockKind(activeTool);
     if (editableStructure && blockKindToPlace) {
-      const { nextFloor, block } = appendBlockToFloor(
+      const { nextFloor } = appendBlockToFloor(
         floor,
         blockKindToPlace,
         raw.x,
         raw.z,
       );
       onFloorChange(nextFloor);
-      setSelectedStructureId({ kind: "block", id: block.id });
       return;
     }
 
     const stairShapeToPlace = toolToStairShape(activeTool);
     if (editableStructure && stairShapeToPlace) {
       const snapped = snapStructurePoint(raw.x, raw.z);
-      const { nextFloor, stair } = appendStairToFloor(
+      const { nextFloor } = appendStairToFloor(
         floor,
         stairShapeToPlace,
         snapped.x,
         snapped.z,
       );
       onFloorChange(nextFloor);
-      setSelectedStructureId({ kind: "stair", id: stair.id });
       setStairDraftPoints([]);
       return;
     }
@@ -2086,28 +2091,44 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           </Box>
         )}
 
-        {(activePlacementType || isStructureTool) && (
-          <Box
-            bg={"blue.600"}
-            color={"white"}
-            rounded={"md"}
-            px={2.5}
-            py={1}
-            pointerEvents={"none"}
-          >
-            <P fontSize={"xs"} fontWeight={"medium"}>
-              {activePlacementType
-                ? t["floorplan.placement_hint_2d"]({
-                    label: activePlacementType,
-                  })
-                : isPolygonTool
-                  ? t["floorplan.draw_polygon_hint"]()
-                  : t["floorplan.draw_hint_2d"]()}
-            </P>
-          </Box>
-        )}
+        {!isMoveBuildingMode &&
+          !isHammerMode &&
+          ((editableObjects && Boolean(activePlacementType)) ||
+            isStructureTool) && (
+            <Box
+              bg={"blue.600"}
+              color={"white"}
+              rounded={"md"}
+              px={2.5}
+              py={1}
+              pointerEvents={"none"}
+            >
+              <P fontSize={"xs"} fontWeight={"medium"}>
+                {activePlacementType
+                  ? t["floorplan.placement_hint_2d"]({
+                      label:
+                        templateMap.get(activePlacementType)?.label ??
+                        activePlacementType,
+                    })
+                  : isPolygonTool
+                    ? t["floorplan.draw_polygon_hint"]()
+                    : activeTool === "wall" || activeTool === "fence"
+                      ? t["floorplan.draw_hint_2d"]()
+                      : activeTool !== "select"
+                        ? t["floorplan.placement_hint_2d"]({
+                            label: STRUCTURE_SSOT_REGISTRY[activeTool].getLabel(),
+                          })
+                        : t["floorplan.draw_hint_2d"]()}
+              </P>
+            </Box>
+          )}
 
-        {editableStructure && selectedStructureId && (
+        {!isMoveBuildingMode &&
+          !isHammerMode &&
+          !activePlacementType &&
+          !isStructureTool &&
+          editableStructure &&
+          selectedStructureId && (
           <Box pointerEvents={"auto"}>
             <Floorplan3DStructureToolbar
               selectedSegment={selectedSegment}

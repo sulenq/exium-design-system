@@ -287,6 +287,8 @@ export type Floorplan2DViewProps = {
   stairwellHoles?: FloorStair2D[];
   blueprintUrl?: string | null;
   onSelectObject: (objectId: string | null) => void;
+  selectedStructure?: SelectedStructureItem | null;
+  onSelectStructure?: (item: SelectedStructureItem | null) => void;
   onFloorChange: (nextFloor: FloorPlanData) => void;
   onPlaceObject: (type: string, coords: { x: number; z: number }) => void;
   onMoveObject: (objectId: string, coords: { x: number; z: number }) => void;
@@ -324,6 +326,8 @@ export type Floorplan3DViewProps = {
   onFloorChange?: (nextFloor: FloorPlanData) => void;
   activeTool?: Floorplan2DTool;
   onSelectTool?: (tool: Floorplan2DTool) => void;
+  selectedStructure?: SelectedStructureItem | null;
+  onSelectStructure?: (item: SelectedStructureItem | null) => void;
   openingWidth?: number;
   northAngleDeg?: number;
   onNorthAngleChange?: (nextDeg: number) => void;
@@ -529,6 +533,8 @@ export type FloorplanContextValue = {
   setIsHammerMode: (next: boolean) => void;
   isMoveBuildingMode: boolean;
   setIsMoveBuildingMode: (next: boolean) => void;
+  selectedStructure: SelectedStructureItem | null;
+  setSelectedStructure: (item: SelectedStructureItem | null) => void;
   handleMoveBuilding: (dx: number, dz: number) => void;
   lotSize: WallBoxSize;
   handleLotSizeChange: (width: number, depth: number) => void;

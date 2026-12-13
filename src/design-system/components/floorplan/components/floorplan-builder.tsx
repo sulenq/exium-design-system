@@ -109,6 +109,8 @@ const FloorplanBuilderContent = (props: { height: string | number }) => {
                 floorplanContext.floors,
               )}
               onSelectObject={floorplanContext.selectObject}
+              selectedStructure={floorplanContext.selectedStructure}
+              onSelectStructure={floorplanContext.setSelectedStructure}
               onFloorChange={floorplanContext.handleFloorChange}
               onPlaceObject={floorplanContext.handlePlaceObject2D}
               onMoveObject={floorplanContext.handleMoveObject2D}
@@ -155,6 +157,8 @@ const FloorplanBuilderContent = (props: { height: string | number }) => {
               onFloorChange={floorplanContext.handleFloorChange}
               activeTool={floorplanContext.activeTool}
               onSelectTool={floorplanContext.setActiveTool}
+              selectedStructure={floorplanContext.selectedStructure}
+              onSelectStructure={floorplanContext.setSelectedStructure}
               openingWidth={floorplanContext.openingWidth}
               northAngleDeg={floorplanContext.northAngleDeg}
               onNorthAngleChange={floorplanContext.setNorthAngleDeg}
@@ -173,7 +177,8 @@ const FloorplanBuilderContent = (props: { height: string | number }) => {
           {/* Floating Selection Mini-Toolbar */}
           {floorplanContext.editableObjects &&
             floorplanContext.selectedObject &&
-            !floorplanContext.activePlacementType && (
+            !floorplanContext.activePlacementType &&
+            !floorplanContext.isMoveBuildingMode && (
               <Box pos={"absolute"} top={3} right={3} zIndex={15}>
                 <FloorplanObjectToolbar
                   object={floorplanContext.selectedObject}

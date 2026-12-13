@@ -15,6 +15,7 @@ import type {
   FloorplanObjectTemplate,
   FloorplanViewMode,
   PlacedFloorplanObject,
+  SelectedStructureItem,
   SnapSurfaceResult,
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import { translateBuilding } from "@/design-system/components/floorplan/utils/floorplan-building.utils";
@@ -83,6 +84,8 @@ export const FloorplanContextProvider = (
   const [northAngleDeg, setNorthAngleDeg] = useState(0);
   const [isHammerMode, setIsHammerMode] = useState(false);
   const [isMoveBuildingMode, setIsMoveBuildingMode] = useState(false);
+  const [selectedStructure, setSelectedStructureState] =
+    useState<SelectedStructureItem | null>(null);
   const [undoStack, setUndoStack] = useState<FloorplanHistorySnapshot[]>([]);
   const [redoStack, setRedoStack] = useState<FloorplanHistorySnapshot[]>([]);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -176,18 +179,69 @@ export const FloorplanContextProvider = (
   const selectObject = (id: string | null) => {
     if (controlledSelectedId === undefined) setInternalSelectedId(id);
     onSelectedObjectChange?.(id);
+    if (id) {
+      setSelectedStructureState(null);
+    }
+  };
+
+  const setSelectedStructure = (item: SelectedStructureItem | null) => {
+    setSelectedStructureState(item);
+    if (item) {
+      if (controlledSelectedId === undefined) setInternalSelectedId(null);
+      onSelectedObjectChange?.(null);
+    }
+  };
+
+  const handleSetActiveTool = (tool: Floorplan2DTool) => {
+    setActiveTool(tool);
+    setSelectedStructureState(null);
+    if (tool !== "select") {
+      selectObject(null);
+    }
+  };
+
+  const handleSetActivePlacementType = (type: string | null) => {
+    setActivePlacementType(type);
+    setSelectedStructureState(null);
+    if (type) {
+      selectObject(null);
+    }
+  };
+
+  const handleSetPaletteTab = (tab: "objects" | "structure") => {
+    setPaletteTab(tab);
+    setSelectedStructureState(null);
+    selectObject(null);
+  };
+
+  const handleSetIsHammerMode = (next: boolean) => {
+    setIsHammerMode(next);
+    if (next) {
+      setSelectedStructureState(null);
+      selectObject(null);
+    }
+  };
+
+  const handleSetIsMoveBuildingMode = (next: boolean) => {
+    setIsMoveBuildingMode(next);
+    if (next) {
+      setSelectedStructureState(null);
+      selectObject(null);
+    }
   };
 
   const selectFloor = (id: string) => {
     if (controlledFloorId === undefined) setInternalFloorId(id);
     onActiveFloorChange?.(id);
     selectObject(null);
+    setSelectedStructureState(null);
   };
 
   const toggleViewOnly = (next: boolean) => {
     if (next) {
       setIsHammerMode(false);
       setIsMoveBuildingMode(false);
+      setSelectedStructureState(null);
     }
     if (controlledViewOnly === undefined) setInternalViewOnly(next);
     onViewOnlyChange?.(next);
@@ -226,7 +280,6 @@ export const FloorplanContextProvider = (
   const handlePlaceObject3D = (
     type: string,
     snap: SnapSurfaceResult,
-    keepPlacementMode = false,
   ) => {
     if (!activeFloor) return;
     const tpl = templateMap.get(type);
@@ -243,10 +296,6 @@ export const FloorplanContextProvider = (
       status: "normal",
     };
     commitObjects([...objects, nextObj]);
-    selectObject(nextObj.id);
-    if (!keepPlacementMode) {
-      setActivePlacementType(null);
-    }
   };
 
   const handlePlaceObject2D = (
@@ -265,7 +314,7 @@ export const FloorplanContextProvider = (
       stairwellHoles: getStairwellHolesForFloor(activeFloor, floors),
     });
     if (!snap.valid) return;
-    handlePlaceObject3D(type, snap, false);
+    handlePlaceObject3D(type, snap);
   };
 
   const handleMoveObject3D = (
@@ -386,6 +435,7 @@ export const FloorplanContextProvider = (
         setIsMoveBuildingMode(false);
         setActivePlacementType(null);
         setActiveTool("select");
+        setSelectedStructureState(null);
         if (controlledSelectedId === undefined) setInternalSelectedId(null);
         onSelectedObjectChange?.(null);
       } else if (
@@ -461,15 +511,17 @@ export const FloorplanContextProvider = (
     viewMode,
     setViewMode,
     paletteTab,
-    setPaletteTab,
+    setPaletteTab: handleSetPaletteTab,
     activeTool,
-    setActiveTool,
+    setActiveTool: handleSetActiveTool,
     activePlacementType,
-    setActivePlacementType,
+    setActivePlacementType: handleSetActivePlacementType,
     isHammerMode: isHammerMode && !isViewOnly,
-    setIsHammerMode,
+    setIsHammerMode: handleSetIsHammerMode,
     isMoveBuildingMode: isMoveBuildingMode && !isViewOnly,
-    setIsMoveBuildingMode,
+    setIsMoveBuildingMode: handleSetIsMoveBuildingMode,
+    selectedStructure,
+    setSelectedStructure,
     handleMoveBuilding,
     lotSize,
     handleLotSizeChange,
