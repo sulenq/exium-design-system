@@ -30,6 +30,7 @@ import {
   CopyIcon,
 } from "@phosphor-icons/react";
 import { useState } from "react";
+import { useThemeStore } from "@/design-system/stores/theme-store";
 
 const SpecPlayground = (props: {
   render: NonNullable<ComponentDocSpec["renderPlayground"]>;
@@ -41,6 +42,9 @@ const SpecPlayground = (props: {
 };
 
 export const ComponentPlayground = ({ spec }: { spec: ComponentDocSpec }) => {
+  // Stores
+  const { theme } = useThemeStore();
+
   // States
   const [propsState, setPropsState] = useState<Record<string, unknown>>(
     spec.defaultProps,
@@ -115,7 +119,7 @@ export const ComponentPlayground = ({ spec }: { spec: ComponentDocSpec }) => {
       {/* Code Card (Title Code, Import + Live Component Snippet, Dynamic & Clean) */}
       <HStack
         p={1}
-        rounded={"md"}
+        rounded={theme.radii.container}
         bg={"bg.subtle"}
         align={"flex-start"}
         justify={"space-between"}
