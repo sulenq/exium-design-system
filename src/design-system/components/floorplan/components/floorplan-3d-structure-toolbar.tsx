@@ -1,6 +1,7 @@
 // src/design-system/components/floorplan/components/floorplan-3d-structure-toolbar.tsx
 
 import { IconButton } from "@/design-system/components/button/button/button";
+import { STANDARD_DECORATIVE_BLOCK_HEIGHT } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import { STRUCTURE_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/structure-ssot.registry";
 import type { Floorplan3DStructureToolbarProps } from "@/design-system/components/floorplan/types/floorplan.type";
 import {
@@ -113,6 +114,25 @@ export const Floorplan3DStructureToolbar = (
               const val = Number(d.value);
               if (Number.isFinite(val) && val >= 0.5) {
                 onUpdateBlock({ ...selectedBlock, depth: val });
+              }
+            }}
+          />
+          <P fontSize={"xs"} color={"fg.muted"}>
+            {t["floorplan.dim_height"]()}
+          </P>
+          <NumberInput
+            size={"xs"}
+            w={"64px"}
+            min={0.2}
+            max={10}
+            step={0.25}
+            value={String(
+              selectedBlock.height ?? STANDARD_DECORATIVE_BLOCK_HEIGHT,
+            )}
+            onValueChange={(d) => {
+              const val = Number(d.value);
+              if (Number.isFinite(val) && val >= 0.2) {
+                onUpdateBlock({ ...selectedBlock, height: val });
               }
             }}
           />

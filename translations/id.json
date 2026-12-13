@@ -549,6 +549,7 @@
     "tool_stair": "Tangga",
     "dim_width": "Lebar",
     "dim_length": "Panjang",
+    "dim_height": "Tinggi",
     "dimensions": "Dimensi",
     "tab_objects": "Objek",
     "tab_structure": "Struktur",

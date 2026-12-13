@@ -907,7 +907,7 @@ function buildBlockGroupWithMaterials(
   grp.position.set(block.x, 0, block.z);
   grp.rotation.y = block.rotationY;
 
-  const h = STANDARD_DECORATIVE_BLOCK_HEIGHT;
+  const h = Math.max(0.2, block.height ?? STANDARD_DECORATIVE_BLOCK_HEIGHT);
   const w = Math.max(0.3, block.width);
   const d = Math.max(0.3, block.depth);
 

@@ -3,6 +3,7 @@
 import {
   DEFAULT_DOOR_WIDTH,
   DEFAULT_WINDOW_WIDTH,
+  STANDARD_DECORATIVE_BLOCK_HEIGHT,
   STANDARD_FENCE_THICKNESS,
   STANDARD_WALL_THICKNESS,
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
@@ -54,6 +55,7 @@ export function createDefaultBlock(
     z,
     width: kind === "ramp" ? 2.0 : 1.0,
     depth: 1.0,
+    height: STANDARD_DECORATIVE_BLOCK_HEIGHT,
     rotationY: 0,
   };
 }

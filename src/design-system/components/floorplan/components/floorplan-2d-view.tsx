@@ -1135,355 +1135,104 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           ref={buildingGroupRef}
           pointerEvents={isMoveBuildingMode ? "none" : undefined}
         >
-        {/* Custom Floor Slabs */}
-        {effectiveFloorPolygons.map((poly) => (
-          <path
-            key={poly.id}
-            d={floorPolygonToSvgPath(poly)}
-            fillRule={"evenodd"}
-            fill={
-              poly.color || floor.floorColor || STRUCTURE_2D_COLORS.floorFill
-            }
-            stroke={STRUCTURE_2D_COLORS.floor}
-            strokeWidth={0.1}
-            pointerEvents={"none"}
-          />
-        ))}
-
-        {/* Zones */}
-        {(floor.zones ?? []).map((z) => (
-          <g key={z.id} pointerEvents={"none"}>
-            <rect
-              x={z.x - z.width / 2}
-              y={z.z - z.depth / 2}
-              width={z.width}
-              height={z.depth}
-              fill={z.color}
-              fillOpacity={0.12}
-              stroke={z.color}
-              strokeOpacity={0.4}
-              strokeWidth={0.06}
-              strokeDasharray={"0.3 0.2"}
-            />
-            <text
-              x={z.x}
-              y={z.z}
-              textAnchor={"middle"}
-              dominantBaseline={"middle"}
-              fontSize={0.62}
-              fill={"#475569"}
-              fontWeight={600}
-            >
-              {z.name}
-            </text>
-          </g>
-        ))}
-
-        {/* Stairwell holes from floor below (single bounding box with downward arrow) */}
-        {stairwellHoles.map((st) => {
-          const { cx, cz, rotY, w, d } = getStairIndicatorTransform(st);
-          const angleDeg = (-rotY * 180) / Math.PI;
-          return (
-            <g
-              key={`hole-${st.id}`}
-              transform={`translate(${cx}, ${cz}) rotate(${angleDeg})`}
+          {/* Custom Floor Slabs */}
+          {effectiveFloorPolygons.map((poly) => (
+            <path
+              key={poly.id}
+              d={floorPolygonToSvgPath(poly)}
+              fillRule={"evenodd"}
+              fill={
+                poly.color || floor.floorColor || STRUCTURE_2D_COLORS.floorFill
+              }
+              stroke={STRUCTURE_2D_COLORS.floor}
+              strokeWidth={0.1}
               pointerEvents={"none"}
-            >
+            />
+          ))}
+
+          {/* Zones */}
+          {(floor.zones ?? []).map((z) => (
+            <g key={z.id} pointerEvents={"none"}>
               <rect
-                x={-w / 2}
-                y={-d / 2}
-                width={w}
-                height={d}
-                fill={"rgba(100, 116, 139, 0.14)"}
-                stroke={"#64748b"}
-                strokeWidth={0.04}
-                strokeDasharray={"0.14 0.1"}
+                x={z.x - z.width / 2}
+                y={z.z - z.depth / 2}
+                width={z.width}
+                height={z.depth}
+                fill={z.color}
+                fillOpacity={0.12}
+                stroke={z.color}
+                strokeOpacity={0.4}
+                strokeWidth={0.06}
+                strokeDasharray={"0.3 0.2"}
               />
-              <line
-                x1={0}
-                y1={-d * 0.42}
-                x2={0}
-                y2={d * 0.42}
-                stroke={"#64748b"}
-                strokeWidth={0.05}
-              />
-              <polyline
-                points={`-0.18,${d * 0.42 - 0.24} 0,${d * 0.42} 0.18,${d * 0.42 - 0.24}`}
-                fill={"none"}
-                stroke={"#64748b"}
-                strokeWidth={0.05}
-              />
+              <text
+                x={z.x}
+                y={z.z}
+                textAnchor={"middle"}
+                dominantBaseline={"middle"}
+                fontSize={0.62}
+                fill={"#475569"}
+                fontWeight={600}
+              >
+                {z.name}
+              </text>
             </g>
-          );
-        })}
+          ))}
 
-        {/* Decorative structural blocks */}
-        {(floor.blocks ?? []).map((blk) => {
-          const isBeingDragged = blockDragPreview?.id === blk.id;
-          const displayBlock =
-            isBeingDragged && blockDragPreview ? blockDragPreview : blk;
-          const isSel =
-            selectedStructureId?.kind === "block" &&
-            selectedStructureId.id === blk.id;
-          const angleDeg = (-displayBlock.rotationY * 180) / Math.PI;
-          const hw = displayBlock.width / 2;
-          const hd = displayBlock.depth / 2;
-          return (
-            <g
-              key={blk.id}
-              transform={`translate(${displayBlock.x}, ${displayBlock.z}) rotate(${angleDeg})`}
-              opacity={isBeingDragged ? 0.55 : 1}
-              pointerEvents={
-                isHammerMode
-                  ? "auto"
-                  : isStructureTool || activePlacementType
-                    ? "none"
-                    : undefined
-              }
-              style={{
-                cursor: isHammerMode
-                  ? "crosshair"
-                  : editableStructure && activeTool === "select"
-                    ? isSel
-                      ? "grab"
-                      : "pointer"
-                    : undefined,
-              }}
-              onPointerDown={(ev) => {
-                if (
-                  !editableStructure ||
-                  activeTool !== "select" ||
-                  !isSel ||
-                  ev.button !== 0
-                ) {
-                  return;
-                }
-                ev.stopPropagation();
-                panDragRef.current = null;
-                const raw = clientToWorld(ev.clientX, ev.clientY);
-                const snapped = snapStructurePoint(raw.x, raw.z);
-                draggingBlockRef.current = {
-                  block: blk,
-                  startX: snapped.x,
-                  startZ: snapped.z,
-                };
-              }}
-              onClick={(ev) => {
-                if (isHammerMode) {
-                  ev.stopPropagation();
-                  onFloorChange(
-                    deleteStructureFromFloor(floor, {
-                      kind: "block",
-                      id: blk.id,
-                    }),
-                  );
-                  return;
-                }
-                if (!editableStructure || activeTool !== "select") return;
-                ev.stopPropagation();
-                setSelectedStructureId({ kind: "block", id: blk.id });
-              }}
-            >
-              {blk.kind === "cylinder" && (
-                <ellipse
-                  cx={0}
-                  cy={0}
-                  rx={hw}
-                  ry={hd}
-                  fill={"rgba(148, 163, 184, 0.34)"}
-                  stroke={isSel ? "#EA580C" : "var(--chakra-colors-fg-muted)"}
-                  strokeWidth={isSel ? 0.12 : 0.08}
-                />
-              )}
-              {blk.kind === "prism" && (
-                <polygon
-                  points={`0,${-hd} ${hw},${hd} ${-hw},${hd}`}
-                  fill={"rgba(148, 163, 184, 0.34)"}
-                  stroke={isSel ? "#EA580C" : "var(--chakra-colors-fg-muted)"}
-                  strokeWidth={isSel ? 0.12 : 0.08}
-                />
-              )}
-              {(blk.kind === "cube" || blk.kind === "ramp") && (
+          {/* Stairwell holes from floor below (single bounding box with downward arrow) */}
+          {stairwellHoles.map((st) => {
+            const { cx, cz, rotY, w, d } = getStairIndicatorTransform(st);
+            const angleDeg = (-rotY * 180) / Math.PI;
+            return (
+              <g
+                key={`hole-${st.id}`}
+                transform={`translate(${cx}, ${cz}) rotate(${angleDeg})`}
+                pointerEvents={"none"}
+              >
                 <rect
-                  x={-hw}
-                  y={-hd}
-                  width={displayBlock.width}
-                  height={displayBlock.depth}
-                  fill={"rgba(148, 163, 184, 0.34)"}
-                  stroke={isSel ? "#EA580C" : "var(--chakra-colors-fg-muted)"}
-                  strokeWidth={isSel ? 0.12 : 0.08}
+                  x={-w / 2}
+                  y={-d / 2}
+                  width={w}
+                  height={d}
+                  fill={"rgba(100, 116, 139, 0.14)"}
+                  stroke={"#64748b"}
+                  strokeWidth={0.04}
+                  strokeDasharray={"0.14 0.1"}
                 />
-              )}
-              {blk.kind === "ramp" && (
-                <>
-                  <line
-                    x1={-hw * 0.65}
-                    y1={0}
-                    x2={hw * 0.65}
-                    y2={0}
-                    stroke={"var(--chakra-colors-fg-muted)"}
-                    strokeWidth={0.07}
-                  />
-                  <polyline
-                    points={`${hw * 0.65 - 0.22},-0.16 ${hw * 0.65},0 ${hw * 0.65 - 0.22},0.16`}
-                    fill={"none"}
-                    stroke={"var(--chakra-colors-fg-muted)"}
-                    strokeWidth={0.07}
-                  />
-                </>
-              )}
-            </g>
-          );
-        })}
-
-        {/* Stairs */}
-        {(floor.stairs ?? []).map((st) => {
-          const isBeingDragged = stairDragPreview?.id === st.id;
-          const displayStair =
-            isBeingDragged && stairDragPreview ? stairDragPreview : st;
-          const { flights, landings } = decomposeStairParts(displayStair);
-          const isSel =
-            selectedStructureId?.kind === "stair" &&
-            selectedStructureId.id === st.id;
-          return (
-            <g
-              key={st.id}
-              opacity={isBeingDragged ? 0.55 : 1}
-              pointerEvents={
-                isHammerMode
-                  ? "auto"
-                  : isStructureTool || activePlacementType
-                    ? "none"
-                    : undefined
-              }
-              style={{
-                cursor: isHammerMode
-                  ? "crosshair"
-                  : editableStructure && activeTool === "select"
-                    ? isSel
-                      ? "grab"
-                      : "pointer"
-                    : undefined,
-              }}
-              onPointerDown={(ev) => {
-                if (
-                  !editableStructure ||
-                  activeTool !== "select" ||
-                  !isSel ||
-                  ev.button !== 0
-                ) {
-                  return;
-                }
-                ev.stopPropagation();
-                panDragRef.current = null;
-                const raw = clientToWorld(ev.clientX, ev.clientY);
-                const snapped = snapPointToGrid(
-                  raw.x,
-                  raw.z,
-                  STRUCTURE_GRID_SNAP_STEP,
-                );
-                draggingStairRef.current = {
-                  stair: st,
-                  startX: snapped.x,
-                  startZ: snapped.z,
-                };
-              }}
-              onClick={(ev) => {
-                if (isHammerMode) {
-                  ev.stopPropagation();
-                  onFloorChange(
-                    deleteStructureFromFloor(floor, {
-                      kind: "stair",
-                      id: st.id,
-                    }),
-                  );
-                  return;
-                }
-                if (!editableStructure || activeTool !== "select") return;
-                ev.stopPropagation();
-                setSelectedStructureId({ kind: "stair", id: st.id });
-              }}
-            >
-              {flights.map((f, idx) => {
-                const dx = f.x2 - f.x1;
-                const dz = f.z2 - f.z1;
-                const len = Math.hypot(dx, dz);
-                if (len < 0.2) return null;
-                const angle = (Math.atan2(dz, dx) * 180) / Math.PI;
-                return (
-                  <g
-                    key={`stair-flight-${idx}`}
-                    transform={`translate(${f.x1}, ${f.z1}) rotate(${angle})`}
-                  >
-                    <rect
-                      x={0}
-                      y={-DEFAULT_STAIR_WIDTH / 2}
-                      width={len}
-                      height={DEFAULT_STAIR_WIDTH}
-                      fill={"rgba(100, 116, 139, 0.22)"}
-                      stroke={
-                        isSel ? "#EA580C" : "var(--chakra-colors-fg-muted)"
-                      }
-                      strokeWidth={isSel ? 0.12 : 0.08}
-                    />
-                    <line
-                      x1={0.15}
-                      y1={0}
-                      x2={Math.max(0.25, len - 0.2)}
-                      y2={0}
-                      stroke={"var(--chakra-colors-fg-muted)"}
-                      strokeWidth={0.08}
-                    />
-                    <polygon
-                      points={`${len - 0.12},0 ${len - 0.4},-0.2 ${len - 0.4},0.2`}
-                      fill={"var(--chakra-colors-fg-muted)"}
-                    />
-                  </g>
-                );
-              })}
-              {landings.map((l, idx) => (
-                <rect
-                  key={`stair-landing-${idx}`}
-                  transform={`translate(${l.cx}, ${l.cz}) rotate(${l.angleDeg})`}
-                  x={-l.w / 2}
-                  y={-l.d / 2}
-                  width={l.w}
-                  height={l.d}
-                  fill={"rgba(100, 116, 139, 0.22)"}
-                  stroke={isSel ? "#EA580C" : "var(--chakra-colors-fg-muted)"}
-                  strokeWidth={isSel ? 0.12 : 0.08}
+                <line
+                  x1={0}
+                  y1={-d * 0.42}
+                  x2={0}
+                  y2={d * 0.42}
+                  stroke={"#64748b"}
+                  strokeWidth={0.05}
                 />
-              ))}
-            </g>
-          );
-        })}
+                <polyline
+                  points={`-0.18,${d * 0.42 - 0.24} 0,${d * 0.42} 0.18,${d * 0.42 - 0.24}`}
+                  fill={"none"}
+                  stroke={"#64748b"}
+                  strokeWidth={0.05}
+                />
+              </g>
+            );
+          })}
 
-        {/* Walls & Fences */}
-        {floor.segments.map((seg) => {
-          const isFence = seg.kind === "fence";
-          const isSel =
-            selectedStructureId?.kind === "segment" &&
-            selectedStructureId.id === seg.id;
-          const angleDeg =
-            (Math.atan2(seg.z2 - seg.z1, seg.x2 - seg.x1) * 180) / Math.PI;
-
-          return (
-            <g key={seg.id}>
-              <line
-                x1={seg.x1}
-                y1={seg.z1}
-                x2={seg.x2}
-                y2={seg.z2}
-                stroke={
-                  isSel
-                    ? "#EA580C"
-                    : isFence
-                      ? "var(--chakra-colors-fg-subtle)"
-                      : "var(--chakra-colors-fg-muted)"
-                }
-                strokeWidth={isFence ? 0.14 : 0.24}
-                strokeDasharray={isFence ? "0.28 0.2" : undefined}
-                strokeLinecap={"round"}
+          {/* Decorative structural blocks */}
+          {(floor.blocks ?? []).map((blk) => {
+            const isBeingDragged = blockDragPreview?.id === blk.id;
+            const displayBlock =
+              isBeingDragged && blockDragPreview ? blockDragPreview : blk;
+            const isSel =
+              selectedStructureId?.kind === "block" &&
+              selectedStructureId.id === blk.id;
+            const angleDeg = (-displayBlock.rotationY * 180) / Math.PI;
+            const hw = displayBlock.width / 2;
+            const hd = displayBlock.depth / 2;
+            return (
+              <g
+                key={blk.id}
+                transform={`translate(${displayBlock.x}, ${displayBlock.z}) rotate(${angleDeg})`}
+                opacity={isBeingDragged ? 0.55 : 1}
                 pointerEvents={
                   isHammerMode
                     ? "auto"
@@ -1495,329 +1244,166 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                   cursor: isHammerMode
                     ? "crosshair"
                     : editableStructure && activeTool === "select"
-                      ? "grab"
+                      ? isSel
+                        ? "grab"
+                        : "pointer"
                       : undefined,
+                }}
+                onPointerDown={(ev) => {
+                  if (
+                    !editableStructure ||
+                    activeTool !== "select" ||
+                    !isSel ||
+                    ev.button !== 0
+                  ) {
+                    return;
+                  }
+                  ev.stopPropagation();
+                  panDragRef.current = null;
+                  const raw = clientToWorld(ev.clientX, ev.clientY);
+                  const snapped = snapStructurePoint(raw.x, raw.z);
+                  draggingBlockRef.current = {
+                    block: blk,
+                    startX: snapped.x,
+                    startZ: snapped.z,
+                  };
                 }}
                 onClick={(ev) => {
                   if (isHammerMode) {
                     ev.stopPropagation();
                     onFloorChange(
                       deleteStructureFromFloor(floor, {
-                        kind: "segment",
-                        id: seg.id,
+                        kind: "block",
+                        id: blk.id,
                       }),
                     );
                     return;
                   }
                   if (!editableStructure || activeTool !== "select") return;
                   ev.stopPropagation();
-                  setSelectedStructureId({ kind: "segment", id: seg.id });
+                  setSelectedStructureId({ kind: "block", id: blk.id });
                 }}
-              />
-
-              {/* Door & Window openings */}
-              {(seg.openings ?? []).map((op) => {
-                const isOpBeingDragged =
-                  openingDragPreview?.openingId === op.id;
-                if (isOpBeingDragged) return null;
-                const ox = seg.x1 + op.offsetRatio * (seg.x2 - seg.x1);
-                const oz = seg.z1 + op.offsetRatio * (seg.z2 - seg.z1);
-                const isOpSel =
-                  selectedStructureId?.kind === "opening" &&
-                  selectedStructureId.id === op.id;
-
-                return (
-                  <g
-                    key={op.id}
-                    transform={`translate(${ox}, ${oz}) rotate(${angleDeg})`}
-                    pointerEvents={
-                      isHammerMode
-                        ? "auto"
-                        : isStructureTool || activePlacementType
-                          ? "none"
-                          : undefined
-                    }
-                    style={{
-                      cursor: isHammerMode
-                        ? "crosshair"
-                        : editableStructure && activeTool === "select"
-                          ? isOpSel
-                            ? "grab"
-                            : "pointer"
-                          : undefined,
-                    }}
-                    onPointerDown={(ev) => {
-                      if (
-                        !editableStructure ||
-                        activeTool !== "select" ||
-                        !isOpSel ||
-                        ev.button !== 0
-                      ) {
-                        return;
-                      }
-                      ev.stopPropagation();
-                      panDragRef.current = null;
-                      draggingOpeningRef.current = {
-                        kind: op.kind,
-                        openingId: op.id,
-                        origSegId: seg.id,
-                      };
-                    }}
-                    onClick={(ev) => {
-                      if (isHammerMode) {
-                        ev.stopPropagation();
-                        onFloorChange(
-                          deleteStructureFromFloor(floor, {
-                            kind: "opening",
-                            id: op.id,
-                            parentId: seg.id,
-                          }),
-                        );
-                        return;
-                      }
-                      if (!editableStructure || activeTool !== "select") return;
-                      ev.stopPropagation();
-                      setSelectedStructureId({
-                        kind: "opening",
-                        id: op.id,
-                        parentId: seg.id,
-                      });
-                    }}
-                  >
-                    <rect
-                      x={
-                        -(op.kind === "door"
-                          ? DEFAULT_DOOR_WIDTH
-                          : DEFAULT_WINDOW_WIDTH) / 2
-                      }
-                      y={-0.16}
-                      width={
-                        op.kind === "door"
-                          ? DEFAULT_DOOR_WIDTH
-                          : DEFAULT_WINDOW_WIDTH
-                      }
-                      height={0.32}
-                      fill={
-                        op.kind === "door"
-                          ? STRUCTURE_2D_COLORS.doorFill
-                          : STRUCTURE_2D_COLORS.windowFill
-                      }
-                      stroke={
-                        isOpSel ? "#EA580C" : STRUCTURE_2D_COLORS.printWall
-                      }
-                      strokeWidth={isOpSel ? 0.1 : 0.05}
-                      rx={0.04}
-                    />
-                  </g>
-                );
-              })}
-            </g>
-          );
-        })}
-
-        {/* Dragged opening ghost preview in 2D */}
-        {openingDragPreview && (
-          <g
-            transform={`translate(${openingDragPreview.x}, ${openingDragPreview.z}) rotate(${openingDragPreview.angleDeg})`}
-            pointerEvents={"none"}
-            opacity={0.65}
-          >
-            <rect
-              x={
-                -(openingDragPreview.kind === "door"
-                  ? DEFAULT_DOOR_WIDTH
-                  : DEFAULT_WINDOW_WIDTH) / 2
-              }
-              y={-0.16}
-              width={
-                openingDragPreview.kind === "door"
-                  ? DEFAULT_DOOR_WIDTH
-                  : DEFAULT_WINDOW_WIDTH
-              }
-              height={0.32}
-              fill={openingDragPreview.kind === "door" ? "#FB923C" : "#38BDF8"}
-              stroke={"#EA580C"}
-              strokeWidth={0.1}
-              rx={0.04}
-            />
-          </g>
-        )}
-
-        {/* Draft line preview for wall/fence/stair */}
-        {stairDraftPoints.length > 0 && activeTool === "stair" && (
-          <polyline
-            points={[...stairDraftPoints, ...(hoverPt ? [hoverPt] : [])]
-              .map((p) => `${p.x},${p.z}`)
-              .join(" ")}
-            fill={"none"}
-            stroke={"#2563eb"}
-            strokeWidth={1.0}
-            strokeOpacity={0.35}
-            strokeLinecap={"round"}
-            strokeLinejoin={"round"}
-          />
-        )}
-
-        {draftStart && hoverPt && isStructureTool && (
-          <g pointerEvents={"none"}>
-            <line
-              x1={draftStart.x}
-              y1={draftStart.z}
-              x2={hoverPt.x}
-              y2={hoverPt.z}
-              stroke={"#EA580C"}
-              strokeWidth={0.14}
-              strokeDasharray={"0.25 0.2"}
-            />
-            <circle
-              cx={draftStart.x}
-              cy={draftStart.z}
-              r={0.22}
-              fill={"#EA580C"}
-            />
-            <circle cx={hoverPt.x} cy={hoverPt.z} r={0.18} fill={"#EA580C"} />
-            <g
-              transform={`translate(${(draftStart.x + hoverPt.x) / 2}, ${(draftStart.z + hoverPt.z) / 2 - 10 * (viewW / 800)}) scale(${viewW / 800})`}
-            >
-              <text
-                x={0}
-                y={0}
-                textAnchor={"middle"}
-                fontSize={14}
-                fill={"#EA580C"}
-                fontWeight={700}
               >
-                {`${draftLength.toFixed(1)}m`}
-              </text>
-            </g>
-          </g>
-        )}
-
-        {/* Opening hover preview */}
-        {openingPreview && (
-          <g
-            transform={`translate(${openingPreview.x}, ${openingPreview.z}) rotate(${openingPreview.angleDeg})`}
-            pointerEvents={"none"}
-          >
-            <rect
-              x={-activeOpeningWidth / 2}
-              y={-0.18}
-              width={activeOpeningWidth}
-              height={0.36}
-              fill={openingPreview.valid ? "#22C55E" : "#EF4444"}
-              fillOpacity={0.75}
-              rx={0.05}
-            />
-          </g>
-        )}
-
-        {/* Custom Floor / Wall Polygon Draft Preview */}
-        {isStructureTool && isPolygonTool && polygonDraft.length > 0 && (
-          <g pointerEvents={"none"}>
-            {polygonDraft.length >= 2 && (
-              <polygon
-                points={[...polygonDraft, ...(hoverPt ? [hoverPt] : [])]
-                  .map((p) => `${p.x},${p.z}`)
-                  .join(" ")}
-                fill={
-                  activeTool === "wall-box"
-                    ? "rgba(34, 197, 94, 0.06)"
-                    : "rgba(34, 197, 94, 0.16)"
-                }
-                stroke={"#22C55E"}
-                strokeWidth={activeTool === "wall-box" ? 0.22 : 0.1}
-                strokeDasharray={activeTool === "wall-box" ? undefined : "0.25 0.15"}
-              />
-            )}
-            {polygonDraft.length === 1 && hoverPt && (
-              <line
-                x1={polygonDraft[0].x}
-                y1={polygonDraft[0].z}
-                x2={hoverPt.x}
-                y2={hoverPt.z}
-                stroke={"#22C55E"}
-                strokeWidth={activeTool === "wall-box" ? 0.22 : 0.1}
-                strokeDasharray={activeTool === "wall-box" ? undefined : "0.25 0.15"}
-              />
-            )}
-            {polygonDraft.map((p, idx) => (
-              <circle
-                key={`poly-pt-${idx}`}
-                cx={p.x}
-                cy={p.z}
-                r={
-                  idx === 0 &&
-                  polygonDraft.length >= 3 &&
-                  hoverPt &&
-                  Math.hypot(hoverPt.x - p.x, hoverPt.z - p.z) <= 0.45
-                    ? 0.28
-                    : 0.14
-                }
-                fill={idx === 0 ? "#16A34A" : "#22C55E"}
-                stroke={"#FFFFFF"}
-                strokeWidth={0.05}
-              />
-            ))}
-          </g>
-        )}
-
-        {hoverPt &&
-          isStructureTool &&
-          (() => {
-            const bk = toolToBlockKind(activeTool);
-            if (!bk) return null;
-            const bw = bk === "ramp" ? 2.0 : 1.0;
-            const bd = 1.0;
-            return (
-              <g
-                transform={`translate(${hoverPt.x}, ${hoverPt.z})`}
-                pointerEvents={"none"}
-                opacity={0.65}
-              >
-                {bk === "cylinder" && (
+                {blk.kind === "cylinder" && (
                   <ellipse
                     cx={0}
                     cy={0}
-                    rx={bw / 2}
-                    ry={bd / 2}
-                    fill={"rgba(34, 197, 94, 0.22)"}
-                    stroke={"#22C55E"}
-                    strokeWidth={0.08}
-                    strokeDasharray={"0.18 0.12"}
+                    rx={hw}
+                    ry={hd}
+                    fill={"rgba(148, 163, 184, 0.34)"}
+                    stroke={isSel ? "#EA580C" : "var(--chakra-colors-fg-muted)"}
+                    strokeWidth={isSel ? 0.12 : 0.08}
                   />
                 )}
-                {bk === "prism" && (
+                {blk.kind === "prism" && (
                   <polygon
-                    points={`0,${-bd / 2} ${bw / 2},${bd / 2} ${-bw / 2},${bd / 2}`}
-                    fill={"rgba(34, 197, 94, 0.22)"}
-                    stroke={"#22C55E"}
-                    strokeWidth={0.08}
-                    strokeDasharray={"0.18 0.12"}
+                    points={`0,${-hd} ${hw},${hd} ${-hw},${hd}`}
+                    fill={"rgba(148, 163, 184, 0.34)"}
+                    stroke={isSel ? "#EA580C" : "var(--chakra-colors-fg-muted)"}
+                    strokeWidth={isSel ? 0.12 : 0.08}
                   />
                 )}
-                {(bk === "cube" || bk === "ramp") && (
+                {(blk.kind === "cube" || blk.kind === "ramp") && (
                   <rect
-                    x={-bw / 2}
-                    y={-bd / 2}
-                    width={bw}
-                    height={bd}
-                    fill={"rgba(34, 197, 94, 0.22)"}
-                    stroke={"#22C55E"}
-                    strokeWidth={0.08}
-                    strokeDasharray={"0.18 0.12"}
+                    x={-hw}
+                    y={-hd}
+                    width={displayBlock.width}
+                    height={displayBlock.depth}
+                    fill={"rgba(148, 163, 184, 0.34)"}
+                    stroke={isSel ? "#EA580C" : "var(--chakra-colors-fg-muted)"}
+                    strokeWidth={isSel ? 0.12 : 0.08}
                   />
+                )}
+                {blk.kind === "ramp" && (
+                  <>
+                    <line
+                      x1={-hw * 0.65}
+                      y1={0}
+                      x2={hw * 0.65}
+                      y2={0}
+                      stroke={"var(--chakra-colors-fg-muted)"}
+                      strokeWidth={0.07}
+                    />
+                    <polyline
+                      points={`${hw * 0.65 - 0.22},-0.16 ${hw * 0.65},0 ${hw * 0.65 - 0.22},0.16`}
+                      fill={"none"}
+                      stroke={"var(--chakra-colors-fg-muted)"}
+                      strokeWidth={0.07}
+                    />
+                  </>
                 )}
               </g>
             );
-          })()}
+          })}
 
-        {/* Stair hover ghost preview */}
-        {stairHoverPreview &&
-          (() => {
-            const { flights, landings } =
-              decomposeStairParts(stairHoverPreview);
+          {/* Stairs */}
+          {(floor.stairs ?? []).map((st) => {
+            const isBeingDragged = stairDragPreview?.id === st.id;
+            const displayStair =
+              isBeingDragged && stairDragPreview ? stairDragPreview : st;
+            const { flights, landings } = decomposeStairParts(displayStair);
+            const isSel =
+              selectedStructureId?.kind === "stair" &&
+              selectedStructureId.id === st.id;
             return (
-              <g pointerEvents={"none"} opacity={0.65}>
+              <g
+                key={st.id}
+                opacity={isBeingDragged ? 0.55 : 1}
+                pointerEvents={
+                  isHammerMode
+                    ? "auto"
+                    : isStructureTool || activePlacementType
+                      ? "none"
+                      : undefined
+                }
+                style={{
+                  cursor: isHammerMode
+                    ? "crosshair"
+                    : editableStructure && activeTool === "select"
+                      ? isSel
+                        ? "grab"
+                        : "pointer"
+                      : undefined,
+                }}
+                onPointerDown={(ev) => {
+                  if (
+                    !editableStructure ||
+                    activeTool !== "select" ||
+                    !isSel ||
+                    ev.button !== 0
+                  ) {
+                    return;
+                  }
+                  ev.stopPropagation();
+                  panDragRef.current = null;
+                  const raw = clientToWorld(ev.clientX, ev.clientY);
+                  const snapped = snapPointToGrid(
+                    raw.x,
+                    raw.z,
+                    STRUCTURE_GRID_SNAP_STEP,
+                  );
+                  draggingStairRef.current = {
+                    stair: st,
+                    startX: snapped.x,
+                    startZ: snapped.z,
+                  };
+                }}
+                onClick={(ev) => {
+                  if (isHammerMode) {
+                    ev.stopPropagation();
+                    onFloorChange(
+                      deleteStructureFromFloor(floor, {
+                        kind: "stair",
+                        id: st.id,
+                      }),
+                    );
+                    return;
+                  }
+                  if (!editableStructure || activeTool !== "select") return;
+                  ev.stopPropagation();
+                  setSelectedStructureId({ kind: "stair", id: st.id });
+                }}
+              >
                 {flights.map((f, idx) => {
                   const dx = f.x2 - f.x1;
                   const dz = f.z2 - f.z1;
@@ -1826,7 +1412,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                   const angle = (Math.atan2(dz, dx) * 180) / Math.PI;
                   return (
                     <g
-                      key={`stair-ghost-flight-${idx}`}
+                      key={`stair-flight-${idx}`}
                       transform={`translate(${f.x1}, ${f.z1}) rotate(${angle})`}
                     >
                       <rect
@@ -1835,9 +1421,10 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                         width={len}
                         height={DEFAULT_STAIR_WIDTH}
                         fill={"rgba(100, 116, 139, 0.22)"}
-                        stroke={"var(--chakra-colors-fg-muted)"}
-                        strokeWidth={0.08}
-                        strokeDasharray={"0.2 0.14"}
+                        stroke={
+                          isSel ? "#EA580C" : "var(--chakra-colors-fg-muted)"
+                        }
+                        strokeWidth={isSel ? 0.12 : 0.08}
                       />
                       <line
                         x1={0.15}
@@ -1846,7 +1433,6 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                         y2={0}
                         stroke={"var(--chakra-colors-fg-muted)"}
                         strokeWidth={0.08}
-                        strokeDasharray={"0.2 0.14"}
                       />
                       <polygon
                         points={`${len - 0.12},0 ${len - 0.4},-0.2 ${len - 0.4},0.2`}
@@ -1857,165 +1443,586 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                 })}
                 {landings.map((l, idx) => (
                   <rect
-                    key={`stair-ghost-landing-${idx}`}
+                    key={`stair-landing-${idx}`}
                     transform={`translate(${l.cx}, ${l.cz}) rotate(${l.angleDeg})`}
                     x={-l.w / 2}
                     y={-l.d / 2}
                     width={l.w}
                     height={l.d}
                     fill={"rgba(100, 116, 139, 0.22)"}
-                    stroke={"var(--chakra-colors-fg-muted)"}
-                    strokeWidth={0.08}
-                    strokeDasharray={"0.2 0.14"}
+                    stroke={isSel ? "#EA580C" : "var(--chakra-colors-fg-muted)"}
+                    strokeWidth={isSel ? 0.12 : 0.08}
                   />
                 ))}
               </g>
             );
-          })()}
+          })}
 
-        {/* Objects & Cluster Stacks (locked/non-interactive in Structure or Placement mode) */}
-        <g
-          opacity={editableStructure && !isHammerMode ? 0.35 : 1}
-          style={{
-            pointerEvents: isHammerMode
-              ? "auto"
-              : editableStructure || activePlacementType
-                ? "none"
-                : "auto",
-          }}
-        >
-          {clusters.map((cluster) => {
-            const isMulti = cluster.objects.length > 1;
-            const isExpanded = expandedClusterId === cluster.id;
-
-            if (isMulti && isExpanded) {
-              const offsets = getSpiderfyOffsets(cluster.objects.length);
-              const topFirst = [...cluster.objects].reverse();
-              return (
-                <g key={cluster.id}>
-                  <circle
-                    cx={cluster.x}
-                    cy={cluster.z}
-                    r={0.16}
-                    fill={"#475569"}
-                  />
-                  {topFirst.map((obj, idx) => {
-                    const off = offsets[idx];
-                    const ox = cluster.x + off.dx;
-                    const oz = cluster.z + off.dz;
-                    const tpl = templateMap.get(obj.type);
-                    const isSel = obj.id === selectedObjectId;
-                    return (
-                      <g key={obj.id}>
-                        <line
-                          x1={cluster.x}
-                          y1={cluster.z}
-                          x2={ox}
-                          y2={oz}
-                          stroke={"#94A3B8"}
-                          strokeWidth={0.06}
-                        />
-                        <g
-                          transform={`translate(${ox}, ${oz})`}
-                          style={{
-                            cursor: isHammerMode ? "crosshair" : "pointer",
-                          }}
-                          onClick={(ev) => {
-                            if (isHammerMode) {
-                              ev.stopPropagation();
-                              onDeleteObject?.(obj.id);
-                              return;
-                            }
-                            if (editableStructure) return;
-                            ev.stopPropagation();
-                            onSelectObject(obj.id);
-                          }}
-                        >
-                          {isSel && (
-                            <circle
-                              r={0.62}
-                              fill={"none"}
-                              stroke={"#EA580C"}
-                              strokeWidth={0.12}
-                            />
-                          )}
-                          {renderSvgShape(
-                            tpl?.shape ?? "circle",
-                            getObjectColor(obj),
-                            0.38,
-                          )}
-                          <title>{obj.label || tpl?.label || obj.type}</title>
-                        </g>
-                      </g>
-                    );
-                  })}
-                </g>
-              );
-            }
+          {/* Walls & Fences */}
+          {floor.segments.map((seg) => {
+            const isFence = seg.kind === "fence";
+            const isSel =
+              selectedStructureId?.kind === "segment" &&
+              selectedStructureId.id === seg.id;
+            const angleDeg =
+              (Math.atan2(seg.z2 - seg.z1, seg.x2 - seg.x1) * 180) / Math.PI;
 
             return (
-              <g key={cluster.id}>
-                {cluster.objects.map((obj, idx) => {
-                  const tpl = templateMap.get(obj.type);
-                  const isSel = obj.id === selectedObjectId;
-                  const stepZ = 0.42;
-                  const offsetZ = isMulti
-                    ? -((idx - (cluster.objects.length - 1) / 2) * stepZ)
-                    : 0;
+              <g key={seg.id}>
+                <line
+                  x1={seg.x1}
+                  y1={seg.z1}
+                  x2={seg.x2}
+                  y2={seg.z2}
+                  stroke={
+                    isSel
+                      ? "#EA580C"
+                      : isFence
+                        ? "var(--chakra-colors-fg-subtle)"
+                        : "var(--chakra-colors-fg-muted)"
+                  }
+                  strokeWidth={isFence ? 0.14 : 0.24}
+                  strokeDasharray={isFence ? "0.28 0.2" : undefined}
+                  strokeLinecap={"round"}
+                  pointerEvents={
+                    isHammerMode
+                      ? "auto"
+                      : isStructureTool || activePlacementType
+                        ? "none"
+                        : undefined
+                  }
+                  style={{
+                    cursor: isHammerMode
+                      ? "crosshair"
+                      : editableStructure && activeTool === "select"
+                        ? "grab"
+                        : undefined,
+                  }}
+                  onClick={(ev) => {
+                    if (isHammerMode) {
+                      ev.stopPropagation();
+                      onFloorChange(
+                        deleteStructureFromFloor(floor, {
+                          kind: "segment",
+                          id: seg.id,
+                        }),
+                      );
+                      return;
+                    }
+                    if (!editableStructure || activeTool !== "select") return;
+                    ev.stopPropagation();
+                    setSelectedStructureId({ kind: "segment", id: seg.id });
+                  }}
+                />
+
+                {/* Door & Window openings */}
+                {(seg.openings ?? []).map((op) => {
+                  const isOpBeingDragged =
+                    openingDragPreview?.openingId === op.id;
+                  if (isOpBeingDragged) return null;
+                  const ox = seg.x1 + op.offsetRatio * (seg.x2 - seg.x1);
+                  const oz = seg.z1 + op.offsetRatio * (seg.z2 - seg.z1);
+                  const isOpSel =
+                    selectedStructureId?.kind === "opening" &&
+                    selectedStructureId.id === op.id;
+
                   return (
                     <g
-                      key={obj.id}
-                      transform={`translate(${cluster.x}, ${cluster.z + offsetZ})`}
+                      key={op.id}
+                      transform={`translate(${ox}, ${oz}) rotate(${angleDeg})`}
+                      pointerEvents={
+                        isHammerMode
+                          ? "auto"
+                          : isStructureTool || activePlacementType
+                            ? "none"
+                            : undefined
+                      }
                       style={{
                         cursor: isHammerMode
                           ? "crosshair"
-                          : editableObjects && isSel
-                            ? "grab"
-                            : "pointer",
+                          : editableStructure && activeTool === "select"
+                            ? isOpSel
+                              ? "grab"
+                              : "pointer"
+                            : undefined,
                       }}
                       onPointerDown={(ev) => {
-                        if (!editableObjects || !isSel || ev.button !== 0)
+                        if (
+                          !editableStructure ||
+                          activeTool !== "select" ||
+                          !isOpSel ||
+                          ev.button !== 0
+                        ) {
                           return;
+                        }
                         ev.stopPropagation();
                         panDragRef.current = null;
-                        draggingObjectRef.current = obj.id;
-                        setDraggingObjectId(obj.id);
+                        draggingOpeningRef.current = {
+                          kind: op.kind,
+                          openingId: op.id,
+                          origSegId: seg.id,
+                        };
                       }}
                       onClick={(ev) => {
                         if (isHammerMode) {
                           ev.stopPropagation();
-                          onDeleteObject?.(obj.id);
+                          onFloorChange(
+                            deleteStructureFromFloor(floor, {
+                              kind: "opening",
+                              id: op.id,
+                              parentId: seg.id,
+                            }),
+                          );
                           return;
                         }
-                        if (editableStructure) return;
+                        if (!editableStructure || activeTool !== "select")
+                          return;
                         ev.stopPropagation();
-                        if (isMulti && !isExpanded) {
-                          setExpandedClusterId(cluster.id);
-                        }
-                        onSelectObject(obj.id);
+                        setSelectedStructureId({
+                          kind: "opening",
+                          id: op.id,
+                          parentId: seg.id,
+                        });
                       }}
                     >
-                      {isSel && (
-                        <circle
-                          r={0.62}
-                          fill={"none"}
-                          stroke={"#EA580C"}
-                          strokeWidth={0.12}
-                        />
-                      )}
-                      {renderSvgShape(
-                        tpl?.shape ?? "circle",
-                        getObjectColor(obj),
-                        0.42,
-                      )}
-                      <title>{obj.label || tpl?.label || obj.type}</title>
+                      <rect
+                        x={
+                          -(op.kind === "door"
+                            ? DEFAULT_DOOR_WIDTH
+                            : DEFAULT_WINDOW_WIDTH) / 2
+                        }
+                        y={-0.16}
+                        width={
+                          op.kind === "door"
+                            ? DEFAULT_DOOR_WIDTH
+                            : DEFAULT_WINDOW_WIDTH
+                        }
+                        height={0.32}
+                        fill={
+                          op.kind === "door"
+                            ? STRUCTURE_2D_COLORS.doorFill
+                            : STRUCTURE_2D_COLORS.windowFill
+                        }
+                        stroke={
+                          isOpSel ? "#EA580C" : STRUCTURE_2D_COLORS.printWall
+                        }
+                        strokeWidth={isOpSel ? 0.1 : 0.05}
+                        rx={0.04}
+                      />
                     </g>
                   );
                 })}
               </g>
             );
           })}
-        </g>
+
+          {/* Dragged opening ghost preview in 2D */}
+          {openingDragPreview && (
+            <g
+              transform={`translate(${openingDragPreview.x}, ${openingDragPreview.z}) rotate(${openingDragPreview.angleDeg})`}
+              pointerEvents={"none"}
+              opacity={0.65}
+            >
+              <rect
+                x={
+                  -(openingDragPreview.kind === "door"
+                    ? DEFAULT_DOOR_WIDTH
+                    : DEFAULT_WINDOW_WIDTH) / 2
+                }
+                y={-0.16}
+                width={
+                  openingDragPreview.kind === "door"
+                    ? DEFAULT_DOOR_WIDTH
+                    : DEFAULT_WINDOW_WIDTH
+                }
+                height={0.32}
+                fill={
+                  openingDragPreview.kind === "door" ? "#FB923C" : "#38BDF8"
+                }
+                stroke={"#EA580C"}
+                strokeWidth={0.1}
+                rx={0.04}
+              />
+            </g>
+          )}
+
+          {/* Draft line preview for wall/fence/stair */}
+          {stairDraftPoints.length > 0 && activeTool === "stair" && (
+            <polyline
+              points={[...stairDraftPoints, ...(hoverPt ? [hoverPt] : [])]
+                .map((p) => `${p.x},${p.z}`)
+                .join(" ")}
+              fill={"none"}
+              stroke={"#2563eb"}
+              strokeWidth={1.0}
+              strokeOpacity={0.35}
+              strokeLinecap={"round"}
+              strokeLinejoin={"round"}
+            />
+          )}
+
+          {draftStart && hoverPt && isStructureTool && (
+            <g pointerEvents={"none"}>
+              <line
+                x1={draftStart.x}
+                y1={draftStart.z}
+                x2={hoverPt.x}
+                y2={hoverPt.z}
+                stroke={"#EA580C"}
+                strokeWidth={0.14}
+                strokeDasharray={"0.25 0.2"}
+              />
+              <circle
+                cx={draftStart.x}
+                cy={draftStart.z}
+                r={0.22}
+                fill={"#EA580C"}
+              />
+              <circle cx={hoverPt.x} cy={hoverPt.z} r={0.18} fill={"#EA580C"} />
+              <g
+                transform={`translate(${(draftStart.x + hoverPt.x) / 2}, ${(draftStart.z + hoverPt.z) / 2 - 10 * (viewW / 800)}) scale(${viewW / 800})`}
+              >
+                <text
+                  x={0}
+                  y={0}
+                  textAnchor={"middle"}
+                  fontSize={14}
+                  fill={"#EA580C"}
+                  fontWeight={700}
+                >
+                  {`${draftLength.toFixed(1)}m`}
+                </text>
+              </g>
+            </g>
+          )}
+
+          {/* Opening hover preview */}
+          {openingPreview && (
+            <g
+              transform={`translate(${openingPreview.x}, ${openingPreview.z}) rotate(${openingPreview.angleDeg})`}
+              pointerEvents={"none"}
+            >
+              <rect
+                x={-activeOpeningWidth / 2}
+                y={-0.18}
+                width={activeOpeningWidth}
+                height={0.36}
+                fill={openingPreview.valid ? "#22C55E" : "#EF4444"}
+                fillOpacity={0.75}
+                rx={0.05}
+              />
+            </g>
+          )}
+
+          {/* Custom Floor / Wall Polygon Draft Preview */}
+          {isStructureTool && isPolygonTool && polygonDraft.length > 0 && (
+            <g pointerEvents={"none"}>
+              {polygonDraft.length >= 2 && (
+                <polygon
+                  points={[...polygonDraft, ...(hoverPt ? [hoverPt] : [])]
+                    .map((p) => `${p.x},${p.z}`)
+                    .join(" ")}
+                  fill={
+                    activeTool === "wall-box"
+                      ? "rgba(34, 197, 94, 0.06)"
+                      : "rgba(34, 197, 94, 0.16)"
+                  }
+                  stroke={"#22C55E"}
+                  strokeWidth={activeTool === "wall-box" ? 0.22 : 0.1}
+                  strokeDasharray={
+                    activeTool === "wall-box" ? undefined : "0.25 0.15"
+                  }
+                />
+              )}
+              {polygonDraft.length === 1 && hoverPt && (
+                <line
+                  x1={polygonDraft[0].x}
+                  y1={polygonDraft[0].z}
+                  x2={hoverPt.x}
+                  y2={hoverPt.z}
+                  stroke={"#22C55E"}
+                  strokeWidth={activeTool === "wall-box" ? 0.22 : 0.1}
+                  strokeDasharray={
+                    activeTool === "wall-box" ? undefined : "0.25 0.15"
+                  }
+                />
+              )}
+              {polygonDraft.map((p, idx) => (
+                <circle
+                  key={`poly-pt-${idx}`}
+                  cx={p.x}
+                  cy={p.z}
+                  r={
+                    idx === 0 &&
+                    polygonDraft.length >= 3 &&
+                    hoverPt &&
+                    Math.hypot(hoverPt.x - p.x, hoverPt.z - p.z) <= 0.45
+                      ? 0.28
+                      : 0.14
+                  }
+                  fill={idx === 0 ? "#16A34A" : "#22C55E"}
+                  stroke={"#FFFFFF"}
+                  strokeWidth={0.05}
+                />
+              ))}
+            </g>
+          )}
+
+          {hoverPt &&
+            isStructureTool &&
+            (() => {
+              const bk = toolToBlockKind(activeTool);
+              if (!bk) return null;
+              const bw = bk === "ramp" ? 2.0 : 1.0;
+              const bd = 1.0;
+              return (
+                <g
+                  transform={`translate(${hoverPt.x}, ${hoverPt.z})`}
+                  pointerEvents={"none"}
+                  opacity={0.65}
+                >
+                  {bk === "cylinder" && (
+                    <ellipse
+                      cx={0}
+                      cy={0}
+                      rx={bw / 2}
+                      ry={bd / 2}
+                      fill={"rgba(34, 197, 94, 0.22)"}
+                      stroke={"#22C55E"}
+                      strokeWidth={0.08}
+                      strokeDasharray={"0.18 0.12"}
+                    />
+                  )}
+                  {bk === "prism" && (
+                    <polygon
+                      points={`0,${-bd / 2} ${bw / 2},${bd / 2} ${-bw / 2},${bd / 2}`}
+                      fill={"rgba(34, 197, 94, 0.22)"}
+                      stroke={"#22C55E"}
+                      strokeWidth={0.08}
+                      strokeDasharray={"0.18 0.12"}
+                    />
+                  )}
+                  {(bk === "cube" || bk === "ramp") && (
+                    <rect
+                      x={-bw / 2}
+                      y={-bd / 2}
+                      width={bw}
+                      height={bd}
+                      fill={"rgba(34, 197, 94, 0.22)"}
+                      stroke={"#22C55E"}
+                      strokeWidth={0.08}
+                      strokeDasharray={"0.18 0.12"}
+                    />
+                  )}
+                </g>
+              );
+            })()}
+
+          {/* Stair hover ghost preview */}
+          {stairHoverPreview &&
+            (() => {
+              const { flights, landings } =
+                decomposeStairParts(stairHoverPreview);
+              return (
+                <g pointerEvents={"none"} opacity={0.65}>
+                  {flights.map((f, idx) => {
+                    const dx = f.x2 - f.x1;
+                    const dz = f.z2 - f.z1;
+                    const len = Math.hypot(dx, dz);
+                    if (len < 0.2) return null;
+                    const angle = (Math.atan2(dz, dx) * 180) / Math.PI;
+                    return (
+                      <g
+                        key={`stair-ghost-flight-${idx}`}
+                        transform={`translate(${f.x1}, ${f.z1}) rotate(${angle})`}
+                      >
+                        <rect
+                          x={0}
+                          y={-DEFAULT_STAIR_WIDTH / 2}
+                          width={len}
+                          height={DEFAULT_STAIR_WIDTH}
+                          fill={"rgba(100, 116, 139, 0.22)"}
+                          stroke={"var(--chakra-colors-fg-muted)"}
+                          strokeWidth={0.08}
+                          strokeDasharray={"0.2 0.14"}
+                        />
+                        <line
+                          x1={0.15}
+                          y1={0}
+                          x2={Math.max(0.25, len - 0.2)}
+                          y2={0}
+                          stroke={"var(--chakra-colors-fg-muted)"}
+                          strokeWidth={0.08}
+                          strokeDasharray={"0.2 0.14"}
+                        />
+                        <polygon
+                          points={`${len - 0.12},0 ${len - 0.4},-0.2 ${len - 0.4},0.2`}
+                          fill={"var(--chakra-colors-fg-muted)"}
+                        />
+                      </g>
+                    );
+                  })}
+                  {landings.map((l, idx) => (
+                    <rect
+                      key={`stair-ghost-landing-${idx}`}
+                      transform={`translate(${l.cx}, ${l.cz}) rotate(${l.angleDeg})`}
+                      x={-l.w / 2}
+                      y={-l.d / 2}
+                      width={l.w}
+                      height={l.d}
+                      fill={"rgba(100, 116, 139, 0.22)"}
+                      stroke={"var(--chakra-colors-fg-muted)"}
+                      strokeWidth={0.08}
+                      strokeDasharray={"0.2 0.14"}
+                    />
+                  ))}
+                </g>
+              );
+            })()}
+
+          {/* Objects & Cluster Stacks (locked/non-interactive in Structure or Placement mode) */}
+          <g
+            opacity={editableStructure && !isHammerMode ? 0.35 : 1}
+            style={{
+              pointerEvents: isHammerMode
+                ? "auto"
+                : editableStructure || activePlacementType
+                  ? "none"
+                  : "auto",
+            }}
+          >
+            {clusters.map((cluster) => {
+              const isMulti = cluster.objects.length > 1;
+              const isExpanded = expandedClusterId === cluster.id;
+
+              if (isMulti && isExpanded) {
+                const offsets = getSpiderfyOffsets(cluster.objects.length);
+                const topFirst = [...cluster.objects].reverse();
+                return (
+                  <g key={cluster.id}>
+                    <circle
+                      cx={cluster.x}
+                      cy={cluster.z}
+                      r={0.16}
+                      fill={"#475569"}
+                    />
+                    {topFirst.map((obj, idx) => {
+                      const off = offsets[idx];
+                      const ox = cluster.x + off.dx;
+                      const oz = cluster.z + off.dz;
+                      const tpl = templateMap.get(obj.type);
+                      const isSel = obj.id === selectedObjectId;
+                      return (
+                        <g key={obj.id}>
+                          <line
+                            x1={cluster.x}
+                            y1={cluster.z}
+                            x2={ox}
+                            y2={oz}
+                            stroke={"#94A3B8"}
+                            strokeWidth={0.06}
+                          />
+                          <g
+                            transform={`translate(${ox}, ${oz})`}
+                            style={{
+                              cursor: isHammerMode ? "crosshair" : "pointer",
+                            }}
+                            onClick={(ev) => {
+                              if (isHammerMode) {
+                                ev.stopPropagation();
+                                onDeleteObject?.(obj.id);
+                                return;
+                              }
+                              if (editableStructure) return;
+                              ev.stopPropagation();
+                              onSelectObject(obj.id);
+                            }}
+                          >
+                            {isSel && (
+                              <circle
+                                r={0.62}
+                                fill={"none"}
+                                stroke={"#EA580C"}
+                                strokeWidth={0.12}
+                              />
+                            )}
+                            {renderSvgShape(
+                              tpl?.shape ?? "circle",
+                              getObjectColor(obj),
+                              0.38,
+                            )}
+                            <title>{obj.label || tpl?.label || obj.type}</title>
+                          </g>
+                        </g>
+                      );
+                    })}
+                  </g>
+                );
+              }
+
+              return (
+                <g key={cluster.id}>
+                  {cluster.objects.map((obj, idx) => {
+                    const tpl = templateMap.get(obj.type);
+                    const isSel = obj.id === selectedObjectId;
+                    const stepZ = 0.42;
+                    const offsetZ = isMulti
+                      ? -((idx - (cluster.objects.length - 1) / 2) * stepZ)
+                      : 0;
+                    return (
+                      <g
+                        key={obj.id}
+                        transform={`translate(${cluster.x}, ${cluster.z + offsetZ})`}
+                        style={{
+                          cursor: isHammerMode
+                            ? "crosshair"
+                            : editableObjects && isSel
+                              ? "grab"
+                              : "pointer",
+                        }}
+                        onPointerDown={(ev) => {
+                          if (!editableObjects || !isSel || ev.button !== 0)
+                            return;
+                          ev.stopPropagation();
+                          panDragRef.current = null;
+                          draggingObjectRef.current = obj.id;
+                          setDraggingObjectId(obj.id);
+                        }}
+                        onClick={(ev) => {
+                          if (isHammerMode) {
+                            ev.stopPropagation();
+                            onDeleteObject?.(obj.id);
+                            return;
+                          }
+                          if (editableStructure) return;
+                          ev.stopPropagation();
+                          if (isMulti && !isExpanded) {
+                            setExpandedClusterId(cluster.id);
+                          }
+                          onSelectObject(obj.id);
+                        }}
+                      >
+                        {isSel && (
+                          <circle
+                            r={0.62}
+                            fill={"none"}
+                            stroke={"#EA580C"}
+                            strokeWidth={0.12}
+                          />
+                        )}
+                        {renderSvgShape(
+                          tpl?.shape ?? "circle",
+                          getObjectColor(obj),
+                          0.42,
+                        )}
+                        <title>{obj.label || tpl?.label || obj.type}</title>
+                      </g>
+                    );
+                  })}
+                </g>
+              );
+            })}
+          </g>
         </g>
 
         {/* Hammer mode green hover indicator underneath target */}

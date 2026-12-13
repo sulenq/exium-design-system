@@ -550,6 +550,7 @@
     "tool_stair": "Stair",
     "dim_width": "Width",
     "dim_length": "Length",
+    "dim_height": "Height",
     "dimensions": "Dimensions",
     "tab_objects": "Objects",
     "tab_structure": "Structure",
