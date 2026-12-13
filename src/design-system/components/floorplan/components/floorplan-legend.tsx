@@ -42,19 +42,19 @@ export const FloorplanLegend = (props: FloorplanLegendProps) => {
       onOpenChange={(d) => setCollapsed(!d.open)}
       layerStyle={"glass"}
       rounded={theme.radii.container}
-      p={2.5}
-      w={collapsed ? "104px" : "210px"}
-      maxW={"240px"}
+      w={collapsed ? "140px" : "200px"}
       overflow={"hidden"}
       transition={"width 200ms ease"}
     >
       <Collapsible.Trigger>
         <HStack
-          justify={"space-between"}
           align={"center"}
-          cursor={"pointer"}
+          justify={"space-between"}
           gap={2}
           w={"full"}
+          p={2}
+          pl={3}
+          cursor={"pointer"}
         >
           <P fontSize={"sm"} fontWeight={"semibold"}>
             {t["floorplan.legend"]()}
@@ -64,7 +64,7 @@ export const FloorplanLegend = (props: FloorplanLegendProps) => {
         </HStack>
       </Collapsible.Trigger>
 
-      <Collapsible.Content>
+      <Collapsible.Content p={4} pt={0}>
         <VStack gap={2} pt={2}>
           <VStack gap={1}>
             {visibleCatalog.map((tpl) => {
