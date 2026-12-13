@@ -542,6 +542,7 @@
     "tool_select": "Pilih",
     "tool_wall": "Tembok",
     "tool_wall_box": "Tembok (Poligon)",
+    "tool_glass_wall": "Tembok Kaca",
     "tool_floor": "Lantai (Poligon)",
     "tool_door": "Pintu",
     "tool_window": "Jendela",

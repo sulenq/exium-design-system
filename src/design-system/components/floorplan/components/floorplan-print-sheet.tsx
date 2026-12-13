@@ -261,7 +261,13 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                       y1={seg.z1}
                       x2={seg.x2}
                       y2={seg.z2}
-                      stroke={seg.kind === "fence" ? "#64748B" : "#0F172A"}
+                      stroke={
+                        seg.kind === "glass-wall"
+                          ? STRUCTURE_2D_COLORS.glassWall
+                          : seg.kind === "fence"
+                            ? "#64748B"
+                            : "#0F172A"
+                      }
                       strokeWidth={seg.kind === "fence" ? 0.14 : 0.24}
                       strokeDasharray={
                         seg.kind === "fence" ? "0.28 0.2" : undefined
@@ -270,9 +276,10 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                     />
                     {(seg.openings ?? []).map((op) => {
                       const opW =
-                        op.kind === "door"
+                        op.width ??
+                        (op.kind === "door"
                           ? DEFAULT_DOOR_WIDTH
-                          : DEFAULT_WINDOW_WIDTH;
+                          : DEFAULT_WINDOW_WIDTH);
                       const ox = seg.x1 + op.offsetRatio * (seg.x2 - seg.x1);
                       const oz = seg.z1 + op.offsetRatio * (seg.z2 - seg.z1);
                       const angle =

@@ -290,6 +290,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     (activeTool === "floor" ||
       activeTool === "wall" ||
       activeTool === "wall-box" ||
+      activeTool === "glass-wall" ||
       activeTool === "fence" ||
       activeTool === "door" ||
       activeTool === "window" ||
@@ -1066,7 +1067,9 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
 
     if (
       editableStructure &&
-      (activeTool === "wall" || activeTool === "fence")
+      (activeTool === "wall" ||
+        activeTool === "fence" ||
+        activeTool === "glass-wall")
     ) {
       const snapped = snapStructurePoint(raw.x, raw.z);
 
@@ -1575,6 +1578,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           {/* Walls & Fences */}
           {floor.segments.map((seg) => {
             const isFence = seg.kind === "fence";
+            const isGlassWall = seg.kind === "glass-wall";
             const isSel =
               selectedStructureId?.kind === "segment" &&
               selectedStructureId.id === seg.id;
@@ -1591,9 +1595,11 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                   stroke={
                     isSel
                       ? "#EA580C"
-                      : isFence
-                        ? "var(--chakra-colors-fg-subtle)"
-                        : "var(--chakra-colors-fg-muted)"
+                      : isGlassWall
+                        ? STRUCTURE_2D_COLORS.glassWall
+                        : isFence
+                          ? "var(--chakra-colors-fg-subtle)"
+                          : "var(--chakra-colors-fg-muted)"
                   }
                   strokeWidth={isFence ? 0.14 : 0.24}
                   strokeDasharray={isFence ? "0.28 0.2" : undefined}
@@ -1701,15 +1707,19 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                     >
                       <rect
                         x={
-                          -(op.kind === "door"
-                            ? DEFAULT_DOOR_WIDTH
-                            : DEFAULT_WINDOW_WIDTH) / 2
+                          -(
+                            op.width ??
+                            (op.kind === "door"
+                              ? DEFAULT_DOOR_WIDTH
+                              : DEFAULT_WINDOW_WIDTH)
+                          ) / 2
                         }
                         y={-0.16}
                         width={
-                          op.kind === "door"
+                          op.width ??
+                          (op.kind === "door"
                             ? DEFAULT_DOOR_WIDTH
-                            : DEFAULT_WINDOW_WIDTH
+                            : DEFAULT_WINDOW_WIDTH)
                         }
                         height={0.32}
                         fill={
@@ -2364,7 +2374,9 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                     })
                   : isPolygonTool
                     ? t["floorplan.draw_polygon_hint"]()
-                    : activeTool === "wall" || activeTool === "fence"
+                    : activeTool === "wall" ||
+                        activeTool === "fence" ||
+                        activeTool === "glass-wall"
                       ? t["floorplan.draw_hint_2d"]()
                       : activeTool !== "select"
                         ? t["floorplan.placement_hint_2d"]({
@@ -2422,6 +2434,21 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                     ...floor,
                     labels: (floor.labels ?? []).map((l) =>
                       l.id === nextLabel.id ? nextLabel : l,
+                    ),
+                  })
+                }
+                onUpdateOpening={(nextOpening, segmentId) =>
+                  onFloorChange({
+                    ...floor,
+                    segments: floor.segments.map((s) =>
+                      s.id === segmentId
+                        ? {
+                            ...s,
+                            openings: (s.openings ?? []).map((o) =>
+                              o.id === nextOpening.id ? nextOpening : o,
+                            ),
+                          }
+                        : s,
                     ),
                   })
                 }

@@ -339,7 +339,17 @@ export function buildFloorStructureGroup(
 
   for (const seg of floor.segments) {
     if (seg.kind === "fence") {
-      addFenceSegment(group, seg, plinthMat, frameMat);
+      addFenceSegment(group, seg, plinthMat, stairFaceMat);
+    } else if (seg.kind === "glass-wall") {
+      addGlassWallSegment(
+        group,
+        seg,
+        plinthMat,
+        glassMat,
+        wallTopMat,
+        isCutawayHidden,
+        upperWallMeshes,
+      );
     } else {
       addCutawayWallSegment({
         parent: group,
@@ -443,6 +453,55 @@ function addFenceSegment(
   }
 
   parent.add(fg);
+}
+
+function addGlassWallSegment(
+  parent: THREE.Group,
+  seg: FloorStructureSegment2D,
+  plinthMat: THREE.MeshStandardMaterial,
+  glassMat: THREE.MeshStandardMaterial,
+  topCapMat: THREE.MeshStandardMaterial,
+  isCutawayHidden: boolean,
+  upperWallMeshes: THREE.Mesh[],
+) {
+  const { length, centerX, centerZ, angleY } = computeWallExtrusionMetrics(seg);
+  if (length < 0.1) return;
+
+  const wg = new THREE.Group();
+  wg.userData = { segmentId: seg.id };
+  wg.position.set(centerX, 0, centerZ);
+  wg.rotation.y = angleY;
+
+  const t = STANDARD_WALL_THICKNESS;
+  const plinthH = 0.14;
+  const upperH = STANDARD_WALL_HEIGHT - plinthH;
+
+  const plinth = new THREE.Mesh(
+    new THREE.BoxGeometry(length, plinthH, t),
+    plinthMat,
+  );
+  plinth.position.y = plinthH / 2;
+  wg.add(plinth);
+
+  const glassPane = new THREE.Mesh(
+    new THREE.BoxGeometry(length, upperH - 0.04, t * 0.35),
+    glassMat,
+  );
+  glassPane.position.y = plinthH + (upperH - 0.04) / 2;
+  glassPane.visible = !isCutawayHidden;
+  upperWallMeshes.push(glassPane);
+  wg.add(glassPane);
+
+  const topRail = new THREE.Mesh(
+    new THREE.BoxGeometry(length, 0.05, t * 0.7),
+    topCapMat,
+  );
+  topRail.position.y = STANDARD_WALL_HEIGHT - 0.025;
+  topRail.visible = !isCutawayHidden;
+  upperWallMeshes.push(topRail);
+  wg.add(topRail);
+
+  parent.add(wg);
 }
 
 function addOpeningFrame(

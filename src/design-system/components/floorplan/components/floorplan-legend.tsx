@@ -197,6 +197,17 @@ export const StructureLegendMark = (props: {
           strokeLinecap={"round"}
         />
       )}
+      {shape === "glass-wall" && (
+        <line
+          x1={2}
+          y1={8}
+          x2={14}
+          y2={8}
+          stroke={color}
+          strokeWidth={2.2}
+          strokeLinecap={"round"}
+        />
+      )}
       {shape === "dashed-line" && (
         <line
           x1={2}

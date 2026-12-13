@@ -37,6 +37,7 @@ export const STRUCTURE_2D_COLORS = {
   floor: "#64748B",
   floorFill: "rgba(148, 163, 184, 0.28)",
   wall: "#475569",
+  glassWall: "#0284C7",
   fence: "#94A3B8",
   door: "#0F172A",
   doorFill: "#FB923C",

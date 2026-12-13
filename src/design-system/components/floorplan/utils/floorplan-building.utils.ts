@@ -93,10 +93,8 @@ export function clampBuildingDelta(
   const snappedDx = Math.round(rawDx / snapStep) * snapStep;
   const snappedDz = Math.round(rawDz / snapStep) * snapStep;
 
-  const dx =
-    minDx <= maxDx ? Math.max(minDx, Math.min(maxDx, snappedDx)) : 0;
-  const dz =
-    minDz <= maxDz ? Math.max(minDz, Math.min(maxDz, snappedDz)) : 0;
+  const dx = minDx <= maxDx ? Math.max(minDx, Math.min(maxDx, snappedDx)) : 0;
+  const dz = minDz <= maxDz ? Math.max(minDz, Math.min(maxDz, snappedDz)) : 0;
 
   return {
     dx: Math.round(dx * 1000) / 1000,
@@ -171,4 +169,3 @@ export function translateBuilding(
 
   return { floors: nextFloors, objects: nextObjects };
 }
-
