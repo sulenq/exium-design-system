@@ -19,7 +19,10 @@ import type {
   SelectedStructureItem,
   SnapSurfaceResult,
 } from "@/design-system/components/floorplan/types/floorplan.type";
-import { translateBuilding } from "@/design-system/components/floorplan/utils/floorplan-building.utils";
+import {
+  computeBuildingBounds,
+  translateBuilding,
+} from "@/design-system/components/floorplan/utils/floorplan-building.utils";
 import {
   getStairwellHolesForFloor,
   resolveObjectSurfacePlacement,
@@ -29,6 +32,7 @@ import {
   isTextEditingTarget,
 } from "@/design-system/components/floorplan/utils/floorplan-structure-actions.utils";
 import { Box } from "@/design-system/components/layout/box/box";
+import { toast } from "@/design-system/components/toast";
 import { P } from "@/design-system/components/typography/p/p";
 import { usePrint } from "@/design-system/components/utilities/print-layout/print-layout";
 import { t } from "@/shared/libs/i18n";
@@ -402,6 +406,42 @@ export const FloorplanContextProvider = (
   const handleLotSizeChange = (width: number, depth: number) => {
     const nextW = Math.max(4, width);
     const nextD = Math.max(4, depth);
+    const bounds = computeBuildingBounds(floors, objects);
+
+    if (bounds && (nextW < bounds.width || nextD < bounds.depth)) {
+      toast.error(
+        `Dimensi tanah minimal ${Math.ceil(bounds.width)} × ${Math.ceil(bounds.depth)} sesuai ukuran bangunan.`,
+      );
+      return;
+    }
+
+    if (bounds) {
+      const hw = nextW / 2;
+      const hd = nextD / 2;
+      const dx =
+        bounds.minX < -hw
+          ? -hw - bounds.minX
+          : bounds.maxX > hw
+            ? hw - bounds.maxX
+            : 0;
+      const dz =
+        bounds.minZ < -hd
+          ? -hd - bounds.minZ
+          : bounds.maxZ > hd
+            ? hd - bounds.maxZ
+            : 0;
+
+      if (dx !== 0 || dz !== 0) {
+        const moved = translateBuilding(floors, objects, dx, dz);
+        commitFloors(
+          moved.floors.map((f) => ({ ...f, width: nextW, depth: nextD })),
+          true,
+        );
+        commitObjects(moved.objects, true);
+        return;
+      }
+    }
+
     commitFloors(
       floors.map((f) => ({ ...f, width: nextW, depth: nextD })),
       true,
