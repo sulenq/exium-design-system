@@ -11,6 +11,7 @@ import type {
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Input } from "@/design-system/components/input/input/input";
+import { t } from "@/shared/libs/i18n";
 import {
   HStack,
   VStack,
@@ -123,8 +124,8 @@ export const FloorplanFloorManager = (props: FloorplanFloorManagerProps) => {
     <>
       <IconButton
         size={"xs"}
-        aria-label={"Kelola lantai"}
-        tooltip={"Kelola lantai"}
+        aria-label={t["floorplan.manage_floors"]()}
+        tooltip={t["floorplan.manage_floors"]()}
         onClick={() => disclosure.open()}
       >
         <AppIcon icon={StackIcon} />
@@ -139,7 +140,7 @@ export const FloorplanFloorManager = (props: FloorplanFloorManagerProps) => {
       >
         <Modal.Content>
           <Modal.Header>
-            <Modal.Title>{"Kelola Lantai"}</Modal.Title>
+            <Modal.Title>{t["floorplan.manage_floors"]()}</Modal.Title>
             <Modal.CloseButton />
           </Modal.Header>
 
@@ -169,8 +170,8 @@ export const FloorplanFloorManager = (props: FloorplanFloorManagerProps) => {
                       size={"xs"}
                       variant={"outline"}
                       disabled={ascIdx === sortedFloors.length - 1}
-                      aria-label={"Naik urutan"}
-                      tooltip={"Naik urutan"}
+                      aria-label={t["floorplan.move_floor_up"]()}
+                      tooltip={t["floorplan.move_floor_up"]()}
                       onClick={() => handleMove(ascIdx, 1)}
                     >
                       <AppIcon icon={ArrowUpIcon} />
@@ -180,8 +181,8 @@ export const FloorplanFloorManager = (props: FloorplanFloorManagerProps) => {
                       size={"xs"}
                       variant={"outline"}
                       disabled={ascIdx === 0}
-                      aria-label={"Turun urutan"}
-                      tooltip={"Turun urutan"}
+                      aria-label={t["floorplan.move_floor_down"]()}
+                      tooltip={t["floorplan.move_floor_down"]()}
                       onClick={() => handleMove(ascIdx, -1)}
                     >
                       <AppIcon icon={ArrowDownIcon} />
@@ -192,8 +193,8 @@ export const FloorplanFloorManager = (props: FloorplanFloorManagerProps) => {
                       variant={"outline"}
                       colorPalette={"red"}
                       disabled={sortedFloors.length <= 1}
-                      aria-label={"Hapus lantai"}
-                      tooltip={"Hapus lantai"}
+                      aria-label={t["floorplan.delete_floor"]()}
+                      tooltip={t["floorplan.delete_floor"]()}
                       onClick={() => handleDelete(fl.id)}
                     >
                       <AppIcon icon={TrashIcon} />
@@ -207,7 +208,7 @@ export const FloorplanFloorManager = (props: FloorplanFloorManagerProps) => {
           <Modal.Footer>
             <Button w={"full"} primary={true} onClick={handleAddFloor}>
               <AppIcon icon={PlusIcon} />
-              {"Tambah Lantai"}
+              {t["floorplan.add_floor"]()}
             </Button>
           </Modal.Footer>
         </Modal.Content>
