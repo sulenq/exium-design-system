@@ -208,6 +208,67 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                   );
                 })}
 
+                {(floor.blocks ?? []).map((blk) => {
+                  const angleDeg = (-blk.rotationY * 180) / Math.PI;
+                  const hw = blk.width / 2;
+                  const hd = blk.depth / 2;
+                  return (
+                    <g
+                      key={blk.id}
+                      transform={`translate(${blk.x}, ${blk.z}) rotate(${angleDeg})`}
+                    >
+                      {blk.kind === "cylinder" && (
+                        <ellipse
+                          cx={0}
+                          cy={0}
+                          rx={hw}
+                          ry={hd}
+                          fill={"#E2E8F0"}
+                          stroke={"#475569"}
+                          strokeWidth={0.08}
+                        />
+                      )}
+                      {blk.kind === "prism" && (
+                        <polygon
+                          points={`0,${-hd} ${hw},${hd} ${-hw},${hd}`}
+                          fill={"#E2E8F0"}
+                          stroke={"#475569"}
+                          strokeWidth={0.08}
+                        />
+                      )}
+                      {(blk.kind === "cube" || blk.kind === "ramp") && (
+                        <rect
+                          x={-hw}
+                          y={-hd}
+                          width={blk.width}
+                          height={blk.depth}
+                          fill={"#E2E8F0"}
+                          stroke={"#475569"}
+                          strokeWidth={0.08}
+                        />
+                      )}
+                      {blk.kind === "ramp" && (
+                        <>
+                          <line
+                            x1={-hw * 0.65}
+                            y1={0}
+                            x2={hw * 0.65}
+                            y2={0}
+                            stroke={"#475569"}
+                            strokeWidth={0.06}
+                          />
+                          <polyline
+                            points={`${hw * 0.65 - 0.22},-0.16 ${hw * 0.65},0 ${hw * 0.65 - 0.22},0.16`}
+                            fill={"none"}
+                            stroke={"#475569"}
+                            strokeWidth={0.06}
+                          />
+                        </>
+                      )}
+                    </g>
+                  );
+                })}
+
                 {floor.segments.map((seg) => (
                   <g key={seg.id}>
                     <line

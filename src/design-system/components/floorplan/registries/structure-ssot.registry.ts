@@ -8,10 +8,13 @@ import type {
 import { t } from "@/shared/libs/i18n";
 import {
   AppWindowIcon,
+  CubeIcon,
+  CylinderIcon,
   DoorOpenIcon,
   PolygonIcon,
   SquareIcon,
   StairsIcon,
+  TriangleIcon,
   WallIcon,
 } from "@phosphor-icons/react";
 
@@ -122,6 +125,50 @@ export const STRUCTURE_SSOT_REGISTRY: Record<
       shape: "stair-u",
       color: STRUCTURE_2D_COLORS.stair,
       fill: STRUCTURE_2D_COLORS.stairFill,
+    },
+  },
+  "block-cube": {
+    key: "block-cube",
+    getLabel: () => t["floorplan.tool_block_cube"](),
+    icon: CubeIcon,
+    interaction: "place-floor",
+    legend: {
+      shape: "block-cube",
+      color: STRUCTURE_2D_COLORS.block,
+      fill: STRUCTURE_2D_COLORS.blockFill,
+    },
+  },
+  "block-ramp": {
+    key: "block-ramp",
+    getLabel: () => t["floorplan.tool_block_ramp"](),
+    icon: TriangleIcon,
+    interaction: "place-floor",
+    legend: {
+      shape: "block-ramp",
+      color: STRUCTURE_2D_COLORS.block,
+      fill: STRUCTURE_2D_COLORS.blockFill,
+    },
+  },
+  "block-cylinder": {
+    key: "block-cylinder",
+    getLabel: () => t["floorplan.tool_block_cylinder"](),
+    icon: CylinderIcon,
+    interaction: "place-floor",
+    legend: {
+      shape: "block-cylinder",
+      color: STRUCTURE_2D_COLORS.block,
+      fill: STRUCTURE_2D_COLORS.blockFill,
+    },
+  },
+  "block-prism": {
+    key: "block-prism",
+    getLabel: () => t["floorplan.tool_block_prism"](),
+    icon: TriangleIcon,
+    interaction: "place-floor",
+    legend: {
+      shape: "block-prism",
+      color: STRUCTURE_2D_COLORS.block,
+      fill: STRUCTURE_2D_COLORS.blockFill,
     },
   },
 };

@@ -4,6 +4,7 @@ import {
   DEFAULT_DOOR_WIDTH,
   DEFAULT_STAIR_WIDTH,
   DEFAULT_WINDOW_WIDTH,
+  STANDARD_DECORATIVE_BLOCK_HEIGHT,
   STANDARD_DOOR_HEIGHT,
   STANDARD_FENCE_HEIGHT,
   STANDARD_FENCE_THICKNESS,
@@ -15,6 +16,7 @@ import {
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import { FLOORPLAN_3D_COLORS } from "@/design-system/components/floorplan/constants/structure-colors.constants";
 import type {
+  FloorDecorativeBlock2D,
   FloorPlanData,
   FloorStair2D,
   FloorStructureSegment2D,
@@ -361,6 +363,26 @@ export function buildFloorStructureGroup(
       stairFaceMat,
       stairStepLineMat,
     );
+  }
+
+  // 5. Decorative structural blocks (uniform height)
+  const blockBodyMat = new THREE.MeshStandardMaterial({
+    color: toThreeColor(palette.blockBody),
+    roughness: 0.65,
+    metalness: 0.12,
+  });
+  const blockTopMat = new THREE.MeshStandardMaterial({
+    color: toThreeColor(palette.blockTop),
+    roughness: 0.55,
+    metalness: 0.14,
+  });
+  for (const blk of floor.blocks ?? []) {
+    const blkGroup = buildBlockGroupWithMaterials(
+      blk,
+      blockBodyMat,
+      blockTopMat,
+    );
+    group.add(blkGroup);
   }
 
   return { group, floorSurfaceMesh, upperWallMaterials, upperWallMeshes };
@@ -873,4 +895,111 @@ function addStairGroup(
   }
 
   parent.add(stairContainer);
+}
+
+function buildBlockGroupWithMaterials(
+  block: FloorDecorativeBlock2D,
+  bodyMat: THREE.MeshStandardMaterial,
+  topMat: THREE.MeshStandardMaterial,
+): THREE.Group {
+  const grp = new THREE.Group();
+  grp.userData = { blockId: block.id };
+  grp.position.set(block.x, 0, block.z);
+  grp.rotation.y = block.rotationY;
+
+  const h = STANDARD_DECORATIVE_BLOCK_HEIGHT;
+  const w = Math.max(0.3, block.width);
+  const d = Math.max(0.3, block.depth);
+
+  if (block.kind === "cube") {
+    const body = new THREE.Mesh(
+      new THREE.BoxGeometry(w, Math.max(0.1, h - 0.04), d),
+      bodyMat,
+    );
+    body.position.set(0, (h - 0.04) / 2, 0);
+    body.castShadow = true;
+    body.receiveShadow = true;
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(w, 0.04, d), topMat);
+    cap.position.set(0, h - 0.02, 0);
+    cap.castShadow = true;
+    grp.add(body, cap);
+  } else if (block.kind === "cylinder") {
+    const body = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.5, 0.5, Math.max(0.1, h - 0.04), 24),
+      bodyMat,
+    );
+    body.scale.set(w, 1, d);
+    body.position.set(0, (h - 0.04) / 2, 0);
+    body.castShadow = true;
+    body.receiveShadow = true;
+    const cap = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.5, 0.5, 0.04, 24),
+      topMat,
+    );
+    cap.scale.set(w, 1, d);
+    cap.position.set(0, h - 0.02, 0);
+    cap.castShadow = true;
+    grp.add(body, cap);
+  } else if (block.kind === "ramp") {
+    const shape = new THREE.Shape();
+    shape.moveTo(-w / 2, 0);
+    shape.lineTo(w / 2, 0);
+    shape.lineTo(w / 2, h);
+    shape.closePath();
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth: d,
+      bevelEnabled: false,
+    });
+    geo.translate(0, 0, -d / 2);
+    const wedge = new THREE.Mesh(geo, bodyMat);
+    wedge.castShadow = true;
+    wedge.receiveShadow = true;
+    grp.add(wedge);
+
+    const slopeLen = Math.hypot(w, h);
+    const slopeAngle = Math.atan2(h, w);
+    const topSlope = new THREE.Mesh(
+      new THREE.BoxGeometry(slopeLen, 0.025, d),
+      topMat,
+    );
+    topSlope.position.set(0, h / 2 + 0.01, 0);
+    topSlope.rotation.z = slopeAngle;
+    grp.add(topSlope);
+  } else if (block.kind === "prism") {
+    const shape = new THREE.Shape();
+    shape.moveTo(-w / 2, -d / 2);
+    shape.lineTo(w / 2, -d / 2);
+    shape.lineTo(0, d / 2);
+    shape.closePath();
+    const bodyGeo = new THREE.ExtrudeGeometry(shape, {
+      depth: h,
+      bevelEnabled: false,
+    });
+    bodyGeo.rotateX(Math.PI / 2);
+    bodyGeo.translate(0, h, 0);
+    const mesh = new THREE.Mesh(bodyGeo, bodyMat);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    grp.add(mesh);
+  }
+
+  return grp;
+}
+
+export function buildBlockModelOnly(
+  block: FloorDecorativeBlock2D,
+  isDark: boolean,
+): THREE.Group {
+  const palette = isDark ? FLOORPLAN_3D_COLORS.dark : FLOORPLAN_3D_COLORS.light;
+  const bodyMat = new THREE.MeshStandardMaterial({
+    color: toThreeColor(palette.blockBody),
+    roughness: 0.65,
+    metalness: 0.12,
+  });
+  const topMat = new THREE.MeshStandardMaterial({
+    color: toThreeColor(palette.blockTop),
+    roughness: 0.55,
+    metalness: 0.14,
+  });
+  return buildBlockGroupWithMaterials(block, bodyMat, topMat);
 }

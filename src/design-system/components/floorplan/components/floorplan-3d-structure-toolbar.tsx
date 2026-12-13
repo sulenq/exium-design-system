@@ -26,7 +26,9 @@ export const Floorplan3DStructureToolbar = (
     selectedSegment,
     selectedOpening,
     selectedStair,
+    selectedBlock,
     onUpdateStair,
+    onUpdateBlock,
     onDelete,
     onClose,
   } = props;
@@ -38,11 +40,19 @@ export const Floorplan3DStructureToolbar = (
   const dims = selectedStair ? getStairDimensions(selectedStair) : null;
   const stairShapeSelected = selectedStair?.shape ?? "straight";
 
-  if (!selectedSegment && !selectedOpening && !selectedStair) {
+  if (!selectedSegment && !selectedOpening && !selectedStair && !selectedBlock) {
     return null;
   }
 
-  const label = selectedStair
+  const label = selectedBlock
+    ? selectedBlock.kind === "ramp"
+      ? STRUCTURE_SSOT_REGISTRY["block-ramp"].getLabel()
+      : selectedBlock.kind === "cylinder"
+        ? STRUCTURE_SSOT_REGISTRY["block-cylinder"].getLabel()
+        : selectedBlock.kind === "prism"
+          ? STRUCTURE_SSOT_REGISTRY["block-prism"].getLabel()
+          : STRUCTURE_SSOT_REGISTRY["block-cube"].getLabel()
+    : selectedStair
     ? stairShapeSelected === "l-shape"
       ? STRUCTURE_SSOT_REGISTRY["stair-l"].getLabel()
       : stairShapeSelected === "u-shape"
@@ -69,6 +79,60 @@ export const Floorplan3DStructureToolbar = (
       <P fontSize={"xs"} fontWeight={"semibold"} lineClamp={1} mx={3}>
         {label}
       </P>
+
+      {selectedBlock && onUpdateBlock && (
+        <HStack gap={1} align={"center"} px={1}>
+          <P fontSize={"xs"} color={"fg.muted"}>
+            {t["floorplan.dim_length"]()}
+          </P>
+          <NumberInput
+            size={"xs"}
+            w={"64px"}
+            min={0.5}
+            max={20}
+            step={0.5}
+            value={String(selectedBlock.width)}
+            onValueChange={(d) => {
+              const val = Number(d.value);
+              if (Number.isFinite(val) && val >= 0.5) {
+                onUpdateBlock({ ...selectedBlock, width: val });
+              }
+            }}
+          />
+          <P fontSize={"xs"} color={"fg.muted"}>
+            {t["floorplan.dim_width"]()}
+          </P>
+          <NumberInput
+            size={"xs"}
+            w={"64px"}
+            min={0.5}
+            max={20}
+            step={0.5}
+            value={String(selectedBlock.depth)}
+            onValueChange={(d) => {
+              const val = Number(d.value);
+              if (Number.isFinite(val) && val >= 0.5) {
+                onUpdateBlock({ ...selectedBlock, depth: val });
+              }
+            }}
+          />
+          <IconButton
+            size={"xs"}
+            variant={"ghost"}
+            layerStyle={"glassGhost"}
+            aria-label={t["floorplan.rotate_90"]()}
+            tooltip={t["floorplan.rotate_90"]()}
+            onClick={() =>
+              onUpdateBlock({
+                ...selectedBlock,
+                rotationY: selectedBlock.rotationY + Math.PI / 2,
+              })
+            }
+          >
+            <AppIcon icon={ArrowClockwiseIcon} />
+          </IconButton>
+        </HStack>
+      )}
 
       {selectedStair && dims && (
         <>

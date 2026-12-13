@@ -9,12 +9,14 @@ import {
   STANDARD_WALL_THICKNESS,
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import type {
+  FloorDecorativeBlock2D,
   FloorPlanData,
   FloorStair2D,
   Floorplan2DTool,
   SelectedStructureItem,
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import {
+  buildBlockModelOnly,
   buildOpeningModelOnly,
   buildStairModelOnly,
 } from "@/design-system/components/floorplan/models/structures/structure-3d.model";
@@ -23,7 +25,10 @@ import {
   getStairIndicatorTransform,
 } from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
 import {
+  createDefaultBlock,
+  getBlockIndicatorTransform,
   resolveWallSnap,
+  toolToBlockKind,
   toolToStairShape,
 } from "@/design-system/components/floorplan/utils/floorplan-structure-actions.utils";
 import * as THREE from "three";
@@ -72,7 +77,7 @@ export function clearGroupChildren(group: THREE.Group): void {
 
 export function setStructureItemVisible(
   structureRoot: THREE.Object3D,
-  key: "stairId" | "openingId",
+  key: "stairId" | "openingId" | "blockId",
   id: string,
   visible: boolean,
 ): void {
@@ -147,6 +152,9 @@ export function raycastStructureFromMeshes(
       }
       if (cur.userData?.stairId) {
         return { kind: "stair", id: cur.userData.stairId as string };
+      }
+      if (cur.userData?.blockId) {
+        return { kind: "block", id: cur.userData.blockId as string };
       }
       if (cur.userData?.segmentId) {
         return { kind: "segment", id: cur.userData.segmentId as string };
@@ -371,7 +379,44 @@ export function buildStructureHoverGhostGroup(params: {
     return buildStairDragGhostGroup(previewStair, isDark);
   }
 
+  const blockKind = toolToBlockKind(tool);
+  if (blockKind) {
+    const previewBlock = createDefaultBlock(blockKind, x, z);
+    const model = buildBlockModelOnly(previewBlock, isDark);
+    model.position.set(x, elev, z);
+    applyGhostMaterial(model, { opacity: 0.6 });
+    return {
+      group: model,
+      indicator: getBlockIndicatorTransform(previewBlock, elev),
+    };
+  }
+
   return null;
+}
+
+export function buildBlockDragGhostGroup(
+  block: FloorDecorativeBlock2D,
+  elevationY: number,
+  isDark: boolean,
+): {
+  group: THREE.Group;
+  indicator: {
+    x: number;
+    y: number;
+    z: number;
+    rotY: number;
+    w: number;
+    d: number;
+    showArrow: boolean;
+  };
+} {
+  const model = buildBlockModelOnly(block, isDark);
+  model.position.set(block.x, elevationY, block.z);
+  applyGhostMaterial(model, { opacity: 0.6 });
+  return {
+    group: model,
+    indicator: getBlockIndicatorTransform(block, elevationY),
+  };
 }
 
 export function buildOpeningDragGhostGroup(params: {

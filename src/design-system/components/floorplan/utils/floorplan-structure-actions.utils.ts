@@ -7,6 +7,8 @@ import {
   STANDARD_WALL_THICKNESS,
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import type {
+  DecorativeBlockKind,
+  FloorDecorativeBlock2D,
   FloorPlanData,
   FloorStair2D,
   FloorStairShape,
@@ -28,6 +30,71 @@ export function toolToStairShape(
   if (tool === "stair-l") return "l-shape";
   if (tool === "stair-u") return "u-shape";
   return null;
+}
+
+export function toolToBlockKind(
+  tool: Floorplan2DTool,
+): DecorativeBlockKind | null {
+  if (tool === "block-cube") return "cube";
+  if (tool === "block-ramp") return "ramp";
+  if (tool === "block-cylinder") return "cylinder";
+  if (tool === "block-prism") return "prism";
+  return null;
+}
+
+export function createDefaultBlock(
+  kind: DecorativeBlockKind,
+  x: number,
+  z: number,
+): FloorDecorativeBlock2D {
+  return {
+    id: `blk-${crypto.randomUUID().slice(0, 8)}`,
+    kind,
+    x,
+    z,
+    width: kind === "ramp" ? 2.0 : 1.0,
+    depth: 1.0,
+    rotationY: 0,
+  };
+}
+
+export function appendBlockToFloor(
+  floor: FloorPlanData,
+  kind: DecorativeBlockKind,
+  x: number,
+  z: number,
+): { nextFloor: FloorPlanData; block: FloorDecorativeBlock2D } {
+  const block = createDefaultBlock(kind, x, z);
+  return {
+    nextFloor: {
+      ...floor,
+      blocks: [...(floor.blocks ?? []), block],
+    },
+    block,
+  };
+}
+
+export function getBlockIndicatorTransform(
+  block: FloorDecorativeBlock2D,
+  elevationY: number,
+): {
+  x: number;
+  y: number;
+  z: number;
+  rotY: number;
+  w: number;
+  d: number;
+  showArrow: boolean;
+} {
+  return {
+    x: block.x,
+    y: elevationY + 0.025,
+    z: block.z,
+    rotY: block.rotationY,
+    w: block.width + 0.16,
+    d: block.depth + 0.16,
+    showArrow: block.kind === "ramp" || block.kind === "prism",
+  };
 }
 
 function snapPointToWallSegment(
@@ -245,6 +312,22 @@ export function findStructureAtPoint(
     }
   }
 
+  // 2b. Decorative blocks
+  for (const blk of floor.blocks ?? []) {
+    const dx = rawX - blk.x;
+    const dz = rawZ - blk.z;
+    const c = Math.cos(blk.rotationY);
+    const s = Math.sin(blk.rotationY);
+    const lx = dx * c - dz * s;
+    const lz = dx * s + dz * c;
+    if (
+      Math.abs(lx) <= blk.width / 2 + 0.2 &&
+      Math.abs(lz) <= blk.depth / 2 + 0.2
+    ) {
+      return { kind: "block", id: blk.id };
+    }
+  }
+
   // 3. Walls & Fences
   let bestSeg: { id: string; dist: number } | null = null;
   for (const seg of floor.segments) {
@@ -338,6 +421,12 @@ export function deleteStructureFromFloor(
     return {
       ...floor,
       stairs: (floor.stairs ?? []).filter((st) => st.id !== item.id),
+    };
+  }
+  if (item.kind === "block") {
+    return {
+      ...floor,
+      blocks: (floor.blocks ?? []).filter((b) => b.id !== item.id),
     };
   }
   return {

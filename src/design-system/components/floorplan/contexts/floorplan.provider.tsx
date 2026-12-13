@@ -353,7 +353,7 @@ export const FloorplanContextProvider = (
     setRedoStack([]);
     const nextFloors = floors.map((f) =>
       f.id === activeFloor.id
-        ? { ...f, segments: [], stairs: [], floorPolygons: [] }
+        ? { ...f, segments: [], stairs: [], blocks: [], floorPolygons: [] }
         : f,
     );
     const nextObjects = objects.filter((o) => o.floorId !== activeFloor.id);
