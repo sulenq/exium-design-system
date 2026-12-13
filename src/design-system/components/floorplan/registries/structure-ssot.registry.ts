@@ -50,7 +50,7 @@ export const STRUCTURE_SSOT_REGISTRY: Record<
     key: "wall-box",
     getLabel: () => t["floorplan.tool_wall_box"](),
     icon: SquareIcon,
-    interaction: "place-floor",
+    interaction: "draw-polygon",
     legend: {
       shape: "box",
       color: STRUCTURE_2D_COLORS.wall,

@@ -8,7 +8,6 @@ import {
 } from "@/design-system/components/floorplan/components/floorplan-legend";
 import { useFloorplanContext } from "@/design-system/components/floorplan/contexts/floorplan.context";
 import { STRUCTURE_SSOT_LIST } from "@/design-system/components/floorplan/registries/structure-ssot.registry";
-import { NumberInput } from "@/design-system/components/input/number-input/number-input";
 import { SearchInput } from "@/design-system/components/input/search-input/search-input";
 import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
 import { Box } from "@/design-system/components/layout/box/box";
@@ -36,8 +35,6 @@ export const FloorplanPalette = () => {
     selectObject,
     paletteTab: activeTab,
     setPaletteTab: setTab,
-    wallBoxSize,
-    setWallBoxSize: onWallBoxSizeChange,
   } = useFloorplanContext();
 
   // Stores
@@ -215,57 +212,6 @@ export const FloorplanPalette = () => {
                   </Button>
                 );
               })}
-
-              {activeTool === "wall-box" && onWallBoxSizeChange && (
-                <VStack
-                  gap={1.5}
-                  p={2}
-                  mt={1}
-                  bg={"bg.subtle"}
-                  rounded={theme.radii.component}
-                  border={"1px solid"}
-                  borderColor={"border.subtle"}
-                >
-                  <HStack justify={"space-between"} align={"center"} gap={2}>
-                    <P fontSize={"xs"} color={"fg.muted"}>
-                      {t["floorplan.dim_width"]()}
-                    </P>
-                    <NumberInput
-                      size={"xs"}
-                      w={"78px"}
-                      min={1}
-                      max={50}
-                      step={0.5}
-                      value={String(wallBoxSize.width)}
-                      onValueChange={(d) => {
-                        const val = Number(d.value);
-                        if (Number.isFinite(val) && val >= 1) {
-                          onWallBoxSizeChange({ ...wallBoxSize, width: val });
-                        }
-                      }}
-                    />
-                  </HStack>
-                  <HStack justify={"space-between"} align={"center"} gap={2}>
-                    <P fontSize={"xs"} color={"fg.muted"}>
-                      {t["floorplan.dim_length"]()}
-                    </P>
-                    <NumberInput
-                      size={"xs"}
-                      w={"78px"}
-                      min={1}
-                      max={50}
-                      step={0.5}
-                      value={String(wallBoxSize.depth)}
-                      onValueChange={(d) => {
-                        const val = Number(d.value);
-                        if (Number.isFinite(val) && val >= 1) {
-                          onWallBoxSizeChange({ ...wallBoxSize, depth: val });
-                        }
-                      }}
-                    />
-                  </HStack>
-                </VStack>
-              )}
             </VScrollContainer>
           )}
         </VStack>

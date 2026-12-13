@@ -46,7 +46,7 @@ import {
   appendOpeningToFloor,
   appendSegmentToFloor,
   appendStairToFloor,
-  appendWallBoxToFloor,
+  appendWallPolygonToFloor,
   deleteStructureFromFloor,
   findStructureAtPoint,
   getOpeningIndicatorTransform,
@@ -130,7 +130,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     allFloors,
     allObjects,
     onDeleteObject,
-    wallBoxSize = { width: 4, depth: 4 },
   } = props;
 
   // Stores & Hooks
@@ -248,7 +247,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     allFloors,
     allObjects,
     onDeleteObject,
-    wallBoxSize,
   });
 
   useEffect(() => {
@@ -294,7 +292,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       allFloors,
       allObjects,
       onDeleteObject,
-      wallBoxSize,
     };
   });
 
@@ -1166,7 +1163,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             ? { x: pt.x, z: pt.z, rawX: pt.rawX, rawZ: pt.rawZ }
             : null;
         if (target) {
-          if (cur.activeTool === "floor") {
+          if (cur.activeTool === "floor" || cur.activeTool === "wall-box") {
             const hw = cur.activeFloor.width / 2;
             const hd = cur.activeFloor.depth / 2;
             const hover = {
@@ -1195,7 +1192,24 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               dot.position.set(pts[i].x, elev, pts[i].z);
               grp.add(dot);
             }
-            if (pts.length >= 2) {
+            if (cur.activeTool === "wall-box" && pts.length >= 2) {
+              const segCount = pts.length >= 3 ? pts.length : 1;
+              for (let i = 0; i < segCount; i++) {
+                const a = pts[i];
+                const b = pts[(i + 1) % pts.length];
+                if (Math.hypot(b.x - a.x, b.z - a.z) < 0.2) continue;
+                grp.add(
+                  buildSegmentDrawGhostGroup({
+                    kind: "wall",
+                    x1: a.x,
+                    z1: a.z,
+                    x2: b.x,
+                    z2: b.z,
+                    elevationY: cur.activeFloor.elevationY,
+                  }),
+                );
+              }
+            } else if (pts.length >= 2) {
               const linePts = pts.map((p) => new THREE.Vector3(p.x, elev, p.z));
               if (pts.length >= 3) {
                 linePts.push(new THREE.Vector3(pts[0].x, elev, pts[0].z));
@@ -1208,7 +1222,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
                 ),
               );
             }
-            if (pts.length >= 3) {
+            if (cur.activeTool === "floor" && pts.length >= 3) {
               const shapePts = pts.map((p) => new THREE.Vector2(p.x, -p.z));
               const shape = new THREE.Shape(shapePts);
               shape.closePath();
@@ -1240,7 +1254,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             rawX: target.rawX,
             rawZ: target.rawZ,
             preferredSegId: target.preferredSegId,
-            wallBoxSize: cur.wallBoxSize,
             isDark: cur.isDark,
           });
           clearGroupChildren(ghostRoot);
@@ -1582,7 +1595,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           return;
         }
 
-        if (cur.activeTool === "floor") {
+        if (cur.activeTool === "floor" || cur.activeTool === "wall-box") {
           const pt = raycastFloorPt(e);
           if (pt) {
             const hw = cur.activeFloor.width / 2;
@@ -1616,22 +1629,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             }
           }
           requestRender();
-          return;
-        }
-
-        if (cur.activeTool === "wall-box") {
-          const pt = raycastFloorPt(e);
-          if (pt) {
-            cur.onFloorChange(
-              appendWallBoxToFloor(
-                cur.activeFloor,
-                pt.x,
-                pt.z,
-                cur.wallBoxSize.width,
-                cur.wallBoxSize.depth,
-              ),
-            );
-          }
           return;
         }
 
@@ -1731,7 +1728,9 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         return;
       }
       cur.onFloorChange(
-        appendFloorPolygonToFloor(cur.activeFloor, floorPolygonDraft),
+        cur.activeTool === "wall-box"
+          ? appendWallPolygonToFloor(cur.activeFloor, floorPolygonDraft)
+          : appendFloorPolygonToFloor(cur.activeFloor, floorPolygonDraft),
       );
       floorPolygonDraft = [];
       setFloorDraftCount(0);
@@ -1767,7 +1766,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         const cur = propsRef.current;
         if (
           cur.editableStructure &&
-          cur.activeTool === "floor" &&
+          (cur.activeTool === "floor" || cur.activeTool === "wall-box") &&
           floorPolygonDraft.length >= 3
         ) {
           commitFloorPolygon();
@@ -1779,7 +1778,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       const cur = propsRef.current;
       if (
         cur.editableStructure &&
-        cur.activeTool === "floor" &&
+        (cur.activeTool === "floor" || cur.activeTool === "wall-box") &&
         floorPolygonDraft.length >= 3
       ) {
         commitFloorPolygon();
@@ -2187,6 +2186,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         {editableStructure &&
           !activePlacementType &&
           (activeTool === "floor" ||
+            activeTool === "wall-box" ||
             ((activeTool === "wall" || activeTool === "fence") &&
               isDrawingSegment)) && (
             <HStack
@@ -2200,21 +2200,22 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               pointerEvents={"auto"}
             >
               <P fontSize={"xs"} fontWeight={"medium"}>
-                {activeTool === "floor"
+                {activeTool === "floor" || activeTool === "wall-box"
                   ? t["floorplan.draw_polygon_hint"]()
                   : t["floorplan.draw_hint_2d"]()}
               </P>
-              {activeTool === "floor" && floorDraftCount >= 3 && (
-                <IconButton
-                  size={"2xs"}
-                  variant={"solid"}
-                  colorPalette={"green"}
-                  aria-label={"Confirm"}
-                  onClick={() => engineRef.current?.commitFloorPolygon()}
-                >
-                  <AppIcon icon={CheckIcon} />
-                </IconButton>
-              )}
+              {(activeTool === "floor" || activeTool === "wall-box") &&
+                floorDraftCount >= 3 && (
+                  <IconButton
+                    size={"2xs"}
+                    variant={"solid"}
+                    colorPalette={"green"}
+                    aria-label={"Confirm"}
+                    onClick={() => engineRef.current?.commitFloorPolygon()}
+                  >
+                    <AppIcon icon={CheckIcon} />
+                  </IconButton>
+                )}
             </HStack>
           )}
 

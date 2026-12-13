@@ -80,7 +80,6 @@ export const FloorplanContextProvider = (
     null,
   );
   const [openingWidth] = useState(DEFAULT_DOOR_WIDTH);
-  const [wallBoxSize, setWallBoxSize] = useState({ width: 4, depth: 4 });
   const [northAngleDeg, setNorthAngleDeg] = useState(0);
   const [isHammerMode, setIsHammerMode] = useState(false);
   const [isMoveBuildingMode, setIsMoveBuildingMode] = useState(false);
@@ -450,8 +449,6 @@ export const FloorplanContextProvider = (
     handleMoveBuilding,
     lotSize,
     handleLotSizeChange,
-    wallBoxSize,
-    setWallBoxSize,
     northAngleDeg,
     setNorthAngleDeg,
     canUndo: undoStack.length > 0,
