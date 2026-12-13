@@ -63,10 +63,10 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
           <VStack
             key={floor.id}
             w={"full"}
-            p={"12mm"}
+            p={"8mm"}
             bg={"#FFFFFF"}
             color={"#0F172A"}
-            gap={3}
+            gap={2}
             css={{
               breakAfter: isLast ? "auto" : "page",
               pageBreakAfter: isLast ? "auto" : "always",
@@ -87,7 +87,7 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
             <Box
               pos={"relative"}
               w={"full"}
-              h={"145mm"}
+              h={"128mm"}
               border={"1px solid #CBD5E1"}
               bg={"white"}
             >

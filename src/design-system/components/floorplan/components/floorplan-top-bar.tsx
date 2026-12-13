@@ -2,7 +2,7 @@
 
 import { IconButton } from "@/design-system/components/button/button/button";
 import { FloorplanFloorManager } from "@/design-system/components/floorplan/components/floorplan-floor-manager";
-import type { FloorplanTopBarProps } from "@/design-system/components/floorplan/types/floorplan.type";
+import { useFloorplanContext } from "@/design-system/components/floorplan/contexts/floorplan.context";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { FocusSelectInput } from "@/design-system/components/input/focus-select/focus-select";
 import { NumberInput } from "@/design-system/components/input/number-input/number-input";
@@ -30,8 +30,8 @@ import {
   PrinterIcon,
 } from "@phosphor-icons/react";
 
-export const FloorplanTopBar = (props: FloorplanTopBarProps) => {
-  // Props
+export const FloorplanTopBar = () => {
+  // Contexts
   const {
     floors,
     sortedFloors,
@@ -43,23 +43,38 @@ export const FloorplanTopBar = (props: FloorplanTopBarProps) => {
     isViewOnly,
     viewMode,
     isPrinting,
-    onSelectFloor,
-    onCommitFloors,
-    onCommitObjects,
-    onFloorChange,
-    onPrint,
-    onToggleViewOnly,
-    onViewModeChange,
-    isHammerMode = false,
-    onToggleHammer,
-    onBulldozeFloor,
-    canUndo = false,
-    onUndo,
-    canRedo = false,
-    onRedo,
-    isPointerActive = true,
-    onSelectPointer,
-  } = props;
+    selectFloor: onSelectFloor,
+    commitFloors: onCommitFloors,
+    commitObjects: onCommitObjects,
+    handleFloorChange: onFloorChange,
+    print: onPrint,
+    toggleViewOnly: onToggleViewOnly,
+    setViewMode: onViewModeChange,
+    isHammerMode,
+    setIsHammerMode,
+    handleBulldozeFloor: onBulldozeFloor,
+    canUndo,
+    undo: onUndo,
+    canRedo,
+    redo: onRedo,
+    activeTool,
+    activePlacementType,
+    setActiveTool,
+    setActivePlacementType,
+  } = useFloorplanContext();
+  const isPointerActive =
+    activeTool === "select" && !activePlacementType && !isHammerMode;
+  const onSelectPointer = () => {
+    setIsHammerMode(false);
+    setActiveTool("select");
+    setActivePlacementType(null);
+  };
+  const onToggleHammer = (next: boolean) => {
+    setIsHammerMode(next);
+    if (next) {
+      setActivePlacementType(null);
+    }
+  };
 
   // Stores
   const { theme } = useThemeStore();

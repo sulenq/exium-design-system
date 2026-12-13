@@ -4,7 +4,7 @@ import {
   STANDARD_FLOOR_OBJECT_HEIGHT,
   STATUS_COLORS_HEX,
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
-import { OBJECT_BUILDER_REGISTRY } from "@/design-system/components/floorplan/objects/object-registry";
+import { OBJECT_BUILDER_REGISTRY } from "@/design-system/components/floorplan/registries/object-ssot.registry";
 import type {
   FloorplanObjectBuildProps,
   FloorplanObjectTemplate,

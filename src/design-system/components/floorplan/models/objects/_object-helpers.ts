@@ -1,4 +1,4 @@
-// src/design-system/components/floorplan/objects/_object-helpers.ts
+// src/design-system/components/floorplan/models/objects/_object-helpers.ts
 
 import * as THREE from "three";
 

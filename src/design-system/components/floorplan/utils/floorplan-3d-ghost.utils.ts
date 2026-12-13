@@ -18,7 +18,7 @@ import type {
 import {
   buildOpeningModelOnly,
   buildStairModelOnly,
-} from "@/design-system/components/floorplan/utils/floorplan-3d-structure.utils";
+} from "@/design-system/components/floorplan/models/structures/structure-3d.model";
 import {
   createDefaultStair,
   getStairIndicatorTransform,

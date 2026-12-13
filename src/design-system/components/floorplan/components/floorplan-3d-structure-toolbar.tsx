@@ -1,6 +1,7 @@
 // src/design-system/components/floorplan/components/floorplan-3d-structure-toolbar.tsx
 
 import { IconButton } from "@/design-system/components/button/button/button";
+import { STRUCTURE_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/structure-ssot.registry";
 import type { Floorplan3DStructureToolbarProps } from "@/design-system/components/floorplan/types/floorplan.type";
 import {
   getStairDimensions,
@@ -49,20 +50,20 @@ export const Floorplan3DStructureToolbar = (
   }
 
   const label = selectedWallBox
-    ? t["floorplan.tool_wall_box"]()
+    ? STRUCTURE_SSOT_REGISTRY["wall-box"].getLabel()
     : selectedStair
       ? stairShapeSelected === "l-shape"
-        ? "Tangga L"
+        ? STRUCTURE_SSOT_REGISTRY["stair-l"].getLabel()
         : stairShapeSelected === "u-shape"
-          ? "Tangga U"
-          : "Tangga 1 Arah"
+          ? STRUCTURE_SSOT_REGISTRY["stair-u"].getLabel()
+          : STRUCTURE_SSOT_REGISTRY.stair.getLabel()
       : selectedOpening
         ? selectedOpening.opening.kind === "door"
-          ? "Pintu"
-          : "Jendela"
+          ? STRUCTURE_SSOT_REGISTRY.door.getLabel()
+          : STRUCTURE_SSOT_REGISTRY.window.getLabel()
         : selectedSegment?.kind === "fence"
-          ? "Pagar"
-          : "Tembok";
+          ? STRUCTURE_SSOT_REGISTRY.fence.getLabel()
+          : STRUCTURE_SSOT_REGISTRY.wall.getLabel();
 
   return (
     <HStack

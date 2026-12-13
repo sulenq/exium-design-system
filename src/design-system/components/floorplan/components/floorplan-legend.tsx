@@ -15,6 +15,7 @@ import type {
   FloorplanLegendProps,
   FloorplanObjectStatus,
   ObjectLegendShape,
+  StructureLegendSpec,
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { isEmptyArray } from "@/shared/utils/data/array";
@@ -52,6 +53,115 @@ export const LegendShapeMark = (props: {
         <polygon
           points={"8,1.5 13.8,4.7 13.8,11.3 8,14.5 2.2,11.3 2.2,4.7"}
           fill={color}
+        />
+      )}
+    </svg>
+  );
+};
+
+export const StructureLegendMark = (props: {
+  legend: StructureLegendSpec;
+  size?: number;
+}) => {
+  // Props
+  const { legend, size = 13 } = props;
+  const { shape, color, fill = "rgba(100, 116, 139, 0.22)" } = legend;
+
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox={"0 0 16 16"}
+      aria-hidden={true}
+      style={{ flexShrink: 0 }}
+    >
+      {shape === "line" && (
+        <line
+          x1={2}
+          y1={8}
+          x2={14}
+          y2={8}
+          stroke={color}
+          strokeWidth={2.6}
+          strokeLinecap={"round"}
+        />
+      )}
+      {shape === "dashed-line" && (
+        <line
+          x1={2}
+          y1={8}
+          x2={14}
+          y2={8}
+          stroke={color}
+          strokeWidth={2}
+          strokeDasharray={"3 2"}
+          strokeLinecap={"round"}
+        />
+      )}
+      {shape === "box" && (
+        <rect
+          x={2.5}
+          y={2.5}
+          width={11}
+          height={11}
+          fill={"none"}
+          stroke={color}
+          strokeWidth={2.2}
+        />
+      )}
+      {shape === "door" && (
+        <rect
+          x={2}
+          y={5}
+          width={12}
+          height={6}
+          rx={1}
+          fill={fill}
+          stroke={color}
+          strokeWidth={1.6}
+        />
+      )}
+      {shape === "window" && (
+        <rect
+          x={2}
+          y={5.5}
+          width={12}
+          height={5}
+          rx={1}
+          fill={fill}
+          stroke={color}
+          strokeWidth={1.6}
+        />
+      )}
+      {shape === "stair" && (
+        <g>
+          <rect
+            x={2}
+            y={3.5}
+            width={12}
+            height={9}
+            fill={fill}
+            stroke={color}
+            strokeWidth={1.4}
+          />
+          <line x1={6} y1={3.5} x2={6} y2={12.5} stroke={color} strokeWidth={1} />
+          <line x1={10} y1={3.5} x2={10} y2={12.5} stroke={color} strokeWidth={1} />
+        </g>
+      )}
+      {shape === "stair-l" && (
+        <path
+          d={"M2.5 3 H8 V9.5 H13.5 V13.5 H2.5 Z"}
+          fill={fill}
+          stroke={color}
+          strokeWidth={1.4}
+        />
+      )}
+      {shape === "stair-u" && (
+        <path
+          d={"M2.5 2.5 H13.5 V13.5 H9.5 V6.5 H6.5 V13.5 H2.5 Z"}
+          fill={fill}
+          stroke={color}
+          strokeWidth={1.4}
         />
       )}
     </svg>
