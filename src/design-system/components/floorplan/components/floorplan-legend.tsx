@@ -19,6 +19,104 @@ import { t } from "@/shared/libs/i18n";
 import { CaretDownIcon, CaretUpIcon } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 
+export const FloorplanLegend = (props: FloorplanLegendProps) => {
+  // Props
+  const { catalog, objects, hiddenTypes = {}, onToggleType } = props;
+
+  // Stores
+  const { theme } = useThemeStore();
+
+  // States
+  const [collapsed, setCollapsed] = useState(true);
+
+  // Derived Values
+  const visibleCatalog = useMemo(() => {
+    if (!objects || isEmptyArray(objects)) return catalog;
+    const presentTypes = new Set(objects.map((o) => o.type));
+    return catalog.filter((tpl) => presentTypes.has(tpl.type));
+  }, [catalog, objects]);
+
+  return (
+    <Collapsible.Root
+      opened={!collapsed}
+      onOpenChange={(d) => setCollapsed(!d.open)}
+      layerStyle={"glass"}
+      rounded={theme.radii.container}
+      p={2.5}
+      w={collapsed ? "104px" : "210px"}
+      maxW={"240px"}
+      overflow={"hidden"}
+      transition={"width 200ms ease"}
+    >
+      <Collapsible.Trigger>
+        <HStack
+          justify={"space-between"}
+          align={"center"}
+          cursor={"pointer"}
+          gap={2}
+          w={"full"}
+        >
+          <P fontSize={"sm"} fontWeight={"semibold"}>
+            {t["floorplan.legend"]()}
+          </P>
+
+          <AppIcon icon={collapsed ? CaretUpIcon : CaretDownIcon} size={"sm"} />
+        </HStack>
+      </Collapsible.Trigger>
+
+      <Collapsible.Content>
+        <VStack gap={2} pt={2}>
+          <VStack gap={1}>
+            {visibleCatalog.map((tpl) => {
+              const isHidden = Boolean(hiddenTypes[tpl.type]);
+              return (
+                <HStack
+                  key={tpl.type}
+                  gap={2}
+                  align={"center"}
+                  cursor={onToggleType ? "pointer" : "default"}
+                  opacity={isHidden ? 0.45 : 1}
+                  onClick={() => onToggleType?.(tpl.type)}
+                >
+                  <LegendShapeMark
+                    shape={tpl.shape}
+                    color={tpl.color ?? "#475569"}
+                    size={12}
+                  />
+                  <P fontSize={"xs"} lineClamp={1} noTooltip={true}>
+                    {tpl.label}
+                  </P>
+                </HStack>
+              );
+            })}
+          </VStack>
+
+          <VStack
+            gap={1}
+            pt={1.5}
+            borderTop={"1px solid"}
+            borderColor={"border.subtle"}
+          >
+            <P fontSize={"2xs"} color={"fg.subtle"} fontWeight={"semibold"}>
+              {t["floorplan.tab_structure"]().toUpperCase()}
+            </P>
+            <VStack gap={1}>
+              {STRUCTURE_SSOT_LIST.map((entry) => (
+                <HStack key={entry.key} gap={2} align={"center"}>
+                  <StructureLegendMark legend={entry.legend} size={12} />
+                  <P fontSize={"xs"} lineClamp={1} noTooltip={true}>
+                    {entry.getLabel()}
+                  </P>
+                </HStack>
+              ))}
+            </VStack>
+          </VStack>
+        </VStack>
+      </Collapsible.Content>
+    </Collapsible.Root>
+  );
+};
+
 export const LegendShapeMark = (props: {
   shape: ObjectLegendShape;
   color: string;
@@ -175,103 +273,5 @@ export const StructureLegendMark = (props: {
         />
       )}
     </svg>
-  );
-};
-
-export const FloorplanLegend = (props: FloorplanLegendProps) => {
-  // Props
-  const { catalog, objects, hiddenTypes = {}, onToggleType } = props;
-
-  // Stores
-  const { theme } = useThemeStore();
-
-  // States
-  const [collapsed, setCollapsed] = useState(true);
-
-  // Derived Values
-  const visibleCatalog = useMemo(() => {
-    if (!objects || isEmptyArray(objects)) return catalog;
-    const presentTypes = new Set(objects.map((o) => o.type));
-    return catalog.filter((tpl) => presentTypes.has(tpl.type));
-  }, [catalog, objects]);
-
-  return (
-    <Collapsible.Root
-      opened={!collapsed}
-      onOpenChange={(d) => setCollapsed(!d.open)}
-      layerStyle={"glass"}
-      rounded={theme.radii.container}
-      p={2.5}
-      w={collapsed ? "104px" : "210px"}
-      maxW={"240px"}
-      overflow={"hidden"}
-      transition={"width 200ms ease"}
-    >
-      <Collapsible.Trigger>
-        <HStack
-          justify={"space-between"}
-          align={"center"}
-          cursor={"pointer"}
-          gap={2}
-          w={"full"}
-        >
-          <P fontSize={"sm"} fontWeight={"semibold"}>
-            {t["floorplan.legend"]()}
-          </P>
-
-          <AppIcon icon={collapsed ? CaretUpIcon : CaretDownIcon} size={"sm"} />
-        </HStack>
-      </Collapsible.Trigger>
-
-      <Collapsible.Content>
-        <VStack gap={2} pt={2}>
-          <VStack gap={1}>
-            {visibleCatalog.map((tpl) => {
-              const isHidden = Boolean(hiddenTypes[tpl.type]);
-              return (
-                <HStack
-                  key={tpl.type}
-                  gap={2}
-                  align={"center"}
-                  cursor={onToggleType ? "pointer" : "default"}
-                  opacity={isHidden ? 0.45 : 1}
-                  onClick={() => onToggleType?.(tpl.type)}
-                >
-                  <LegendShapeMark
-                    shape={tpl.shape}
-                    color={tpl.color ?? "#475569"}
-                    size={12}
-                  />
-                  <P fontSize={"xs"} lineClamp={1} noTooltip={true}>
-                    {tpl.label}
-                  </P>
-                </HStack>
-              );
-            })}
-          </VStack>
-
-          <VStack
-            gap={1}
-            pt={1.5}
-            borderTop={"1px solid"}
-            borderColor={"border.subtle"}
-          >
-            <P fontSize={"2xs"} color={"fg.subtle"} fontWeight={"semibold"}>
-              {t["floorplan.tab_structure"]().toUpperCase()}
-            </P>
-            <VStack gap={1}>
-              {STRUCTURE_SSOT_LIST.map((entry) => (
-                <HStack key={entry.key} gap={2} align={"center"}>
-                  <StructureLegendMark legend={entry.legend} size={12} />
-                  <P fontSize={"xs"} lineClamp={1} noTooltip={true}>
-                    {entry.getLabel()}
-                  </P>
-                </HStack>
-              ))}
-            </VStack>
-          </VStack>
-        </VStack>
-      </Collapsible.Content>
-    </Collapsible.Root>
   );
 };
