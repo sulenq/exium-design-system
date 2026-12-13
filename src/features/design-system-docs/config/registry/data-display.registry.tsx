@@ -1849,6 +1849,12 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
           <FloorplanBuilder
             defaultFloors={sampleFloors}
             defaultObjects={sampleObjects}
+            onFloorsChange={(nextFloors) =>
+              console.log("[FloorplanBuilder] floors:", nextFloors)
+            }
+            onObjectsChange={(nextObjects) =>
+              console.log("[FloorplanBuilder] objects:", nextObjects)
+            }
             readOnly={Boolean(props.readOnly)}
             canEditStructure={props.canEditStructure !== false}
             canEditObjects={props.canEditObjects !== false}

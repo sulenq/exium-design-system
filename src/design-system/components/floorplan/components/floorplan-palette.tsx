@@ -116,7 +116,7 @@ export const FloorplanPalette = () => {
 
       {activeTab === "objects" && (
         <VStack flex={1} minH={0} overflow={"hidden"} w={"full"}>
-          <Box p={2} w={"full"} flexShrink={0}>
+          <Box w={"full"} p={2} pt={0}>
             <SearchInput
               size={"sm"}
               w={"full"}
@@ -145,7 +145,7 @@ export const FloorplanPalette = () => {
                     onClick={() => {
                       const next = isActive ? null : tpl.type;
                       setIsHammerMode(false);
-              setIsMoveBuildingMode(false);
+                      setIsMoveBuildingMode(false);
                       setActivePlacementType(next);
                       if (next) {
                         selectObject(null);
@@ -172,7 +172,7 @@ export const FloorplanPalette = () => {
 
       {activeTab === "structure" && (
         <VStack flex={1} minH={0} overflow={"hidden"} w={"full"}>
-          <Box p={2} w={"full"} flexShrink={0}>
+          <Box w={"full"} p={2} pt={0}>
             <SearchInput
               size={"sm"}
               w={"full"}
@@ -202,7 +202,7 @@ export const FloorplanPalette = () => {
                     gap={1.5}
                     onClick={() => {
                       setIsHammerMode(false);
-              setIsMoveBuildingMode(false);
+                      setIsMoveBuildingMode(false);
                       setActiveTool(entry.key);
                       setActivePlacementType(null);
                     }}
