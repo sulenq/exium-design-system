@@ -48,6 +48,7 @@ export const FloorplanTopBar = () => {
     viewMode,
     isPrinting,
     selectFloor: onSelectFloor,
+    selectObject,
     commitFloors: onCommitFloors,
     commitObjects: onCommitObjects,
     handleFloorChange: onFloorChange,
@@ -77,8 +78,10 @@ export const FloorplanTopBar = () => {
   };
   const onToggleHammer = (next: boolean) => {
     setIsHammerMode(next);
+    setActiveTool("select");
+    setActivePlacementType(null);
     if (next) {
-      setActivePlacementType(null);
+      selectObject(null);
     }
   };
 

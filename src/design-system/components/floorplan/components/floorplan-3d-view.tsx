@@ -68,8 +68,8 @@ import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
 import {
   ArrowCounterClockwiseIcon,
-  ArrowDownIcon,
   CheckIcon,
+  GridFourIcon,
   MinusSquareIcon,
   SquareHalfIcon,
   WallIcon,
@@ -2104,7 +2104,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             tooltip={t["floorplan.top_down"]()}
             onClick={() => engineRef.current?.setTopDownView()}
           >
-            <AppIcon icon={ArrowDownIcon} />
+            <AppIcon icon={GridFourIcon} />
           </IconButton>
         </HStack>
       </HStack>
