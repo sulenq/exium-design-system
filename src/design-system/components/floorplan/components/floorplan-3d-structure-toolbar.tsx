@@ -145,7 +145,7 @@ export const Floorplan3DStructureToolbar = (
           <IconButton
             size={"xs"}
             variant={"ghost"}
-        layerStyle={"glassGhost"}
+            layerStyle={"glassGhost"}
             aria-label={t["floorplan.rotate_90"]()}
             tooltip={t["floorplan.rotate_90"]()}
             onClick={() => onUpdateStair(rotateStair90(selectedStair))}

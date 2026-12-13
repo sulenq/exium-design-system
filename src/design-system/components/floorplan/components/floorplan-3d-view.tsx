@@ -1679,7 +1679,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         top={3}
         left={3}
         zIndex={10}
-        gap={2}
+        gap={1}
         align={"center"}
       >
         <FloorplanCompass
@@ -1689,16 +1689,18 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         />
 
         {isCameraMoved && (
-          <IconButton
-            size={"xs"}
-            variant={"outline"}
-            bg={"bg.body/90"}
-            aria-label={t["floorplan.reset_camera"]()}
-            tooltip={t["floorplan.reset_camera"]()}
-            onClick={() => engineRef.current?.resetView()}
-          >
-            <AppIcon icon={ArrowCounterClockwiseIcon} />
-          </IconButton>
+          <Box layerStyle={"glass"} p={1} rounded={"full"}>
+            <IconButton
+              size={"xs"}
+              layerStyle={"glassGhost"}
+              rounded={"full"}
+              aria-label={t["floorplan.reset_camera"]()}
+              tooltip={t["floorplan.reset_camera"]()}
+              onClick={() => engineRef.current?.resetView()}
+            >
+              <AppIcon icon={ArrowCounterClockwiseIcon} />
+            </IconButton>
+          </Box>
         )}
       </HStack>
 
