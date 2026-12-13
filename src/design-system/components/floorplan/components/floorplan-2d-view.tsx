@@ -1599,8 +1599,10 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           >
             <P fontSize={"xs"} fontWeight={"medium"}>
               {activePlacementType
-                ? `Klik di denah untuk menaruh ${activePlacementType} · Esc untuk batal`
-                : "Klik di denah untuk menggambar · Esc untuk batal"}
+                ? t["floorplan.placement_hint_2d"]({
+                    label: activePlacementType,
+                  })
+                : t["floorplan.draw_hint_2d"]()}
             </P>
           </Box>
         )}

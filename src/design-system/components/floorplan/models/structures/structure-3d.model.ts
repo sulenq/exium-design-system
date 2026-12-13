@@ -13,6 +13,7 @@ import {
   STANDARD_WINDOW_SILL_HEIGHT,
   WALL_PLINTH_HEIGHT,
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
+import { FLOORPLAN_3D_COLORS } from "@/design-system/components/floorplan/constants/structure-colors.constants";
 import type {
   FloorPlanData,
   FloorStair2D,
@@ -25,29 +26,6 @@ import {
   getStairIndicatorTransform,
 } from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
 import * as THREE from "three";
-
-const FLOORPLAN_3D_COLORS = {
-  light: {
-    wallTopCap: "#f4f4f4",
-    wallBody: "#d4d4d4",
-    openingFrame: "#3e4042ff",
-    windowGlass: "#93c5fd",
-    stairwellHole: "#5c5c5cff",
-    floor: "#989898",
-    stairFace: "#727579ff",
-    stairStepLine: "#45474aff",
-  },
-  dark: {
-    wallTopCap: "#6a717a",
-    wallBody: "#565c64",
-    openingFrame: "#000000ff",
-    windowGlass: "#93c5fd",
-    stairwellHole: "#424242ff",
-    floor: "#3a3e44",
-    stairFace: "#30363bff",
-    stairStepLine: "#1d1e20ff",
-  },
-} as const;
 
 const toThreeColor = (hex: string) => new THREE.Color(hex.slice(0, 7));
 

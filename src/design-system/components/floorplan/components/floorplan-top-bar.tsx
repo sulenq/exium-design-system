@@ -190,8 +190,8 @@ export const FloorplanTopBar = () => {
               size={"xs"}
               variant={"ghost"}
               disabled={!canRedo}
-              aria-label={"Redo"}
-              tooltip={"Redo"}
+              aria-label={t["floorplan.redo"]()}
+              tooltip={t["floorplan.redo"]()}
               onClick={onRedo}
             >
               <AppIcon icon={ArrowUUpRightIcon} />
@@ -268,8 +268,8 @@ export const FloorplanTopBar = () => {
             variant={isHammerMode ? "solid" : "ghost"}
             colorPalette={isHammerMode ? "red" : undefined}
             aria-pressed={isHammerMode}
-            aria-label={"Hammer"}
-            tooltip={"Hammer (klik untuk hapus)"}
+            aria-label={t["floorplan.hammer"]()}
+            tooltip={t["floorplan.hammer_hint"]()}
             onClick={() => onToggleHammer?.(!isHammerMode)}
           >
             <AppIcon icon={HammerIcon} />
@@ -278,8 +278,8 @@ export const FloorplanTopBar = () => {
           <IconButton
             size={"xs"}
             colorPalette={"red"}
-            aria-label={"Bulldoze"}
-            tooltip={"Bulldoze lantai aktif"}
+            aria-label={t["floorplan.bulldoze"]()}
+            tooltip={t["floorplan.bulldoze_hint"]()}
             onClick={() => onBulldozeFloor?.()}
           >
             <AppIcon icon={BulldozerIcon} />

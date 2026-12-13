@@ -1,5 +1,6 @@
 // src/design-system/components/floorplan/registries/structure-ssot.registry.ts
 
+import { STRUCTURE_2D_COLORS } from "@/design-system/components/floorplan/constants/structure-colors.constants";
 import type {
   StructureSsotEntry,
   StructureToolKey,
@@ -29,7 +30,7 @@ export const STRUCTURE_SSOT_REGISTRY: Record<
     interaction: "draw",
     legend: {
       shape: "line",
-      color: "#475569",
+      color: STRUCTURE_2D_COLORS.wall,
       strokeWidth: 0.24,
     },
   },
@@ -40,18 +41,18 @@ export const STRUCTURE_SSOT_REGISTRY: Record<
     interaction: "place-floor",
     legend: {
       shape: "box",
-      color: "#475569",
+      color: STRUCTURE_2D_COLORS.wallBox,
       strokeWidth: 0.24,
     },
   },
   fence: {
     key: "fence",
-    getLabel: () => "Pagar",
+    getLabel: () => t["floorplan.tool_fence"](),
     icon: WallIcon,
     interaction: "draw",
     legend: {
       shape: "dashed-line",
-      color: "#94A3B8",
+      color: STRUCTURE_2D_COLORS.fence,
       strokeWidth: 0.14,
       strokeDasharray: "0.28 0.2",
     },
@@ -63,8 +64,8 @@ export const STRUCTURE_SSOT_REGISTRY: Record<
     interaction: "place-wall",
     legend: {
       shape: "door",
-      color: "#D97706",
-      fill: "#FEF3C7",
+      color: STRUCTURE_2D_COLORS.door,
+      fill: STRUCTURE_2D_COLORS.doorFill,
     },
   },
   window: {
@@ -74,41 +75,41 @@ export const STRUCTURE_SSOT_REGISTRY: Record<
     interaction: "place-wall",
     legend: {
       shape: "window",
-      color: "#0284C7",
-      fill: "#E0F2FE",
+      color: STRUCTURE_2D_COLORS.window,
+      fill: STRUCTURE_2D_COLORS.windowFill,
     },
   },
   stair: {
     key: "stair",
-    getLabel: () => "Tangga 1 Arah",
+    getLabel: () => t["floorplan.tool_stair_straight"](),
     icon: StairsIcon,
     interaction: "place-floor",
     legend: {
       shape: "stair",
-      color: "#64748B",
-      fill: "rgba(100, 116, 139, 0.22)",
+      color: STRUCTURE_2D_COLORS.stair,
+      fill: STRUCTURE_2D_COLORS.stairFill,
     },
   },
   "stair-l": {
     key: "stair-l",
-    getLabel: () => "Tangga Letter L",
+    getLabel: () => t["floorplan.tool_stair_l"](),
     icon: StairsIcon,
     interaction: "place-floor",
     legend: {
       shape: "stair-l",
-      color: "#64748B",
-      fill: "rgba(100, 116, 139, 0.22)",
+      color: STRUCTURE_2D_COLORS.stair,
+      fill: STRUCTURE_2D_COLORS.stairFill,
     },
   },
   "stair-u": {
     key: "stair-u",
-    getLabel: () => "Tangga Letter U",
+    getLabel: () => t["floorplan.tool_stair_u"](),
     icon: StairsIcon,
     interaction: "place-floor",
     legend: {
       shape: "stair-u",
-      color: "#64748B",
-      fill: "rgba(100, 116, 139, 0.22)",
+      color: STRUCTURE_2D_COLORS.stair,
+      fill: STRUCTURE_2D_COLORS.stairFill,
     },
   },
 };

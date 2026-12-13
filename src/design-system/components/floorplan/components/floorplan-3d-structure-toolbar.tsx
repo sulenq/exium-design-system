@@ -194,8 +194,8 @@ export const Floorplan3DStructureToolbar = (
             size={"xs"}
             variant={"ghost"}
         layerStyle={"glassGhost"}
-            aria-label={"Putar 90°"}
-            tooltip={"Putar 90°"}
+            aria-label={t["floorplan.rotate_90"]()}
+            tooltip={t["floorplan.rotate_90"]()}
             onClick={() => onUpdateStair(rotateStair90(selectedStair))}
           >
             <AppIcon icon={ArrowClockwiseIcon} />
@@ -208,8 +208,8 @@ export const Floorplan3DStructureToolbar = (
         variant={"ghost"}
         layerStyle={"glassGhost"}
         colorPalette={"red"}
-        aria-label={"Hapus struktur"}
-        tooltip={"Hapus struktur"}
+        aria-label={t["floorplan.delete_structure"]()}
+        tooltip={t["floorplan.delete_structure"]()}
         onClick={onDelete}
       >
         <AppIcon icon={TrashIcon} />
@@ -219,8 +219,8 @@ export const Floorplan3DStructureToolbar = (
         size={"xs"}
         variant={"ghost"}
         layerStyle={"glassGhost"}
-        aria-label={"Tutup"}
-        tooltip={"Tutup"}
+        aria-label={t["floorplan.close_selection"]()}
+        tooltip={t["floorplan.close_selection"]()}
         onClick={onClose}
       >
         <AppIcon icon={XIcon} />
