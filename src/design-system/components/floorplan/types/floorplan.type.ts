@@ -508,6 +508,8 @@ export type FloorplanContextValue = {
   isMoveBuildingMode: boolean;
   setIsMoveBuildingMode: (next: boolean) => void;
   handleMoveBuilding: (dx: number, dz: number) => void;
+  lotSize: WallBoxSize;
+  handleLotSizeChange: (width: number, depth: number) => void;
   wallBoxSize: WallBoxSize;
   setWallBoxSize: (next: WallBoxSize) => void;
   northAngleDeg: number;

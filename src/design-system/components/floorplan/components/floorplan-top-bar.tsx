@@ -52,7 +52,8 @@ export const FloorplanTopBar = () => {
     selectObject,
     commitFloors: onCommitFloors,
     commitObjects: onCommitObjects,
-    handleFloorChange: onFloorChange,
+    lotSize,
+    handleLotSizeChange: onLotSizeChange,
     print: onPrint,
     toggleViewOnly: onToggleViewOnly,
     setViewMode: onViewModeChange,
@@ -243,21 +244,17 @@ export const FloorplanTopBar = () => {
 
                 <HStack align={"center"} gap={2}>
                   <NumberInput
-                    key={`${activeFloor.id}-width`}
                     size={"xs"}
                     w={"72px"}
                     min={4}
                     max={100}
                     step={1}
-                    value={String(activeFloor.width)}
+                    value={String(lotSize.width)}
                     onValueChange={(d) =>
-                      onFloorChange({
-                        ...activeFloor,
-                        width: Math.max(
-                          4,
-                          Number(d.value) || activeFloor.width,
-                        ),
-                      })
+                      onLotSizeChange(
+                        Math.max(4, Number(d.value) || lotSize.width),
+                        lotSize.depth,
+                      )
                     }
                   />
 
@@ -266,21 +263,17 @@ export const FloorplanTopBar = () => {
                   </P>
 
                   <NumberInput
-                    key={`${activeFloor.id}-depth`}
                     size={"xs"}
                     w={"72px"}
                     min={4}
                     max={100}
                     step={1}
-                    value={String(activeFloor.depth)}
+                    value={String(lotSize.depth)}
                     onValueChange={(d) =>
-                      onFloorChange({
-                        ...activeFloor,
-                        depth: Math.max(
-                          4,
-                          Number(d.value) || activeFloor.depth,
-                        ),
-                      })
+                      onLotSizeChange(
+                        lotSize.width,
+                        Math.max(4, Number(d.value) || lotSize.depth),
+                      )
                     }
                   />
                 </HStack>

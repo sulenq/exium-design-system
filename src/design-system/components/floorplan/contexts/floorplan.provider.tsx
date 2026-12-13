@@ -88,7 +88,23 @@ export const FloorplanContextProvider = (
   const [redoStack, setRedoStack] = useState<FloorplanHistorySnapshot[]>([]);
 
   // Derived Values
-  const floors = controlledFloors ?? internalFloors;
+  const rawFloors = controlledFloors ?? internalFloors;
+  const lotSize = useMemo(
+    () => ({
+      width: rawFloors[0]?.width ?? 16,
+      depth: rawFloors[0]?.depth ?? 12,
+    }),
+    [rawFloors],
+  );
+  const floors = useMemo(
+    () =>
+      rawFloors.map((f) =>
+        f.width === lotSize.width && f.depth === lotSize.depth
+          ? f
+          : { ...f, width: lotSize.width, depth: lotSize.depth },
+      ),
+    [rawFloors, lotSize.width, lotSize.depth],
+  );
   const objects = controlledObjects ?? internalObjects;
   const activeFloorId = controlledFloorId ?? internalFloorId;
   const selectedObjectId =
@@ -314,6 +330,15 @@ export const FloorplanContextProvider = (
     if (selectedObjectId === objectId) selectObject(null);
   };
 
+  const handleLotSizeChange = (width: number, depth: number) => {
+    const nextW = Math.max(4, width);
+    const nextD = Math.max(4, depth);
+    commitFloors(
+      floors.map((f) => ({ ...f, width: nextW, depth: nextD })),
+      true,
+    );
+  };
+
   const handleMoveBuilding = (dx: number, dz: number) => {
     if (dx === 0 && dz === 0) return;
     setUndoStack((prev) => [...prev.slice(-19), { floors, objects }]);
@@ -423,6 +448,8 @@ export const FloorplanContextProvider = (
     isMoveBuildingMode: isMoveBuildingMode && !isViewOnly,
     setIsMoveBuildingMode,
     handleMoveBuilding,
+    lotSize,
+    handleLotSizeChange,
     wallBoxSize,
     setWallBoxSize,
     northAngleDeg,
