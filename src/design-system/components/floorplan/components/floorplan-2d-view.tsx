@@ -225,6 +225,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     kind: "door" | "window";
     openingId: string;
     origSegId: string;
+    width: number;
   } | null>(null);
   const [openingDragPreview, setOpeningDragPreview] = useState<{
     kind: "door" | "window";
@@ -232,6 +233,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     origSegId: string;
     targetSegId: string;
     offsetRatio: number;
+    width: number;
     x: number;
     z: number;
     angleDeg: number;
@@ -628,6 +630,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           origSegId: drag.origSegId,
           targetSegId: snap.segId,
           offsetRatio: snap.offsetRatio,
+          width: drag.width,
           x: snap.x,
           z: snap.z,
           angleDeg: snap.angleDeg,
@@ -1719,6 +1722,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                           kind: op.kind,
                           openingId: op.id,
                           origSegId: seg.id,
+                          width: op.width,
                         };
                       }}
                       onClick={(ev) => {
@@ -1786,17 +1790,9 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
               opacity={0.65}
             >
               <rect
-                x={
-                  -(openingDragPreview.kind === "door"
-                    ? DEFAULT_DOOR_WIDTH
-                    : DEFAULT_WINDOW_WIDTH) / 2
-                }
+                x={-openingDragPreview.width / 2}
                 y={-0.16}
-                width={
-                  openingDragPreview.kind === "door"
-                    ? DEFAULT_DOOR_WIDTH
-                    : DEFAULT_WINDOW_WIDTH
-                }
+                width={openingDragPreview.width}
                 height={0.32}
                 fill={
                   openingDragPreview.kind === "door" ? "#FB923C" : "#38BDF8"
