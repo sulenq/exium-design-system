@@ -3,7 +3,7 @@
 import { IconButton } from "@/design-system/components/button/button/button";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Box } from "@/design-system/components/layout/box/box";
-import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
+import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { P } from "@/design-system/components/typography/p/p";
 import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
 import { t } from "@/shared/libs/i18n";
@@ -1593,8 +1593,44 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         )}
       </svg>
 
-      {/* Top-Left Floor Context Badge & Reset Pan/Zoom */}
-      <HStack pos={"absolute"} top={3} left={3} gap={1.5} align={"center"}>
+      {/* Top-Left Compass & Reset Pan/Zoom */}
+      <HStack
+        pos={"absolute"}
+        top={3}
+        left={3}
+        zIndex={10}
+        gap={2}
+        align={"center"}
+      >
+        <FloorplanCompass
+          northAngleDeg={northAngleDeg}
+          onNorthAngleChange={onNorthAngleChange}
+        />
+
+        {(panZoom.zoom !== 1 || panZoom.panX !== 0 || panZoom.panZ !== 0) && (
+          <IconButton
+            size={"xs"}
+            variant={"outline"}
+            bg={"bg.body/90"}
+            aria-label={t["floorplan.reset_2d"]()}
+            tooltip={t["floorplan.reset_2d"]()}
+            onClick={() => setPanZoom({ panX: 0, panZ: 0, zoom: 1 })}
+          >
+            <AppIcon icon={ArrowCounterClockwiseIcon} />
+          </IconButton>
+        )}
+      </HStack>
+
+      {/* Top-Right Shared Space: Hint & Structure Toolbar */}
+      <VStack
+        pos={"absolute"}
+        top={3}
+        right={3}
+        zIndex={15}
+        align={"end"}
+        gap={2}
+        pointerEvents={"none"}
+      >
         {(activePlacementType || isStructureTool) && (
           <Box
             bg={"blue.600"}
@@ -1614,63 +1650,41 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           </Box>
         )}
 
-        {(panZoom.zoom !== 1 || panZoom.panX !== 0 || panZoom.panZ !== 0) && (
-          <IconButton
-            size={"xs"}
-            variant={"outline"}
-            bg={"bg.body/90"}
-            aria-label={t["floorplan.reset_2d"]()}
-            tooltip={t["floorplan.reset_2d"]()}
-            onClick={() => setPanZoom({ panX: 0, panZ: 0, zoom: 1 })}
-          >
-            <AppIcon icon={ArrowCounterClockwiseIcon} />
-          </IconButton>
+        {editableStructure && selectedStructureId && (
+          <Box pointerEvents={"auto"}>
+            <Floorplan3DStructureToolbar
+              selectedSegment={selectedSegment}
+              selectedOpening={selectedOpening}
+              selectedStair={selectedStair}
+              selectedWallBox={
+                selectedStructureId.kind === "wall-box"
+                  ? (floor.wallBoxes ?? []).find(
+                      (b) => b.id === selectedStructureId.id,
+                    )
+                  : null
+              }
+              onUpdateWallBox={(nextBox) =>
+                onFloorChange({
+                  ...floor,
+                  wallBoxes: (floor.wallBoxes ?? []).map((b) =>
+                    b.id === nextBox.id ? nextBox : b,
+                  ),
+                })
+              }
+              onUpdateStair={(nextStair) =>
+                onFloorChange({
+                  ...floor,
+                  stairs: (floor.stairs ?? []).map((s) =>
+                    s.id === nextStair.id ? nextStair : s,
+                  ),
+                })
+              }
+              onDelete={handleDeleteSelectedStructure}
+              onClose={() => setSelectedStructureId(null)}
+            />
+          </Box>
         )}
-      </HStack>
-
-      {/* Selected Structure Mini-Toolbar in 2D (same top-right position & glass style as Object Toolbar) */}
-      {editableStructure && selectedStructureId && (
-        <Box pos={"absolute"} top={3} right={3} zIndex={15}>
-          <Floorplan3DStructureToolbar
-            selectedSegment={selectedSegment}
-            selectedOpening={selectedOpening}
-            selectedStair={selectedStair}
-            selectedWallBox={
-              selectedStructureId.kind === "wall-box"
-                ? (floor.wallBoxes ?? []).find(
-                    (b) => b.id === selectedStructureId.id,
-                  )
-                : null
-            }
-            onUpdateWallBox={(nextBox) =>
-              onFloorChange({
-                ...floor,
-                wallBoxes: (floor.wallBoxes ?? []).map((b) =>
-                  b.id === nextBox.id ? nextBox : b,
-                ),
-              })
-            }
-            onUpdateStair={(nextStair) =>
-              onFloorChange({
-                ...floor,
-                stairs: (floor.stairs ?? []).map((s) =>
-                  s.id === nextStair.id ? nextStair : s,
-                ),
-              })
-            }
-            onDelete={handleDeleteSelectedStructure}
-            onClose={() => setSelectedStructureId(null)}
-          />
-        </Box>
-      )}
-
-      {/* Bottom-Left Compass */}
-      <Box pos={"absolute"} bottom={3} left={3} zIndex={10}>
-        <FloorplanCompass
-          northAngleDeg={northAngleDeg}
-          onNorthAngleChange={onNorthAngleChange}
-        />
-      </Box>
+      </VStack>
 
       {/* Bottom-Right Legend */}
       <Box pos={"absolute"} bottom={3} right={3} zIndex={5}>

@@ -21,7 +21,6 @@ import { P } from "@/design-system/components/typography/p/p";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
 import { isEmptyArray } from "@/shared/utils/data/array";
-import { CubeFocusIcon, WallIcon } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 
 export const FloorplanPalette = () => {
@@ -39,7 +38,6 @@ export const FloorplanPalette = () => {
     wallBoxSize,
     setWallBoxSize: onWallBoxSizeChange,
   } = useFloorplanContext();
-  const is2DView = true;
 
   // Stores
   const { theme } = useThemeStore();
@@ -106,14 +104,11 @@ export const FloorplanPalette = () => {
           options={[
             {
               value: "objects",
-              leftIcon: CubeFocusIcon,
               label: t["floorplan.tab_objects"](),
             },
             {
               value: "structure",
-              leftIcon: WallIcon,
               label: t["floorplan.tab_structure"](),
-              disabled: !is2DView,
             },
           ]}
           w={"full"}
