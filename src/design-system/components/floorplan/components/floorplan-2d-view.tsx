@@ -2105,7 +2105,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                     stroke={
                       isSel || isFocused
                         ? "#EA580C"
-                        : STRUCTURE_2D_COLORS.label
+                        : STRUCTURE_2D_COLORS.labelBorder
                     }
                     strokeWidth={isSel || isFocused ? 2 : 1}
                   />
