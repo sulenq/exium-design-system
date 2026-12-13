@@ -514,6 +514,18 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           });
           return;
         }
+      } else if (hit?.kind === "wall-box") {
+        const box = (floor.wallBoxes ?? []).find((b) => b.id === hit.id);
+        if (box) {
+          setHammerHover({
+            x: box.x,
+            z: box.z,
+            w: box.width,
+            d: box.depth,
+            angleDeg: 0,
+          });
+          return;
+        }
       }
       setHammerHover(null);
       return;
@@ -1055,6 +1067,54 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           );
         })}
 
+        {/* Wall Boxes (1-unit room presets) */}
+        {(floor.wallBoxes ?? []).map((box) => {
+          const isSel =
+            selectedStructureId?.kind === "wall-box" &&
+            selectedStructureId.id === box.id;
+          return (
+            <rect
+              key={box.id}
+              x={box.x - box.width / 2}
+              y={box.z - box.depth / 2}
+              width={box.width}
+              height={box.depth}
+              fill={"none"}
+              stroke={isSel ? "#EA580C" : "var(--chakra-colors-fg-muted)"}
+              strokeWidth={0.24}
+              pointerEvents={
+                isHammerMode
+                  ? "auto"
+                  : isStructureTool || activePlacementType
+                    ? "none"
+                    : undefined
+              }
+              style={{
+                cursor: isHammerMode
+                  ? "crosshair"
+                  : editableStructure && activeTool === "select"
+                    ? "pointer"
+                    : undefined,
+              }}
+              onClick={(ev) => {
+                if (isHammerMode) {
+                  ev.stopPropagation();
+                  onFloorChange(
+                    deleteStructureFromFloor(floor, {
+                      kind: "wall-box",
+                      id: box.id,
+                    }),
+                  );
+                  return;
+                }
+                if (!editableStructure || activeTool !== "select") return;
+                ev.stopPropagation();
+                setSelectedStructureId({ kind: "wall-box", id: box.id });
+              }}
+            />
+          );
+        })}
+
         {/* Walls & Fences */}
         {floor.segments.map((seg) => {
           const isFence = seg.kind === "fence";
@@ -1566,6 +1626,21 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
             selectedSegment={selectedSegment}
             selectedOpening={selectedOpening}
             selectedStair={selectedStair}
+            selectedWallBox={
+              selectedStructureId.kind === "wall-box"
+                ? (floor.wallBoxes ?? []).find(
+                    (b) => b.id === selectedStructureId.id,
+                  )
+                : null
+            }
+            onUpdateWallBox={(nextBox) =>
+              onFloorChange({
+                ...floor,
+                wallBoxes: (floor.wallBoxes ?? []).map((b) =>
+                  b.id === nextBox.id ? nextBox : b,
+                ),
+              })
+            }
             onUpdateStair={(nextStair) =>
               onFloorChange({
                 ...floor,

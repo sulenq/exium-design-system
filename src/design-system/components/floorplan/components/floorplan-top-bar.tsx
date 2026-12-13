@@ -7,15 +7,14 @@ import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { FocusSelectInput } from "@/design-system/components/input/focus-select/focus-select";
 import { NumberInput } from "@/design-system/components/input/number-input/number-input";
 import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
-import { Box } from "@/design-system/components/layout/box/box";
 import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { Group } from "@/design-system/components/layout/group/group";
 import { P } from "@/design-system/components/typography/p/p";
 import { t } from "@/shared/libs/i18n";
 import {
-  ArrowCircleDownIcon,
-  ArrowCircleUpIcon,
   BulldozerIcon,
+  CaretDownIcon,
+  CaretUpIcon,
   EyeIcon,
   HammerIcon,
   PrinterIcon,
@@ -55,55 +54,50 @@ export const FloorplanTopBar = (props: FloorplanTopBarProps) => {
       gap={2}
     >
       <HStack gap={2} align={"center"}>
-        {floors.length > 1 && (
-          <Box w={"180px"}>
-            <FocusSelectInput
-              modalKey={"floorplan-floor-select"}
-              size={"sm"}
-              clearable={false}
-              options={floors.map((fl) => ({
-                value: fl.id,
-                label: `Lt.${fl.level} - ${fl.name}`,
-              }))}
-              value={activeFloor.id}
-              onValueChange={(next) => {
-                if (next) onSelectFloor(next);
-              }}
-            />
-          </Box>
-        )}
+        {/* Floor select */}
+        <FocusSelectInput
+          modalKey={"floorplan-floor-select"}
+          size={"sm"}
+          clearable={false}
+          options={floors.map((fl) => ({
+            value: fl.id,
+            label: `Lt.${fl.level} - ${fl.name}`,
+          }))}
+          value={activeFloor.id}
+          onValueChange={(next) => {
+            if (next) onSelectFloor(next);
+          }}
+          variant={"ghost"}
+          layerStyle={"glassGhost"}
+          w={"230px"}
+        />
 
         {/* Floor stepper */}
-        {floors.length > 1 && (
-          <Group gap={1} attached>
-            <IconButton
-              size={"xs"}
-              variant={"outline"}
-              aria-label={t["floorplan.floor_prev"]()}
-              tooltip={t["floorplan.floor_prev"]()}
-              disabled={activeFloorIndex <= 0}
-              onClick={() =>
-                onSelectFloor(sortedFloors[activeFloorIndex - 1].id)
-              }
-            >
-              <AppIcon icon={ArrowCircleDownIcon} />
-            </IconButton>
+        <Group gap={1} attached>
+          <IconButton
+            size={"xs"}
+            variant={"outline"}
+            aria-label={t["floorplan.floor_prev"]()}
+            tooltip={t["floorplan.floor_prev"]()}
+            disabled={activeFloorIndex <= 0}
+            onClick={() => onSelectFloor(sortedFloors[activeFloorIndex - 1].id)}
+          >
+            <AppIcon icon={CaretDownIcon} />
+          </IconButton>
 
-            <IconButton
-              size={"xs"}
-              variant={"outline"}
-              aria-label={t["floorplan.floor_next"]()}
-              tooltip={t["floorplan.floor_next"]()}
-              disabled={activeFloorIndex >= sortedFloors.length - 1}
-              onClick={() =>
-                onSelectFloor(sortedFloors[activeFloorIndex + 1].id)
-              }
-            >
-              <AppIcon icon={ArrowCircleUpIcon} />
-            </IconButton>
-          </Group>
-        )}
+          <IconButton
+            size={"xs"}
+            variant={"outline"}
+            aria-label={t["floorplan.floor_next"]()}
+            tooltip={t["floorplan.floor_next"]()}
+            disabled={activeFloorIndex >= sortedFloors.length - 1}
+            onClick={() => onSelectFloor(sortedFloors[activeFloorIndex + 1].id)}
+          >
+            <AppIcon icon={CaretUpIcon} />
+          </IconButton>
+        </Group>
 
+        {/* Floor manager */}
         {editableStructure && (
           <FloorplanFloorManager
             floors={floors}

@@ -73,6 +73,14 @@ export type FloorZone2D = {
   depth: number;
 };
 
+export type FloorWallBox2D = {
+  id: string;
+  x: number;
+  z: number;
+  width: number;
+  depth: number;
+};
+
 export type FloorPlanData = {
   id: string;
   name: string;
@@ -83,6 +91,7 @@ export type FloorPlanData = {
   floorColor?: string;
   segments: FloorStructureSegment2D[];
   stairs?: FloorStair2D[];
+  wallBoxes?: FloorWallBox2D[];
   zones?: FloorZone2D[];
 };
 
@@ -362,13 +371,16 @@ export type FloorplanTopBarProps = {
 export type SelectedStructureItem =
   | { kind: "segment"; id: string }
   | { kind: "opening"; id: string; parentId: string }
-  | { kind: "stair"; id: string };
+  | { kind: "stair"; id: string }
+  | { kind: "wall-box"; id: string };
 
 export type Floorplan3DStructureToolbarProps = {
   selectedSegment?: FloorStructureSegment2D | null;
   selectedOpening?: { opening: WallOpening2D; segmentId: string } | null;
   selectedStair?: FloorStair2D | null;
+  selectedWallBox?: FloorWallBox2D | null;
   onUpdateStair: (nextStair: FloorStair2D) => void;
+  onUpdateWallBox?: (nextBox: FloorWallBox2D) => void;
   onDelete: () => void;
   onClose: () => void;
 };

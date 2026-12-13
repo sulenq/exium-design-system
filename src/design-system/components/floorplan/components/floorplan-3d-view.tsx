@@ -822,7 +822,9 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             return;
           }
         } else if (hit?.kind === "stair") {
-          const st = (cur.activeFloor.stairs ?? []).find((s) => s.id === hit.id);
+          const st = (cur.activeFloor.stairs ?? []).find(
+            (s) => s.id === hit.id,
+          );
           if (st) {
             const ind = getStairIndicatorTransform(st);
             updateFloorDragIndicator(dragIndicator, {
@@ -833,6 +835,23 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               w: ind.w,
               d: ind.d,
               showArrow: true,
+            });
+            requestRender();
+            return;
+          }
+        } else if (hit?.kind === "wall-box") {
+          const box = (cur.activeFloor.wallBoxes ?? []).find(
+            (b) => b.id === hit.id,
+          );
+          if (box) {
+            updateFloorDragIndicator(dragIndicator, {
+              x: box.x,
+              y: cur.activeFloor.elevationY + 0.025,
+              z: box.z,
+              rotY: 0,
+              w: box.width,
+              d: box.depth,
+              showArrow: false,
             });
             requestRender();
             return;
@@ -1626,6 +1645,27 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         eng.dragIndicator,
         getSegmentIndicatorTransform(selectedSegment, activeFloor.elevationY),
       );
+    } else if (
+      editableStructure &&
+      selectedStructure?.kind === "wall-box" &&
+      activeFloor
+    ) {
+      const box = (activeFloor.wallBoxes ?? []).find(
+        (b) => b.id === selectedStructure.id,
+      );
+      if (box) {
+        updateFloorDragIndicator(eng.dragIndicator, {
+          x: box.x,
+          y: activeFloor.elevationY + 0.025,
+          z: box.z,
+          rotY: 0,
+          w: box.width,
+          d: box.depth,
+          showArrow: false,
+        });
+      } else {
+        eng.dragIndicator.visible = false;
+      }
     } else {
       eng.dragIndicator.visible = false;
     }
@@ -1641,6 +1681,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     selectedSegment,
     templateMap,
     isDark,
+    selectedStructure?.id,
+    selectedStructure?.kind,
   ]);
 
   if (webglError) {
@@ -1706,6 +1748,22 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               selectedSegment={selectedSegment}
               selectedOpening={selectedOpening}
               selectedStair={selectedStair}
+              selectedWallBox={
+                selectedStructure?.kind === "wall-box"
+                  ? (activeFloor.wallBoxes ?? []).find(
+                      (b) => b.id === selectedStructure.id,
+                    )
+                  : null
+              }
+              onUpdateWallBox={(nextBox) => {
+                if (!onFloorChange || !activeFloor) return;
+                onFloorChange({
+                  ...activeFloor,
+                  wallBoxes: (activeFloor.wallBoxes ?? []).map((b) =>
+                    b.id === nextBox.id ? nextBox : b,
+                  ),
+                });
+              }}
               onUpdateStair={(nextStair) => {
                 if (!onFloorChange || !activeFloor) return;
                 onFloorChange({
@@ -1738,7 +1796,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         />
       </Box>
 
-      {/* Bottom Floating 3D Control Dock (Separated Glass Containers) */}
+      {/* Bottom Control Dock */}
       <HStack
         align={"center"}
         gap={2}
@@ -1785,7 +1843,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         >
           <IconButton
             size={"xs"}
-            variant={"ghost"}
+            layerStyle={"glassGhost"}
             aria-label={t["floorplan.top_down"]()}
             tooltip={t["floorplan.top_down"]()}
             onClick={() => engineRef.current?.setTopDownView()}
@@ -1795,7 +1853,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
 
           <IconButton
             size={"xs"}
-            variant={"ghost"}
+            layerStyle={"glassGhost"}
             aria-label={t["floorplan.reset_camera"]()}
             tooltip={t["floorplan.reset_camera"]()}
             onClick={() => engineRef.current?.resetView()}
