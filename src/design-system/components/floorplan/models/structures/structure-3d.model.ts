@@ -373,8 +373,8 @@ export function buildFloorStructureGroup(
   });
   const blockTopMat = new THREE.MeshStandardMaterial({
     color: toThreeColor(palette.blockTop),
-    roughness: 0.55,
-    metalness: 0.14,
+    roughness: 0.65,
+    metalness: 0.12,
   });
   for (const blk of floor.blocks ?? []) {
     const blkGroup = buildBlockGroupWithMaterials(
@@ -998,8 +998,8 @@ export function buildBlockModelOnly(
   });
   const topMat = new THREE.MeshStandardMaterial({
     color: toThreeColor(palette.blockTop),
-    roughness: 0.55,
-    metalness: 0.14,
+    roughness: 0.65,
+    metalness: 0.12,
   });
   return buildBlockGroupWithMaterials(block, bodyMat, topMat);
 }
