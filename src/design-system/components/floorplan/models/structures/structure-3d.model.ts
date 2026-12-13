@@ -29,7 +29,6 @@ import {
 } from "@/design-system/components/floorplan/utils/floorplan-polygon.utils";
 import {
   decomposeStairParts,
-  getStairIndicatorTransform,
 } from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
 import { buildLabelSprite } from "@/design-system/components/floorplan/utils/floorplan-3d-label.utils";
 import * as THREE from "three";
@@ -223,29 +222,59 @@ export function buildFloorStructureGroup(
       }
     }
 
-    for (const st of stairHoles) {
-      const { cx, cz, rotY, w, d } = getStairIndicatorTransform(st);
-      if (!isPointInFloorPolygon(cx, cz, poly)) continue;
-      const hw = w / 2;
-      const hd = d / 2;
-      const c = Math.cos(rotY);
-      const s = Math.sin(rotY);
-      const holePts = [
-        [-hw, -hd],
-        [hw, -hd],
-        [hw, hd],
-        [-hw, hd],
-      ].map(([lx, lz]) => {
-        const wx = cx + lx * c + lz * s;
-        const wz = cz - lx * s + lz * c;
-        return new THREE.Vector2(wx, -wz);
-      });
-      if (!THREE.ShapeUtils.isClockWise(holePts)) {
-        holePts.reverse();
+    const pushHoleRect = (pts: THREE.Vector2[]) => {
+      if (!THREE.ShapeUtils.isClockWise(pts)) {
+        pts.reverse();
       }
-      const holePath = new THREE.Path(holePts);
+      const holePath = new THREE.Path(pts);
       holePath.closePath();
       shape.holes.push(holePath);
+    };
+
+    for (const st of stairHoles) {
+      const { flights, landings } = decomposeStairParts(st);
+      const stairHw = (st.width ?? DEFAULT_STAIR_WIDTH) / 2;
+
+      for (const f of flights) {
+        const dx = f.x2 - f.x1;
+        const dz = f.z2 - f.z1;
+        const len = Math.hypot(dx, dz);
+        if (len < 0.2) continue;
+        if (!isPointInFloorPolygon((f.x1 + f.x2) / 2, (f.z1 + f.z2) / 2, poly)) {
+          continue;
+        }
+        const ux = dx / len;
+        const uz = dz / len;
+        const px = -uz;
+        const pz = ux;
+        pushHoleRect([
+          new THREE.Vector2(f.x1 - px * stairHw, -(f.z1 - pz * stairHw)),
+          new THREE.Vector2(f.x2 - px * stairHw, -(f.z2 - pz * stairHw)),
+          new THREE.Vector2(f.x2 + px * stairHw, -(f.z2 + pz * stairHw)),
+          new THREE.Vector2(f.x1 + px * stairHw, -(f.z1 + pz * stairHw)),
+        ]);
+      }
+
+      for (const l of landings) {
+        if (!isPointInFloorPolygon(l.cx, l.cz, poly)) continue;
+        const hw = l.w / 2;
+        const hd = l.d / 2;
+        const rad = (-l.angleDeg * Math.PI) / 180;
+        const c = Math.cos(rad);
+        const s = Math.sin(rad);
+        pushHoleRect(
+          [
+            [-hw, -hd],
+            [hw, -hd],
+            [hw, hd],
+            [-hw, hd],
+          ].map(([lx, lz]) => {
+            const wx = l.cx + lx * c + lz * s;
+            const wz = l.cz - lx * s + lz * c;
+            return new THREE.Vector2(wx, -wz);
+          }),
+        );
+      }
     }
 
     const slabGeo = new THREE.ExtrudeGeometry(shape, {
