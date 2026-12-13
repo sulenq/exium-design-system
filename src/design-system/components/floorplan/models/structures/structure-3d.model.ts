@@ -27,9 +27,7 @@ import {
   getEffectiveFloorPolygons,
   isPointInFloorPolygon,
 } from "@/design-system/components/floorplan/utils/floorplan-polygon.utils";
-import {
-  decomposeStairParts,
-} from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
+import { decomposeStairParts } from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
 import { buildLabelSprite } from "@/design-system/components/floorplan/utils/floorplan-3d-label.utils";
 import * as THREE from "three";
 
@@ -234,15 +232,16 @@ export function buildFloorStructureGroup(
     for (const st of stairHoles) {
       const { flights, landings } = decomposeStairParts(st);
       const stairHw = (st.width ?? DEFAULT_STAIR_WIDTH) / 2;
-      const upperFlights =
-        flights.length > 1 ? flights.slice(1) : flights;
+      const upperFlights = flights.length > 1 ? flights.slice(1) : flights;
 
       for (const f of upperFlights) {
         const dx = f.x2 - f.x1;
         const dz = f.z2 - f.z1;
         const len = Math.hypot(dx, dz);
         if (len < 0.2) continue;
-        if (!isPointInFloorPolygon((f.x1 + f.x2) / 2, (f.z1 + f.z2) / 2, poly)) {
+        if (
+          !isPointInFloorPolygon((f.x1 + f.x2) / 2, (f.z1 + f.z2) / 2, poly)
+        ) {
           continue;
         }
         const ux = dx / len;
@@ -952,7 +951,9 @@ function addStairGroup(
   stairContainer.userData = { stairId: stair.id };
 
   const isSlabOnly =
-    stair.shape === "u-shape" || stair.shape === "l-shape" || flights.length > 1;
+    stair.shape === "u-shape" ||
+    stair.shape === "l-shape" ||
+    flights.length > 1;
   for (const f of flights) {
     addStairLeg(
       stairContainer,
