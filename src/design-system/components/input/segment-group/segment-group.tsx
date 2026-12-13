@@ -23,6 +23,7 @@ const SegmentGroupRoot = forwardRef<HTMLDivElement, SegmentGroupRootProps>(
         minW={0}
         rounded={theme.radii.component}
         bg={"bg.subtle"}
+        shadow={"none"}
         {...props}
       />
     );

@@ -82,7 +82,7 @@ export function buildPlacedObjectGroup(params: {
     template,
     isSelected,
     isGhost = false,
-    isGhostValid = true,
+    isGhostValid: _isGhostValid = true,
     isDark,
   } = params;
 
@@ -113,8 +113,6 @@ export function buildPlacedObjectGroup(params: {
   if (isGhost) {
     applyGhostMaterial(visual, {
       opacity: 0.55,
-      tintHex: isGhostValid ? 0x22c55e : 0xef4444,
-      emissiveIntensity: isGhostValid ? 0.25 : 0.65,
     });
   }
 

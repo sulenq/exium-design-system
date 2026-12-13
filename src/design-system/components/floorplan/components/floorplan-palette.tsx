@@ -1,9 +1,6 @@
 // src/design-system/components/floorplan/components/floorplan-object-palette.tsx
 
-import {
-  Button,
-  IconButton,
-} from "@/design-system/components/button/button/button";
+import { Button } from "@/design-system/components/button/button/button";
 import { LegendShapeMark } from "@/design-system/components/floorplan/components/floorplan-legend";
 import type {
   Floorplan2DTool,
@@ -25,12 +22,9 @@ import { t } from "@/shared/libs/i18n";
 import { isEmptyArray } from "@/shared/utils/data/array";
 import {
   AppWindowIcon,
-  ArrowUUpLeftIcon,
-  CubeIcon,
-  CursorIcon,
+  CubeFocusIcon,
   DoorOpenIcon,
   SquareIcon,
-  MapTrifoldIcon,
   StairsIcon,
   WallIcon,
 } from "@phosphor-icons/react";
@@ -44,8 +38,6 @@ export const FloorplanPalette = (props: FloorplanPaletteProps) => {
     onSelectPlacementType,
     activeTool,
     onSelectTool,
-    canUndoStructure = false,
-    onUndoStructure,
     is2DView = true,
     activeTab: controlledTab,
     onTabChange,
@@ -73,7 +65,7 @@ export const FloorplanPalette = (props: FloorplanPaletteProps) => {
   const structureTools: Array<{
     tool: Floorplan2DTool;
     label: string;
-    icon: typeof CursorIcon;
+    icon: typeof WallIcon;
   }> = [
     { tool: "wall", label: t["floorplan.tool_wall"](), icon: WallIcon },
     {
@@ -115,6 +107,7 @@ export const FloorplanPalette = (props: FloorplanPaletteProps) => {
     >
       <HStack justify={"space-between"} align={"center"} w={"full"} p={2}>
         <SegmentGroupInput
+          flexItem
           size={"sm"}
           value={activeTab}
           onValueChange={(e) => {
@@ -123,48 +116,18 @@ export const FloorplanPalette = (props: FloorplanPaletteProps) => {
           options={[
             {
               value: "objects",
-              leftIcon: CubeIcon,
+              leftIcon: CubeFocusIcon,
+              label: t["floorplan.tab_objects"](),
             },
             {
               value: "structure",
-              leftIcon: MapTrifoldIcon,
+              leftIcon: WallIcon,
+              label: "Structure",
               disabled: !is2DView,
             },
           ]}
+          w={"full"}
         />
-
-        <HStack gap={1} align={"center"}>
-          {onUndoStructure && (
-            <IconButton
-              size={"xs"}
-              disabled={!canUndoStructure}
-              aria-label={t["floorplan.undo_structure"]()}
-              tooltip={t["floorplan.undo_structure"]()}
-              onClick={onUndoStructure}
-            >
-              <AppIcon icon={ArrowUUpLeftIcon} />
-            </IconButton>
-          )}
-
-          <IconButton
-            size={"xs"}
-            aria-label={t["floorplan.tool_select"]()}
-            tooltip={t["floorplan.tool_select"]()}
-            onClick={() => {
-              onSelectTool?.("select");
-              onSelectPlacementType(null);
-            }}
-          >
-            <AppIcon
-              icon={CursorIcon}
-              weight={
-                activeTool === "select" && !activePlacementType
-                  ? "fill"
-                  : "regular"
-              }
-            />
-          </IconButton>
-        </HStack>
       </HStack>
 
       {activeTab === "objects" && (

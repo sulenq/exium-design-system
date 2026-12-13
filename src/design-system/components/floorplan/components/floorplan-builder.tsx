@@ -90,6 +90,9 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
   const [undoStack, setUndoStack] = useState<
     Array<{ floors: FloorPlanData[]; objects: PlacedFloorplanObject[] }>
   >([]);
+  const [redoStack, setRedoStack] = useState<
+    Array<{ floors: FloorPlanData[]; objects: PlacedFloorplanObject[] }>
+  >([]);
 
   // Derived Values
   const floors = controlledFloors ?? internalFloors;
@@ -140,6 +143,7 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
   const commitFloors = (nextFloors: FloorPlanData[], pushUndo = false) => {
     if (pushUndo) {
       setUndoStack((prev) => [...prev.slice(-19), { floors, objects }]);
+      setRedoStack([]);
     }
     if (controlledFloors === undefined) setInternalFloors(nextFloors);
     onFloorsChange?.(nextFloors);
@@ -151,6 +155,7 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
   ) => {
     if (pushUndo) {
       setUndoStack((prev) => [...prev.slice(-19), { floors, objects }]);
+      setRedoStack([]);
     }
     if (controlledObjects === undefined) setInternalObjects(nextObjects);
     onObjectsChange?.(nextObjects);
@@ -188,8 +193,18 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
     if (undoStack.length === 0) return;
     const prev = undoStack[undoStack.length - 1];
     setUndoStack((s) => s.slice(0, -1));
+    setRedoStack((r) => [...r.slice(-19), { floors, objects }]);
     commitFloors(prev.floors, false);
     commitObjects(prev.objects, false);
+  };
+
+  const handleRedo = () => {
+    if (redoStack.length === 0) return;
+    const next = redoStack[redoStack.length - 1];
+    setRedoStack((r) => r.slice(0, -1));
+    setUndoStack((u) => [...u.slice(-19), { floors, objects }]);
+    commitFloors(next.floors, false);
+    commitObjects(next.objects, false);
   };
 
   const handlePlaceObject3D = (
@@ -405,6 +420,7 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
         }}
         onBulldozeFloor={() => {
           setUndoStack((prev) => [...prev.slice(-19), { floors, objects }]);
+          setRedoStack([]);
           const nextFloors = floors.map((f) =>
             f.id === activeFloor.id
               ? { ...f, segments: [], stairs: [], wallBoxes: [] }
@@ -416,6 +432,18 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
           commitFloors(nextFloors, false);
           commitObjects(nextObjects, false);
           selectObject(null);
+        }}
+        canUndo={undoStack.length > 0}
+        onUndo={handleUndoStructure}
+        canRedo={redoStack.length > 0}
+        onRedo={handleRedo}
+        isPointerActive={
+          activeTool === "select" && !activePlacementType && !isHammerMode
+        }
+        onSelectPointer={() => {
+          setIsHammerMode(false);
+          setActiveTool("select");
+          setActivePlacementType(null);
         }}
       />
 

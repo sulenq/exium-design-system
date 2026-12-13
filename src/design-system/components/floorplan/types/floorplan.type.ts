@@ -366,6 +366,12 @@ export type FloorplanTopBarProps = {
   isHammerMode?: boolean;
   onToggleHammer?: (next: boolean) => void;
   onBulldozeFloor?: () => void;
+  canUndo?: boolean;
+  onUndo?: () => void;
+  canRedo?: boolean;
+  onRedo?: () => void;
+  isPointerActive?: boolean;
+  onSelectPointer?: () => void;
 };
 
 export type SelectedStructureItem =
