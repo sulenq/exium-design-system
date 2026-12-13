@@ -234,8 +234,10 @@ export function buildFloorStructureGroup(
     for (const st of stairHoles) {
       const { flights, landings } = decomposeStairParts(st);
       const stairHw = (st.width ?? DEFAULT_STAIR_WIDTH) / 2;
+      const upperFlights =
+        flights.length > 1 ? flights.slice(1) : flights;
 
-      for (const f of flights) {
+      for (const f of upperFlights) {
         const dx = f.x2 - f.x1;
         const dz = f.z2 - f.z1;
         const len = Math.hypot(dx, dz);
