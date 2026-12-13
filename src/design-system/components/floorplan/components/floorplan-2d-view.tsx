@@ -8,11 +8,7 @@ import {
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
 import { P } from "@/design-system/components/typography/p/p";
-import {
-  ArrowCounterClockwiseIcon,
-  CheckIcon,
-  XIcon,
-} from "@phosphor-icons/react";
+import { ArrowCounterClockwiseIcon, CheckIcon } from "@phosphor-icons/react";
 import { t } from "@/shared/libs/i18n";
 import { Floorplan3DStructureToolbar } from "@/design-system/components/floorplan/components/floorplan-3d-structure-toolbar";
 import { FloorplanCompass } from "@/design-system/components/floorplan/components/floorplan-compass";
@@ -148,7 +144,6 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     isHammerMode = false,
     isMoveBuildingMode = false,
     onMoveBuilding,
-    onCancelMoveBuilding,
     allFloors,
     allObjects,
     onDeleteObject,
@@ -165,10 +160,8 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   const [polygonDraft, setPolygonDraft] = useState<
     Array<{ x: number; z: number }>
   >([]);
-  const [buildingOffset, setBuildingOffset] = useState<{
-    dx: number;
-    dz: number;
-  } | null>(null);
+  const buildingGroupRef = useRef<SVGGElement>(null);
+  const buildingIndicatorRef = useRef<SVGRectElement>(null);
   const buildingDragRef = useRef<{
     startX: number;
     startZ: number;
@@ -437,14 +430,24 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     if (isMoveBuildingMode && buildingBounds && e.button === 0) {
       const raw = clientToWorld(e.clientX, e.clientY);
-      buildingDragRef.current = {
-        startX: raw.x,
-        startZ: raw.z,
-        lastDx: 0,
-        lastDz: 0,
-      };
-      e.currentTarget.setPointerCapture(e.pointerId);
-      return;
+      const isInsideBuilding =
+        raw.x >= buildingBounds.minX - 0.3 &&
+        raw.x <= buildingBounds.maxX + 0.3 &&
+        raw.z >= buildingBounds.minZ - 0.3 &&
+        raw.z <= buildingBounds.maxZ + 0.3;
+      if (isInsideBuilding) {
+        buildingDragRef.current = {
+          startX: raw.x,
+          startZ: raw.z,
+          lastDx: 0,
+          lastDz: 0,
+        };
+        if (buildingGroupRef.current) {
+          buildingGroupRef.current.style.opacity = "0.45";
+        }
+        e.currentTarget.setPointerCapture(e.pointerId);
+        return;
+      }
     }
     const isMiddle = e.button === 1;
     if (
@@ -521,18 +524,22 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       return;
     }
 
-    if (buildingDragRef.current && buildingBounds) {
-      const { dx, dz } = clampBuildingDelta(
-        buildingBounds,
-        floor.width,
-        floor.depth,
-        raw.x - buildingDragRef.current.startX,
-        raw.z - buildingDragRef.current.startZ,
-        0.5,
-      );
-      buildingDragRef.current.lastDx = dx;
-      buildingDragRef.current.lastDz = dz;
-      setBuildingOffset({ dx, dz });
+    if (isMoveBuildingMode) {
+      if (buildingDragRef.current && buildingBounds) {
+        const { dx, dz } = clampBuildingDelta(
+          buildingBounds,
+          floor.width,
+          floor.depth,
+          raw.x - buildingDragRef.current.startX,
+          raw.z - buildingDragRef.current.startZ,
+          0.5,
+        );
+        buildingDragRef.current.lastDx = dx;
+        buildingDragRef.current.lastDz = dz;
+        const tf = `translate(${dx}, ${dz})`;
+        buildingGroupRef.current?.setAttribute("transform", tf);
+        buildingIndicatorRef.current?.setAttribute("transform", tf);
+      }
       return;
     }
 
@@ -625,7 +632,11 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     if (buildingDragRef.current) {
       const { lastDx, lastDz } = buildingDragRef.current;
       buildingDragRef.current = null;
-      setBuildingOffset(null);
+      buildingGroupRef.current?.removeAttribute("transform");
+      if (buildingGroupRef.current) {
+        buildingGroupRef.current.style.opacity = "";
+      }
+      buildingIndicatorRef.current?.removeAttribute("transform");
       if (lastDx !== 0 || lastDz !== 0) {
         onMoveBuilding?.(lastDx, lastDz);
       }
@@ -932,9 +943,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           width: "100%",
           height: "100%",
           cursor: isMoveBuildingMode
-            ? buildingOffset
-              ? "grabbing"
-              : "grab"
+            ? "grab"
             : isHammerMode || isStructureTool || activePlacementType
               ? "crosshair"
               : "grab",
@@ -1038,8 +1047,9 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         {/* Move Building Green Footprint Indicator (no arrow) */}
         {isMoveBuildingMode && buildingBounds && (
           <rect
-            x={buildingBounds.minX - 0.2 + (buildingOffset?.dx ?? 0)}
-            y={buildingBounds.minZ - 0.2 + (buildingOffset?.dz ?? 0)}
+            ref={buildingIndicatorRef}
+            x={buildingBounds.minX - 0.2}
+            y={buildingBounds.minZ - 0.2}
             width={buildingBounds.width + 0.4}
             height={buildingBounds.depth + 0.4}
             fill={"rgba(34, 197, 94, 0.14)"}
@@ -1050,6 +1060,10 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           />
         )}
 
+        <g
+          ref={buildingGroupRef}
+          pointerEvents={isMoveBuildingMode ? "none" : undefined}
+        >
         {/* Custom Floor Slabs */}
         {effectiveFloorPolygons.map((poly) => (
           <path
@@ -1773,6 +1787,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
             );
           })}
         </g>
+        </g>
 
         {/* Hammer mode green hover indicator underneath target */}
         {isHammerMode && hammerHover && (
@@ -1834,31 +1849,18 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         pointerEvents={"none"}
       >
         {isMoveBuildingMode && (
-          <HStack
+          <Box
             bg={"blue.600"}
             color={"white"}
             rounded={"md"}
             px={2.5}
             py={1}
-            gap={1.5}
-            align={"center"}
-            pointerEvents={"auto"}
+            pointerEvents={"none"}
           >
             <P fontSize={"xs"} fontWeight={"medium"}>
               {t["floorplan.move_building_hint"]()}
             </P>
-            {onCancelMoveBuilding && (
-              <IconButton
-                size={"2xs"}
-                variant={"solid"}
-                colorPalette={"red"}
-                aria-label={"Cancel"}
-                onClick={onCancelMoveBuilding}
-              >
-                <AppIcon icon={XIcon} />
-              </IconButton>
-            )}
-          </HStack>
+          </Box>
         )}
 
         {(activePlacementType || isStructureTool) && (
@@ -1893,22 +1895,6 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                 }}
               >
                 <AppIcon icon={CheckIcon} />
-              </IconButton>
-            )}
-            {((activeTool === "floor" && polygonDraft.length > 0) ||
-              ((activeTool === "wall" || activeTool === "fence") &&
-                Boolean(draftStart))) && (
-              <IconButton
-                size={"2xs"}
-                variant={"solid"}
-                colorPalette={"red"}
-                aria-label={"Cancel"}
-                onClick={() => {
-                  setPolygonDraft([]);
-                  setDraftStart(null);
-                }}
-              >
-                <AppIcon icon={XIcon} />
               </IconButton>
             )}
           </HStack>
