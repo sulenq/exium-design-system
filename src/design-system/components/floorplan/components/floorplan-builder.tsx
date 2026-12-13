@@ -178,6 +178,7 @@ const FloorplanBuilderContent = (props: { height: string | number }) => {
                 <FloorplanObjectToolbar
                   object={floorplanContext.selectedObject}
                   template={floorplanContext.selectedTemplate}
+                  onRotate={floorplanContext.handleRotateObject}
                   onDuplicate={floorplanContext.handleDuplicateObject}
                   onDelete={floorplanContext.handleDeleteObject}
                   onClose={() => floorplanContext.selectObject(null)}

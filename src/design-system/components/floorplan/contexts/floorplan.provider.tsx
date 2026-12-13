@@ -312,6 +312,18 @@ export const FloorplanContextProvider = (
     handleMoveObject3D(objectId, snap);
   };
 
+  const handleRotateObject = (objectId: string) => {
+    const target = objects.find((o) => o.id === objectId);
+    if (!target) return;
+    commitObjects(
+      objects.map((o) =>
+        o.id === objectId
+          ? { ...o, rotationY: (o.rotationY ?? 0) + Math.PI / 2 }
+          : o,
+      ),
+    );
+  };
+
   const handleDuplicateObject = (objectId: string) => {
     const src = objects.find((o) => o.id === objectId);
     if (!src) return;
@@ -480,6 +492,7 @@ export const FloorplanContextProvider = (
     handlePlaceObject3D,
     handleMoveObject2D,
     handleMoveObject3D,
+    handleRotateObject,
     handleDuplicateObject,
     handleDeleteObject,
     handleBulldozeFloor,

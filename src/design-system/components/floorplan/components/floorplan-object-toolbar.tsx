@@ -11,11 +11,17 @@ import { Popover } from "@/design-system/components/overlay/popover/popover";
 import { P } from "@/design-system/components/typography/p/p";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
-import { CopyIcon, InfoIcon, TrashIcon, XIcon } from "@phosphor-icons/react";
+import {
+  ArrowClockwiseIcon,
+  CopyIcon,
+  InfoIcon,
+  TrashIcon,
+  XIcon,
+} from "@phosphor-icons/react";
 
 export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
   // Props
-  const { object, template, onDuplicate, onDelete, onClose } = props;
+  const { object, template, onRotate, onDuplicate, onDelete, onClose } = props;
 
   // Stores
   const { theme } = useThemeStore();
@@ -103,6 +109,17 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
           </Popover.Body>
         </Popover.Content>
       </Popover.Root>
+
+      <IconButton
+        aria-label={t["floorplan.rotate_90"]()}
+        variant={"ghost"}
+        layerStyle={"glassGhost"}
+        size={"xs"}
+        tooltip={t["floorplan.rotate_90"]()}
+        onClick={() => onRotate(object.id)}
+      >
+        <AppIcon icon={ArrowClockwiseIcon} />
+      </IconButton>
 
       <IconButton
         aria-label={t["floorplan.duplicate_object"]()}
