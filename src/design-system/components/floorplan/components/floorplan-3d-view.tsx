@@ -149,6 +149,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
   const [selectedStructure, setSelectedStructure] =
     useState<SelectedStructureItem | null>(null);
   const [cameraAzimuthDeg, setCameraAzimuthDeg] = useState(0);
+  const [isCameraMoved, setIsCameraMoved] = useState(false);
   const [wallVisibility, setWallVisibility] = useState<
     "full" | "transparent" | "none"
   >("full");
@@ -374,6 +375,13 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     };
 
     let lastAzimuthDeg = 0;
+    let lastCameraMoved = false;
+    const markCameraMoved = () => {
+      if (!lastCameraMoved) {
+        lastCameraMoved = true;
+        setIsCameraMoved(true);
+      }
+    };
     const handleControlsChange = () => {
       requestRender();
       const azDeg = Math.round(
@@ -389,6 +397,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         setCameraAzimuthDeg(azDeg);
       }
     };
+    controls.addEventListener("start", markCameraMoved);
     controls.addEventListener("change", handleControlsChange);
 
     // Raycasting & Sims-lite direct drag state
@@ -1380,6 +1389,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         controls.target.z + 0.01,
       );
       controls.update();
+      markCameraMoved();
       requestRender();
     };
 
@@ -1388,6 +1398,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       controls.target.set(0, y + 0.8, 0);
       camera.position.set(18, y + 17, 20);
       controls.update();
+      lastCameraMoved = false;
+      setIsCameraMoved(false);
       requestRender();
     };
 
@@ -1416,7 +1428,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       disposed = true;
       cancelAnimationFrame(frameId);
       resizeObserver.disconnect();
-      controls.removeEventListener("change", requestRender);
+      controls.removeEventListener("start", markCameraMoved);
+      controls.removeEventListener("change", handleControlsChange);
       el.removeEventListener("pointerdown", onPointerDown);
       el.removeEventListener("pointermove", onPointerMove);
       el.removeEventListener("pointerup", onPointerUp);
@@ -1660,14 +1673,34 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     >
       <Box ref={mountRef} w={"full"} h={"full"} />
 
-      {/* Top-Left Compass */}
-      <Box pos={"absolute"} top={3} left={3} zIndex={10}>
+      {/* Top-Left Compass & Reset Camera */}
+      <HStack
+        pos={"absolute"}
+        top={3}
+        left={3}
+        zIndex={10}
+        gap={2}
+        align={"center"}
+      >
         <FloorplanCompass
           northAngleDeg={northAngleDeg}
           cameraAzimuthDeg={cameraAzimuthDeg}
           onNorthAngleChange={onNorthAngleChange}
         />
-      </Box>
+
+        {isCameraMoved && (
+          <IconButton
+            size={"xs"}
+            variant={"outline"}
+            bg={"bg.body/90"}
+            aria-label={t["floorplan.reset_camera"]()}
+            tooltip={t["floorplan.reset_camera"]()}
+            onClick={() => engineRef.current?.resetView()}
+          >
+            <AppIcon icon={ArrowCounterClockwiseIcon} />
+          </IconButton>
+        )}
+      </HStack>
 
       {/* Top-Right Shared Space: Placement Hint & Structure Toolbar */}
       <VStack
@@ -1784,16 +1817,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             onClick={() => engineRef.current?.setTopDownView()}
           >
             <AppIcon icon={ArrowDownIcon} />
-          </IconButton>
-
-          <IconButton
-            size={"xs"}
-            layerStyle={"glassGhost"}
-            aria-label={t["floorplan.reset_camera"]()}
-            tooltip={t["floorplan.reset_camera"]()}
-            onClick={() => engineRef.current?.resetView()}
-          >
-            <AppIcon icon={ArrowCounterClockwiseIcon} />
           </IconButton>
         </HStack>
       </HStack>
