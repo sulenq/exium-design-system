@@ -25,7 +25,9 @@ export const Floorplan3DStructureToolbar = (
     selectedSegment,
     selectedOpening,
     selectedStair,
+    selectedWallBox,
     onUpdateStair,
+    onUpdateWallBox,
     onDelete,
     onClose,
   } = props;
@@ -37,21 +39,30 @@ export const Floorplan3DStructureToolbar = (
   const dims = selectedStair ? getStairDimensions(selectedStair) : null;
   const stairShapeSelected = selectedStair?.shape ?? "straight";
 
-  if (!selectedSegment && !selectedOpening && !selectedStair) return null;
+  if (
+    !selectedSegment &&
+    !selectedOpening &&
+    !selectedStair &&
+    !selectedWallBox
+  ) {
+    return null;
+  }
 
-  const label = selectedStair
-    ? stairShapeSelected === "l-shape"
-      ? "Tangga L"
-      : stairShapeSelected === "u-shape"
-        ? "Tangga U"
-        : "Tangga 1 Arah"
-    : selectedOpening
-      ? selectedOpening.opening.kind === "door"
-        ? "Pintu"
-        : "Jendela"
-      : selectedSegment?.kind === "fence"
-        ? "Pagar"
-        : "Tembok";
+  const label = selectedWallBox
+    ? t["floorplan.tool_wall_box"]()
+    : selectedStair
+      ? stairShapeSelected === "l-shape"
+        ? "Tangga L"
+        : stairShapeSelected === "u-shape"
+          ? "Tangga U"
+          : "Tangga 1 Arah"
+      : selectedOpening
+        ? selectedOpening.opening.kind === "door"
+          ? "Pintu"
+          : "Jendela"
+        : selectedSegment?.kind === "fence"
+          ? "Pagar"
+          : "Tembok";
 
   return (
     <HStack
@@ -66,6 +77,45 @@ export const Floorplan3DStructureToolbar = (
       <P fontSize={"xs"} fontWeight={"semibold"} lineClamp={1} mx={3}>
         {label}
       </P>
+
+      {selectedWallBox && onUpdateWallBox && (
+        <HStack gap={1} align={"center"} px={1}>
+          <P fontSize={"xs"} color={"fg.muted"}>
+            {"X"}
+          </P>
+          <NumberInput
+            size={"xs"}
+            w={"60px"}
+            min={1}
+            max={50}
+            step={0.5}
+            value={String(selectedWallBox.width)}
+            onValueChange={(d) => {
+              const val = Number(d.value);
+              if (Number.isFinite(val) && val >= 1) {
+                onUpdateWallBox({ ...selectedWallBox, width: val });
+              }
+            }}
+          />
+          <P fontSize={"xs"} color={"fg.muted"}>
+            {"Y"}
+          </P>
+          <NumberInput
+            size={"xs"}
+            w={"60px"}
+            min={1}
+            max={50}
+            step={0.5}
+            value={String(selectedWallBox.depth)}
+            onValueChange={(d) => {
+              const val = Number(d.value);
+              if (Number.isFinite(val) && val >= 1) {
+                onUpdateWallBox({ ...selectedWallBox, depth: val });
+              }
+            }}
+          />
+        </HStack>
+      )}
 
       {selectedStair && dims && (
         <>
@@ -141,7 +191,8 @@ export const Floorplan3DStructureToolbar = (
 
           <IconButton
             size={"xs"}
-            variant={"glassGhost"}
+            variant={"ghost"}
+        layerStyle={"glassGhost"}
             aria-label={"Putar 90°"}
             tooltip={"Putar 90°"}
             onClick={() => onUpdateStair(rotateStair90(selectedStair))}
@@ -153,7 +204,8 @@ export const Floorplan3DStructureToolbar = (
 
       <IconButton
         size={"xs"}
-        variant={"glassGhost"}
+        variant={"ghost"}
+        layerStyle={"glassGhost"}
         colorPalette={"red"}
         aria-label={"Hapus struktur"}
         tooltip={"Hapus struktur"}
@@ -164,7 +216,8 @@ export const Floorplan3DStructureToolbar = (
 
       <IconButton
         size={"xs"}
-        variant={"glassGhost"}
+        variant={"ghost"}
+        layerStyle={"glassGhost"}
         aria-label={"Tutup"}
         tooltip={"Tutup"}
         onClick={onClose}

@@ -65,7 +65,8 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
         <Popover.Trigger>
           <IconButton
             aria-label={t["floorplan.object_specs"]()}
-            variant={"glassGhost"}
+            variant={"ghost"}
+        layerStyle={"glassGhost"}
             size={"xs"}
             tooltip={t["floorplan.object_specs"]()}
           >
@@ -105,7 +106,8 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
 
       <IconButton
         aria-label={t["floorplan.duplicate_object"]()}
-        variant={"glassGhost"}
+        variant={"ghost"}
+        layerStyle={"glassGhost"}
         size={"xs"}
         tooltip={t["floorplan.duplicate_object"]()}
         onClick={() => onDuplicate(object.id)}
@@ -115,7 +117,8 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
 
       <IconButton
         aria-label={t["floorplan.delete_object"]()}
-        variant={"glassGhost"}
+        variant={"ghost"}
+        layerStyle={"glassGhost"}
         size={"xs"}
         colorPalette={"red"}
         tooltip={t["floorplan.delete_object"]()}
@@ -126,7 +129,8 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
 
       <IconButton
         aria-label={t["floorplan.close_selection"]()}
-        variant={"glassGhost"}
+        variant={"ghost"}
+        layerStyle={"glassGhost"}
         size={"xs"}
         onClick={onClose}
       >

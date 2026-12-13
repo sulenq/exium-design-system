@@ -34,7 +34,8 @@ export const MapAttribution = () => {
             <IconButton
               aria-label={t["map.attribution"]()}
               size={"sm"}
-              variant={"glassGhost"}
+              variant={"ghost"}
+              layerStyle={"glassGhost"}
             >
               <AppIcon icon={InfoIcon} />
             </IconButton>

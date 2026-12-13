@@ -291,6 +291,37 @@ export function buildFloorStructureGroup(
     }
   }
 
+  for (const box of floor.wallBoxes ?? []) {
+    const hw = box.width / 2;
+    const hd = box.depth / 2;
+    const x1 = box.x - hw;
+    const x2 = box.x + hw;
+    const z1 = box.z - hd;
+    const z2 = box.z + hd;
+    const boxGroup = new THREE.Group();
+    boxGroup.userData = { wallBoxId: box.id };
+    const sides = [
+      { id: `${box.id}-n`, x1, z1, x2, z2: z1 },
+      { id: `${box.id}-e`, x1: x2, z1, x2, z2 },
+      { id: `${box.id}-s`, x1: x2, z1: z2, x2: x1, z2 },
+      { id: `${box.id}-w`, x1, z1: z2, x2: x1, z2: z1 },
+    ];
+    for (const s of sides) {
+      addCutawayWallSegment({
+        parent: boxGroup,
+        seg: { ...s, kind: "wall" },
+        plinthMat,
+        upperWallMat,
+        frameMat,
+        topCapMat: wallTopCapMat,
+        glassMat,
+        isCutawayHidden,
+        upperWallMeshes,
+      });
+    }
+    group.add(boxGroup);
+  }
+
   // 4. Stairs (simple wedge ramp)
   for (const stair of floor.stairs ?? []) {
     addStairGroup(

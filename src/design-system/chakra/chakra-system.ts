@@ -25,10 +25,10 @@ export const chakraConfig = defineConfig({
       fontWeight: "normal",
     },
     "div, p, button, input, span, section, article, li, ul, ol, a, label, strong, em":
-    {
-      fontSize: "md",
-      fontWeight: "normal",
-    },
+      {
+        fontSize: "md",
+        fontWeight: "normal",
+      },
     // Respect OS-level "reduce motion". Durations are shortened instead of removed
     // so `animationend` / `transitionend` still fire for Presence and overlay exit flows.
     "*, *::before, *::after": {
@@ -2569,6 +2569,25 @@ export const chakraConfig = defineConfig({
               base: "radial-gradient(ellipse 65% 30% at 50% 100%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 75%)",
               _dark:
                 "radial-gradient(ellipse 80% 45% at 50% 105%, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 70%)",
+            },
+          },
+        },
+      },
+      glassGhost: {
+        value: {
+          bg: "transparent",
+          color: "fg",
+          transition: "background 150ms ease",
+          _hover: {
+            bg: {
+              base: "rgba(255, 255, 255, 0.65)",
+              _dark: "rgba(255, 255, 255, 0.08)",
+            },
+          },
+          _active: {
+            bg: {
+              base: "rgba(255, 255, 255, 0.8)",
+              _dark: "rgba(255, 255, 255, 0.14)",
             },
           },
         },

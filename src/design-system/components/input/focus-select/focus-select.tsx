@@ -1,11 +1,6 @@
 // src/design-system/components/input/focus-select/focus-select.tsx
 
-import { chakra } from "@chakra-ui/react";
 import { Button } from "@/design-system/components/button/button/button";
-import {
-  CLICKY_STYLE_PROPS,
-  applyClickyScale,
-} from "@/shared/constants/styles";
 import { Loader } from "@/design-system/components/feedback/loader/loader";
 import { Skeleton } from "@/design-system/components/feedback/skeleton/skeleton";
 import { StateNoResult } from "@/design-system/components/feedback/state-no-result/state.no-result";
@@ -13,9 +8,8 @@ import { StateRetry } from "@/design-system/components/feedback/state-retry/stat
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import type { AppIconProps } from "@/design-system/components/icon/app-icon/app-icon.type";
 import { useFieldContextValue } from "@/design-system/components/input/context/field.context";
-import { FloatingLabel } from "@/design-system/components/input/floating-label/floating-label";
-import { floatingLabelWrapperCss } from "@/design-system/styles/floating-label.css";
 import { Field } from "@/design-system/components/input/field/field";
+import { FloatingLabel } from "@/design-system/components/input/floating-label/floating-label";
 import type {
   FocusSelectInputProps,
   FocusSelectOption,
@@ -31,10 +25,16 @@ import { Modal } from "@/design-system/components/overlay/modal/modal";
 import { Badge } from "@/design-system/components/typography/badge/badge";
 import { P } from "@/design-system/components/typography/p/p";
 import { useThemeStore } from "@/design-system/stores/theme-store";
+import { floatingLabelWrapperCss } from "@/design-system/styles/floating-label.css";
+import {
+  CLICKY_STYLE_PROPS,
+  applyClickyScale,
+} from "@/shared/constants/styles";
 import { t } from "@/shared/libs/i18n";
 import { isEmptyArray } from "@/shared/utils/data/array";
+import { chakra } from "@chakra-ui/react";
 import {
-  CaretDownIcon,
+  CaretUpDownIcon,
   CheckIcon,
   PlusIcon,
   XCircleIcon,
@@ -345,7 +345,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
             />
           ) : (
             <AppIcon
-              icon={CaretDownIcon}
+              icon={CaretUpDownIcon}
               size={iconSize}
               color={props?.color ?? "fg"}
               mr={"-2px"}

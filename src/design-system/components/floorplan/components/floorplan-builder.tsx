@@ -406,7 +406,9 @@ export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
         onBulldozeFloor={() => {
           setUndoStack((prev) => [...prev.slice(-19), { floors, objects }]);
           const nextFloors = floors.map((f) =>
-            f.id === activeFloor.id ? { ...f, segments: [], stairs: [] } : f,
+            f.id === activeFloor.id
+              ? { ...f, segments: [], stairs: [], wallBoxes: [] }
+              : f,
           );
           const nextObjects = objects.filter(
             (o) => o.floorId !== activeFloor.id,

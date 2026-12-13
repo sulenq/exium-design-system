@@ -171,7 +171,11 @@ const MapLayerManagementPanelComponent = <
               positioning={{ placement: "bottom" }}
             >
               <Box position={"relative"}>
-                <IconButton size={"sm"} variant={"glassGhost"}>
+                <IconButton
+                  size={"sm"}
+                  variant={"ghost"}
+                  layerStyle={"glassGhost"}
+                >
                   <AppIcon icon={LayersIcon} />
                 </IconButton>
                 <CountBadge floating={true}>{enabledCount}</CountBadge>
