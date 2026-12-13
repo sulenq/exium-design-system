@@ -66,6 +66,8 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
         const pad = 2;
         const viewW = floor.width + pad * 2;
         const viewH = floor.depth + pad * 2;
+        const printPxPerMeter = Math.min(1062 / viewW, 484 / viewH) || 15;
+        const printLabelInvScale = 1 / printPxPerMeter;
         const isLast = idx === floors.length - 1;
 
         return (
@@ -295,10 +297,13 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
 
                 {(floor.labels ?? []).map((lbl) => {
                   const text = lbl.text.trim() || "Area";
-                  const pillW = Math.max(1.3, text.length * 0.24 + 0.65);
-                  const pillH = 0.68;
+                  const pillW = Math.max(60, text.length * 10 + 24);
+                  const pillH = 30;
                   return (
-                    <g key={lbl.id} transform={`translate(${lbl.x}, ${lbl.z})`}>
+                    <g
+                      key={lbl.id}
+                      transform={`translate(${lbl.x}, ${lbl.z}) scale(${printLabelInvScale})`}
+                    >
                       <rect
                         x={-pillW / 2}
                         y={-pillH / 2}
@@ -307,14 +312,14 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                         rx={pillH / 2}
                         fill={"#FFFFFF"}
                         stroke={"#0F172A"}
-                        strokeWidth={0.05}
+                        strokeWidth={1.2}
                       />
                       <text
                         x={0}
-                        y={0.02}
+                        y={1}
                         textAnchor={"middle"}
                         dominantBaseline={"middle"}
-                        fontSize={0.4}
+                        fontSize={16}
                         fontWeight={600}
                         fill={"#0F172A"}
                       >

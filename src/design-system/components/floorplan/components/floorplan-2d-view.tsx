@@ -243,6 +243,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   const setSelectedStructureId = (item: SelectedStructureItem | null) =>
     onSelectStructure?.(item);
   const [panZoom, setPanZoom] = useState({ panX: 0, panZ: 0, zoom: 1 });
+  const [svgPxSize, setSvgPxSize] = useState({ w: 800, h: 520 });
   const [appliedFocusNonce, setAppliedFocusNonce] = useState<number | null>(
     null,
   );
@@ -276,6 +277,9 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   const viewH = baseViewH / panZoom.zoom;
   const minX = panZoom.panX - viewW / 2;
   const minZ = panZoom.panZ - viewH / 2;
+  const pixelsPerMeter =
+    Math.min(svgPxSize.w / viewW, svgPxSize.h / viewH) || 20;
+  const labelInvScale = 1 / pixelsPerMeter;
 
   const isStructureTool =
     editableStructure &&
@@ -915,6 +919,19 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     );
     setPolygonDraft([]);
   };
+
+  // Track rendered SVG pixel dimensions so map-style labels keep constant px size across zoom
+  useEffect(() => {
+    const el = svgRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver((entries) => {
+      const rect = entries[0]?.contentRect;
+      if (!rect || rect.width <= 0 || rect.height <= 0) return;
+      setSvgPxSize({ w: rect.width, h: rect.height });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   // Global Escape / Enter shortcuts for 2D drawing so cancel/confirm works even without focus
   useEffect(() => {
@@ -1979,27 +1996,27 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
 
           {isStructureTool && activeTool === "label" && hoverPt && (
             <g
-              transform={`translate(${hoverPt.x}, ${hoverPt.z})`}
+              transform={`translate(${hoverPt.x}, ${hoverPt.z}) scale(${labelInvScale})`}
               pointerEvents={"none"}
-              opacity={0.7}
+              opacity={0.75}
             >
               <rect
-                x={-0.85}
-                y={-0.34}
-                width={1.7}
-                height={0.68}
-                rx={0.34}
+                x={-28}
+                y={-12}
+                width={56}
+                height={24}
+                rx={12}
                 fill={STRUCTURE_2D_COLORS.labelFill}
                 stroke={"#22C55E"}
-                strokeWidth={0.08}
-                strokeDasharray={"0.2 0.12"}
+                strokeWidth={1.5}
+                strokeDasharray={"4 3"}
               />
               <text
                 x={0}
-                y={0.02}
+                y={0.5}
                 textAnchor={"middle"}
                 dominantBaseline={"middle"}
-                fontSize={0.38}
+                fontSize={12}
                 fontWeight={600}
                 fill={"#16A34A"}
               >
@@ -2021,12 +2038,12 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                 focusRequest?.floorId === floor.id &&
                 focusRequest?.labelId === lbl.id;
               const text = displayLabel.text.trim() || "Area";
-              const pillW = Math.max(1.3, text.length * 0.24 + 0.65);
-              const pillH = 0.68;
+              const pillW = Math.max(48, text.length * 7.5 + 20);
+              const pillH = 24;
               return (
                 <g
                   key={lbl.id}
-                  transform={`translate(${displayLabel.x}, ${displayLabel.z})`}
+                  transform={`translate(${displayLabel.x}, ${displayLabel.z}) scale(${labelInvScale})`}
                   opacity={isBeingDragged ? 0.55 : 1}
                   pointerEvents={
                     isHammerMode
@@ -2090,14 +2107,14 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                         ? "#EA580C"
                         : STRUCTURE_2D_COLORS.label
                     }
-                    strokeWidth={isSel || isFocused ? 0.1 : 0.05}
+                    strokeWidth={isSel || isFocused ? 2 : 1}
                   />
                   <text
                     x={0}
-                    y={0.02}
+                    y={0.5}
                     textAnchor={"middle"}
                     dominantBaseline={"middle"}
-                    fontSize={0.4}
+                    fontSize={12}
                     fontWeight={600}
                     fill={STRUCTURE_2D_COLORS.label}
                   >

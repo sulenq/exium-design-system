@@ -40,29 +40,42 @@ export function buildLabelSprite(
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
   const dpr = 2;
-  const fontPx = 24 * dpr;
-  const padX = 16 * dpr;
-  const padY = 10 * dpr;
+  const fontPx = 14 * dpr;
+  const padX = 12 * dpr;
+  const padY = 6 * dpr;
 
-  let textW = text.length * 14 * dpr;
+  let textW = text.length * 8 * dpr;
   if (ctx) {
     ctx.font = `600 ${fontPx}px Inter, system-ui, -apple-system, sans-serif`;
     textW = Math.ceil(ctx.measureText(text).width);
   }
 
-  const pillW = Math.max(96 * dpr, textW + padX * 2);
+  const pillW = Math.max(52 * dpr, textW + padX * 2);
   const pillH = fontPx + padY * 2;
-  const borderW = 2 * dpr;
+  const borderW = 1.5 * dpr;
+  const shadowPad = 4 * dpr;
 
-  canvas.width = pillW + borderW * 2;
-  canvas.height = pillH + borderW * 2;
+  canvas.width = pillW + (borderW + shadowPad) * 2;
+  canvas.height = pillH + (borderW + shadowPad) * 2;
 
   if (ctx) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const radius = pillH / 2;
-    drawRoundedRectPath(ctx, borderW, borderW, pillW, pillH, radius);
+    const ox = borderW + shadowPad;
+    const oy = borderW + shadowPad;
+
+    ctx.save();
+    ctx.shadowColor = isDark
+      ? "rgba(0, 0, 0, 0.45)"
+      : "rgba(15, 23, 42, 0.22)";
+    ctx.shadowBlur = 3 * dpr;
+    ctx.shadowOffsetY = 1.5 * dpr;
+    drawRoundedRectPath(ctx, ox, oy, pillW, pillH, radius);
     ctx.fillStyle = palette.labelBg;
     ctx.fill();
+    ctx.restore();
+
+    drawRoundedRectPath(ctx, ox, oy, pillW, pillH, radius);
     ctx.lineWidth = borderW;
     ctx.strokeStyle = palette.labelBorder;
     ctx.stroke();
@@ -71,23 +84,28 @@ export function buildLabelSprite(
     ctx.fillStyle = palette.labelText;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 1);
+    ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 0.5 * dpr);
   }
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
+  texture.generateMipmaps = false;
+  texture.minFilter = THREE.LinearFilter;
+  texture.magFilter = THREE.LinearFilter;
   texture.needsUpdate = true;
 
   const material = new THREE.SpriteMaterial({
     map: texture,
     transparent: true,
     opacity: opts?.opacity ?? 1,
+    sizeAttenuation: false,
+    toneMapped: false,
     depthTest: false,
     depthWrite: false,
   });
 
   const sprite = new THREE.Sprite(material);
-  const worldH = 0.62;
+  const worldH = 0.04;
   const worldW = (canvas.width / canvas.height) * worldH;
   sprite.scale.set(worldW, worldH, 1);
   sprite.position.set(
