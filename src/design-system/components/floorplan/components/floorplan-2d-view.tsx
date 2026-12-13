@@ -1315,40 +1315,66 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
             </g>
           ))}
 
-          {/* Stairwell holes from floor below (single bounding box with downward arrow) */}
+          {/* Stairwell holes from floor below (dimmed & dashed stair footprint) */}
           {stairwellHoles.map((st) => {
-            const { cx, cz, rotY, w, d } = getStairIndicatorTransform(st);
-            const angleDeg = (-rotY * 180) / Math.PI;
+            const { flights, landings } = decomposeStairParts(st);
             return (
               <g
                 key={`hole-${st.id}`}
-                transform={`translate(${cx}, ${cz}) rotate(${angleDeg})`}
+                opacity={0.45}
                 pointerEvents={"none"}
               >
-                <rect
-                  x={-w / 2}
-                  y={-d / 2}
-                  width={w}
-                  height={d}
-                  fill={"rgba(100, 116, 139, 0.14)"}
-                  stroke={"#64748b"}
-                  strokeWidth={0.04}
-                  strokeDasharray={"0.14 0.1"}
-                />
-                <line
-                  x1={0}
-                  y1={-d * 0.42}
-                  x2={0}
-                  y2={d * 0.42}
-                  stroke={"#64748b"}
-                  strokeWidth={0.05}
-                />
-                <polyline
-                  points={`-0.18,${d * 0.42 - 0.24} 0,${d * 0.42} 0.18,${d * 0.42 - 0.24}`}
-                  fill={"none"}
-                  stroke={"#64748b"}
-                  strokeWidth={0.05}
-                />
+                {flights.map((f, idx) => {
+                  const dx = f.x2 - f.x1;
+                  const dz = f.z2 - f.z1;
+                  const len = Math.hypot(dx, dz);
+                  if (len < 0.2) return null;
+                  const angle = (Math.atan2(dz, dx) * 180) / Math.PI;
+                  return (
+                    <g
+                      key={`hole-flight-${idx}`}
+                      transform={`translate(${f.x1}, ${f.z1}) rotate(${angle})`}
+                    >
+                      <rect
+                        x={0}
+                        y={-DEFAULT_STAIR_WIDTH / 2}
+                        width={len}
+                        height={DEFAULT_STAIR_WIDTH}
+                        fill={"rgba(100, 116, 139, 0.14)"}
+                        stroke={"#64748b"}
+                        strokeWidth={0.06}
+                        strokeDasharray={"0.14 0.1"}
+                      />
+                      <line
+                        x1={0.15}
+                        y1={0}
+                        x2={Math.max(0.25, len - 0.2)}
+                        y2={0}
+                        stroke={"#64748b"}
+                        strokeWidth={0.06}
+                        strokeDasharray={"0.14 0.1"}
+                      />
+                      <polygon
+                        points={`${len - 0.12},0 ${len - 0.4},-0.2 ${len - 0.4},0.2`}
+                        fill={"#64748b"}
+                      />
+                    </g>
+                  );
+                })}
+                {landings.map((l, idx) => (
+                  <rect
+                    key={`hole-landing-${idx}`}
+                    transform={`translate(${l.cx}, ${l.cz}) rotate(${l.angleDeg})`}
+                    x={-l.w / 2}
+                    y={-l.d / 2}
+                    width={l.w}
+                    height={l.d}
+                    fill={"rgba(100, 116, 139, 0.14)"}
+                    stroke={"#64748b"}
+                    strokeWidth={0.06}
+                    strokeDasharray={"0.14 0.1"}
+                  />
+                ))}
               </g>
             );
           })}
