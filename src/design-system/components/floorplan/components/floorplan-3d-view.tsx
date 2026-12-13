@@ -561,24 +561,10 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         !cur.activePlacementType &&
         cur.activeFloor
       ) {
-        if (cur.activeTool === "wall" || cur.activeTool === "fence") {
-          const pt = raycastFloorPt(e);
-          if (pt) {
-            controls.enabled = false;
-            renderer.domElement.style.cursor = "crosshair";
-            drawingStructure = {
-              kind: cur.activeTool,
-              x1: pt.x,
-              z1: pt.z,
-              x2: pt.x,
-              z2: pt.z,
-            };
-          }
-          return;
-        }
-
-        // Door, window, wall-box, and stair placement happen on pointerUp (click)
+        // Wall, fence, door, window, wall-box, and stair placement happen on pointerUp (click)
         if (
+          cur.activeTool === "wall" ||
+          cur.activeTool === "fence" ||
           cur.activeTool === "wall-box" ||
           cur.activeTool === "door" ||
           cur.activeTool === "window" ||
@@ -1106,32 +1092,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     const onPointerUp = (e: PointerEvent) => {
       if (e.button !== 0) return;
 
-      if (drawingStructure) {
-        const finished = drawingStructure;
-        drawingStructure = null;
-        clearGroupChildren(ghostRoot);
-        controls.enabled = true;
-        renderer.domElement.style.cursor = "crosshair";
-        const cur = propsRef.current;
-        const len = Math.hypot(
-          finished.x2 - finished.x1,
-          finished.z2 - finished.z1,
-        );
-        if (len >= 0.5 && cur.activeFloor && cur.onFloorChange) {
-          cur.onFloorChange(
-            appendSegmentToFloor(
-              cur.activeFloor,
-              finished.kind,
-              finished.x1,
-              finished.z1,
-              finished.x2,
-              finished.z2,
-            ),
-          );
-        }
-        return;
-      }
-
       if (draggingOpening) {
         const finished = draggingOpening;
         draggingOpening = null;
@@ -1262,6 +1222,47 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         cur.activeTool !== "select" &&
         cur.onFloorChange
       ) {
+        if (cur.activeTool === "wall" || cur.activeTool === "fence") {
+          const pt = raycastFloorPt(e);
+          if (!pt) return;
+          if (!drawingStructure) {
+            drawingStructure = {
+              kind: cur.activeTool,
+              x1: pt.x,
+              z1: pt.z,
+              x2: pt.x,
+              z2: pt.z,
+            };
+            clearGroupChildren(ghostRoot);
+            ghostRoot.add(
+              buildSegmentDrawGhostGroup({
+                ...drawingStructure,
+                elevationY: cur.activeFloor.elevationY,
+              }),
+            );
+            requestRender();
+            return;
+          }
+          const finished = drawingStructure;
+          drawingStructure = null;
+          clearGroupChildren(ghostRoot);
+          const len = Math.hypot(pt.x - finished.x1, pt.z - finished.z1);
+          if (len >= 0.5) {
+            cur.onFloorChange(
+              appendSegmentToFloor(
+                cur.activeFloor,
+                finished.kind,
+                finished.x1,
+                finished.z1,
+                pt.x,
+                pt.z,
+              ),
+            );
+          }
+          requestRender();
+          return;
+        }
+
         if (cur.activeTool === "wall-box") {
           const pt = raycastFloorPt(e);
           if (pt) {
