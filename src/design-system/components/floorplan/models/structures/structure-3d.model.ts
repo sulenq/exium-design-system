@@ -1002,7 +1002,7 @@ function buildBlockGroupWithMaterials(
 ): THREE.Group {
   const grp = new THREE.Group();
   grp.userData = { blockId: block.id };
-  grp.position.set(block.x, 0, block.z);
+  grp.position.set(block.x, block.elevation ?? 0, block.z);
   grp.rotation.y = block.rotationY;
 
   const h = Math.max(0.2, block.height ?? STANDARD_DECORATIVE_BLOCK_HEIGHT);

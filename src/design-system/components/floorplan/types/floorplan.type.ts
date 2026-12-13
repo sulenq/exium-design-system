@@ -80,6 +80,7 @@ export type FloorDecorativeBlock2D = {
   width: number;
   depth: number;
   height?: number;
+  elevation?: number;
   rotationY: number;
 };
 

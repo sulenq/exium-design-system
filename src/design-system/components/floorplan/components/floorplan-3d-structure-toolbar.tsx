@@ -188,7 +188,7 @@ export const Floorplan3DStructureToolbar = (
           </P>
           <NumberInput
             size={"xs"}
-            w={"64px"}
+            w={"76px"}
             min={0.2}
             max={10}
             step={0.1}
@@ -199,6 +199,23 @@ export const Floorplan3DStructureToolbar = (
               const val = Number(d.value);
               if (Number.isFinite(val) && val >= 0.2) {
                 onUpdateBlock({ ...selectedBlock, height: val });
+              }
+            }}
+          />
+          <P fontSize={"xs"} color={"fg.muted"}>
+            {"Elev"}
+          </P>
+          <NumberInput
+            size={"xs"}
+            w={"76px"}
+            min={0}
+            max={10}
+            step={0.1}
+            value={String(selectedBlock.elevation ?? 0)}
+            onValueChange={(d) => {
+              const val = Number(d.value);
+              if (Number.isFinite(val) && val >= 0) {
+                onUpdateBlock({ ...selectedBlock, elevation: val });
               }
             }}
           />
