@@ -1,0 +1,18 @@
+{
+  "version": 1.1,
+  "properties": [
+    {
+      "name": "corner-shape",
+      "description": "Specifies the shape of the box's rounded corners (CSS Borders and Box Decorations Module Level 4).",
+      "values": [
+        { "name": "round" },
+        { "name": "squircle" },
+        { "name": "scoop" },
+        { "name": "bevel" },
+        { "name": "notch" },
+        { "name": "square" }
+      ]
+    }
+  ]
+}
+
