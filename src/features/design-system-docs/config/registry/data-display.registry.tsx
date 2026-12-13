@@ -1379,6 +1379,17 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
           elevationY: 0,
           width: 20,
           depth: 14,
+          floorPolygons: [
+            {
+              id: "fp-1",
+              points: [
+                { x: -10, z: -7 },
+                { x: 10, z: -7 },
+                { x: 10, z: 7 },
+                { x: -10, z: 7 },
+              ],
+            },
+          ],
           segments: [
             {
               id: "w1-n",
@@ -1514,6 +1525,17 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
           elevationY: 3.0,
           width: 20,
           depth: 14,
+          floorPolygons: [
+            {
+              id: "fp-2",
+              points: [
+                { x: -10, z: -7 },
+                { x: 10, z: -7 },
+                { x: 10, z: 7 },
+                { x: -10, z: 7 },
+              ],
+            },
+          ],
           segments: [
             {
               id: "w2-n",
@@ -1632,6 +1654,17 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
           elevationY: 6.0,
           width: 20,
           depth: 14,
+          floorPolygons: [
+            {
+              id: "fp-3",
+              points: [
+                { x: -10, z: -7 },
+                { x: 10, z: -7 },
+                { x: 10, z: 7 },
+                { x: -10, z: 7 },
+              ],
+            },
+          ],
           segments: [
             {
               id: "w3-n",

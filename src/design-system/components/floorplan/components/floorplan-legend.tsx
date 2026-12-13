@@ -169,6 +169,14 @@ export const StructureLegendMark = (props: {
       aria-hidden={true}
       style={{ flexShrink: 0 }}
     >
+      {shape === "floor" && (
+        <polygon
+          points={"2.5,3.5 13.5,2.5 13.5,13.5 2.5,12.5"}
+          fill={fill}
+          stroke={color}
+          strokeWidth={1.6}
+        />
+      )}
       {shape === "line" && (
         <line
           x1={2}

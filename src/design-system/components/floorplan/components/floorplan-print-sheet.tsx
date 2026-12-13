@@ -13,6 +13,10 @@ import {
   LegendShapeMark,
   StructureLegendMark,
 } from "@/design-system/components/floorplan/components/floorplan-legend";
+import {
+  floorPolygonToSvgPath,
+  getEffectiveFloorPolygons,
+} from "@/design-system/components/floorplan/utils/floorplan-polygon.utils";
 import { STRUCTURE_SSOT_LIST } from "@/design-system/components/floorplan/registries/structure-ssot.registry";
 import {
   DEFAULT_DOOR_WIDTH,
@@ -99,15 +103,16 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                 viewBox={`${-viewW / 2} ${-viewH / 2} ${viewW} ${viewH}`}
                 style={{ width: "100%", height: "100%" }}
               >
-                <rect
-                  x={-floor.width / 2}
-                  y={-floor.depth / 2}
-                  width={floor.width}
-                  height={floor.depth}
-                  fill={"#F8FAFC"}
-                  stroke={"#475569"}
-                  strokeWidth={0.14}
-                />
+                {getEffectiveFloorPolygons(floor).map((poly) => (
+                  <path
+                    key={poly.id}
+                    d={floorPolygonToSvgPath(poly)}
+                    fillRule={"evenodd"}
+                    fill={poly.color || "#F8FAFC"}
+                    stroke={"#475569"}
+                    strokeWidth={0.14}
+                  />
+                ))}
 
                 {getStairwellHolesForFloor(floor, floors).map((st) => {
                   const { cx, cz, rotY, w, d } = getStairIndicatorTransform(st);

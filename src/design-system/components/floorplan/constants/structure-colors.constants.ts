@@ -24,6 +24,8 @@ export const FLOORPLAN_3D_COLORS = {
 } as const;
 
 export const STRUCTURE_2D_COLORS = {
+  floor: "#64748B",
+  floorFill: "rgba(148, 163, 184, 0.28)",
   wall: "#475569",
   fence: "#94A3B8",
   door: "#0F172A",

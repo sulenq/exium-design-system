@@ -29,6 +29,12 @@ import {
 import { buildPlacedObjectGroup } from "@/design-system/components/floorplan/utils/floorplan-3d-object.utils";
 import { buildFloorStructureGroup } from "@/design-system/components/floorplan/models/structures/structure-3d.model";
 import {
+  appendFloorPolygonToFloor,
+  cutTileFromFloorPolygons,
+  doesTileOverlapFloorPolygons,
+  getEffectiveFloorPolygons,
+} from "@/design-system/components/floorplan/utils/floorplan-polygon.utils";
+import {
   getStairIndicatorTransform,
   translateStair,
 } from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
@@ -63,9 +69,11 @@ import { t } from "@/shared/libs/i18n";
 import {
   ArrowCounterClockwiseIcon,
   ArrowDownIcon,
+  CheckIcon,
   MinusSquareIcon,
   SquareHalfIcon,
   WallIcon,
+  XIcon,
 } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
@@ -143,6 +151,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     requestRender: () => void;
     setTopDownView: () => void;
     resetView: () => void;
+    commitFloorPolygon: () => void;
+    cancelDrawing: () => void;
   } | null>(null);
 
   // States
@@ -150,6 +160,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     useState<SelectedStructureItem | null>(null);
   const [cameraAzimuthDeg, setCameraAzimuthDeg] = useState(0);
   const [isCameraMoved, setIsCameraMoved] = useState(false);
+  const [floorDraftCount, setFloorDraftCount] = useState(0);
+  const [isDrawingSegment, setIsDrawingSegment] = useState(false);
   const [wallVisibility, setWallVisibility] = useState<
     "full" | "transparent" | "none"
   >("full");
@@ -410,6 +422,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     } | null = null;
     let lastGhostSnap: SnapSurfaceResult | null = null;
     let lastGhostType: string | null = null;
+    let floorPolygonDraft: Array<{ x: number; z: number }> = [];
 
     // Sims 4-style square floor drag indicator + filled caret pointing toward object/structure face (+Z)
     const dragIndicator = createFloorDragIndicator();
@@ -575,6 +588,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       ) {
         // Wall, fence, door, window, wall-box, and stair placement happen on pointerUp (click)
         if (
+          cur.activeTool === "floor" ||
           cur.activeTool === "wall" ||
           cur.activeTool === "fence" ||
           cur.activeTool === "wall-box" ||
@@ -838,6 +852,31 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             return;
           }
         }
+        const pt = raycastFloorPt(e);
+        if (pt) {
+          const tileX = Math.floor(pt.rawX);
+          const tileZ = Math.floor(pt.rawZ);
+          if (
+            doesTileOverlapFloorPolygons(
+              tileX,
+              tileZ,
+              getEffectiveFloorPolygons(cur.activeFloor),
+              1,
+            )
+          ) {
+            updateFloorDragIndicator(dragIndicator, {
+              x: tileX + 0.5,
+              y: cur.activeFloor.elevationY + 0.025,
+              z: tileZ + 0.5,
+              rotY: 0,
+              w: 1,
+              d: 1,
+              showArrow: false,
+            });
+            requestRender();
+            return;
+          }
+        }
         dragIndicator.visible = false;
         requestRender();
         return;
@@ -948,6 +987,72 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             ? { x: pt.x, z: pt.z, rawX: pt.rawX, rawZ: pt.rawZ }
             : null;
         if (target) {
+          if (cur.activeTool === "floor") {
+            const hw = cur.activeFloor.width / 2;
+            const hd = cur.activeFloor.depth / 2;
+            const hover = {
+              x: Math.max(-hw, Math.min(hw, target.x)),
+              z: Math.max(-hd, Math.min(hd, target.z)),
+            };
+            const elev = cur.activeFloor.elevationY + 0.04;
+            clearGroupChildren(ghostRoot);
+            const grp = new THREE.Group();
+            const pts = [...floorPolygonDraft, hover];
+            const dotMat = new THREE.MeshBasicMaterial({ color: 0x22c55e });
+            for (let i = 0; i < pts.length; i++) {
+              const isStartSnap =
+                i === 0 &&
+                floorPolygonDraft.length >= 3 &&
+                Math.hypot(hover.x - pts[0].x, hover.z - pts[0].z) <= 0.45;
+              const dot = new THREE.Mesh(
+                new THREE.CylinderGeometry(
+                  isStartSnap ? 0.24 : 0.12,
+                  isStartSnap ? 0.24 : 0.12,
+                  0.06,
+                  16,
+                ),
+                dotMat,
+              );
+              dot.position.set(pts[i].x, elev, pts[i].z);
+              grp.add(dot);
+            }
+            if (pts.length >= 2) {
+              const linePts = pts.map((p) => new THREE.Vector3(p.x, elev, p.z));
+              if (pts.length >= 3) {
+                linePts.push(new THREE.Vector3(pts[0].x, elev, pts[0].z));
+              }
+              const lineGeo = new THREE.BufferGeometry().setFromPoints(linePts);
+              grp.add(
+                new THREE.Line(
+                  lineGeo,
+                  new THREE.LineBasicMaterial({ color: 0x22c55e }),
+                ),
+              );
+            }
+            if (pts.length >= 3) {
+              const shapePts = pts.map((p) => new THREE.Vector2(p.x, -p.z));
+              const shape = new THREE.Shape(shapePts);
+              shape.closePath();
+              const fillGeo = new THREE.ShapeGeometry(shape);
+              fillGeo.rotateX(-Math.PI / 2);
+              const fillMesh = new THREE.Mesh(
+                fillGeo,
+                new THREE.MeshBasicMaterial({
+                  color: 0x22c55e,
+                  transparent: true,
+                  opacity: 0.22,
+                  side: THREE.DoubleSide,
+                  depthWrite: false,
+                }),
+              );
+              fillMesh.position.y = elev - 0.01;
+              grp.add(fillMesh);
+            }
+            ghostRoot.add(grp);
+            dragIndicator.visible = false;
+            requestRender();
+            return;
+          }
           const res = buildStructureHoverGhostGroup({
             tool: cur.activeTool,
             floor: cur.activeFloor,
@@ -1206,6 +1311,26 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           dragIndicator.visible = false;
           cur.onFloorChange(deleteStructureFromFloor(cur.activeFloor, hit));
           requestRender();
+          return;
+        }
+        const pt = raycastFloorPt(e);
+        if (pt && cur.onFloorChange) {
+          const tileX = Math.floor(pt.rawX);
+          const tileZ = Math.floor(pt.rawZ);
+          if (
+            doesTileOverlapFloorPolygons(
+              tileX,
+              tileZ,
+              getEffectiveFloorPolygons(cur.activeFloor),
+              1,
+            )
+          ) {
+            dragIndicator.visible = false;
+            cur.onFloorChange(
+              cutTileFromFloorPolygons(cur.activeFloor, tileX, tileZ, 1),
+            );
+            requestRender();
+          }
         }
         return;
       }
@@ -1235,11 +1360,13 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
                 elevationY: cur.activeFloor.elevationY,
               }),
             );
+            setIsDrawingSegment(true);
             requestRender();
             return;
           }
           const finished = drawingStructure;
           drawingStructure = null;
+          setIsDrawingSegment(false);
           clearGroupChildren(ghostRoot);
           const len = Math.hypot(pt.x - finished.x1, pt.z - finished.z1);
           if (len >= 0.5) {
@@ -1253,6 +1380,43 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
                 pt.z,
               ),
             );
+          }
+          requestRender();
+          return;
+        }
+
+        if (cur.activeTool === "floor") {
+          const pt = raycastFloorPt(e);
+          if (pt) {
+            const hw = cur.activeFloor.width / 2;
+            const hd = cur.activeFloor.depth / 2;
+            const snappedPt = {
+              x: Math.max(-hw, Math.min(hw, pt.x)),
+              z: Math.max(-hd, Math.min(hd, pt.z)),
+            };
+            const now = performance.now();
+            const isDoubleTap =
+              now - lastFloorClickTime < 320 && floorPolygonDraft.length >= 3;
+            lastFloorClickTime = now;
+            if (
+              isDoubleTap ||
+              (floorPolygonDraft.length >= 3 &&
+                Math.hypot(
+                  snappedPt.x - floorPolygonDraft[0].x,
+                  snappedPt.z - floorPolygonDraft[0].z,
+                ) <= 0.45)
+            ) {
+              commitFloorPolygon();
+              return;
+            }
+            const last = floorPolygonDraft[floorPolygonDraft.length - 1];
+            if (
+              !last ||
+              Math.hypot(snappedPt.x - last.x, snappedPt.z - last.z) >= 0.1
+            ) {
+              floorPolygonDraft = [...floorPolygonDraft, snappedPt];
+              setFloorDraftCount(floorPolygonDraft.length);
+            }
           }
           requestRender();
           return;
@@ -1358,6 +1522,65 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       }
     };
 
+    let lastFloorClickTime = 0;
+
+    const commitFloorPolygon = () => {
+      const cur = propsRef.current;
+      if (
+        !cur.activeFloor ||
+        !cur.onFloorChange ||
+        floorPolygonDraft.length < 3
+      ) {
+        return;
+      }
+      cur.onFloorChange(
+        appendFloorPolygonToFloor(cur.activeFloor, floorPolygonDraft),
+      );
+      floorPolygonDraft = [];
+      setFloorDraftCount(0);
+      clearGroupChildren(ghostRoot);
+      requestRender();
+    };
+
+    const cancelDrawing = () => {
+      floorPolygonDraft = [];
+      drawingStructure = null;
+      clearGroupChildren(ghostRoot);
+      clearGroupChildren(guidesRoot);
+      dragIndicator.visible = false;
+      requestRender();
+    };
+
+    const onKeyDown = (ev: KeyboardEvent) => {
+      const tag = (ev.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (ev.key === "Escape") {
+        cancelDrawing();
+        setFloorDraftCount(0);
+        setIsDrawingSegment(false);
+      } else if (ev.key === "Enter") {
+        const cur = propsRef.current;
+        if (
+          cur.editableStructure &&
+          cur.activeTool === "floor" &&
+          floorPolygonDraft.length >= 3
+        ) {
+          commitFloorPolygon();
+        }
+      }
+    };
+
+    const onDoubleClick = () => {
+      const cur = propsRef.current;
+      if (
+        cur.editableStructure &&
+        cur.activeTool === "floor" &&
+        floorPolygonDraft.length >= 3
+      ) {
+        commitFloorPolygon();
+      }
+    };
+
     const el = renderer.domElement;
     const preventMiddleScroll = (ev: MouseEvent) => {
       if (ev.button === 1) ev.preventDefault();
@@ -1365,8 +1588,10 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     el.addEventListener("pointerdown", onPointerDown);
     el.addEventListener("pointermove", onPointerMove);
     el.addEventListener("pointerup", onPointerUp);
+    el.addEventListener("dblclick", onDoubleClick);
     el.addEventListener("mousedown", preventMiddleScroll);
     el.addEventListener("contextmenu", (ev) => ev.preventDefault());
+    window.addEventListener("keydown", onKeyDown);
 
     const resizeObserver = new ResizeObserver(() => {
       if (disposed || !container) return;
@@ -1420,6 +1645,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       requestRender,
       setTopDownView,
       resetView,
+      commitFloorPolygon,
+      cancelDrawing,
     };
 
     requestRender();
@@ -1433,7 +1660,9 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       el.removeEventListener("pointerdown", onPointerDown);
       el.removeEventListener("pointermove", onPointerMove);
       el.removeEventListener("pointerup", onPointerUp);
+      el.removeEventListener("dblclick", onDoubleClick);
       el.removeEventListener("mousedown", preventMiddleScroll);
+      window.removeEventListener("keydown", onKeyDown);
       controls.dispose();
       envTex.dispose();
       renderer.dispose();
@@ -1481,6 +1710,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           maxAnisotropy: maxAniso,
           isDark,
           stairwellHoles: getStairwellHolesForFloor(fl, floors),
+          showLotGrid: isActive,
         });
       group.position.y = fl.elevationY;
       if (!isActive) {
@@ -1494,7 +1724,12 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     }
 
     eng.requestRender();
-  }, [floors, activeFloor, isDark, wallOpacity]);
+  }, [floors, activeFloor, isDark, wallOpacity, editableStructure]);
+
+  // Clear active drawing drafts & ghost meshes whenever tool, floor, or edit mode changes
+  useEffect(() => {
+    engineRef.current?.cancelDrawing();
+  }, [activeTool, activeFloor?.id, editableStructure, isHammerMode]);
 
   // Effect 3b: Smoothly transition camera & orbit target vertically when active floor changes
   useEffect(() => {
@@ -1714,6 +1949,57 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         gap={2}
         pointerEvents={"none"}
       >
+        {editableStructure &&
+          !activePlacementType &&
+          (activeTool === "floor" ||
+            ((activeTool === "wall" || activeTool === "fence") &&
+              isDrawingSegment)) && (
+            <HStack
+              bg={`${theme.colorPalette}.solid`}
+              color={"white"}
+              px={2.5}
+              py={1}
+              gap={1.5}
+              align={"center"}
+              rounded={"md"}
+              pointerEvents={"auto"}
+            >
+              <P fontSize={"xs"} fontWeight={"medium"}>
+                {activeTool === "floor"
+                  ? t["floorplan.draw_polygon_hint"]()
+                  : t["floorplan.draw_hint_2d"]()}
+              </P>
+              {activeTool === "floor" && floorDraftCount >= 3 && (
+                <IconButton
+                  size={"2xs"}
+                  variant={"solid"}
+                  colorPalette={"green"}
+                  aria-label={"Confirm"}
+                  onClick={() => engineRef.current?.commitFloorPolygon()}
+                >
+                  <AppIcon icon={CheckIcon} />
+                </IconButton>
+              )}
+              {((activeTool === "floor" && floorDraftCount > 0) ||
+                ((activeTool === "wall" || activeTool === "fence") &&
+                  isDrawingSegment)) && (
+                <IconButton
+                  size={"2xs"}
+                  variant={"solid"}
+                  colorPalette={"red"}
+                  aria-label={"Cancel"}
+                  onClick={() => {
+                    engineRef.current?.cancelDrawing();
+                    setFloorDraftCount(0);
+                    setIsDrawingSegment(false);
+                  }}
+                >
+                  <AppIcon icon={XIcon} />
+                </IconButton>
+              )}
+            </HStack>
+          )}
+
         {editableObjects && activePlacementType && (
           <Box
             bg={`${theme.colorPalette}.solid`}
