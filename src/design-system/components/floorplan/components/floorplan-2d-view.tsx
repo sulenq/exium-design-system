@@ -408,14 +408,20 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   };
 
   const snapStructurePoint = (rawX: number, rawZ: number) => {
+    const hw = floor.width / 2;
+    const hd = floor.depth / 2;
+    const clampPt = (pt: { x: number; z: number }) => ({
+      x: Math.max(-hw, Math.min(hw, pt.x)),
+      z: Math.max(-hd, Math.min(hd, pt.z)),
+    });
     const magnet = findNearestEndpoint(
       rawX,
       rawZ,
       floor.segments,
       floor.stairs ?? [],
     );
-    if (magnet) return magnet;
-    return snapPointToGrid(rawX, rawZ, STRUCTURE_GRID_SNAP_STEP);
+    if (magnet) return clampPt(magnet);
+    return clampPt(snapPointToGrid(rawX, rawZ, STRUCTURE_GRID_SNAP_STEP));
   };
 
   const getObjectColor = (obj: PlacedFloorplanObject) => {

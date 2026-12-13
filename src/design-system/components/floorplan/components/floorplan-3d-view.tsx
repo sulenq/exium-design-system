@@ -581,9 +581,13 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       );
       if (!raycaster.ray.intersectPlane(plane, _planeHit)) return null;
       const step = cur.gridSnapStep || 0.5;
+      const hw = cur.activeFloor.width / 2;
+      const hd = cur.activeFloor.depth / 2;
+      const snappedX = Math.round(_planeHit.x / step) * step;
+      const snappedZ = Math.round(_planeHit.z / step) * step;
       return {
-        x: Math.round(_planeHit.x / step) * step,
-        z: Math.round(_planeHit.z / step) * step,
+        x: Math.max(-hw, Math.min(hw, snappedX)),
+        z: Math.max(-hd, Math.min(hd, snappedZ)),
         rawX: _planeHit.x,
         rawZ: _planeHit.z,
       };
