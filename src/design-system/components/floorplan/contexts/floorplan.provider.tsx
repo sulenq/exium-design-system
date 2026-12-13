@@ -17,6 +17,7 @@ import type {
   PlacedFloorplanObject,
   SnapSurfaceResult,
 } from "@/design-system/components/floorplan/types/floorplan.type";
+import { translateBuilding } from "@/design-system/components/floorplan/utils/floorplan-building.utils";
 import {
   getStairwellHolesForFloor,
   resolveObjectSurfacePlacement,
@@ -82,6 +83,7 @@ export const FloorplanContextProvider = (
   const [wallBoxSize, setWallBoxSize] = useState({ width: 4, depth: 4 });
   const [northAngleDeg, setNorthAngleDeg] = useState(0);
   const [isHammerMode, setIsHammerMode] = useState(false);
+  const [isMoveBuildingMode, setIsMoveBuildingMode] = useState(false);
   const [undoStack, setUndoStack] = useState<FloorplanHistorySnapshot[]>([]);
   const [redoStack, setRedoStack] = useState<FloorplanHistorySnapshot[]>([]);
 
@@ -167,7 +169,10 @@ export const FloorplanContextProvider = (
   };
 
   const toggleViewOnly = (next: boolean) => {
-    if (next) setIsHammerMode(false);
+    if (next) {
+      setIsHammerMode(false);
+      setIsMoveBuildingMode(false);
+    }
     if (controlledViewOnly === undefined) setInternalViewOnly(next);
     onViewOnlyChange?.(next);
     if (next) {
@@ -309,6 +314,15 @@ export const FloorplanContextProvider = (
     if (selectedObjectId === objectId) selectObject(null);
   };
 
+  const handleMoveBuilding = (dx: number, dz: number) => {
+    if (dx === 0 && dz === 0) return;
+    setUndoStack((prev) => [...prev.slice(-19), { floors, objects }]);
+    setRedoStack([]);
+    const moved = translateBuilding(floors, objects, dx, dz);
+    commitFloors(moved.floors, false);
+    commitObjects(moved.objects, false);
+  };
+
   const handleBulldozeFloor = () => {
     if (!activeFloor) return;
     setUndoStack((prev) => [...prev.slice(-19), { floors, objects }]);
@@ -332,6 +346,7 @@ export const FloorplanContextProvider = (
 
       if (e.key === "Escape") {
         setIsHammerMode(false);
+        setIsMoveBuildingMode(false);
         setActivePlacementType(null);
         setActiveTool("select");
         if (controlledSelectedId === undefined) setInternalSelectedId(null);
@@ -405,6 +420,9 @@ export const FloorplanContextProvider = (
     setActivePlacementType,
     isHammerMode: isHammerMode && !isViewOnly,
     setIsHammerMode,
+    isMoveBuildingMode: isMoveBuildingMode && !isViewOnly,
+    setIsMoveBuildingMode,
+    handleMoveBuilding,
     wallBoxSize,
     setWallBoxSize,
     northAngleDeg,

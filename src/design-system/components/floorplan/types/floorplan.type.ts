@@ -79,6 +79,17 @@ export type FloorplanPoint2D = {
   z: number;
 };
 
+export type FloorplanBuildingBounds = {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+  cx: number;
+  cz: number;
+  width: number;
+  depth: number;
+};
+
 export type FloorPolygon2D = {
   id: string;
   /** Outer ring vertices in floor local (x, z) meters. */
@@ -265,6 +276,11 @@ export type Floorplan2DViewProps = {
   northAngleDeg?: number;
   onNorthAngleChange?: (nextDeg: number) => void;
   isHammerMode?: boolean;
+  isMoveBuildingMode?: boolean;
+  onMoveBuilding?: (dx: number, dz: number) => void;
+  onCancelMoveBuilding?: () => void;
+  allFloors?: FloorPlanData[];
+  allObjects?: PlacedFloorplanObject[];
   onDeleteObject?: (objectId: string) => void;
   wallBoxSize?: WallBoxSize;
 };
@@ -295,6 +311,11 @@ export type Floorplan3DViewProps = {
   northAngleDeg?: number;
   onNorthAngleChange?: (nextDeg: number) => void;
   isHammerMode?: boolean;
+  isMoveBuildingMode?: boolean;
+  onMoveBuilding?: (dx: number, dz: number) => void;
+  onCancelMoveBuilding?: () => void;
+  allFloors?: FloorPlanData[];
+  allObjects?: PlacedFloorplanObject[];
   onDeleteObject?: (objectId: string) => void;
   wallBoxSize?: WallBoxSize;
 };
@@ -372,6 +393,11 @@ export type FloorplanTopBarProps = {
   onToggleViewOnly: (next: boolean) => void;
   onViewModeChange: (mode: FloorplanViewMode) => void;
   isHammerMode?: boolean;
+  isMoveBuildingMode?: boolean;
+  onMoveBuilding?: (dx: number, dz: number) => void;
+  onCancelMoveBuilding?: () => void;
+  allFloors?: FloorPlanData[];
+  allObjects?: PlacedFloorplanObject[];
   onToggleHammer?: (next: boolean) => void;
   onBulldozeFloor?: () => void;
   canUndo?: boolean;
@@ -479,6 +505,9 @@ export type FloorplanContextValue = {
   setActivePlacementType: (type: string | null) => void;
   isHammerMode: boolean;
   setIsHammerMode: (next: boolean) => void;
+  isMoveBuildingMode: boolean;
+  setIsMoveBuildingMode: (next: boolean) => void;
+  handleMoveBuilding: (dx: number, dz: number) => void;
   wallBoxSize: WallBoxSize;
   setWallBoxSize: (next: WallBoxSize) => void;
   northAngleDeg: number;

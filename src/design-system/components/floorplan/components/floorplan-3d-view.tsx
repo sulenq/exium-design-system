@@ -27,6 +27,10 @@ import {
   updateFloorDragIndicator,
 } from "@/design-system/components/floorplan/utils/floorplan-3d-ghost.utils";
 import { buildPlacedObjectGroup } from "@/design-system/components/floorplan/utils/floorplan-3d-object.utils";
+import {
+  clampBuildingDelta,
+  computeBuildingBounds,
+} from "@/design-system/components/floorplan/utils/floorplan-building.utils";
 import { buildFloorStructureGroup } from "@/design-system/components/floorplan/models/structures/structure-3d.model";
 import {
   appendFloorPolygonToFloor,
@@ -122,6 +126,11 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     northAngleDeg = 0,
     onNorthAngleChange,
     isHammerMode = false,
+    isMoveBuildingMode = false,
+    onMoveBuilding,
+    onCancelMoveBuilding,
+    allFloors,
+    allObjects,
     onDeleteObject,
     wallBoxSize = { width: 4, depth: 4 },
   } = props;
@@ -236,6 +245,10 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     openingWidth,
     selectedStructure,
     isHammerMode,
+    isMoveBuildingMode,
+    onMoveBuilding,
+    allFloors,
+    allObjects,
     onDeleteObject,
     wallBoxSize,
   });
@@ -278,6 +291,10 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       openingWidth,
       selectedStructure,
       isHammerMode,
+      isMoveBuildingMode,
+      onMoveBuilding,
+      allFloors,
+      allObjects,
       onDeleteObject,
       wallBoxSize,
     };
@@ -423,6 +440,13 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     let lastGhostSnap: SnapSurfaceResult | null = null;
     let lastGhostType: string | null = null;
     let floorPolygonDraft: Array<{ x: number; z: number }> = [];
+    let draggingBuilding: {
+      startX: number;
+      startZ: number;
+      bounds: ReturnType<typeof computeBuildingBounds>;
+      lastDx: number;
+      lastDz: number;
+    } | null = null;
 
     // Sims 4-style square floor drag indicator + filled caret pointing toward object/structure face (+Z)
     const dragIndicator = createFloorDragIndicator();
@@ -579,6 +603,25 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       if (!eng) return;
 
       if (cur.isHammerMode) return;
+
+      if (cur.isMoveBuildingMode && cur.activeFloor) {
+        const bounds = computeBuildingBounds(
+          cur.allFloors ?? cur.floors,
+          cur.allObjects ?? cur.objects,
+        );
+        const pt = raycastFloorPt(e);
+        if (bounds && pt) {
+          draggingBuilding = {
+            startX: pt.rawX,
+            startZ: pt.rawZ,
+            bounds,
+            lastDx: 0,
+            lastDz: 0,
+          };
+          controls.enabled = false;
+        }
+        return;
+      }
 
       // 3D Structure editing (draw wall/fence, place door/window/stair, drag stair)
       if (
@@ -879,6 +922,35 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         }
         dragIndicator.visible = false;
         requestRender();
+        return;
+      }
+
+      if (draggingBuilding && draggingBuilding.bounds && cur.activeFloor) {
+        const pt = raycastFloorPt(e);
+        if (pt) {
+          const { dx, dz } = clampBuildingDelta(
+            draggingBuilding.bounds,
+            cur.activeFloor.width,
+            cur.activeFloor.depth,
+            pt.rawX - draggingBuilding.startX,
+            pt.rawZ - draggingBuilding.startZ,
+            0.5,
+          );
+          draggingBuilding.lastDx = dx;
+          draggingBuilding.lastDz = dz;
+          structureRoot.position.set(dx, 0, dz);
+          objectsRoot.position.set(dx, 0, dz);
+          updateFloorDragIndicator(dragIndicator, {
+            x: draggingBuilding.bounds.cx + dx,
+            y: cur.activeFloor.elevationY + 0.025,
+            z: draggingBuilding.bounds.cz + dz,
+            rotY: 0,
+            w: draggingBuilding.bounds.width + 0.4,
+            d: draggingBuilding.bounds.depth + 0.4,
+            showArrow: false,
+          });
+          requestRender();
+        }
         return;
       }
 
@@ -1289,6 +1361,19 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       const cur = propsRef.current;
       const eng = engineRef.current;
       if (!eng || !cur.activeFloor) return;
+
+      if (draggingBuilding) {
+        const { lastDx, lastDz } = draggingBuilding;
+        draggingBuilding = null;
+        controls.enabled = true;
+        structureRoot.position.set(0, 0, 0);
+        objectsRoot.position.set(0, 0, 0);
+        if (lastDx !== 0 || lastDz !== 0) {
+          cur.onMoveBuilding?.(lastDx, lastDz);
+        }
+        requestRender();
+        return;
+      }
 
       // Hammer mode: 1-click destroy object or structure
       if (cur.isHammerMode) {
@@ -1821,7 +1906,25 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     const selectedObj = selectedObjectId
       ? objects.find((o) => o.id === selectedObjectId)
       : undefined;
-    if (selectedObj && activeFloor) {
+    if (isMoveBuildingMode && activeFloor) {
+      const bounds = computeBuildingBounds(
+        allFloors ?? floors,
+        allObjects ?? objects,
+      );
+      if (bounds) {
+        updateFloorDragIndicator(eng.dragIndicator, {
+          x: bounds.cx,
+          y: activeFloor.elevationY + 0.025,
+          z: bounds.cz,
+          rotY: 0,
+          w: bounds.width + 0.4,
+          d: bounds.depth + 0.4,
+          showArrow: false,
+        });
+      } else {
+        eng.dragIndicator.visible = false;
+      }
+    } else if (selectedObj && activeFloor) {
       updateFloorDragIndicator(eng.dragIndicator, {
         x: selectedObj.x,
         y: activeFloor.elevationY + 0.025,
@@ -1876,6 +1979,10 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     isDark,
     selectedStructure?.id,
     selectedStructure?.kind,
+    isMoveBuildingMode,
+    floors,
+    allFloors,
+    allObjects,
   ]);
 
   if (webglError) {
@@ -1949,6 +2056,34 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         gap={2}
         pointerEvents={"none"}
       >
+        {isMoveBuildingMode && (
+          <HStack
+            bg={`${theme.colorPalette}.solid`}
+            color={"white"}
+            px={2.5}
+            py={1}
+            gap={1.5}
+            align={"center"}
+            rounded={"md"}
+            pointerEvents={"auto"}
+          >
+            <P fontSize={"xs"} fontWeight={"medium"}>
+              {t["floorplan.move_building_hint"]()}
+            </P>
+            {onCancelMoveBuilding && (
+              <IconButton
+                size={"2xs"}
+                variant={"solid"}
+                colorPalette={"red"}
+                aria-label={"Cancel"}
+                onClick={onCancelMoveBuilding}
+              >
+                <AppIcon icon={XIcon} />
+              </IconButton>
+            )}
+          </HStack>
+        )}
+
         {editableStructure &&
           !activePlacementType &&
           (activeTool === "floor" ||
@@ -2017,6 +2152,34 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               })}
             </P>
           </Box>
+        )}
+
+        {isMoveBuildingMode && (
+          <HStack
+            bg={`${theme.colorPalette}.solid`}
+            color={"white"}
+            px={2.5}
+            py={1}
+            gap={1.5}
+            align={"center"}
+            rounded={"md"}
+            pointerEvents={"auto"}
+          >
+            <P fontSize={"xs"} fontWeight={"medium"}>
+              {t["floorplan.move_building_hint"]()}
+            </P>
+            {onCancelMoveBuilding && (
+              <IconButton
+                size={"2xs"}
+                variant={"solid"}
+                colorPalette={"red"}
+                aria-label={"Cancel"}
+                onClick={onCancelMoveBuilding}
+              >
+                <AppIcon icon={XIcon} />
+              </IconButton>
+            )}
+          </HStack>
         )}
 
         {editableStructure &&

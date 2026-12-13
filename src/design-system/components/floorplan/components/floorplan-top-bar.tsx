@@ -21,6 +21,7 @@ import { t } from "@/shared/libs/i18n";
 import {
   ArrowUUpLeftIcon,
   ArrowUUpRightIcon,
+  ArrowsOutCardinalIcon,
   BulldozerIcon,
   CaretDownIcon,
   CaretUpIcon,
@@ -57,6 +58,8 @@ export const FloorplanTopBar = () => {
     setViewMode: onViewModeChange,
     isHammerMode,
     setIsHammerMode,
+    isMoveBuildingMode,
+    setIsMoveBuildingMode,
     handleBulldozeFloor: onBulldozeFloor,
     canUndo,
     undo: onUndo,
@@ -68,16 +71,30 @@ export const FloorplanTopBar = () => {
     setActivePlacementType,
   } = useFloorplanContext();
   const isPointerActive =
-    activeTool === "select" && !activePlacementType && !isHammerMode;
+    activeTool === "select" &&
+    !activePlacementType &&
+    !isHammerMode &&
+    !isMoveBuildingMode;
 
   // Handlers
   const onSelectPointer = () => {
     setIsHammerMode(false);
+    setIsMoveBuildingMode(false);
     setActiveTool("select");
     setActivePlacementType(null);
   };
   const onToggleHammer = (next: boolean) => {
     setIsHammerMode(next);
+    setIsMoveBuildingMode(false);
+    setActiveTool("select");
+    setActivePlacementType(null);
+    if (next) {
+      selectObject(null);
+    }
+  };
+  const onToggleMoveBuilding = (next: boolean) => {
+    setIsMoveBuildingMode(next);
+    setIsHammerMode(false);
     setActiveTool("select");
     setActivePlacementType(null);
     if (next) {
@@ -270,6 +287,19 @@ export const FloorplanTopBar = () => {
               </VStack>
             </Popover.Content>
           </Popover.Root>
+
+          {/* Move entire building within lot */}
+          <IconButton
+            size={"xs"}
+            variant={isMoveBuildingMode ? "solid" : "ghost"}
+            primary={isMoveBuildingMode}
+            aria-pressed={isMoveBuildingMode}
+            aria-label={t["floorplan.move_building"]()}
+            tooltip={t["floorplan.move_building"]()}
+            onClick={() => onToggleMoveBuilding(!isMoveBuildingMode)}
+          >
+            <AppIcon icon={ArrowsOutCardinalIcon} />
+          </IconButton>
 
           <IconButton
             size={"xs"}

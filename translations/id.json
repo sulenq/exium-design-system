@@ -576,6 +576,8 @@
     "placement_hint_2d": "Klik di denah untuk menaruh {label} · Esc untuk batal",
     "draw_hint_2d": "Klik di denah untuk menggambar · Esc untuk batal",
     "draw_polygon_hint": "Klik titik untuk buat lantai · Klik titik awal / Enter untuk tutup · Esc batal",
+    "move_building": "Pindahkan Bangunan",
+    "move_building_hint": "Seret bangunan untuk memindahkan posisi di dalam lahan · Esc batal",
     "object_not_found": "Object tidak ditemukan.",
     "surface_ceiling": "Atap",
     "surface_wall": "Tembok",
