@@ -117,4 +117,3 @@ export const STRUCTURE_SSOT_REGISTRY: Record<
 export const STRUCTURE_SSOT_LIST: StructureSsotEntry[] = Object.values(
   STRUCTURE_SSOT_REGISTRY,
 );
-

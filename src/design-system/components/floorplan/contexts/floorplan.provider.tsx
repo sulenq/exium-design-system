@@ -1,9 +1,10 @@
-// src/design-system/components/floorplan/contexts/floorplan.context.tsx
+// src/design-system/components/floorplan/contexts/floorplan.provider.tsx
 
 import {
   DEFAULT_DOOR_WIDTH,
   DEFAULT_GRID_SNAP_STEP,
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
+import { FloorplanContext } from "@/design-system/components/floorplan/contexts/floorplan.context";
 import { DEFAULT_FLOORPLAN_OBJECT_CATALOG } from "@/design-system/components/floorplan/registries/object-ssot.registry";
 import type {
   FloorPlanData,
@@ -24,28 +25,7 @@ import { Box } from "@/design-system/components/layout/box/box";
 import { P } from "@/design-system/components/typography/p/p";
 import { usePrint } from "@/design-system/components/utilities/print-layout/print-layout";
 import { t } from "@/shared/libs/i18n";
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
-
-export const FloorplanContext = createContext<FloorplanContextValue | null>(
-  null,
-);
-
-export function useFloorplanContext(): FloorplanContextValue {
-  const context = useContext(FloorplanContext);
-  if (!context) {
-    throw new Error(
-      "useFloorplanContext must be used inside a FloorplanContextProvider",
-    );
-  }
-  return context;
-}
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 export const FloorplanContextProvider = (
   props: FloorplanBuilderProps & { children: ReactNode },
@@ -454,3 +434,4 @@ export const FloorplanContextProvider = (
     </FloorplanContext.Provider>
   );
 };
+

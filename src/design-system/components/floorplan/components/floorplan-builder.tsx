@@ -6,10 +6,8 @@ import { FloorplanObjectToolbar } from "@/design-system/components/floorplan/com
 import { FloorplanPalette } from "@/design-system/components/floorplan/components/floorplan-palette";
 import { FloorplanPrintSheet } from "@/design-system/components/floorplan/components/floorplan-print-sheet";
 import { FloorplanTopBar } from "@/design-system/components/floorplan/components/floorplan-top-bar";
-import {
-  FloorplanContextProvider,
-  useFloorplanContext,
-} from "@/design-system/components/floorplan/contexts/floorplan.context";
+import { useFloorplanContext } from "@/design-system/components/floorplan/contexts/floorplan.context";
+import { FloorplanContextProvider } from "@/design-system/components/floorplan/contexts/floorplan.provider";
 import type { FloorplanBuilderProps } from "@/design-system/components/floorplan/types/floorplan.type";
 import { getStairwellHolesForFloor } from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
 import { Box } from "@/design-system/components/layout/box/box";
