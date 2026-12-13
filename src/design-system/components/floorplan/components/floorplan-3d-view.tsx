@@ -77,7 +77,6 @@ import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
 import {
   ArrowCounterClockwiseIcon,
-  CheckIcon,
   GridFourIcon,
   MinusSquareIcon,
   SquareHalfIcon,
@@ -162,7 +161,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     requestRender: () => void;
     setTopDownView: () => void;
     resetView: () => void;
-    commitFloorPolygon: () => void;
     cancelDrawing: () => void;
   } | null>(null);
 
@@ -171,7 +169,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     useState<SelectedStructureItem | null>(null);
   const [cameraAzimuthDeg, setCameraAzimuthDeg] = useState(0);
   const [isCameraMoved, setIsCameraMoved] = useState(false);
-  const [floorDraftCount, setFloorDraftCount] = useState(0);
   const [isDrawingSegment, setIsDrawingSegment] = useState(false);
   const [wallVisibility, setWallVisibility] = useState<
     "full" | "transparent" | "none"
@@ -1746,7 +1743,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               Math.hypot(snappedPt.x - last.x, snappedPt.z - last.z) >= 0.1
             ) {
               floorPolygonDraft = [...floorPolygonDraft, snappedPt];
-              setFloorDraftCount(floorPolygonDraft.length);
             }
           }
           requestRender();
@@ -1872,7 +1868,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           : appendFloorPolygonToFloor(cur.activeFloor, floorPolygonDraft),
       );
       floorPolygonDraft = [];
-      setFloorDraftCount(0);
       clearGroupChildren(ghostRoot);
       requestRender();
     };
@@ -1899,7 +1894,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       if (ev.key === "Escape") {
         cancelDrawing();
-        setFloorDraftCount(0);
         setIsDrawingSegment(false);
       } else if (ev.key === "Enter") {
         const cur = propsRef.current;
@@ -1989,7 +1983,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       requestRender,
       setTopDownView,
       resetView,
-      commitFloorPolygon,
       cancelDrawing,
     };
 
@@ -2334,34 +2327,20 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             activeTool === "wall-box" ||
             ((activeTool === "wall" || activeTool === "fence") &&
               isDrawingSegment)) && (
-            <HStack
+            <Box
               bg={`${theme.colorPalette}.solid`}
               color={"white"}
               px={2.5}
               py={1}
-              gap={1.5}
-              align={"center"}
               rounded={"md"}
-              pointerEvents={"auto"}
+              pointerEvents={"none"}
             >
               <P fontSize={"xs"} fontWeight={"medium"}>
                 {activeTool === "floor" || activeTool === "wall-box"
                   ? t["floorplan.draw_polygon_hint"]()
                   : t["floorplan.draw_hint_2d"]()}
               </P>
-              {(activeTool === "floor" || activeTool === "wall-box") &&
-                floorDraftCount >= 3 && (
-                  <IconButton
-                    size={"2xs"}
-                    variant={"solid"}
-                    colorPalette={"green"}
-                    aria-label={"Confirm"}
-                    onClick={() => engineRef.current?.commitFloorPolygon()}
-                  >
-                    <AppIcon icon={CheckIcon} />
-                  </IconButton>
-                )}
-            </HStack>
+            </Box>
           )}
 
         {editableObjects && activePlacementType && (

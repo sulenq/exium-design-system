@@ -248,24 +248,6 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                           strokeWidth={0.08}
                         />
                       )}
-                      {blk.kind === "ramp" && (
-                        <>
-                          <line
-                            x1={-hw * 0.65}
-                            y1={0}
-                            x2={hw * 0.65}
-                            y2={0}
-                            stroke={STRUCTURE_2D_COLORS.block}
-                            strokeWidth={0.06}
-                          />
-                          <polyline
-                            points={`${hw * 0.65 - 0.22},-0.16 ${hw * 0.65},0 ${hw * 0.65 - 0.22},0.16`}
-                            fill={"none"}
-                            stroke={STRUCTURE_2D_COLORS.block}
-                            strokeWidth={0.06}
-                          />
-                        </>
-                      )}
                     </g>
                   );
                 })}
