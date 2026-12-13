@@ -12,12 +12,21 @@ import type {
   ObjectLegendShape,
   StructureLegendSpec,
 } from "@/design-system/components/floorplan/types/floorplan.type";
-import { STRUCTURE_SSOT_LIST } from "@/design-system/components/floorplan/registries/structure-ssot.registry";
+import { STRUCTURE_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/structure-ssot.registry";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { isEmptyArray } from "@/shared/utils/data/array";
 import { t } from "@/shared/libs/i18n";
 import { CaretDownIcon, CaretUpIcon } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
+
+const LEGEND_STRUCTURES = [
+  STRUCTURE_SSOT_REGISTRY.door,
+  STRUCTURE_SSOT_REGISTRY.window,
+  {
+    ...STRUCTURE_SSOT_REGISTRY.stair,
+    getLabel: () => t["floorplan.tool_stair"](),
+  },
+];
 
 export const FloorplanLegend = (props: FloorplanLegendProps) => {
   // Props
@@ -101,7 +110,7 @@ export const FloorplanLegend = (props: FloorplanLegendProps) => {
               {t["floorplan.tab_structure"]().toUpperCase()}
             </P>
             <VStack gap={1}>
-              {STRUCTURE_SSOT_LIST.map((entry) => (
+              {LEGEND_STRUCTURES.map((entry) => (
                 <HStack key={entry.key} gap={2} align={"center"}>
                   <StructureLegendMark legend={entry.legend} size={12} />
                   <P fontSize={"xs"} lineClamp={1} noTooltip={true}>
@@ -214,54 +223,47 @@ export const StructureLegendMark = (props: {
       {shape === "door" && (
         <rect
           x={2}
-          y={5}
-          width={12}
-          height={6}
-          rx={1}
-          fill={fill}
-          stroke={color}
-          strokeWidth={1.6}
-        />
-      )}
-      {shape === "window" && (
-        <rect
-          x={2}
           y={5.5}
           width={12}
           height={5}
           rx={1}
           fill={fill}
           stroke={color}
-          strokeWidth={1.6}
+          strokeWidth={1.2}
+        />
+      )}
+      {shape === "window" && (
+        <rect
+          x={1.5}
+          y={5.5}
+          width={13}
+          height={5}
+          rx={1}
+          fill={fill}
+          stroke={color}
+          strokeWidth={1.2}
         />
       )}
       {shape === "stair" && (
         <g>
           <rect
-            x={2}
+            x={1.5}
             y={3.5}
-            width={12}
+            width={13}
             height={9}
             fill={fill}
             stroke={color}
-            strokeWidth={1.4}
+            strokeWidth={1.3}
           />
           <line
-            x1={6}
-            y1={3.5}
-            x2={6}
-            y2={12.5}
+            x1={3.5}
+            y1={8}
+            x2={10.5}
+            y2={8}
             stroke={color}
-            strokeWidth={1}
+            strokeWidth={1.3}
           />
-          <line
-            x1={10}
-            y1={3.5}
-            x2={10}
-            y2={12.5}
-            stroke={color}
-            strokeWidth={1}
-          />
+          <polygon points={"12.8,8 9.6,5.8 9.6,10.2"} fill={color} />
         </g>
       )}
       {shape === "stair-l" && (
