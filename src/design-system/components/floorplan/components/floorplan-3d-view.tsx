@@ -1860,7 +1860,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         if (
           cur.activeTool === "wall" ||
           cur.activeTool === "fence" ||
-          cur.activeTool === "glass-wall" ||
           cur.activeTool === "glass-wall"
         ) {
           const pt = raycastFloorPt(e);
