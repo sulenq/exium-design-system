@@ -60,6 +60,7 @@ import {
   getLabelIndicatorTransform,
   getOpeningIndicatorTransform,
   getSegmentIndicatorTransform,
+  isTextEditingTarget,
   moveOpeningOnFloor,
   resolveWallSnap,
   snapBlockToLotAndGrid,
@@ -2049,8 +2050,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     };
 
     const onKeyDown = (ev: KeyboardEvent) => {
-      const tag = (ev.target as HTMLElement | null)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (isTextEditingTarget(ev.target)) return;
       if (ev.key === "Escape") {
         cancelDrawing();
       } else if (ev.key === "Enter") {

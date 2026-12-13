@@ -51,6 +51,7 @@ import {
   getLabelIndicatorTransform,
   getOpeningIndicatorTransform,
   getSegmentIndicatorTransform,
+  isTextEditingTarget,
   moveOpeningOnFloor,
   resolveWallSnap,
   snapBlockToLotAndGrid,
@@ -936,8 +937,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   // Global Escape / Enter shortcuts for 2D drawing so cancel/confirm works even without focus
   useEffect(() => {
     const onWindowKeyDown = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (isTextEditingTarget(e.target)) return;
       if (e.key === "Escape") {
         setDraftStart(null);
         setPolygonDraft([]);
@@ -2368,7 +2368,8 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                       ? t["floorplan.draw_hint_2d"]()
                       : activeTool !== "select"
                         ? t["floorplan.placement_hint_2d"]({
-                            label: STRUCTURE_SSOT_REGISTRY[activeTool].getLabel(),
+                            label:
+                              STRUCTURE_SSOT_REGISTRY[activeTool].getLabel(),
                           })
                         : t["floorplan.draw_hint_2d"]()}
               </P>
@@ -2381,54 +2382,54 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           !isStructureTool &&
           editableStructure &&
           selectedStructureId && (
-          <Box pointerEvents={"auto"}>
-            <Floorplan3DStructureToolbar
-              selectedSegment={selectedSegment}
-              selectedOpening={selectedOpening}
-              selectedStair={selectedStair}
-              selectedBlock={selectedBlock}
-              selectedLabel={selectedLabel}
-              onUpdateStair={(nextStair) =>
-                onFloorChange({
-                  ...floor,
-                  stairs: (floor.stairs ?? []).map((s) =>
-                    s.id === nextStair.id ? nextStair : s,
-                  ),
-                })
-              }
-              onUpdateBlock={(nextBlock) => {
-                const snappedPos = snapBlockToLotAndGrid(
-                  nextBlock,
-                  nextBlock.x,
-                  nextBlock.z,
-                  floor.width,
-                  floor.depth,
-                );
-                const alignedBlock = {
-                  ...nextBlock,
-                  x: snappedPos.x,
-                  z: snappedPos.z,
-                };
-                onFloorChange({
-                  ...floor,
-                  blocks: (floor.blocks ?? []).map((b) =>
-                    b.id === alignedBlock.id ? alignedBlock : b,
-                  ),
-                });
-              }}
-              onUpdateLabel={(nextLabel) =>
-                onFloorChange({
-                  ...floor,
-                  labels: (floor.labels ?? []).map((l) =>
-                    l.id === nextLabel.id ? nextLabel : l,
-                  ),
-                })
-              }
-              onDelete={handleDeleteSelectedStructure}
-              onClose={() => setSelectedStructureId(null)}
-            />
-          </Box>
-        )}
+            <Box pointerEvents={"auto"}>
+              <Floorplan3DStructureToolbar
+                selectedSegment={selectedSegment}
+                selectedOpening={selectedOpening}
+                selectedStair={selectedStair}
+                selectedBlock={selectedBlock}
+                selectedLabel={selectedLabel}
+                onUpdateStair={(nextStair) =>
+                  onFloorChange({
+                    ...floor,
+                    stairs: (floor.stairs ?? []).map((s) =>
+                      s.id === nextStair.id ? nextStair : s,
+                    ),
+                  })
+                }
+                onUpdateBlock={(nextBlock) => {
+                  const snappedPos = snapBlockToLotAndGrid(
+                    nextBlock,
+                    nextBlock.x,
+                    nextBlock.z,
+                    floor.width,
+                    floor.depth,
+                  );
+                  const alignedBlock = {
+                    ...nextBlock,
+                    x: snappedPos.x,
+                    z: snappedPos.z,
+                  };
+                  onFloorChange({
+                    ...floor,
+                    blocks: (floor.blocks ?? []).map((b) =>
+                      b.id === alignedBlock.id ? alignedBlock : b,
+                    ),
+                  });
+                }}
+                onUpdateLabel={(nextLabel) =>
+                  onFloorChange({
+                    ...floor,
+                    labels: (floor.labels ?? []).map((l) =>
+                      l.id === nextLabel.id ? nextLabel : l,
+                    ),
+                  })
+                }
+                onDelete={handleDeleteSelectedStructure}
+                onClose={() => setSelectedStructureId(null)}
+              />
+            </Box>
+          )}
       </VStack>
 
       {/* Bottom-Right Legend */}

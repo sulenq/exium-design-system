@@ -24,6 +24,10 @@ import {
   getStairwellHolesForFloor,
   resolveObjectSurfacePlacement,
 } from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
+import {
+  deleteStructureFromFloor,
+  isTextEditingTarget,
+} from "@/design-system/components/floorplan/utils/floorplan-structure-actions.utils";
 import { Box } from "@/design-system/components/layout/box/box";
 import { P } from "@/design-system/components/typography/p/p";
 import { usePrint } from "@/design-system/components/utilities/print-layout/print-layout";
@@ -435,11 +439,10 @@ export const FloorplanContextProvider = (
     selectObject(null);
   };
 
-  // Global keyboard shortcuts with input focus guard
+  // Global keyboard shortcuts with text-input focus guard
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (isTextEditingTarget(e.target)) return;
 
       if (e.key === "Escape") {
         setIsHammerMode(false);
@@ -449,26 +452,43 @@ export const FloorplanContextProvider = (
         setSelectedStructureState(null);
         if (controlledSelectedId === undefined) setInternalSelectedId(null);
         onSelectedObjectChange?.(null);
-      } else if (
-        (e.key === "Delete" || e.key === "Backspace") &&
-        editableObjects &&
-        selectedObjectId
-      ) {
-        const nextObjs = objects.filter((o) => o.id !== selectedObjectId);
-        if (controlledObjects === undefined) setInternalObjects(nextObjs);
-        onObjectsChange?.(nextObjs);
-        if (controlledSelectedId === undefined) setInternalSelectedId(null);
-        onSelectedObjectChange?.(null);
+      } else if (e.key === "Delete" || e.key === "Backspace") {
+        if (editableObjects && selectedObjectId) {
+          const nextObjs = objects.filter((o) => o.id !== selectedObjectId);
+          if (controlledObjects === undefined) setInternalObjects(nextObjs);
+          onObjectsChange?.(nextObjs);
+          if (controlledSelectedId === undefined) setInternalSelectedId(null);
+          onSelectedObjectChange?.(null);
+        } else if (editableStructure && selectedStructure && activeFloor) {
+          const nextFloor = deleteStructureFromFloor(
+            activeFloor,
+            selectedStructure,
+          );
+          const nextFloors = floors.map((f) =>
+            f.id === nextFloor.id ? nextFloor : f,
+          );
+          setUndoStack((prev) => [...prev.slice(-19), { floors, objects }]);
+          setRedoStack([]);
+          if (controlledFloors === undefined) setInternalFloors(nextFloors);
+          onFloorsChange?.(nextFloors);
+          setSelectedStructureState(null);
+        }
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [
     editableObjects,
+    editableStructure,
     selectedObjectId,
+    selectedStructure,
+    activeFloor,
+    floors,
     objects,
+    controlledFloors,
     controlledSelectedId,
     controlledObjects,
+    onFloorsChange,
     onObjectsChange,
     onSelectedObjectChange,
   ]);
