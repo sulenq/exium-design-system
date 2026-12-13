@@ -149,9 +149,6 @@ export function raycastStructureFromMeshes(
       if (cur.userData?.stairId) {
         return { kind: "stair", id: cur.userData.stairId as string };
       }
-      if (cur.userData?.wallBoxId) {
-        return { kind: "wall-box", id: cur.userData.wallBoxId as string };
-      }
       if (cur.userData?.segmentId) {
         return { kind: "segment", id: cur.userData.segmentId as string };
       }

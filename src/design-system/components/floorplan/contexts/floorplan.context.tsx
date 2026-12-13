@@ -334,9 +334,7 @@ export const FloorplanContextProvider = (
     setUndoStack((prev) => [...prev.slice(-19), { floors, objects }]);
     setRedoStack([]);
     const nextFloors = floors.map((f) =>
-      f.id === activeFloor.id
-        ? { ...f, segments: [], stairs: [], wallBoxes: [] }
-        : f,
+      f.id === activeFloor.id ? { ...f, segments: [], stairs: [] } : f,
     );
     const nextObjects = objects.filter((o) => o.floorId !== activeFloor.id);
     commitFloors(nextFloors, false);

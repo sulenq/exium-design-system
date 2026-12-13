@@ -136,17 +136,19 @@ export function appendWallBoxToFloor(
 ): FloorPlanData {
   const w = Math.max(1, width);
   const d = Math.max(1, depth);
+  const x1 = centerX - w / 2;
+  const x2 = centerX + w / 2;
+  const z1 = centerZ - d / 2;
+  const z2 = centerZ + d / 2;
+  const prefix = `wall-${crypto.randomUUID().slice(0, 8)}`;
   return {
     ...floor,
-    wallBoxes: [
-      ...(floor.wallBoxes ?? []),
-      {
-        id: `wall-box-${crypto.randomUUID().slice(0, 8)}`,
-        x: centerX,
-        z: centerZ,
-        width: w,
-        depth: d,
-      },
+    segments: [
+      ...floor.segments,
+      { id: `${prefix}-n`, kind: "wall", x1, z1, x2, z2: z1 },
+      { id: `${prefix}-e`, kind: "wall", x1: x2, z1, x2, z2 },
+      { id: `${prefix}-s`, kind: "wall", x1: x2, z1: z2, x2: x1, z2 },
+      { id: `${prefix}-w`, kind: "wall", x1, z1: z2, x2: x1, z2: z1 },
     ],
   };
 }
@@ -263,18 +265,6 @@ export function findStructureAtPoint(
     return { kind: "segment", id: bestSeg.id };
   }
 
-  for (const box of floor.wallBoxes ?? []) {
-    const hw = box.width / 2;
-    const hd = box.depth / 2;
-    const dx = Math.abs(rawX - box.x);
-    const dz = Math.abs(rawZ - box.z);
-    const nearHoriz = dx <= hw + 0.45 && Math.abs(dz - hd) <= 0.45;
-    const nearVert = dz <= hd + 0.45 && Math.abs(dx - hw) <= 0.45;
-    if (nearHoriz || nearVert) {
-      return { kind: "wall-box", id: box.id };
-    }
-  }
-
   return null;
 }
 
@@ -346,12 +336,6 @@ export function deleteStructureFromFloor(
     return {
       ...floor,
       stairs: (floor.stairs ?? []).filter((st) => st.id !== item.id),
-    };
-  }
-  if (item.kind === "wall-box") {
-    return {
-      ...floor,
-      wallBoxes: (floor.wallBoxes ?? []).filter((b) => b.id !== item.id),
     };
   }
   return {

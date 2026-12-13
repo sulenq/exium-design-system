@@ -52,7 +52,10 @@ import {
 } from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Box } from "@/design-system/components/layout/box/box";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { P } from "@/design-system/components/typography/p/p";
 import { useColorMode } from "@/design-system/hooks/use-color-mode";
 import { useThemeStore } from "@/design-system/stores/theme-store";
@@ -825,23 +828,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             requestRender();
             return;
           }
-        } else if (hit?.kind === "wall-box") {
-          const box = (cur.activeFloor.wallBoxes ?? []).find(
-            (b) => b.id === hit.id,
-          );
-          if (box) {
-            updateFloorDragIndicator(dragIndicator, {
-              x: box.x,
-              y: cur.activeFloor.elevationY + 0.025,
-              z: box.z,
-              rotY: 0,
-              w: box.width,
-              d: box.depth,
-              showArrow: false,
-            });
-            requestRender();
-            return;
-          }
         }
         dragIndicator.visible = false;
         requestRender();
@@ -1470,30 +1456,10 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
 
     for (const fl of visibleFloors) {
       const isActive = fl.id === activeFloor?.id;
-      const isOneBelow =
-        activeFloor !== undefined && fl.level === activeFloor.level - 1;
-      let outerSegments = fl.segments;
-      if (!isActive && fl.segments.length > 0) {
-        const xs = fl.segments.flatMap((s) => [s.x1, s.x2]);
-        const zs = fl.segments.flatMap((s) => [s.z1, s.z2]);
-        const minX = Math.min(...xs) + 0.25;
-        const maxX = Math.max(...xs) - 0.25;
-        const minZ = Math.min(...zs) + 0.25;
-        const maxZ = Math.max(...zs) - 0.25;
-        outerSegments = fl.segments.filter(
-          (seg) =>
-            (seg.x1 <= minX && seg.x2 <= minX) ||
-            (seg.x1 >= maxX && seg.x2 >= maxX) ||
-            (seg.z1 <= minZ && seg.z2 <= minZ) ||
-            (seg.z1 >= maxZ && seg.z2 >= maxZ),
-        );
-      }
       const floorData = isActive
         ? fl
         : {
             ...fl,
-            segments: outerSegments,
-            stairs: isOneBelow ? fl.stairs : [],
             zones: [],
           };
       const { group, upperWallMaterials, upperWallMeshes } =
@@ -1501,8 +1467,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           wallOpacity: isActive ? wallOpacity : 1,
           maxAnisotropy: maxAniso,
           isDark,
-          stairwellHoles:
-            isActive || isOneBelow ? getStairwellHolesForFloor(fl, floors) : [],
+          stairwellHoles: getStairwellHolesForFloor(fl, floors),
         });
       group.position.y = fl.elevationY;
       if (!isActive) {
@@ -1646,27 +1611,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         eng.dragIndicator,
         getSegmentIndicatorTransform(selectedSegment, activeFloor.elevationY),
       );
-    } else if (
-      editableStructure &&
-      selectedStructure?.kind === "wall-box" &&
-      activeFloor
-    ) {
-      const box = (activeFloor.wallBoxes ?? []).find(
-        (b) => b.id === selectedStructure.id,
-      );
-      if (box) {
-        updateFloorDragIndicator(eng.dragIndicator, {
-          x: box.x,
-          y: activeFloor.elevationY + 0.025,
-          z: box.z,
-          rotY: 0,
-          w: box.width,
-          d: box.depth,
-          showArrow: false,
-        });
-      } else {
-        eng.dragIndicator.visible = false;
-      }
     } else {
       eng.dragIndicator.visible = false;
     }
@@ -1763,22 +1707,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
                 selectedSegment={selectedSegment}
                 selectedOpening={selectedOpening}
                 selectedStair={selectedStair}
-                selectedWallBox={
-                  selectedStructure?.kind === "wall-box"
-                    ? (activeFloor.wallBoxes ?? []).find(
-                        (b) => b.id === selectedStructure.id,
-                      )
-                    : null
-                }
-                onUpdateWallBox={(nextBox) => {
-                  if (!onFloorChange || !activeFloor) return;
-                  onFloorChange({
-                    ...activeFloor,
-                    wallBoxes: (activeFloor.wallBoxes ?? []).map((b) =>
-                      b.id === nextBox.id ? nextBox : b,
-                    ),
-                  });
-                }}
                 onUpdateStair={(nextStair) => {
                   if (!onFloorChange || !activeFloor) return;
                   onFloorChange({
