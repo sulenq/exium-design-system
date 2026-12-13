@@ -1338,11 +1338,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           {stairwellHoles.map((st) => {
             const { flights, landings } = decomposeStairParts(st);
             return (
-              <g
-                key={`hole-${st.id}`}
-                opacity={0.45}
-                pointerEvents={"none"}
-              >
+              <g key={`hole-${st.id}`} opacity={0.45} pointerEvents={"none"}>
                 {flights.map((f, idx) => {
                   const dx = f.x2 - f.x1;
                   const dz = f.z2 - f.z1;
