@@ -102,7 +102,7 @@ export const Floorplan3DStructureToolbar = (
           {stairShapeSelected === "l-shape" && (
             <HStack gap={1} align={"center"} px={1}>
               <P fontSize={"xs"} color={"fg.muted"}>
-                {"X"}
+                {t["floorplan.dim_length"]()}
               </P>
               <NumberInput
                 size={"xs"}
@@ -121,7 +121,7 @@ export const Floorplan3DStructureToolbar = (
                 }}
               />
               <P fontSize={"xs"} color={"fg.muted"}>
-                {"Y"}
+                {t["floorplan.dim_width"]()}
               </P>
               <NumberInput
                 size={"xs"}
