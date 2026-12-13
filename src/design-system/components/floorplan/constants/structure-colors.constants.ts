@@ -25,7 +25,6 @@ export const FLOORPLAN_3D_COLORS = {
 
 export const STRUCTURE_2D_COLORS = {
   wall: "#475569",
-  wallBox: "#475569",
   fence: "#94A3B8",
   door: "#0F172A",
   doorFill: "#FB923C",

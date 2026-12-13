@@ -26,9 +26,7 @@ export const Floorplan3DStructureToolbar = (
     selectedSegment,
     selectedOpening,
     selectedStair,
-    selectedWallBox,
     onUpdateStair,
-    onUpdateWallBox,
     onDelete,
     onClose,
   } = props;
@@ -40,30 +38,23 @@ export const Floorplan3DStructureToolbar = (
   const dims = selectedStair ? getStairDimensions(selectedStair) : null;
   const stairShapeSelected = selectedStair?.shape ?? "straight";
 
-  if (
-    !selectedSegment &&
-    !selectedOpening &&
-    !selectedStair &&
-    !selectedWallBox
-  ) {
+  if (!selectedSegment && !selectedOpening && !selectedStair) {
     return null;
   }
 
-  const label = selectedWallBox
-    ? STRUCTURE_SSOT_REGISTRY["wall-box"].getLabel()
-    : selectedStair
-      ? stairShapeSelected === "l-shape"
-        ? STRUCTURE_SSOT_REGISTRY["stair-l"].getLabel()
-        : stairShapeSelected === "u-shape"
-          ? STRUCTURE_SSOT_REGISTRY["stair-u"].getLabel()
-          : STRUCTURE_SSOT_REGISTRY.stair.getLabel()
-      : selectedOpening
-        ? selectedOpening.opening.kind === "door"
-          ? STRUCTURE_SSOT_REGISTRY.door.getLabel()
-          : STRUCTURE_SSOT_REGISTRY.window.getLabel()
-        : selectedSegment?.kind === "fence"
-          ? STRUCTURE_SSOT_REGISTRY.fence.getLabel()
-          : STRUCTURE_SSOT_REGISTRY.wall.getLabel();
+  const label = selectedStair
+    ? stairShapeSelected === "l-shape"
+      ? STRUCTURE_SSOT_REGISTRY["stair-l"].getLabel()
+      : stairShapeSelected === "u-shape"
+        ? STRUCTURE_SSOT_REGISTRY["stair-u"].getLabel()
+        : STRUCTURE_SSOT_REGISTRY.stair.getLabel()
+    : selectedOpening
+      ? selectedOpening.opening.kind === "door"
+        ? STRUCTURE_SSOT_REGISTRY.door.getLabel()
+        : STRUCTURE_SSOT_REGISTRY.window.getLabel()
+      : selectedSegment?.kind === "fence"
+        ? STRUCTURE_SSOT_REGISTRY.fence.getLabel()
+        : STRUCTURE_SSOT_REGISTRY.wall.getLabel();
 
   return (
     <HStack
@@ -78,45 +69,6 @@ export const Floorplan3DStructureToolbar = (
       <P fontSize={"xs"} fontWeight={"semibold"} lineClamp={1} mx={3}>
         {label}
       </P>
-
-      {selectedWallBox && onUpdateWallBox && (
-        <HStack gap={1} align={"center"} px={1}>
-          <P fontSize={"xs"} color={"fg.muted"}>
-            {"X"}
-          </P>
-          <NumberInput
-            size={"xs"}
-            w={"60px"}
-            min={1}
-            max={50}
-            step={0.5}
-            value={String(selectedWallBox.width)}
-            onValueChange={(d) => {
-              const val = Number(d.value);
-              if (Number.isFinite(val) && val >= 1) {
-                onUpdateWallBox({ ...selectedWallBox, width: val });
-              }
-            }}
-          />
-          <P fontSize={"xs"} color={"fg.muted"}>
-            {"Y"}
-          </P>
-          <NumberInput
-            size={"xs"}
-            w={"60px"}
-            min={1}
-            max={50}
-            step={0.5}
-            value={String(selectedWallBox.depth)}
-            onValueChange={(d) => {
-              const val = Number(d.value);
-              if (Number.isFinite(val) && val >= 1) {
-                onUpdateWallBox({ ...selectedWallBox, depth: val });
-              }
-            }}
-          />
-        </HStack>
-      )}
 
       {selectedStair && dims && (
         <>

@@ -41,7 +41,7 @@ export const STRUCTURE_SSOT_REGISTRY: Record<
     interaction: "place-floor",
     legend: {
       shape: "box",
-      color: STRUCTURE_2D_COLORS.wallBox,
+      color: STRUCTURE_2D_COLORS.wall,
       strokeWidth: 0.24,
     },
   },
