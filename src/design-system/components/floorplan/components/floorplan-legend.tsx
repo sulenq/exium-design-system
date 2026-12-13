@@ -295,31 +295,12 @@ export const StructureLegendMark = (props: {
         />
       )}
       {shape === "block-ramp" && (
-        <g>
-          <rect
-            x={2}
-            y={3.5}
-            width={12}
-            height={9}
-            fill={fill}
-            stroke={color}
-            strokeWidth={1.4}
-          />
-          <line
-            x1={4}
-            y1={8}
-            x2={12}
-            y2={8}
-            stroke={color}
-            strokeWidth={1.2}
-          />
-          <polyline
-            points={"9.5,5.5 12,8 9.5,10.5"}
-            fill={"none"}
-            stroke={color}
-            strokeWidth={1.2}
-          />
-        </g>
+        <polygon
+          points={"2.5,13.5 13.5,13.5 13.5,2.5"}
+          fill={fill}
+          stroke={color}
+          strokeWidth={1.5}
+        />
       )}
       {shape === "block-cylinder" && (
         <circle

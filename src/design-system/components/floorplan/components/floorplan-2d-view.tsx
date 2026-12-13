@@ -8,7 +8,7 @@ import {
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
 import { P } from "@/design-system/components/typography/p/p";
-import { ArrowCounterClockwiseIcon, CheckIcon } from "@phosphor-icons/react";
+import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
 import { t } from "@/shared/libs/i18n";
 import { Floorplan3DStructureToolbar } from "@/design-system/components/floorplan/components/floorplan-3d-structure-toolbar";
 import { FloorplanCompass } from "@/design-system/components/floorplan/components/floorplan-compass";
@@ -1314,24 +1314,6 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                     strokeWidth={isSel ? 0.12 : 0.08}
                   />
                 )}
-                {blk.kind === "ramp" && (
-                  <>
-                    <line
-                      x1={-hw * 0.65}
-                      y1={0}
-                      x2={hw * 0.65}
-                      y2={0}
-                      stroke={STRUCTURE_2D_COLORS.block}
-                      strokeWidth={0.07}
-                    />
-                    <polyline
-                      points={`${hw * 0.65 - 0.22},-0.16 ${hw * 0.65},0 ${hw * 0.65 - 0.22},0.16`}
-                      fill={"none"}
-                      stroke={STRUCTURE_2D_COLORS.block}
-                      strokeWidth={0.07}
-                    />
-                  </>
-                )}
               </g>
             );
           })}
@@ -2100,15 +2082,13 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         )}
 
         {(activePlacementType || isStructureTool) && (
-          <HStack
+          <Box
             bg={"blue.600"}
             color={"white"}
             rounded={"md"}
             px={2.5}
             py={1}
-            gap={1.5}
-            align={"center"}
-            pointerEvents={"auto"}
+            pointerEvents={"none"}
           >
             <P fontSize={"xs"} fontWeight={"medium"}>
               {activePlacementType
@@ -2119,18 +2099,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                   ? t["floorplan.draw_polygon_hint"]()
                   : t["floorplan.draw_hint_2d"]()}
             </P>
-            {isPolygonTool && polygonDraft.length >= 3 && (
-              <IconButton
-                size={"2xs"}
-                variant={"solid"}
-                colorPalette={"green"}
-                aria-label={"Confirm"}
-                onClick={commitPolygonDraft}
-              >
-                <AppIcon icon={CheckIcon} />
-              </IconButton>
-            )}
-          </HStack>
+          </Box>
         )}
 
         {editableStructure && selectedStructureId && (
