@@ -202,7 +202,10 @@ export const FloorplanLegend = (props: FloorplanLegendProps) => {
       layerStyle={"glass"}
       rounded={theme.radii.container}
       p={2.5}
+      w={collapsed ? "104px" : "210px"}
       maxW={"240px"}
+      overflow={"hidden"}
+      transition={"width 200ms ease"}
     >
       <Collapsible.Trigger>
         <HStack
@@ -212,10 +215,11 @@ export const FloorplanLegend = (props: FloorplanLegendProps) => {
           gap={2}
           w={"full"}
         >
-          <P fontSize={"xs"} fontWeight={"semibold"}>
+          <P fontSize={"sm"} fontWeight={"semibold"}>
             {t["floorplan.legend"]()}
           </P>
-          <AppIcon icon={collapsed ? CaretUpIcon : CaretDownIcon} />
+
+          <AppIcon icon={collapsed ? CaretUpIcon : CaretDownIcon} size={"sm"} />
         </HStack>
       </Collapsible.Trigger>
 
