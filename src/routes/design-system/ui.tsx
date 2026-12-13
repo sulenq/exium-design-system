@@ -1,6 +1,6 @@
 // src/routes/design-system/ui.tsx
 
-import { DesignSystemDocsPage } from "@/features/design-system-docs/components/design-system-docs.page";
+import { DsDocsPage } from "@/features/design-system-docs/components/ds-docs.page";
 import type { DsDocsSearchParams } from "@/features/design-system-docs/types/ds-docs-navs.type";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
@@ -16,5 +16,5 @@ export const Route = createFileRoute("/design-system/ui")({
 });
 
 function RouteComponent() {
-  return <DesignSystemDocsPage />;
+  return <DsDocsPage />;
 }

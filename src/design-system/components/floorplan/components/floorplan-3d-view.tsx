@@ -3,6 +3,7 @@
 import { IconButton } from "@/design-system/components/button/button/button";
 import { Floorplan3DStructureToolbar } from "@/design-system/components/floorplan/components/floorplan-3d-structure-toolbar";
 import { FloorplanCompass } from "@/design-system/components/floorplan/components/floorplan-compass";
+import { useContainerContext } from "@/design-system/components/layout/container/container.context";
 import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
 import { DEFAULT_GRID_SNAP_STEP } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import type {
@@ -117,6 +118,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
 
   // Stores & Hooks
   const { theme } = useThemeStore();
+  const { isSmContainer } = useContainerContext();
   const { colorMode } = useColorMode();
   const isDark = colorMode === "dark";
 
@@ -1789,7 +1791,12 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         )}
 
       {/* Bottom-Left Compass */}
-      <Box pos={"absolute"} bottom={3} left={3} zIndex={10}>
+      <Box
+        pos={"absolute"}
+        bottom={isSmContainer ? 14 : 3}
+        left={3}
+        zIndex={10}
+      >
         <FloorplanCompass
           northAngleDeg={northAngleDeg}
           cameraAzimuthDeg={cameraAzimuthDeg}

@@ -13,6 +13,7 @@ import {
 import type { FloorplanBuilderProps } from "@/design-system/components/floorplan/types/floorplan.type";
 import { getStairwellHolesForFloor } from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
 import { Box } from "@/design-system/components/layout/box/box";
+import { useContainerContext } from "@/design-system/components/layout/container/container.context";
 import {
   HStack,
   VStack,
@@ -25,6 +26,7 @@ const FloorplanBuilderContent = (props: { height: string | number }) => {
 
   // Contexts
   const floorplanContext = useFloorplanContext();
+  const { isSmContainer } = useContainerContext();
 
   return (
     <VStack w={"full"} gap={3} overflowY={"auto"}>
@@ -32,25 +34,35 @@ const FloorplanBuilderContent = (props: { height: string | number }) => {
         {floorplanContext.title}
       </P>
 
-      {/* Top Bar: Floor Switcher, Lot Controls, 2D/3D Switch, View Only Toggle, & Print */}
       <FloorplanTopBar />
 
-      {/* Main Content Area: Optional Left Palette + Canvas */}
+      {/* Main Content Area */}
       <HStack
+        flexDirection={isSmContainer ? "column-reverse" : "row"}
         align={"stretch"}
         gap={3}
-        overflowY={"auto"}
         w={"full"}
-        h={height}
+        h={isSmContainer ? "auto" : height}
         minH={"440px"}
       >
         {floorplanContext.editableObjects && (
-          <Box w={"230px"} flexShrink={0} h={"full"} overflow={"hidden"}>
+          <Box
+            w={isSmContainer ? "full" : "230px"}
+            flexShrink={0}
+            h={isSmContainer ? "240px" : "full"}
+            overflow={"hidden"}
+          >
             <FloorplanPalette />
           </Box>
         )}
 
-        <Box pos={"relative"} flex={1} minW={0} h={"full"}>
+        <Box
+          pos={"relative"}
+          flex={isSmContainer ? undefined : 1}
+          minW={0}
+          w={isSmContainer ? "full" : undefined}
+          h={isSmContainer ? "420px" : "full"}
+        >
           {floorplanContext.viewMode === "2d" && (
             <Floorplan2DView
               floor={floorplanContext.activeFloor}

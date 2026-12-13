@@ -11,6 +11,7 @@ import {
   HStack,
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
+import { HScrollContainer } from "@/design-system/components/layout/scroll-container/scroll-container";
 import { Separator } from "@/design-system/components/layout/separator/separator";
 import { Popover } from "@/design-system/components/overlay/popover/popover";
 import { Tooltip } from "@/design-system/components/overlay/tooltip/tooltip";
@@ -31,6 +32,9 @@ import {
 } from "@phosphor-icons/react";
 
 export const FloorplanTopBar = () => {
+  // Stores
+  const { theme } = useThemeStore();
+
   // Contexts
   const {
     floors,
@@ -64,6 +68,8 @@ export const FloorplanTopBar = () => {
   } = useFloorplanContext();
   const isPointerActive =
     activeTool === "select" && !activePlacementType && !isHammerMode;
+
+  // Handlers
   const onSelectPointer = () => {
     setIsHammerMode(false);
     setActiveTool("select");
@@ -76,19 +82,17 @@ export const FloorplanTopBar = () => {
     }
   };
 
-  // Stores
-  const { theme } = useThemeStore();
-
   return (
-    <HStack
+    <HScrollContainer
+      showScrollButtons
       w={"full"}
       justify={"space-between"}
       align={"center"}
-      wrap={"wrap"}
       gap={2}
     >
       {/* Floor control */}
       <HStack
+        flexShrink={0}
         align={"center"}
         gap={1}
         p={1}
@@ -152,6 +156,7 @@ export const FloorplanTopBar = () => {
       {/* Lot control */}
       {hasAnyEditPermission && !isViewOnly && (
         <HStack
+          flexShrink={0}
           align={"center"}
           gap={1}
           p={1}
@@ -289,6 +294,7 @@ export const FloorplanTopBar = () => {
 
       {/* View control */}
       <HStack
+        flexShrink={0}
         align={"center"}
         gap={1}
         p={1}
@@ -338,6 +344,6 @@ export const FloorplanTopBar = () => {
           ]}
         />
       </HStack>
-    </HStack>
+    </HScrollContainer>
   );
 };

@@ -6,13 +6,11 @@ import { NotFoundPage } from "@/design-system/components/error-boundary/not-foun
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import SelectInput from "@/design-system/components/input/select/select";
 import type { SelectOption } from "@/design-system/components/input/select/select.type";
-import {
-  HStack,
-  VStack,
-} from "@/design-system/components/layout/flex-box/flex-box";
+import { Container } from "@/design-system/components/layout/container/container";
+import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { VScrollContainer } from "@/design-system/components/layout/scroll-container/scroll-container";
-import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
 import { Drawer } from "@/design-system/components/overlay/drawer/drawer";
+import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
 import { P } from "@/design-system/components/typography/p/p";
 import { useIsSmallViewport } from "@/design-system/hooks/use-is-small-viewport";
 import { ComponentPlayground } from "@/features/design-system-docs/components/component-playground";
@@ -27,11 +25,11 @@ import type { Locale } from "@/paraglide/runtime";
 import { locales } from "@/paraglide/runtime";
 import { getLocaleLabel } from "@/shared/libs/i18n";
 import { useLocale } from "@/shared/libs/i18n/locale-provider";
-import { useNavigate, useSearch } from "@tanstack/react-router";
 import { ListIcon } from "@phosphor-icons/react";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useCallback, useMemo } from "react";
 
-export const DesignSystemDocsPage = () => {
+export const DsDocsPage = () => {
   // Hooks
   const isSmallViewport = useIsSmallViewport();
   const search = useSearch({ from: "/design-system/ui" });
@@ -149,15 +147,7 @@ export const DesignSystemDocsPage = () => {
       )}
 
       {/* Main Content Area */}
-      <VStack
-        flex={1}
-        h={"full"}
-        minW={0}
-        minH={0}
-        overflow={"hidden"}
-        align={"stretch"}
-        gap={0}
-      >
+      <Container.Root withContext={true} flex={1} minW={0}>
         {/* Header Bar */}
         <HStack
           flexShrink={0}
@@ -227,7 +217,7 @@ export const DesignSystemDocsPage = () => {
             activeNavKey !== "overview" &&
             !currentSpec && <NotFoundPage />}
         </VScrollContainer>
-      </VStack>
+      </Container.Root>
     </HStack>
   );
 };
