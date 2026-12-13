@@ -15,7 +15,7 @@ export const ComponentPlaygroundContainer = (
 
   return (
     <Box
-      p={6}
+      p={4}
       rounded={theme.radii.container}
       border={"1px solid"}
       borderColor={"border.subtle"}
