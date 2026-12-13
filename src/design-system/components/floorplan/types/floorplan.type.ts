@@ -536,9 +536,11 @@ export type FloorplanContextValue = {
   canUndo: boolean;
   canRedo: boolean;
   isPrinting: boolean;
+  isFullscreen: boolean;
   undo: () => void;
   redo: () => void;
   print: () => void;
+  toggleFullscreen: () => void;
   selectFloor: (floorId: string) => void;
   selectObject: (objectId: string | null) => void;
   commitFloors: (nextFloors: FloorPlanData[], pushUndo?: boolean) => void;

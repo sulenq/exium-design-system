@@ -609,6 +609,8 @@
     "wall_full": "Full",
     "wall_transparent": "Transparent",
     "wall_none": "No Wall",
-    "floor_dimensions": "Plot (m):"
+    "floor_dimensions": "Plot (m):",
+    "fullscreen": "Fullscreen",
+    "exit_fullscreen": "Exit Fullscreen"
   }
 }

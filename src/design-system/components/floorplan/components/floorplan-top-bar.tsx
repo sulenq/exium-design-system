@@ -25,6 +25,8 @@ import {
   BulldozerIcon,
   CaretDownIcon,
   CaretUpIcon,
+  CornersInIcon,
+  CornersOutIcon,
   CursorIcon,
   EyeIcon,
   GridNineIcon,
@@ -48,6 +50,7 @@ export const FloorplanTopBar = () => {
     isViewOnly,
     viewMode,
     isPrinting,
+    isFullscreen,
     selectFloor: onSelectFloor,
     selectObject,
     commitFloors: onCommitFloors,
@@ -55,6 +58,7 @@ export const FloorplanTopBar = () => {
     lotSize,
     handleLotSizeChange: onLotSizeChange,
     print: onPrint,
+    toggleFullscreen,
     toggleViewOnly: onToggleViewOnly,
     setViewMode: onViewModeChange,
     isHammerMode,
@@ -348,6 +352,26 @@ export const FloorplanTopBar = () => {
           tooltip={t["floorplan.print"]()}
         >
           <AppIcon icon={PrinterIcon} />
+        </IconButton>
+
+        <IconButton
+          size={"xs"}
+          variant={isFullscreen ? "solid" : "ghost"}
+          primary={isFullscreen}
+          aria-pressed={isFullscreen}
+          aria-label={
+            isFullscreen
+              ? t["floorplan.exit_fullscreen"]()
+              : t["floorplan.fullscreen"]()
+          }
+          tooltip={
+            isFullscreen
+              ? t["floorplan.exit_fullscreen"]()
+              : t["floorplan.fullscreen"]()
+          }
+          onClick={toggleFullscreen}
+        >
+          <AppIcon icon={isFullscreen ? CornersInIcon : CornersOutIcon} />
         </IconButton>
 
         {/* <Separator orientation={"horizontal"} w={"1px"} h={"20px"} /> */}

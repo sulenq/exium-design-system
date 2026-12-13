@@ -85,6 +85,7 @@ export const FloorplanContextProvider = (
   const [isMoveBuildingMode, setIsMoveBuildingMode] = useState(false);
   const [undoStack, setUndoStack] = useState<FloorplanHistorySnapshot[]>([]);
   const [redoStack, setRedoStack] = useState<FloorplanHistorySnapshot[]>([]);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   // Derived Values
   const rawFloors = controlledFloors ?? internalFloors;
@@ -399,6 +400,17 @@ export const FloorplanContextProvider = (
     onSelectedObjectChange,
   ]);
 
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isFullscreen]);
+
+  const toggleFullscreen = () => setIsFullscreen((prev) => !prev);
+
   if (!activeFloor) {
     return (
       <Box
@@ -454,9 +466,11 @@ export const FloorplanContextProvider = (
     canUndo: undoStack.length > 0,
     canRedo: redoStack.length > 0,
     isPrinting,
+    isFullscreen,
     undo,
     redo,
     print,
+    toggleFullscreen,
     selectFloor,
     selectObject,
     commitFloors,

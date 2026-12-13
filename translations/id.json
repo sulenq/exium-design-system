@@ -608,6 +608,8 @@
     "wall_full": "Full",
     "wall_transparent": "Transparan",
     "wall_none": "No Wall",
-    "floor_dimensions": "Tanah (m):"
+    "floor_dimensions": "Tanah (m):",
+    "fullscreen": "Layar Penuh",
+    "exit_fullscreen": "Keluar Layar Penuh"
   }
 }

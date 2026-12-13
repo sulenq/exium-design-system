@@ -35,9 +35,20 @@ const FloorplanBuilderContent = (props: { height: string | number }) => {
   // Contexts
   const floorplanContext = useFloorplanContext();
   const { isSmContainer } = useContainerContext();
+  const { isFullscreen } = floorplanContext;
 
   return (
-    <VStack w={"full"} gap={3} overflowY={"auto"}>
+    <VStack
+      pos={isFullscreen ? "fixed" : undefined}
+      inset={isFullscreen ? 0 : undefined}
+      zIndex={isFullscreen ? 1000 : undefined}
+      bg={isFullscreen ? "bg.canvas" : undefined}
+      p={isFullscreen ? 3 : undefined}
+      h={isFullscreen ? "100dvh" : undefined}
+      w={"full"}
+      gap={3}
+      overflowY={isFullscreen ? "hidden" : "auto"}
+    >
       <Center px={4}>
         <P fontWeight={"semibold"}>{floorplanContext.title}</P>
       </Center>
@@ -50,14 +61,15 @@ const FloorplanBuilderContent = (props: { height: string | number }) => {
         align={"stretch"}
         gap={3}
         w={"full"}
-        h={isSmContainer ? "auto" : height}
-        minH={"440px"}
+        flex={isFullscreen ? 1 : undefined}
+        h={isFullscreen ? "full" : isSmContainer ? "auto" : height}
+        minH={isFullscreen ? 0 : "440px"}
       >
         {floorplanContext.editableObjects && (
           <Box
             w={isSmContainer ? "full" : "230px"}
             flexShrink={0}
-            h={isSmContainer ? "240px" : "full"}
+            h={isSmContainer ? (isFullscreen ? "200px" : "240px") : "full"}
             overflow={"hidden"}
           >
             <FloorplanPalette />
@@ -66,10 +78,11 @@ const FloorplanBuilderContent = (props: { height: string | number }) => {
 
         <Box
           pos={"relative"}
-          flex={isSmContainer ? undefined : 1}
+          flex={isFullscreen || !isSmContainer ? 1 : undefined}
           minW={0}
+          minH={isFullscreen ? 0 : undefined}
           w={isSmContainer ? "full" : undefined}
-          h={isSmContainer ? "420px" : "full"}
+          h={isSmContainer ? (isFullscreen ? "full" : "420px") : "full"}
         >
           {floorplanContext.viewMode === "2d" && (
             <Floorplan2DView
