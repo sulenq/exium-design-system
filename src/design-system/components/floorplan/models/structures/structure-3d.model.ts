@@ -298,8 +298,8 @@ export function buildFloorStructureGroup(
     metalness: 0.08,
   });
 
-  const wallTopCapMat = new THREE.MeshStandardMaterial({
-    color: toThreeColor(palette.wallTopCap),
+  const wallTopMat = new THREE.MeshStandardMaterial({
+    color: toThreeColor(palette.wallTop),
     roughness: 0.65,
     metalness: 0.1,
   });
@@ -345,7 +345,7 @@ export function buildFloorStructureGroup(
         plinthMat,
         upperWallMat,
         frameMat,
-        topCapMat: wallTopCapMat,
+        topCapMat: wallTopMat,
         glassMat,
         isCutawayHidden,
         upperWallMeshes,
