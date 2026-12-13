@@ -567,6 +567,20 @@ export function deleteStructureFromFloor(
   };
 }
 
+export function isTextEditingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable) return true;
+  const tag = target.tagName;
+  if (tag === "TEXTAREA" || tag === "SELECT") return true;
+  if (tag === "INPUT") {
+    const inputType = (target as HTMLInputElement).type;
+    return !["radio", "checkbox", "button", "submit", "reset"].includes(
+      inputType,
+    );
+  }
+  return false;
+}
+
 export function moveOpeningOnFloor(
   floor: FloorPlanData,
   oldSegId: string,

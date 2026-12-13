@@ -105,7 +105,7 @@ export function buildLabelSprite(
   });
 
   const sprite = new THREE.Sprite(material);
-  const worldH = 0.056;
+  const worldH = 0.044;
   const worldW = (canvas.width / canvas.height) * worldH;
   sprite.scale.set(worldW, worldH, 1);
   sprite.position.set(
