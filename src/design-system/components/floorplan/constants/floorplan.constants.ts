@@ -11,6 +11,7 @@ export const WALL_PLINTH_HEIGHT = 0.45;
 export const STANDARD_WALL_THICKNESS = 0.2;
 export const STANDARD_FENCE_HEIGHT = 1.0;
 export const STANDARD_FENCE_THICKNESS = 0.12;
+export const STANDARD_DECORATIVE_BLOCK_HEIGHT = 1.0;
 
 export const STANDARD_DOOR_HEIGHT = 2.2;
 export const DEFAULT_DOOR_WIDTH = 1.2;

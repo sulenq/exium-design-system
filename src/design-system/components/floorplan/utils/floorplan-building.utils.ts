@@ -40,6 +40,11 @@ export function computeBuildingBounds(
         include(p.x, p.z);
       }
     }
+    for (const blk of fl.blocks ?? []) {
+      const r = Math.max(blk.width, blk.depth) / 2;
+      include(blk.x - r, blk.z - r);
+      include(blk.x + r, blk.z + r);
+    }
   }
 
   for (const obj of objects) {
@@ -134,6 +139,11 @@ export function translateBuilding(
             })),
           }
         : {}),
+    })),
+    blocks: fl.blocks?.map((blk) => ({
+      ...blk,
+      x: r(blk.x + dx),
+      z: r(blk.z + dz),
     })),
     zones: fl.zones?.map((z) => ({
       ...z,

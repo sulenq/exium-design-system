@@ -6,6 +6,7 @@ import { FloorplanCompass } from "@/design-system/components/floorplan/component
 import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
 import { DEFAULT_GRID_SNAP_STEP } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import type {
+  FloorDecorativeBlock2D,
   FloorPlanData,
   FloorStair2D,
   Floorplan3DViewProps,
@@ -15,6 +16,7 @@ import type {
   SnapSurfaceResult,
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import {
+  buildBlockDragGhostGroup,
   buildOpeningDragGhostGroup,
   buildSegmentDrawGhostGroup,
   buildStairDragGhostGroup,
@@ -43,16 +45,19 @@ import {
   translateStair,
 } from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
 import {
+  appendBlockToFloor,
   appendOpeningToFloor,
   appendSegmentToFloor,
   appendStairToFloor,
   appendWallPolygonToFloor,
   deleteStructureFromFloor,
   findStructureAtPoint,
+  getBlockIndicatorTransform,
   getOpeningIndicatorTransform,
   getSegmentIndicatorTransform,
   moveOpeningOnFloor,
   resolveWallSnap,
+  toolToBlockKind,
   toolToStairShape,
 } from "@/design-system/components/floorplan/utils/floorplan-structure-actions.utils";
 import {
@@ -211,6 +216,14 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     if (selectedStructure?.kind !== "stair" || !activeFloor) return null;
     return (
       (activeFloor.stairs ?? []).find((s) => s.id === selectedStructure.id) ??
+      null
+    );
+  }, [activeFloor, selectedStructure]);
+
+  const selectedBlock = useMemo(() => {
+    if (selectedStructure?.kind !== "block" || !activeFloor) return null;
+    return (
+      (activeFloor.blocks ?? []).find((b) => b.id === selectedStructure.id) ??
       null
     );
   }, [activeFloor, selectedStructure]);
@@ -561,6 +574,14 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       lastDx: number;
       lastDz: number;
     } | null = null;
+    let draggingBlock: {
+      block: FloorDecorativeBlock2D;
+      movedBlock: FloorDecorativeBlock2D;
+      startX: number;
+      startZ: number;
+      lastDx: number;
+      lastDz: number;
+    } | null = null;
     let draggingOpening: {
       kind: "door" | "window";
       openingId: string;
@@ -732,7 +753,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           cur.activeTool === "window" ||
           cur.activeTool === "stair" ||
           cur.activeTool === "stair-l" ||
-          cur.activeTool === "stair-u"
+          cur.activeTool === "stair-u" ||
+          toolToBlockKind(cur.activeTool) !== null
         ) {
           return;
         }
@@ -760,6 +782,22 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               draggingStair = {
                 stair: hitStair,
                 movedStair: hitStair,
+                startX: pt.x,
+                startZ: pt.z,
+                lastDx: 0,
+                lastDz: 0,
+              };
+            }
+          } else if (hit.kind === "block" && pt) {
+            const hitBlock = (cur.activeFloor.blocks ?? []).find(
+              (b) => b.id === hit.id,
+            );
+            if (hitBlock) {
+              controls.enabled = false;
+              renderer.domElement.style.cursor = "grabbing";
+              draggingBlock = {
+                block: hitBlock,
+                movedBlock: hitBlock,
                 startX: pt.x,
                 startZ: pt.z,
                 lastDx: 0,
@@ -837,6 +875,39 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               elevationY: cur.activeFloor.elevationY,
             }),
           );
+          requestRender();
+        }
+        return;
+      }
+
+      if (draggingBlock) {
+        const pt = raycastFloorPt(e);
+        const cur = propsRef.current;
+        const eng = engineRef.current;
+        if (pt && cur.activeFloor && eng) {
+          const dx = pt.x - draggingBlock.startX;
+          const dz = pt.z - draggingBlock.startZ;
+          draggingBlock.lastDx = dx;
+          draggingBlock.lastDz = dz;
+          draggingBlock.movedBlock = {
+            ...draggingBlock.block,
+            x: draggingBlock.block.x + dx,
+            z: draggingBlock.block.z + dz,
+          };
+          setStructureItemVisible(
+            eng.structureRoot,
+            "blockId",
+            draggingBlock.block.id,
+            false,
+          );
+          const res = buildBlockDragGhostGroup(
+            draggingBlock.movedBlock,
+            cur.activeFloor.elevationY,
+            cur.isDark,
+          );
+          clearGroupChildren(ghostRoot);
+          ghostRoot.add(res.group);
+          updateFloorDragIndicator(dragIndicator, res.indicator);
           requestRender();
         }
         return;
@@ -984,6 +1055,18 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               d: ind.d,
               showArrow: true,
             });
+            requestRender();
+            return;
+          }
+        } else if (hit?.kind === "block") {
+          const blk = (cur.activeFloor.blocks ?? []).find(
+            (b) => b.id === hit.id,
+          );
+          if (blk) {
+            updateFloorDragIndicator(
+              dragIndicator,
+              getBlockIndicatorTransform(blk, cur.activeFloor.elevationY),
+            );
             requestRender();
             return;
           }
@@ -1371,7 +1454,9 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           meshHit ??
           (pt ? findStructureAtPoint(cur.activeFloor, pt.rawX, pt.rawZ) : null);
         renderer.domElement.style.cursor =
-          hit?.kind === "stair" || hit?.kind === "opening"
+          hit?.kind === "stair" ||
+          hit?.kind === "block" ||
+          hit?.kind === "opening"
             ? "grab"
             : hit?.kind === "segment"
               ? "pointer"
@@ -1399,6 +1484,38 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         offsetLotGrid(0, 0);
         if (lastDx !== 0 || lastDz !== 0) {
           propsRef.current.onMoveBuilding?.(lastDx, lastDz);
+        }
+        requestRender();
+        return;
+      }
+
+      if (draggingBlock) {
+        const finished = draggingBlock;
+        draggingBlock = null;
+        clearGroupChildren(ghostRoot);
+        const eng = engineRef.current;
+        if (eng) {
+          setStructureItemVisible(
+            eng.structureRoot,
+            "blockId",
+            finished.block.id,
+            true,
+          );
+        }
+        controls.enabled = true;
+        renderer.domElement.style.cursor = "grab";
+        const cur = propsRef.current;
+        if (
+          (finished.lastDx !== 0 || finished.lastDz !== 0) &&
+          cur.activeFloor &&
+          cur.onFloorChange
+        ) {
+          cur.onFloorChange({
+            ...cur.activeFloor,
+            blocks: (cur.activeFloor.blocks ?? []).map((b) =>
+              b.id === finished.movedBlock.id ? finished.movedBlock : b,
+            ),
+          });
         }
         requestRender();
         return;
@@ -1660,6 +1777,24 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
                 snap.offsetRatio,
               ),
             );
+          }
+          return;
+        }
+
+        const blockKindToPlace = toolToBlockKind(cur.activeTool);
+        if (blockKindToPlace) {
+          const pt = raycastFloorPt(e);
+          if (pt) {
+            const { nextFloor, block } = appendBlockToFloor(
+              cur.activeFloor,
+              blockKindToPlace,
+              pt.x,
+              pt.z,
+            );
+            cur.onFloorChange(nextFloor);
+            setSelectedStructure({ kind: "block", id: block.id });
+            clearGroupChildren(ghostRoot);
+            cur.onSelectTool?.("select");
           }
           return;
         }
@@ -2062,6 +2197,11 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         z: selectedObj.z,
         rotY: selectedObj.rotationY ?? 0,
       });
+    } else if (editableStructure && selectedBlock && activeFloor) {
+      updateFloorDragIndicator(
+        eng.dragIndicator,
+        getBlockIndicatorTransform(selectedBlock, activeFloor.elevationY),
+      );
     } else if (editableStructure && selectedStair && activeFloor) {
       const ind = getStairIndicatorTransform(selectedStair);
       updateFloorDragIndicator(eng.dragIndicator, {
@@ -2104,6 +2244,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     selectedObjectId,
     editableStructure,
     selectedStair,
+    selectedBlock,
     selectedOpening,
     selectedSegment,
     templateMap,
@@ -2266,12 +2407,22 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
                 selectedSegment={selectedSegment}
                 selectedOpening={selectedOpening}
                 selectedStair={selectedStair}
+                selectedBlock={selectedBlock}
                 onUpdateStair={(nextStair) => {
                   if (!onFloorChange || !activeFloor) return;
                   onFloorChange({
                     ...activeFloor,
                     stairs: (activeFloor.stairs ?? []).map((s) =>
                       s.id === nextStair.id ? nextStair : s,
+                    ),
+                  });
+                }}
+                onUpdateBlock={(nextBlock) => {
+                  if (!onFloorChange || !activeFloor) return;
+                  onFloorChange({
+                    ...activeFloor,
+                    blocks: (activeFloor.blocks ?? []).map((b) =>
+                      b.id === nextBlock.id ? nextBlock : b,
                     ),
                   });
                 }}

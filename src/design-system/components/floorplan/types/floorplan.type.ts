@@ -17,7 +17,11 @@ export type Floorplan2DTool =
   | "fence"
   | "stair"
   | "stair-l"
-  | "stair-u";
+  | "stair-u"
+  | "block-cube"
+  | "block-ramp"
+  | "block-cylinder"
+  | "block-prism";
 
 export type WallBoxSize = {
   width: number;
@@ -62,6 +66,18 @@ export type FloorStair2D = {
   shape?: FloorStairShape;
   /** Polyline vertices for multi-segment stairs (L-shape: 3 pts, U-shape: 4 pts). */
   points?: Array<{ x: number; z: number }>;
+};
+
+export type DecorativeBlockKind = "cube" | "ramp" | "cylinder" | "prism";
+
+export type FloorDecorativeBlock2D = {
+  id: string;
+  kind: DecorativeBlockKind;
+  x: number;
+  z: number;
+  width: number;
+  depth: number;
+  rotationY: number;
 };
 
 export type FloorZone2D = {
@@ -111,6 +127,7 @@ export type FloorPlanData = {
   floorPolygons?: FloorPolygon2D[];
   segments: FloorStructureSegment2D[];
   stairs?: FloorStair2D[];
+  blocks?: FloorDecorativeBlock2D[];
   zones?: FloorZone2D[];
 };
 
@@ -407,13 +424,16 @@ export type FloorplanTopBarProps = {
 export type SelectedStructureItem =
   | { kind: "segment"; id: string }
   | { kind: "opening"; id: string; parentId: string }
-  | { kind: "stair"; id: string };
+  | { kind: "stair"; id: string }
+  | { kind: "block"; id: string };
 
 export type Floorplan3DStructureToolbarProps = {
   selectedSegment?: FloorStructureSegment2D | null;
   selectedOpening?: { opening: WallOpening2D; segmentId: string } | null;
   selectedStair?: FloorStair2D | null;
+  selectedBlock?: FloorDecorativeBlock2D | null;
   onUpdateStair: (nextStair: FloorStair2D) => void;
+  onUpdateBlock?: (nextBlock: FloorDecorativeBlock2D) => void;
   onDelete: () => void;
   onClose: () => void;
 };
@@ -443,7 +463,11 @@ export type StructureLegendShape =
   | "window"
   | "stair"
   | "stair-l"
-  | "stair-u";
+  | "stair-u"
+  | "block-cube"
+  | "block-ramp"
+  | "block-cylinder"
+  | "block-prism";
 
 export type StructureLegendSpec = {
   shape: StructureLegendShape;

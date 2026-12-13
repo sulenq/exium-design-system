@@ -280,6 +280,63 @@ export const StructureLegendMark = (props: {
           strokeWidth={1.4}
         />
       )}
+      {shape === "block-cube" && (
+        <rect
+          x={2.5}
+          y={2.5}
+          width={11}
+          height={11}
+          rx={1.5}
+          fill={fill}
+          stroke={color}
+          strokeWidth={1.6}
+        />
+      )}
+      {shape === "block-ramp" && (
+        <g>
+          <rect
+            x={2}
+            y={3.5}
+            width={12}
+            height={9}
+            fill={fill}
+            stroke={color}
+            strokeWidth={1.4}
+          />
+          <line
+            x1={4}
+            y1={8}
+            x2={12}
+            y2={8}
+            stroke={color}
+            strokeWidth={1.2}
+          />
+          <polyline
+            points={"9.5,5.5 12,8 9.5,10.5"}
+            fill={"none"}
+            stroke={color}
+            strokeWidth={1.2}
+          />
+        </g>
+      )}
+      {shape === "block-cylinder" && (
+        <circle
+          cx={8}
+          cy={8}
+          r={5.5}
+          fill={fill}
+          stroke={color}
+          strokeWidth={1.6}
+        />
+      )}
+      {shape === "block-prism" && (
+        <polygon
+          points={"8,2.5 13.8,13 2.2,13"}
+          fill={fill}
+          stroke={color}
+          strokeWidth={1.5}
+        />
+      )}
     </svg>
   );
 };

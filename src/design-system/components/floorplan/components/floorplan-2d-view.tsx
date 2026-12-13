@@ -23,6 +23,7 @@ import {
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import { STRUCTURE_2D_COLORS } from "@/design-system/components/floorplan/constants/structure-colors.constants";
 import type {
+  FloorDecorativeBlock2D,
   FloorStair2D,
   Floorplan2DViewProps,
   FloorplanObjectTemplate,
@@ -36,16 +37,19 @@ import {
   translateStair,
 } from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
 import {
+  appendBlockToFloor,
   appendOpeningToFloor,
   appendSegmentToFloor,
   appendStairToFloor,
   appendWallPolygonToFloor,
   deleteStructureFromFloor,
   findStructureAtPoint,
+  getBlockIndicatorTransform,
   getOpeningIndicatorTransform,
   getSegmentIndicatorTransform,
   moveOpeningOnFloor,
   resolveWallSnap,
+  toolToBlockKind,
   toolToStairShape,
 } from "@/design-system/components/floorplan/utils/floorplan-structure-actions.utils";
 import {
@@ -193,6 +197,13 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   const [stairDragPreview, setStairDragPreview] = useState<FloorStair2D | null>(
     null,
   );
+  const draggingBlockRef = useRef<{
+    block: FloorDecorativeBlock2D;
+    startX: number;
+    startZ: number;
+  } | null>(null);
+  const [blockDragPreview, setBlockDragPreview] =
+    useState<FloorDecorativeBlock2D | null>(null);
   const draggingOpeningRef = useRef<{
     kind: "door" | "window";
     openingId: string;
@@ -243,7 +254,8 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       activeTool === "window" ||
       activeTool === "stair" ||
       activeTool === "stair-l" ||
-      activeTool === "stair-u");
+      activeTool === "stair-u" ||
+      toolToBlockKind(activeTool) !== null);
 
   const effectiveFloorPolygons = useMemo(
     () => getEffectiveFloorPolygons(floor),
@@ -385,6 +397,13 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     );
   }, [selectedStructureId, floor.stairs]);
 
+  const selectedBlock = useMemo(() => {
+    if (selectedStructureId?.kind !== "block") return null;
+    return (
+      (floor.blocks ?? []).find((b) => b.id === selectedStructureId.id) ?? null
+    );
+  }, [selectedStructureId, floor.blocks]);
+
   // Helpers
   const clientToWorld = (clientX: number, clientY: number) => {
     const svg = svgRef.current;
@@ -485,6 +504,19 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       const dx = snapped.x - drag.startX;
       const dz = snapped.z - drag.startZ;
       setStairDragPreview(translateStair(drag.stair, dx, dz));
+      return;
+    }
+
+    if (draggingBlockRef.current && editableStructure) {
+      const drag = draggingBlockRef.current;
+      const snapped = snapStructurePoint(raw.x, raw.z);
+      const dx = snapped.x - drag.startX;
+      const dz = snapped.z - drag.startZ;
+      setBlockDragPreview({
+        ...drag.block,
+        x: drag.block.x + dx,
+        z: drag.block.z + dz,
+      });
       return;
     }
 
@@ -603,6 +635,19 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           });
           return;
         }
+      } else if (hit?.kind === "block") {
+        const blk = (floor.blocks ?? []).find((b) => b.id === hit.id);
+        if (blk) {
+          const ind = getBlockIndicatorTransform(blk, 0);
+          setHammerHover({
+            x: ind.x,
+            z: ind.z,
+            w: ind.w,
+            d: ind.d,
+            angleDeg: (-ind.rotY * 180) / Math.PI,
+          });
+          return;
+        }
       }
       const tileX = Math.floor(raw.x);
       const tileZ = Math.floor(raw.z);
@@ -658,6 +703,21 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           ),
         });
         setStairDragPreview(null);
+      }
+      return;
+    }
+
+    if (draggingBlockRef.current) {
+      const drag = draggingBlockRef.current;
+      draggingBlockRef.current = null;
+      if (blockDragPreview) {
+        onFloorChange({
+          ...floor,
+          blocks: (floor.blocks ?? []).map((b) =>
+            b.id === drag.block.id ? blockDragPreview : b,
+          ),
+        });
+        setBlockDragPreview(null);
       }
       return;
     }
@@ -841,6 +901,20 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     }
 
     // 4. Draw wall, fence, or place stair
+
+    const blockKindToPlace = toolToBlockKind(activeTool);
+    if (editableStructure && blockKindToPlace) {
+      const snapped = snapStructurePoint(raw.x, raw.z);
+      const { nextFloor, block } = appendBlockToFloor(
+        floor,
+        blockKindToPlace,
+        snapped.x,
+        snapped.z,
+      );
+      onFloorChange(nextFloor);
+      setSelectedStructureId({ kind: "block", id: block.id });
+      return;
+    }
 
     const stairShapeToPlace = toolToStairShape(activeTool);
     if (editableStructure && stairShapeToPlace) {
@@ -1139,6 +1213,125 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                 stroke={"#64748b"}
                 strokeWidth={0.05}
               />
+            </g>
+          );
+        })}
+
+        {/* Decorative structural blocks */}
+        {(floor.blocks ?? []).map((blk) => {
+          const isBeingDragged = blockDragPreview?.id === blk.id;
+          const displayBlock =
+            isBeingDragged && blockDragPreview ? blockDragPreview : blk;
+          const isSel =
+            selectedStructureId?.kind === "block" &&
+            selectedStructureId.id === blk.id;
+          const angleDeg = (-displayBlock.rotationY * 180) / Math.PI;
+          const hw = displayBlock.width / 2;
+          const hd = displayBlock.depth / 2;
+          return (
+            <g
+              key={blk.id}
+              transform={`translate(${displayBlock.x}, ${displayBlock.z}) rotate(${angleDeg})`}
+              opacity={isBeingDragged ? 0.55 : 1}
+              pointerEvents={
+                isHammerMode
+                  ? "auto"
+                  : isStructureTool || activePlacementType
+                    ? "none"
+                    : undefined
+              }
+              style={{
+                cursor: isHammerMode
+                  ? "crosshair"
+                  : editableStructure && activeTool === "select"
+                    ? isSel
+                      ? "grab"
+                      : "pointer"
+                    : undefined,
+              }}
+              onPointerDown={(ev) => {
+                if (
+                  !editableStructure ||
+                  activeTool !== "select" ||
+                  !isSel ||
+                  ev.button !== 0
+                ) {
+                  return;
+                }
+                ev.stopPropagation();
+                panDragRef.current = null;
+                const raw = clientToWorld(ev.clientX, ev.clientY);
+                const snapped = snapStructurePoint(raw.x, raw.z);
+                draggingBlockRef.current = {
+                  block: blk,
+                  startX: snapped.x,
+                  startZ: snapped.z,
+                };
+              }}
+              onClick={(ev) => {
+                if (isHammerMode) {
+                  ev.stopPropagation();
+                  onFloorChange(
+                    deleteStructureFromFloor(floor, {
+                      kind: "block",
+                      id: blk.id,
+                    }),
+                  );
+                  return;
+                }
+                if (!editableStructure || activeTool !== "select") return;
+                ev.stopPropagation();
+                setSelectedStructureId({ kind: "block", id: blk.id });
+              }}
+            >
+              {blk.kind === "cylinder" && (
+                <ellipse
+                  cx={0}
+                  cy={0}
+                  rx={hw}
+                  ry={hd}
+                  fill={"rgba(148, 163, 184, 0.34)"}
+                  stroke={isSel ? "#EA580C" : "var(--chakra-colors-fg-muted)"}
+                  strokeWidth={isSel ? 0.12 : 0.08}
+                />
+              )}
+              {blk.kind === "prism" && (
+                <polygon
+                  points={`0,${-hd} ${hw},${hd} ${-hw},${hd}`}
+                  fill={"rgba(148, 163, 184, 0.34)"}
+                  stroke={isSel ? "#EA580C" : "var(--chakra-colors-fg-muted)"}
+                  strokeWidth={isSel ? 0.12 : 0.08}
+                />
+              )}
+              {(blk.kind === "cube" || blk.kind === "ramp") && (
+                <rect
+                  x={-hw}
+                  y={-hd}
+                  width={displayBlock.width}
+                  height={displayBlock.depth}
+                  fill={"rgba(148, 163, 184, 0.34)"}
+                  stroke={isSel ? "#EA580C" : "var(--chakra-colors-fg-muted)"}
+                  strokeWidth={isSel ? 0.12 : 0.08}
+                />
+              )}
+              {blk.kind === "ramp" && (
+                <>
+                  <line
+                    x1={-hw * 0.65}
+                    y1={0}
+                    x2={hw * 0.65}
+                    y2={0}
+                    stroke={"var(--chakra-colors-fg-muted)"}
+                    strokeWidth={0.07}
+                  />
+                  <polyline
+                    points={`${hw * 0.65 - 0.22},-0.16 ${hw * 0.65},0 ${hw * 0.65 - 0.22},0.16`}
+                    fill={"none"}
+                    stroke={"var(--chakra-colors-fg-muted)"}
+                    strokeWidth={0.07}
+                  />
+                </>
+              )}
             </g>
           );
         })}
@@ -1568,6 +1761,56 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           </g>
         )}
 
+        {hoverPt &&
+          isStructureTool &&
+          (() => {
+            const bk = toolToBlockKind(activeTool);
+            if (!bk) return null;
+            const bw = bk === "ramp" ? 2.0 : 1.0;
+            const bd = 1.0;
+            return (
+              <g
+                transform={`translate(${hoverPt.x}, ${hoverPt.z})`}
+                pointerEvents={"none"}
+                opacity={0.65}
+              >
+                {bk === "cylinder" && (
+                  <ellipse
+                    cx={0}
+                    cy={0}
+                    rx={bw / 2}
+                    ry={bd / 2}
+                    fill={"rgba(34, 197, 94, 0.22)"}
+                    stroke={"#22C55E"}
+                    strokeWidth={0.08}
+                    strokeDasharray={"0.18 0.12"}
+                  />
+                )}
+                {bk === "prism" && (
+                  <polygon
+                    points={`0,${-bd / 2} ${bw / 2},${bd / 2} ${-bw / 2},${bd / 2}`}
+                    fill={"rgba(34, 197, 94, 0.22)"}
+                    stroke={"#22C55E"}
+                    strokeWidth={0.08}
+                    strokeDasharray={"0.18 0.12"}
+                  />
+                )}
+                {(bk === "cube" || bk === "ramp") && (
+                  <rect
+                    x={-bw / 2}
+                    y={-bd / 2}
+                    width={bw}
+                    height={bd}
+                    fill={"rgba(34, 197, 94, 0.22)"}
+                    stroke={"#22C55E"}
+                    strokeWidth={0.08}
+                    strokeDasharray={"0.18 0.12"}
+                  />
+                )}
+              </g>
+            );
+          })()}
+
         {/* Stair hover ghost preview */}
         {stairHoverPreview &&
           (() => {
@@ -1889,11 +2132,20 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
               selectedSegment={selectedSegment}
               selectedOpening={selectedOpening}
               selectedStair={selectedStair}
+              selectedBlock={selectedBlock}
               onUpdateStair={(nextStair) =>
                 onFloorChange({
                   ...floor,
                   stairs: (floor.stairs ?? []).map((s) =>
                     s.id === nextStair.id ? nextStair : s,
+                  ),
+                })
+              }
+              onUpdateBlock={(nextBlock) =>
+                onFloorChange({
+                  ...floor,
+                  blocks: (floor.blocks ?? []).map((b) =>
+                    b.id === nextBlock.id ? nextBlock : b,
                   ),
                 })
               }
