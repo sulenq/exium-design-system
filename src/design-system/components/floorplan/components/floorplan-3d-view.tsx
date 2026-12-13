@@ -651,6 +651,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       origSegId: string;
       targetSegId: string;
       offsetRatio: number;
+      width: number;
       moved: boolean;
     } | null = null;
     const _planeHit = new THREE.Vector3();
@@ -898,6 +899,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
                 origSegId: seg.id,
                 targetSegId: seg.id,
                 offsetRatio: op.offsetRatio,
+                width: op.width,
                 moved: false,
               };
             }
@@ -1084,6 +1086,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               elevationY: cur.activeFloor.elevationY,
               z: snap.z,
               rotY: snap.rotY,
+              width: draggingOpening.width,
               isDark: cur.isDark,
             });
             clearGroupChildren(ghostRoot);

@@ -488,6 +488,7 @@ export function buildOpeningDragGhostGroup(params: {
   elevationY: number;
   z: number;
   rotY: number;
+  width?: number;
   isDark: boolean;
 }): {
   group: THREE.Group;
@@ -501,10 +502,14 @@ export function buildOpeningDragGhostGroup(params: {
     showArrow: boolean;
   };
 } {
-  const { kind, x, elevationY, z, rotY, isDark } = params;
+  const { kind, x, elevationY, z, rotY, width, isDark } = params;
+  const defaultWidth =
+    kind === "door" ? DEFAULT_DOOR_WIDTH : DEFAULT_WINDOW_WIDTH;
+  const openingWidth = width ?? defaultWidth;
   const model = buildOpeningModelOnly(kind, isDark);
   model.position.set(x, elevationY, z);
   model.rotation.y = rotY;
+  model.scale.x = openingWidth / defaultWidth;
   applyGhostMaterial(model, { opacity: 0.6 });
   return {
     group: model,
@@ -513,7 +518,7 @@ export function buildOpeningDragGhostGroup(params: {
       y: elevationY + 0.025,
       z,
       rotY,
-      w: kind === "door" ? DEFAULT_DOOR_WIDTH : DEFAULT_WINDOW_WIDTH,
+      w: openingWidth,
       d: STANDARD_WALL_THICKNESS + 0.16,
       showArrow: false,
     },
