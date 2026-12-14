@@ -746,7 +746,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       return;
     }
 
-    if (isHammerMode && ev.buttons === 1) {
+    if (isHammerMode && e.buttons === 1) {
       const tileX = Math.floor(raw.x);
       const tileZ = Math.floor(raw.z);
       const tileKey = `${tileX},${tileZ}`;
