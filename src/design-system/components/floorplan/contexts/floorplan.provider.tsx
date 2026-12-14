@@ -92,6 +92,7 @@ export const FloorplanContextProvider = (
   const [openingWidth] = useState(DEFAULT_DOOR_WIDTH);
   const [northAngleDeg, setNorthAngleDeg] = useState(0);
   const [isHammerMode, setIsHammerMode] = useState(false);
+  const [isFloorEraserMode, setIsFloorEraserMode] = useState(false);
   const [isMoveBuildingMode, setIsMoveBuildingMode] = useState(false);
   const [selectedStructure, setSelectedStructureState] =
     useState<SelectedStructureItem | null>(null);
@@ -617,6 +618,16 @@ export const FloorplanContextProvider = (
     setActivePlacementType: handleSetActivePlacementType,
     isHammerMode: isHammerMode && !isViewOnly,
     setIsHammerMode: handleSetIsHammerMode,
+    isFloorEraserMode: isFloorEraserMode && !isViewOnly,
+    setIsFloorEraserMode: (next: boolean) => {
+      setIsFloorEraserMode(next);
+      if (next) {
+        setIsHammerMode(false);
+        setIsMoveBuildingMode(false);
+        setActivePlacementType(null);
+        setActiveTool("select");
+      }
+    },
     isMoveBuildingMode: isMoveBuildingMode && !isViewOnly,
     setIsMoveBuildingMode: handleSetIsMoveBuildingMode,
     selectedStructure,
