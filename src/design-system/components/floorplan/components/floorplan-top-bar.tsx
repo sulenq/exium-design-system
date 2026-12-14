@@ -383,7 +383,7 @@ export const FloorplanTopBar = () => {
             variant={labelSearchModal.isOpen ? "solid" : "ghost"}
             primary={labelSearchModal.isOpen}
             aria-label={t["floorplan.search_rooms_tooltip"]()}
-            onClick={labelSearchModal.open}
+            onClick={() => labelSearchModal.open()}
           >
             <AppIcon icon={MagnifyingGlassIcon} />
           </IconButton>
@@ -391,17 +391,13 @@ export const FloorplanTopBar = () => {
 
         <Dialog.Root
           modalKey={labelSearchModal.modalKey}
-          open={labelSearchModal.isOpen}
-          onOpenChange={(d) =>
-            d.open ? labelSearchModal.open() : labelSearchModal.close()
-          }
           size={"sm"}
         >
           <Dialog.Content>
             <Dialog.Header>
-              <Dialog.Title>
+              <P fontWeight={"semibold"}>
                 {t["floorplan.search_rooms_tooltip"]()}
-              </Dialog.Title>
+              </P>
             </Dialog.Header>
 
             <Dialog.Body>

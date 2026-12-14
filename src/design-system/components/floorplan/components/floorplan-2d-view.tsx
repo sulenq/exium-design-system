@@ -62,7 +62,6 @@ import {
   clusterObjects2D,
   findNearestEndpoint,
   getSpiderfyOffsets,
-  projectPointOnSegment,
   snapPointToGrid,
   validateOpeningPlacement,
 } from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
@@ -1153,7 +1152,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
             panDragRef.current = null;
             const dx = e.touches[0].clientX - e.touches[1].clientX;
             const dy = e.touches[0].clientY - e.touches[1].clientY;
-            pinchRef.current = { dist: Math.hypot(dx, dy), zoom };
+            pinchRef.current = { dist: Math.hypot(dx, dy), zoom: panZoom.zoom };
           }
         }}
         onTouchMove={(e) => {
@@ -1163,9 +1162,11 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
             const dy = e.touches[0].clientY - e.touches[1].clientY;
             const dist = Math.hypot(dx, dy);
             if (pinchRef.current.dist > 0) {
-              const nextZoom =
-                pinchRef.current.zoom * (dist / pinchRef.current.dist);
-              setZoom(Math.max(0.35, Math.min(4.5, nextZoom)));
+              const nextZoom = Math.max(
+                0.35,
+                Math.min(4.5, pinchRef.current.zoom * (dist / pinchRef.current.dist)),
+              );
+              setPanZoom((prev) => ({ ...prev, zoom: nextZoom }));
             }
           }
         }}
