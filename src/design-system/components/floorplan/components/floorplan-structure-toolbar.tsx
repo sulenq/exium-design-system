@@ -77,9 +77,9 @@ export const FloorplanStructureToolbar = (
   const label = STRUCTURE_SSOT_REGISTRY[ssotKey].getLabel();
   const hasFormFields = Boolean(
     (selectedLabel && onUpdateLabel) ||
-      (selectedOpening && onUpdateOpening) ||
-      (selectedBlock && onUpdateBlock) ||
-      (selectedStair && dims),
+    (selectedOpening && onUpdateOpening) ||
+    (selectedBlock && onUpdateBlock) ||
+    (selectedStair && dims),
   );
 
   return (
@@ -99,204 +99,204 @@ export const FloorplanStructureToolbar = (
 
       {hasFormFields && (
         <VStack p={1}>
-        {selectedLabel && onUpdateLabel && (
-          <HStack gap={1} align={"center"}>
-            <Field label={t["floorplan.label_name"]()} w={"full"}>
-              <Input
-                size={"xs"}
-                w={"full"}
-                placeholder={t["floorplan.label_placeholder"]()}
-                value={selectedLabel.text}
-                onChange={(e) =>
-                  onUpdateLabel({ ...selectedLabel, text: e.target.value })
-                }
-              />
-            </Field>
-          </HStack>
-        )}
-
-        {selectedOpening && onUpdateOpening && (
-          <HStack gap={1} align={"center"}>
-            <Field label={t["floorplan.dim_width"]()} w={"full"}>
-              <NumberInput
-                size={"xs"}
-                w={"full"}
-                floatingLabel={true}
-                min={0.1}
-                max={5}
-                step={0.1}
-                value={String(
-                  selectedOpening.opening.width ??
-                    (selectedOpening.opening.kind === "door"
-                      ? DEFAULT_DOOR_WIDTH
-                      : DEFAULT_WINDOW_WIDTH),
-                )}
-                onValueChange={(d) => {
-                  const val = Number(d.value);
-                  if (Number.isFinite(val) && val >= 0.1) {
-                    onUpdateOpening(
-                      { ...selectedOpening.opening, width: val },
-                      selectedOpening.segmentId,
-                    );
+          {selectedLabel && onUpdateLabel && (
+            <HStack gap={1} align={"center"}>
+              <Field label={t["floorplan.label_name"]()} w={"full"}>
+                <Input
+                  size={"xs"}
+                  w={"full"}
+                  placeholder={t["floorplan.label_placeholder"]()}
+                  value={selectedLabel.text}
+                  onChange={(e) =>
+                    onUpdateLabel({ ...selectedLabel, text: e.target.value })
                   }
-                }}
-              />
-            </Field>
-          </HStack>
-        )}
+                />
+              </Field>
+            </HStack>
+          )}
 
-        {selectedBlock && onUpdateBlock && (
-          <VStack gap={1.5}>
-            <Field label={t["floorplan.dim_length"]()} w={"full"}>
-              <NumberInput
-                floatingLabel={true}
-                size={"xs"}
-                w={"full"}
-                min={0.1}
-                max={20}
-                step={0.1}
-                value={String(selectedBlock.width)}
-                onValueChange={(d) => {
-                  const val = Number(d.value);
-                  if (Number.isFinite(val) && val >= 0.1) {
-                    onUpdateBlock({ ...selectedBlock, width: val });
-                  }
-                }}
-              />
-            </Field>
+          {selectedOpening && onUpdateOpening && (
+            <HStack gap={1} align={"center"}>
+              <Field label={t["floorplan.dim_width"]()} w={"full"}>
+                <NumberInput
+                  size={"xs"}
+                  w={"full"}
+                  floatingLabel={true}
+                  min={0.1}
+                  max={5}
+                  step={0.1}
+                  value={String(
+                    selectedOpening.opening.width ??
+                      (selectedOpening.opening.kind === "door"
+                        ? DEFAULT_DOOR_WIDTH
+                        : DEFAULT_WINDOW_WIDTH),
+                  )}
+                  onValueChange={(d) => {
+                    const val = Number(d.value);
+                    if (Number.isFinite(val) && val >= 0.1) {
+                      onUpdateOpening(
+                        { ...selectedOpening.opening, width: val },
+                        selectedOpening.segmentId,
+                      );
+                    }
+                  }}
+                />
+              </Field>
+            </HStack>
+          )}
 
-            <Field label={t["floorplan.dim_width"]()} w={"full"}>
-              <NumberInput
-                floatingLabel={true}
-                size={"xs"}
-                w={"full"}
-                min={0.1}
-                max={20}
-                step={0.1}
-                value={String(selectedBlock.depth)}
-                onValueChange={(d) => {
-                  const val = Number(d.value);
-                  if (Number.isFinite(val) && val >= 0.1) {
-                    onUpdateBlock({ ...selectedBlock, depth: val });
-                  }
-                }}
-              />
-            </Field>
+          {selectedBlock && onUpdateBlock && (
+            <VStack gap={1.5}>
+              <Field label={t["floorplan.dim_length"]()} w={"full"}>
+                <NumberInput
+                  floatingLabel={true}
+                  size={"xs"}
+                  w={"full"}
+                  min={0.1}
+                  max={20}
+                  step={0.1}
+                  value={String(selectedBlock.width)}
+                  onValueChange={(d) => {
+                    const val = Number(d.value);
+                    if (Number.isFinite(val) && val >= 0.1) {
+                      onUpdateBlock({ ...selectedBlock, width: val });
+                    }
+                  }}
+                />
+              </Field>
 
-            <Field label={t["floorplan.dim_height"]()} w={"full"}>
-              <NumberInput
-                floatingLabel={true}
-                size={"xs"}
-                w={"full"}
-                min={0.1}
-                max={10}
-                step={0.1}
-                value={String(
-                  selectedBlock.height ?? STANDARD_DECORATIVE_BLOCK_HEIGHT,
-                )}
-                onValueChange={(d) => {
-                  const val = Number(d.value);
-                  if (Number.isFinite(val) && val >= 0.1) {
-                    onUpdateBlock({ ...selectedBlock, height: val });
-                  }
-                }}
-              />
-            </Field>
+              <Field label={t["floorplan.dim_width"]()} w={"full"}>
+                <NumberInput
+                  floatingLabel={true}
+                  size={"xs"}
+                  w={"full"}
+                  min={0.1}
+                  max={20}
+                  step={0.1}
+                  value={String(selectedBlock.depth)}
+                  onValueChange={(d) => {
+                    const val = Number(d.value);
+                    if (Number.isFinite(val) && val >= 0.1) {
+                      onUpdateBlock({ ...selectedBlock, depth: val });
+                    }
+                  }}
+                />
+              </Field>
 
-            <Field label={t["floorplan.dim_elevation"]()} w={"full"}>
-              <NumberInput
-                floatingLabel={true}
-                size={"xs"}
-                w={"full"}
-                min={0}
-                max={10}
-                step={0.1}
-                value={String(selectedBlock.elevation ?? 0)}
-                onValueChange={(d) => {
-                  const val = Number(d.value);
-                  if (Number.isFinite(val) && val >= 0) {
-                    onUpdateBlock({ ...selectedBlock, elevation: val });
-                  }
-                }}
-              />
-            </Field>
-          </VStack>
-        )}
+              <Field label={t["floorplan.dim_height"]()} w={"full"}>
+                <NumberInput
+                  floatingLabel={true}
+                  size={"xs"}
+                  w={"full"}
+                  min={0.1}
+                  max={10}
+                  step={0.1}
+                  value={String(
+                    selectedBlock.height ?? STANDARD_DECORATIVE_BLOCK_HEIGHT,
+                  )}
+                  onValueChange={(d) => {
+                    const val = Number(d.value);
+                    if (Number.isFinite(val) && val >= 0.1) {
+                      onUpdateBlock({ ...selectedBlock, height: val });
+                    }
+                  }}
+                />
+              </Field>
 
-        {selectedStair && dims && (
-          <>
-            {(stairShapeSelected === "stair" ||
-              stairShapeSelected === "stair-u") && (
-              <VStack gap={1.5}>
-                <Field label={t["floorplan.dim_length"]()} w={"full"}>
-                  <NumberInput
-                    floatingLabel={true}
-                    size={"xs"}
-                    w={"full"}
-                    min={1}
-                    max={20}
-                    step={0.1}
-                    value={String(dims.length)}
-                    onValueChange={(d) => {
-                      const val = Number(d.value);
-                      if (Number.isFinite(val) && val >= 1) {
-                        onUpdateStair(
-                          stairShapeSelected === "stair-u"
-                            ? resizeUStair(selectedStair, val)
-                            : resizeStraightStair(selectedStair, val),
-                        );
-                      }
-                    }}
-                  />
-                </Field>
-              </VStack>
-            )}
+              <Field label={t["floorplan.dim_elevation"]()} w={"full"}>
+                <NumberInput
+                  floatingLabel={true}
+                  size={"xs"}
+                  w={"full"}
+                  min={0}
+                  max={10}
+                  step={0.1}
+                  value={String(selectedBlock.elevation ?? 0)}
+                  onValueChange={(d) => {
+                    const val = Number(d.value);
+                    if (Number.isFinite(val) && val >= 0) {
+                      onUpdateBlock({ ...selectedBlock, elevation: val });
+                    }
+                  }}
+                />
+              </Field>
+            </VStack>
+          )}
 
-            {stairShapeSelected === "stair-l" && (
-              <VStack gap={1.5} px={1}>
-                <Field label={t["floorplan.dim_length"]()} w={"full"}>
-                  <NumberInput
-                    floatingLabel={true}
-                    size={"xs"}
-                    w={"full"}
-                    min={1}
-                    max={20}
-                    step={0.1}
-                    value={String(dims.lengthX)}
-                    onValueChange={(d) => {
-                      const val = Number(d.value);
-                      if (Number.isFinite(val) && val >= 1) {
-                        onUpdateStair(
-                          resizeLStair(selectedStair, val, dims.lengthY),
-                        );
-                      }
-                    }}
-                  />
-                </Field>
+          {selectedStair && dims && (
+            <>
+              {(stairShapeSelected === "stair" ||
+                stairShapeSelected === "stair-u") && (
+                <VStack gap={1.5}>
+                  <Field label={t["floorplan.dim_length"]()} w={"full"}>
+                    <NumberInput
+                      floatingLabel={true}
+                      size={"xs"}
+                      w={"full"}
+                      min={1}
+                      max={20}
+                      step={0.1}
+                      value={String(dims.length)}
+                      onValueChange={(d) => {
+                        const val = Number(d.value);
+                        if (Number.isFinite(val) && val >= 1) {
+                          onUpdateStair(
+                            stairShapeSelected === "stair-u"
+                              ? resizeUStair(selectedStair, val)
+                              : resizeStraightStair(selectedStair, val),
+                          );
+                        }
+                      }}
+                    />
+                  </Field>
+                </VStack>
+              )}
 
-                <Field label={t["floorplan.dim_width"]()} w={"full"}>
-                  <NumberInput
-                    floatingLabel={true}
-                    size={"xs"}
-                    w={"full"}
-                    min={1}
-                    max={20}
-                    step={0.1}
-                    value={String(dims.lengthY)}
-                    onValueChange={(d) => {
-                      const val = Number(d.value);
-                      if (Number.isFinite(val) && val >= 1) {
-                        onUpdateStair(
-                          resizeLStair(selectedStair, dims.lengthX, val),
-                        );
-                      }
-                    }}
-                  />
-                </Field>
-              </VStack>
-            )}
-          </>
-        )}
+              {stairShapeSelected === "stair-l" && (
+                <VStack gap={1.5} px={1}>
+                  <Field label={t["floorplan.dim_length"]()} w={"full"}>
+                    <NumberInput
+                      floatingLabel={true}
+                      size={"xs"}
+                      w={"full"}
+                      min={1}
+                      max={20}
+                      step={0.1}
+                      value={String(dims.lengthX)}
+                      onValueChange={(d) => {
+                        const val = Number(d.value);
+                        if (Number.isFinite(val) && val >= 1) {
+                          onUpdateStair(
+                            resizeLStair(selectedStair, val, dims.lengthY),
+                          );
+                        }
+                      }}
+                    />
+                  </Field>
+
+                  <Field label={t["floorplan.dim_width"]()} w={"full"}>
+                    <NumberInput
+                      floatingLabel={true}
+                      size={"xs"}
+                      w={"full"}
+                      min={1}
+                      max={20}
+                      step={0.1}
+                      value={String(dims.lengthY)}
+                      onValueChange={(d) => {
+                        const val = Number(d.value);
+                        if (Number.isFinite(val) && val >= 1) {
+                          onUpdateStair(
+                            resizeLStair(selectedStair, dims.lengthX, val),
+                          );
+                        }
+                      }}
+                    />
+                  </Field>
+                </VStack>
+              )}
+            </>
+          )}
         </VStack>
       )}
 
