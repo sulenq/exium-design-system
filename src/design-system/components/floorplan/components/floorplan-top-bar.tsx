@@ -355,7 +355,9 @@ export const FloorplanTopBar = () => {
             primary={isEyedropperMode}
             aria-pressed={isEyedropperMode}
             aria-label={"Eyedropper"}
-            tooltip={"Eyedropper (Klik object/structure untuk duplikat tool & properti)"}
+            tooltip={
+              "Eyedropper (Klik object/structure untuk duplikat tool & properti)"
+            }
             onClick={() => onToggleEyedropper(!isEyedropperMode)}
           >
             <AppIcon icon={EyedropperIcon} />
@@ -379,7 +381,7 @@ export const FloorplanTopBar = () => {
             variant={"ghost"}
             colorPalette={"red"}
             aria-label={t["floorplan.bulldoze_floor_only"]()}
-            tooltip={t["floorplan.bulldoze_floor_only_tooltip"]()}
+            tooltip={t["floorplan.bulldoze_floor_only"]()}
             onClick={onBulldozeFloorOnly}
           >
             <AppIcon icon={EraserIcon} />
