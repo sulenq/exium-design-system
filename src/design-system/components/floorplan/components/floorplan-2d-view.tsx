@@ -271,6 +271,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     startPanZ: number;
     moved: boolean;
   } | null>(null);
+  const pinchRef = useRef<{ dist: number; zoom: number } | null>(null);
 
   // Derived Values
   const pad = 2.5;
@@ -1169,11 +1170,39 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         style={{
           width: "100%",
           height: "100%",
+          touchAction: "none",
           cursor: isMoveBuildingMode
             ? "grab"
             : isHammerMode || isStructureTool || activePlacementType
               ? "crosshair"
               : "grab",
+        }}
+        onTouchStart={(e) => {
+          if (e.touches.length === 2) {
+            e.preventDefault();
+            panDragRef.current = null;
+            const dx = e.touches[0].clientX - e.touches[1].clientX;
+            const dy = e.touches[0].clientY - e.touches[1].clientY;
+            pinchRef.current = { dist: Math.hypot(dx, dy), zoom };
+          }
+        }}
+        onTouchMove={(e) => {
+          if (e.touches.length === 2 && pinchRef.current) {
+            e.preventDefault();
+            const dx = e.touches[0].clientX - e.touches[1].clientX;
+            const dy = e.touches[0].clientY - e.touches[1].clientY;
+            const dist = Math.hypot(dx, dy);
+            if (pinchRef.current.dist > 0) {
+              const nextZoom =
+                pinchRef.current.zoom * (dist / pinchRef.current.dist);
+              setZoom(Math.max(0.35, Math.min(4.5, nextZoom)));
+            }
+          }
+        }}
+        onTouchEnd={(e) => {
+          if (e.touches.length < 2) {
+            pinchRef.current = null;
+          }
         }}
         onPointerDown={handlePointerDown}
         onDoubleClick={() => {

@@ -18,6 +18,8 @@ import {
   VScrollContainer,
 } from "@/design-system/components/layout/scroll-container/scroll-container";
 import { Separator } from "@/design-system/components/layout/separator/separator";
+import { Dialog } from "@/design-system/components/overlay/dialog/dialog";
+import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
 import { Popover } from "@/design-system/components/overlay/popover/popover";
 import { Tooltip } from "@/design-system/components/overlay/tooltip/tooltip";
 import { Badge } from "@/design-system/components/typography/badge/badge";
@@ -49,7 +51,9 @@ export const FloorplanTopBar = () => {
   const { theme } = useThemeStore();
 
   // States
-  const [searchOpen, setSearchOpen] = useState(false);
+  const labelSearchModal = usePopDisclosure({
+    modalKey: "floorplan-label-search",
+  });
   const [labelQuery, setLabelQuery] = useState("");
 
   // Contexts
@@ -370,73 +374,80 @@ export const FloorplanTopBar = () => {
         border={"1px solid"}
         borderColor={"border.subtle"}
       >
-        <Popover.Root
-          open={searchOpen}
-          onOpenChange={(d) => setSearchOpen(d.open)}
+        <Tooltip content={t["floorplan.search_rooms_tooltip"]()}>
+          <IconButton
+            size={"xs"}
+            variant={labelSearchModal.isOpen ? "solid" : "ghost"}
+            primary={labelSearchModal.isOpen}
+            aria-label={t["floorplan.search_rooms_tooltip"]()}
+            onClick={labelSearchModal.open}
+          >
+            <AppIcon icon={MagnifyingGlassIcon} />
+          </IconButton>
+        </Tooltip>
+
+        <Dialog.Root
+          modalKey={labelSearchModal.modalKey}
+          open={labelSearchModal.isOpen}
+          onOpenChange={(d) => (d.open ? labelSearchModal.open() : labelSearchModal.close())}
+          size={"sm"}
         >
-          <Popover.Trigger>
-            <Tooltip content={t["floorplan.search_rooms_tooltip"]()}>
-              <IconButton
-                size={"xs"}
-                variant={searchOpen ? "solid" : "ghost"}
-                primary={searchOpen}
-                aria-label={t["floorplan.search_rooms_tooltip"]()}
-              >
-                <AppIcon icon={MagnifyingGlassIcon} />
-              </IconButton>
-            </Tooltip>
-          </Popover.Trigger>
+          <Dialog.Content>
+            <Dialog.Header>
+              <Dialog.Title>{t["floorplan.search_rooms_tooltip"]()}</Dialog.Title>
+            </Dialog.Header>
 
-          <Popover.Content w={"280px"} p={2}>
-            <VStack gap={2} align={"stretch"}>
-              <SearchInput
-                size={"sm"}
-                w={"full"}
-                placeholder={t["floorplan.search_labels"]()}
-                value={labelQuery}
-                onValueChange={setLabelQuery}
-              />
-
-              {isEmptyArray(filteredLabels) && (
-                <StateNoData
-                  title={t["floorplan.no_labels_found"]()}
-                  py={4}
+            <Dialog.Body>
+              <VStack gap={3} align={"stretch"}>
+                <SearchInput
+                  size={"sm"}
+                  w={"full"}
+                  placeholder={t["floorplan.search_labels"]()}
+                  value={labelQuery}
+                  onValueChange={setLabelQuery}
                 />
-              )}
 
-              {!isEmptyArray(filteredLabels) && (
-                <VScrollContainer maxH={"220px"} gap={1} w={"full"}>
-                  {filteredLabels.map(({ floor, label }) => (
-                    <Button
-                      key={`${floor.id}-${label.id}`}
-                      size={"sm"}
-                      variant={"ghost"}
-                      justifyContent={"space-between"}
-                      w={"full"}
-                      px={2}
-                      gap={2}
-                      onClick={() => {
-                        focusFloorLabel(floor.id, label.id);
-                        setSearchOpen(false);
-                      }}
-                    >
-                      <HStack gap={1.5} align={"center"} minW={0}>
-                        <AppIcon icon={MapPinIcon} />
-                        <P fontSize={"xs"} lineClamp={1} noTooltip={true}>
-                          {label.text}
-                        </P>
-                      </HStack>
+                {isEmptyArray(filteredLabels) && (
+                  <StateNoData
+                    title={t["floorplan.no_labels_found"]()}
+                    py={4}
+                  />
+                )}
 
-                      <Badge variant={"subtle"} flexShrink={0}>
-                        {`Lt. ${floor.level} · ${floor.name}`}
-                      </Badge>
-                    </Button>
-                  ))}
-                </VScrollContainer>
-              )}
-            </VStack>
-          </Popover.Content>
-        </Popover.Root>
+                {!isEmptyArray(filteredLabels) && (
+                  <VScrollContainer maxH={"320px"} gap={1} w={"full"}>
+                    {filteredLabels.map(({ floor, label }) => (
+                      <Button
+                        key={`${floor.id}-${label.id}`}
+                        size={"sm"}
+                        variant={"ghost"}
+                        justifyContent={"space-between"}
+                        w={"full"}
+                        px={2}
+                        gap={2}
+                        onClick={() => {
+                          focusFloorLabel(floor.id, label.id);
+                          labelSearchModal.close();
+                        }}
+                      >
+                        <HStack gap={1.5} align={"center"} minW={0}>
+                          <AppIcon icon={MapPinIcon} />
+                          <P fontSize={"xs"} lineClamp={1} noTooltip={true}>
+                            {label.text}
+                          </P>
+                        </HStack>
+
+                        <Badge variant={"subtle"} flexShrink={0}>
+                          {`Lt. ${floor.level} · ${floor.name}`}
+                        </Badge>
+                      </Button>
+                    ))}
+                  </VScrollContainer>
+                )}
+              </VStack>
+            </Dialog.Body>
+          </Dialog.Content>
+        </Dialog.Root>
 
         {hasAnyEditPermission && (
           <IconButton
