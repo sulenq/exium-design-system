@@ -3,6 +3,7 @@
 import { IconButton } from "@/design-system/components/button/button/button";
 import { FloorplanStructureToolbar } from "@/design-system/components/floorplan/components/floorplan-structure-toolbar";
 import { FloorplanCompass } from "@/design-system/components/floorplan/components/floorplan-compass";
+import { useFloorplanContext } from "@/design-system/components/floorplan/contexts/floorplan.context";
 import { OBJECT_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/object-ssot.registry";
 import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
 import { DEFAULT_GRID_SNAP_STEP } from "@/design-system/components/floorplan/constants/floorplan.constants";
@@ -158,6 +159,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     northAngleDeg = 0,
     onNorthAngleChange,
     isHammerMode = false,
+    isEyedropperMode = false,
     isMoveBuildingMode = false,
     onMoveBuilding,
     allFloors,
@@ -170,6 +172,13 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
 
   // Stores & Hooks
   const { theme } = useThemeStore();
+  const {
+    setIsEyedropperMode,
+    setActiveTool,
+    setActivePlacementType,
+    eyedropperBlockTemplate,
+    setEyedropperBlockTemplate,
+  } = useFloorplanContext();
   const { colorMode } = useColorMode();
   const isDark = colorMode === "dark";
 
@@ -299,6 +308,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     selectedStructure,
     onSelectStructure,
     isHammerMode,
+    isEyedropperMode,
+    eyedropperBlockTemplate,
     isMoveBuildingMode,
     onMoveBuilding,
     allFloors,
@@ -345,6 +356,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       selectedStructure,
       onSelectStructure,
       isHammerMode,
+    isEyedropperMode,
+    eyedropperBlockTemplate,
       isMoveBuildingMode,
       onMoveBuilding,
       allFloors,
@@ -1806,6 +1819,72 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
 
       if (cur.isMoveBuildingMode) return;
 
+      // Eyedropper mode: 1-click pick object or structure
+      if (cur.isEyedropperMode) {
+        updateMouseNDC(e);
+        raycaster.setFromCamera(_rayMouse, camera);
+        const objHits = raycaster.intersectObjects(eng.objectHitboxes, false);
+        if (objHits.length > 0) {
+          const objId = objHits[0].object.userData.objectId as string;
+          const found = cur.objects.find((o) => o.id === objId);
+          if (found) {
+            setEyedropperBlockTemplate(null);
+            setActivePlacementType(found.type);
+            setIsEyedropperMode(false);
+          }
+          return;
+        }
+        const { hit } = pickStructureAtEvent(
+          e,
+          cur.activeFloor,
+          eng.structureRoot,
+        );
+        if (hit) {
+          if (hit.kind === "block") {
+            const blk = (cur.activeFloor.blocks ?? []).find(
+              (b) => b.id === hit.id,
+            );
+            if (blk) {
+              setEyedropperBlockTemplate({
+                kind: blk.kind,
+                width: blk.width,
+                depth: blk.depth,
+                height: blk.height,
+                elevation: blk.elevation,
+                rotationY: blk.rotationY,
+              });
+              setActiveTool(blk.kind);
+              setIsEyedropperMode(false);
+            }
+          } else if (hit.kind === "stair") {
+            const st = (cur.activeFloor.stairs ?? []).find(
+              (s) => s.id === hit.id,
+            );
+            setEyedropperBlockTemplate(null);
+            setActiveTool(st?.shape ?? "stair");
+            setIsEyedropperMode(false);
+          } else if (hit.kind === "opening") {
+            const seg = cur.activeFloor.segments.find(
+              (s) => s.id === hit.parentId,
+            );
+            const op = seg?.openings?.find((o) => o.id === hit.id);
+            setEyedropperBlockTemplate(null);
+            if (op) setActiveTool(op.kind);
+            setIsEyedropperMode(false);
+          } else if (hit.kind === "segment") {
+            const seg = cur.activeFloor.segments.find((s) => s.id === hit.id);
+            setEyedropperBlockTemplate(null);
+            if (seg) setActiveTool(seg.kind);
+            setIsEyedropperMode(false);
+          } else if (hit.kind === "label") {
+            setEyedropperBlockTemplate(null);
+            setActiveTool("label");
+            setIsEyedropperMode(false);
+          }
+        }
+        return;
+      }
+
       // Hammer mode: 1-click destroy object or structure
       if (cur.isHammerMode) {
         updateMouseNDC(e);
@@ -2296,6 +2375,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     activeFloor?.id,
     editableStructure,
     isHammerMode,
+    isEyedropperMode,
+    eyedropperBlockTemplate,
     isMoveBuildingMode,
   ]);
 

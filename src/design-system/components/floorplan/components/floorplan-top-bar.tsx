@@ -35,6 +35,7 @@ import {
   ArrowUUpRightIcon,
   ArrowsOutCardinalIcon,
   EraserIcon,
+  EyedropperIcon,
   BulldozerIcon,
   CaretDownIcon,
   CaretUpIcon,
@@ -85,6 +86,8 @@ export const FloorplanTopBar = () => {
     toggleViewOnly: onToggleViewOnly,
     setViewMode: onViewModeChange,
     isHammerMode,
+    isEyedropperMode,
+    setIsEyedropperMode: onToggleEyedropper,
     handleBulldozeFloorOnly: onBulldozeFloorOnly,
     setIsHammerMode,
     isMoveBuildingMode,
@@ -343,6 +346,18 @@ export const FloorplanTopBar = () => {
             onClick={() => onToggleMoveBuilding(!isMoveBuildingMode)}
           >
             <AppIcon icon={ArrowsOutCardinalIcon} />
+          </IconButton>
+
+          <IconButton
+            size={"xs"}
+            variant={isEyedropperMode ? "solid" : "ghost"}
+            primary={isEyedropperMode}
+            aria-pressed={isEyedropperMode}
+            aria-label={"Eyedropper"}
+            tooltip={"Eyedropper (Klik object/structure untuk duplikat tool & properti)"}
+            onClick={() => onToggleEyedropper(!isEyedropperMode)}
+          >
+            <AppIcon icon={EyedropperIcon} />
           </IconButton>
 
           <IconButton

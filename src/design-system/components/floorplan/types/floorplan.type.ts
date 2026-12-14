@@ -316,6 +316,7 @@ export type Floorplan2DViewProps = {
   northAngleDeg?: number;
   onNorthAngleChange?: (nextDeg: number) => void;
   isHammerMode?: boolean;
+  isEyedropperMode?: boolean;
   isMoveBuildingMode?: boolean;
   onMoveBuilding?: (dx: number, dz: number) => void;
   onCancelMoveBuilding?: () => void;
@@ -354,6 +355,7 @@ export type Floorplan3DViewProps = {
   northAngleDeg?: number;
   onNorthAngleChange?: (nextDeg: number) => void;
   isHammerMode?: boolean;
+  isEyedropperMode?: boolean;
   isMoveBuildingMode?: boolean;
   onMoveBuilding?: (dx: number, dz: number) => void;
   onCancelMoveBuilding?: () => void;
@@ -435,6 +437,7 @@ export type FloorplanTopBarProps = {
   onToggleViewOnly: (next: boolean) => void;
   onViewModeChange: (mode: FloorplanViewMode) => void;
   isHammerMode?: boolean;
+  isEyedropperMode?: boolean;
   isMoveBuildingMode?: boolean;
   onMoveBuilding?: (dx: number, dz: number) => void;
   onCancelMoveBuilding?: () => void;
@@ -559,6 +562,18 @@ export type FloorplanContextValue = {
   setActivePlacementType: (type: string | null) => void;
   isHammerMode: boolean;
   setIsHammerMode: (next: boolean) => void;
+  isEyedropperMode: boolean;
+  setIsEyedropperMode: (next: boolean) => void;
+  eyedropperBlockTemplate: Pick<
+    FloorDecorativeBlock2D,
+    "kind" | "width" | "depth" | "height" | "elevation" | "rotationY"
+  > | null;
+  setEyedropperBlockTemplate: (
+    tpl: Pick<
+      FloorDecorativeBlock2D,
+      "kind" | "width" | "depth" | "height" | "elevation" | "rotationY"
+    > | null,
+  ) => void;
   handleBulldozeFloorOnly: () => void;
   isMoveBuildingMode: boolean;
   setIsMoveBuildingMode: (next: boolean) => void;
