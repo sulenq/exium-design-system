@@ -2596,7 +2596,7 @@ export const chakraConfig = defineConfig({
             background: {
               base: "radial-gradient(ellipse 65% 30% at 50% 100%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 75%)",
               _dark:
-                "radial-gradient(ellipse 80% 45% at 50% 105%, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 70%)",
+                "radial-gradient(ellipse 80% 45% at 50% 105%, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 70%)",
             },
           },
         },
