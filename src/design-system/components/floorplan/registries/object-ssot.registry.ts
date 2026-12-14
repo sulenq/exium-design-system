@@ -19,11 +19,17 @@ import type {
  * Keyed by unique object `type` so metadata, 2D legend (shape & color),
  * surface mounting rules, and 3D model builder stay synchronized in one place.
  */
+export const OBJECT_GROUPS_MAP: Record<string, { id: string; label: string }> = {
+  fire_safety: { id: "fire_safety", label: "Keselamatan Kebakaran" },
+  evacuation: { id: "evacuation", label: "Evakuasi" },
+  medical: { id: "medical", label: "Medis" },
+};
+
 export const OBJECT_SSOT_REGISTRY: Record<string, ObjectSsotEntry> = {
   APAR: {
     type: "APAR",
     label: "APAR",
-    category: "Pemadam",
+    category: "fire_safety",
     mountSurface: "floor_or_wall",
     mountHeight: 0.9,
     faceAxis: "+z",
@@ -35,7 +41,7 @@ export const OBJECT_SSOT_REGISTRY: Record<string, ObjectSsotEntry> = {
   HYDRANT: {
     type: "HYDRANT",
     label: "Hydrant Box",
-    category: "Pemadam",
+    category: "fire_safety",
     mountSurface: "wall",
     mountHeight: 1.05,
     faceAxis: "+z",
@@ -47,7 +53,7 @@ export const OBJECT_SSOT_REGISTRY: Record<string, ObjectSsotEntry> = {
   SMOKE_DETECTOR: {
     type: "SMOKE_DETECTOR",
     label: "Smoke Detector",
-    category: "Sensor Atap",
+    category: "fire_safety",
     mountSurface: "ceiling",
     faceAxis: "+z",
     shape: "diamond",
@@ -58,7 +64,7 @@ export const OBJECT_SSOT_REGISTRY: Record<string, ObjectSsotEntry> = {
   SPRINKLER: {
     type: "SPRINKLER",
     label: "Sprinkler",
-    category: "Pemadam Atap",
+    category: "fire_safety",
     mountSurface: "ceiling",
     faceAxis: "+z",
     shape: "triangle",
@@ -69,7 +75,7 @@ export const OBJECT_SSOT_REGISTRY: Record<string, ObjectSsotEntry> = {
   FIRE_ALARM: {
     type: "FIRE_ALARM",
     label: "Fire Alarm",
-    category: "Peringatan",
+    category: "fire_safety",
     mountSurface: "wall",
     faceAxis: "+z",
     shape: "hexagon",
@@ -80,7 +86,7 @@ export const OBJECT_SSOT_REGISTRY: Record<string, ObjectSsotEntry> = {
   EMERGENCY_EXIT: {
     type: "EMERGENCY_EXIT",
     label: "Pintu Darurat",
-    category: "Evakuasi",
+    category: "evacuation",
     mountSurface: "wall",
     faceAxis: "+z",
     mountHeight: 2.35,
@@ -92,7 +98,7 @@ export const OBJECT_SSOT_REGISTRY: Record<string, ObjectSsotEntry> = {
   P3K: {
     type: "P3K",
     label: "Kotak P3K",
-    category: "Medis",
+    category: "medical",
     mountSurface: "floor_or_wall",
     mountHeight: 0.9,
     faceAxis: "+z",
@@ -104,7 +110,7 @@ export const OBJECT_SSOT_REGISTRY: Record<string, ObjectSsotEntry> = {
   ASSEMBLY_POINT: {
     type: "ASSEMBLY_POINT",
     label: "Titik Kumpul",
-    category: "Evakuasi",
+    category: "evacuation",
     mountSurface: "floor",
     faceAxis: "+z",
     shape: "circle",

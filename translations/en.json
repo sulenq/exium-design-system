@@ -552,6 +552,7 @@
     "dim_width": "Width",
     "dim_length": "Length",
     "dim_height": "Height",
+    "dim_elevation": "Elevation",
     "dimensions": "Dimensions",
     "tab_objects": "Objects",
     "tab_structure": "Structure",

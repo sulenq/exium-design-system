@@ -361,6 +361,7 @@ export const FloorplanTopBar = () => {
           <IconButton
             size={"xs"}
             variant={"ghost"}
+            colorPalette={"red"}
             aria-label={t["floorplan.bulldoze_floor_only"]()}
             tooltip={t["floorplan.bulldoze_floor_only_tooltip"]()}
             onClick={onBulldozeFloorOnly}

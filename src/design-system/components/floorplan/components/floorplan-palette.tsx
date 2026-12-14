@@ -7,6 +7,7 @@ import {
   StructureLegendMark,
 } from "@/design-system/components/floorplan/components/floorplan-legend";
 import { useFloorplanContext } from "@/design-system/components/floorplan/contexts/floorplan.context";
+import { OBJECT_GROUPS_MAP } from "@/design-system/components/floorplan/registries/object-ssot.registry";
 import { STRUCTURE_SSOT_LIST } from "@/design-system/components/floorplan/registries/structure-ssot.registry";
 import { SearchInput } from "@/design-system/components/input/search-input/search-input";
 import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
@@ -132,39 +133,64 @@ export const FloorplanPalette = () => {
             )}
 
             {!isEmptyArray(filteredCatalog) &&
-              filteredCatalog.map((tpl) => {
-                const isActive = activePlacementType === tpl.type;
-                return (
-                  <Button
-                    key={tpl.type}
-                    size={"sm"}
-                    variant={isActive ? "subtle" : "ghost"}
-                    justifyContent={"flex-start"}
+              Object.entries(
+                filteredCatalog.reduce<Record<string, typeof filteredCatalog>>(
+                  (acc, tpl) => {
+                    const cat = tpl.category ?? "Lainnya";
+                    if (!acc[cat]) acc[cat] = [];
+                    acc[cat].push(tpl);
+                    return acc;
+                  },
+                  {},
+                ),
+              ).map(([category, items]) => (
+                <VStack key={category} gap={1} w={"full"}>
+                  <P
+                    fontSize={"2xs"}
+                    fontWeight={"semibold"}
+                    color={"fg.subtle"}
+                    textTransform={"uppercase"}
                     px={2}
-                    gap={1.5}
-                    onClick={() => {
-                      const next = isActive ? null : tpl.type;
-                      setIsHammerMode(false);
-                      setIsMoveBuildingMode(false);
-                      setActivePlacementType(next);
-                      if (next) {
-                        selectObject(null);
-                        setActiveTool("select");
-                      }
-                    }}
+                    pt={1}
                   >
-                    <LegendShapeMark
-                      shape={tpl.shape}
-                      color={tpl.color ?? "#475569"}
-                      size={11}
-                    />
+                    {OBJECT_GROUPS_MAP[category]?.label ?? category}
+                  </P>
 
-                    <P fontSize={"xs"} lineClamp={1} noTooltip={true}>
-                      {tpl.label}
-                    </P>
-                  </Button>
-                );
-              })}
+                  {items.map((tpl) => {
+                    const isActive = activePlacementType === tpl.type;
+                    return (
+                      <Button
+                        key={tpl.type}
+                        size={"sm"}
+                        variant={isActive ? "subtle" : "ghost"}
+                        justifyContent={"flex-start"}
+                        px={2}
+                        gap={1.5}
+                        onClick={() => {
+                          const next = isActive ? null : tpl.type;
+                          setIsHammerMode(false);
+                          setIsMoveBuildingMode(false);
+                          setActivePlacementType(next);
+                          if (next) {
+                            selectObject(null);
+                            setActiveTool("select");
+                          }
+                        }}
+                      >
+                        <LegendShapeMark
+                          shape={tpl.shape}
+                          color={tpl.color ?? "#475569"}
+                          size={11}
+                        />
+
+                        <P fontSize={"xs"} lineClamp={1} noTooltip={true}>
+                          {tpl.label}
+                        </P>
+                      </Button>
+                    );
+                  })}
+                </VStack>
+              ))}
           </VScrollContainer>
         </VStack>
       )}
