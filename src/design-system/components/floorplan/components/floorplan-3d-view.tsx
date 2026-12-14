@@ -756,6 +756,32 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       );
     };
 
+    let hammerDragging = false;
+    const destroyAtPointer = (e: PointerEvent) => {
+      const cur = propsRef.current;
+      const eng = engineRef.current;
+      if (!eng || !cur.isHammerMode) return;
+      updateMouseNDC(e);
+      raycaster.setFromCamera(_rayMouse, camera);
+      const objHits = raycaster.intersectObjects(eng.objectHitboxes, false);
+      if (objHits.length > 0) {
+        const objId = objHits[0].object.userData.objectId as string;
+        dragIndicator.visible = false;
+        cur.onDeleteObject?.(objId);
+        requestRender();
+        return;
+      }
+      const { hit } = pickStructureAtEvent(
+        e,
+        cur.activeFloor,
+        eng.structureRoot,
+      );
+      if (hit && cur.onFloorChange && cur.activeFloor) {
+        cur.onFloorChange(deleteStructureFromFloor(cur.activeFloor, hit));
+        requestRender();
+      }
+    };
+
     const onPointerDown = (e: PointerEvent) => {
       if (e.button !== 0) return;
       pointerDownXY = { x: e.clientX, y: e.clientY };
@@ -764,7 +790,12 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       const eng = engineRef.current;
       if (!eng) return;
 
-      if (cur.isHammerMode) return;
+      if (cur.isHammerMode) {
+        hammerDragging = true;
+        controls.enabled = false;
+        destroyAtPointer(e);
+        return;
+      }
 
       if (cur.isMoveBuildingMode && cur.activeFloor) {
         const bounds = computeBuildingBounds(
@@ -944,6 +975,10 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     };
 
     const onPointerMove = (e: PointerEvent) => {
+      if (hammerDragging) {
+        destroyAtPointer(e);
+        return;
+      }
       if (drawingStructure) {
         const pt = raycastFloorPt(e);
         const cur = propsRef.current;
@@ -1624,6 +1659,12 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
 
     const onPointerUp = (e: PointerEvent) => {
       if (e.button !== 0) return;
+
+      if (hammerDragging) {
+        hammerDragging = false;
+        controls.enabled = true;
+        return;
+      }
 
       if (draggingBuilding) {
         const { lastDx, lastDz, savedMats } = draggingBuilding;

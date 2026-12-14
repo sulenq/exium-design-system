@@ -126,13 +126,13 @@ export const FloorplanPalette = () => {
             />
           </Box>
 
-          {isEmptyArray(filteredCatalog) && (
-            <StateNoData title={t["floorplan.object_not_found"]()} flex={1} />
-          )}
+          <VScrollContainer gap={1} w={"full"} p={2}>
+            {isEmptyArray(filteredCatalog) && (
+              <StateNoData title={t["floorplan.object_not_found"]()} flex={1} />
+            )}
 
-          {!isEmptyArray(filteredCatalog) && (
-            <VScrollContainer gap={1} w={"full"} p={2}>
-              {filteredCatalog.map((tpl) => {
+            {!isEmptyArray(filteredCatalog) &&
+              filteredCatalog.map((tpl) => {
                 const isActive = activePlacementType === tpl.type;
                 return (
                   <Button
@@ -165,8 +165,7 @@ export const FloorplanPalette = () => {
                   </Button>
                 );
               })}
-            </VScrollContainer>
-          )}
+          </VScrollContainer>
         </VStack>
       )}
 
@@ -182,13 +181,13 @@ export const FloorplanPalette = () => {
             />
           </Box>
 
-          {isEmptyArray(filteredStructureTools) && (
-            <StateNoData title={t["common.no_data"]()} flex={1} />
-          )}
+          <VScrollContainer gap={2} w={"full"} p={2}>
+            {isEmptyArray(filteredStructureTools) && (
+              <StateNoData title={t["common.no_data"]()} flex={1} />
+            )}
 
-          {!isEmptyArray(filteredStructureTools) && (
-            <VScrollContainer gap={2} w={"full"} p={2}>
-              {filteredStructureTools.map((entry) => {
+            {!isEmptyArray(filteredStructureTools) &&
+              filteredStructureTools.map((entry) => {
                 const isActive =
                   activeTool === entry.key && !activePlacementType;
 
@@ -212,8 +211,7 @@ export const FloorplanPalette = () => {
                   </Button>
                 );
               })}
-            </VScrollContainer>
-          )}
+          </VScrollContainer>
         </VStack>
       )}
     </VStack>
