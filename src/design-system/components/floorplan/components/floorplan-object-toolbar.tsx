@@ -56,7 +56,7 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
       rounded={theme.radii.container}
       pointerEvents={"auto"}
     >
-      <HStack align={"center"} justify={"space-between"} p={2}>
+      <HStack align={"center"} justify={"space-between"} gap={4} p={2}>
         <P fontSize={"xs"} fontWeight={"semibold"} lineClamp={1} pl={1}>
           {OBJECT_SSOT_REGISTRY[object.type]?.label ||
             template?.label ||
@@ -76,7 +76,6 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
             <Popover.Trigger>
               <IconButton
                 aria-label={t["floorplan.object_specs"]()}
-                variant={"ghost"}
                 layerStyle={"glassGhost"}
                 size={"xs"}
                 tooltip={t["floorplan.object_specs"]()}
@@ -123,7 +122,6 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
         <IconButton
           flex={1}
           aria-label={t["floorplan.rotate_90"]()}
-          variant={"ghost"}
           layerStyle={"glassGhost"}
           size={"xs"}
           tooltip={t["floorplan.rotate_90"]()}
@@ -135,7 +133,6 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
         <IconButton
           flex={1}
           aria-label={t["floorplan.duplicate_object"]()}
-          variant={"ghost"}
           layerStyle={"glassGhost"}
           size={"xs"}
           tooltip={t["floorplan.duplicate_object"]()}
@@ -147,7 +144,6 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
         <IconButton
           flex={1}
           aria-label={t["floorplan.delete_object"]()}
-          variant={"ghost"}
           layerStyle={"glassGhost"}
           size={"xs"}
           colorPalette={"red"}
