@@ -1598,6 +1598,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               cur.eyedropperBlockTemplate?.kind === cur.activeTool
                 ? cur.eyedropperBlockTemplate
                 : null,
+            openingWidth: cur.eyedropperOpeningWidth ?? undefined,
           });
           clearGroupChildren(ghostRoot);
           if (res) {
