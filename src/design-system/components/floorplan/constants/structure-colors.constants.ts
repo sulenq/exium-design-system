@@ -9,7 +9,7 @@ export const FLOORPLAN_3D_COLORS = {
     openingFrame: "#3e4042ff",
     windowGlass: "#93c5fd",
     stairwellHole: "#5c5c5cff",
-    floor: "#989898",
+    floor: "#808080ff",
     stairFace: "#727579ff",
     stairStepLine: "#45474aff",
     labelBg: "#ffffff",

@@ -1,7 +1,7 @@
 // src/design-system/components/floorplan/components/floorplan-3d-view.tsx
 
 import { IconButton } from "@/design-system/components/button/button/button";
-import { Floorplan3DStructureToolbar } from "@/design-system/components/floorplan/components/floorplan-3d-structure-toolbar";
+import { FloorplanStructureToolbar } from "@/design-system/components/floorplan/components/floorplan-structure-toolbar";
 import { FloorplanCompass } from "@/design-system/components/floorplan/components/floorplan-compass";
 import { STRUCTURE_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/structure-ssot.registry";
 import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
@@ -2577,218 +2577,205 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
   }
 
   return (
-    <Box
+    <VStack
       pos={"relative"}
+      justify={"space-between"}
       w={"full"}
       h={"full"}
       overflow={"hidden"}
       bg={isDark ? "an2" : "gray.300"}
       rounded={theme.radii.container}
     >
-      <Box ref={mountRef} w={"full"} h={"full"} />
-
-      {/* Top-Left Compass & Reset Camera */}
-      <HStack
+      <Box
+        ref={mountRef}
+        w={"full"}
+        h={"full"}
         pos={"absolute"}
-        top={3}
-        left={3}
-        zIndex={10}
-        gap={1}
-        align={"center"}
-      >
-        <FloorplanCompass
-          northAngleDeg={northAngleDeg}
-          cameraAzimuthDeg={cameraAzimuthDeg}
-          onNorthAngleChange={onNorthAngleChange}
-        />
+        left={0}
+        top={0}
+      />
 
-        {isCameraMoved && (
-          <Box layerStyle={"glass"} p={1} rounded={"full"}>
-            <IconButton
-              size={"xs"}
-              layerStyle={"glassGhost"}
-              rounded={"full"}
-              aria-label={t["floorplan.reset_camera"]()}
-              tooltip={t["floorplan.reset_camera"]()}
-              onClick={() => engineRef.current?.resetView()}
-            >
-              <AppIcon icon={ArrowCounterClockwiseIcon} />
-            </IconButton>
-          </Box>
-        )}
-      </HStack>
+      {/* Top section */}
+      <HStack align={"start"} justify={"space-between"} gap={2} p={1}>
+        {/* Compass & Reset Camera */}
+        <HStack zIndex={10} gap={1} align={"center"}>
+          <FloorplanCompass
+            northAngleDeg={northAngleDeg}
+            cameraAzimuthDeg={cameraAzimuthDeg}
+            onNorthAngleChange={onNorthAngleChange}
+          />
 
-      {/* Top-Right Shared Space: Placement Hint & Structure Toolbar */}
-      <VStack
-        pos={"absolute"}
-        top={3}
-        right={3}
-        zIndex={15}
-        align={"end"}
-        gap={2}
-        pointerEvents={"none"}
-      >
-        {isMoveBuildingMode && (
-          <Box
-            bg={"bg.panel"}
-            color={"fg"}
-            borderWidth={"1px"}
-            borderColor={"border.subtle"}
-            shadow={"sm"}
-            px={2.5}
-            py={1}
-            rounded={"md"}
-            pointerEvents={"none"}
-          >
-            <P fontSize={"xs"} fontWeight={"medium"}>
-              {t["floorplan.move_building_hint"]()}
-            </P>
-          </Box>
-        )}
+          {isCameraMoved && (
+            <Box layerStyle={"glass"} p={1} rounded={"full"}>
+              <IconButton
+                size={"xs"}
+                layerStyle={"glassGhost"}
+                rounded={"full"}
+                aria-label={t["floorplan.reset_camera"]()}
+                tooltip={t["floorplan.reset_camera"]()}
+                onClick={() => engineRef.current?.resetView()}
+              >
+                <AppIcon icon={ArrowCounterClockwiseIcon} />
+              </IconButton>
+            </Box>
+          )}
+        </HStack>
 
-        {!isMoveBuildingMode &&
-          !isHammerMode &&
-          editableObjects &&
-          activePlacementType && (
+        {/* Placement Hint & Structure Toolbar */}
+        <VStack zIndex={15} align={"end"} gap={2} pointerEvents={"none"}>
+          {isMoveBuildingMode && (
             <Box
-              bg={`${theme.colorPalette}.solid`}
-              color={"white"}
+              bg={"bg.panel"}
+              color={"fg"}
+              borderWidth={"1px"}
+              borderColor={"border.subtle"}
+              shadow={"sm"}
               px={2.5}
               py={1}
               rounded={"md"}
               pointerEvents={"none"}
             >
               <P fontSize={"xs"} fontWeight={"medium"}>
-                {t["floorplan.placement_hint"]({
-                  label:
-                    templateMap.get(activePlacementType)?.label ??
-                    activePlacementType,
-                })}
+                {t["floorplan.move_building_hint"]()}
               </P>
             </Box>
           )}
 
-        {isStructureTool && (
-          <Box
-            bg={"bg.panel"}
-            color={"fg"}
-            borderWidth={"1px"}
-            borderColor={"border.subtle"}
-            shadow={"sm"}
-            px={2.5}
-            py={1}
-            rounded={"md"}
-            pointerEvents={"none"}
-          >
-            <P fontSize={"xs"} fontWeight={"medium"}>
-              {activeTool === "floor" || activeTool === "wall-box"
-                ? t["floorplan.draw_polygon_hint"]()
-                : activeTool === "wall" ||
-                    activeTool === "fence" ||
-                    activeTool === "glass-wall"
-                  ? t["floorplan.draw_hint_2d"]()
-                  : t["floorplan.placement_hint"]({
-                      label: STRUCTURE_SSOT_REGISTRY[activeTool].getLabel(),
-                    })}
-            </P>
-          </Box>
-        )}
+          {!isMoveBuildingMode &&
+            !isHammerMode &&
+            editableObjects &&
+            activePlacementType && (
+              <Box
+                bg={`${theme.colorPalette}.solid`}
+                color={"white"}
+                px={2.5}
+                py={1}
+                rounded={"md"}
+                pointerEvents={"none"}
+              >
+                <P fontSize={"xs"} fontWeight={"medium"}>
+                  {t["floorplan.placement_hint"]({
+                    label:
+                      templateMap.get(activePlacementType)?.label ??
+                      activePlacementType,
+                  })}
+                </P>
+              </Box>
+            )}
 
-        {!isMoveBuildingMode &&
-          !isHammerMode &&
-          !activePlacementType &&
-          !isStructureTool &&
-          editableStructure &&
-          selectedStructure &&
-          activeFloor && (
-            <Box pointerEvents={"auto"}>
-              <Floorplan3DStructureToolbar
-                selectedSegment={selectedSegment}
-                selectedOpening={selectedOpening}
-                selectedStair={selectedStair}
-                selectedBlock={selectedBlock}
-                selectedLabel={selectedLabel}
-                onUpdateStair={(nextStair) => {
-                  if (!onFloorChange || !activeFloor) return;
-                  onFloorChange({
-                    ...activeFloor,
-                    stairs: (activeFloor.stairs ?? []).map((s) =>
-                      s.id === nextStair.id ? nextStair : s,
-                    ),
-                  });
-                }}
-                onUpdateBlock={(nextBlock) => {
-                  if (!onFloorChange || !activeFloor) return;
-                  const snappedPos = snapBlockToLotAndGrid(
-                    nextBlock,
-                    nextBlock.x,
-                    nextBlock.z,
-                    activeFloor.width,
-                    activeFloor.depth,
-                  );
-                  const alignedBlock = {
-                    ...nextBlock,
-                    x: snappedPos.x,
-                    z: snappedPos.z,
-                  };
-                  onFloorChange({
-                    ...activeFloor,
-                    blocks: (activeFloor.blocks ?? []).map((b) =>
-                      b.id === alignedBlock.id ? alignedBlock : b,
-                    ),
-                  });
-                }}
-                onUpdateLabel={(nextLabel) => {
-                  if (!onFloorChange || !activeFloor) return;
-                  onFloorChange({
-                    ...activeFloor,
-                    labels: (activeFloor.labels ?? []).map((l) =>
-                      l.id === nextLabel.id ? nextLabel : l,
-                    ),
-                  });
-                }}
-                onUpdateOpening={(nextOpening, segmentId) => {
-                  if (!onFloorChange || !activeFloor) return;
-                  onFloorChange({
-                    ...activeFloor,
-                    segments: activeFloor.segments.map((s) =>
-                      s.id === segmentId
-                        ? {
-                            ...s,
-                            openings: (s.openings ?? []).map((o) =>
-                              o.id === nextOpening.id ? nextOpening : o,
-                            ),
-                          }
-                        : s,
-                    ),
-                  });
-                }}
-                onDelete={() => {
-                  if (!onFloorChange || !activeFloor || !selectedStructure) {
-                    return;
-                  }
-                  onFloorChange(
-                    deleteStructureFromFloor(activeFloor, selectedStructure),
-                  );
-                  setSelectedStructure(null);
-                }}
-                onClose={() => setSelectedStructure(null)}
-              />
+          {isStructureTool && (
+            <Box
+              bg={"bg.panel"}
+              color={"fg"}
+              borderWidth={"1px"}
+              borderColor={"border.subtle"}
+              shadow={"sm"}
+              px={2.5}
+              py={1}
+              rounded={"md"}
+              pointerEvents={"none"}
+            >
+              <P fontSize={"xs"} fontWeight={"medium"}>
+                {activeTool === "floor" || activeTool === "wall-box"
+                  ? t["floorplan.draw_polygon_hint"]()
+                  : activeTool === "wall" ||
+                      activeTool === "fence" ||
+                      activeTool === "glass-wall"
+                    ? t["floorplan.draw_hint_2d"]()
+                    : t["floorplan.placement_hint"]({
+                        label: STRUCTURE_SSOT_REGISTRY[activeTool].getLabel(),
+                      })}
+              </P>
             </Box>
           )}
-      </VStack>
 
-      {/* Bottom Control Dock */}
-      <HStack
-        align={"center"}
-        gap={2}
-        pos={"absolute"}
-        bottom={3}
-        left={"50%"}
-        transform={"translateX(-50%)"}
-        zIndex={10}
-        pointerEvents={"none"}
-      >
+          {!isMoveBuildingMode &&
+            !isHammerMode &&
+            !activePlacementType &&
+            !isStructureTool &&
+            editableStructure &&
+            selectedStructure &&
+            activeFloor && (
+              <Box pointerEvents={"auto"}>
+                <FloorplanStructureToolbar
+                  selectedSegment={selectedSegment}
+                  selectedOpening={selectedOpening}
+                  selectedStair={selectedStair}
+                  selectedBlock={selectedBlock}
+                  selectedLabel={selectedLabel}
+                  onUpdateStair={(nextStair) => {
+                    if (!onFloorChange || !activeFloor) return;
+                    onFloorChange({
+                      ...activeFloor,
+                      stairs: (activeFloor.stairs ?? []).map((s) =>
+                        s.id === nextStair.id ? nextStair : s,
+                      ),
+                    });
+                  }}
+                  onUpdateBlock={(nextBlock) => {
+                    if (!onFloorChange || !activeFloor) return;
+                    const snappedPos = snapBlockToLotAndGrid(
+                      nextBlock,
+                      nextBlock.x,
+                      nextBlock.z,
+                      activeFloor.width,
+                      activeFloor.depth,
+                    );
+                    const alignedBlock = {
+                      ...nextBlock,
+                      x: snappedPos.x,
+                      z: snappedPos.z,
+                    };
+                    onFloorChange({
+                      ...activeFloor,
+                      blocks: (activeFloor.blocks ?? []).map((b) =>
+                        b.id === alignedBlock.id ? alignedBlock : b,
+                      ),
+                    });
+                  }}
+                  onUpdateLabel={(nextLabel) => {
+                    if (!onFloorChange || !activeFloor) return;
+                    onFloorChange({
+                      ...activeFloor,
+                      labels: (activeFloor.labels ?? []).map((l) =>
+                        l.id === nextLabel.id ? nextLabel : l,
+                      ),
+                    });
+                  }}
+                  onUpdateOpening={(nextOpening, segmentId) => {
+                    if (!onFloorChange || !activeFloor) return;
+                    onFloorChange({
+                      ...activeFloor,
+                      segments: activeFloor.segments.map((s) =>
+                        s.id === segmentId
+                          ? {
+                              ...s,
+                              openings: (s.openings ?? []).map((o) =>
+                                o.id === nextOpening.id ? nextOpening : o,
+                              ),
+                            }
+                          : s,
+                      ),
+                    });
+                  }}
+                  onDelete={() => {
+                    if (!onFloorChange || !activeFloor || !selectedStructure) {
+                      return;
+                    }
+                    onFloorChange(
+                      deleteStructureFromFloor(activeFloor, selectedStructure),
+                    );
+                    setSelectedStructure(null);
+                  }}
+                  onClose={() => setSelectedStructure(null)}
+                />
+              </Box>
+            )}
+        </VStack>
+      </HStack>
+
+      {/* Bottom section */}
+      <HStack align={"center"} gap={2} zIndex={10} pointerEvents={"none"}>
         <SegmentGroupInput
           variant={"glass"}
           size={"sm"}
@@ -2847,6 +2834,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           </IconButton>
         </HStack>
       </HStack>
-    </Box>
+    </VStack>
   );
 };

@@ -155,9 +155,15 @@ export const Input = forwardRef<HTMLInputElement, InputProps>((props, ref) => {
     );
 
   if (isFloatingVariant && floatingLabel) {
+    const sizePad =
+      restProps.size === "2xs" || restProps.size === "xs"
+        ? "8px"
+        : restProps.size === "sm"
+          ? "10px"
+          : "12px";
     const labelLeft = startElement
       ? `${(startElementWidth || 20) + 20}px`
-      : "12px";
+      : sizePad;
     const labelRight = endElement ? "44px" : "12px";
 
     return (
