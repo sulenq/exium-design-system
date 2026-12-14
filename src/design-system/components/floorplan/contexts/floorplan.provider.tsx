@@ -10,7 +10,7 @@ import type {
   FloorDecorativeBlock2D,
   FloorPlanData,
   Floorplan2DTool,
-  FloorplanBuilderProps,
+  FloorplanProps,
   FloorplanContextValue,
   FloorplanHistorySnapshot,
   FloorplanLabelFocusRequest,
@@ -41,7 +41,7 @@ import { t } from "@/shared/libs/i18n";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 export const FloorplanContextProvider = (
-  props: FloorplanBuilderProps & { children: ReactNode },
+  props: FloorplanProps & { children: ReactNode },
 ) => {
   const {
     children,

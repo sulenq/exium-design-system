@@ -261,7 +261,7 @@ export type AlignmentGuide2D = {
   value: number;
 };
 
-export type FloorplanBuilderProps = {
+export type FloorplanProps = {
   floors?: FloorPlanData[];
   defaultFloors?: FloorPlanData[];
   onFloorsChange?: (floors: FloorPlanData[]) => void;

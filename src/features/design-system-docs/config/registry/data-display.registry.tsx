@@ -22,7 +22,7 @@ import { MaskedText } from "@/design-system/components/data-display/masked-text/
 import { ScheduleCalendar } from "@/design-system/components/data-display/schedule-calendar/schedule-calendar";
 import { StatGrid } from "@/design-system/components/data-display/stat-grid/stat-grid";
 import { Timeline } from "@/design-system/components/data-display/timeline/timeline";
-import { FloorplanBuilder } from "@/design-system/components/floorplan/components/floorplan-builder";
+import { Floorplan } from "@/design-system/components/floorplan/components/floorplan-builder";
 import type {
   FloorPlanData,
   PlacedFloorplanObject,
@@ -1481,13 +1481,13 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
 
   floorplan_builder: {
     key: "floorplan_builder",
-    title: "FloorplanBuilder",
+    title: "Floorplan",
     category: "Data Display",
     description:
       "Builder denah 2D (tembok, pintu, jendela, fence, tangga) dan penataan object 3D bergaya Sims-lite dengan wall cutaway, auto-face, cluster stack 2D, legenda, toggle View Only, dan cetak A4 per lantai.",
     importPath:
-      'import { FloorplanBuilder } from "@/design-system/components/floorplan/components/floorplan-builder";',
-    component: FloorplanBuilder,
+      'import { Floorplan } from "@/design-system/components/floorplan/components/floorplan-builder";',
+    component: Floorplan,
     defaultProps: {
       readOnly: false,
       canEditStructure: true,
@@ -1517,7 +1517,7 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
         controlKind: "boolean",
       },
     ],
-    generateCode: (props) => `<FloorplanBuilder
+    generateCode: (props) => `<Floorplan
   defaultFloors={SAMPLE_FLOORS}
   defaultObjects={SAMPLE_OBJECTS}
   readOnly={${Boolean(props.readOnly)}}
@@ -2857,14 +2857,14 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
 
       return (
         <Box w={"full"}>
-          <FloorplanBuilder
+          <Floorplan
             defaultFloors={sampleFloors}
             defaultObjects={sampleObjects}
             onFloorsChange={(nextFloors) =>
-              console.log("[FloorplanBuilder] floors:", nextFloors)
+              console.log("[Floorplan] floors:", nextFloors)
             }
             onObjectsChange={(nextObjects) =>
-              console.log("[FloorplanBuilder] objects:", nextObjects)
+              console.log("[Floorplan] objects:", nextObjects)
             }
             readOnly={Boolean(props.readOnly)}
             canEditStructure={props.canEditStructure !== false}

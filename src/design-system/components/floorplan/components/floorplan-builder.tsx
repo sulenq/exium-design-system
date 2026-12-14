@@ -8,7 +8,7 @@ import { FloorplanPrintSheet } from "@/design-system/components/floorplan/compon
 import { FloorplanTopBar } from "@/design-system/components/floorplan/components/floorplan-top-bar";
 import { useFloorplanContext } from "@/design-system/components/floorplan/contexts/floorplan.context";
 import { FloorplanContextProvider } from "@/design-system/components/floorplan/contexts/floorplan.provider";
-import type { FloorplanBuilderProps } from "@/design-system/components/floorplan/types/floorplan.type";
+import type { FloorplanProps } from "@/design-system/components/floorplan/types/floorplan.type";
 import { getStairwellHolesForFloor } from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
 import { Box } from "@/design-system/components/layout/box/box";
 import { Center } from "@/design-system/components/layout/center/center";
@@ -19,16 +19,16 @@ import {
 } from "@/design-system/components/layout/flex-box/flex-box";
 import { P } from "@/design-system/components/typography/p/p";
 
-export const FloorplanBuilder = (props: FloorplanBuilderProps) => {
+export const Floorplan = (props: FloorplanProps) => {
   const { height = "560px" } = props;
   return (
     <FloorplanContextProvider {...props}>
-      <FloorplanBuilderContent height={height} />
+      <FloorplanContent height={height} />
     </FloorplanContextProvider>
   );
 };
 
-const FloorplanBuilderContent = (props: { height: string | number }) => {
+const FloorplanContent = (props: { height: string | number }) => {
   // Props
   const { height } = props;
 
