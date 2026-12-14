@@ -76,7 +76,7 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
           <IconButton
             aria-label={t["floorplan.object_specs"]()}
             variant={"ghost"}
-        layerStyle={"glassGhost"}
+            layerStyle={"glassGhost"}
             size={"xs"}
             tooltip={t["floorplan.object_specs"]()}
           >
