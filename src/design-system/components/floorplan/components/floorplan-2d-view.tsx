@@ -1823,7 +1823,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                 y1={draftStart.z}
                 x2={hoverPt.x}
                 y2={hoverPt.z}
-                stroke={"#EA580C"}
+                stroke={"#22C55E"}
                 strokeWidth={0.14}
                 strokeDasharray={"0.25 0.2"}
               />
@@ -1831,9 +1831,9 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                 cx={draftStart.x}
                 cy={draftStart.z}
                 r={0.22}
-                fill={"#EA580C"}
+                fill={"#22C55E"}
               />
-              <circle cx={hoverPt.x} cy={hoverPt.z} r={0.18} fill={"#EA580C"} />
+              <circle cx={hoverPt.x} cy={hoverPt.z} r={0.18} fill={"#22C55E"} />
               <g
                 transform={`translate(${(draftStart.x + hoverPt.x) / 2}, ${(draftStart.z + hoverPt.z) / 2 - 10 * (viewW / 800)}) scale(${viewW / 800})`}
               >
@@ -1842,7 +1842,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                   y={0}
                   textAnchor={"middle"}
                   fontSize={14}
-                  fill={"#EA580C"}
+                  fill={"#22C55E"}
                   fontWeight={700}
                 >
                   {`${draftLength.toFixed(1)}m`}

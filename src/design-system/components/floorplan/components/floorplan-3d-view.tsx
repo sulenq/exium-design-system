@@ -757,6 +757,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     };
 
     let hammerDragging = false;
+    let lastHammerKey: string | null = null;
     const destroyAtPointer = (e: PointerEvent) => {
       const cur = propsRef.current;
       const eng = engineRef.current;
@@ -785,6 +786,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       if (pt && cur.onFloorChange && cur.activeFloor) {
         const tileX = Math.floor(pt.rawX);
         const tileZ = Math.floor(pt.rawZ);
+        const tileKey = `tile:${tileX},${tileZ}`;
+        if (tileKey === lastHammerKey) return;
         if (
           doesTileOverlapFloorPolygons(
             tileX,
@@ -793,6 +796,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             1,
           )
         ) {
+          lastHammerKey = tileKey;
           dragIndicator.visible = false;
           cur.onFloorChange(
             cutTileFromFloorPolygons(cur.activeFloor, tileX, tileZ, 1),
@@ -1682,6 +1686,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
 
       if (hammerDragging) {
         hammerDragging = false;
+        lastHammerKey = null;
         controls.enabled = true;
         return;
       }
