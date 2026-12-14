@@ -356,55 +356,25 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       return null;
     }
 
-    let best: {
-      segmentId: string;
-      x: number;
-      z: number;
-      angleDeg: number;
-      offsetRatio: number;
-      valid: boolean;
-    } | null = null;
-    let bestDist = 1.0;
-
-    for (const seg of floor.segments) {
-      if (seg.kind !== "wall") continue;
-      const proj = projectPointOnSegment(
-        hoverPt.x,
-        hoverPt.z,
-        seg.x1,
-        seg.z1,
-        seg.x2,
-        seg.z2,
-      );
-      if (proj.distance < bestDist) {
-        bestDist = proj.distance;
-        const segLen = Math.hypot(seg.x2 - seg.x1, seg.z2 - seg.z1);
-        const snappedT =
-          segLen >= 1
-            ? Math.max(
-                0,
-                Math.min(1, (Math.floor(proj.t * segLen) + 0.5) / segLen),
-              )
-            : proj.t;
-        const check = validateOpeningPlacement(
-          seg,
-          snappedT,
-          activeOpeningWidth,
-        );
-        const cx = seg.x1 + check.clampedRatio * (seg.x2 - seg.x1);
-        const cz = seg.z1 + check.clampedRatio * (seg.z2 - seg.z1);
-        best = {
-          segmentId: seg.id,
-          x: cx,
-          z: cz,
-          angleDeg:
-            (Math.atan2(seg.z2 - seg.z1, seg.x2 - seg.x1) * 180) / Math.PI,
-          offsetRatio: check.clampedRatio,
-          valid: check.valid,
-        };
-      }
-    }
-    return best;
+    const snap = resolveWallSnap(floor, hoverPt.x, hoverPt.z, 1.5);
+    if (!snap) return null;
+    const seg = floor.segments.find((s) => s.id === snap.segId);
+    if (!seg) return null;
+    const check = validateOpeningPlacement(
+      seg,
+      snap.offsetRatio,
+      activeOpeningWidth,
+    );
+    const cx = seg.x1 + check.clampedRatio * (seg.x2 - seg.x1);
+    const cz = seg.z1 + check.clampedRatio * (seg.z2 - seg.z1);
+    return {
+      segmentId: seg.id,
+      x: cx,
+      z: cz,
+      angleDeg: snap.angleDeg,
+      offsetRatio: check.clampedRatio,
+      valid: check.valid,
+    };
   }, [
     editableStructure,
     activeTool,
