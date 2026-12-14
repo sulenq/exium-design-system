@@ -32,6 +32,7 @@ export const FloorplanPalette = () => {
     activeTool,
     setActiveTool,
     setIsHammerMode,
+    setIsEyedropperMode,
     setIsMoveBuildingMode,
     selectObject,
     paletteTab: activeTab,
@@ -169,6 +170,7 @@ export const FloorplanPalette = () => {
                         onClick={() => {
                           const next = isActive ? null : tpl.type;
                           setIsHammerMode(false);
+                          setIsEyedropperMode(false);
                           setIsMoveBuildingMode(false);
                           setActivePlacementType(next);
                           if (next) {
@@ -227,6 +229,7 @@ export const FloorplanPalette = () => {
                     gap={1.5}
                     onClick={() => {
                       setIsHammerMode(false);
+                      setIsEyedropperMode(false);
                       setIsMoveBuildingMode(false);
                       setActiveTool(entry.key);
                       setActivePlacementType(null);
