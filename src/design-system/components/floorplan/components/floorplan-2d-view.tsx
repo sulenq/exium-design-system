@@ -143,7 +143,6 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     editableStructure,
     editableObjects,
     openingWidth,
-    legendColorBy,
     blueprintUrl,
     onSelectObject,
     selectedStructure = null,
@@ -478,7 +477,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   };
 
   const getObjectColor = (obj: PlacedFloorplanObject) => {
-    if (legendColorBy === "status" && obj.status && obj.status !== "normal") {
+    if (obj.status && obj.status !== "normal") {
       return STATUS_COLORS_HEX[obj.status];
     }
     return templateMap.get(obj.type)?.color ?? "#3B82F6";
@@ -2494,7 +2493,6 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         <FloorplanLegend
           catalog={catalog}
           objects={objects}
-          colorBy={legendColorBy}
           hiddenTypes={hiddenTypes}
           onToggleType={(type) =>
             setHiddenTypes((prev) => ({ ...prev, [type]: !prev[type] }))

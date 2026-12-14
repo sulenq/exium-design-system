@@ -377,6 +377,7 @@ export function buildFloorStructureGroup(
         plinthMat,
         glassMat,
         wallTopMat,
+        frameMat,
         isCutawayHidden,
         upperWallMeshes,
       );
@@ -491,6 +492,7 @@ function addGlassWallSegment(
   plinthMat: THREE.MeshStandardMaterial,
   glassMat: THREE.MeshStandardMaterial,
   topCapMat: THREE.MeshStandardMaterial,
+  frameMat: THREE.MeshStandardMaterial,
   isCutawayHidden: boolean,
   upperWallMeshes: THREE.Mesh[],
 ) {
@@ -506,21 +508,81 @@ function addGlassWallSegment(
   const plinthH = 0.14;
   const upperH = STANDARD_WALL_HEIGHT - plinthH;
 
-  const plinth = new THREE.Mesh(
-    new THREE.BoxGeometry(length, plinthH, t),
-    plinthMat,
+  const sortedOpenings = [...(seg.openings ?? [])].sort(
+    (a, b) => a.offsetRatio - b.offsetRatio,
   );
-  plinth.position.y = plinthH / 2;
-  wg.add(plinth);
+  const spans: { start: number; end: number; opening?: WallOpening2D }[] = [];
+  let cursor = -length / 2;
 
-  const glassPane = new THREE.Mesh(
-    new THREE.BoxGeometry(length, upperH - 0.04, t * 0.35),
-    glassMat,
-  );
-  glassPane.position.y = plinthH + (upperH - 0.04) / 2;
-  glassPane.visible = !isCutawayHidden;
-  upperWallMeshes.push(glassPane);
-  wg.add(glassPane);
+  for (const op of sortedOpenings) {
+    const opWidth =
+      op.width ??
+      (op.kind === "door" ? DEFAULT_DOOR_WIDTH : DEFAULT_WINDOW_WIDTH);
+    const center = -length / 2 + op.offsetRatio * length;
+    const opStart = Math.max(-length / 2, center - opWidth / 2);
+    const opEnd = Math.min(length / 2, center + opWidth / 2);
+    if (opStart > cursor + 0.02) {
+      spans.push({ start: cursor, end: opStart });
+    }
+    if (opEnd > opStart + 0.1) {
+      spans.push({ start: opStart, end: opEnd, opening: op });
+    }
+    cursor = Math.max(cursor, opEnd);
+  }
+  if (cursor < length / 2 - 0.02) {
+    spans.push({ start: cursor, end: length / 2 });
+  }
+
+  for (const sp of spans) {
+    const spanW = sp.end - sp.start;
+    const spanX = (sp.start + sp.end) / 2;
+    if (!sp.opening) {
+      const plinth = new THREE.Mesh(
+        new THREE.BoxGeometry(spanW, plinthH, t),
+        plinthMat,
+      );
+      plinth.position.set(spanX, plinthH / 2, 0);
+      wg.add(plinth);
+
+      const glassPane = new THREE.Mesh(
+        new THREE.BoxGeometry(spanW, upperH - 0.04, t * 0.35),
+        glassMat,
+      );
+      glassPane.position.set(spanX, plinthH + (upperH - 0.04) / 2, 0);
+      glassPane.visible = !isCutawayHidden;
+      upperWallMeshes.push(glassPane);
+      wg.add(glassPane);
+    } else {
+      const opGroup = new THREE.Group();
+      opGroup.userData = { openingId: sp.opening.id, segmentId: seg.id };
+      addOpeningFrame(
+        opGroup,
+        sp.opening.kind,
+        spanW,
+        spanX,
+        t,
+        frameMat,
+        glassMat,
+      );
+      wg.add(opGroup);
+
+      const headerH = STANDARD_WALL_HEIGHT - STANDARD_DOOR_HEIGHT;
+      if (headerH > 0.05) {
+        const headerGlass = new THREE.Mesh(
+          new THREE.BoxGeometry(spanW, headerH - 0.04, t * 0.35),
+          glassMat,
+        );
+        headerGlass.position.set(
+          spanX,
+          STANDARD_DOOR_HEIGHT + (headerH - 0.04) / 2,
+          0,
+        );
+        headerGlass.visible = !isCutawayHidden;
+        upperWallMeshes.push(headerGlass);
+        wg.add(headerGlass);
+      }
+    }
+  }
 
   const topRail = new THREE.Mesh(
     new THREE.BoxGeometry(length, 0.05, t * 0.7),

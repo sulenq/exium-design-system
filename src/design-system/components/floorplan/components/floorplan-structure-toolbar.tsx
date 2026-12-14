@@ -83,7 +83,7 @@ export const FloorplanStructureToolbar = (
       rounded={theme.radii.container}
       pointerEvents={"auto"}
     >
-      <HStack align={"center"} justify={"space-between"} p={2}>
+      <HStack align={"center"} justify={"space-between"} gap={4} p={2}>
         <P fontSize={"xs"} fontWeight={"semibold"} lineClamp={1} pl={1}>
           {label}
         </P>
@@ -147,7 +147,7 @@ export const FloorplanStructureToolbar = (
                 w={"full"}
                 min={0.5}
                 max={20}
-                step={0.5}
+                step={0.1}
                 value={String(selectedBlock.width)}
                 onValueChange={(d) => {
                   const val = Number(d.value);
@@ -165,7 +165,7 @@ export const FloorplanStructureToolbar = (
                 w={"full"}
                 min={0.5}
                 max={20}
-                step={0.5}
+                step={0.1}
                 value={String(selectedBlock.depth)}
                 onValueChange={(d) => {
                   const val = Number(d.value);
@@ -228,7 +228,7 @@ export const FloorplanStructureToolbar = (
                     w={"full"}
                     min={1}
                     max={20}
-                    step={0.5}
+                    step={0.1}
                     value={String(dims.length)}
                     onValueChange={(d) => {
                       const val = Number(d.value);
@@ -254,7 +254,7 @@ export const FloorplanStructureToolbar = (
                     w={"full"}
                     min={1}
                     max={20}
-                    step={0.5}
+                    step={0.1}
                     value={String(dims.lengthX)}
                     onValueChange={(d) => {
                       const val = Number(d.value);
@@ -274,7 +274,7 @@ export const FloorplanStructureToolbar = (
                     w={"full"}
                     min={1}
                     max={20}
-                    step={0.5}
+                    step={0.1}
                     value={String(dims.lengthY)}
                     onValueChange={(d) => {
                       const val = Number(d.value);
@@ -296,6 +296,7 @@ export const FloorplanStructureToolbar = (
         {selectedBlock && onUpdateBlock && (
           <IconButton
             flex={1}
+            layerStyle={"glassGhost"}
             size={"xs"}
             aria-label={t["floorplan.rotate_90"]()}
             tooltip={t["floorplan.rotate_90"]()}
@@ -313,6 +314,7 @@ export const FloorplanStructureToolbar = (
         {selectedStair && dims && (
           <IconButton
             flex={1}
+            layerStyle={"glassGhost"}
             size={"xs"}
             aria-label={t["floorplan.rotate_90"]()}
             tooltip={t["floorplan.rotate_90"]()}
@@ -324,6 +326,7 @@ export const FloorplanStructureToolbar = (
 
         <IconButton
           flex={1}
+          layerStyle={"glassGhost"}
           size={"xs"}
           aria-label={t["floorplan.delete_structure"]()}
           tooltip={t["floorplan.delete_structure"]()}

@@ -1,5 +1,11 @@
-import type { FormattedListItem, FormattedTableHeader } from "@/design-system/components/data-display/data-view/data-view-table.type";
-import type { DataViewBatchActionsGenerator, DataViewItemActionsGenerator } from "@/design-system/components/data-display/data-view/data-view.type";
+import type {
+  FormattedListItem,
+  FormattedTableHeader,
+} from "@/design-system/components/data-display/data-view/data-view-table.type";
+import type {
+  DataViewBatchActionsGenerator,
+  DataViewItemActionsGenerator,
+} from "@/design-system/components/data-display/data-view/data-view.type";
 import { DataViewFooter } from "@/design-system/components/data-display/data-view/data-view-footer";
 import { DataViewTable } from "@/design-system/components/data-display/data-view/data-view-table";
 import { ConfirmationTrigger } from "@/design-system/components/feedback/confirmation-trigger/confirmation-trigger";
@@ -25,7 +31,6 @@ import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-do
 import { Sparkle as PhosphorSparkleIcon } from "@phosphor-icons/react";
 
 export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
-
   data_table: {
     key: "data_table",
     title: "DataView Table",
@@ -138,742 +143,910 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
   <DataViewTable.Header />
   <DataViewTable.Body />
 </DataViewTable.Root>`,
-    renderPlayground: (props, onPropChange) => (() => {
-const ALL_DEMO_ITEMS: FormattedListItem<TableDemoItem>[] = [
-  {
-    id: "1",
-    data: { name: "Ahmad Dahlan", role: "Surveyor", status: "Aktif" },
-    columns: [
-      { value: "Ahmad Dahlan", td: "Ahmad Dahlan" },
-      { value: "Surveyor", td: "Surveyor" },
-      {
-        value: "Aktif",
-        td: <Badge colorPalette={"green"}>Aktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "2",
-    data: { name: "Budi Santoso", role: "Verifikator", status: "Pending" },
-    columns: [
-      { value: "Budi Santoso", td: "Budi Santoso" },
-      { value: "Verifikator", td: "Verifikator" },
-      {
-        value: "Pending",
-        td: <Badge colorPalette={"orange"}>Pending</Badge>,
-      },
-    ],
-  },
-  {
-    id: "3",
-    data: { name: "Citra Lestari", role: "Administrator", status: "Nonaktif" },
-    columns: [
-      { value: "Citra Lestari", td: "Citra Lestari" },
-      { value: "Administrator", td: "Administrator" },
-      {
-        value: "Nonaktif",
-        td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "4",
-    data: { name: "Dedi Supriadi", role: "Petugas Ukur", status: "Aktif" },
-    columns: [
-      { value: "Dedi Supriadi", td: "Dedi Supriadi" },
-      { value: "Petugas Ukur", td: "Petugas Ukur" },
-      {
-        value: "Aktif",
-        td: <Badge colorPalette={"green"}>Aktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "5",
-    data: { name: "Eka Wulandari", role: "Validator", status: "Pending" },
-    columns: [
-      { value: "Eka Wulandari", td: "Eka Wulandari" },
-      { value: "Validator", td: "Validator" },
-      {
-        value: "Pending",
-        td: <Badge colorPalette={"orange"}>Pending</Badge>,
-      },
-    ],
-  },
-  {
-    id: "6",
-    data: { name: "Fajar Pratama", role: "Surveyor", status: "Nonaktif" },
-    columns: [
-      { value: "Fajar Pratama", td: "Fajar Pratama" },
-      { value: "Surveyor", td: "Surveyor" },
-      {
-        value: "Nonaktif",
-        td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "7",
-    data: { name: "Gita Permata", role: "Verifikator", status: "Aktif" },
-    columns: [
-      { value: "Gita Permata", td: "Gita Permata" },
-      { value: "Verifikator", td: "Verifikator" },
-      {
-        value: "Aktif",
-        td: <Badge colorPalette={"green"}>Aktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "8",
-    data: { name: "Hadi Kusuma", role: "Administrator", status: "Pending" },
-    columns: [
-      { value: "Hadi Kusuma", td: "Hadi Kusuma" },
-      { value: "Administrator", td: "Administrator" },
-      {
-        value: "Pending",
-        td: <Badge colorPalette={"orange"}>Pending</Badge>,
-      },
-    ],
-  },
-  {
-    id: "9",
-    data: { name: "Indra Wijaya", role: "Petugas Ukur", status: "Nonaktif" },
-    columns: [
-      { value: "Indra Wijaya", td: "Indra Wijaya" },
-      { value: "Petugas Ukur", td: "Petugas Ukur" },
-      {
-        value: "Nonaktif",
-        td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "10",
-    data: { name: "Joko Susilo", role: "Validator", status: "Aktif" },
-    columns: [
-      { value: "Joko Susilo", td: "Joko Susilo" },
-      { value: "Validator", td: "Validator" },
-      {
-        value: "Aktif",
-        td: <Badge colorPalette={"green"}>Aktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "11",
-    data: { name: "Kartika Sari", role: "Surveyor", status: "Pending" },
-    columns: [
-      { value: "Kartika Sari", td: "Kartika Sari" },
-      { value: "Surveyor", td: "Surveyor" },
-      {
-        value: "Pending",
-        td: <Badge colorPalette={"orange"}>Pending</Badge>,
-      },
-    ],
-  },
-  {
-    id: "12",
-    data: { name: "Lukman Hakim", role: "Verifikator", status: "Nonaktif" },
-    columns: [
-      { value: "Lukman Hakim", td: "Lukman Hakim" },
-      { value: "Verifikator", td: "Verifikator" },
-      {
-        value: "Nonaktif",
-        td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "13",
-    data: { name: "Maya Anggraini", role: "Administrator", status: "Aktif" },
-    columns: [
-      { value: "Maya Anggraini", td: "Maya Anggraini" },
-      { value: "Administrator", td: "Administrator" },
-      {
-        value: "Aktif",
-        td: <Badge colorPalette={"green"}>Aktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "14",
-    data: { name: "Nanda Pratama", role: "Petugas Ukur", status: "Pending" },
-    columns: [
-      { value: "Nanda Pratama", td: "Nanda Pratama" },
-      { value: "Petugas Ukur", td: "Petugas Ukur" },
-      {
-        value: "Pending",
-        td: <Badge colorPalette={"orange"}>Pending</Badge>,
-      },
-    ],
-  },
-  {
-    id: "15",
-    data: { name: "Oki Setiawan", role: "Validator", status: "Nonaktif" },
-    columns: [
-      { value: "Oki Setiawan", td: "Oki Setiawan" },
-      { value: "Validator", td: "Validator" },
-      {
-        value: "Nonaktif",
-        td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "16",
-    data: { name: "Putri Rahayu", role: "Surveyor", status: "Aktif" },
-    columns: [
-      { value: "Putri Rahayu", td: "Putri Rahayu" },
-      { value: "Surveyor", td: "Surveyor" },
-      {
-        value: "Aktif",
-        td: <Badge colorPalette={"green"}>Aktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "17",
-    data: { name: "Qori Fadilah", role: "Verifikator", status: "Pending" },
-    columns: [
-      { value: "Qori Fadilah", td: "Qori Fadilah" },
-      { value: "Verifikator", td: "Verifikator" },
-      {
-        value: "Pending",
-        td: <Badge colorPalette={"orange"}>Pending</Badge>,
-      },
-    ],
-  },
-  {
-    id: "18",
-    data: { name: "Rian Hidayat", role: "Administrator", status: "Nonaktif" },
-    columns: [
-      { value: "Rian Hidayat", td: "Rian Hidayat" },
-      { value: "Administrator", td: "Administrator" },
-      {
-        value: "Nonaktif",
-        td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "19",
-    data: { name: "Siti Nurhaliza", role: "Petugas Ukur", status: "Aktif" },
-    columns: [
-      { value: "Siti Nurhaliza", td: "Siti Nurhaliza" },
-      { value: "Petugas Ukur", td: "Petugas Ukur" },
-      {
-        value: "Aktif",
-        td: <Badge colorPalette={"green"}>Aktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "20",
-    data: { name: "Teguh Wibowo", role: "Validator", status: "Pending" },
-    columns: [
-      { value: "Teguh Wibowo", td: "Teguh Wibowo" },
-      { value: "Validator", td: "Validator" },
-      {
-        value: "Pending",
-        td: <Badge colorPalette={"orange"}>Pending</Badge>,
-      },
-    ],
-  },
-  {
-    id: "21",
-    data: { name: "Umar Said", role: "Surveyor", status: "Nonaktif" },
-    columns: [
-      { value: "Umar Said", td: "Umar Said" },
-      { value: "Surveyor", td: "Surveyor" },
-      {
-        value: "Nonaktif",
-        td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "22",
-    data: { name: "Vina Panduwinata", role: "Verifikator", status: "Aktif" },
-    columns: [
-      { value: "Vina Panduwinata", td: "Vina Panduwinata" },
-      { value: "Verifikator", td: "Verifikator" },
-      {
-        value: "Aktif",
-        td: <Badge colorPalette={"green"}>Aktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "23",
-    data: { name: "Wahyu Nugroho", role: "Administrator", status: "Pending" },
-    columns: [
-      { value: "Wahyu Nugroho", td: "Wahyu Nugroho" },
-      { value: "Administrator", td: "Administrator" },
-      {
-        value: "Pending",
-        td: <Badge colorPalette={"orange"}>Pending</Badge>,
-      },
-    ],
-  },
-  {
-    id: "24",
-    data: { name: "Xavier Pratama", role: "Petugas Ukur", status: "Nonaktif" },
-    columns: [
-      { value: "Xavier Pratama", td: "Xavier Pratama" },
-      { value: "Petugas Ukur", td: "Petugas Ukur" },
-      {
-        value: "Nonaktif",
-        td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "25",
-    data: { name: "Yusuf Mansur", role: "Validator", status: "Aktif" },
-    columns: [
-      { value: "Yusuf Mansur", td: "Yusuf Mansur" },
-      { value: "Validator", td: "Validator" },
-      {
-        value: "Aktif",
-        td: <Badge colorPalette={"green"}>Aktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "26",
-    data: { name: "Zainal Arifin", role: "Surveyor", status: "Pending" },
-    columns: [
-      { value: "Zainal Arifin", td: "Zainal Arifin" },
-      { value: "Surveyor", td: "Surveyor" },
-      {
-        value: "Pending",
-        td: <Badge colorPalette={"orange"}>Pending</Badge>,
-      },
-    ],
-  },
-  {
-    id: "27",
-    data: { name: "Agus Setiawan", role: "Verifikator", status: "Nonaktif" },
-    columns: [
-      { value: "Agus Setiawan", td: "Agus Setiawan" },
-      { value: "Verifikator", td: "Verifikator" },
-      {
-        value: "Nonaktif",
-        td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "28",
-    data: { name: "Bayu Wicaksono", role: "Administrator", status: "Aktif" },
-    columns: [
-      { value: "Bayu Wicaksono", td: "Bayu Wicaksono" },
-      { value: "Administrator", td: "Administrator" },
-      {
-        value: "Aktif",
-        td: <Badge colorPalette={"green"}>Aktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "29",
-    data: { name: "Cindy Claudia", role: "Petugas Ukur", status: "Pending" },
-    columns: [
-      { value: "Cindy Claudia", td: "Cindy Claudia" },
-      { value: "Petugas Ukur", td: "Petugas Ukur" },
-      {
-        value: "Pending",
-        td: <Badge colorPalette={"orange"}>Pending</Badge>,
-      },
-    ],
-  },
-  {
-    id: "30",
-    data: { name: "Doni Salmanan", role: "Validator", status: "Nonaktif" },
-    columns: [
-      { value: "Doni Salmanan", td: "Doni Salmanan" },
-      { value: "Validator", td: "Validator" },
-      {
-        value: "Nonaktif",
-        td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "31",
-    data: { name: "Endang Suherman", role: "Surveyor", status: "Aktif" },
-    columns: [
-      { value: "Endang Suherman", td: "Endang Suherman" },
-      { value: "Surveyor", td: "Surveyor" },
-      {
-        value: "Aktif",
-        td: <Badge colorPalette={"green"}>Aktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "32",
-    data: { name: "Firman Utina", role: "Verifikator", status: "Pending" },
-    columns: [
-      { value: "Firman Utina", td: "Firman Utina" },
-      { value: "Verifikator", td: "Verifikator" },
-      {
-        value: "Pending",
-        td: <Badge colorPalette={"orange"}>Pending</Badge>,
-      },
-    ],
-  },
-  {
-    id: "33",
-    data: { name: "Guntur Triyoga", role: "Administrator", status: "Nonaktif" },
-    columns: [
-      { value: "Guntur Triyoga", td: "Guntur Triyoga" },
-      { value: "Administrator", td: "Administrator" },
-      {
-        value: "Nonaktif",
-        td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "34",
-    data: { name: "Hesti Purwadinata", role: "Petugas Ukur", status: "Aktif" },
-    columns: [
-      { value: "Hesti Purwadinata", td: "Hesti Purwadinata" },
-      { value: "Petugas Ukur", td: "Petugas Ukur" },
-      {
-        value: "Aktif",
-        td: <Badge colorPalette={"green"}>Aktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "35",
-    data: { name: "Iman Santoso", role: "Validator", status: "Pending" },
-    columns: [
-      { value: "Iman Santoso", td: "Iman Santoso" },
-      { value: "Validator", td: "Validator" },
-      {
-        value: "Pending",
-        td: <Badge colorPalette={"orange"}>Pending</Badge>,
-      },
-    ],
-  },
-  {
-    id: "36",
-    data: { name: "Julia Perez", role: "Surveyor", status: "Nonaktif" },
-    columns: [
-      { value: "Julia Perez", td: "Julia Perez" },
-      { value: "Surveyor", td: "Surveyor" },
-      {
-        value: "Nonaktif",
-        td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "37",
-    data: { name: "Kevin Sanjaya", role: "Verifikator", status: "Aktif" },
-    columns: [
-      { value: "Kevin Sanjaya", td: "Kevin Sanjaya" },
-      { value: "Verifikator", td: "Verifikator" },
-      {
-        value: "Aktif",
-        td: <Badge colorPalette={"green"}>Aktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "38",
-    data: { name: "Lilis Karlina", role: "Administrator", status: "Pending" },
-    columns: [
-      { value: "Lilis Karlina", td: "Lilis Karlina" },
-      { value: "Administrator", td: "Administrator" },
-      {
-        value: "Pending",
-        td: <Badge colorPalette={"orange"}>Pending</Badge>,
-      },
-    ],
-  },
-  {
-    id: "39",
-    data: { name: "Mirza Ghulam", role: "Petugas Ukur", status: "Nonaktif" },
-    columns: [
-      { value: "Mirza Ghulam", td: "Mirza Ghulam" },
-      { value: "Petugas Ukur", td: "Petugas Ukur" },
-      {
-        value: "Nonaktif",
-        td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "40",
-    data: { name: "Nadia Vega", role: "Validator", status: "Aktif" },
-    columns: [
-      { value: "Nadia Vega", td: "Nadia Vega" },
-      { value: "Validator", td: "Validator" },
-      {
-        value: "Aktif",
-        td: <Badge colorPalette={"green"}>Aktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "41",
-    data: { name: "Onky Alexander", role: "Surveyor", status: "Pending" },
-    columns: [
-      { value: "Onky Alexander", td: "Onky Alexander" },
-      { value: "Surveyor", td: "Surveyor" },
-      {
-        value: "Pending",
-        td: <Badge colorPalette={"orange"}>Pending</Badge>,
-      },
-    ],
-  },
-  {
-    id: "42",
-    data: {
-      name: "Panji Trihatmodjo",
-      role: "Verifikator",
-      status: "Nonaktif",
-    },
-    columns: [
-      { value: "Panji Trihatmodjo", td: "Panji Trihatmodjo" },
-      { value: "Verifikator", td: "Verifikator" },
-      {
-        value: "Nonaktif",
-        td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "43",
-    data: { name: "Queen Latifah", role: "Administrator", status: "Aktif" },
-    columns: [
-      { value: "Queen Latifah", td: "Queen Latifah" },
-      { value: "Administrator", td: "Administrator" },
-      {
-        value: "Aktif",
-        td: <Badge colorPalette={"green"}>Aktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "44",
-    data: { name: "Raffi Ahmad", role: "Petugas Ukur", status: "Pending" },
-    columns: [
-      { value: "Raffi Ahmad", td: "Raffi Ahmad" },
-      { value: "Petugas Ukur", td: "Petugas Ukur" },
-      {
-        value: "Pending",
-        td: <Badge colorPalette={"orange"}>Pending</Badge>,
-      },
-    ],
-  },
-  {
-    id: "45",
-    data: { name: "Sule Prikitiew", role: "Validator", status: "Nonaktif" },
-    columns: [
-      { value: "Sule Prikitiew", td: "Sule Prikitiew" },
-      { value: "Validator", td: "Validator" },
-      {
-        value: "Nonaktif",
-        td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "46",
-    data: { name: "Taufik Hidayat", role: "Surveyor", status: "Aktif" },
-    columns: [
-      { value: "Taufik Hidayat", td: "Taufik Hidayat" },
-      { value: "Surveyor", td: "Surveyor" },
-      {
-        value: "Aktif",
-        td: <Badge colorPalette={"green"}>Aktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "47",
-    data: { name: "Uut Permatasari", role: "Verifikator", status: "Pending" },
-    columns: [
-      { value: "Uut Permatasari", td: "Uut Permatasari" },
-      { value: "Verifikator", td: "Verifikator" },
-      {
-        value: "Pending",
-        td: <Badge colorPalette={"orange"}>Pending</Badge>,
-      },
-    ],
-  },
-  {
-    id: "48",
-    data: { name: "Vicky Prasetyo", role: "Administrator", status: "Nonaktif" },
-    columns: [
-      { value: "Vicky Prasetyo", td: "Vicky Prasetyo" },
-      { value: "Administrator", td: "Administrator" },
-      {
-        value: "Nonaktif",
-        td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "49",
-    data: { name: "Wulan Guritno", role: "Petugas Ukur", status: "Aktif" },
-    columns: [
-      { value: "Wulan Guritno", td: "Wulan Guritno" },
-      { value: "Petugas Ukur", td: "Petugas Ukur" },
-      {
-        value: "Aktif",
-        td: <Badge colorPalette={"green"}>Aktif</Badge>,
-      },
-    ],
-  },
-  {
-    id: "50",
-    data: { name: "Yayan Ruhian", role: "Validator", status: "Pending" },
-    columns: [
-      { value: "Yayan Ruhian", td: "Yayan Ruhian" },
-      { value: "Validator", td: "Validator" },
-      {
-        value: "Pending",
-        td: <Badge colorPalette={"orange"}>Pending</Badge>,
-      },
-    ],
-  },
-];
-
-
-const DataTablePlaygroundDemo = ({
-  props,
-  onPropChange,
-}: {
-  props?: Record<string, unknown>;
-  onPropChange?: (name: string, value: unknown) => void;
-}) => {
-  // Props
-  const withNumbering =
-    props?.withNumbering !== undefined ? Boolean(props.withNumbering) : true;
-  const withStickyMenu =
-    props?.withStickyMenu !== undefined ? Boolean(props.withStickyMenu) : false;
-  const canBatchSelect =
-    props?.canBatchSelect !== undefined ? Boolean(props.canBatchSelect) : true;
-  const fixedItemHeight =
-    props?.fixedItemHeight !== undefined
-      ? Boolean(props.fixedItemHeight)
-      : true;
-  const rawPage = Number(props?.page) || 1;
-  const page = Math.max(1, rawPage);
-  const pageSize = Math.max(1, Number(props?.pageSize) || 20);
-
-  // Handlers (sync page / pageSize back to playground knobs)
-  const setPage = (nextPage: number) => {
-    const validPage = Math.max(1, nextPage);
-    onPropChange?.("page", validPage);
-  };
-
-  const setPageSize = (nextSize: number) => {
-    onPropChange?.("pageSize", nextSize);
-    onPropChange?.("page", 1);
-  };
-
-  // Pagination Slice
-  const startIndex = (page - 1) * pageSize;
-  const paginatedItems = ALL_DEMO_ITEMS.slice(
-    startIndex,
-    startIndex + pageSize,
-  );
-  const totalPage = Math.ceil(ALL_DEMO_ITEMS.length / pageSize);
-
-  // Derived Values — Single useMemo for DataList Table Pattern
-  const dataList = useMemo(
-    () => ({
-      headers: [
-        { th: "Nama", sortable: true },
-        { th: "Peran", sortable: true },
-        { th: "Status", sortable: false },
-      ] as FormattedTableHeader[],
-      items: paginatedItems,
-      batchActions: [] as DataViewBatchActionsGenerator<TableDemoItem>[],
-      itemActions: [
-        {
-          key: "view",
-          label: "Lihat Detail",
-          icon: EyeIcon,
-          onClick: (item: TableDemoItem) => {
-            toast.info(`Melihat data ${item.name}`);
+    renderPlayground: (props, onPropChange) =>
+      (() => {
+        const ALL_DEMO_ITEMS: FormattedListItem<TableDemoItem>[] = [
+          {
+            id: "1",
+            data: { name: "Ahmad Dahlan", role: "Surveyor", status: "Aktif" },
+            columns: [
+              { value: "Ahmad Dahlan", td: "Ahmad Dahlan" },
+              { value: "Surveyor", td: "Surveyor" },
+              {
+                value: "Aktif",
+                td: <Badge colorPalette={"green"}>Aktif</Badge>,
+              },
+            ],
           },
-        },
-        {
-          key: "edit",
-          label: "Edit Data",
-          icon: NotePencilIcon,
-          onClick: (item: TableDemoItem) => {
-            toast.info(`Mengedit data ${item.name}`);
+          {
+            id: "2",
+            data: {
+              name: "Budi Santoso",
+              role: "Verifikator",
+              status: "Pending",
+            },
+            columns: [
+              { value: "Budi Santoso", td: "Budi Santoso" },
+              { value: "Verifikator", td: "Verifikator" },
+              {
+                value: "Pending",
+                td: <Badge colorPalette={"orange"}>Pending</Badge>,
+              },
+            ],
           },
-        },
-        {
-          key: "delete",
-          label: "Hapus",
-          icon: TrashIcon,
-          colorPalette: "red",
-          modal: {
-            triggerComponent: (item: TableDemoItem) => (
-              <ConfirmationTrigger
-                modalKey={`docs-table-delete-${item.name}`}
-                title={"Hapus Data"}
-                description={`Data ${item.name} akan dihapus secara permanen dan tidak dapat dibatalkan.`}
-                confirmLabel={"hapus"}
-                colorPalette={"red"}
-                onConfirm={() => {
-                  toast.success(`Data ${item.name} berhasil dihapus.`);
-                }}
+          {
+            id: "3",
+            data: {
+              name: "Citra Lestari",
+              role: "Administrator",
+              status: "Nonaktif",
+            },
+            columns: [
+              { value: "Citra Lestari", td: "Citra Lestari" },
+              { value: "Administrator", td: "Administrator" },
+              {
+                value: "Nonaktif",
+                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "4",
+            data: {
+              name: "Dedi Supriadi",
+              role: "Petugas Ukur",
+              status: "Aktif",
+            },
+            columns: [
+              { value: "Dedi Supriadi", td: "Dedi Supriadi" },
+              { value: "Petugas Ukur", td: "Petugas Ukur" },
+              {
+                value: "Aktif",
+                td: <Badge colorPalette={"green"}>Aktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "5",
+            data: {
+              name: "Eka Wulandari",
+              role: "Validator",
+              status: "Pending",
+            },
+            columns: [
+              { value: "Eka Wulandari", td: "Eka Wulandari" },
+              { value: "Validator", td: "Validator" },
+              {
+                value: "Pending",
+                td: <Badge colorPalette={"orange"}>Pending</Badge>,
+              },
+            ],
+          },
+          {
+            id: "6",
+            data: {
+              name: "Fajar Pratama",
+              role: "Surveyor",
+              status: "Nonaktif",
+            },
+            columns: [
+              { value: "Fajar Pratama", td: "Fajar Pratama" },
+              { value: "Surveyor", td: "Surveyor" },
+              {
+                value: "Nonaktif",
+                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "7",
+            data: {
+              name: "Gita Permata",
+              role: "Verifikator",
+              status: "Aktif",
+            },
+            columns: [
+              { value: "Gita Permata", td: "Gita Permata" },
+              { value: "Verifikator", td: "Verifikator" },
+              {
+                value: "Aktif",
+                td: <Badge colorPalette={"green"}>Aktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "8",
+            data: {
+              name: "Hadi Kusuma",
+              role: "Administrator",
+              status: "Pending",
+            },
+            columns: [
+              { value: "Hadi Kusuma", td: "Hadi Kusuma" },
+              { value: "Administrator", td: "Administrator" },
+              {
+                value: "Pending",
+                td: <Badge colorPalette={"orange"}>Pending</Badge>,
+              },
+            ],
+          },
+          {
+            id: "9",
+            data: {
+              name: "Indra Wijaya",
+              role: "Petugas Ukur",
+              status: "Nonaktif",
+            },
+            columns: [
+              { value: "Indra Wijaya", td: "Indra Wijaya" },
+              { value: "Petugas Ukur", td: "Petugas Ukur" },
+              {
+                value: "Nonaktif",
+                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "10",
+            data: { name: "Joko Susilo", role: "Validator", status: "Aktif" },
+            columns: [
+              { value: "Joko Susilo", td: "Joko Susilo" },
+              { value: "Validator", td: "Validator" },
+              {
+                value: "Aktif",
+                td: <Badge colorPalette={"green"}>Aktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "11",
+            data: { name: "Kartika Sari", role: "Surveyor", status: "Pending" },
+            columns: [
+              { value: "Kartika Sari", td: "Kartika Sari" },
+              { value: "Surveyor", td: "Surveyor" },
+              {
+                value: "Pending",
+                td: <Badge colorPalette={"orange"}>Pending</Badge>,
+              },
+            ],
+          },
+          {
+            id: "12",
+            data: {
+              name: "Lukman Hakim",
+              role: "Verifikator",
+              status: "Nonaktif",
+            },
+            columns: [
+              { value: "Lukman Hakim", td: "Lukman Hakim" },
+              { value: "Verifikator", td: "Verifikator" },
+              {
+                value: "Nonaktif",
+                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "13",
+            data: {
+              name: "Maya Anggraini",
+              role: "Administrator",
+              status: "Aktif",
+            },
+            columns: [
+              { value: "Maya Anggraini", td: "Maya Anggraini" },
+              { value: "Administrator", td: "Administrator" },
+              {
+                value: "Aktif",
+                td: <Badge colorPalette={"green"}>Aktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "14",
+            data: {
+              name: "Nanda Pratama",
+              role: "Petugas Ukur",
+              status: "Pending",
+            },
+            columns: [
+              { value: "Nanda Pratama", td: "Nanda Pratama" },
+              { value: "Petugas Ukur", td: "Petugas Ukur" },
+              {
+                value: "Pending",
+                td: <Badge colorPalette={"orange"}>Pending</Badge>,
+              },
+            ],
+          },
+          {
+            id: "15",
+            data: {
+              name: "Oki Setiawan",
+              role: "Validator",
+              status: "Nonaktif",
+            },
+            columns: [
+              { value: "Oki Setiawan", td: "Oki Setiawan" },
+              { value: "Validator", td: "Validator" },
+              {
+                value: "Nonaktif",
+                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "16",
+            data: { name: "Putri Rahayu", role: "Surveyor", status: "Aktif" },
+            columns: [
+              { value: "Putri Rahayu", td: "Putri Rahayu" },
+              { value: "Surveyor", td: "Surveyor" },
+              {
+                value: "Aktif",
+                td: <Badge colorPalette={"green"}>Aktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "17",
+            data: {
+              name: "Qori Fadilah",
+              role: "Verifikator",
+              status: "Pending",
+            },
+            columns: [
+              { value: "Qori Fadilah", td: "Qori Fadilah" },
+              { value: "Verifikator", td: "Verifikator" },
+              {
+                value: "Pending",
+                td: <Badge colorPalette={"orange"}>Pending</Badge>,
+              },
+            ],
+          },
+          {
+            id: "18",
+            data: {
+              name: "Rian Hidayat",
+              role: "Administrator",
+              status: "Nonaktif",
+            },
+            columns: [
+              { value: "Rian Hidayat", td: "Rian Hidayat" },
+              { value: "Administrator", td: "Administrator" },
+              {
+                value: "Nonaktif",
+                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "19",
+            data: {
+              name: "Siti Nurhaliza",
+              role: "Petugas Ukur",
+              status: "Aktif",
+            },
+            columns: [
+              { value: "Siti Nurhaliza", td: "Siti Nurhaliza" },
+              { value: "Petugas Ukur", td: "Petugas Ukur" },
+              {
+                value: "Aktif",
+                td: <Badge colorPalette={"green"}>Aktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "20",
+            data: {
+              name: "Teguh Wibowo",
+              role: "Validator",
+              status: "Pending",
+            },
+            columns: [
+              { value: "Teguh Wibowo", td: "Teguh Wibowo" },
+              { value: "Validator", td: "Validator" },
+              {
+                value: "Pending",
+                td: <Badge colorPalette={"orange"}>Pending</Badge>,
+              },
+            ],
+          },
+          {
+            id: "21",
+            data: { name: "Umar Said", role: "Surveyor", status: "Nonaktif" },
+            columns: [
+              { value: "Umar Said", td: "Umar Said" },
+              { value: "Surveyor", td: "Surveyor" },
+              {
+                value: "Nonaktif",
+                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "22",
+            data: {
+              name: "Vina Panduwinata",
+              role: "Verifikator",
+              status: "Aktif",
+            },
+            columns: [
+              { value: "Vina Panduwinata", td: "Vina Panduwinata" },
+              { value: "Verifikator", td: "Verifikator" },
+              {
+                value: "Aktif",
+                td: <Badge colorPalette={"green"}>Aktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "23",
+            data: {
+              name: "Wahyu Nugroho",
+              role: "Administrator",
+              status: "Pending",
+            },
+            columns: [
+              { value: "Wahyu Nugroho", td: "Wahyu Nugroho" },
+              { value: "Administrator", td: "Administrator" },
+              {
+                value: "Pending",
+                td: <Badge colorPalette={"orange"}>Pending</Badge>,
+              },
+            ],
+          },
+          {
+            id: "24",
+            data: {
+              name: "Xavier Pratama",
+              role: "Petugas Ukur",
+              status: "Nonaktif",
+            },
+            columns: [
+              { value: "Xavier Pratama", td: "Xavier Pratama" },
+              { value: "Petugas Ukur", td: "Petugas Ukur" },
+              {
+                value: "Nonaktif",
+                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "25",
+            data: { name: "Yusuf Mansur", role: "Validator", status: "Aktif" },
+            columns: [
+              { value: "Yusuf Mansur", td: "Yusuf Mansur" },
+              { value: "Validator", td: "Validator" },
+              {
+                value: "Aktif",
+                td: <Badge colorPalette={"green"}>Aktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "26",
+            data: {
+              name: "Zainal Arifin",
+              role: "Surveyor",
+              status: "Pending",
+            },
+            columns: [
+              { value: "Zainal Arifin", td: "Zainal Arifin" },
+              { value: "Surveyor", td: "Surveyor" },
+              {
+                value: "Pending",
+                td: <Badge colorPalette={"orange"}>Pending</Badge>,
+              },
+            ],
+          },
+          {
+            id: "27",
+            data: {
+              name: "Agus Setiawan",
+              role: "Verifikator",
+              status: "Nonaktif",
+            },
+            columns: [
+              { value: "Agus Setiawan", td: "Agus Setiawan" },
+              { value: "Verifikator", td: "Verifikator" },
+              {
+                value: "Nonaktif",
+                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "28",
+            data: {
+              name: "Bayu Wicaksono",
+              role: "Administrator",
+              status: "Aktif",
+            },
+            columns: [
+              { value: "Bayu Wicaksono", td: "Bayu Wicaksono" },
+              { value: "Administrator", td: "Administrator" },
+              {
+                value: "Aktif",
+                td: <Badge colorPalette={"green"}>Aktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "29",
+            data: {
+              name: "Cindy Claudia",
+              role: "Petugas Ukur",
+              status: "Pending",
+            },
+            columns: [
+              { value: "Cindy Claudia", td: "Cindy Claudia" },
+              { value: "Petugas Ukur", td: "Petugas Ukur" },
+              {
+                value: "Pending",
+                td: <Badge colorPalette={"orange"}>Pending</Badge>,
+              },
+            ],
+          },
+          {
+            id: "30",
+            data: {
+              name: "Doni Salmanan",
+              role: "Validator",
+              status: "Nonaktif",
+            },
+            columns: [
+              { value: "Doni Salmanan", td: "Doni Salmanan" },
+              { value: "Validator", td: "Validator" },
+              {
+                value: "Nonaktif",
+                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "31",
+            data: {
+              name: "Endang Suherman",
+              role: "Surveyor",
+              status: "Aktif",
+            },
+            columns: [
+              { value: "Endang Suherman", td: "Endang Suherman" },
+              { value: "Surveyor", td: "Surveyor" },
+              {
+                value: "Aktif",
+                td: <Badge colorPalette={"green"}>Aktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "32",
+            data: {
+              name: "Firman Utina",
+              role: "Verifikator",
+              status: "Pending",
+            },
+            columns: [
+              { value: "Firman Utina", td: "Firman Utina" },
+              { value: "Verifikator", td: "Verifikator" },
+              {
+                value: "Pending",
+                td: <Badge colorPalette={"orange"}>Pending</Badge>,
+              },
+            ],
+          },
+          {
+            id: "33",
+            data: {
+              name: "Guntur Triyoga",
+              role: "Administrator",
+              status: "Nonaktif",
+            },
+            columns: [
+              { value: "Guntur Triyoga", td: "Guntur Triyoga" },
+              { value: "Administrator", td: "Administrator" },
+              {
+                value: "Nonaktif",
+                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "34",
+            data: {
+              name: "Hesti Purwadinata",
+              role: "Petugas Ukur",
+              status: "Aktif",
+            },
+            columns: [
+              { value: "Hesti Purwadinata", td: "Hesti Purwadinata" },
+              { value: "Petugas Ukur", td: "Petugas Ukur" },
+              {
+                value: "Aktif",
+                td: <Badge colorPalette={"green"}>Aktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "35",
+            data: {
+              name: "Iman Santoso",
+              role: "Validator",
+              status: "Pending",
+            },
+            columns: [
+              { value: "Iman Santoso", td: "Iman Santoso" },
+              { value: "Validator", td: "Validator" },
+              {
+                value: "Pending",
+                td: <Badge colorPalette={"orange"}>Pending</Badge>,
+              },
+            ],
+          },
+          {
+            id: "36",
+            data: { name: "Julia Perez", role: "Surveyor", status: "Nonaktif" },
+            columns: [
+              { value: "Julia Perez", td: "Julia Perez" },
+              { value: "Surveyor", td: "Surveyor" },
+              {
+                value: "Nonaktif",
+                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "37",
+            data: {
+              name: "Kevin Sanjaya",
+              role: "Verifikator",
+              status: "Aktif",
+            },
+            columns: [
+              { value: "Kevin Sanjaya", td: "Kevin Sanjaya" },
+              { value: "Verifikator", td: "Verifikator" },
+              {
+                value: "Aktif",
+                td: <Badge colorPalette={"green"}>Aktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "38",
+            data: {
+              name: "Lilis Karlina",
+              role: "Administrator",
+              status: "Pending",
+            },
+            columns: [
+              { value: "Lilis Karlina", td: "Lilis Karlina" },
+              { value: "Administrator", td: "Administrator" },
+              {
+                value: "Pending",
+                td: <Badge colorPalette={"orange"}>Pending</Badge>,
+              },
+            ],
+          },
+          {
+            id: "39",
+            data: {
+              name: "Mirza Ghulam",
+              role: "Petugas Ukur",
+              status: "Nonaktif",
+            },
+            columns: [
+              { value: "Mirza Ghulam", td: "Mirza Ghulam" },
+              { value: "Petugas Ukur", td: "Petugas Ukur" },
+              {
+                value: "Nonaktif",
+                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "40",
+            data: { name: "Nadia Vega", role: "Validator", status: "Aktif" },
+            columns: [
+              { value: "Nadia Vega", td: "Nadia Vega" },
+              { value: "Validator", td: "Validator" },
+              {
+                value: "Aktif",
+                td: <Badge colorPalette={"green"}>Aktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "41",
+            data: {
+              name: "Onky Alexander",
+              role: "Surveyor",
+              status: "Pending",
+            },
+            columns: [
+              { value: "Onky Alexander", td: "Onky Alexander" },
+              { value: "Surveyor", td: "Surveyor" },
+              {
+                value: "Pending",
+                td: <Badge colorPalette={"orange"}>Pending</Badge>,
+              },
+            ],
+          },
+          {
+            id: "42",
+            data: {
+              name: "Panji Trihatmodjo",
+              role: "Verifikator",
+              status: "Nonaktif",
+            },
+            columns: [
+              { value: "Panji Trihatmodjo", td: "Panji Trihatmodjo" },
+              { value: "Verifikator", td: "Verifikator" },
+              {
+                value: "Nonaktif",
+                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "43",
+            data: {
+              name: "Queen Latifah",
+              role: "Administrator",
+              status: "Aktif",
+            },
+            columns: [
+              { value: "Queen Latifah", td: "Queen Latifah" },
+              { value: "Administrator", td: "Administrator" },
+              {
+                value: "Aktif",
+                td: <Badge colorPalette={"green"}>Aktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "44",
+            data: {
+              name: "Raffi Ahmad",
+              role: "Petugas Ukur",
+              status: "Pending",
+            },
+            columns: [
+              { value: "Raffi Ahmad", td: "Raffi Ahmad" },
+              { value: "Petugas Ukur", td: "Petugas Ukur" },
+              {
+                value: "Pending",
+                td: <Badge colorPalette={"orange"}>Pending</Badge>,
+              },
+            ],
+          },
+          {
+            id: "45",
+            data: {
+              name: "Sule Prikitiew",
+              role: "Validator",
+              status: "Nonaktif",
+            },
+            columns: [
+              { value: "Sule Prikitiew", td: "Sule Prikitiew" },
+              { value: "Validator", td: "Validator" },
+              {
+                value: "Nonaktif",
+                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "46",
+            data: { name: "Taufik Hidayat", role: "Surveyor", status: "Aktif" },
+            columns: [
+              { value: "Taufik Hidayat", td: "Taufik Hidayat" },
+              { value: "Surveyor", td: "Surveyor" },
+              {
+                value: "Aktif",
+                td: <Badge colorPalette={"green"}>Aktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "47",
+            data: {
+              name: "Uut Permatasari",
+              role: "Verifikator",
+              status: "Pending",
+            },
+            columns: [
+              { value: "Uut Permatasari", td: "Uut Permatasari" },
+              { value: "Verifikator", td: "Verifikator" },
+              {
+                value: "Pending",
+                td: <Badge colorPalette={"orange"}>Pending</Badge>,
+              },
+            ],
+          },
+          {
+            id: "48",
+            data: {
+              name: "Vicky Prasetyo",
+              role: "Administrator",
+              status: "Nonaktif",
+            },
+            columns: [
+              { value: "Vicky Prasetyo", td: "Vicky Prasetyo" },
+              { value: "Administrator", td: "Administrator" },
+              {
+                value: "Nonaktif",
+                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "49",
+            data: {
+              name: "Wulan Guritno",
+              role: "Petugas Ukur",
+              status: "Aktif",
+            },
+            columns: [
+              { value: "Wulan Guritno", td: "Wulan Guritno" },
+              { value: "Petugas Ukur", td: "Petugas Ukur" },
+              {
+                value: "Aktif",
+                td: <Badge colorPalette={"green"}>Aktif</Badge>,
+              },
+            ],
+          },
+          {
+            id: "50",
+            data: {
+              name: "Yayan Ruhian",
+              role: "Validator",
+              status: "Pending",
+            },
+            columns: [
+              { value: "Yayan Ruhian", td: "Yayan Ruhian" },
+              { value: "Validator", td: "Validator" },
+              {
+                value: "Pending",
+                td: <Badge colorPalette={"orange"}>Pending</Badge>,
+              },
+            ],
+          },
+        ];
+
+        const DataTablePlaygroundDemo = ({
+          props,
+          onPropChange,
+        }: {
+          props?: Record<string, unknown>;
+          onPropChange?: (name: string, value: unknown) => void;
+        }) => {
+          // Props
+          const withNumbering =
+            props?.withNumbering !== undefined
+              ? Boolean(props.withNumbering)
+              : true;
+          const withStickyMenu =
+            props?.withStickyMenu !== undefined
+              ? Boolean(props.withStickyMenu)
+              : false;
+          const canBatchSelect =
+            props?.canBatchSelect !== undefined
+              ? Boolean(props.canBatchSelect)
+              : true;
+          const fixedItemHeight =
+            props?.fixedItemHeight !== undefined
+              ? Boolean(props.fixedItemHeight)
+              : true;
+          const rawPage = Number(props?.page) || 1;
+          const page = Math.max(1, rawPage);
+          const pageSize = Math.max(1, Number(props?.pageSize) || 20);
+
+          // Handlers (sync page / pageSize back to playground knobs)
+          const setPage = (nextPage: number) => {
+            const validPage = Math.max(1, nextPage);
+            onPropChange?.("page", validPage);
+          };
+
+          const setPageSize = (nextSize: number) => {
+            onPropChange?.("pageSize", nextSize);
+            onPropChange?.("page", 1);
+          };
+
+          // Pagination Slice
+          const startIndex = (page - 1) * pageSize;
+          const paginatedItems = ALL_DEMO_ITEMS.slice(
+            startIndex,
+            startIndex + pageSize,
+          );
+          const totalPage = Math.ceil(ALL_DEMO_ITEMS.length / pageSize);
+
+          // Derived Values — Single useMemo for DataList Table Pattern
+          const dataList = useMemo(
+            () => ({
+              headers: [
+                { th: "Nama", sortable: true },
+                { th: "Peran", sortable: true },
+                { th: "Status", sortable: false },
+              ] as FormattedTableHeader[],
+              items: paginatedItems,
+              batchActions:
+                [] as DataViewBatchActionsGenerator<TableDemoItem>[],
+              itemActions: [
+                {
+                  key: "view",
+                  label: "Lihat Detail",
+                  icon: EyeIcon,
+                  onClick: (item: TableDemoItem) => {
+                    toast.info(`Melihat data ${item.name}`);
+                  },
+                },
+                {
+                  key: "edit",
+                  label: "Edit Data",
+                  icon: NotePencilIcon,
+                  onClick: (item: TableDemoItem) => {
+                    toast.info(`Mengedit data ${item.name}`);
+                  },
+                },
+                {
+                  key: "delete",
+                  label: "Hapus",
+                  icon: TrashIcon,
+                  colorPalette: "red",
+                  modal: {
+                    triggerComponent: (item: TableDemoItem) => (
+                      <ConfirmationTrigger
+                        modalKey={`docs-table-delete-${item.name}`}
+                        title={"Hapus Data"}
+                        description={`Data ${item.name} akan dihapus secara permanen dan tidak dapat dibatalkan.`}
+                        confirmLabel={"hapus"}
+                        colorPalette={"red"}
+                        onConfirm={() => {
+                          toast.success(`Data ${item.name} berhasil dihapus.`);
+                        }}
+                      />
+                    ),
+                  },
+                },
+              ] as DataViewItemActionsGenerator<TableDemoItem>[],
+            }),
+            [paginatedItems],
+          );
+
+          return (
+            <VStack w={"full"} maxW={"650px"} gap={0} align={"stretch"}>
+              <DataViewTable.Root
+                headers={dataList.headers}
+                items={dataList.items}
+                itemActions={dataList.itemActions}
+                batchActions={dataList.batchActions}
+                withNumbering={withNumbering}
+                withStickyMenu={withStickyMenu}
+                canBatchSelect={canBatchSelect}
+                fixedItemHeight={fixedItemHeight}
+                page={page}
+                pageSize={pageSize}
+              >
+                <DataViewTable.Header />
+                <DataViewTable.Body />
+              </DataViewTable.Root>
+
+              <DataViewFooter
+                currentDataLength={dataList.items.length}
+                totalData={ALL_DEMO_ITEMS.length}
+                totalPage={totalPage}
+                page={page}
+                setPage={setPage}
+                pageSize={pageSize}
+                setPageSize={setPageSize}
               />
-            ),
-          },
-        },
-      ] as DataViewItemActionsGenerator<TableDemoItem>[],
-    }),
-    [paginatedItems],
-  );
-
-  return (
-    <VStack w={"full"} maxW={"650px"} gap={0} align={"stretch"}>
-      <DataViewTable.Root
-        headers={dataList.headers}
-        items={dataList.items}
-        itemActions={dataList.itemActions}
-        batchActions={dataList.batchActions}
-        withNumbering={withNumbering}
-        withStickyMenu={withStickyMenu}
-        canBatchSelect={canBatchSelect}
-        fixedItemHeight={fixedItemHeight}
-        page={page}
-        pageSize={pageSize}
-      >
-        <DataViewTable.Header />
-        <DataViewTable.Body />
-      </DataViewTable.Root>
-
-      <DataViewFooter
-        currentDataLength={dataList.items.length}
-        totalData={ALL_DEMO_ITEMS.length}
-        totalPage={totalPage}
-        page={page}
-        setPage={setPage}
-        pageSize={pageSize}
-        setPageSize={setPageSize}
-      />
-    </VStack>
-  );
-};
-return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
-})(),
+            </VStack>
+          );
+        };
+        return (
+          <DataTablePlaygroundDemo props={props} onPropChange={onPropChange} />
+        );
+      })(),
   },
-
 
   countdown: {
     key: "countdown",
@@ -965,7 +1138,6 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
     },
   },
 
-
   stat_grid: {
     key: "stat_grid",
     title: "StatGrid",
@@ -1025,7 +1197,6 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
       </Box>
     ),
   },
-
 
   timeline: {
     key: "timeline",
@@ -1094,7 +1265,6 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
       </Box>
     ),
   },
-
 
   file_item: {
     key: "file_item",
@@ -1170,7 +1340,6 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
       </Box>
     ),
   },
-
 
   masked_text: {
     key: "masked_text",
@@ -1323,7 +1492,6 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
       readOnly: false,
       canEditStructure: true,
       canEditObjects: true,
-      legendColorBy: "status",
       gridSnapStep: 0.25,
     },
     propsSpec: [
@@ -1348,14 +1516,6 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
         description: "Izinkan taruh, geser, dan hapus object.",
         controlKind: "boolean",
       },
-      {
-        name: "legendColorBy",
-        type: '"status" | "category"',
-        defaultValue: "status",
-        description: "Mode pewarnaan marker & legenda 2D.",
-        controlKind: "select",
-        options: ["status", "category"],
-      },
     ],
     generateCode: (props) => `<FloorplanBuilder
   defaultFloors={SAMPLE_FLOORS}
@@ -1363,1163 +1523,1295 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
   readOnly={${Boolean(props.readOnly)}}
   canEditStructure={${props.canEditStructure !== false}}
   canEditObjects={${props.canEditObjects !== false}}
-  legendColorBy={"${String(props.legendColorBy || "status")}"}
 />`,
     renderPlayground: (props) => {
       const sampleFloors: FloorPlanData[] = [
         {
-          "id": "fl-1",
-          "name": "Bar",
-          "level": 1,
-          "elevationY": 0,
-          "width": 23,
-          "depth": 25,
-          "floorPolygons": [
+          id: "fl-1",
+          name: "Bar",
+          level: 1,
+          elevationY: 0,
+          width: 23,
+          depth: 25,
+          floorPolygons: [
             {
-              "id": "floor-ada9c613",
-              "points": [
+              id: "floor-ada9c613",
+              points: [
                 {
-                  "x": -7,
-                  "z": -8.5
+                  x: -7,
+                  z: -8.5,
                 },
                 {
-                  "x": 7,
-                  "z": -8.5
+                  x: 7,
+                  z: -8.5,
                 },
                 {
-                  "x": 7,
-                  "z": 8.5
+                  x: 7,
+                  z: 8.5,
                 },
                 {
-                  "x": -7,
-                  "z": 8.5
-                }
-              ]
-            }
-          ],
-          "segments": [
-            {
-              "id": "wall-047f4c71",
-              "kind": "wall",
-              "x1": 3,
-              "z1": -6.5,
-              "x2": 7,
-              "z2": -6.5
-            },
-            {
-              "id": "wall-ba0b56b8",
-              "kind": "wall",
-              "x1": 7,
-              "z1": 1.5,
-              "x2": 6,
-              "z2": 1.5
-            },
-            {
-              "id": "wall-1d7c26ef",
-              "kind": "wall",
-              "x1": 6,
-              "z1": 1.5,
-              "x2": 6,
-              "z2": -5.5,
-              "openings": [
-                {
-                  "id": "door-5432fe7f",
-                  "kind": "door",
-                  "offsetRatio": 0.1,
-                  "width": 1
-                }
-              ]
-            },
-            {
-              "id": "wall-afd7fa27",
-              "kind": "wall",
-              "x1": 6,
-              "z1": -5.5,
-              "x2": 3,
-              "z2": -5.5
-            },
-            {
-              "id": "wall-2c902238",
-              "kind": "wall",
-              "x1": 4,
-              "z1": -6.5,
-              "x2": 4,
-              "z2": -8.5,
-              "openings": [
-                {
-                  "id": "door-2294b2e7",
-                  "kind": "door",
-                  "offsetRatio": 0.5,
-                  "width": 1
-                }
-              ]
-            },
-            {
-              "id": "wall-56e931c9",
-              "kind": "wall",
-              "x1": 7,
-              "z1": -8.5,
-              "x2": 7,
-              "z2": 8.5
-            },
-            {
-              "id": "wall-95131ed1",
-              "kind": "wall",
-              "x1": 7,
-              "z1": -8.5,
-              "x2": 4,
-              "z2": -8.5
-            },
-            {
-              "id": "wall-43ed0847",
-              "kind": "wall",
-              "x1": -2,
-              "z1": 8.5,
-              "x2": 7,
-              "z2": 8.5,
-              "openings": [
-                {
-                  "id": "door-dbb8af6f",
-                  "kind": "door",
-                  "offsetRatio": 0.611,
-                  "width": 1
+                  x: -7,
+                  z: 8.5,
                 },
-                {
-                  "id": "door-34a01336",
-                  "kind": "door",
-                  "offsetRatio": 0.5,
-                  "width": 1
-                }
-              ]
-            },
-            {
-              "id": "wall-4e1ec921",
-              "kind": "wall",
-              "x1": 0,
-              "z1": -8.5,
-              "x2": 4,
-              "z2": -8.5
-            },
-            {
-              "id": "wall-fd064452",
-              "kind": "wall",
-              "x1": 0,
-              "z1": -8.5,
-              "x2": -7,
-              "z2": -8.5
-            },
-            {
-              "id": "wall-2a2eab4f",
-              "kind": "wall",
-              "x1": -7,
-              "z1": -8.5,
-              "x2": -7,
-              "z2": 8.5
-            },
-            {
-              "id": "wall-c07c8a3b",
-              "kind": "wall",
-              "x1": -7,
-              "z1": -0.5,
-              "x2": 0,
-              "z2": -0.5,
-              "openings": [
-                {
-                  "id": "door-480f00a2",
-                  "kind": "door",
-                  "offsetRatio": 0.143,
-                  "width": 1
-                }
-              ]
-            },
-            {
-              "id": "wall-06c85396",
-              "kind": "wall",
-              "x1": -7,
-              "z1": 8.5,
-              "x2": -2,
-              "z2": 8.5,
-              "openings": [
-                {
-                  "id": "door-d8163ca6",
-                  "kind": "door",
-                  "offsetRatio": 0.3,
-                  "width": 1
-                },
-                {
-                  "id": "door-b756f334",
-                  "kind": "door",
-                  "offsetRatio": 0.5,
-                  "width": 1
-                }
-              ]
-            },
-            {
-              "id": "wall-9c41e21d",
-              "kind": "wall",
-              "x1": 0,
-              "z1": -7,
-              "x2": 0,
-              "z2": -8.5
-            },
-            {
-              "id": "glass-wall-e835070a",
-              "kind": "glass-wall",
-              "x1": 0,
-              "z1": -1.5,
-              "x2": 0,
-              "z2": -7
-            },
-            {
-              "id": "wall-1598c493",
-              "kind": "wall",
-              "x1": 0,
-              "z1": -1.5,
-              "x2": 0,
-              "z2": 0.5
-            }
-          ],
-          "stairs": [
-            {
-              "id": "stair-6bae8b47",
-              "shape": "stair-l",
-              "x1": 3,
-              "z1": -6,
-              "x2": 6.5,
-              "z2": -2,
-              "points": [
-                {
-                  "x": 3,
-                  "z": -6
-                },
-                {
-                  "x": 6.5,
-                  "z": -6
-                },
-                {
-                  "x": 6.5,
-                  "z": -2
-                }
               ],
-              "width": 1,
-              "elevationStart": 0,
-              "elevationEnd": 3
-            }
+            },
           ],
-          "blocks": [
+          segments: [
             {
-              "id": "blk-e041b1fe",
-              "kind": "block-cube",
-              "x": 6.5,
-              "z": 6.5,
-              "width": 1,
-              "depth": 4,
-              "height": 1,
-              "rotationY": 0,
-              "elevation": 0
+              id: "wall-047f4c71",
+              kind: "wall",
+              x1: 3,
+              z1: -6.5,
+              x2: 7,
+              z2: -6.5,
             },
             {
-              "id": "blk-ca649395",
-              "kind": "block-cube",
-              "x": 4.5,
-              "z": 7,
-              "width": 1,
-              "depth": 3,
-              "height": 1,
-              "rotationY": 0
+              id: "wall-ba0b56b8",
+              kind: "wall",
+              x1: 7,
+              z1: 1.5,
+              x2: 6,
+              z2: 1.5,
             },
             {
-              "id": "blk-ce3e766f",
-              "kind": "block-cube",
-              "x": 4.5,
-              "z": 4.5,
-              "width": 1,
-              "depth": 2,
-              "height": 1.3,
-              "rotationY": 0
+              id: "wall-1d7c26ef",
+              kind: "wall",
+              x1: 6,
+              z1: 1.5,
+              x2: 6,
+              z2: -5.5,
+              openings: [
+                {
+                  id: "door-5432fe7f",
+                  kind: "door",
+                  offsetRatio: 0.1,
+                  width: 1,
+                },
+              ],
             },
             {
-              "id": "blk-80f852f9",
-              "kind": "block-cube",
-              "x": 6.5,
-              "z": 4,
-              "width": 1,
-              "depth": 1,
-              "height": 2.1,
-              "rotationY": 0
+              id: "wall-afd7fa27",
+              kind: "wall",
+              x1: 6,
+              z1: -5.5,
+              x2: 3,
+              z2: -5.5,
             },
             {
-              "id": "blk-afe05de3",
-              "kind": "block-cube",
-              "x": 6.75,
-              "z": 2.5,
-              "width": 0.5,
-              "depth": 2,
-              "height": 3,
-              "rotationY": 0
+              id: "wall-2c902238",
+              kind: "wall",
+              x1: 4,
+              z1: -6.5,
+              x2: 4,
+              z2: -8.5,
+              openings: [
+                {
+                  id: "door-2294b2e7",
+                  kind: "door",
+                  offsetRatio: 0.5,
+                  width: 1,
+                },
+              ],
             },
             {
-              "id": "blk-39224a96",
-              "kind": "block-cylinder",
-              "x": 4,
-              "z": -1.5,
-              "width": 1,
-              "depth": 1,
-              "height": 1,
-              "rotationY": 0
+              id: "wall-56e931c9",
+              kind: "wall",
+              x1: 7,
+              z1: -8.5,
+              x2: 7,
+              z2: 8.5,
             },
             {
-              "id": "blk-6aaf66f5",
-              "kind": "block-cylinder",
-              "x": 4,
-              "z": -3.5,
-              "width": 1,
-              "depth": 1,
-              "height": 1,
-              "rotationY": 0
+              id: "wall-95131ed1",
+              kind: "wall",
+              x1: 7,
+              z1: -8.5,
+              x2: 4,
+              z2: -8.5,
             },
             {
-              "id": "blk-7c4f4a67",
-              "kind": "block-cylinder",
-              "x": 3,
-              "z": 1.75,
-              "width": 3,
-              "depth": 1.5,
-              "height": 1,
-              "rotationY": 0
+              id: "wall-43ed0847",
+              kind: "wall",
+              x1: -2,
+              z1: 8.5,
+              x2: 7,
+              z2: 8.5,
+              openings: [
+                {
+                  id: "door-dbb8af6f",
+                  kind: "door",
+                  offsetRatio: 0.611,
+                  width: 1,
+                },
+                {
+                  id: "door-34a01336",
+                  kind: "door",
+                  offsetRatio: 0.5,
+                  width: 1,
+                },
+              ],
             },
             {
-              "id": "blk-234c849a",
-              "kind": "block-cube",
-              "x": 0,
-              "z": 3.5,
-              "width": 1,
-              "depth": 3,
-              "height": 0.5,
-              "rotationY": 0
+              id: "wall-4e1ec921",
+              kind: "wall",
+              x1: 0,
+              z1: -8.5,
+              x2: 4,
+              z2: -8.5,
             },
             {
-              "id": "blk-780bb4dc",
-              "kind": "block-cube",
-              "x": 5.75,
-              "z": -2.75,
-              "width": 0.5,
-              "depth": 5.5,
-              "height": 3,
-              "rotationY": 0
+              id: "wall-fd064452",
+              kind: "wall",
+              x1: 0,
+              z1: -8.5,
+              x2: -7,
+              z2: -8.5,
             },
             {
-              "id": "blk-b048f6b3",
-              "kind": "block-cube",
-              "x": -0.5,
-              "z": 0.25,
-              "width": 1,
-              "depth": 0.5,
-              "height": 1,
-              "rotationY": 0
+              id: "wall-2a2eab4f",
+              kind: "wall",
+              x1: -7,
+              z1: -8.5,
+              x2: -7,
+              z2: 8.5,
             },
             {
-              "id": "blk-6cbb86d5",
-              "kind": "block-cylinder",
-              "x": -2.5,
-              "z": 6,
-              "width": 1,
-              "depth": 1,
-              "height": 1,
-              "rotationY": 0
+              id: "wall-c07c8a3b",
+              kind: "wall",
+              x1: -7,
+              z1: -0.5,
+              x2: 0,
+              z2: -0.5,
+              openings: [
+                {
+                  id: "door-480f00a2",
+                  kind: "door",
+                  offsetRatio: 0.143,
+                  width: 1,
+                },
+              ],
             },
             {
-              "id": "blk-58d48b0c",
-              "kind": "block-cylinder",
-              "x": -4.5,
-              "z": 3.5,
-              "width": 1,
-              "depth": 1,
-              "height": 1,
-              "rotationY": 0
+              id: "wall-06c85396",
+              kind: "wall",
+              x1: -7,
+              z1: 8.5,
+              x2: -2,
+              z2: 8.5,
+              openings: [
+                {
+                  id: "door-d8163ca6",
+                  kind: "door",
+                  offsetRatio: 0.3,
+                  width: 1,
+                },
+                {
+                  id: "door-b756f334",
+                  kind: "door",
+                  offsetRatio: 0.5,
+                  width: 1,
+                },
+              ],
             },
             {
-              "id": "blk-a38c78fe",
-              "kind": "block-cylinder",
-              "x": -2.5,
-              "z": 3.5,
-              "width": 1,
-              "depth": 1,
-              "height": 1,
-              "rotationY": 0
+              id: "wall-9c41e21d",
+              kind: "wall",
+              x1: 0,
+              z1: -7,
+              x2: 0,
+              z2: -8.5,
             },
             {
-              "id": "blk-2215a632",
-              "kind": "block-ramp",
-              "x": -4.5,
-              "z": -4.25,
-              "width": 1.5,
-              "depth": 1,
-              "height": 1,
-              "rotationY": 1.5707963267948966
+              id: "glass-wall-e835070a",
+              kind: "glass-wall",
+              x1: 0,
+              z1: -1.5,
+              x2: 0,
+              z2: -7,
             },
             {
-              "id": "blk-8020f833",
-              "kind": "block-cube",
-              "x": -4.5,
-              "z": -6,
-              "width": 1,
-              "depth": 2,
-              "height": 1,
-              "rotationY": 0
+              id: "wall-1598c493",
+              kind: "wall",
+              x1: 0,
+              z1: -1.5,
+              x2: 0,
+              z2: 0.5,
+            },
+          ],
+          stairs: [
+            {
+              id: "stair-6bae8b47",
+              shape: "stair-l",
+              x1: 3,
+              z1: -6,
+              x2: 6.5,
+              z2: -2,
+              points: [
+                {
+                  x: 3,
+                  z: -6,
+                },
+                {
+                  x: 6.5,
+                  z: -6,
+                },
+                {
+                  x: 6.5,
+                  z: -2,
+                },
+              ],
+              width: 1,
+              elevationStart: 0,
+              elevationEnd: 3,
+            },
+          ],
+          blocks: [
+            {
+              id: "blk-e041b1fe",
+              kind: "block-cube",
+              x: 6.5,
+              z: 6.5,
+              width: 1,
+              depth: 4,
+              height: 1,
+              rotationY: 0,
+              elevation: 0,
             },
             {
-              "id": "blk-987b671d",
-              "kind": "block-cube",
-              "x": -2.5,
-              "z": -6,
-              "width": 1,
-              "depth": 2,
-              "height": 1,
-              "rotationY": 0
+              id: "blk-ca649395",
+              kind: "block-cube",
+              x: 4.5,
+              z: 7,
+              width: 1,
+              depth: 3,
+              height: 1,
+              rotationY: 0,
             },
             {
-              "id": "blk-fcc63e42",
-              "kind": "block-ramp",
-              "x": -2.5,
-              "z": -4.25,
-              "width": 1.5,
-              "depth": 1,
-              "height": 1,
-              "rotationY": 1.5707963267948966
+              id: "blk-ce3e766f",
+              kind: "block-cube",
+              x: 4.5,
+              z: 4.5,
+              width: 1,
+              depth: 2,
+              height: 1.3,
+              rotationY: 0,
             },
             {
-              "id": "blk-ad8e030a",
-              "kind": "block-cylinder",
-              "x": 6.5,
-              "z": -8.125,
-              "width": 1,
-              "depth": 0.75,
-              "height": 1,
-              "rotationY": 0
+              id: "blk-80f852f9",
+              kind: "block-cube",
+              x: 6.5,
+              z: 4,
+              width: 1,
+              depth: 1,
+              height: 2.1,
+              rotationY: 0,
             },
             {
-              "id": "blk-567a4a93",
-              "kind": "block-cube",
-              "x": 6.5,
-              "z": -7,
-              "width": 1,
-              "depth": 1,
-              "height": 1,
-              "rotationY": 0
+              id: "blk-afe05de3",
+              kind: "block-cube",
+              x: 6.75,
+              z: 2.5,
+              width: 0.5,
+              depth: 2,
+              height: 3,
+              rotationY: 0,
             },
             {
-              "id": "blk-afe19a3b",
-              "kind": "block-cube",
-              "x": 6.5,
-              "z": 6,
-              "width": 1,
-              "depth": 5,
-              "height": 1,
-              "rotationY": 0,
-              "elevation": 2
-            }
-          ]
+              id: "blk-39224a96",
+              kind: "block-cylinder",
+              x: 4,
+              z: -1.5,
+              width: 1,
+              depth: 1,
+              height: 1,
+              rotationY: 0,
+            },
+            {
+              id: "blk-6aaf66f5",
+              kind: "block-cylinder",
+              x: 4,
+              z: -3.5,
+              width: 1,
+              depth: 1,
+              height: 1,
+              rotationY: 0,
+            },
+            {
+              id: "blk-7c4f4a67",
+              kind: "block-cylinder",
+              x: 3,
+              z: 1.75,
+              width: 3,
+              depth: 1.5,
+              height: 1,
+              rotationY: 0,
+            },
+            {
+              id: "blk-234c849a",
+              kind: "block-cube",
+              x: 0,
+              z: 3.5,
+              width: 1,
+              depth: 3,
+              height: 0.5,
+              rotationY: 0,
+            },
+            {
+              id: "blk-780bb4dc",
+              kind: "block-cube",
+              x: 5.75,
+              z: -2.75,
+              width: 0.5,
+              depth: 5.5,
+              height: 3,
+              rotationY: 0,
+            },
+            {
+              id: "blk-b048f6b3",
+              kind: "block-cube",
+              x: -0.5,
+              z: 0.25,
+              width: 1,
+              depth: 0.5,
+              height: 1,
+              rotationY: 0,
+            },
+            {
+              id: "blk-6cbb86d5",
+              kind: "block-cylinder",
+              x: -2.5,
+              z: 6,
+              width: 1,
+              depth: 1,
+              height: 1,
+              rotationY: 0,
+            },
+            {
+              id: "blk-58d48b0c",
+              kind: "block-cylinder",
+              x: -4.5,
+              z: 3.5,
+              width: 1,
+              depth: 1,
+              height: 1,
+              rotationY: 0,
+            },
+            {
+              id: "blk-a38c78fe",
+              kind: "block-cylinder",
+              x: -2.5,
+              z: 3.5,
+              width: 1,
+              depth: 1,
+              height: 1,
+              rotationY: 0,
+            },
+            {
+              id: "blk-2215a632",
+              kind: "block-ramp",
+              x: -4.5,
+              z: -3.25,
+              width: 1.5,
+              depth: 1,
+              height: 1,
+              rotationY: 1.5707963267948966,
+            },
+            {
+              id: "blk-8020f833",
+              kind: "block-cube",
+              x: -4.5,
+              z: -5,
+              width: 1,
+              depth: 2,
+              height: 1,
+              rotationY: 0,
+            },
+            {
+              id: "blk-987b671d",
+              kind: "block-cube",
+              x: -2.5,
+              z: -5,
+              width: 1,
+              depth: 2,
+              height: 1,
+              rotationY: 0,
+            },
+            {
+              id: "blk-fcc63e42",
+              kind: "block-ramp",
+              x: -2.5,
+              z: -3.25,
+              width: 1.5,
+              depth: 1,
+              height: 1,
+              rotationY: 1.5707963267948966,
+            },
+            {
+              id: "blk-ad8e030a",
+              kind: "block-cylinder",
+              x: 6.5,
+              z: -8.125,
+              width: 1,
+              depth: 0.75,
+              height: 1,
+              rotationY: 0,
+            },
+            {
+              id: "blk-567a4a93",
+              kind: "block-cube",
+              x: 6.5,
+              z: -7,
+              width: 1,
+              depth: 1,
+              height: 1,
+              rotationY: 0,
+            },
+            {
+              id: "blk-afe19a3b",
+              kind: "block-cube",
+              x: 6.5,
+              z: 6,
+              width: 1,
+              depth: 5,
+              height: 1,
+              rotationY: 0,
+              elevation: 2,
+            },
+          ],
         },
         {
-          "id": "fl-79f4f485",
-          "level": 2,
-          "name": "Folkafe",
-          "elevationY": 3,
-          "width": 23,
-          "depth": 25,
-          "segments": [
+          id: "fl-79f4f485",
+          level: 2,
+          name: "Folkafe",
+          elevationY: 3,
+          width: 23,
+          depth: 25,
+          segments: [
             {
-              "id": "wall-6e0ad2f1",
-              "kind": "wall",
-              "x1": 7,
-              "z1": -6,
-              "x2": 7,
-              "z2": 8.5,
-              "openings": []
+              id: "wall-6e0ad2f1",
+              kind: "wall",
+              x1: 7,
+              z1: -6,
+              x2: 7,
+              z2: 8.5,
+              openings: [],
             },
             {
-              "id": "wall-9a0d67b7",
-              "kind": "wall",
-              "x1": 6.75,
-              "z1": 4,
-              "x2": -1,
-              "z2": 4,
-              "openings": [
+              id: "wall-9a0d67b7",
+              kind: "wall",
+              x1: 6.75,
+              z1: 4,
+              x2: -1,
+              z2: 4,
+              openings: [
                 {
-                  "id": "door-5198f6eb",
-                  "kind": "door",
-                  "offsetRatio": 0.129,
-                  "width": 1
+                  id: "door-5198f6eb",
+                  kind: "door",
+                  offsetRatio: 0.129,
+                  width: 1,
                 },
                 {
-                  "id": "window-3b53010f",
-                  "kind": "window",
-                  "offsetRatio": 0.581,
-                  "width": 5
-                }
-              ]
-            },
-            {
-              "id": "wall-4aece679",
-              "kind": "wall",
-              "x1": -1,
-              "z1": 4,
-              "x2": -1,
-              "z2": 8.5
-            },
-            {
-              "id": "wall-7fad464b",
-              "kind": "wall",
-              "x1": -7,
-              "z1": 8.5,
-              "x2": -7,
-              "z2": -8.5
-            },
-            {
-              "id": "wall-a6c8388f",
-              "kind": "wall",
-              "x1": 7,
-              "z1": -6,
-              "x2": 7,
-              "z2": -8.5
-            },
-            {
-              "id": "fence-9e27284d",
-              "kind": "fence",
-              "x1": -1,
-              "z1": 8.5,
-              "x2": 7,
-              "z2": 8.5
-            },
-            {
-              "id": "wall-c801316e",
-              "kind": "wall",
-              "x1": -1,
-              "z1": 4,
-              "x2": -1,
-              "z2": 2
-            },
-            {
-              "id": "wall-70a7802e",
-              "kind": "wall",
-              "x1": -5,
-              "z1": -8.5,
-              "x2": -7,
-              "z2": -8.5
-            },
-            {
-              "id": "wall-d1aac66d",
-              "kind": "wall",
-              "x1": 6,
-              "z1": -5.5,
-              "x2": 6,
-              "z2": -2
-            },
-            {
-              "id": "wall-1c4cf4dc",
-              "kind": "wall",
-              "x1": 6,
-              "z1": -5.5,
-              "x2": 3,
-              "z2": -5.5
-            },
-            {
-              "id": "wall-b8800384",
-              "kind": "wall",
-              "x1": 3,
-              "z1": -6.5,
-              "x2": 3,
-              "z2": -5.5,
-              "openings": [
-                {
-                  "id": "door-940d6fc0",
-                  "kind": "door",
-                  "offsetRatio": 0.5,
-                  "width": 1
-                }
-              ]
-            },
-            {
-              "id": "wall-d3c444c1",
-              "kind": "wall",
-              "x1": 3,
-              "z1": -6.5,
-              "x2": 7,
-              "z2": -6.5
-            },
-            {
-              "id": "wall-8fdca2ea",
-              "kind": "wall",
-              "x1": 4,
-              "z1": -6.5,
-              "x2": 4,
-              "z2": -8.5,
-              "openings": [
-                {
-                  "id": "door-d6a800dd",
-                  "kind": "door",
-                  "offsetRatio": 0.5,
-                  "width": 1
-                }
-              ]
-            },
-            {
-              "id": "wall-d6c19e79",
-              "kind": "wall",
-              "x1": 4,
-              "z1": -8.5,
-              "x2": 7,
-              "z2": -8.5
-            },
-            {
-              "id": "glass-wall-107ea1b7",
-              "kind": "glass-wall",
-              "x1": -7,
-              "z1": 8.5,
-              "x2": -2.5,
-              "z2": 10.5
-            },
-            {
-              "id": "glass-wall-e7ff1022",
-              "kind": "glass-wall",
-              "x1": -2.5,
-              "z1": 10.5,
-              "x2": -1,
-              "z2": 8.5
-            },
-            {
-              "id": "wall-289c1c7e",
-              "kind": "wall",
-              "x1": 4,
-              "z1": -8.5,
-              "x2": -5.25,
-              "z2": -8.5
-            },
-            {
-              "id": "wall-90265839",
-              "kind": "wall",
-              "x1": 0,
-              "z1": -8.25,
-              "x2": 0,
-              "z2": -5
-            },
-            {
-              "id": "wall-103a150c",
-              "kind": "wall",
-              "x1": 0,
-              "z1": -5,
-              "x2": -5,
-              "z2": -5
-            },
-            {
-              "id": "wall-ae27c96d",
-              "kind": "wall",
-              "x1": -5,
-              "z1": -5,
-              "x2": -5,
-              "z2": 0
-            },
-            {
-              "id": "wall-87613c3f",
-              "kind": "wall",
-              "x1": -5,
-              "z1": 0,
-              "x2": -7,
-              "z2": 0
-            }
-          ],
-          "stairs": [
-            {
-              "id": "stair-9c2ed335",
-              "shape": "stair-l",
-              "x1": 3.5,
-              "z1": -6,
-              "x2": 6.5,
-              "z2": -2,
-              "points": [
-                {
-                  "x": 3.5,
-                  "z": -6
+                  id: "window-3b53010f",
+                  kind: "window",
+                  offsetRatio: 0.581,
+                  width: 5,
                 },
-                {
-                  "x": 6.5,
-                  "z": -6
-                },
-                {
-                  "x": 6.5,
-                  "z": -2
-                }
               ],
-              "width": 1,
-              "elevationStart": 3,
-              "elevationEnd": 6
-            }
+            },
+            {
+              id: "wall-4aece679",
+              kind: "wall",
+              x1: -1,
+              z1: 4,
+              x2: -1,
+              z2: 8.5,
+            },
+            {
+              id: "wall-7fad464b",
+              kind: "wall",
+              x1: -7,
+              z1: 8.5,
+              x2: -7,
+              z2: -8.5,
+            },
+            {
+              id: "wall-a6c8388f",
+              kind: "wall",
+              x1: 7,
+              z1: -6,
+              x2: 7,
+              z2: -8.5,
+            },
+            {
+              id: "fence-9e27284d",
+              kind: "fence",
+              x1: -1,
+              z1: 8.5,
+              x2: 7,
+              z2: 8.5,
+            },
+            {
+              id: "wall-c801316e",
+              kind: "wall",
+              x1: -1,
+              z1: 4,
+              x2: -1,
+              z2: 2,
+            },
+            {
+              id: "wall-70a7802e",
+              kind: "wall",
+              x1: -5,
+              z1: -8.5,
+              x2: -7,
+              z2: -8.5,
+            },
+            {
+              id: "wall-d1aac66d",
+              kind: "wall",
+              x1: 6,
+              z1: -5.5,
+              x2: 6,
+              z2: -2,
+            },
+            {
+              id: "wall-1c4cf4dc",
+              kind: "wall",
+              x1: 6,
+              z1: -5.5,
+              x2: 3,
+              z2: -5.5,
+            },
+            {
+              id: "wall-b8800384",
+              kind: "wall",
+              x1: 3,
+              z1: -6.5,
+              x2: 3,
+              z2: -5.5,
+              openings: [
+                {
+                  id: "door-940d6fc0",
+                  kind: "door",
+                  offsetRatio: 0.5,
+                  width: 1,
+                },
+              ],
+            },
+            {
+              id: "wall-d3c444c1",
+              kind: "wall",
+              x1: 3,
+              z1: -6.5,
+              x2: 7,
+              z2: -6.5,
+            },
+            {
+              id: "wall-8fdca2ea",
+              kind: "wall",
+              x1: 4,
+              z1: -6.5,
+              x2: 4,
+              z2: -8.5,
+              openings: [
+                {
+                  id: "door-d6a800dd",
+                  kind: "door",
+                  offsetRatio: 0.5,
+                  width: 1,
+                },
+              ],
+            },
+            {
+              id: "wall-d6c19e79",
+              kind: "wall",
+              x1: 4,
+              z1: -8.5,
+              x2: 7,
+              z2: -8.5,
+            },
+            {
+              id: "glass-wall-107ea1b7",
+              kind: "glass-wall",
+              x1: -7,
+              z1: 8.5,
+              x2: -2.5,
+              z2: 10.5,
+            },
+            {
+              id: "glass-wall-e7ff1022",
+              kind: "glass-wall",
+              x1: -2.5,
+              z1: 10.5,
+              x2: -1,
+              z2: 8.5,
+            },
+            {
+              id: "wall-289c1c7e",
+              kind: "wall",
+              x1: 4,
+              z1: -8.5,
+              x2: -5.25,
+              z2: -8.5,
+            },
+            {
+              id: "wall-90265839",
+              kind: "wall",
+              x1: 0,
+              z1: -8.25,
+              x2: 0,
+              z2: -5,
+            },
+            {
+              id: "wall-103a150c",
+              kind: "wall",
+              x1: 0,
+              z1: -5,
+              x2: -5,
+              z2: -5,
+            },
+            {
+              id: "wall-ae27c96d",
+              kind: "wall",
+              x1: -5,
+              z1: -5,
+              x2: -5,
+              z2: 0,
+            },
+            {
+              id: "wall-87613c3f",
+              kind: "wall",
+              x1: -5,
+              z1: 0,
+              x2: -7,
+              z2: 0,
+            },
           ],
-          "zones": [],
-          "floorPolygons": [
+          stairs: [
             {
-              "id": "floor-177a30c4",
-              "points": [
+              id: "stair-9c2ed335",
+              shape: "stair-l",
+              x1: 3.5,
+              z1: -6,
+              x2: 6.5,
+              z2: -2,
+              points: [
                 {
-                  "x": -7,
-                  "z": -8.5
+                  x: 3.5,
+                  z: -6,
                 },
                 {
-                  "x": 7,
-                  "z": -8.5
+                  x: 6.5,
+                  z: -6,
                 },
                 {
-                  "x": 7,
-                  "z": 8.5
+                  x: 6.5,
+                  z: -2,
                 },
-                {
-                  "x": -1,
-                  "z": 8.5
-                },
-                {
-                  "x": -2.5,
-                  "z": 10.5
-                },
-                {
-                  "x": -7,
-                  "z": 8.5
-                }
-              ]
-            }
+              ],
+              width: 1,
+              elevationStart: 3,
+              elevationEnd: 6,
+            },
+            {
+              id: "stair-a916de08",
+              shape: "stair",
+              x1: -6.5,
+              z1: -5.5,
+              x2: -6.5,
+              z2: 0,
+              width: 1,
+              elevationStart: 3,
+              elevationEnd: 6,
+            },
           ],
-          "blocks": [
+          zones: [],
+          floorPolygons: [
             {
-              "id": "blk-b8bace33",
-              "kind": "block-cube",
-              "x": 3,
-              "z": 8.25,
-              "width": 8,
-              "depth": 0.5,
-              "height": 0.2,
-              "rotationY": 0
+              id: "floor-177a30c4",
+              points: [
+                {
+                  x: -7,
+                  z: -8.5,
+                },
+                {
+                  x: 7,
+                  z: -8.5,
+                },
+                {
+                  x: 7,
+                  z: 8.5,
+                },
+                {
+                  x: -1,
+                  z: 8.5,
+                },
+                {
+                  x: -2.5,
+                  z: 10.5,
+                },
+                {
+                  x: -7,
+                  z: 8.5,
+                },
+              ],
+            },
+          ],
+          blocks: [
+            {
+              id: "blk-b8bace33",
+              kind: "block-cube",
+              x: 3,
+              z: 8.25,
+              width: 8,
+              depth: 0.5,
+              height: 0.2,
+              rotationY: 0,
             },
             {
-              "id": "blk-53a37e05",
-              "kind": "block-cube",
-              "x": 0.5,
-              "z": 5,
-              "width": 1,
-              "depth": 1,
-              "height": 1,
-              "rotationY": 0
+              id: "blk-53a37e05",
+              kind: "block-cube",
+              x: 0.5,
+              z: 5,
+              width: 1,
+              depth: 1,
+              height: 1,
+              rotationY: 0,
             },
             {
-              "id": "blk-2e4bbfa8",
-              "kind": "block-cube",
-              "x": 2,
-              "z": 5,
-              "width": 1,
-              "depth": 1,
-              "height": 1,
-              "rotationY": 0
+              id: "blk-2e4bbfa8",
+              kind: "block-cube",
+              x: 2,
+              z: 5,
+              width: 1,
+              depth: 1,
+              height: 1,
+              rotationY: 0,
             },
             {
-              "id": "blk-9f84e838",
-              "kind": "block-cube",
-              "x": 3.5,
-              "z": 5,
-              "width": 1,
-              "depth": 1,
-              "height": 1,
-              "rotationY": 0
+              id: "blk-9f84e838",
+              kind: "block-cube",
+              x: 3.5,
+              z: 5,
+              width: 1,
+              depth: 1,
+              height: 1,
+              rotationY: 0,
             },
             {
-              "id": "blk-d83da99d",
-              "kind": "block-cylinder",
-              "x": 2.5,
-              "z": 0.25,
-              "width": 3,
-              "depth": 1.5,
-              "height": 1,
-              "rotationY": 0
+              id: "blk-d83da99d",
+              kind: "block-cylinder",
+              x: 2.5,
+              z: 0.25,
+              width: 3,
+              depth: 1.5,
+              height: 1,
+              rotationY: 0,
             },
             {
-              "id": "blk-fae1f7b2",
-              "kind": "block-cylinder",
-              "x": 4.5,
-              "z": 3,
-              "width": 1,
-              "depth": 1,
-              "height": 1,
-              "rotationY": 0
+              id: "blk-fae1f7b2",
+              kind: "block-cylinder",
+              x: 4.5,
+              z: 3,
+              width: 1,
+              depth: 1,
+              height: 1,
+              rotationY: 0,
             },
             {
-              "id": "blk-00a7727e",
-              "kind": "block-cylinder",
-              "x": 2.5,
-              "z": 3,
-              "width": 1,
-              "depth": 1,
-              "height": 1,
-              "rotationY": 0
+              id: "blk-00a7727e",
+              kind: "block-cylinder",
+              x: 2.5,
+              z: 3,
+              width: 1,
+              depth: 1,
+              height: 1,
+              rotationY: 0,
             },
             {
-              "id": "blk-1a0a0ac5",
-              "kind": "block-cylinder",
-              "x": 0.5,
-              "z": 3,
-              "width": 1,
-              "depth": 1,
-              "height": 1,
-              "rotationY": 0
+              id: "blk-1a0a0ac5",
+              kind: "block-cylinder",
+              x: 0.5,
+              z: 3,
+              width: 1,
+              depth: 1,
+              height: 1,
+              rotationY: 0,
             },
             {
-              "id": "blk-4b78ccc7",
-              "kind": "block-cylinder",
-              "x": 5,
-              "z": -2.5,
-              "width": 1,
-              "depth": 1,
-              "height": 1,
-              "rotationY": 0
+              id: "blk-4b78ccc7",
+              kind: "block-cylinder",
+              x: 5,
+              z: -2.5,
+              width: 1,
+              depth: 1,
+              height: 1,
+              rotationY: 0,
             },
             {
-              "id": "blk-7501e7dc",
-              "kind": "block-cylinder",
-              "x": 5,
-              "z": -4,
-              "width": 1,
-              "depth": 1,
-              "height": 1,
-              "rotationY": 0
+              id: "blk-7501e7dc",
+              kind: "block-cylinder",
+              x: 5,
+              z: -4,
+              width: 1,
+              depth: 1,
+              height: 1,
+              rotationY: 0,
             },
             {
-              "id": "blk-027c0bcb",
-              "kind": "block-cube",
-              "x": -1.75,
-              "z": -2.5,
-              "width": 3.5,
-              "depth": 2,
-              "height": 1,
-              "rotationY": 0
+              id: "blk-027c0bcb",
+              kind: "block-cube",
+              x: -1.75,
+              z: -2.5,
+              width: 3.5,
+              depth: 2,
+              height: 1,
+              rotationY: 0,
             },
             {
-              "id": "blk-f5a508cd",
-              "kind": "block-cylinder",
-              "x": -6,
-              "z": 7.5,
-              "width": 1,
-              "depth": 1,
-              "height": 1,
-              "rotationY": 0
+              id: "blk-f5a508cd",
+              kind: "block-cylinder",
+              x: -6,
+              z: 7.5,
+              width: 1,
+              depth: 1,
+              height: 1,
+              rotationY: 0,
             },
             {
-              "id": "blk-1b95f485",
-              "kind": "block-cylinder",
-              "x": -6,
-              "z": 5.5,
-              "width": 1,
-              "depth": 1,
-              "height": 1,
-              "rotationY": 0
+              id: "blk-1b95f485",
+              kind: "block-cylinder",
+              x: -6,
+              z: 5.5,
+              width: 1,
+              depth: 1,
+              height: 1,
+              rotationY: 0,
             },
             {
-              "id": "blk-6b734e6f",
-              "kind": "block-cylinder",
-              "x": -6,
-              "z": 3.5,
-              "width": 1,
-              "depth": 1,
-              "height": 1,
-              "rotationY": 0
+              id: "blk-6b734e6f",
+              kind: "block-cylinder",
+              x: -6,
+              z: 3.5,
+              width: 1,
+              depth: 1,
+              height: 1,
+              rotationY: 0,
             },
             {
-              "id": "blk-b9642b3e",
-              "kind": "block-cylinder",
-              "x": -6,
-              "z": 1.5,
-              "width": 1,
-              "depth": 1,
-              "height": 1,
-              "rotationY": 0
+              id: "blk-b9642b3e",
+              kind: "block-cylinder",
+              x: -6,
+              z: 1.5,
+              width: 1,
+              depth: 1,
+              height: 1,
+              rotationY: 0,
             },
             {
-              "id": "blk-ecfdfd3f",
-              "kind": "block-cylinder",
-              "x": 6.5,
-              "z": -8.125,
-              "width": 1,
-              "depth": 0.75,
-              "height": 1,
-              "rotationY": 0
+              id: "blk-ecfdfd3f",
+              kind: "block-cylinder",
+              x: 6.5,
+              z: -8.125,
+              width: 1,
+              depth: 0.75,
+              height: 1,
+              rotationY: 0,
             },
             {
-              "id": "blk-289f26c4",
-              "kind": "block-cube",
-              "x": 6.5,
-              "z": -7,
-              "width": 1,
-              "depth": 1,
-              "height": 1,
-              "rotationY": 0
-            }
-          ]
+              id: "blk-289f26c4",
+              kind: "block-cube",
+              x: 6.5,
+              z: -7,
+              width: 1,
+              depth: 1,
+              height: 1,
+              rotationY: 0,
+            },
+          ],
         },
         {
-          "id": "fl-437ade79",
-          "level": 3,
-          "name": "Alva Office",
-          "elevationY": 6,
-          "width": 23,
-          "depth": 25,
-          "segments": [
+          id: "fl-437ade79",
+          level: 3,
+          name: "Alva Office",
+          elevationY: 6,
+          width: 23,
+          depth: 25,
+          segments: [
             {
-              "id": "wall-2205ed69",
-              "kind": "wall",
-              "x1": -7,
-              "z1": -8.5,
-              "x2": 7,
-              "z2": -8.5
+              id: "wall-2205ed69",
+              kind: "wall",
+              x1: -7,
+              z1: -8.5,
+              x2: 7,
+              z2: -8.5,
             },
             {
-              "id": "wall-2723e38f",
-              "kind": "wall",
-              "x1": 7,
-              "z1": -8.5,
-              "x2": 7,
-              "z2": 8.75
+              id: "wall-2723e38f",
+              kind: "wall",
+              x1: 7,
+              z1: -8.5,
+              x2: 7,
+              z2: 8.75,
             },
             {
-              "id": "wall-015f8ccd",
-              "kind": "wall",
-              "x1": -7,
-              "z1": 8.5,
-              "x2": -7,
-              "z2": -8.5
+              id: "wall-015f8ccd",
+              kind: "wall",
+              x1: -7,
+              z1: 8.5,
+              x2: -7,
+              z2: -8.5,
             },
             {
-              "id": "wall-7c70c94f",
-              "kind": "wall",
-              "x1": 7,
-              "z1": -6.5,
-              "x2": 6,
-              "z2": -6.5
+              id: "wall-7c70c94f",
+              kind: "wall",
+              x1: 7,
+              z1: -6.5,
+              x2: 6,
+              z2: -6.5,
             },
             {
-              "id": "wall-a200e0ab",
-              "kind": "wall",
-              "x1": 6,
-              "z1": -6.5,
-              "x2": 6,
-              "z2": -2
+              id: "wall-a200e0ab",
+              kind: "wall",
+              x1: 6,
+              z1: -6.5,
+              x2: 6,
+              z2: -2,
             },
             {
-              "id": "wall-83b0e451",
-              "kind": "wall",
-              "x1": 6,
-              "z1": -6.5,
-              "x2": 4.5,
-              "z2": -6.5
+              id: "wall-83b0e451",
+              kind: "wall",
+              x1: 6,
+              z1: -6.5,
+              x2: 4.5,
+              z2: -6.5,
             },
             {
-              "id": "wall-07517efb",
-              "kind": "wall",
-              "x1": -7,
-              "z1": 1,
-              "x2": 7,
-              "z2": 1,
-              "openings": [
+              id: "wall-07517efb",
+              kind: "wall",
+              x1: -7,
+              z1: 1,
+              x2: 7,
+              z2: 1,
+              openings: [
                 {
-                  "id": "door-b9578646",
-                  "kind": "door",
-                  "offsetRatio": 0.5,
-                  "width": 2
-                }
-              ]
+                  id: "door-b9578646",
+                  kind: "door",
+                  offsetRatio: 0.5,
+                  width: 2,
+                },
+              ],
             },
             {
-              "id": "wall-1950da4b",
-              "kind": "wall",
-              "x1": -5.5,
-              "z1": -8.5,
-              "x2": -5.5,
-              "z2": -6,
-              "openings": [
+              id: "wall-1950da4b",
+              kind: "wall",
+              x1: -5.5,
+              z1: -8.5,
+              x2: -5.5,
+              z2: -6,
+              openings: [
                 {
-                  "id": "door-3869cd4f",
-                  "kind": "door",
-                  "offsetRatio": 0.74,
-                  "width": 1
-                }
-              ]
+                  id: "door-3869cd4f",
+                  kind: "door",
+                  offsetRatio: 0.74,
+                  width: 1,
+                },
+              ],
             },
             {
-              "id": "glass-wall-10c6c05d",
-              "kind": "glass-wall",
-              "x1": -7,
-              "z1": 5,
-              "x2": 7,
-              "z2": 5
-            },
-            {
-              "id": "glass-wall-91c244ee",
-              "kind": "glass-wall",
-              "x1": 0,
-              "z1": 5,
-              "x2": 0,
-              "z2": 8.5
-            },
-            {
-              "id": "glass-wall-cfc1bfb2",
-              "kind": "glass-wall",
-              "x1": -7,
-              "z1": 8.5,
-              "x2": 7,
-              "z2": 8.75
-            },
-            {
-              "id": "wall-b059b1d7",
-              "kind": "wall",
-              "x1": 1.5,
-              "z1": -6,
-              "x2": 1.5,
-              "z2": -8.5
-            },
-            {
-              "id": "wall-94899e2a",
-              "kind": "wall",
-              "x1": -6,
-              "z1": -6,
-              "x2": -6,
-              "z2": -1
-            },
-            {
-              "id": "wall-ae6b9e7a",
-              "kind": "wall",
-              "x1": -1,
-              "z1": -8.5,
-              "x2": -1,
-              "z2": -6,
-              "openings": [
+              id: "glass-wall-10c6c05d",
+              kind: "glass-wall",
+              x1: -7,
+              z1: 5,
+              x2: 7,
+              z2: 5,
+              openings: [
                 {
-                  "id": "door-34057897",
-                  "kind": "door",
-                  "offsetRatio": 0.74,
-                  "width": 1
-                }
-              ]
-            },
-            {
-              "id": "wall-1051f86f",
-              "kind": "wall",
-              "x1": -5.5,
-              "z1": -6,
-              "x2": -7,
-              "z2": -6
-            },
-            {
-              "id": "wall-1021c1b5",
-              "kind": "wall",
-              "x1": -5.5,
-              "z1": -6,
-              "x2": 1.5,
-              "z2": -6,
-              "openings": [
+                  id: "door-5e1153c3",
+                  kind: "door",
+                  offsetRatio: 0.429,
+                  width: 1,
+                },
                 {
-                  "id": "door-aae9c6b1",
-                  "kind": "door",
-                  "offsetRatio": 0.571,
-                  "width": 1
-                }
-              ]
-            },
-            {
-              "id": "wall-7786ba54",
-              "kind": "wall",
-              "x1": 4.5,
-              "z1": -6.5,
-              "x2": 3,
-              "z2": -6.5
-            },
-            {
-              "id": "wall-cd309f58",
-              "kind": "wall",
-              "x1": 4,
-              "z1": -6.5,
-              "x2": 4,
-              "z2": -8.5,
-              "openings": [
+                  id: "door-bf3cc58c",
+                  kind: "door",
+                  offsetRatio: 0.571,
+                  width: 1,
+                },
                 {
-                  "id": "door-6082c3ff",
-                  "kind": "door",
-                  "offsetRatio": 0.5,
-                  "width": 1
-                }
-              ]
-            }
+                  id: "door-76a3294c",
+                  kind: "door",
+                  offsetRatio: 0.393,
+                  width: 1,
+                },
+                {
+                  id: "window-805d5dad",
+                  kind: "window",
+                  offsetRatio: 0.357,
+                  width: 1.5,
+                },
+              ],
+            },
+            {
+              id: "glass-wall-91c244ee",
+              kind: "glass-wall",
+              x1: 0,
+              z1: 5,
+              x2: 0,
+              z2: 8.5,
+            },
+            {
+              id: "glass-wall-cfc1bfb2",
+              kind: "glass-wall",
+              x1: -7,
+              z1: 8.5,
+              x2: 7,
+              z2: 8.75,
+            },
+            {
+              id: "wall-ae6b9e7a",
+              kind: "wall",
+              x1: -1,
+              z1: -8.5,
+              x2: -1,
+              z2: -6,
+              openings: [
+                {
+                  id: "door-34057897",
+                  kind: "door",
+                  offsetRatio: 0.74,
+                  width: 1,
+                },
+              ],
+            },
+            {
+              id: "wall-1051f86f",
+              kind: "wall",
+              x1: -5.5,
+              z1: -6,
+              x2: -7,
+              z2: -6,
+            },
+            {
+              id: "wall-7786ba54",
+              kind: "wall",
+              x1: 4.5,
+              z1: -6.5,
+              x2: 3,
+              z2: -6.5,
+            },
+            {
+              id: "wall-cd309f58",
+              kind: "wall",
+              x1: 4,
+              z1: -6.5,
+              x2: 4,
+              z2: -8.5,
+              openings: [
+                {
+                  id: "door-6082c3ff",
+                  kind: "door",
+                  offsetRatio: 0.5,
+                  width: 1,
+                },
+              ],
+            },
+            {
+              id: "wall-817ea242",
+              kind: "wall",
+              x1: -6,
+              z1: 0,
+              x2: -6,
+              z2: -6,
+            },
+            {
+              id: "wall-6d56a5d1",
+              kind: "wall",
+              x1: 3,
+              z1: 1,
+              x2: 3,
+              z2: -1,
+            },
+            {
+              id: "wall-b67fe245",
+              kind: "wall",
+              x1: -5.5,
+              z1: -6,
+              x2: -1,
+              z2: -6,
+              openings: [
+                {
+                  id: "door-aa6931e1",
+                  kind: "door",
+                  offsetRatio: 0.778,
+                  width: 1,
+                },
+              ],
+            },
+            {
+              id: "wall-46624a78",
+              kind: "wall",
+              x1: -1,
+              z1: -6,
+              x2: -1,
+              z2: -5,
+            },
+            {
+              id: "wall-cab79ff7",
+              kind: "wall",
+              x1: -1,
+              z1: -5,
+              x2: 1.5,
+              z2: -5,
+            },
+            {
+              id: "wall-d431c850",
+              kind: "wall",
+              x1: 1.5,
+              z1: -5,
+              x2: 1.5,
+              z2: -8.25,
+            },
           ],
-          "stairs": [],
-          "zones": [],
-          "floorPolygons": [
+          stairs: [],
+          zones: [],
+          floorPolygons: [
             {
-              "id": "floor-fe59619b",
-              "points": [
+              id: "floor-fe59619b",
+              points: [
                 {
-                  "x": -7,
-                  "z": -8.5
+                  x: -7,
+                  z: -8.5,
                 },
                 {
-                  "x": 7,
-                  "z": -8.5
+                  x: 7,
+                  z: -8.5,
                 },
                 {
-                  "x": 7,
-                  "z": 8.75
+                  x: 7,
+                  z: 8.75,
                 },
                 {
-                  "x": -1,
-                  "z": 8.75
+                  x: -1,
+                  z: 8.75,
                 },
                 {
-                  "x": -2.5,
-                  "z": 10.5
+                  x: -2.5,
+                  z: 10.5,
                 },
                 {
-                  "x": -7,
-                  "z": 8.5
-                }
-              ]
-            }
+                  x: -7,
+                  z: 8.5,
+                },
+              ],
+            },
           ],
-          "blocks": [
+          blocks: [
             {
-              "id": "blk-4e901568",
-              "kind": "block-cube",
-              "x": -2.25,
-              "z": -8,
-              "width": 2.5,
-              "depth": 1,
-              "height": 0.5,
-              "rotationY": 0
+              id: "blk-4e901568",
+              kind: "block-cube",
+              x: -2.25,
+              z: -8,
+              width: 2.5,
+              depth: 1,
+              height: 0.5,
+              rotationY: 0,
             },
             {
-              "id": "blk-a65d410f",
-              "kind": "block-cube",
-              "x": -2,
-              "z": -8.25,
-              "width": 2,
-              "depth": 0.5,
-              "height": 1.5,
-              "rotationY": 0
+              id: "blk-a65d410f",
+              kind: "block-cube",
+              x: -2,
+              z: -8.25,
+              width: 2,
+              depth: 0.5,
+              height: 1.5,
+              rotationY: 0,
             },
             {
-              "id": "blk-d51d1639",
-              "kind": "block-cube",
-              "x": -4.5,
-              "z": -8,
-              "width": 2,
-              "depth": 1,
-              "height": 3,
-              "rotationY": 0
-            }
-          ]
-        }
+              id: "blk-d51d1639",
+              kind: "block-cube",
+              x: -4.5,
+              z: -8,
+              width: 2,
+              depth: 1,
+              height: 3,
+              rotationY: 0,
+            },
+            {
+              id: "blk-ad25585d",
+              kind: "block-cube",
+              x: 5.5,
+              z: -6,
+              width: 1,
+              depth: 1,
+              height: 3,
+              rotationY: 0,
+            },
+            {
+              id: "blk-87763f4f",
+              kind: "block-cube",
+              x: 5.5,
+              z: -2.5,
+              width: 1,
+              depth: 1,
+              height: 3,
+              rotationY: 0,
+            },
+            {
+              id: "blk-753cdf64",
+              kind: "block-cube",
+              x: 5.75,
+              z: -4.25,
+              width: 0.5,
+              depth: 2.5,
+              height: 0.5,
+              rotationY: 0,
+              elevation: 1.5,
+            },
+            {
+              id: "blk-4db2ad0c",
+              kind: "block-cube",
+              x: 5.5,
+              z: -4.25,
+              width: 1,
+              depth: 2.5,
+              height: 1,
+              rotationY: 0,
+            },
+            {
+              id: "blk-45cc19ab",
+              kind: "block-cube",
+              x: 5.5,
+              z: -4.25,
+              width: 1,
+              depth: 2.5,
+              height: 1,
+              rotationY: 0,
+              elevation: 2,
+            },
+            {
+              id: "blk-4d119959",
+              kind: "block-cube",
+              x: -4.55,
+              z: -5.6,
+              width: 2.9,
+              depth: 0.8,
+              height: 0.8,
+              rotationY: 0,
+            },
+            {
+              id: "blk-ab1136a4",
+              kind: "block-cylinder",
+              x: -4.5,
+              z: -4,
+              width: 1,
+              depth: 1,
+              height: 1,
+              rotationY: 0,
+            },
+          ],
+        },
       ];
 
       const sampleObjects: PlacedFloorplanObject[] = [];
@@ -2538,9 +2830,6 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
             readOnly={Boolean(props.readOnly)}
             canEditStructure={props.canEditStructure !== false}
             canEditObjects={props.canEditObjects !== false}
-            legendColorBy={
-              (props.legendColorBy as "status" | "category") || "status"
-            }
             height={"520px"}
           />
         </Box>

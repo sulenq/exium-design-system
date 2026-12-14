@@ -155,7 +155,9 @@ export function validateOpeningPlacement(
   offsetRatio: number,
   width: number,
 ): { valid: boolean; clampedRatio: number } {
-  if (segment.kind !== "wall") return { valid: false, clampedRatio: offsetRatio };
+  if (segment.kind !== "wall" && segment.kind !== "glass-wall") {
+    return { valid: false, clampedRatio: offsetRatio };
+  }
   const { length } = computeWallExtrusionMetrics(segment);
   if (length < width + 0.3) return { valid: false, clampedRatio: offsetRatio };
 
@@ -277,7 +279,7 @@ function findNearestWallOrStairSurface(
   } | null = null;
 
   for (const seg of floor.segments) {
-    if (seg.kind !== "wall") continue;
+    if (seg.kind !== "wall" && seg.kind !== "glass-wall") continue;
     const proj = projectPointOnSegment(px, pz, seg.x1, seg.z1, seg.x2, seg.z2);
     if (proj.length < 0.2 || proj.distance > bestDist) continue;
 

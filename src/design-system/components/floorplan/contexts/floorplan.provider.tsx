@@ -63,7 +63,6 @@ export const FloorplanContextProvider = (
     readOnly = false,
     canEditStructure = true,
     canEditObjects = true,
-    legendColorBy = "status",
     gridSnapStep = DEFAULT_GRID_SNAP_STEP,
   } = props;
 
@@ -605,7 +604,6 @@ export const FloorplanContextProvider = (
     selectedObjectId,
     selectedObject,
     selectedTemplate,
-    legendColorBy,
     gridSnapStep,
     openingWidth,
     isViewOnly,

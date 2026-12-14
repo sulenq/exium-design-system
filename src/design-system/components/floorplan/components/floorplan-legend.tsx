@@ -73,8 +73,8 @@ export const FloorplanLegend = (props: FloorplanLegendProps) => {
         </HStack>
       </Collapsible.Trigger>
 
-      <Collapsible.Content p={4} pt={0}>
-        <VStack gap={2} pt={2}>
+      <Collapsible.Content p={3}>
+        <VStack gap={2}>
           <VStack gap={1}>
             {visibleCatalog.map((tpl) => {
               const isHidden = Boolean(hiddenTypes[tpl.type]);

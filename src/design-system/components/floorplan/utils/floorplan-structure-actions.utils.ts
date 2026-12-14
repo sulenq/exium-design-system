@@ -234,7 +234,7 @@ function snapPointToWallSegment(
   rawX: number,
   rawZ: number,
 ): (WallSnapMatch & { dist: number }) | null {
-  if (seg.kind !== "wall") return null;
+  if (seg.kind !== "wall" && seg.kind !== "glass-wall") return null;
   const dx = seg.x2 - seg.x1;
   const dz = seg.z2 - seg.z1;
   const lenSq = dx * dx + dz * dz;
@@ -543,7 +543,9 @@ export function getOpeningIndicatorTransform(
     y: elevationY + 0.025,
     z: seg.z1 + dz * op.offsetRatio,
     rotY: -Math.atan2(dz, dx),
-    w: op.kind === "door" ? DEFAULT_DOOR_WIDTH : DEFAULT_WINDOW_WIDTH,
+    w:
+      op.width ??
+      (op.kind === "door" ? DEFAULT_DOOR_WIDTH : DEFAULT_WINDOW_WIDTH),
     d: STANDARD_WALL_THICKNESS + 0.16,
     showArrow: false,
   };

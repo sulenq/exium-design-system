@@ -102,7 +102,6 @@ const FloorplanBuilderContent = (props: { height: string | number }) => {
                   floorplanContext.paletteTab === "objects")
               }
               openingWidth={floorplanContext.openingWidth}
-              legendColorBy={floorplanContext.legendColorBy}
               gridSnapStep={floorplanContext.gridSnapStep}
               stairwellHoles={getStairwellHolesForFloor(
                 floorplanContext.activeFloor,
@@ -203,7 +202,6 @@ const FloorplanBuilderContent = (props: { height: string | number }) => {
         floors={floorplanContext.floors}
         objects={floorplanContext.objects}
         catalog={floorplanContext.catalog}
-        legendColorBy={floorplanContext.legendColorBy}
         title={floorplanContext.title}
         northAngleDeg={floorplanContext.northAngleDeg}
       />
