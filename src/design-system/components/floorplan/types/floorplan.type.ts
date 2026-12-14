@@ -574,6 +574,8 @@ export type FloorplanContextValue = {
       "kind" | "width" | "depth" | "height" | "elevation" | "rotationY"
     > | null,
   ) => void;
+  eyedropperOpeningWidth: number | null;
+  setEyedropperOpeningWidth: (w: number | null) => void;
   handleBulldozeFloorOnly: () => void;
   isMoveBuildingMode: boolean;
   setIsMoveBuildingMode: (next: boolean) => void;
