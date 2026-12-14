@@ -153,7 +153,6 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     northAngleDeg = 0,
     onNorthAngleChange,
     isHammerMode = false,
-    isFloorEraserMode: _isFloorEraserMode = false,
     isMoveBuildingMode = false,
     onMoveBuilding,
     allFloors,

@@ -157,7 +157,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     northAngleDeg = 0,
     onNorthAngleChange,
     isHammerMode = false,
-    isFloorEraserMode = false,
     isMoveBuildingMode = false,
     onMoveBuilding,
     allFloors,
@@ -299,7 +298,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     selectedStructure,
     onSelectStructure,
     isHammerMode,
-    isFloorEraserMode,
     isMoveBuildingMode,
     onMoveBuilding,
     allFloors,
@@ -346,7 +344,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       selectedStructure,
       onSelectStructure,
       isHammerMode,
-    isFloorEraserMode,
       isMoveBuildingMode,
       onMoveBuilding,
       allFloors,
@@ -767,7 +764,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       const eng = engineRef.current;
       if (!eng) return;
 
-      if (cur.isHammerMode || cur.isFloorEraserMode) return;
+      if (cur.isHammerMode) return;
 
       if (cur.isMoveBuildingMode && cur.activeFloor) {
         const bounds = computeBuildingBounds(
@@ -1808,30 +1805,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
 
       if (cur.isMoveBuildingMode) return;
 
-      // Floor eraser mode: 1-click remove floor tile only
-      if (cur.isFloorEraserMode) {
-        const pt = raycastFloorPt(e);
-        if (pt && cur.onFloorChange) {
-          const tileX = Math.floor(pt.rawX);
-          const tileZ = Math.floor(pt.rawZ);
-          if (
-            doesTileOverlapFloorPolygons(
-              tileX,
-              tileZ,
-              getEffectiveFloorPolygons(cur.activeFloor),
-              1,
-            )
-          ) {
-            dragIndicator.visible = false;
-            cur.onFloorChange(
-              cutTileFromFloorPolygons(cur.activeFloor, tileX, tileZ, 1),
-            );
-            requestRender();
-          }
-        }
-        return;
-      }
-
       // Hammer mode: 1-click destroy object or structure
       if (cur.isHammerMode) {
         updateMouseNDC(e);
@@ -2322,7 +2295,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     activeFloor?.id,
     editableStructure,
     isHammerMode,
-    isFloorEraserMode,
     isMoveBuildingMode,
   ]);
 
