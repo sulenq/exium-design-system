@@ -34,6 +34,7 @@ import {
   ArrowUUpLeftIcon,
   ArrowUUpRightIcon,
   ArrowsOutCardinalIcon,
+  EraserIcon,
   BulldozerIcon,
   CaretDownIcon,
   CaretUpIcon,
@@ -84,6 +85,8 @@ export const FloorplanTopBar = () => {
     toggleViewOnly: onToggleViewOnly,
     setViewMode: onViewModeChange,
     isHammerMode,
+    isFloorEraserMode,
+    setIsFloorEraserMode: onToggleFloorEraser,
     setIsHammerMode,
     isMoveBuildingMode,
     setIsMoveBuildingMode,
@@ -341,6 +344,19 @@ export const FloorplanTopBar = () => {
             onClick={() => onToggleMoveBuilding(!isMoveBuildingMode)}
           >
             <AppIcon icon={ArrowsOutCardinalIcon} />
+          </IconButton>
+
+          {/* Remove floor only */}
+          <IconButton
+            size={"xs"}
+            variant={isFloorEraserMode ? "solid" : "ghost"}
+            colorPalette={isFloorEraserMode ? "orange" : undefined}
+            aria-pressed={isFloorEraserMode}
+            aria-label={"Hapus Lantai Saja"}
+            tooltip={"Hapus Lantai Saja (Klik tile lantai)"}
+            onClick={() => onToggleFloorEraser(!isFloorEraserMode)}
+          >
+            <AppIcon icon={EraserIcon} />
           </IconButton>
 
           <IconButton

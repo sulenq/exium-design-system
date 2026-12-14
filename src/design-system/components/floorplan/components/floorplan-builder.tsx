@@ -118,6 +118,7 @@ const FloorplanBuilderContent = (props: { height: string | number }) => {
               northAngleDeg={floorplanContext.northAngleDeg}
               onNorthAngleChange={floorplanContext.setNorthAngleDeg}
               isHammerMode={floorplanContext.isHammerMode}
+              isFloorEraserMode={floorplanContext.isFloorEraserMode}
               isMoveBuildingMode={floorplanContext.isMoveBuildingMode}
               onMoveBuilding={floorplanContext.handleMoveBuilding}
               onCancelMoveBuilding={() =>
@@ -165,6 +166,7 @@ const FloorplanBuilderContent = (props: { height: string | number }) => {
               northAngleDeg={floorplanContext.northAngleDeg}
               onNorthAngleChange={floorplanContext.setNorthAngleDeg}
               isHammerMode={floorplanContext.isHammerMode}
+              isFloorEraserMode={floorplanContext.isFloorEraserMode}
               isMoveBuildingMode={floorplanContext.isMoveBuildingMode}
               onMoveBuilding={floorplanContext.handleMoveBuilding}
               onCancelMoveBuilding={() =>
