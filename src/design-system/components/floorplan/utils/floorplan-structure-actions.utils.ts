@@ -100,10 +100,9 @@ export function snapBlockToLotAndGrid(
   const halfSpanX = spanX / 2;
   const halfSpanZ = spanZ / 2;
 
-  const snappedX =
-    Math.round((rawCenterX - halfSpanX) / step) * step + halfSpanX;
-  const snappedZ =
-    Math.round((rawCenterZ - halfSpanZ) / step) * step + halfSpanZ;
+  const fineStep = Math.min(step, 0.25);
+  const snappedX = Math.round(rawCenterX / fineStep) * fineStep;
+  const snappedZ = Math.round(rawCenterZ / fineStep) * fineStep;
 
   const hw = floorWidth / 2;
   const hd = floorDepth / 2;

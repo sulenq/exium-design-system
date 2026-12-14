@@ -196,7 +196,7 @@ export const FloorplanStructureToolbar = (
               />
             </Field>
 
-            <Field label={"Elev"} w={"full"}>
+            <Field label={t["floorplan.dim_elevation"]()} w={"full"}>
               <NumberInput
                 floatingLabel={true}
                 size={"xs"}

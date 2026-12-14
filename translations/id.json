@@ -551,6 +551,7 @@
     "dim_width": "Lebar",
     "dim_length": "Panjang",
     "dim_height": "Tinggi",
+    "dim_elevation": "Elevasi",
     "dimensions": "Dimensi",
     "tab_objects": "Objek",
     "tab_structure": "Struktur",
