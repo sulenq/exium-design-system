@@ -313,6 +313,11 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     isEyedropperMode,
     eyedropperBlockTemplate,
     eyedropperOpeningWidth,
+    setIsEyedropperMode,
+    setActiveTool,
+    setActivePlacementType,
+    setEyedropperBlockTemplate,
+    setEyedropperOpeningWidth,
     isMoveBuildingMode,
     onMoveBuilding,
     allFloors,
@@ -362,6 +367,11 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     isEyedropperMode,
     eyedropperBlockTemplate,
     eyedropperOpeningWidth,
+    setIsEyedropperMode,
+    setActiveTool,
+    setActivePlacementType,
+    setEyedropperBlockTemplate,
+    setEyedropperOpeningWidth,
       isMoveBuildingMode,
       onMoveBuilding,
       allFloors,
@@ -1920,9 +1930,9 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             const objId = objHits[0].object.userData.objectId as string;
             const found = cur.objects.find((o) => o.id === objId);
             if (found) {
-              setEyedropperBlockTemplate(null);
-              setActivePlacementType(found.type);
-              setIsEyedropperMode(false);
+              cur.setEyedropperBlockTemplate(null);
+              cur.setActivePlacementType(found.type);
+              cur.setIsEyedropperMode(false);
             }
             return;
           }
@@ -1939,7 +1949,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               (b) => b.id === hit.id,
             );
             if (blk) {
-              setEyedropperBlockTemplate({
+              cur.setEyedropperBlockTemplate({
                 kind: blk.kind,
                 width: blk.width,
                 depth: blk.depth,
@@ -1947,36 +1957,36 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
                 elevation: blk.elevation,
                 rotationY: blk.rotationY,
               });
-              setActiveTool(blk.kind);
-              setIsEyedropperMode(false);
+              cur.setActiveTool(blk.kind);
+              cur.setIsEyedropperMode(false);
             }
           } else if (hit.kind === "stair") {
             const st = (cur.activeFloor.stairs ?? []).find(
               (s) => s.id === hit.id,
             );
-            setEyedropperBlockTemplate(null);
-            setActiveTool(st?.shape ?? "stair");
-            setIsEyedropperMode(false);
+            cur.setEyedropperBlockTemplate(null);
+            cur.setActiveTool(st?.shape ?? "stair");
+            cur.setIsEyedropperMode(false);
           } else if (hit.kind === "opening") {
             const seg = cur.activeFloor.segments.find(
               (s) => s.id === hit.parentId,
             );
             const op = seg?.openings?.find((o) => o.id === hit.id);
-            setEyedropperBlockTemplate(null);
+            cur.setEyedropperBlockTemplate(null);
             if (op) {
-              setEyedropperOpeningWidth(op.width);
-              setActiveTool(op.kind);
+              cur.setEyedropperOpeningWidth(op.width);
+              cur.setActiveTool(op.kind);
             }
-            setIsEyedropperMode(false);
+            cur.setIsEyedropperMode(false);
           } else if (hit.kind === "segment") {
             const seg = cur.activeFloor.segments.find((s) => s.id === hit.id);
-            setEyedropperBlockTemplate(null);
-            if (seg) setActiveTool(seg.kind);
-            setIsEyedropperMode(false);
+            cur.setEyedropperBlockTemplate(null);
+            if (seg) cur.setActiveTool(seg.kind);
+            cur.setIsEyedropperMode(false);
           } else if (hit.kind === "label") {
-            setEyedropperBlockTemplate(null);
-            setActiveTool("label");
-            setIsEyedropperMode(false);
+            cur.setEyedropperBlockTemplate(null);
+            cur.setActiveTool("label");
+            cur.setIsEyedropperMode(false);
           }
         }
         return;
@@ -2479,6 +2489,11 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     isEyedropperMode,
     eyedropperBlockTemplate,
     eyedropperOpeningWidth,
+    setIsEyedropperMode,
+    setActiveTool,
+    setActivePlacementType,
+    setEyedropperBlockTemplate,
+    setEyedropperOpeningWidth,
     isMoveBuildingMode,
   ]);
 
