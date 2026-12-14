@@ -1853,22 +1853,10 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
                   "width": 1
                 },
                 {
-                  "id": "window-f3f7ebc5",
-                  "kind": "window",
-                  "offsetRatio": 0.839,
-                  "width": 1.6
-                },
-                {
                   "id": "window-3b53010f",
                   "kind": "window",
                   "offsetRatio": 0.581,
-                  "width": 1.6
-                },
-                {
-                  "id": "window-38db0cd4",
-                  "kind": "window",
-                  "offsetRatio": 0.323,
-                  "width": 1.6
+                  "width": 5
                 }
               ]
             },
@@ -1921,52 +1909,12 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
               "z2": 2
             },
             {
-              "id": "glass-wall-8a7dc2c2",
-              "kind": "glass-wall",
-              "x1": -1,
-              "z1": 8.5,
-              "x2": -7,
-              "z2": 8.5
-            },
-            {
-              "id": "wall-2701cbe8",
-              "kind": "wall",
-              "x1": -7,
-              "z1": -2,
-              "x2": -5,
-              "z2": -2
-            },
-            {
-              "id": "wall-1b0983eb",
-              "kind": "wall",
-              "x1": -5,
-              "z1": -2,
-              "x2": -5,
-              "z2": -8.5
-            },
-            {
               "id": "wall-70a7802e",
               "kind": "wall",
               "x1": -5,
               "z1": -8.5,
               "x2": -7,
               "z2": -8.5
-            },
-            {
-              "id": "wall-cbbb6ec8",
-              "kind": "wall",
-              "x1": 1,
-              "z1": -8.5,
-              "x2": -5,
-              "z2": -8.5
-            },
-            {
-              "id": "wall-56af5e04",
-              "kind": "wall",
-              "x1": 1,
-              "z1": -8.5,
-              "x2": 1,
-              "z2": -12.5
             },
             {
               "id": "wall-f812a3f1",
@@ -2071,6 +2019,62 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
               "z1": -8.5,
               "x2": 7,
               "z2": -8.5
+            },
+            {
+              "id": "glass-wall-107ea1b7",
+              "kind": "glass-wall",
+              "x1": -7,
+              "z1": 8.5,
+              "x2": -2.5,
+              "z2": 10.5
+            },
+            {
+              "id": "glass-wall-e7ff1022",
+              "kind": "glass-wall",
+              "x1": -2.5,
+              "z1": 10.5,
+              "x2": -1,
+              "z2": 8.5
+            },
+            {
+              "id": "wall-289c1c7e",
+              "kind": "wall",
+              "x1": 4,
+              "z1": -8.5,
+              "x2": -5.25,
+              "z2": -8.5
+            },
+            {
+              "id": "wall-90265839",
+              "kind": "wall",
+              "x1": 0,
+              "z1": -8.25,
+              "x2": 0,
+              "z2": -5
+            },
+            {
+              "id": "wall-103a150c",
+              "kind": "wall",
+              "x1": 0,
+              "z1": -5,
+              "x2": -5,
+              "z2": -5
+            },
+            {
+              "id": "wall-ae27c96d",
+              "kind": "wall",
+              "x1": -5,
+              "z1": -5,
+              "x2": -5,
+              "z2": 0
+            },
+            {
+              "id": "wall-87613c3f",
+              "kind": "wall",
+              "x1": -5,
+              "z1": 0,
+              "x2": -7,
+              "z2": 0
             }
           ],
           "stairs": [
@@ -2380,6 +2384,23 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
                   "z": -2.5
                 }
               ]
+            },
+            {
+              "id": "floor-341b24c5",
+              "points": [
+                {
+                  "x": -7,
+                  "z": 8.5
+                },
+                {
+                  "x": -1,
+                  "z": 8.5
+                },
+                {
+                  "x": -2.5,
+                  "z": 10.5
+                }
+              ]
             }
           ],
           "blocks": [
@@ -2427,7 +2448,7 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
               "id": "blk-d83da99d",
               "kind": "cylinder",
               "x": 2.5,
-              "z": -0.25,
+              "z": 0.25,
               "width": 3,
               "depth": 1.5,
               "height": 1,
@@ -2486,9 +2507,9 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
             {
               "id": "blk-027c0bcb",
               "kind": "cube",
-              "x": -1.5,
-              "z": -5.5,
-              "width": 4,
+              "x": -1.75,
+              "z": -2.5,
+              "width": 3.5,
               "depth": 2,
               "height": 1,
               "rotationY": 0
@@ -2528,16 +2549,6 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
               "kind": "cylinder",
               "x": -6,
               "z": 1.5,
-              "width": 1,
-              "depth": 1,
-              "height": 1,
-              "rotationY": 0
-            },
-            {
-              "id": "blk-e8504f49",
-              "kind": "cylinder",
-              "x": -6,
-              "z": -0.5,
               "width": 1,
               "depth": 1,
               "height": 1,
