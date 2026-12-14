@@ -2780,7 +2780,14 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       </HStack>
 
       {/* Bottom section */}
-      <HStack align={"center"} gap={2} zIndex={10} pointerEvents={"none"}>
+      <HStack
+        align={"center"}
+        justify={"center"}
+        gap={2}
+        zIndex={10}
+        pointerEvents={"none"}
+        p={1}
+      >
         <SegmentGroupInput
           variant={"glass"}
           size={"sm"}
