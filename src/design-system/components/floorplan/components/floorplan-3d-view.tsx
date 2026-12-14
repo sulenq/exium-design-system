@@ -178,6 +178,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     setActivePlacementType,
     eyedropperBlockTemplate,
     setEyedropperBlockTemplate,
+    eyedropperOpeningWidth,
+    setEyedropperOpeningWidth,
   } = useFloorplanContext();
   const { colorMode } = useColorMode();
   const isDark = colorMode === "dark";
@@ -310,6 +312,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     isHammerMode,
     isEyedropperMode,
     eyedropperBlockTemplate,
+    eyedropperOpeningWidth,
     isMoveBuildingMode,
     onMoveBuilding,
     allFloors,
@@ -358,6 +361,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       isHammerMode,
     isEyedropperMode,
     eyedropperBlockTemplate,
+    eyedropperOpeningWidth,
       isMoveBuildingMode,
       onMoveBuilding,
       allFloors,
@@ -1948,7 +1952,10 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             );
             const op = seg?.openings?.find((o) => o.id === hit.id);
             setEyedropperBlockTemplate(null);
-            if (op) setActiveTool(op.kind);
+            if (op) {
+              setEyedropperOpeningWidth(op.width);
+              setActiveTool(op.kind);
+            }
             setIsEyedropperMode(false);
           } else if (hit.kind === "segment") {
             const seg = cur.activeFloor.segments.find((s) => s.id === hit.id);
@@ -2119,6 +2126,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
                 cur.activeTool,
                 snap.segId,
                 snap.offsetRatio,
+                cur.eyedropperOpeningWidth ?? undefined,
               ),
             );
           }
@@ -2459,6 +2467,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     isHammerMode,
     isEyedropperMode,
     eyedropperBlockTemplate,
+    eyedropperOpeningWidth,
     isMoveBuildingMode,
   ]);
 
