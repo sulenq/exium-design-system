@@ -13,7 +13,7 @@ import {
   STRUCTURE_GRID_SNAP_STEP,
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import { STRUCTURE_2D_COLORS } from "@/design-system/components/floorplan/constants/structure-colors.constants";
-import { STRUCTURE_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/structure-ssot.registry";
+import { OBJECT_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/object-ssot.registry";
 import type {
   FloorDecorativeBlock2D,
   FloorRoomLabel2D,
@@ -60,6 +60,7 @@ import {
   getLabelIndicatorTransform,
   getOpeningIndicatorTransform,
   getSegmentIndicatorTransform,
+  getStructureToolHint,
   isTextEditingTarget,
   moveOpeningOnFloor,
   resolveWallSnap,
@@ -1179,10 +1180,10 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
             const last = stairDraftPoints[stairDraftPoints.length - 1];
             const shape =
               stairDraftPoints.length === 2
-                ? "straight"
+                ? "stair"
                 : stairDraftPoints.length === 3
-                  ? "l-shape"
-                  : "u-shape";
+                  ? "stair-l"
+                  : "stair-u";
             onFloorChange({
               ...floor,
               stairs: [
@@ -1457,7 +1458,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                   setSelectedStructureId({ kind: "block", id: blk.id });
                 }}
               >
-                {blk.kind === "cylinder" && (
+                {blk.kind === "block-cylinder" && (
                   <ellipse
                     cx={0}
                     cy={0}
@@ -1468,7 +1469,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                     strokeWidth={isSel ? 0.12 : 0.08}
                   />
                 )}
-                {blk.kind === "prism" && (
+                {blk.kind === "block-prism" && (
                   <polygon
                     points={`0,${-hd} ${hw},${hd} ${-hw},${hd}`}
                     fill={STRUCTURE_2D_COLORS.blockFill}
@@ -1476,7 +1477,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                     strokeWidth={isSel ? 0.12 : 0.08}
                   />
                 )}
-                {(blk.kind === "cube" || blk.kind === "ramp") && (
+                {(blk.kind === "block-cube" || blk.kind === "block-ramp") && (
                   <rect
                     x={-hw}
                     y={-hd}
@@ -1928,7 +1929,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
             (() => {
               const bk = toolToBlockKind(activeTool);
               if (!bk) return null;
-              const bw = bk === "ramp" ? 2.0 : 1.0;
+              const bw = bk === "block-ramp" ? 2.0 : 1.0;
               const bd = 1.0;
               return (
                 <g
@@ -1936,7 +1937,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                   pointerEvents={"none"}
                   opacity={0.65}
                 >
-                  {bk === "cylinder" && (
+                  {bk === "block-cylinder" && (
                     <ellipse
                       cx={0}
                       cy={0}
@@ -1948,7 +1949,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                       strokeDasharray={"0.18 0.12"}
                     />
                   )}
-                  {bk === "prism" && (
+                  {bk === "block-prism" && (
                     <polygon
                       points={`0,${-bd / 2} ${bw / 2},${bd / 2} ${-bw / 2},${bd / 2}`}
                       fill={"rgba(34, 197, 94, 0.22)"}
@@ -1957,7 +1958,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                       strokeDasharray={"0.18 0.12"}
                     />
                   )}
-                  {(bk === "cube" || bk === "ramp") && (
+                  {(bk === "block-cube" || bk === "block-ramp") && (
                     <rect
                       x={-bw / 2}
                       y={-bd / 2}
@@ -2403,21 +2404,11 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                 {activePlacementType
                   ? t["floorplan.placement_hint_2d"]({
                       label:
+                        OBJECT_SSOT_REGISTRY[activePlacementType]?.label ??
                         templateMap.get(activePlacementType)?.label ??
                         activePlacementType,
                     })
-                  : isPolygonTool
-                    ? t["floorplan.draw_polygon_hint"]()
-                    : activeTool === "wall" ||
-                        activeTool === "fence" ||
-                        activeTool === "glass-wall"
-                      ? t["floorplan.draw_hint_2d"]()
-                      : activeTool !== "select"
-                        ? t["floorplan.placement_hint_2d"]({
-                            label:
-                              STRUCTURE_SSOT_REGISTRY[activeTool].getLabel(),
-                          })
-                        : t["floorplan.draw_hint_2d"]()}
+                  : getStructureToolHint(activeTool, "2d")}
               </P>
             </Box>
           )}

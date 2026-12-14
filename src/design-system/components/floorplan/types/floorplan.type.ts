@@ -52,7 +52,7 @@ export type FloorStructureSegment2D = {
   openings?: WallOpening2D[];
 };
 
-export type FloorStairShape = "straight" | "l-shape" | "u-shape";
+export type FloorStairShape = "stair" | "stair-l" | "stair-u";
 
 export type FloorStair2D = {
   id: string;
@@ -70,7 +70,11 @@ export type FloorStair2D = {
   points?: Array<{ x: number; z: number }>;
 };
 
-export type DecorativeBlockKind = "cube" | "ramp" | "cylinder" | "prism";
+export type DecorativeBlockKind =
+  | "block-cube"
+  | "block-ramp"
+  | "block-cylinder"
+  | "block-prism";
 
 export type FloorDecorativeBlock2D = {
   id: string;

@@ -952,8 +952,8 @@ function addStairGroup(
   stairContainer.userData = { stairId: stair.id };
 
   const isSlabOnly =
-    stair.shape === "u-shape" ||
-    stair.shape === "l-shape" ||
+    stair.shape === "stair-u" ||
+    stair.shape === "stair-l" ||
     flights.length > 1;
   for (const f of flights) {
     addStairLeg(
@@ -1013,7 +1013,7 @@ function buildBlockGroupWithMaterials(
   const w = Math.max(0.3, block.width);
   const d = Math.max(0.3, block.depth);
 
-  if (block.kind === "cube") {
+  if (block.kind === "block-cube") {
     const body = new THREE.Mesh(
       new THREE.BoxGeometry(w, Math.max(0.1, h - 0.04), d),
       bodyMat,
@@ -1025,7 +1025,7 @@ function buildBlockGroupWithMaterials(
     cap.position.set(0, h - 0.02, 0);
     cap.castShadow = true;
     grp.add(body, cap);
-  } else if (block.kind === "cylinder") {
+  } else if (block.kind === "block-cylinder") {
     const body = new THREE.Mesh(
       new THREE.CylinderGeometry(0.5, 0.5, Math.max(0.1, h - 0.04), 24),
       bodyMat,
@@ -1042,7 +1042,7 @@ function buildBlockGroupWithMaterials(
     cap.position.set(0, h - 0.02, 0);
     cap.castShadow = true;
     grp.add(body, cap);
-  } else if (block.kind === "ramp") {
+  } else if (block.kind === "block-ramp") {
     const shape = new THREE.Shape();
     shape.moveTo(-w / 2, 0);
     shape.lineTo(w / 2, 0);
@@ -1067,7 +1067,7 @@ function buildBlockGroupWithMaterials(
     topSlope.position.set(0, h / 2 + 0.01, 0);
     topSlope.rotation.z = slopeAngle;
     grp.add(topSlope);
-  } else if (block.kind === "prism") {
+  } else if (block.kind === "block-prism") {
     const shape = new THREE.Shape();
     shape.moveTo(-w / 2, -d / 2);
     shape.lineTo(w / 2, -d / 2);

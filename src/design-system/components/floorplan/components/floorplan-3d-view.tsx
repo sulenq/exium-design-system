@@ -3,7 +3,7 @@
 import { IconButton } from "@/design-system/components/button/button/button";
 import { FloorplanStructureToolbar } from "@/design-system/components/floorplan/components/floorplan-structure-toolbar";
 import { FloorplanCompass } from "@/design-system/components/floorplan/components/floorplan-compass";
-import { STRUCTURE_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/structure-ssot.registry";
+import { OBJECT_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/object-ssot.registry";
 import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
 import { DEFAULT_GRID_SNAP_STEP } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import type {
@@ -60,6 +60,7 @@ import {
   getLabelIndicatorTransform,
   getOpeningIndicatorTransform,
   getSegmentIndicatorTransform,
+  getStructureToolHint,
   isTextEditingTarget,
   moveOpeningOnFloor,
   resolveWallSnap,
@@ -2595,6 +2596,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
                 <P fontSize={"xs"} fontWeight={"medium"}>
                   {t["floorplan.placement_hint"]({
                     label:
+                      OBJECT_SSOT_REGISTRY[activePlacementType]?.label ??
                       templateMap.get(activePlacementType)?.label ??
                       activePlacementType,
                   })}
@@ -2615,15 +2617,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               pointerEvents={"none"}
             >
               <P fontSize={"xs"} fontWeight={"medium"}>
-                {activeTool === "floor" || activeTool === "wall-box"
-                  ? t["floorplan.draw_polygon_hint"]()
-                  : activeTool === "wall" ||
-                      activeTool === "fence" ||
-                      activeTool === "glass-wall"
-                    ? t["floorplan.draw_hint_2d"]()
-                    : t["floorplan.placement_hint"]({
-                        label: STRUCTURE_SSOT_REGISTRY[activeTool].getLabel(),
-                      })}
+                {getStructureToolHint(activeTool, "3d")}
               </P>
             </Box>
           )}

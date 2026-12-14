@@ -299,7 +299,7 @@ export const NumberInput = (props: NumberInputProps) => {
 
   if (isFloatingVariant && floatingLabel) {
     const sizePad =
-      restProps.size === "2xs" || restProps.size === "xs"
+      restProps.size === "xs"
         ? "8px"
         : restProps.size === "sm"
           ? "10px"

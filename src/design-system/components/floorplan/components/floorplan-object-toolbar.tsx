@@ -1,6 +1,7 @@
 // src/design-system/components/floorplan/components/floorplan-object-toolbar.tsx
 
 import { IconButton } from "@/design-system/components/button/button/button";
+import { OBJECT_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/object-ssot.registry";
 import type { FloorplanObjectToolbarProps } from "@/design-system/components/floorplan/types/floorplan.type";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import {
@@ -57,7 +58,10 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
       rounded={theme.radii.container}
     >
       <P fontSize={"xs"} fontWeight={"semibold"} lineClamp={1} mx={3}>
-        {object.label || template?.label || object.type}
+        {OBJECT_SSOT_REGISTRY[object.type]?.label ||
+          template?.label ||
+          object.label ||
+          object.type}
       </P>
 
       <Popover.Root

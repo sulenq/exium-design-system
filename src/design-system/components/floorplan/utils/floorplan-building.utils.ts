@@ -1,11 +1,63 @@
 // src/design-system/components/floorplan/utils/floorplan-building.utils.ts
 
 import type {
+  DecorativeBlockKind,
   FloorPlanData,
+  FloorStairShape,
   FloorplanBuildingBounds,
   PlacedFloorplanObject,
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import { getEffectiveFloorPolygons } from "@/design-system/components/floorplan/utils/floorplan-polygon.utils";
+
+const LEGACY_STAIR_SHAPE_MAP: Record<string, FloorStairShape> = {
+  straight: "stair",
+  "l-shape": "stair-l",
+  "u-shape": "stair-u",
+};
+
+const LEGACY_BLOCK_KIND_MAP: Record<string, DecorativeBlockKind> = {
+  cube: "block-cube",
+  ramp: "block-ramp",
+  cylinder: "block-cylinder",
+  prism: "block-prism",
+};
+
+/**
+ * Normalizes legacy stair shapes ("straight" | "l-shape" | "u-shape") and
+ * decorative block kinds ("cube" | "ramp" | "cylinder" | "prism") into their
+ * unified STRUCTURE_SSOT_REGISTRY keys.
+ */
+export function normalizeFloorPlanData(floor: FloorPlanData): FloorPlanData {
+  let changed = false;
+  const stairs = floor.stairs?.map((st) => {
+    const mapped = st.shape ? LEGACY_STAIR_SHAPE_MAP[st.shape] : undefined;
+    if (!mapped) return st;
+    changed = true;
+    return { ...st, shape: mapped };
+  });
+  const blocks = floor.blocks?.map((blk) => {
+    const mapped = LEGACY_BLOCK_KIND_MAP[blk.kind];
+    if (!mapped) return blk;
+    changed = true;
+    return { ...blk, kind: mapped };
+  });
+  if (!changed) return floor;
+  return {
+    ...floor,
+    ...(stairs ? { stairs } : {}),
+    ...(blocks ? { blocks } : {}),
+  };
+}
+
+export function normalizeFloorsData(floors: FloorPlanData[]): FloorPlanData[] {
+  let changed = false;
+  const next = floors.map((fl) => {
+    const norm = normalizeFloorPlanData(fl);
+    if (norm !== fl) changed = true;
+    return norm;
+  });
+  return changed ? next : floors;
+}
 
 export function computeBuildingBounds(
   floors: FloorPlanData[],

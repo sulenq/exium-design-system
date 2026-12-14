@@ -21,6 +21,7 @@ import type {
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import {
   computeBuildingBounds,
+  normalizeFloorsData,
   translateBuilding,
 } from "@/design-system/components/floorplan/utils/floorplan-building.utils";
 import {
@@ -73,8 +74,9 @@ export const FloorplanContextProvider = (
   const [paletteTab, setPaletteTab] = useState<"objects" | "structure">(
     "objects",
   );
-  const [internalFloors, setInternalFloors] =
-    useState<FloorPlanData[]>(defaultFloors);
+  const [internalFloors, setInternalFloors] = useState<FloorPlanData[]>(() =>
+    normalizeFloorsData(defaultFloors),
+  );
   const [internalObjects, setInternalObjects] =
     useState<PlacedFloorplanObject[]>(defaultObjects);
   const [internalFloorId, setInternalFloorId] = useState<string>(
@@ -103,7 +105,10 @@ export const FloorplanContextProvider = (
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   // Derived Values
-  const rawFloors = controlledFloors ?? internalFloors;
+  const rawFloors = useMemo(
+    () => normalizeFloorsData(controlledFloors ?? internalFloors),
+    [controlledFloors, internalFloors],
+  );
   const lotSize = useMemo(
     () => ({
       width: rawFloors[0]?.width ?? 16,

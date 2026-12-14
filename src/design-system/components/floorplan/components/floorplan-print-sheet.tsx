@@ -240,7 +240,7 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                       key={blk.id}
                       transform={`translate(${blk.x}, ${blk.z}) rotate(${angleDeg})`}
                     >
-                      {blk.kind === "cylinder" && (
+                      {blk.kind === "block-cylinder" && (
                         <ellipse
                           cx={0}
                           cy={0}
@@ -251,7 +251,7 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                           strokeWidth={0.08}
                         />
                       )}
-                      {blk.kind === "prism" && (
+                      {blk.kind === "block-prism" && (
                         <polygon
                           points={`0,${-hd} ${hw},${hd} ${-hw},${hd}`}
                           fill={STRUCTURE_2D_COLORS.blockFill}
@@ -259,7 +259,7 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                           strokeWidth={0.08}
                         />
                       )}
-                      {(blk.kind === "cube" || blk.kind === "ramp") && (
+                      {(blk.kind === "block-cube" || blk.kind === "block-ramp") && (
                         <rect
                           x={-hw}
                           y={-hd}

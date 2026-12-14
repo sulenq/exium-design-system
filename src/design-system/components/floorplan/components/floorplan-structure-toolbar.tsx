@@ -8,7 +8,10 @@ import {
   STANDARD_DECORATIVE_BLOCK_HEIGHT,
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import { STRUCTURE_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/structure-ssot.registry";
-import type { FloorplanStructureToolbarProps } from "@/design-system/components/floorplan/types/floorplan.type";
+import type {
+  FloorplanStructureToolbarProps,
+  StructureToolKey,
+} from "@/design-system/components/floorplan/types/floorplan.type";
 import {
   getStairDimensions,
   resizeLStair,
@@ -52,7 +55,7 @@ export const FloorplanStructureToolbar = (
 
   // Derived Values
   const dims = selectedStair ? getStairDimensions(selectedStair) : null;
-  const stairShapeSelected = selectedStair?.shape ?? "straight";
+  const stairShapeSelected = selectedStair?.shape ?? "stair";
 
   if (
     !selectedSegment &&
@@ -64,18 +67,14 @@ export const FloorplanStructureToolbar = (
     return null;
   }
 
-  const getLabelKey = (): keyof typeof STRUCTURE_SSOT_REGISTRY => {
-    if (selectedLabel) return "label";
-    if (selectedBlock) return `block-${selectedBlock.kind}`;
-    if (selectedStair) {
-      if (stairShapeSelected === "l-shape") return "stair-l";
-      if (stairShapeSelected === "u-shape") return "stair-u";
-      return "stair";
-    }
-    if (selectedOpening) return selectedOpening.opening.kind;
-    return selectedSegment?.kind ?? "wall";
-  };
-  const label = STRUCTURE_SSOT_REGISTRY[getLabelKey()].getLabel();
+  const ssotKey: StructureToolKey = selectedLabel
+    ? "label"
+    : (selectedBlock?.kind ??
+      selectedStair?.shape ??
+      selectedOpening?.opening.kind ??
+      selectedSegment?.kind ??
+      "wall");
+  const label = STRUCTURE_SSOT_REGISTRY[ssotKey].getLabel();
 
   return (
     <VStack
@@ -219,8 +218,8 @@ export const FloorplanStructureToolbar = (
 
         {selectedStair && dims && (
           <>
-            {(stairShapeSelected === "straight" ||
-              stairShapeSelected === "u-shape") && (
+            {(stairShapeSelected === "stair" ||
+              stairShapeSelected === "stair-u") && (
               <VStack gap={1.5}>
                 <Field label={t["floorplan.dim_length"]()} w={"full"}>
                   <NumberInput
@@ -235,7 +234,7 @@ export const FloorplanStructureToolbar = (
                       const val = Number(d.value);
                       if (Number.isFinite(val) && val >= 1) {
                         onUpdateStair(
-                          stairShapeSelected === "u-shape"
+                          stairShapeSelected === "stair-u"
                             ? resizeUStair(selectedStair, val)
                             : resizeStraightStair(selectedStair, val),
                         );
@@ -246,7 +245,7 @@ export const FloorplanStructureToolbar = (
               </VStack>
             )}
 
-            {stairShapeSelected === "l-shape" && (
+            {stairShapeSelected === "stair-l" && (
               <VStack gap={1.5} px={1}>
                 <Field label={t["floorplan.dim_length"]()} w={"full"}>
                   <NumberInput
