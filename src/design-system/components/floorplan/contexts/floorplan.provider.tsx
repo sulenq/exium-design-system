@@ -239,6 +239,7 @@ export const FloorplanContextProvider = (
   const handleSetIsHammerMode = (next: boolean) => {
     setIsHammerMode(next);
     if (next) {
+      setIsEyedropperMode(false);
       setSelectedStructureState(null);
       selectObject(null);
     }
