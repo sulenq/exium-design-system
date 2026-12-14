@@ -7,6 +7,7 @@ import {
 import { FloorplanContext } from "@/design-system/components/floorplan/contexts/floorplan.context";
 import { DEFAULT_FLOORPLAN_OBJECT_CATALOG } from "@/design-system/components/floorplan/registries/object-ssot.registry";
 import type {
+  FloorDecorativeBlock2D,
   FloorPlanData,
   Floorplan2DTool,
   FloorplanBuilderProps,
@@ -93,6 +94,11 @@ export const FloorplanContextProvider = (
   const [openingWidth] = useState(DEFAULT_DOOR_WIDTH);
   const [northAngleDeg, setNorthAngleDeg] = useState(0);
   const [isHammerMode, setIsHammerMode] = useState(false);
+  const [isEyedropperMode, setIsEyedropperMode] = useState(false);
+  const [eyedropperBlockTemplate, setEyedropperBlockTemplate] = useState<Pick<
+    FloorDecorativeBlock2D,
+    "kind" | "width" | "depth" | "height" | "elevation" | "rotationY"
+  > | null>(null);
   const [isMoveBuildingMode, setIsMoveBuildingMode] = useState(false);
   const [selectedStructure, setSelectedStructureState] =
     useState<SelectedStructureItem | null>(null);
@@ -620,6 +626,19 @@ export const FloorplanContextProvider = (
     setActivePlacementType: handleSetActivePlacementType,
     isHammerMode: isHammerMode && !isViewOnly,
     setIsHammerMode: handleSetIsHammerMode,
+    isEyedropperMode: isEyedropperMode && !isViewOnly,
+    setIsEyedropperMode: (next: boolean) => {
+      setIsEyedropperMode(next);
+      if (next) {
+        setIsHammerMode(false);
+        setIsMoveBuildingMode(false);
+        setActivePlacementType(null);
+        setActiveTool("select");
+        setSelectedStructureState(null);
+      }
+    },
+    eyedropperBlockTemplate,
+    setEyedropperBlockTemplate,
     handleBulldozeFloorOnly: () => {
       if (!activeFloor) return;
       setUndoStack((prev) => [...prev.slice(-19), { floors, objects }]);

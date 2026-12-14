@@ -19,11 +19,12 @@ import type {
  * Keyed by unique object `type` so metadata, 2D legend (shape & color),
  * surface mounting rules, and 3D model builder stay synchronized in one place.
  */
-export const OBJECT_GROUPS_MAP: Record<string, { id: string; label: string }> = {
-  fire_safety: { id: "fire_safety", label: "Keselamatan Kebakaran" },
-  evacuation: { id: "evacuation", label: "Evakuasi" },
-  medical: { id: "medical", label: "Medis" },
-};
+export const OBJECT_GROUPS_MAP: Record<string, { id: string; label: string }> =
+  {
+    fire_safety: { id: "fire_safety", label: "Keselamatan Kebakaran" },
+    evacuation: { id: "evacuation", label: "Evakuasi" },
+    medical: { id: "medical", label: "Medis" },
+  };
 
 export const OBJECT_SSOT_REGISTRY: Record<string, ObjectSsotEntry> = {
   APAR: {
