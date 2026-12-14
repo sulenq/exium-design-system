@@ -271,6 +271,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     moved: boolean;
   } | null>(null);
   const pinchRef = useRef<{ dist: number; zoom: number } | null>(null);
+  const lastHammerTileRef = useRef<string | null>(null);
 
   // Derived Values
   const pad = 2.5;
@@ -745,6 +746,20 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       return;
     }
 
+    if (isHammerMode && ev.buttons === 1) {
+      const tileX = Math.floor(raw.x);
+      const tileZ = Math.floor(raw.z);
+      const tileKey = `${tileX},${tileZ}`;
+      if (
+        tileKey !== lastHammerTileRef.current &&
+        doesTileOverlapFloorPolygons(tileX, tileZ, effectiveFloorPolygons, 1)
+      ) {
+        lastHammerTileRef.current = tileKey;
+        onFloorChange(cutTileFromFloorPolygons(floor, tileX, tileZ, 1));
+      }
+      return;
+    }
+
     if (isStructureTool) {
       setHoverPt(
         activeTool === "door" || activeTool === "window"
@@ -757,6 +772,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   };
 
   const handlePointerUp = () => {
+    lastHammerTileRef.current = null;
     if (buildingDragRef.current) {
       const { lastDx, lastDz } = buildingDragRef.current;
       buildingDragRef.current = null;

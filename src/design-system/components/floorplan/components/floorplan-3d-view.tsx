@@ -2601,7 +2601,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       />
 
       {/* Top section */}
-      <HStack align={"start"} justify={"space-between"} gap={2} p={1}>
+      <HStack align={"start"} justify={"space-between"} gap={2} p={2}>
         {/* Compass & Reset Camera */}
         <HStack zIndex={10} gap={1} align={"center"}>
           <FloorplanCompass
@@ -2786,7 +2786,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         gap={2}
         zIndex={10}
         pointerEvents={"none"}
-        p={1}
+        p={2}
       >
         <SegmentGroupInput
           variant={"glass"}
