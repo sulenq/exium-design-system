@@ -1,19 +1,9 @@
 // src/design-system/components/floorplan/components/floorplan-2d-view.tsx
 
 import { IconButton } from "@/design-system/components/button/button/button";
-import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
-import { Box } from "@/design-system/components/layout/box/box";
-import {
-  HStack,
-  VStack,
-} from "@/design-system/components/layout/flex-box/flex-box";
-import { P } from "@/design-system/components/typography/p/p";
-import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
-import { t } from "@/shared/libs/i18n";
-import { Floorplan3DStructureToolbar } from "@/design-system/components/floorplan/components/floorplan-3d-structure-toolbar";
 import { FloorplanCompass } from "@/design-system/components/floorplan/components/floorplan-compass";
 import { FloorplanLegend } from "@/design-system/components/floorplan/components/floorplan-legend";
-import { STRUCTURE_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/structure-ssot.registry";
+import { FloorplanStructureToolbar } from "@/design-system/components/floorplan/components/floorplan-structure-toolbar";
 import {
   DEFAULT_DOOR_WIDTH,
   DEFAULT_STAIR_WIDTH,
@@ -23,6 +13,7 @@ import {
   STRUCTURE_GRID_SNAP_STEP,
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import { STRUCTURE_2D_COLORS } from "@/design-system/components/floorplan/constants/structure-colors.constants";
+import { STRUCTURE_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/structure-ssot.registry";
 import type {
   FloorDecorativeBlock2D,
   FloorRoomLabel2D,
@@ -32,6 +23,24 @@ import type {
   PlacedFloorplanObject,
   SelectedStructureItem,
 } from "@/design-system/components/floorplan/types/floorplan.type";
+import {
+  clampBuildingDelta,
+  computeBuildingBounds,
+} from "@/design-system/components/floorplan/utils/floorplan-building.utils";
+import {
+  clusterObjects2D,
+  findNearestEndpoint,
+  getSpiderfyOffsets,
+  snapPointToGrid,
+  validateOpeningPlacement,
+} from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
+import {
+  appendFloorPolygonToFloor,
+  cutTileFromFloorPolygons,
+  doesTileOverlapFloorPolygons,
+  floorPolygonToSvgPath,
+  getEffectiveFloorPolygons,
+} from "@/design-system/components/floorplan/utils/floorplan-polygon.utils";
 import {
   createDefaultStair,
   decomposeStairParts,
@@ -58,24 +67,15 @@ import {
   toolToBlockKind,
   toolToStairShape,
 } from "@/design-system/components/floorplan/utils/floorplan-structure-actions.utils";
+import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
+import { Box } from "@/design-system/components/layout/box/box";
 import {
-  clusterObjects2D,
-  findNearestEndpoint,
-  getSpiderfyOffsets,
-  snapPointToGrid,
-  validateOpeningPlacement,
-} from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
-import {
-  clampBuildingDelta,
-  computeBuildingBounds,
-} from "@/design-system/components/floorplan/utils/floorplan-building.utils";
-import {
-  appendFloorPolygonToFloor,
-  cutTileFromFloorPolygons,
-  doesTileOverlapFloorPolygons,
-  floorPolygonToSvgPath,
-  getEffectiveFloorPolygons,
-} from "@/design-system/components/floorplan/utils/floorplan-polygon.utils";
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
+import { P } from "@/design-system/components/typography/p/p";
+import { t } from "@/shared/libs/i18n";
+import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 function renderSvgShape(
@@ -374,13 +374,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       offsetRatio: check.clampedRatio,
       valid: check.valid,
     };
-  }, [
-    editableStructure,
-    activeTool,
-    hoverPt,
-    floor.segments,
-    activeOpeningWidth,
-  ]);
+  }, [editableStructure, activeTool, hoverPt, activeOpeningWidth, floor]);
 
   const stairHoverPreview = useMemo(() => {
     if (!editableStructure || !hoverPt) return null;
@@ -1164,7 +1158,10 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
             if (pinchRef.current.dist > 0) {
               const nextZoom = Math.max(
                 0.35,
-                Math.min(4.5, pinchRef.current.zoom * (dist / pinchRef.current.dist)),
+                Math.min(
+                  4.5,
+                  pinchRef.current.zoom * (dist / pinchRef.current.dist),
+                ),
               );
               setPanZoom((prev) => ({ ...prev, zoom: nextZoom }));
             }
@@ -2432,7 +2429,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           editableStructure &&
           selectedStructureId && (
             <Box pointerEvents={"auto"}>
-              <Floorplan3DStructureToolbar
+              <FloorplanStructureToolbar
                 selectedSegment={selectedSegment}
                 selectedOpening={selectedOpening}
                 selectedStair={selectedStair}

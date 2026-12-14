@@ -458,7 +458,7 @@ export type SelectedStructureItem =
   | { kind: "block"; id: string }
   | { kind: "label"; id: string };
 
-export type Floorplan3DStructureToolbarProps = {
+export type FloorplanStructureToolbarProps = {
   selectedSegment?: FloorStructureSegment2D | null;
   selectedOpening?: { opening: WallOpening2D; segmentId: string } | null;
   selectedStair?: FloorStair2D | null;
