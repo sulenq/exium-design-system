@@ -154,7 +154,7 @@ export const SignaturePad = (props: SignaturePadProps) => {
       pos={"relative"}
       w={"full"}
       h={`${height}px`}
-      bg={"bg.body"}
+      bg={"white"}
       border={"1px solid"}
       borderColor={invalid ? "border.error" : "border.subtle"}
       rounded={theme.radii.component}
