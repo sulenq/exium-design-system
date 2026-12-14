@@ -99,6 +99,9 @@ export const FloorplanContextProvider = (
     FloorDecorativeBlock2D,
     "kind" | "width" | "depth" | "height" | "elevation" | "rotationY"
   > | null>(null);
+  const [eyedropperOpeningWidth, setEyedropperOpeningWidth] = useState<
+    number | null
+  >(null);
   const [isMoveBuildingMode, setIsMoveBuildingMode] = useState(false);
   const [selectedStructure, setSelectedStructureState] =
     useState<SelectedStructureItem | null>(null);
@@ -640,6 +643,8 @@ export const FloorplanContextProvider = (
     },
     eyedropperBlockTemplate,
     setEyedropperBlockTemplate,
+    eyedropperOpeningWidth,
+    setEyedropperOpeningWidth,
     handleBulldozeFloorOnly: () => {
       if (!activeFloor) return;
       setUndoStack((prev) => [...prev.slice(-19), { floors, objects }]);
