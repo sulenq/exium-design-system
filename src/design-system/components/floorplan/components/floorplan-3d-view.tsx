@@ -779,6 +779,26 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       if (hit && cur.onFloorChange && cur.activeFloor) {
         cur.onFloorChange(deleteStructureFromFloor(cur.activeFloor, hit));
         requestRender();
+        return;
+      }
+      const pt = raycastFloorPt(e);
+      if (pt && cur.onFloorChange && cur.activeFloor) {
+        const tileX = Math.floor(pt.rawX);
+        const tileZ = Math.floor(pt.rawZ);
+        if (
+          doesTileOverlapFloorPolygons(
+            tileX,
+            tileZ,
+            getEffectiveFloorPolygons(cur.activeFloor),
+            1,
+          )
+        ) {
+          dragIndicator.visible = false;
+          cur.onFloorChange(
+            cutTileFromFloorPolygons(cur.activeFloor, tileX, tileZ, 1),
+          );
+          requestRender();
+        }
       }
     };
 
