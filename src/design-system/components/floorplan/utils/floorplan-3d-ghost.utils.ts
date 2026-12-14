@@ -331,6 +331,7 @@ export function buildStructureHoverGhostGroup(params: {
       "width" | "depth" | "height" | "elevation" | "rotationY"
     >
   > | null;
+  openingWidth?: number;
 }): {
   group: THREE.Group;
   indicator?: {
@@ -353,6 +354,7 @@ export function buildStructureHoverGhostGroup(params: {
     preferredSegId,
     isDark,
     blockTemplate,
+    openingWidth,
   } = params;
   const elev = floor.elevationY;
 
@@ -375,12 +377,16 @@ export function buildStructureHoverGhostGroup(params: {
 
   if (tool === "door" || tool === "window") {
     const snap = resolveWallSnap(floor, rawX, rawZ, 0.6, preferredSegId);
+    const defaultW =
+      tool === "door" ? DEFAULT_DOOR_WIDTH : DEFAULT_WINDOW_WIDTH;
+    const w = openingWidth ?? defaultW;
     const model = buildOpeningModelOnly(tool, isDark);
     const px = snap ? snap.x : rawX;
     const pz = snap ? snap.z : rawZ;
     const rotY = snap ? snap.rotY : 0;
     model.position.set(px, elev, pz);
     model.rotation.y = rotY;
+    model.scale.x = w / defaultW;
     applyGhostMaterial(model, { opacity: 0.6 });
     return {
       group: model,
@@ -389,7 +395,7 @@ export function buildStructureHoverGhostGroup(params: {
         y: elev + 0.025,
         z: pz,
         rotY,
-        w: tool === "door" ? DEFAULT_DOOR_WIDTH : DEFAULT_WINDOW_WIDTH,
+        w,
         d: STANDARD_WALL_THICKNESS + 0.16,
         showArrow: false,
       },
