@@ -370,8 +370,11 @@ export function appendOpeningToFloor(
   kind: WallOpeningKind,
   segId: string,
   offsetRatio: number,
+  customWidth?: number,
 ): FloorPlanData {
-  const width = kind === "door" ? DEFAULT_DOOR_WIDTH : DEFAULT_WINDOW_WIDTH;
+  const width =
+    customWidth ??
+    (kind === "door" ? DEFAULT_DOOR_WIDTH : DEFAULT_WINDOW_WIDTH);
   return {
     ...floor,
     segments: floor.segments.map((seg) =>
