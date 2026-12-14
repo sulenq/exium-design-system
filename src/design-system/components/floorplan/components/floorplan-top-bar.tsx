@@ -1,6 +1,9 @@
 // src/design-system/components/floorplan/components/floorplan-top-bar.tsx
 
-import { Button, IconButton } from "@/design-system/components/button/button/button";
+import {
+  Button,
+  IconButton,
+} from "@/design-system/components/button/button/button";
 import { StateNoData } from "@/design-system/components/feedback/state-no-data/state.no-data";
 import { FloorplanFloorManager } from "@/design-system/components/floorplan/components/floorplan-floor-manager";
 import { useFloorplanContext } from "@/design-system/components/floorplan/contexts/floorplan.context";
@@ -389,12 +392,16 @@ export const FloorplanTopBar = () => {
         <Dialog.Root
           modalKey={labelSearchModal.modalKey}
           open={labelSearchModal.isOpen}
-          onOpenChange={(d) => (d.open ? labelSearchModal.open() : labelSearchModal.close())}
+          onOpenChange={(d) =>
+            d.open ? labelSearchModal.open() : labelSearchModal.close()
+          }
           size={"sm"}
         >
           <Dialog.Content>
             <Dialog.Header>
-              <Dialog.Title>{t["floorplan.search_rooms_tooltip"]()}</Dialog.Title>
+              <Dialog.Title>
+                {t["floorplan.search_rooms_tooltip"]()}
+              </Dialog.Title>
             </Dialog.Header>
 
             <Dialog.Body>
