@@ -15,6 +15,33 @@ import {
 import { createSystem, defaultConfig, defineConfig } from "@chakra-ui/react";
 
 export const chakraConfig = defineConfig({
+  utilities: {
+    borderRadius: {
+      values: "radii",
+      transform(value: string) {
+        const isFull =
+          value === "9999px" ||
+          value === "var(--chakra-radii-full)" ||
+          value === "full";
+        return isFull
+          ? { borderRadius: value, cornerShape: "round" }
+          : { borderRadius: value };
+      },
+    },
+    rounded: {
+      values: "radii",
+      transform(value: string) {
+        const isFull =
+          value === "9999px" ||
+          value === "var(--chakra-radii-full)" ||
+          value === "full";
+        return isFull
+          ? { borderRadius: value, cornerShape: "round" }
+          : { borderRadius: value };
+      },
+    },
+  },
+
   // conditions: {
   //   hover: "&:is(:hover, [data-hover]):not(:disabled, [data-disabled])",
   // },

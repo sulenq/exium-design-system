@@ -30,10 +30,7 @@ import type {
   FloorplanPrintSheetProps,
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import { clusterObjects2D } from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
-import {
-  decomposeStairParts,
-  getStairIndicatorTransform,
-} from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
+import { decomposeStairParts } from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
 import { t } from "@/shared/libs/i18n";
 
 /**
@@ -118,37 +115,60 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                 ))}
 
                 {getStairwellHolesForFloor(floor, floors).map((st) => {
-                  const { cx, cz, rotY, w, d } = getStairIndicatorTransform(st);
-                  const angleDeg = (-rotY * 180) / Math.PI;
+                  const { flights, landings } = decomposeStairParts(st);
                   return (
-                    <g
-                      key={`hole-${st.id}`}
-                      transform={`translate(${cx}, ${cz}) rotate(${angleDeg})`}
-                    >
-                      <rect
-                        x={-w / 2}
-                        y={-d / 2}
-                        width={w}
-                        height={d}
-                        fill={"#F1F5F9"}
-                        stroke={"#64748B"}
-                        strokeWidth={0.05}
-                        strokeDasharray={"0.14 0.1"}
-                      />
-                      <line
-                        x1={0}
-                        y1={-d * 0.42}
-                        x2={0}
-                        y2={d * 0.42}
-                        stroke={"#64748B"}
-                        strokeWidth={0.05}
-                      />
-                      <polyline
-                        points={`-0.18,${d * 0.42 - 0.24} 0,${d * 0.42} 0.18,${d * 0.42 - 0.24}`}
-                        fill={"none"}
-                        stroke={"#64748B"}
-                        strokeWidth={0.05}
-                      />
+                    <g key={`hole-${st.id}`} opacity={0.45}>
+                      {flights.map((f, idx) => {
+                        const dx = f.x2 - f.x1;
+                        const dz = f.z2 - f.z1;
+                        const len = Math.hypot(dx, dz);
+                        if (len < 0.2) return null;
+                        const angle = (Math.atan2(dz, dx) * 180) / Math.PI;
+                        return (
+                          <g
+                            key={`hole-flight-${idx}`}
+                            transform={`translate(${f.x1}, ${f.z1}) rotate(${angle})`}
+                          >
+                            <rect
+                              x={0}
+                              y={-DEFAULT_STAIR_WIDTH / 2}
+                              width={len}
+                              height={DEFAULT_STAIR_WIDTH}
+                              fill={"#F1F5F9"}
+                              stroke={"#64748B"}
+                              strokeWidth={0.06}
+                              strokeDasharray={"0.14 0.1"}
+                            />
+                            <line
+                              x1={0.15}
+                              y1={0}
+                              x2={Math.max(0.25, len - 0.2)}
+                              y2={0}
+                              stroke={"#64748B"}
+                              strokeWidth={0.06}
+                              strokeDasharray={"0.14 0.1"}
+                            />
+                            <polygon
+                              points={`${len - 0.12},0 ${len - 0.4},-0.2 ${len - 0.4},0.2`}
+                              fill={"#64748B"}
+                            />
+                          </g>
+                        );
+                      })}
+                      {landings.map((l, idx) => (
+                        <rect
+                          key={`hole-landing-${idx}`}
+                          transform={`translate(${l.cx}, ${l.cz}) rotate(${l.angleDeg})`}
+                          x={-l.w / 2}
+                          y={-l.d / 2}
+                          width={l.w}
+                          height={l.d}
+                          fill={"#F1F5F9"}
+                          stroke={"#64748B"}
+                          strokeWidth={0.06}
+                          strokeDasharray={"0.14 0.1"}
+                        />
+                      ))}
                     </g>
                   );
                 })}

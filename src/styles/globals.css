@@ -1,10 +1,15 @@
 *,
 *::before,
 *::after {
-  corner-shape: squircle;
+  corner-shape: squircle
 }
 
-/* Keep circular/pill controls round */
+/* Keep circular/pill controls and rounded="full" (9999px) elements round */
+[class*="rounded_full"],
+[class*="bdr_full"],
+[class*="rounded_9999px"],
+[class*="bdr_9999px"],
+[style*="9999px"],
 [role="switch"],
 [role="switch"] *,
 [role="radio"],
