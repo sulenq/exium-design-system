@@ -75,6 +75,12 @@ export const FloorplanStructureToolbar = (
       selectedSegment?.kind ??
       "wall");
   const label = STRUCTURE_SSOT_REGISTRY[ssotKey].getLabel();
+  const hasFormFields = Boolean(
+    (selectedLabel && onUpdateLabel) ||
+      (selectedOpening && onUpdateOpening) ||
+      (selectedBlock && onUpdateBlock) ||
+      (selectedStair && dims),
+  );
 
   return (
     <VStack
@@ -91,7 +97,8 @@ export const FloorplanStructureToolbar = (
         <HeaderCloseButton onClick={onClose} />
       </HStack>
 
-      <VStack p={1}>
+      {hasFormFields && (
+        <VStack p={1}>
         {selectedLabel && onUpdateLabel && (
           <HStack gap={1} align={"center"}>
             <Field label={t["floorplan.label_name"]()} w={"full"}>
@@ -290,7 +297,8 @@ export const FloorplanStructureToolbar = (
             )}
           </>
         )}
-      </VStack>
+        </VStack>
+      )}
 
       <HStack align={"center"} gap={1} p={1} zIndex={2}>
         {selectedBlock && onUpdateBlock && (
