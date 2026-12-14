@@ -364,14 +364,14 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       selectedStructure,
       onSelectStructure,
       isHammerMode,
-    isEyedropperMode,
-    eyedropperBlockTemplate,
-    eyedropperOpeningWidth,
-    setIsEyedropperMode,
-    setActiveTool,
-    setActivePlacementType,
-    setEyedropperBlockTemplate,
-    setEyedropperOpeningWidth,
+      isEyedropperMode,
+      eyedropperBlockTemplate,
+      eyedropperOpeningWidth,
+      setIsEyedropperMode,
+      setActiveTool,
+      setActivePlacementType,
+      setEyedropperBlockTemplate,
+      setEyedropperOpeningWidth,
       isMoveBuildingMode,
       onMoveBuilding,
       allFloors,
@@ -1473,11 +1473,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           if (seg && op) {
             updateFloorDragIndicator(
               dragIndicator,
-              getOpeningIndicatorTransform(
-                seg,
-                op,
-                cur.activeFloor.elevationY,
-              ),
+              getOpeningIndicatorTransform(seg, op, cur.activeFloor.elevationY),
             );
             requestRender();
             return;
