@@ -106,6 +106,7 @@ export const FloorplanTopBar = () => {
     activeTool === "select" &&
     !activePlacementType &&
     !isHammerMode &&
+    !isEyedropperMode &&
     !isMoveBuildingMode;
 
   // Derived Values
