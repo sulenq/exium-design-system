@@ -1392,6 +1392,81 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       }
 
       // 1b. Structure Hover Ghost Preview
+      if (cur.isEyedropperMode && cur.activeFloor) {
+        renderer.domElement.style.cursor = "crosshair";
+        clearGroupChildren(ghostRoot);
+        updateMouseNDC(e);
+        raycaster.setFromCamera(_rayMouse, camera);
+        const objHits = raycaster.intersectObjects(eng.objectHitboxes, false);
+        if (objHits.length > 0) {
+          const objId = objHits[0].object.userData.objectId as string;
+          const found = cur.objects.find((o) => o.id === objId);
+          if (found) {
+            updateFloorDragIndicator(dragIndicator, {
+              x: found.x,
+              y: found.y + 0.025,
+              z: found.z,
+              rotY: found.rotationY ?? 0,
+              w: 0.7,
+              d: 0.7,
+              showArrow: false,
+            });
+            requestRender();
+            return;
+          }
+        }
+        const { hit } = pickStructureAtEvent(
+          e,
+          cur.activeFloor,
+          eng.structureRoot,
+        );
+        if (hit?.kind === "block") {
+          const blk = (cur.activeFloor.blocks ?? []).find(
+            (b) => b.id === hit.id,
+          );
+          if (blk) {
+            updateFloorDragIndicator(
+              dragIndicator,
+              getBlockIndicatorTransform(blk, cur.activeFloor.elevationY),
+            );
+            requestRender();
+            return;
+          }
+        }
+        if (hit?.kind === "segment") {
+          const seg = cur.activeFloor.segments.find((s) => s.id === hit.id);
+          if (seg) {
+            updateFloorDragIndicator(
+              dragIndicator,
+              getSegmentIndicatorTransform(seg, cur.activeFloor.elevationY),
+            );
+            requestRender();
+            return;
+          }
+        }
+        if (hit?.kind === "opening") {
+          const seg = cur.activeFloor.segments.find(
+            (s) => s.id === hit.parentId,
+          );
+          const op = seg?.openings?.find((o) => o.id === hit.id);
+          if (seg && op) {
+            updateFloorDragIndicator(
+              dragIndicator,
+              getOpeningIndicatorTransform(
+                seg,
+                op,
+                cur.activeFloor.elevationY,
+              ),
+            );
+            requestRender();
+            return;
+          }
+        }
+        dragIndicator.visible = false;
+        requestRender();
+        return;
+      }
+
       if (
         cur.editableStructure &&
         !cur.activePlacementType &&
@@ -1508,6 +1583,10 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             rawZ: target.rawZ,
             preferredSegId: target.preferredSegId,
             isDark: cur.isDark,
+            blockTemplate:
+              cur.eyedropperBlockTemplate?.kind === cur.activeTool
+                ? cur.eyedropperBlockTemplate
+                : null,
           });
           clearGroupChildren(ghostRoot);
           if (res) {
@@ -2069,6 +2148,9 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               blockKindToPlace,
               pt.rawX,
               pt.rawZ,
+              cur.eyedropperBlockTemplate?.kind === blockKindToPlace
+                ? cur.eyedropperBlockTemplate
+                : null,
             );
             cur.onFloorChange(nextFloor);
           }

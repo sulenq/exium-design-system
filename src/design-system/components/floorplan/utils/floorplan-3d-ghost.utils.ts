@@ -325,6 +325,12 @@ export function buildStructureHoverGhostGroup(params: {
   rawZ: number;
   preferredSegId?: string;
   isDark: boolean;
+  blockTemplate?: Partial<
+    Pick<
+      FloorDecorativeBlock2D,
+      "width" | "depth" | "height" | "elevation" | "rotationY"
+    >
+  > | null;
 }): {
   group: THREE.Group;
   indicator?: {
@@ -337,7 +343,17 @@ export function buildStructureHoverGhostGroup(params: {
     showArrow?: boolean;
   };
 } | null {
-  const { tool, floor, x, z, rawX, rawZ, preferredSegId, isDark } = params;
+  const {
+    tool,
+    floor,
+    x,
+    z,
+    rawX,
+    rawZ,
+    preferredSegId,
+    isDark,
+    blockTemplate,
+  } = params;
   const elev = floor.elevationY;
 
   if (tool === "wall" || tool === "fence" || tool === "glass-wall") {
@@ -388,7 +404,11 @@ export function buildStructureHoverGhostGroup(params: {
 
   const blockKind = toolToBlockKind(tool);
   if (blockKind) {
-    const previewBlock = createDefaultBlock(blockKind, x, z);
+    const previewBlock: FloorDecorativeBlock2D = {
+      ...createDefaultBlock(blockKind, x, z),
+      ...(blockTemplate ?? {}),
+      kind: blockKind,
+    };
     const snappedPos = snapBlockToLotAndGrid(
       previewBlock,
       rawX,
@@ -399,7 +419,11 @@ export function buildStructureHoverGhostGroup(params: {
     previewBlock.x = snappedPos.x;
     previewBlock.z = snappedPos.z;
     const model = buildBlockModelOnly(previewBlock, isDark);
-    model.position.set(previewBlock.x, elev, previewBlock.z);
+    model.position.set(
+      previewBlock.x,
+      elev + (previewBlock.elevation ?? 0),
+      previewBlock.z,
+    );
     applyGhostMaterial(model, { opacity: 0.6 });
     return {
       group: model,

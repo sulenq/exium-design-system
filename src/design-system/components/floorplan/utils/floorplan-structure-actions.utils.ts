@@ -122,8 +122,18 @@ export function appendBlockToFloor(
   kind: DecorativeBlockKind,
   x: number,
   z: number,
+  overrides?: Partial<
+    Pick<
+      FloorDecorativeBlock2D,
+      "width" | "depth" | "height" | "elevation" | "rotationY"
+    >
+  > | null,
 ): { nextFloor: FloorPlanData; block: FloorDecorativeBlock2D } {
-  const draft = createDefaultBlock(kind, x, z);
+  const draft: FloorDecorativeBlock2D = {
+    ...createDefaultBlock(kind, x, z),
+    ...(overrides ?? {}),
+    kind,
+  };
   const snapped = snapBlockToLotAndGrid(
     draft,
     x,
