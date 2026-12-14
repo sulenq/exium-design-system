@@ -1399,25 +1399,32 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       if (cur.isEyedropperMode && cur.activeFloor) {
         renderer.domElement.style.cursor = "crosshair";
         clearGroupChildren(ghostRoot);
-        updateMouseNDC(e);
-        raycaster.setFromCamera(_rayMouse, camera);
-        const objHits = raycaster.intersectObjects(eng.objectHitboxes, false);
-        if (objHits.length > 0) {
-          const objId = objHits[0].object.userData.objectId as string;
-          const found = cur.objects.find((o) => o.id === objId);
-          if (found) {
-            updateFloorDragIndicator(dragIndicator, {
-              x: found.x,
-              y: found.y + 0.025,
-              z: found.z,
-              rotY: found.rotationY ?? 0,
-              w: 0.7,
-              d: 0.7,
-              showArrow: false,
-            });
-            requestRender();
-            return;
+        if (cur.editableObjects) {
+          updateMouseNDC(e);
+          raycaster.setFromCamera(_rayMouse, camera);
+          const objHits = raycaster.intersectObjects(eng.objectHitboxes, false);
+          if (objHits.length > 0) {
+            const objId = objHits[0].object.userData.objectId as string;
+            const found = cur.objects.find((o) => o.id === objId);
+            if (found) {
+              updateFloorDragIndicator(dragIndicator, {
+                x: found.x,
+                y: found.y + 0.025,
+                z: found.z,
+                rotY: found.rotationY ?? 0,
+                w: 0.7,
+                d: 0.7,
+                showArrow: false,
+              });
+              requestRender();
+              return;
+            }
           }
+        }
+        if (!cur.editableStructure) {
+          dragIndicator.visible = false;
+          requestRender();
+          return;
         }
         const { hit } = pickStructureAtEvent(
           e,
@@ -1904,19 +1911,22 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
 
       // Eyedropper mode: 1-click pick object or structure
       if (cur.isEyedropperMode) {
-        updateMouseNDC(e);
-        raycaster.setFromCamera(_rayMouse, camera);
-        const objHits = raycaster.intersectObjects(eng.objectHitboxes, false);
-        if (objHits.length > 0) {
-          const objId = objHits[0].object.userData.objectId as string;
-          const found = cur.objects.find((o) => o.id === objId);
-          if (found) {
-            setEyedropperBlockTemplate(null);
-            setActivePlacementType(found.type);
-            setIsEyedropperMode(false);
+        if (cur.editableObjects) {
+          updateMouseNDC(e);
+          raycaster.setFromCamera(_rayMouse, camera);
+          const objHits = raycaster.intersectObjects(eng.objectHitboxes, false);
+          if (objHits.length > 0) {
+            const objId = objHits[0].object.userData.objectId as string;
+            const found = cur.objects.find((o) => o.id === objId);
+            if (found) {
+              setEyedropperBlockTemplate(null);
+              setActivePlacementType(found.type);
+              setIsEyedropperMode(false);
+            }
+            return;
           }
-          return;
         }
+        if (!cur.editableStructure) return;
         const { hit } = pickStructureAtEvent(
           e,
           cur.activeFloor,
