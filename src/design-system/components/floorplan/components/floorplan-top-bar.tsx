@@ -389,7 +389,12 @@ export const FloorplanTopBar = () => {
           </IconButton>
         </Tooltip>
 
-        <Dialog.Root modalKey={labelSearchModal.modalKey} size={"sm"}>
+        <Dialog.Root
+          modalKey={labelSearchModal.modalKey}
+          opened={labelSearchModal.isOpen}
+          close={labelSearchModal.close}
+          size={"sm"}
+        >
           <Dialog.Content>
             <Dialog.Header>
               <P fontWeight={"semibold"}>
