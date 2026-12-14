@@ -22,7 +22,7 @@ export function createDefaultStair(
   const sz = snapHalf(z);
   const id = `stair-${crypto.randomUUID().slice(0, 8)}`;
 
-  if (shape === "l-shape") {
+  if (shape === "stair-l") {
     const pts = [
       { x: sx, z: sz },
       { x: sx + 2, z: sz },
@@ -30,7 +30,7 @@ export function createDefaultStair(
     ];
     return {
       id,
-      shape: "l-shape",
+      shape: "stair-l",
       x1: pts[0].x,
       z1: pts[0].z,
       x2: pts[2].x,
@@ -42,7 +42,7 @@ export function createDefaultStair(
     };
   }
 
-  if (shape === "u-shape") {
+  if (shape === "stair-u") {
     const stepZ = DEFAULT_STAIR_WIDTH;
     const pts = [
       { x: sx, z: sz },
@@ -52,7 +52,7 @@ export function createDefaultStair(
     ];
     return {
       id,
-      shape: "u-shape",
+      shape: "stair-u",
       x1: pts[0].x,
       z1: pts[0].z,
       x2: pts[3].x,
@@ -66,7 +66,7 @@ export function createDefaultStair(
 
   return {
     id,
-    shape: "straight",
+    shape: "stair",
     x1: sx,
     z1: sz,
     x2: sx + 3,
@@ -128,7 +128,7 @@ export function getStairDimensions(stair: FloorStair2D): {
   lengthY: number;
 } {
   const halfW = DEFAULT_STAIR_WIDTH / 2;
-  if (stair.shape === "l-shape" && stair.points && stair.points.length >= 3) {
+  if (stair.shape === "stair-l" && stair.points && stair.points.length >= 3) {
     const [p0, p1, p2] = stair.points;
     const leg1 = Math.hypot(p1.x - p0.x, p1.z - p0.z) + halfW;
     const leg2 = Math.hypot(p2.x - p1.x, p2.z - p1.z) + halfW;
@@ -138,7 +138,7 @@ export function getStairDimensions(stair: FloorStair2D): {
       lengthY: Number(leg2.toFixed(2)),
     };
   }
-  if (stair.shape === "u-shape" && stair.points && stair.points.length >= 4) {
+  if (stair.shape === "stair-u" && stair.points && stair.points.length >= 4) {
     const [p0, p1] = stair.points;
     const len = Math.hypot(p1.x - p0.x, p1.z - p0.z) + halfW;
     return {

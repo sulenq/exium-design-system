@@ -8,6 +8,7 @@ import {
   STANDARD_WALL_THICKNESS,
   STRUCTURE_GRID_SNAP_STEP,
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
+import { STRUCTURE_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/structure-ssot.registry";
 import type {
   DecorativeBlockKind,
   FloorDecorativeBlock2D,
@@ -25,23 +26,45 @@ import type {
   WallSnapMatch,
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import { createDefaultStair } from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
+import { t } from "@/shared/libs/i18n";
+
+export function getStructureToolHint(
+  tool: Floorplan2DTool,
+  view: "2d" | "3d",
+): string {
+  if (tool === "select") return t["floorplan.draw_hint_2d"]();
+  const entry = STRUCTURE_SSOT_REGISTRY[tool];
+  if (entry.interaction === "draw-polygon") {
+    return t["floorplan.draw_polygon_hint"]();
+  }
+  if (entry.interaction === "draw") {
+    return t["floorplan.draw_hint_2d"]();
+  }
+  return view === "2d"
+    ? t["floorplan.placement_hint_2d"]({ label: entry.getLabel() })
+    : t["floorplan.placement_hint"]({ label: entry.getLabel() });
+}
 
 export function toolToStairShape(
   tool: Floorplan2DTool,
 ): FloorStairShape | null {
-  if (tool === "stair") return "straight";
-  if (tool === "stair-l") return "l-shape";
-  if (tool === "stair-u") return "u-shape";
+  if (tool === "stair" || tool === "stair-l" || tool === "stair-u") {
+    return tool;
+  }
   return null;
 }
 
 export function toolToBlockKind(
   tool: Floorplan2DTool,
 ): DecorativeBlockKind | null {
-  if (tool === "block-cube") return "cube";
-  if (tool === "block-ramp") return "ramp";
-  if (tool === "block-cylinder") return "cylinder";
-  if (tool === "block-prism") return "prism";
+  if (
+    tool === "block-cube" ||
+    tool === "block-ramp" ||
+    tool === "block-cylinder" ||
+    tool === "block-prism"
+  ) {
+    return tool;
+  }
   return null;
 }
 
@@ -55,7 +78,7 @@ export function createDefaultBlock(
     kind,
     x,
     z,
-    width: kind === "ramp" ? 2.0 : 1.0,
+    width: kind === "block-ramp" ? 2.0 : 1.0,
     depth: 1.0,
     height: STANDARD_DECORATIVE_BLOCK_HEIGHT,
     rotationY: 0,
