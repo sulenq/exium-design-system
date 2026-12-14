@@ -474,7 +474,7 @@ export function buildBlockDragGhostGroup(
   };
 } {
   const model = buildBlockModelOnly(block, isDark);
-  model.position.set(block.x, elevationY, block.z);
+  model.position.set(block.x, elevationY + (block.elevation ?? 0), block.z);
   applyGhostMaterial(model, { opacity: 0.6 });
   return {
     group: model,

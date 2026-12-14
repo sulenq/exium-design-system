@@ -1,7 +1,7 @@
 // src/design-system/components/floorplan/components/floorplan-compass.tsx
 
 import type { FloorplanCompassProps } from "@/design-system/components/floorplan/types/floorplan.type";
-import { Box } from "@/design-system/components/layout/box/box";
+import { Center } from "@/design-system/components/layout/center/center";
 import { Tooltip } from "@/design-system/components/overlay/tooltip/tooltip";
 import { toast } from "@/design-system/components/toast";
 import { useRef, useState } from "react";
@@ -61,7 +61,9 @@ export const FloorplanCompass = (props: FloorplanCompassProps) => {
     setIsDragging(false);
     if (finalNorth !== null && onNorthAngleChange) {
       onNorthAngleChange(finalNorth);
-      toast.success(`Arah utara disimpan (${Math.round(normalizeDeg(finalNorth))}°)`);
+      toast.success(
+        `Arah utara disimpan (${Math.round(normalizeDeg(finalNorth))}°)`,
+      );
     }
   };
 
@@ -73,41 +75,37 @@ export const FloorplanCompass = (props: FloorplanCompassProps) => {
           : `Utara: ${normalizedNorth}°`
       }
     >
-      <Box
+      <Center
         ref={containerRef}
         layerStyle={"glass"}
         rounded={"full"}
         w={10}
         h={10}
-        p={1}
-        display={"flex"}
-        alignItems={"center"}
-        justifyContent={"center"}
         userSelect={"none"}
         touchAction={"none"}
         cursor={isInteractive ? (isDragging ? "grabbing" : "grab") : "default"}
-      onPointerDown={(e) => {
-        if (!isInteractive || e.button !== 0) return;
-        e.stopPropagation();
-        e.currentTarget.setPointerCapture(e.pointerId);
-        setIsDragging(true);
-        applyDraftPreview(e.clientX, e.clientY, e.altKey);
-      }}
-      onPointerMove={(e) => {
-        if (!isDragging) return;
-        e.stopPropagation();
-        applyDraftPreview(e.clientX, e.clientY, e.altKey);
-      }}
-      onPointerUp={(e) => {
-        if (!isDragging) return;
-        e.stopPropagation();
-        commitDraftNorth();
-      }}
-      onPointerCancel={(e) => {
-        if (!isDragging) return;
-        e.stopPropagation();
-        commitDraftNorth();
-      }}
+        onPointerDown={(e) => {
+          if (!isInteractive || e.button !== 0) return;
+          e.stopPropagation();
+          e.currentTarget.setPointerCapture(e.pointerId);
+          setIsDragging(true);
+          applyDraftPreview(e.clientX, e.clientY, e.altKey);
+        }}
+        onPointerMove={(e) => {
+          if (!isDragging) return;
+          e.stopPropagation();
+          applyDraftPreview(e.clientX, e.clientY, e.altKey);
+        }}
+        onPointerUp={(e) => {
+          if (!isDragging) return;
+          e.stopPropagation();
+          commitDraftNorth();
+        }}
+        onPointerCancel={(e) => {
+          if (!isDragging) return;
+          e.stopPropagation();
+          commitDraftNorth();
+        }}
         onDoubleClick={(e) => {
           if (!onNorthAngleChange) return;
           e.stopPropagation();
@@ -116,26 +114,26 @@ export const FloorplanCompass = (props: FloorplanCompassProps) => {
           toast.success("Arah utara direset (0°)");
         }}
       >
-      <svg
-        ref={svgRef}
-        viewBox={"0 0 32 32"}
-        width={"100%"}
-        height={"100%"}
-        style={{
-          transform: `rotate(${displayAngle}deg)`,
-          transition: isDragging ? "none" : "transform 120ms ease-out",
-          pointerEvents: "none",
-        }}
-      >
-        {/* Minimal North & South needle */}
-        <polygon points={"16,5 12.5,16 19.5,16"} fill={"#EF4444"} />
-        <polygon
-          points={"16,27 12.5,16 19.5,16"}
-          fill={"currentColor"}
-          fillOpacity={0.28}
-        />
-      </svg>
-      </Box>
+        <svg
+          ref={svgRef}
+          viewBox={"0 0 32 32"}
+          width={"100%"}
+          height={"100%"}
+          style={{
+            transform: `rotate(${displayAngle}deg)`,
+            transition: isDragging ? "none" : "transform 120ms ease-out",
+            pointerEvents: "none",
+          }}
+        >
+          {/* Minimal North & South needle */}
+          <polygon points={"16,5 12.5,16 19.5,16"} fill={"#EF4444"} />
+          <polygon
+            points={"16,27 12.5,16 19.5,16"}
+            fill={"currentColor"}
+            fillOpacity={0.28}
+          />
+        </svg>
+      </Center>
     </Tooltip>
   );
 };

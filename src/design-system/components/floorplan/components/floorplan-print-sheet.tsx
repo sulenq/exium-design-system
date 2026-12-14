@@ -42,7 +42,6 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
     floors,
     objects,
     catalog,
-    legendColorBy,
     title = t["floorplan.default_title"](),
     northAngleDeg = 0,
   } = props;
@@ -361,9 +360,9 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                     {c.objects.map((obj, idx) => {
                       const tpl = templateMap.get(obj.type);
                       const color =
-                        legendColorBy === "category"
-                          ? (tpl?.color ?? "#3B82F6")
-                          : STATUS_COLORS_HEX[obj.status ?? "normal"];
+                        obj.status && obj.status !== "normal"
+                          ? STATUS_COLORS_HEX[obj.status]
+                          : (tpl?.color ?? "#3B82F6");
                       const stepZ = 0.42;
                       const offsetZ =
                         c.objects.length > 1

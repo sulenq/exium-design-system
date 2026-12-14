@@ -5,7 +5,6 @@ import type * as THREE from "three";
 
 export type FloorplanViewMode = "2d" | "3d";
 export type Floorplan3DDisplayMode = "single" | "all";
-export type FloorplanLegendColorBy = "status" | "category";
 
 export type Floorplan2DTool =
   | "select"
@@ -289,7 +288,6 @@ export type FloorplanBuilderProps = {
   onViewOnlyChange?: (viewOnly: boolean) => void;
 
   defaultViewMode?: FloorplanViewMode;
-  legendColorBy?: FloorplanLegendColorBy;
   gridSnapStep?: number;
   title?: string;
   height?: string | number;
@@ -305,7 +303,6 @@ export type Floorplan2DViewProps = {
   editableStructure: boolean;
   editableObjects: boolean;
   openingWidth: number;
-  legendColorBy: FloorplanLegendColorBy;
   gridSnapStep: number;
   stairwellHoles?: FloorStair2D[];
   blueprintUrl?: string | null;
@@ -393,7 +390,6 @@ export type FloorplanObjectToolbarProps = {
 export type FloorplanLegendProps = {
   catalog: FloorplanObjectTemplate[];
   objects: PlacedFloorplanObject[];
-  colorBy: FloorplanLegendColorBy;
   hiddenTypes?: Record<string, boolean>;
   onToggleType?: (type: string) => void;
 };
@@ -402,7 +398,6 @@ export type FloorplanPrintSheetProps = {
   floors: FloorPlanData[];
   objects: PlacedFloorplanObject[];
   catalog: FloorplanObjectTemplate[];
-  legendColorBy: FloorplanLegendColorBy;
   title?: string;
   northAngleDeg?: number;
 };
@@ -548,7 +543,6 @@ export type FloorplanContextValue = {
   selectedObjectId: string | null;
   selectedObject: PlacedFloorplanObject | null;
   selectedTemplate: FloorplanObjectTemplate | undefined;
-  legendColorBy: FloorplanLegendColorBy;
   gridSnapStep: number;
   openingWidth: number;
   isViewOnly: boolean;
