@@ -75,6 +75,7 @@ import {
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
 import { P } from "@/design-system/components/typography/p/p";
+import { useColorMode } from "@/design-system/hooks/use-color-mode";
 import { t } from "@/shared/libs/i18n";
 import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -165,6 +166,10 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
 
   // Refs
   const svgRef = useRef<SVGSVGElement | null>(null);
+
+  // Hooks
+  const { colorMode } = useColorMode();
+  const isDark = colorMode === "dark";
 
   // States
   const [draftStart, setDraftStart] = useState<{ x: number; z: number } | null>(
@@ -1286,7 +1291,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         >
           {/* Custom Floor Slabs (unified opaque fill inside group so internal seams are covered) */}
           {effectiveFloorPolygons.length > 0 && (
-            <g opacity={0.45} pointerEvents={"none"}>
+            <g opacity={isDark ? 0.18 : 0.32} pointerEvents={"none"}>
               <path
                 d={effectiveFloorPolygons.map(floorPolygonToSvgPath).join(" ")}
                 fillRule={"nonzero"}
@@ -1297,7 +1302,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
               <path
                 d={effectiveFloorPolygons.map(floorPolygonToSvgPath).join(" ")}
                 fillRule={"nonzero"}
-                fill={floor.floorColor || "var(--chakra-colors-bg-subtle)"}
+                fill={floor.floorColor || "var(--chakra-colors-gray-400)"}
                 stroke={"none"}
               />
             </g>
