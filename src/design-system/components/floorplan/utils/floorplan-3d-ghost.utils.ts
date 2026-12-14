@@ -340,7 +340,7 @@ export function buildStructureHoverGhostGroup(params: {
   const { tool, floor, x, z, rawX, rawZ, preferredSegId, isDark } = params;
   const elev = floor.elevationY;
 
-  if (tool === "wall" || tool === "fence") {
+  if (tool === "wall" || tool === "fence" || tool === "glass-wall") {
     const h = tool === "fence" ? STANDARD_FENCE_HEIGHT : STANDARD_WALL_HEIGHT;
     const grp = new THREE.Group();
     const dot = new THREE.Mesh(
