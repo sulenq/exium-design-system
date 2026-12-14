@@ -1288,7 +1288,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         >
           {/* Custom Floor Slabs (unified opaque fill inside group so internal seams are covered) */}
           {effectiveFloorPolygons.length > 0 && (
-            <g pointerEvents={"none"}>
+            <g opacity={0.45} pointerEvents={"none"}>
               <path
                 d={effectiveFloorPolygons.map(floorPolygonToSvgPath).join(" ")}
                 fillRule={"nonzero"}
