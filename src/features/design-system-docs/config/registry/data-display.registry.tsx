@@ -1368,6 +1368,1215 @@ return <DataTablePlaygroundDemo props={props} onPropChange={onPropChange}  />;
     renderPlayground: (props) => {
       const sampleFloors: FloorPlanData[] = [
         {
+          "id": "fl-1",
+          "name": "Bar",
+          "level": 1,
+          "elevationY": 0,
+          "width": 23,
+          "depth": 25,
+          "floorPolygons": [
+            {
+              "id": "floor-ada9c613",
+              "points": [
+                {
+                  "x": -7,
+                  "z": -8.5
+                },
+                {
+                  "x": 7,
+                  "z": -8.5
+                },
+                {
+                  "x": 7,
+                  "z": 8.5
+                },
+                {
+                  "x": -7,
+                  "z": 8.5
+                }
+              ]
+            }
+          ],
+          "segments": [
+            {
+              "id": "wall-047f4c71",
+              "kind": "wall",
+              "x1": 3,
+              "z1": -6.5,
+              "x2": 7,
+              "z2": -6.5
+            },
+            {
+              "id": "wall-ba0b56b8",
+              "kind": "wall",
+              "x1": 7,
+              "z1": 1.5,
+              "x2": 6,
+              "z2": 1.5
+            },
+            {
+              "id": "wall-1d7c26ef",
+              "kind": "wall",
+              "x1": 6,
+              "z1": 1.5,
+              "x2": 6,
+              "z2": -5.5,
+              "openings": [
+                {
+                  "id": "door-5432fe7f",
+                  "kind": "door",
+                  "offsetRatio": 0.1,
+                  "width": 1
+                }
+              ]
+            },
+            {
+              "id": "wall-afd7fa27",
+              "kind": "wall",
+              "x1": 6,
+              "z1": -5.5,
+              "x2": 3,
+              "z2": -5.5
+            },
+            {
+              "id": "wall-2c902238",
+              "kind": "wall",
+              "x1": 4,
+              "z1": -6.5,
+              "x2": 4,
+              "z2": -8.5,
+              "openings": [
+                {
+                  "id": "door-2294b2e7",
+                  "kind": "door",
+                  "offsetRatio": 0.5,
+                  "width": 1
+                }
+              ]
+            },
+            {
+              "id": "wall-56e931c9",
+              "kind": "wall",
+              "x1": 7,
+              "z1": -8.5,
+              "x2": 7,
+              "z2": 8.5
+            },
+            {
+              "id": "wall-95131ed1",
+              "kind": "wall",
+              "x1": 7,
+              "z1": -8.5,
+              "x2": 4,
+              "z2": -8.5
+            },
+            {
+              "id": "wall-43ed0847",
+              "kind": "wall",
+              "x1": -2,
+              "z1": 8.5,
+              "x2": 7,
+              "z2": 8.5,
+              "openings": [
+                {
+                  "id": "door-dbb8af6f",
+                  "kind": "door",
+                  "offsetRatio": 0.611,
+                  "width": 1
+                },
+                {
+                  "id": "door-34a01336",
+                  "kind": "door",
+                  "offsetRatio": 0.5,
+                  "width": 1
+                }
+              ]
+            },
+            {
+              "id": "wall-4e1ec921",
+              "kind": "wall",
+              "x1": 0,
+              "z1": -8.5,
+              "x2": 4,
+              "z2": -8.5
+            },
+            {
+              "id": "wall-fd064452",
+              "kind": "wall",
+              "x1": 0,
+              "z1": -8.5,
+              "x2": -7,
+              "z2": -8.5
+            },
+            {
+              "id": "wall-2a2eab4f",
+              "kind": "wall",
+              "x1": -7,
+              "z1": -8.5,
+              "x2": -7,
+              "z2": 8.5
+            },
+            {
+              "id": "wall-c07c8a3b",
+              "kind": "wall",
+              "x1": -7,
+              "z1": -0.5,
+              "x2": 0,
+              "z2": -0.5,
+              "openings": [
+                {
+                  "id": "door-480f00a2",
+                  "kind": "door",
+                  "offsetRatio": 0.143,
+                  "width": 1
+                }
+              ]
+            },
+            {
+              "id": "wall-06c85396",
+              "kind": "wall",
+              "x1": -7,
+              "z1": 8.5,
+              "x2": -2,
+              "z2": 8.5,
+              "openings": [
+                {
+                  "id": "door-d8163ca6",
+                  "kind": "door",
+                  "offsetRatio": 0.3,
+                  "width": 1
+                },
+                {
+                  "id": "door-b756f334",
+                  "kind": "door",
+                  "offsetRatio": 0.5,
+                  "width": 1
+                }
+              ]
+            },
+            {
+              "id": "wall-9c41e21d",
+              "kind": "wall",
+              "x1": 0,
+              "z1": -7,
+              "x2": 0,
+              "z2": -8.5
+            },
+            {
+              "id": "glass-wall-e835070a",
+              "kind": "glass-wall",
+              "x1": 0,
+              "z1": -1.5,
+              "x2": 0,
+              "z2": -7
+            },
+            {
+              "id": "wall-1598c493",
+              "kind": "wall",
+              "x1": 0,
+              "z1": -1.5,
+              "x2": 0,
+              "z2": 0.5
+            }
+          ],
+          "stairs": [
+            {
+              "id": "stair-6bae8b47",
+              "shape": "l-shape",
+              "x1": 3,
+              "z1": -6,
+              "x2": 6.5,
+              "z2": -2,
+              "points": [
+                {
+                  "x": 3,
+                  "z": -6
+                },
+                {
+                  "x": 6.5,
+                  "z": -6
+                },
+                {
+                  "x": 6.5,
+                  "z": -2
+                }
+              ],
+              "width": 1,
+              "elevationStart": 0,
+              "elevationEnd": 3
+            }
+          ],
+          "blocks": [
+            {
+              "id": "blk-e041b1fe",
+              "kind": "cube",
+              "x": 6.5,
+              "z": 6.5,
+              "width": 1,
+              "depth": 4,
+              "height": 1,
+              "rotationY": 0,
+              "elevation": 0
+            },
+            {
+              "id": "blk-ca649395",
+              "kind": "cube",
+              "x": 4.5,
+              "z": 7,
+              "width": 1,
+              "depth": 3,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-ce3e766f",
+              "kind": "cube",
+              "x": 4.5,
+              "z": 4.5,
+              "width": 1,
+              "depth": 2,
+              "height": 1.3,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-80f852f9",
+              "kind": "cube",
+              "x": 6.5,
+              "z": 4,
+              "width": 1,
+              "depth": 1,
+              "height": 2.1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-afe05de3",
+              "kind": "cube",
+              "x": 6.75,
+              "z": 2.5,
+              "width": 0.5,
+              "depth": 2,
+              "height": 3,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-39224a96",
+              "kind": "cylinder",
+              "x": 4,
+              "z": -1.5,
+              "width": 1,
+              "depth": 1,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-6aaf66f5",
+              "kind": "cylinder",
+              "x": 4,
+              "z": -3.5,
+              "width": 1,
+              "depth": 1,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-7c4f4a67",
+              "kind": "cylinder",
+              "x": 3,
+              "z": 1.75,
+              "width": 3,
+              "depth": 1.5,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-234c849a",
+              "kind": "cube",
+              "x": 0,
+              "z": 3.5,
+              "width": 1,
+              "depth": 3,
+              "height": 0.5,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-780bb4dc",
+              "kind": "cube",
+              "x": 5.75,
+              "z": -2.75,
+              "width": 0.5,
+              "depth": 5.5,
+              "height": 3,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-b048f6b3",
+              "kind": "cube",
+              "x": -0.5,
+              "z": 0.25,
+              "width": 1,
+              "depth": 0.5,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-6cbb86d5",
+              "kind": "cylinder",
+              "x": -2.5,
+              "z": 6,
+              "width": 1,
+              "depth": 1,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-58d48b0c",
+              "kind": "cylinder",
+              "x": -4.5,
+              "z": 3.5,
+              "width": 1,
+              "depth": 1,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-a38c78fe",
+              "kind": "cylinder",
+              "x": -2.5,
+              "z": 3.5,
+              "width": 1,
+              "depth": 1,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-2215a632",
+              "kind": "ramp",
+              "x": -4.5,
+              "z": -4.25,
+              "width": 1.5,
+              "depth": 1,
+              "height": 1,
+              "rotationY": 1.5707963267948966
+            },
+            {
+              "id": "blk-8020f833",
+              "kind": "cube",
+              "x": -4.5,
+              "z": -6,
+              "width": 1,
+              "depth": 2,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-987b671d",
+              "kind": "cube",
+              "x": -2.5,
+              "z": -6,
+              "width": 1,
+              "depth": 2,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-fcc63e42",
+              "kind": "ramp",
+              "x": -2.5,
+              "z": -4.25,
+              "width": 1.5,
+              "depth": 1,
+              "height": 1,
+              "rotationY": 1.5707963267948966
+            },
+            {
+              "id": "blk-ad8e030a",
+              "kind": "cylinder",
+              "x": 6.5,
+              "z": -8.125,
+              "width": 1,
+              "depth": 0.75,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-567a4a93",
+              "kind": "cube",
+              "x": 6.5,
+              "z": -7,
+              "width": 1,
+              "depth": 1,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-afe19a3b",
+              "kind": "cube",
+              "x": 6.5,
+              "z": 6,
+              "width": 1,
+              "depth": 5,
+              "height": 1,
+              "rotationY": 0,
+              "elevation": 2
+            }
+          ]
+        },
+        {
+          "id": "fl-79f4f485",
+          "level": 2,
+          "name": "Folkafe",
+          "elevationY": 3,
+          "width": 23,
+          "depth": 25,
+          "segments": [
+            {
+              "id": "wall-6e0ad2f1",
+              "kind": "wall",
+              "x1": 7,
+              "z1": -6,
+              "x2": 7,
+              "z2": 8.5,
+              "openings": []
+            },
+            {
+              "id": "wall-9a0d67b7",
+              "kind": "wall",
+              "x1": 6.75,
+              "z1": 4,
+              "x2": -1,
+              "z2": 4,
+              "openings": [
+                {
+                  "id": "door-5198f6eb",
+                  "kind": "door",
+                  "offsetRatio": 0.129,
+                  "width": 1
+                },
+                {
+                  "id": "window-3b53010f",
+                  "kind": "window",
+                  "offsetRatio": 0.581,
+                  "width": 5
+                }
+              ]
+            },
+            {
+              "id": "wall-4aece679",
+              "kind": "wall",
+              "x1": -1,
+              "z1": 4,
+              "x2": -1,
+              "z2": 8.5
+            },
+            {
+              "id": "wall-7fad464b",
+              "kind": "wall",
+              "x1": -7,
+              "z1": 8.5,
+              "x2": -7,
+              "z2": -8.5
+            },
+            {
+              "id": "wall-a6c8388f",
+              "kind": "wall",
+              "x1": 7,
+              "z1": -6,
+              "x2": 7,
+              "z2": -8.5
+            },
+            {
+              "id": "wall-12294acc",
+              "kind": "wall",
+              "x1": 7,
+              "z1": -10.5,
+              "x2": 7,
+              "z2": -8.5
+            },
+            {
+              "id": "fence-9e27284d",
+              "kind": "fence",
+              "x1": -1,
+              "z1": 8.5,
+              "x2": 7,
+              "z2": 8.5
+            },
+            {
+              "id": "wall-c801316e",
+              "kind": "wall",
+              "x1": -1,
+              "z1": 4,
+              "x2": -1,
+              "z2": 2
+            },
+            {
+              "id": "wall-70a7802e",
+              "kind": "wall",
+              "x1": -5,
+              "z1": -8.5,
+              "x2": -7,
+              "z2": -8.5
+            },
+            {
+              "id": "wall-f812a3f1",
+              "kind": "wall",
+              "x1": 1,
+              "z1": -12.5,
+              "x2": -7,
+              "z2": -12.5
+            },
+            {
+              "id": "wall-9fe16936",
+              "kind": "wall",
+              "x1": -7,
+              "z1": -12.5,
+              "x2": -7,
+              "z2": -8.5
+            },
+            {
+              "id": "wall-476bfa04",
+              "kind": "wall",
+              "x1": 7,
+              "z1": -10.5,
+              "x2": 7,
+              "z2": -12.5
+            },
+            {
+              "id": "wall-8cc97d80",
+              "kind": "wall",
+              "x1": 7,
+              "z1": -12.5,
+              "x2": 4,
+              "z2": -12.5
+            },
+            {
+              "id": "wall-8ef9bc2c",
+              "kind": "wall",
+              "x1": 4,
+              "z1": -12.5,
+              "x2": 1,
+              "z2": -12.5
+            },
+            {
+              "id": "wall-d1aac66d",
+              "kind": "wall",
+              "x1": 6,
+              "z1": -5.5,
+              "x2": 6,
+              "z2": -2
+            },
+            {
+              "id": "wall-1c4cf4dc",
+              "kind": "wall",
+              "x1": 6,
+              "z1": -5.5,
+              "x2": 3,
+              "z2": -5.5
+            },
+            {
+              "id": "wall-b8800384",
+              "kind": "wall",
+              "x1": 3,
+              "z1": -6.5,
+              "x2": 3,
+              "z2": -5.5,
+              "openings": [
+                {
+                  "id": "door-940d6fc0",
+                  "kind": "door",
+                  "offsetRatio": 0.5,
+                  "width": 1
+                }
+              ]
+            },
+            {
+              "id": "wall-d3c444c1",
+              "kind": "wall",
+              "x1": 3,
+              "z1": -6.5,
+              "x2": 7,
+              "z2": -6.5
+            },
+            {
+              "id": "wall-8fdca2ea",
+              "kind": "wall",
+              "x1": 4,
+              "z1": -6.5,
+              "x2": 4,
+              "z2": -8.5,
+              "openings": [
+                {
+                  "id": "door-d6a800dd",
+                  "kind": "door",
+                  "offsetRatio": 0.5,
+                  "width": 1
+                }
+              ]
+            },
+            {
+              "id": "wall-d6c19e79",
+              "kind": "wall",
+              "x1": 4,
+              "z1": -8.5,
+              "x2": 7,
+              "z2": -8.5
+            },
+            {
+              "id": "glass-wall-107ea1b7",
+              "kind": "glass-wall",
+              "x1": -7,
+              "z1": 8.5,
+              "x2": -2.5,
+              "z2": 10.5
+            },
+            {
+              "id": "glass-wall-e7ff1022",
+              "kind": "glass-wall",
+              "x1": -2.5,
+              "z1": 10.5,
+              "x2": -1,
+              "z2": 8.5
+            },
+            {
+              "id": "wall-289c1c7e",
+              "kind": "wall",
+              "x1": 4,
+              "z1": -8.5,
+              "x2": -5.25,
+              "z2": -8.5
+            },
+            {
+              "id": "wall-90265839",
+              "kind": "wall",
+              "x1": 0,
+              "z1": -8.25,
+              "x2": 0,
+              "z2": -5
+            },
+            {
+              "id": "wall-103a150c",
+              "kind": "wall",
+              "x1": 0,
+              "z1": -5,
+              "x2": -5,
+              "z2": -5
+            },
+            {
+              "id": "wall-ae27c96d",
+              "kind": "wall",
+              "x1": -5,
+              "z1": -5,
+              "x2": -5,
+              "z2": 0
+            },
+            {
+              "id": "wall-87613c3f",
+              "kind": "wall",
+              "x1": -5,
+              "z1": 0,
+              "x2": -7,
+              "z2": 0
+            }
+          ],
+          "stairs": [
+            {
+              "id": "stair-9c2ed335",
+              "shape": "l-shape",
+              "x1": 3.5,
+              "z1": -6,
+              "x2": 6.5,
+              "z2": -2,
+              "points": [
+                {
+                  "x": 3.5,
+                  "z": -6
+                },
+                {
+                  "x": 6.5,
+                  "z": -6
+                },
+                {
+                  "x": 6.5,
+                  "z": -2
+                }
+              ],
+              "width": 1,
+              "elevationStart": 3,
+              "elevationEnd": 6
+            }
+          ],
+          "zones": [],
+          "floorPolygons": [
+            {
+              "id": "floor-43d94b62",
+              "points": [
+                {
+                  "x": -7,
+                  "z": -8.5
+                },
+                {
+                  "x": 7,
+                  "z": -8.5
+                },
+                {
+                  "x": 7,
+                  "z": -6
+                },
+                {
+                  "x": 6,
+                  "z": -6
+                },
+                {
+                  "x": 6,
+                  "z": -5
+                },
+                {
+                  "x": 5,
+                  "z": -5
+                },
+                {
+                  "x": 5,
+                  "z": -4
+                },
+                {
+                  "x": 6,
+                  "z": -4
+                },
+                {
+                  "x": 6,
+                  "z": -2
+                },
+                {
+                  "x": 7,
+                  "z": -2
+                },
+                {
+                  "x": 7,
+                  "z": 8.5
+                },
+                {
+                  "x": -7,
+                  "z": 8.5
+                }
+              ]
+            },
+            {
+              "id": "floor-a0162525",
+              "points": [
+                {
+                  "x": 3,
+                  "z": -6.5
+                },
+                {
+                  "x": 3,
+                  "z": -5.5
+                },
+                {
+                  "x": 6,
+                  "z": -5.5
+                },
+                {
+                  "x": 6,
+                  "z": -6.5
+                }
+              ]
+            },
+            {
+              "id": "floor-fa343aa2",
+              "points": [
+                {
+                  "x": 6,
+                  "z": -6.5
+                },
+                {
+                  "x": 7,
+                  "z": -6.5
+                },
+                {
+                  "x": 7,
+                  "z": -6
+                },
+                {
+                  "x": 6,
+                  "z": -6
+                }
+              ]
+            },
+            {
+              "id": "floor-6a08a058",
+              "points": [
+                {
+                  "x": 5,
+                  "z": -5.5
+                },
+                {
+                  "x": 6,
+                  "z": -5.5
+                },
+                {
+                  "x": 6,
+                  "z": -5
+                },
+                {
+                  "x": 5,
+                  "z": -5
+                }
+              ]
+            },
+            {
+              "id": "floor-c62f3f0d",
+              "points": [
+                {
+                  "x": 5,
+                  "z": -4
+                },
+                {
+                  "x": 6,
+                  "z": -4
+                },
+                {
+                  "x": 6,
+                  "z": -2.5
+                },
+                {
+                  "x": 5,
+                  "z": -2.5
+                }
+              ]
+            },
+            {
+              "id": "floor-beebcbd3",
+              "points": [
+                {
+                  "x": 5,
+                  "z": -2.5
+                },
+                {
+                  "x": 3,
+                  "z": -2.5
+                },
+                {
+                  "x": 3,
+                  "z": -5.5
+                },
+                {
+                  "x": 5,
+                  "z": -5.5
+                }
+              ]
+            },
+            {
+              "id": "floor-768abec8",
+              "points": [
+                {
+                  "x": 5,
+                  "z": -5
+                },
+                {
+                  "x": 6,
+                  "z": -5
+                },
+                {
+                  "x": 6,
+                  "z": -4
+                },
+                {
+                  "x": 5,
+                  "z": -4
+                }
+              ]
+            },
+            {
+              "id": "floor-cd0450c4",
+              "points": [
+                {
+                  "x": 3,
+                  "z": -10.5
+                },
+                {
+                  "x": 7,
+                  "z": -10.5
+                },
+                {
+                  "x": 7,
+                  "z": -8.5
+                },
+                {
+                  "x": 3,
+                  "z": -8.5
+                }
+              ]
+            },
+            {
+              "id": "floor-bc3035fb",
+              "points": [
+                {
+                  "x": 7,
+                  "z": -10.5
+                },
+                {
+                  "x": 4,
+                  "z": -10.5
+                },
+                {
+                  "x": 4,
+                  "z": -12.5
+                },
+                {
+                  "x": 7,
+                  "z": -12.5
+                }
+              ]
+            },
+            {
+              "id": "floor-35f1edfd",
+              "points": [
+                {
+                  "x": 3,
+                  "z": -8.5
+                },
+                {
+                  "x": -7,
+                  "z": -8.5
+                },
+                {
+                  "x": -7,
+                  "z": -12.5
+                },
+                {
+                  "x": 4,
+                  "z": -12.5
+                },
+                {
+                  "x": 4,
+                  "z": -10.5
+                },
+                {
+                  "x": 3,
+                  "z": -10.5
+                }
+              ]
+            },
+            {
+              "id": "floor-25c5f15a",
+              "points": [
+                {
+                  "x": 2.5,
+                  "z": -7
+                },
+                {
+                  "x": 7,
+                  "z": -7
+                },
+                {
+                  "x": 7,
+                  "z": -6
+                },
+                {
+                  "x": 6,
+                  "z": -6
+                },
+                {
+                  "x": 6,
+                  "z": -2.5
+                },
+                {
+                  "x": 2.5,
+                  "z": -2.5
+                }
+              ]
+            },
+            {
+              "id": "floor-341b24c5",
+              "points": [
+                {
+                  "x": -7,
+                  "z": 8.5
+                },
+                {
+                  "x": -1,
+                  "z": 8.5
+                },
+                {
+                  "x": -2.5,
+                  "z": 10.5
+                }
+              ]
+            }
+          ],
+          "blocks": [
+            {
+              "id": "blk-b8bace33",
+              "kind": "cube",
+              "x": 3,
+              "z": 8.25,
+              "width": 8,
+              "depth": 0.5,
+              "height": 0.2,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-53a37e05",
+              "kind": "cube",
+              "x": 0.5,
+              "z": 5,
+              "width": 1,
+              "depth": 1,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-2e4bbfa8",
+              "kind": "cube",
+              "x": 2,
+              "z": 5,
+              "width": 1,
+              "depth": 1,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-9f84e838",
+              "kind": "cube",
+              "x": 3.5,
+              "z": 5,
+              "width": 1,
+              "depth": 1,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-d83da99d",
+              "kind": "cylinder",
+              "x": 2.5,
+              "z": 0.25,
+              "width": 3,
+              "depth": 1.5,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-fae1f7b2",
+              "kind": "cylinder",
+              "x": 4.5,
+              "z": 3,
+              "width": 1,
+              "depth": 1,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-00a7727e",
+              "kind": "cylinder",
+              "x": 2.5,
+              "z": 3,
+              "width": 1,
+              "depth": 1,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-1a0a0ac5",
+              "kind": "cylinder",
+              "x": 0.5,
+              "z": 3,
+              "width": 1,
+              "depth": 1,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-4b78ccc7",
+              "kind": "cylinder",
+              "x": 5,
+              "z": -2.5,
+              "width": 1,
+              "depth": 1,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-7501e7dc",
+              "kind": "cylinder",
+              "x": 5,
+              "z": -4,
+              "width": 1,
+              "depth": 1,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-027c0bcb",
+              "kind": "cube",
+              "x": -1.75,
+              "z": -2.5,
+              "width": 3.5,
+              "depth": 2,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-f5a508cd",
+              "kind": "cylinder",
+              "x": -6,
+              "z": 7.5,
+              "width": 1,
+              "depth": 1,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-1b95f485",
+              "kind": "cylinder",
+              "x": -6,
+              "z": 5.5,
+              "width": 1,
+              "depth": 1,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-6b734e6f",
+              "kind": "cylinder",
+              "x": -6,
+              "z": 3.5,
+              "width": 1,
+              "depth": 1,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-b9642b3e",
+              "kind": "cylinder",
+              "x": -6,
+              "z": 1.5,
+              "width": 1,
+              "depth": 1,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-ecfdfd3f",
+              "kind": "cylinder",
+              "x": 6.5,
+              "z": -8.125,
+              "width": 1,
+              "depth": 0.75,
+              "height": 1,
+              "rotationY": 0
+            },
+            {
+              "id": "blk-289f26c4",
+              "kind": "cube",
+              "x": 6.5,
+              "z": -7,
+              "width": 1,
+              "depth": 1,
+              "height": 1,
+              "rotationY": 0
+            }
+          ]
+        },
+        {
           "id": "fl-437ade79",
           "level": 3,
           "name": "Alva Office",
