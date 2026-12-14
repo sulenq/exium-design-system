@@ -23,9 +23,20 @@ export const chakraConfig = defineConfig({
           value === "9999px" ||
           value === "var(--chakra-radii-full)" ||
           value === "full";
-        return isFull
-          ? { borderRadius: value, cornerShape: "round" }
-          : { borderRadius: value };
+        if (isFull) {
+          return { borderRadius: value, cornerShape: "round" };
+        }
+        const pxMatch = /^(\d+(?:\.\d+)?)px$/.exec(value);
+        if (pxMatch && value !== "0px") {
+          const scaled = `${Math.round(Number(pxMatch[1]) * 1.35 * 10) / 10}px`;
+          return {
+            borderRadius: value,
+            "@supports (corner-shape: squircle)": {
+              borderRadius: scaled,
+            },
+          };
+        }
+        return { borderRadius: value };
       },
     },
     rounded: {
@@ -35,9 +46,20 @@ export const chakraConfig = defineConfig({
           value === "9999px" ||
           value === "var(--chakra-radii-full)" ||
           value === "full";
-        return isFull
-          ? { borderRadius: value, cornerShape: "round" }
-          : { borderRadius: value };
+        if (isFull) {
+          return { borderRadius: value, cornerShape: "round" };
+        }
+        const pxMatch = /^(\d+(?:\.\d+)?)px$/.exec(value);
+        if (pxMatch && value !== "0px") {
+          const scaled = `${Math.round(Number(pxMatch[1]) * 1.35 * 10) / 10}px`;
+          return {
+            borderRadius: value,
+            "@supports (corner-shape: squircle)": {
+              borderRadius: scaled,
+            },
+          };
+        }
+        return { borderRadius: value };
       },
     },
   },
