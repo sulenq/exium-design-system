@@ -1469,7 +1469,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                     rx={hw}
                     ry={hd}
                     fill={STRUCTURE_2D_COLORS.blockFill}
-                    stroke={isSel ? "#EA580C" : STRUCTURE_2D_COLORS.block}
+                    stroke={isSel ? "#22C55E" : STRUCTURE_2D_COLORS.block}
                     strokeWidth={isSel ? 0.12 : 0.08}
                   />
                 )}
@@ -1477,7 +1477,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                   <polygon
                     points={`0,${-hd} ${hw},${hd} ${-hw},${hd}`}
                     fill={STRUCTURE_2D_COLORS.blockFill}
-                    stroke={isSel ? "#EA580C" : STRUCTURE_2D_COLORS.block}
+                    stroke={isSel ? "#22C55E" : STRUCTURE_2D_COLORS.block}
                     strokeWidth={isSel ? 0.12 : 0.08}
                   />
                 )}
@@ -1488,7 +1488,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                     width={displayBlock.width}
                     height={displayBlock.depth}
                     fill={STRUCTURE_2D_COLORS.blockFill}
-                    stroke={isSel ? "#EA580C" : STRUCTURE_2D_COLORS.block}
+                    stroke={isSel ? "#22C55E" : STRUCTURE_2D_COLORS.block}
                     strokeWidth={isSel ? 0.12 : 0.08}
                   />
                 )}
@@ -1582,7 +1582,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                         height={DEFAULT_STAIR_WIDTH}
                         fill={"rgba(100, 116, 139, 0.22)"}
                         stroke={
-                          isSel ? "#EA580C" : "var(--chakra-colors-fg-muted)"
+                          isSel ? "#22C55E" : "var(--chakra-colors-fg-muted)"
                         }
                         strokeWidth={isSel ? 0.12 : 0.08}
                       />
@@ -1610,7 +1610,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                     width={l.w}
                     height={l.d}
                     fill={"rgba(100, 116, 139, 0.22)"}
-                    stroke={isSel ? "#EA580C" : "var(--chakra-colors-fg-muted)"}
+                    stroke={isSel ? "#22C55E" : "var(--chakra-colors-fg-muted)"}
                     strokeWidth={isSel ? 0.12 : 0.08}
                   />
                 ))}
@@ -1637,7 +1637,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                   y2={seg.z2}
                   stroke={
                     isSel
-                      ? "#EA580C"
+                      ? "#22C55E"
                       : isGlassWall
                         ? STRUCTURE_2D_COLORS.glassWall
                         : isFence
@@ -1772,7 +1772,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                             : STRUCTURE_2D_COLORS.windowFill
                         }
                         stroke={
-                          isOpSel ? "#EA580C" : STRUCTURE_2D_COLORS.printWall
+                          isOpSel ? "#22C55E" : STRUCTURE_2D_COLORS.printWall
                         }
                         strokeWidth={isOpSel ? 0.1 : 0.05}
                         rx={0.04}
@@ -1799,7 +1799,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                 fill={
                   openingDragPreview.kind === "door" ? "#FB923C" : "#38BDF8"
                 }
-                stroke={"#EA580C"}
+                stroke={"#22C55E"}
                 strokeWidth={0.1}
                 rx={0.04}
               />
@@ -2150,7 +2150,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                     fill={STRUCTURE_2D_COLORS.labelFill}
                     stroke={
                       isSel || isFocused
-                        ? "#EA580C"
+                        ? "#22C55E"
                         : STRUCTURE_2D_COLORS.labelBorder
                     }
                     strokeWidth={isSel || isFocused ? 2 : 1}
@@ -2232,7 +2232,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                               <circle
                                 r={0.62}
                                 fill={"none"}
-                                stroke={"#EA580C"}
+                                stroke={"#22C55E"}
                                 strokeWidth={0.12}
                               />
                             )}
@@ -2296,7 +2296,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                           <circle
                             r={0.62}
                             fill={"none"}
-                            stroke={"#EA580C"}
+                            stroke={"#22C55E"}
                             strokeWidth={0.12}
                           />
                         )}

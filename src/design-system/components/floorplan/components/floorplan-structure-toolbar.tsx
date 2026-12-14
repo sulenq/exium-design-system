@@ -115,7 +115,7 @@ export const FloorplanStructureToolbar = (
                 size={"xs"}
                 w={"full"}
                 floatingLabel={true}
-                min={0.5}
+                min={0.1}
                 max={5}
                 step={0.1}
                 value={String(
@@ -126,7 +126,7 @@ export const FloorplanStructureToolbar = (
                 )}
                 onValueChange={(d) => {
                   const val = Number(d.value);
-                  if (Number.isFinite(val) && val >= 0.5) {
+                  if (Number.isFinite(val) && val >= 0.1) {
                     onUpdateOpening(
                       { ...selectedOpening.opening, width: val },
                       selectedOpening.segmentId,
@@ -145,13 +145,13 @@ export const FloorplanStructureToolbar = (
                 floatingLabel={true}
                 size={"xs"}
                 w={"full"}
-                min={0.5}
+                min={0.1}
                 max={20}
                 step={0.1}
                 value={String(selectedBlock.width)}
                 onValueChange={(d) => {
                   const val = Number(d.value);
-                  if (Number.isFinite(val) && val >= 0.5) {
+                  if (Number.isFinite(val) && val >= 0.1) {
                     onUpdateBlock({ ...selectedBlock, width: val });
                   }
                 }}
@@ -163,13 +163,13 @@ export const FloorplanStructureToolbar = (
                 floatingLabel={true}
                 size={"xs"}
                 w={"full"}
-                min={0.5}
+                min={0.1}
                 max={20}
                 step={0.1}
                 value={String(selectedBlock.depth)}
                 onValueChange={(d) => {
                   const val = Number(d.value);
-                  if (Number.isFinite(val) && val >= 0.5) {
+                  if (Number.isFinite(val) && val >= 0.1) {
                     onUpdateBlock({ ...selectedBlock, depth: val });
                   }
                 }}
@@ -181,7 +181,7 @@ export const FloorplanStructureToolbar = (
                 floatingLabel={true}
                 size={"xs"}
                 w={"full"}
-                min={0.2}
+                min={0.1}
                 max={10}
                 step={0.1}
                 value={String(
@@ -189,7 +189,7 @@ export const FloorplanStructureToolbar = (
                 )}
                 onValueChange={(d) => {
                   const val = Number(d.value);
-                  if (Number.isFinite(val) && val >= 0.2) {
+                  if (Number.isFinite(val) && val >= 0.1) {
                     onUpdateBlock({ ...selectedBlock, height: val });
                   }
                 }}
