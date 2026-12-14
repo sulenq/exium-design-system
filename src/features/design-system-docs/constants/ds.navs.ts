@@ -350,7 +350,7 @@ export const DS_NAVS_MAP = {
   },
   floorplan_builder: {
     icon: BlueprintIcon,
-    title: "FloorplanBuilder",
+    title: "Floorplan",
   },
   file_item: {
     icon: FileIcon,
