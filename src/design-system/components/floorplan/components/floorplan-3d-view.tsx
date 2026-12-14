@@ -476,6 +476,10 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       MIDDLE: THREE.MOUSE.PAN,
       RIGHT: THREE.MOUSE.ROTATE,
     };
+    controls.touches = {
+      ONE: THREE.TOUCH.PAN,
+      TWO: THREE.TOUCH.DOLLY_ROTATE,
+    };
     controls.target.set(0, initY + 0.8, 0);
     controls.update();
 
