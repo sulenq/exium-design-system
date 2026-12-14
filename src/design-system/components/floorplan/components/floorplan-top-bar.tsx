@@ -361,7 +361,6 @@ export const FloorplanTopBar = () => {
           <IconButton
             size={"xs"}
             variant={"ghost"}
-            colorPalette={"orange"}
             aria-label={"Hapus Semua Lantai"}
             tooltip={"Hapus Semua Lantai (Lantai aktif)"}
             onClick={onBulldozeFloorOnly}
