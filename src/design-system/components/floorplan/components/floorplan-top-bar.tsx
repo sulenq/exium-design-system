@@ -361,8 +361,8 @@ export const FloorplanTopBar = () => {
           <IconButton
             size={"xs"}
             variant={"ghost"}
-            aria-label={"Hapus Semua Lantai"}
-            tooltip={"Hapus Semua Lantai (Lantai aktif)"}
+            aria-label={t["floorplan.bulldoze_floor_only"]()}
+            tooltip={t["floorplan.bulldoze_floor_only_tooltip"]()}
             onClick={onBulldozeFloorOnly}
           >
             <AppIcon icon={EraserIcon} />

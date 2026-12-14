@@ -557,6 +557,8 @@
     "tab_structure": "Structure",
     "opening_width": "Width (m):",
     "undo_structure": "Undo Structure",
+    "bulldoze_floor_only": "Clear Floor Slabs",
+    "bulldoze_floor_only_tooltip": "Remove all floor slab structures on active level",
     "object_list": "Object List",
     "cancel": "Cancel",
     "search_object": "Search objects...",
