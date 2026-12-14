@@ -92,7 +92,6 @@ export const FloorplanContextProvider = (
   const [openingWidth] = useState(DEFAULT_DOOR_WIDTH);
   const [northAngleDeg, setNorthAngleDeg] = useState(0);
   const [isHammerMode, setIsHammerMode] = useState(false);
-  const [isFloorEraserMode, setIsFloorEraserMode] = useState(false);
   const [isMoveBuildingMode, setIsMoveBuildingMode] = useState(false);
   const [selectedStructure, setSelectedStructureState] =
     useState<SelectedStructureItem | null>(null);
@@ -618,15 +617,16 @@ export const FloorplanContextProvider = (
     setActivePlacementType: handleSetActivePlacementType,
     isHammerMode: isHammerMode && !isViewOnly,
     setIsHammerMode: handleSetIsHammerMode,
-    isFloorEraserMode: isFloorEraserMode && !isViewOnly,
-    setIsFloorEraserMode: (next: boolean) => {
-      setIsFloorEraserMode(next);
-      if (next) {
-        setIsHammerMode(false);
-        setIsMoveBuildingMode(false);
-        setActivePlacementType(null);
-        setActiveTool("select");
-      }
+    handleBulldozeFloorOnly: () => {
+      if (!activeFloor) return;
+      setUndoStack((prev) => [...prev.slice(-19), { floors, objects }]);
+      setRedoStack([]);
+      commitFloors(
+        floors.map((f) =>
+          f.id === activeFloor.id ? { ...f, floorPolygons: [] } : f,
+        ),
+        true,
+      );
     },
     isMoveBuildingMode: isMoveBuildingMode && !isViewOnly,
     setIsMoveBuildingMode: handleSetIsMoveBuildingMode,

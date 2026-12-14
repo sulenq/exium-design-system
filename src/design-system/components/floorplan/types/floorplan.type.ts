@@ -315,7 +315,6 @@ export type Floorplan2DViewProps = {
   northAngleDeg?: number;
   onNorthAngleChange?: (nextDeg: number) => void;
   isHammerMode?: boolean;
-  isFloorEraserMode?: boolean;
   isMoveBuildingMode?: boolean;
   onMoveBuilding?: (dx: number, dz: number) => void;
   onCancelMoveBuilding?: () => void;
@@ -354,7 +353,6 @@ export type Floorplan3DViewProps = {
   northAngleDeg?: number;
   onNorthAngleChange?: (nextDeg: number) => void;
   isHammerMode?: boolean;
-  isFloorEraserMode?: boolean;
   isMoveBuildingMode?: boolean;
   onMoveBuilding?: (dx: number, dz: number) => void;
   onCancelMoveBuilding?: () => void;
@@ -438,7 +436,6 @@ export type FloorplanTopBarProps = {
   onToggleViewOnly: (next: boolean) => void;
   onViewModeChange: (mode: FloorplanViewMode) => void;
   isHammerMode?: boolean;
-  isFloorEraserMode?: boolean;
   isMoveBuildingMode?: boolean;
   onMoveBuilding?: (dx: number, dz: number) => void;
   onCancelMoveBuilding?: () => void;
@@ -564,8 +561,7 @@ export type FloorplanContextValue = {
   setActivePlacementType: (type: string | null) => void;
   isHammerMode: boolean;
   setIsHammerMode: (next: boolean) => void;
-  isFloorEraserMode: boolean;
-  setIsFloorEraserMode: (next: boolean) => void;
+  handleBulldozeFloorOnly: () => void;
   isMoveBuildingMode: boolean;
   setIsMoveBuildingMode: (next: boolean) => void;
   selectedStructure: SelectedStructureItem | null;

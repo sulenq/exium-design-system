@@ -85,8 +85,7 @@ export const FloorplanTopBar = () => {
     toggleViewOnly: onToggleViewOnly,
     setViewMode: onViewModeChange,
     isHammerMode,
-    isFloorEraserMode,
-    setIsFloorEraserMode: onToggleFloorEraser,
+    handleBulldozeFloorOnly: onBulldozeFloorOnly,
     setIsHammerMode,
     isMoveBuildingMode,
     setIsMoveBuildingMode,
@@ -346,19 +345,6 @@ export const FloorplanTopBar = () => {
             <AppIcon icon={ArrowsOutCardinalIcon} />
           </IconButton>
 
-          {/* Remove floor only */}
-          <IconButton
-            size={"xs"}
-            variant={isFloorEraserMode ? "solid" : "ghost"}
-            colorPalette={isFloorEraserMode ? "orange" : undefined}
-            aria-pressed={isFloorEraserMode}
-            aria-label={"Hapus Lantai Saja"}
-            tooltip={"Hapus Lantai Saja (Klik tile lantai)"}
-            onClick={() => onToggleFloorEraser(!isFloorEraserMode)}
-          >
-            <AppIcon icon={EraserIcon} />
-          </IconButton>
-
           <IconButton
             size={"xs"}
             variant={isHammerMode ? "solid" : "ghost"}
@@ -369,6 +355,18 @@ export const FloorplanTopBar = () => {
             onClick={() => onToggleHammer?.(!isHammerMode)}
           >
             <AppIcon icon={HammerIcon} />
+          </IconButton>
+
+          {/* Bulldoze floor only */}
+          <IconButton
+            size={"xs"}
+            variant={"ghost"}
+            colorPalette={"orange"}
+            aria-label={"Hapus Semua Lantai"}
+            tooltip={"Hapus Semua Lantai (Lantai aktif)"}
+            onClick={onBulldozeFloorOnly}
+          >
+            <AppIcon icon={EraserIcon} />
           </IconButton>
 
           <IconButton
