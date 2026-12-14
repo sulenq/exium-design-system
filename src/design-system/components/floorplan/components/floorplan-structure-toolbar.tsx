@@ -303,7 +303,7 @@ export const FloorplanStructureToolbar = (
             onClick={() =>
               onUpdateBlock({
                 ...selectedBlock,
-                rotationY: selectedBlock.rotationY + Math.PI / 2,
+                rotationY: selectedBlock.rotationY - Math.PI / 2,
               })
             }
           >

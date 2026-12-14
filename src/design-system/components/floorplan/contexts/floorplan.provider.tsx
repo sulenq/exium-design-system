@@ -393,7 +393,7 @@ export const FloorplanContextProvider = (
     commitObjects(
       objects.map((o) =>
         o.id === objectId
-          ? { ...o, rotationY: (o.rotationY ?? 0) + Math.PI / 2 }
+          ? { ...o, rotationY: (o.rotationY ?? 0) - Math.PI / 2 }
           : o,
       ),
     );

@@ -1135,16 +1135,26 @@ function buildBlockGroupWithMaterials(
     shape.lineTo(w / 2, -d / 2);
     shape.lineTo(0, d / 2);
     shape.closePath();
+    const bodyH = Math.max(0.1, h - 0.04);
     const bodyGeo = new THREE.ExtrudeGeometry(shape, {
-      depth: h,
+      depth: bodyH,
       bevelEnabled: false,
     });
     bodyGeo.rotateX(Math.PI / 2);
-    bodyGeo.translate(0, h, 0);
+    bodyGeo.translate(0, bodyH, 0);
     const mesh = new THREE.Mesh(bodyGeo, bodyMat);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
-    grp.add(mesh);
+
+    const capGeo = new THREE.ExtrudeGeometry(shape, {
+      depth: 0.04,
+      bevelEnabled: false,
+    });
+    capGeo.rotateX(Math.PI / 2);
+    capGeo.translate(0, h, 0);
+    const cap = new THREE.Mesh(capGeo, topMat);
+    cap.castShadow = true;
+    grp.add(mesh, cap);
   }
 
   return grp;
