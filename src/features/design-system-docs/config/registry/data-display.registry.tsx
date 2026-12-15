@@ -19,7 +19,7 @@ import { useMemo } from "react";
 import { Countdown } from "@/design-system/components/data-display/countdown/countdown";
 import { FileItem } from "@/design-system/components/data-display/file-item/file-item";
 import { MaskedText } from "@/design-system/components/data-display/masked-text/masked-text";
-import { ScheduleCalendar } from "@/design-system/components/data-display/schedule-calendar/schedule-calendar";
+import { ScheduleCalendar } from "@/design-system/components/data-display/schedule-calendar/components/schedule-calendar";
 import { StatGrid } from "@/design-system/components/data-display/stat-grid/stat-grid";
 import { Timeline } from "@/design-system/components/data-display/timeline/timeline";
 import { Floorplan } from "@/design-system/components/floorplan/components/floorplan";
