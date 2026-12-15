@@ -8,6 +8,7 @@ import type { DateInputProps } from "@/design-system/components/input/date-input
 import { DatePickerTrigger } from "@/design-system/components/input/date-picker/date-picker";
 import type { DateValue } from "@/design-system/components/input/date-picker/date-picker.type";
 import { Input } from "@/design-system/components/input/input/input";
+import { InputGroup } from "@/design-system/components/input/input-group/input-group";
 import {
   formatDateInputValue,
   formatIsoToDisplayDate,
@@ -15,7 +16,6 @@ import {
   toISODate,
   validateFromFields,
 } from "@/design-system/components/input/utils/date.utils";
-import { Box } from "@/design-system/components/layout/box/box";
 import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
 import { toast } from "@/design-system/components/toast/core/toast.manager";
 import { useAppConfigStore } from "@/design-system/stores/app-config-store";
@@ -193,47 +193,48 @@ export const DateInput = memo(
           value={committedValue || ""}
         />
 
-        <Input
-          value={draftText}
-          onChange={handleInputChange}
-          onBlur={handleInputBlur}
-          placeholder={formatHint}
-          disabled={disabled}
-          floatingLabel={floatingLabelProp}
-          inputMode={"numeric"}
+        <InputGroup
           endElement={
             modalKey ? (
-              <Box display={"inline-flex"} alignItems={"center"}>
-                <DatePickerTrigger
-                  modalKey={modalKey}
-                  datePickerSubtitle={datePickerSubtitle}
-                  value={committedValue}
-                  onValueChange={(nextVal) => {
-                    commitValue(nextVal);
-                    setDraftText(formatIsoToDisplayDate(nextVal, inputFormat));
-                  }}
-                  min={min}
-                  max={max}
-                  disabledDates={disabledDates}
-                  timezone={timezone}
-                  locale={locale}
-                  inputFormat={inputFormat}
+              <DatePickerTrigger
+                modalKey={modalKey}
+                datePickerSubtitle={datePickerSubtitle}
+                value={committedValue}
+                onValueChange={(nextVal) => {
+                  commitValue(nextVal);
+                  setDraftText(formatIsoToDisplayDate(nextVal, inputFormat));
+                }}
+                min={min}
+                max={max}
+                disabledDates={disabledDates}
+                timezone={timezone}
+                locale={locale}
+                inputFormat={inputFormat}
+              >
+                <IconButton
+                  size={"xs"}
+                  variant={"filledIcon"}
+                  aria-label={t["common.open_date_picker"]()}
+                  disabled={disabled}
+                  mr={-2}
                 >
-                  <IconButton
-                    size={"xs"}
-                    variant={"filledIcon"}
-                    aria-label={t["common.open_date_picker"]()}
-                    disabled={disabled}
-                    mr={-2}
-                  >
-                    <AppIcon icon={CalendarIcon} weight={"fill"} />
-                  </IconButton>
-                </DatePickerTrigger>
-              </Box>
+                  <AppIcon icon={CalendarIcon} weight={"fill"} />
+                </IconButton>
+              </DatePickerTrigger>
             ) : undefined
           }
-          {...(restProps as Record<string, unknown>)}
-        />
+        >
+          <Input
+            value={draftText}
+            onChange={handleInputChange}
+            onBlur={handleInputBlur}
+            placeholder={formatHint}
+            disabled={disabled}
+            floatingLabel={floatingLabelProp}
+            inputMode={"numeric"}
+            {...(restProps as Record<string, unknown>)}
+          />
+        </InputGroup>
       </>
     );
   }),

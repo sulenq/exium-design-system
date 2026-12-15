@@ -341,12 +341,6 @@ export default function SelectInput(props: SelectProps) {
               minW={0}
               px={3}
               pr={clearable && hasValue && !disabled ? "52px" : "36px"}
-              {...(isFloatingField &&
-                floatingLabel && {
-                  h: "48px",
-                  pt: "22px",
-                  pb: "2px",
-                })}
               {...CLICKY_STYLE_PROPS}
               {...(restProps as ChakraSelect.TriggerProps)}
               onPointerDown={(e) => applyClickyScale(e.currentTarget)}
