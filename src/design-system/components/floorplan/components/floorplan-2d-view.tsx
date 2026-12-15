@@ -162,10 +162,13 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     onDeleteObject,
     showLabels = true,
     focusRequest = null,
+    initialCameraState,
+    onCameraStateChange,
   } = props;
 
   // Refs
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const worldGroupRef = useRef<SVGGElement | null>(null);
 
   // Hooks
   const { colorMode } = useColorMode();
@@ -250,7 +253,9 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   const selectedStructureId = selectedStructure;
   const setSelectedStructureId = (item: SelectedStructureItem | null) =>
     onSelectStructure?.(item);
-  const [panZoom, setPanZoom] = useState({ panX: 0, panZ: 0, zoom: 1 });
+  const [panZoom, setPanZoom] = useState(
+    () => initialCameraState ?? { panX: 0, panZ: 0, zoom: 1, rotationDeg: 0 },
+  );
   const [svgPxSize, setSvgPxSize] = useState({ w: 800, h: 520 });
   const [appliedFocusNonce, setAppliedFocusNonce] = useState<number | null>(
     null,
@@ -269,6 +274,8 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     }));
   }
   const baseViewRef = useRef({ baseViewW: 21, baseViewH: 17 });
+  const latestCameraRef = useRef(panZoom);
+  const onCameraStateChangeRef = useRef(onCameraStateChange);
   const panDragRef = useRef<{
     startClientX: number;
     startClientY: number;
@@ -276,7 +283,32 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     startPanZ: number;
     moved: boolean;
   } | null>(null);
-  const pinchRef = useRef<{ dist: number; zoom: number } | null>(null);
+  const rotateDragRef = useRef<{
+    startClientX: number;
+    startClientY: number;
+    startRotationDeg: number;
+    moved: boolean;
+  } | null>(null);
+  const pinchRef = useRef<{
+    dist: number;
+    angle: number;
+    zoom: number;
+    rotationDeg: number;
+  } | null>(null);
+
+  useEffect(() => {
+    latestCameraRef.current = panZoom;
+  }, [panZoom]);
+
+  useEffect(() => {
+    onCameraStateChangeRef.current = onCameraStateChange;
+  }, [onCameraStateChange]);
+
+  useEffect(() => {
+    return () => {
+      onCameraStateChangeRef.current?.(latestCameraRef.current);
+    };
+  }, []);
 
   // Derived Values
   const pad = 2.5;
@@ -442,7 +474,8 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   const clientToWorld = (clientX: number, clientY: number) => {
     const svg = svgRef.current;
     if (!svg) return { x: 0, z: 0 };
-    const ctm = svg.getScreenCTM();
+    const targetEl = worldGroupRef.current ?? svg;
+    const ctm = targetEl.getScreenCTM();
     if (ctm) {
       const pt = svg.createSVGPoint();
       pt.x = clientX;
@@ -454,9 +487,14 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     const scale = Math.min(rect.width / viewW, rect.height / viewH);
     const offsetX = rect.left + (rect.width - viewW * scale) / 2;
     const offsetY = rect.top + (rect.height - viewH * scale) / 2;
+    const vx = minX + (clientX - offsetX) / scale;
+    const vz = minZ + (clientY - offsetY) / scale;
+    const rad = (-panZoom.rotationDeg * Math.PI) / 180;
+    const dx = vx - panZoom.panX;
+    const dz = vz - panZoom.panZ;
     return {
-      x: minX + (clientX - offsetX) / scale,
-      z: minZ + (clientY - offsetY) / scale,
+      x: panZoom.panX + dx * Math.cos(rad) - dz * Math.sin(rad),
+      z: panZoom.panZ + dx * Math.sin(rad) + dz * Math.cos(rad),
     };
   };
 
@@ -507,6 +545,17 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         return;
       }
     }
+    if (e.button === 2) {
+      e.preventDefault();
+      e.currentTarget.setPointerCapture(e.pointerId);
+      rotateDragRef.current = {
+        startClientX: e.clientX,
+        startClientY: e.clientY,
+        startRotationDeg: panZoom.rotationDeg,
+        moved: false,
+      };
+      return;
+    }
     const isMiddle = e.button === 1;
     if (
       !isMiddle &&
@@ -525,6 +574,21 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   };
 
   const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (rotateDragRef.current) {
+      const drag = rotateDragRef.current;
+      const dxPx = e.clientX - drag.startClientX;
+      if (Math.hypot(dxPx, e.clientY - drag.startClientY) > 3) {
+        drag.moved = true;
+      }
+      if (drag.moved) {
+        setPanZoom((prev) => ({
+          ...prev,
+          rotationDeg: drag.startRotationDeg + dxPx * 0.35,
+        }));
+      }
+      return;
+    }
+
     const raw = clientToWorld(e.clientX, e.clientY);
     const activeDragId = draggingObjectRef.current ?? draggingObjectId;
     if (activeDragId && editableObjects) {
@@ -619,10 +683,14 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         if (Math.hypot(dxPx, dyPx) > 3) {
           drag.moved = true;
         }
-        const scaleX = viewW / Math.max(rect.width, 1);
-        const scaleZ = viewH / Math.max(rect.height, 1);
-        const nextPanX = drag.startPanX - dxPx * scaleX;
-        const nextPanZ = drag.startPanZ - dyPx * scaleZ;
+        const ppm = Math.min(rect.width / viewW, rect.height / viewH) || 1;
+        const dvx = -dxPx / ppm;
+        const dvz = -dyPx / ppm;
+        const rad = (-panZoom.rotationDeg * Math.PI) / 180;
+        const nextPanX =
+          drag.startPanX + dvx * Math.cos(rad) - dvz * Math.sin(rad);
+        const nextPanZ =
+          drag.startPanZ + dvx * Math.sin(rad) + dvz * Math.cos(rad);
         setPanZoom((prev) => ({
           ...prev,
           panX: nextPanX,
@@ -763,6 +831,18 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   };
 
   const handlePointerUp = () => {
+    if (rotateDragRef.current) {
+      const wasRotate = rotateDragRef.current.moved;
+      rotateDragRef.current = null;
+      if (!wasRotate) {
+        setDraftStart(null);
+        setPolygonDraft([]);
+        setStairDraftPoints([]);
+      } else {
+        onCameraStateChangeRef.current?.(latestCameraRef.current);
+      }
+      return;
+    }
     if (buildingDragRef.current) {
       const { lastDx, lastDz } = buildingDragRef.current;
       buildingDragRef.current = null;
@@ -854,7 +934,10 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     if (panDragRef.current) {
       const wasPan = panDragRef.current.moved;
       panDragRef.current = null;
-      if (wasPan) return;
+      if (wasPan) {
+        onCameraStateChangeRef.current?.(latestCameraRef.current);
+        return;
+      }
     }
   };
 
@@ -869,8 +952,6 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       e.preventDefault();
       e.stopPropagation();
       const rect = svg.getBoundingClientRect();
-      const rx = (e.clientX - rect.left) / Math.max(rect.width, 1);
-      const ry = (e.clientY - rect.top) / Math.max(rect.height, 1);
       const factor = e.deltaY < 0 ? 1.12 : 0.89;
       setPanZoom((prev) => {
         const nextZoom = Math.max(
@@ -880,15 +961,21 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         const { baseViewW: bw, baseViewH: bh } = baseViewRef.current;
         const oldW = bw / prev.zoom;
         const oldH = bh / prev.zoom;
-        const newW = bw / nextZoom;
-        const newH = bh / nextZoom;
-        const worldX = prev.panX - oldW / 2 + rx * oldW;
-        const worldZ = prev.panZ - oldH / 2 + ry * oldH;
-        return {
+        const oldPpm = Math.min(rect.width / oldW, rect.height / oldH) || 1;
+        const dxPx = e.clientX - (rect.left + rect.width / 2);
+        const dyPx = e.clientY - (rect.top + rect.height / 2);
+        const scaleRatio = 1 - prev.zoom / nextZoom;
+        const sx = (dxPx / oldPpm) * scaleRatio;
+        const sy = (dyPx / oldPpm) * scaleRatio;
+        const rad = (-prev.rotationDeg * Math.PI) / 180;
+        const next = {
+          ...prev,
           zoom: nextZoom,
-          panX: worldX - (rx - 0.5) * newW,
-          panZ: worldZ - (ry - 0.5) * newH,
+          panX: prev.panX + sx * Math.cos(rad) - sy * Math.sin(rad),
+          panZ: prev.panZ + sx * Math.sin(rad) + sy * Math.cos(rad),
         };
+        onCameraStateChangeRef.current?.(next);
+        return next;
       });
     };
     svg.addEventListener("wheel", onNativeWheel, { passive: false });
@@ -1150,17 +1237,27 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           if (e.touches.length === 2) {
             e.preventDefault();
             panDragRef.current = null;
-            const dx = e.touches[0].clientX - e.touches[1].clientX;
-            const dy = e.touches[0].clientY - e.touches[1].clientY;
-            pinchRef.current = { dist: Math.hypot(dx, dy), zoom: panZoom.zoom };
+            rotateDragRef.current = null;
+            const dx = e.touches[1].clientX - e.touches[0].clientX;
+            const dy = e.touches[1].clientY - e.touches[0].clientY;
+            pinchRef.current = {
+              dist: Math.hypot(dx, dy),
+              angle: (Math.atan2(dy, dx) * 180) / Math.PI,
+              zoom: panZoom.zoom,
+              rotationDeg: panZoom.rotationDeg,
+            };
           }
         }}
         onTouchMove={(e) => {
           if (e.touches.length === 2 && pinchRef.current) {
             e.preventDefault();
-            const dx = e.touches[0].clientX - e.touches[1].clientX;
-            const dy = e.touches[0].clientY - e.touches[1].clientY;
+            const dx = e.touches[1].clientX - e.touches[0].clientX;
+            const dy = e.touches[1].clientY - e.touches[0].clientY;
             const dist = Math.hypot(dx, dy);
+            const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+            const dAngle =
+              (((angle - pinchRef.current.angle + 540) % 360) - 180);
+            const nextRotationDeg = pinchRef.current.rotationDeg + dAngle;
             if (pinchRef.current.dist > 0) {
               const nextZoom = Math.max(
                 0.35,
@@ -1169,13 +1266,20 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                   pinchRef.current.zoom * (dist / pinchRef.current.dist),
                 ),
               );
-              setPanZoom((prev) => ({ ...prev, zoom: nextZoom }));
+              setPanZoom((prev) => ({
+                ...prev,
+                zoom: nextZoom,
+                rotationDeg: nextRotationDeg,
+              }));
             }
           }
         }}
         onTouchEnd={(e) => {
           if (e.touches.length < 2) {
-            pinchRef.current = null;
+            if (pinchRef.current) {
+              pinchRef.current = null;
+              onCameraStateChangeRef.current?.(latestCameraRef.current);
+            }
           }
         }}
         onPointerDown={handlePointerDown}
@@ -1221,8 +1325,6 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         }}
         onContextMenu={(e) => {
           e.preventDefault();
-          setDraftStart(null);
-          setPolygonDraft([]);
         }}
         role={"img"}
         aria-label={`Denah 2D ${floor.name}`}
@@ -1243,6 +1345,10 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           </pattern>
         </defs>
 
+        <g
+          ref={worldGroupRef}
+          transform={`rotate(${panZoom.rotationDeg}, ${panZoom.panX}, ${panZoom.panZ})`}
+        >
         {/* Optional Blueprint Underlay */}
         {blueprintUrl && (
           <image
@@ -1323,17 +1429,21 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                 strokeWidth={0.06}
                 strokeDasharray={"0.3 0.2"}
               />
-              <text
-                x={z.x}
-                y={z.z}
-                textAnchor={"middle"}
-                dominantBaseline={"middle"}
-                fontSize={0.62}
-                fill={"#475569"}
-                fontWeight={600}
+              <g
+                transform={`translate(${z.x}, ${z.z}) rotate(${-panZoom.rotationDeg})`}
               >
-                {z.name}
-              </text>
+                <text
+                  x={0}
+                  y={0}
+                  textAnchor={"middle"}
+                  dominantBaseline={"middle"}
+                  fontSize={0.62}
+                  fill={"#475569"}
+                  fontWeight={600}
+                >
+                  {z.name}
+                </text>
+              </g>
             </g>
           ))}
 
@@ -1841,11 +1951,11 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
               />
               <circle cx={hoverPt.x} cy={hoverPt.z} r={0.18} fill={"#22C55E"} />
               <g
-                transform={`translate(${(draftStart.x + hoverPt.x) / 2}, ${(draftStart.z + hoverPt.z) / 2 - 10 * (viewW / 800)}) scale(${viewW / 800})`}
+                transform={`translate(${(draftStart.x + hoverPt.x) / 2}, ${(draftStart.z + hoverPt.z) / 2}) rotate(${-panZoom.rotationDeg}) scale(${viewW / 800})`}
               >
                 <text
                   x={0}
-                  y={0}
+                  y={-12}
                   textAnchor={"middle"}
                   fontSize={14}
                   fill={"#22C55E"}
@@ -2043,7 +2153,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
 
           {isStructureTool && activeTool === "label" && hoverPt && (
             <g
-              transform={`translate(${hoverPt.x}, ${hoverPt.z}) scale(${labelInvScale})`}
+              transform={`translate(${hoverPt.x}, ${hoverPt.z}) rotate(${-panZoom.rotationDeg}) scale(${labelInvScale})`}
               pointerEvents={"none"}
               opacity={0.75}
             >
@@ -2090,7 +2200,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
               return (
                 <g
                   key={lbl.id}
-                  transform={`translate(${displayLabel.x}, ${displayLabel.z}) scale(${labelInvScale})`}
+                  transform={`translate(${displayLabel.x}, ${displayLabel.z}) rotate(${-panZoom.rotationDeg}) scale(${labelInvScale})`}
                   opacity={isBeingDragged ? 0.55 : 1}
                   pointerEvents={
                     isHammerMode
@@ -2333,6 +2443,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
             />
           </g>
         )}
+        </g>
       </svg>
 
       {/* Top-Left Compass & Reset Pan/Zoom */}
@@ -2346,10 +2457,14 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       >
         <FloorplanCompass
           northAngleDeg={northAngleDeg}
+          cameraAzimuthDeg={panZoom.rotationDeg}
           onNorthAngleChange={onNorthAngleChange}
         />
 
-        {(panZoom.zoom !== 1 || panZoom.panX !== 0 || panZoom.panZ !== 0) && (
+        {(panZoom.zoom !== 1 ||
+          panZoom.panX !== 0 ||
+          panZoom.panZ !== 0 ||
+          panZoom.rotationDeg !== 0) && (
           <Box layerStyle={"glass"} p={1} rounded={"full"}>
             <IconButton
               size={"xs"}
@@ -2357,7 +2472,11 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
               rounded={"full"}
               aria-label={t["floorplan.reset_2d"]()}
               tooltip={t["floorplan.reset_2d"]()}
-              onClick={() => setPanZoom({ panX: 0, panZ: 0, zoom: 1 })}
+              onClick={() => {
+                const next = { panX: 0, panZ: 0, zoom: 1, rotationDeg: 0 };
+                setPanZoom(next);
+                onCameraStateChangeRef.current?.(next);
+              }}
             >
               <AppIcon icon={ArrowCounterClockwiseIcon} />
             </IconButton>

@@ -261,6 +261,20 @@ export type AlignmentGuide2D = {
   value: number;
 };
 
+export type Floorplan2DCameraState = {
+  panX: number;
+  panZ: number;
+  zoom: number;
+  rotationDeg: number;
+};
+
+export type Floorplan3DCameraState = {
+  position: [number, number, number];
+  target: [number, number, number];
+  elevationY: number;
+  isCameraMoved: boolean;
+};
+
 export type FloorplanProps = {
   floors?: FloorPlanData[];
   defaultFloors?: FloorPlanData[];
@@ -325,6 +339,8 @@ export type Floorplan2DViewProps = {
   onDeleteObject?: (objectId: string) => void;
   showLabels?: boolean;
   focusRequest?: FloorplanLabelFocusRequest | null;
+  initialCameraState?: Floorplan2DCameraState;
+  onCameraStateChange?: (next: Floorplan2DCameraState) => void;
 };
 
 export type Floorplan3DViewProps = {
@@ -365,6 +381,8 @@ export type Floorplan3DViewProps = {
   showLabels?: boolean;
   onToggleLabels?: (next: boolean) => void;
   focusRequest?: FloorplanLabelFocusRequest | null;
+  initialCameraState?: Floorplan3DCameraState | null;
+  onCameraStateChange?: (next: Floorplan3DCameraState | null) => void;
 };
 
 export type FloorplanPaletteProps = {
@@ -622,4 +640,8 @@ export type FloorplanContextValue = {
   handleDeleteObject: (objectId: string) => void;
   handleBulldozeFloor: () => void;
   toggleViewOnly: (next: boolean) => void;
+  camera2D: Floorplan2DCameraState;
+  setCamera2D: (next: Floorplan2DCameraState) => void;
+  camera3D: Floorplan3DCameraState | null;
+  setCamera3D: (next: Floorplan3DCameraState | null) => void;
 };
