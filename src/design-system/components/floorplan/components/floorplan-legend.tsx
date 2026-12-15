@@ -12,6 +12,7 @@ import type {
   ObjectLegendShape,
   StructureLegendSpec,
 } from "@/design-system/components/floorplan/types/floorplan.type";
+import { STRUCTURE_2D_COLORS } from "@/design-system/components/floorplan/constants/structure-colors.constants";
 import { STRUCTURE_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/structure-ssot.registry";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { isEmptyArray } from "@/shared/utils/data/array";
@@ -19,14 +20,63 @@ import { t } from "@/shared/libs/i18n";
 import { CaretDownIcon, CaretUpIcon } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 
-const LEGEND_STRUCTURES = [
-  STRUCTURE_SSOT_REGISTRY.door,
-  STRUCTURE_SSOT_REGISTRY.window,
-  {
-    ...STRUCTURE_SSOT_REGISTRY.stair,
-    getLabel: () => t["floorplan.tool_stair"](),
-  },
-];
+export function getFloorplan2DStructureLegendItems(): Array<{
+  key: string;
+  label: string;
+  legend: StructureLegendSpec;
+}> {
+  return [
+    {
+      key: "wall",
+      label: STRUCTURE_SSOT_REGISTRY.wall.getLabel(),
+      legend: { shape: "line", color: "#0F172A" },
+    },
+    {
+      key: "glass-wall",
+      label: STRUCTURE_SSOT_REGISTRY["glass-wall"].getLabel(),
+      legend: STRUCTURE_SSOT_REGISTRY["glass-wall"].legend,
+    },
+    {
+      key: "fence",
+      label: STRUCTURE_SSOT_REGISTRY.fence.getLabel(),
+      legend: { shape: "dashed-line", color: "#64748B" },
+    },
+    {
+      key: "door",
+      label: STRUCTURE_SSOT_REGISTRY.door.getLabel(),
+      legend: { shape: "door", color: "#0F172A", fill: "#FB923C" },
+    },
+    {
+      key: "window",
+      label: STRUCTURE_SSOT_REGISTRY.window.getLabel(),
+      legend: { shape: "window", color: "#0F172A", fill: "#38BDF8" },
+    },
+    {
+      key: "stair",
+      label: t["floorplan.tool_stair"](),
+      legend: { shape: "stair", color: "#475569", fill: "#E2E8F0" },
+    },
+    {
+      key: "stairwell-hole",
+      label: t["floorplan.stairwell_hole"](),
+      legend: {
+        shape: "stair",
+        color: "#64748B",
+        fill: "#F1F5F9",
+        strokeDasharray: "2.2 1.6",
+      },
+    },
+    {
+      key: "decorative",
+      label: t["floorplan.decorative_structure"](),
+      legend: {
+        shape: "block-cube",
+        color: STRUCTURE_2D_COLORS.block,
+        fill: STRUCTURE_2D_COLORS.blockFill,
+      },
+    },
+  ];
+}
 
 export const FloorplanLegend = (props: FloorplanLegendProps) => {
   // Props
@@ -110,11 +160,11 @@ export const FloorplanLegend = (props: FloorplanLegendProps) => {
               {t["floorplan.tab_structure"]().toUpperCase()}
             </P>
             <VStack gap={1}>
-              {LEGEND_STRUCTURES.map((entry) => (
+              {getFloorplan2DStructureLegendItems().map((entry) => (
                 <HStack key={entry.key} gap={2} align={"center"}>
                   <StructureLegendMark legend={entry.legend} size={12} />
                   <P fontSize={"xs"} lineClamp={1} noTooltip={true}>
-                    {entry.getLabel()}
+                    {entry.label}
                   </P>
                 </HStack>
               ))}
