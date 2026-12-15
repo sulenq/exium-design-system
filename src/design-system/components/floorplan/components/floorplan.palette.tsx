@@ -11,7 +11,6 @@ import { OBJECT_GROUPS_MAP } from "@/design-system/components/floorplan/registri
 import { STRUCTURE_SSOT_LIST } from "@/design-system/components/floorplan/registries/floorplan.structure-ssot.registry";
 import { SearchInput } from "@/design-system/components/input/search-input/search-input";
 import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
-import { Box } from "@/design-system/components/layout/box/box";
 import {
   HStack,
   VStack,
@@ -37,6 +36,8 @@ export const FloorplanPalette = () => {
     selectObject,
     paletteTab: activeTab,
     setPaletteTab: setTab,
+    editableObjects,
+    editableStructure,
   } = useFloorplanContext();
 
   // Stores
@@ -77,48 +78,50 @@ export const FloorplanPalette = () => {
       rounded={theme.radii.container}
       overflow={"hidden"}
     >
-      <HStack
-        justify={"space-between"}
-        align={"center"}
-        w={"full"}
-        p={2}
-        flexShrink={0}
-      >
-        <SegmentGroupInput
-          flexItem
-          size={"sm"}
-          value={activeTab}
-          onValueChange={(e) => {
-            if (e.value) {
-              const next = e.value as "objects" | "structure";
-              setIsHammerMode(false);
-              setIsMoveBuildingMode(false);
-              setTab(next);
-              if (next === "structure") {
-                setActivePlacementType(null);
-                selectObject(null);
-              } else {
-                setActiveTool("select");
-              }
-            }
-          }}
-          options={[
-            {
-              value: "objects",
-              label: t["floorplan.tab_objects"](),
-            },
-            {
-              value: "structure",
-              label: t["floorplan.tab_structure"](),
-            },
-          ]}
+      {editableObjects && editableStructure && (
+        <HStack
+          justify={"space-between"}
+          align={"center"}
           w={"full"}
-        />
-      </HStack>
+          p={2}
+          flexShrink={0}
+        >
+          <SegmentGroupInput
+            flexItem
+            size={"sm"}
+            value={activeTab}
+            onValueChange={(e) => {
+              if (e.value) {
+                const next = e.value as "objects" | "structure";
+                setIsHammerMode(false);
+                setIsMoveBuildingMode(false);
+                setTab(next);
+                if (next === "structure") {
+                  setActivePlacementType(null);
+                  selectObject(null);
+                } else {
+                  setActiveTool("select");
+                }
+              }
+            }}
+            options={[
+              {
+                value: "objects",
+                label: t["floorplan.tab_objects"](),
+              },
+              {
+                value: "structure",
+                label: t["floorplan.tab_structure"](),
+              },
+            ]}
+            w={"full"}
+          />
+        </HStack>
+      )}
 
       {activeTab === "objects" && (
         <VStack flex={1} minH={0} overflow={"hidden"} w={"full"}>
-          <Box w={"full"} p={2} pt={0}>
+          <VScrollContainer gap={4} w={"full"} p={2}>
             <SearchInput
               size={"sm"}
               w={"full"}
@@ -126,80 +129,82 @@ export const FloorplanPalette = () => {
               value={query}
               onValueChange={setQuery}
             />
-          </Box>
 
-          <VScrollContainer gap={1} w={"full"} p={2}>
-            {isEmptyArray(filteredCatalog) && (
-              <StateNoData title={t["floorplan.object_not_found"]()} flex={1} />
-            )}
+            <VStack gap={4}>
+              {isEmptyArray(filteredCatalog) && (
+                <StateNoData
+                  title={t["floorplan.object_not_found"]()}
+                  flex={1}
+                />
+              )}
 
-            {!isEmptyArray(filteredCatalog) &&
-              Object.entries(
-                filteredCatalog.reduce<Record<string, typeof filteredCatalog>>(
-                  (acc, tpl) => {
+              {!isEmptyArray(filteredCatalog) &&
+                Object.entries(
+                  filteredCatalog.reduce<
+                    Record<string, typeof filteredCatalog>
+                  >((acc, tpl) => {
                     const cat = tpl.category ?? "Lainnya";
                     if (!acc[cat]) acc[cat] = [];
                     acc[cat].push(tpl);
                     return acc;
-                  },
-                  {},
-                ),
-              ).map(([category, items]) => (
-                <VStack key={category} gap={1} w={"full"}>
-                  <P
-                    fontSize={"2xs"}
-                    fontWeight={"semibold"}
-                    color={"fg.subtle"}
-                    textTransform={"uppercase"}
-                    px={2}
-                    pt={1}
-                  >
-                    {OBJECT_GROUPS_MAP[category]?.label ?? category}
-                  </P>
+                  }, {}),
+                ).map(([category, items]) => (
+                  <VStack key={category} gap={1} w={"full"}>
+                    <P
+                      fontSize={"2xs"}
+                      fontWeight={"semibold"}
+                      color={"fg.subtle"}
+                      textTransform={"uppercase"}
+                      px={2}
+                      pt={1}
+                    >
+                      {OBJECT_GROUPS_MAP[category]?.label ?? category}
+                    </P>
 
-                  {items.map((tpl) => {
-                    const isActive = activePlacementType === tpl.type;
-                    return (
-                      <Button
-                        key={tpl.type}
-                        size={"sm"}
-                        variant={isActive ? "subtle" : "ghost"}
-                        justifyContent={"flex-start"}
-                        px={2}
-                        gap={1.5}
-                        onClick={() => {
-                          const next = isActive ? null : tpl.type;
-                          setIsHammerMode(false);
-                          setIsEyedropperMode(false);
-                          setIsMoveBuildingMode(false);
-                          setActivePlacementType(next);
-                          if (next) {
-                            selectObject(null);
-                            setActiveTool("select");
-                          }
-                        }}
-                      >
-                        <LegendShapeMark
-                          shape={tpl.shape}
-                          color={tpl.color ?? "#475569"}
-                          size={11}
-                        />
+                    {items.map((tpl) => {
+                      const isActive = activePlacementType === tpl.type;
+                      return (
+                        <Button
+                          key={tpl.type}
+                          size={"sm"}
+                          variant={isActive ? "subtle" : "ghost"}
+                          justifyContent={"flex-start"}
+                          px={2}
+                          gap={1.5}
+                          onClick={() => {
+                            const next = isActive ? null : tpl.type;
+                            setIsHammerMode(false);
+                            setIsEyedropperMode(false);
+                            setIsMoveBuildingMode(false);
+                            setActivePlacementType(next);
+                            if (next) {
+                              selectObject(null);
+                              setActiveTool("select");
+                            }
+                          }}
+                        >
+                          <LegendShapeMark
+                            shape={tpl.shape}
+                            color={tpl.color ?? "#475569"}
+                            size={11}
+                          />
 
-                        <P fontSize={"xs"} lineClamp={1} noTooltip={true}>
-                          {tpl.label}
-                        </P>
-                      </Button>
-                    );
-                  })}
-                </VStack>
-              ))}
+                          <P fontSize={"xs"} lineClamp={1} noTooltip={true}>
+                            {tpl.label}
+                          </P>
+                        </Button>
+                      );
+                    })}
+                  </VStack>
+                ))}
+            </VStack>
           </VScrollContainer>
         </VStack>
       )}
 
       {activeTab === "structure" && (
         <VStack flex={1} minH={0} overflow={"hidden"} w={"full"}>
-          <Box w={"full"} p={2} pt={0}>
+          <VScrollContainer gap={4} w={"full"} p={2}>
             <SearchInput
               size={"sm"}
               w={"full"}
@@ -207,39 +212,39 @@ export const FloorplanPalette = () => {
               value={structureQuery}
               onValueChange={setStructureQuery}
             />
-          </Box>
 
-          <VScrollContainer gap={2} w={"full"} p={2}>
             {isEmptyArray(filteredStructureTools) && (
               <StateNoData title={t["common.no_data"]()} flex={1} />
             )}
 
-            {!isEmptyArray(filteredStructureTools) &&
-              filteredStructureTools.map((entry) => {
-                const isActive =
-                  activeTool === entry.key && !activePlacementType;
+            <VStack gap={4}>
+              {!isEmptyArray(filteredStructureTools) &&
+                filteredStructureTools.map((entry) => {
+                  const isActive =
+                    activeTool === entry.key && !activePlacementType;
 
-                return (
-                  <Button
-                    key={entry.key}
-                    size={"sm"}
-                    variant={isActive ? "subtle" : "ghost"}
-                    justifyContent={"flex-start"}
-                    px={2}
-                    gap={1.5}
-                    onClick={() => {
-                      setIsHammerMode(false);
-                      setIsEyedropperMode(false);
-                      setIsMoveBuildingMode(false);
-                      setActiveTool(entry.key);
-                      setActivePlacementType(null);
-                    }}
-                  >
-                    <StructureLegendMark legend={entry.legend} size={13} />
-                    {entry.getLabel()}
-                  </Button>
-                );
-              })}
+                  return (
+                    <Button
+                      key={entry.key}
+                      size={"sm"}
+                      variant={isActive ? "subtle" : "ghost"}
+                      justifyContent={"flex-start"}
+                      px={2}
+                      gap={1.5}
+                      onClick={() => {
+                        setIsHammerMode(false);
+                        setIsEyedropperMode(false);
+                        setIsMoveBuildingMode(false);
+                        setActiveTool(entry.key);
+                        setActivePlacementType(null);
+                      }}
+                    >
+                      <StructureLegendMark legend={entry.legend} size={13} />
+                      {entry.getLabel()}
+                    </Button>
+                  );
+                })}
+            </VStack>
           </VScrollContainer>
         </VStack>
       )}

@@ -154,6 +154,12 @@ export const FloorplanContextProvider = (
   const editableObjects = !isViewOnly && canEditObjects;
   const hasAnyEditPermission =
     !readOnly && (canEditStructure || canEditObjects);
+  const effectivePaletteTab: "objects" | "structure" =
+    editableStructure && !editableObjects
+      ? "structure"
+      : editableObjects && !editableStructure
+        ? "objects"
+        : paletteTab;
 
   const activeFloor = useMemo(
     () => floors.find((f) => f.id === activeFloorId) ?? floors[0],
@@ -737,7 +743,7 @@ export const FloorplanContextProvider = (
     hasAnyEditPermission,
     viewMode,
     setViewMode,
-    paletteTab,
+    paletteTab: effectivePaletteTab,
     setPaletteTab: handleSetPaletteTab,
     activeTool,
     setActiveTool: handleSetActiveTool,
