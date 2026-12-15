@@ -622,6 +622,7 @@
     "search_rooms_tooltip": "Search rooms & areas",
     "no_labels_found": "No room labels found.",
     "toggle_labels": "Toggle room labels",
+    "area_labels": "Area Labels",
     "default_label_prefix": "Area"
   }
 }
