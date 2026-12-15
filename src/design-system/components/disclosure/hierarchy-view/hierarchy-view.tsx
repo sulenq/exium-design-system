@@ -37,7 +37,7 @@ import {
   type ReactNode,
 } from "react";
 
-const CONNECTOR = "24px";
+const CONNECTOR_LENGTH = "24px";
 
 export const HierarchyView = (props: HierarchyViewProps) => {
   // Props
@@ -238,7 +238,7 @@ const VerticalPedigreeNode = (props: {
       {isExpanded && (
         <>
           <Box
-            h={CONNECTOR}
+            h={CONNECTOR_LENGTH}
             borderLeft={"1px solid"}
             borderColor={"border.emphasized"}
             aria-hidden
@@ -251,13 +251,13 @@ const VerticalPedigreeNode = (props: {
                 pos={"relative"}
                 align={"center"}
                 minW={"200px"}
-                pt={CONNECTOR}
+                pt={CONNECTOR_LENGTH}
                 _before={{
                   content: '""',
                   pos: "absolute",
                   left: "50%",
                   top: 0,
-                  h: CONNECTOR,
+                  h: CONNECTOR_LENGTH,
                   borderLeft: "1px solid",
                   borderColor: "border.emphasized",
                 }}
@@ -476,7 +476,7 @@ const PedigreeNode = (props: PedigreeNodeProps) => {
         <>
           {/* Line from this node to its parents' column */}
           <Box
-            w={CONNECTOR}
+            w={CONNECTOR_LENGTH}
             borderTop={"1px solid"}
             borderColor={"border.emphasized"}
             aria-hidden
@@ -487,13 +487,13 @@ const PedigreeNode = (props: PedigreeNodeProps) => {
               <Box
                 key={child.id}
                 pos={"relative"}
-                pl={CONNECTOR}
+                pl={CONNECTOR_LENGTH}
                 _before={{
                   content: '""',
                   pos: "absolute",
                   left: 0,
                   top: "50%",
-                  w: CONNECTOR,
+                  w: CONNECTOR_LENGTH,
                   borderTop: "1px solid",
                   borderColor: "border.emphasized",
                 }}
