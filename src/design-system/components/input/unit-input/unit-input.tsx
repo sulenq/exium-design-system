@@ -483,7 +483,6 @@ export const UnitInput = <Q extends UnitQuantity>(props: UnitInputProps<Q>) => {
           max={resolvedMax}
           step={step}
           stepper={stepper}
-          stepperVariant={"borderless"}
           floatingLabel={floatingLabelProp}
           flex={1}
           css={{
