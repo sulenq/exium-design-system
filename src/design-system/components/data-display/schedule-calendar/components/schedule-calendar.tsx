@@ -7,7 +7,7 @@ import {
 import type {
   ScheduleCalendarEvent,
   ScheduleCalendarProps,
-} from "@/design-system/components/data-display/schedule-calendar/schedule-calendar.type";
+} from "@/design-system/components/data-display/schedule-calendar/types/schedule-calendar.type";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Box } from "@/design-system/components/layout/box/box";
 import {
