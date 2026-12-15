@@ -426,6 +426,18 @@ export const FloorplanContextProvider = (
     if (selectedObjectId === objectId) selectObject(null);
   };
 
+  const handleUpdateObjectElevation = (objectId: string, elevation: number) => {
+    const target = objects.find((o) => o.id === objectId);
+    if (!target) return;
+    const targetFloor = floors.find((f) => f.id === target.floorId);
+    const baseY = targetFloor?.elevationY ?? activeFloor?.elevationY ?? 0;
+    commitObjects(
+      objects.map((o) =>
+        o.id === objectId ? { ...o, y: baseY + Math.max(0, elevation) } : o,
+      ),
+    );
+  };
+
   const handleLotSizeChange = (width: number, depth: number) => {
     const nextW = Math.max(4, width);
     const nextD = Math.max(4, depth);
@@ -790,6 +802,7 @@ export const FloorplanContextProvider = (
     handleMoveObject2D,
     handleMoveObject3D,
     handleRotateObject,
+    handleUpdateObjectElevation,
     handleDuplicateObject,
     handleDeleteObject,
     handleBulldozeFloor,

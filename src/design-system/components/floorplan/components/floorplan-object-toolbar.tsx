@@ -5,6 +5,8 @@ import { HeaderCloseButton } from "@/design-system/components/button/close-butto
 import { OBJECT_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/object-ssot.registry";
 import type { FloorplanObjectToolbarProps } from "@/design-system/components/floorplan/types/floorplan.type";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
+import { Field } from "@/design-system/components/input/field/field";
+import { NumberInput } from "@/design-system/components/input/number-input/number-input";
 import {
   HStack,
   VStack,
@@ -22,10 +24,25 @@ import {
 
 export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
   // Props
-  const { object, template, onRotate, onDuplicate, onDelete, onClose } = props;
+  const {
+    object,
+    template,
+    floorElevationY = 0,
+    onElevationChange,
+    onRotate,
+    onDuplicate,
+    onDelete,
+    onClose,
+  } = props;
 
   // Stores
   const { theme } = useThemeStore();
+
+  // Derived Values
+  const elevation = Math.max(
+    0,
+    Number((object.y - floorElevationY).toFixed(2)),
+  );
 
   const surfaceLabelMap: Record<string, () => string> = {
     ceiling: t["floorplan.surface_ceiling"],
@@ -117,6 +134,28 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
           <HeaderCloseButton onClick={onClose} />
         </HStack>
       </HStack>
+
+      {onElevationChange && (
+        <VStack p={1}>
+          <Field label={t["floorplan.dim_elevation"]()} w={"full"}>
+            <NumberInput
+              floatingLabel={true}
+              size={"xs"}
+              w={"full"}
+              min={0}
+              max={10}
+              step={0.1}
+              value={String(elevation)}
+              onValueChange={(d) => {
+                const val = Number(d.value);
+                if (Number.isFinite(val) && val >= 0) {
+                  onElevationChange(object.id, val);
+                }
+              }}
+            />
+          </Field>
+        </VStack>
+      )}
 
       <HStack align={"center"} gap={1} p={1} zIndex={2}>
         <IconButton
