@@ -65,7 +65,8 @@ const FloorplanContent = (props: { height: string | number }) => {
         h={isFullscreen ? "full" : isSmContainer ? "auto" : height}
         minH={isFullscreen ? 0 : "440px"}
       >
-        {floorplanContext.editableObjects && (
+        {(floorplanContext.editableObjects ||
+          floorplanContext.editableStructure) && (
           <Box
             w={isSmContainer ? "full" : "230px"}
             flexShrink={0}
