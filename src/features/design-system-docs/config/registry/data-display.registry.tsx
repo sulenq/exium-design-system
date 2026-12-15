@@ -1528,7 +1528,7 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
       const sampleFloors: FloorPlanData[] = [
         {
           id: "fl-1",
-          name: "Bar",
+          name: "Bar & Alva Sales Station",
           level: 1,
           elevationY: 0,
           width: 23,
