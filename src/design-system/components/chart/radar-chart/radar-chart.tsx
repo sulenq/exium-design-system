@@ -1,7 +1,10 @@
 // src/design-system/components/chart/radar-chart/radar-chart.tsx
 
 import type { RadarChartProps } from "@/design-system/components/chart/chart.type";
-import { ChartTooltip, ChartTooltipContent } from "@/design-system/components/charts/chart-tooltip/chart-tooltip";
+import {
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/design-system/components/chart/chart-tooltip/chart-tooltip";
 import { Chart, useChart } from "@chakra-ui/charts";
 import {
   Legend,
@@ -52,4 +55,3 @@ export const RadarChart = (props: RadarChartProps) => {
     </Chart.Root>
   );
 };
-

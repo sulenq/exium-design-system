@@ -1,7 +1,10 @@
 // src/design-system/components/chart/scatter-chart/scatter-chart.tsx
 
 import type { ScatterChartProps } from "@/design-system/components/chart/chart.type";
-import { ChartTooltip, ChartTooltipContent } from "@/design-system/components/charts/chart-tooltip/chart-tooltip";
+import {
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/design-system/components/chart/chart-tooltip/chart-tooltip";
 import { Chart, useChart } from "@chakra-ui/charts";
 import {
   CartesianGrid,
@@ -49,7 +52,10 @@ export const ScatterChart = (props: ScatterChartProps) => {
             tickLine={false}
           />
           {showTooltip && (
-            <ChartTooltip cursor={{ strokeDasharray: "3 3" }} content={<ChartTooltipContent />} />
+            <ChartTooltip
+              cursor={{ strokeDasharray: "3 3" }}
+              content={<ChartTooltipContent />}
+            />
           )}
           <Scatter
             isAnimationActive={false}
@@ -62,4 +68,3 @@ export const ScatterChart = (props: ScatterChartProps) => {
     </Chart.Root>
   );
 };
-

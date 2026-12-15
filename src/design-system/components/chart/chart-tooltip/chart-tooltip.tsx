@@ -3,7 +3,7 @@
 import type {
   ChartTooltipContentProps,
   ChartTooltipProps,
-} from "@/design-system/components/charts/chart-tooltip/chart-tooltip.type";
+} from "@/design-system/components/chart/chart-tooltip/chart-tooltip.type";
 import { Circle } from "@/design-system/components/layout/box/box";
 import {
   HStack,

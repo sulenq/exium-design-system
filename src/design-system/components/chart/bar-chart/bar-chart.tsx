@@ -1,7 +1,10 @@
 // src/design-system/components/chart/bar-chart/bar-chart.tsx
 
 import type { CartesianChartProps } from "@/design-system/components/chart/chart.type";
-import { ChartTooltip, ChartTooltipContent } from "@/design-system/components/charts/chart-tooltip/chart-tooltip";
+import {
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/design-system/components/chart/chart-tooltip/chart-tooltip";
 import { Chart, useChart } from "@chakra-ui/charts";
 import {
   Bar,
@@ -33,7 +36,10 @@ export const BarChart = (props: CartesianChartProps) => {
       <ResponsiveContainer width={"100%"} height={"100%"}>
         <RechartsBarChart data={chart.data}>
           {showGrid && (
-            <CartesianGrid stroke={chart.color("border.muted")} vertical={false} />
+            <CartesianGrid
+              stroke={chart.color("border.muted")}
+              vertical={false}
+            />
           )}
           <XAxis
             axisLine={false}
@@ -42,7 +48,10 @@ export const BarChart = (props: CartesianChartProps) => {
           />
           <YAxis axisLine={false} tickLine={false} />
           {showTooltip && (
-            <ChartTooltip cursor={{ fill: chart.color("bg.muted") }} content={<ChartTooltipContent />} />
+            <ChartTooltip
+              cursor={{ fill: chart.color("bg.muted") }}
+              content={<ChartTooltipContent />}
+            />
           )}
           {showLegend && <Legend content={<Chart.Legend />} />}
           {chart.series.map((item) => (
@@ -60,4 +69,3 @@ export const BarChart = (props: CartesianChartProps) => {
     </Chart.Root>
   );
 };
-
