@@ -1979,6 +1979,44 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
               elevation: 2,
             },
           ],
+          labels: [
+            {
+              id: "lbl-c02a81c1",
+              text: "Folkafe Bar",
+              x: 5.5,
+              z: 4,
+            },
+            {
+              id: "lbl-0cee7ffc",
+              text: "Alva  Sales Booth",
+              x: -0.5,
+              z: 0,
+            },
+            {
+              id: "lbl-e97f08d2",
+              text: "Alva Workshop",
+              x: -4,
+              z: -5.5,
+            },
+            {
+              id: "lbl-b820de9c",
+              text: "Alva Customer Area",
+              x: 3,
+              z: -2.5,
+            },
+            {
+              id: "lbl-c4b2d112",
+              text: "Alva Customer Area",
+              x: -4,
+              z: 4.5,
+            },
+            {
+              id: "lbl-c76ef050",
+              text: "Toilet",
+              x: 6,
+              z: -8,
+            },
+          ],
         },
         {
           id: "fl-79f4f485",
@@ -2430,6 +2468,20 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
               rotationY: 0,
             },
           ],
+          labels: [
+            {
+              id: "lbl-0eb02f50",
+              text: "Folkafe Customer Area",
+              x: 0,
+              z: 0,
+            },
+            {
+              id: "lbl-22dbd3e4",
+              text: "Toilet",
+              x: 5.5,
+              z: -7.5,
+            },
+          ],
         },
         {
           id: "fl-437ade79",
@@ -2848,6 +2900,32 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
               height: 2,
               rotationY: 0,
               elevation: 0.5,
+            },
+          ],
+          labels: [
+            {
+              id: "lbl-3a884bcd",
+              text: "Musola",
+              x: 0.5,
+              z: -7,
+            },
+            {
+              id: "lbl-da31dc11",
+              text: "Toilet Pria",
+              x: -6,
+              z: -7.5,
+            },
+            {
+              id: "lbl-135a6106",
+              text: "Toilet Wanita",
+              x: 5.5,
+              z: -7.5,
+            },
+            {
+              id: "lbl-6db960b9",
+              text: "Alva Office Area",
+              x: 0,
+              z: 2.5,
             },
           ],
         },
