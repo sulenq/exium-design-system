@@ -401,6 +401,8 @@ export type FloorplanPaletteProps = {
 export type FloorplanObjectToolbarProps = {
   object: PlacedFloorplanObject;
   template?: FloorplanObjectTemplate;
+  floorElevationY?: number;
+  onElevationChange?: (objectId: string, elevation: number) => void;
   onRotate: (objectId: string) => void;
   onDuplicate: (objectId: string) => void;
   onDelete: (objectId: string) => void;
@@ -645,6 +647,7 @@ export type FloorplanContextValue = {
   ) => void;
   handleMoveObject3D: (objectId: string, snap: SnapSurfaceResult) => void;
   handleRotateObject: (objectId: string) => void;
+  handleUpdateObjectElevation: (objectId: string, elevation: number) => void;
   handleDuplicateObject: (objectId: string) => void;
   handleDeleteObject: (objectId: string) => void;
   handleBulldozeFloor: () => void;
