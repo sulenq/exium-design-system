@@ -1,7 +1,10 @@
 // src/design-system/components/chart/line-chart/line-chart.tsx
 
 import type { CartesianChartProps } from "@/design-system/components/chart/chart.type";
-import { ChartTooltip, ChartTooltipContent } from "@/design-system/components/charts/chart-tooltip/chart-tooltip";
+import {
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/design-system/components/chart/chart-tooltip/chart-tooltip";
 import { Chart, useChart } from "@chakra-ui/charts";
 import {
   CartesianGrid,
@@ -33,7 +36,10 @@ export const LineChart = (props: CartesianChartProps) => {
       <ResponsiveContainer width={"100%"} height={"100%"}>
         <RechartsLineChart data={chart.data}>
           {showGrid && (
-            <CartesianGrid stroke={chart.color("border.muted")} vertical={false} />
+            <CartesianGrid
+              stroke={chart.color("border.muted")}
+              vertical={false}
+            />
           )}
           <XAxis
             axisLine={false}
@@ -61,4 +67,3 @@ export const LineChart = (props: CartesianChartProps) => {
     </Chart.Root>
   );
 };
-

@@ -7,10 +7,18 @@ import { PieChart } from "@/design-system/components/chart/pie-chart/pie-chart";
 import { RadarChart } from "@/design-system/components/chart/radar-chart/radar-chart";
 import { ScatterChart } from "@/design-system/components/chart/scatter-chart/scatter-chart";
 import { Sparkline } from "@/design-system/components/chart/sparkline/sparkline";
-import { ChartTooltip, ChartTooltipContent } from "@/design-system/components/charts/chart-tooltip/chart-tooltip";
+import {
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/design-system/components/chart/chart-tooltip/chart-tooltip";
 import { Box } from "@/design-system/components/layout/box/box";
 import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-docs-spec.type";
-import { Bar, BarChart as RechartsBarChart, ResponsiveContainer, XAxis } from "recharts";
+import {
+  Bar,
+  BarChart as RechartsBarChart,
+  ResponsiveContainer,
+  XAxis,
+} from "recharts";
 
 export const CHART_DOCS: Record<string, ComponentDocSpec> = {
   area_chart: {
@@ -80,13 +88,13 @@ export const CHART_DOCS: Record<string, ComponentDocSpec> = {
       <Box w={"full"} maxW={"560px"}>
         <AreaChart
           data={[
-  { month: "Jan", produksi: 120, target: 100 },
-  { month: "Feb", produksi: 145, target: 115 },
-  { month: "Mar", produksi: 132, target: 125 },
-  { month: "Apr", produksi: 168, target: 140 },
-  { month: "Mei", produksi: 185, target: 155 },
-  { month: "Jun", produksi: 210, target: 170 },
-]}
+            { month: "Jan", produksi: 120, target: 100 },
+            { month: "Feb", produksi: 145, target: 115 },
+            { month: "Mar", produksi: 132, target: 125 },
+            { month: "Apr", produksi: 168, target: 140 },
+            { month: "Mei", produksi: 185, target: 155 },
+            { month: "Jun", produksi: 210, target: 170 },
+          ]}
           xAxisKey={"month"}
           series={[
             { name: "produksi", color: "blue.solid" },
@@ -166,13 +174,13 @@ export const CHART_DOCS: Record<string, ComponentDocSpec> = {
       <Box w={"full"} maxW={"560px"}>
         <BarChart
           data={[
-  { month: "Jan", produksi: 120, target: 100 },
-  { month: "Feb", produksi: 145, target: 115 },
-  { month: "Mar", produksi: 132, target: 125 },
-  { month: "Apr", produksi: 168, target: 140 },
-  { month: "Mei", produksi: 185, target: 155 },
-  { month: "Jun", produksi: 210, target: 170 },
-]}
+            { month: "Jan", produksi: 120, target: 100 },
+            { month: "Feb", produksi: 145, target: 115 },
+            { month: "Mar", produksi: 132, target: 125 },
+            { month: "Apr", produksi: 168, target: 140 },
+            { month: "Mei", produksi: 185, target: 155 },
+            { month: "Jun", produksi: 210, target: 170 },
+          ]}
           xAxisKey={"month"}
           series={[
             { name: "produksi", color: "blue.solid" },
@@ -230,11 +238,11 @@ export const CHART_DOCS: Record<string, ComponentDocSpec> = {
       <Box w={"full"} maxW={"460px"}>
         <BarList
           data={[
-  { name: "Kandang Utama A", value: 450 },
-  { name: "Kandang Utama B", value: 320 },
-  { name: "Kandang Karantina", value: 180 },
-  { name: "Kandang Pembibitan", value: 270 },
-]}
+            { name: "Kandang Utama A", value: 450 },
+            { name: "Kandang Utama B", value: 320 },
+            { name: "Kandang Karantina", value: 180 },
+            { name: "Kandang Pembibitan", value: 270 },
+          ]}
           colorPalette={String(props.colorPalette || "blue")}
         />
       </Box>
@@ -248,7 +256,7 @@ export const CHART_DOCS: Record<string, ComponentDocSpec> = {
     description:
       "Tooltip Recharts dengan gaya Exium. Pasang `ChartTooltip` di dalam chart dan `ChartTooltipContent` sebagai `content`. Arahkan kursor ke batang untuk melihatnya.",
     importPath:
-      'import { ChartTooltip, ChartTooltipContent } from "@/design-system/components/charts/chart-tooltip/chart-tooltip";',
+      'import { ChartTooltip, ChartTooltipContent } from "@/design-system/components/chart/chart-tooltip/chart-tooltip";',
     component: ChartTooltip,
     defaultProps: {},
     propsSpec: [
@@ -288,12 +296,14 @@ export const CHART_DOCS: Record<string, ComponentDocSpec> = {
     renderPlayground: () => (
       <Box w={"full"} maxW={"420px"} h={"200px"}>
         <ResponsiveContainer width={"100%"} height={"100%"}>
-          <RechartsBarChart data={[
-  { month: "Jan", berat: 310 },
-  { month: "Feb", berat: 325 },
-  { month: "Mar", berat: 342 },
-  { month: "Apr", berat: 358 },
-]}>
+          <RechartsBarChart
+            data={[
+              { month: "Jan", berat: 310 },
+              { month: "Feb", berat: 325 },
+              { month: "Mar", berat: 342 },
+              { month: "Apr", berat: 358 },
+            ]}
+          >
             <XAxis dataKey={"month"} tickLine={false} axisLine={false} />
             <ChartTooltip
               content={<ChartTooltipContent />}
@@ -338,7 +348,8 @@ export const CHART_DOCS: Record<string, ComponentDocSpec> = {
       },
     ],
     generateCode: (props) => {
-      const legendProp = props.showLegend === false ? "\n  showLegend={false}" : "";
+      const legendProp =
+        props.showLegend === false ? "\n  showLegend={false}" : "";
       return `<DonutChart
   data={[
   { name: "Sapi Perah", value: 420, color: "blue.solid" },
@@ -352,11 +363,11 @@ export const CHART_DOCS: Record<string, ComponentDocSpec> = {
       <Box w={"full"} maxW={"420px"}>
         <DonutChart
           data={[
-  { name: "Sapi Perah", value: 420, color: "blue.solid" },
-  { name: "Sapi Potong", value: 280, color: "green.solid" },
-  { name: "Kambing", value: 190, color: "orange.solid" },
-  { name: "Domba", value: 110, color: "purple.solid" },
-]}
+            { name: "Sapi Perah", value: 420, color: "blue.solid" },
+            { name: "Sapi Potong", value: 280, color: "green.solid" },
+            { name: "Kambing", value: 190, color: "orange.solid" },
+            { name: "Domba", value: 110, color: "purple.solid" },
+          ]}
           showLegend={Boolean(props.showLegend)}
         />
       </Box>
@@ -430,13 +441,13 @@ export const CHART_DOCS: Record<string, ComponentDocSpec> = {
       <Box w={"full"} maxW={"560px"}>
         <LineChart
           data={[
-  { month: "Jan", produksi: 120, target: 100 },
-  { month: "Feb", produksi: 145, target: 115 },
-  { month: "Mar", produksi: 132, target: 125 },
-  { month: "Apr", produksi: 168, target: 140 },
-  { month: "Mei", produksi: 185, target: 155 },
-  { month: "Jun", produksi: 210, target: 170 },
-]}
+            { month: "Jan", produksi: 120, target: 100 },
+            { month: "Feb", produksi: 145, target: 115 },
+            { month: "Mar", produksi: 132, target: 125 },
+            { month: "Apr", produksi: 168, target: 140 },
+            { month: "Mei", produksi: 185, target: 155 },
+            { month: "Jun", produksi: 210, target: 170 },
+          ]}
           xAxisKey={"month"}
           series={[
             { name: "produksi", color: "blue.solid" },
@@ -476,7 +487,8 @@ export const CHART_DOCS: Record<string, ComponentDocSpec> = {
       },
     ],
     generateCode: (props) => {
-      const legendProp = props.showLegend === false ? "\n  showLegend={false}" : "";
+      const legendProp =
+        props.showLegend === false ? "\n  showLegend={false}" : "";
       return `<PieChart
   data={[
   { name: "Sapi Perah", value: 420, color: "blue.solid" },
@@ -488,12 +500,15 @@ export const CHART_DOCS: Record<string, ComponentDocSpec> = {
     },
     renderPlayground: (props) => (
       <Box w={"full"} maxW={"420px"}>
-        <PieChart data={[
-  { name: "Sapi Perah", value: 420, color: "blue.solid" },
-  { name: "Sapi Potong", value: 280, color: "green.solid" },
-  { name: "Kambing", value: 190, color: "orange.solid" },
-  { name: "Domba", value: 110, color: "purple.solid" },
-]} showLegend={Boolean(props.showLegend)} />
+        <PieChart
+          data={[
+            { name: "Sapi Perah", value: 420, color: "blue.solid" },
+            { name: "Sapi Potong", value: 280, color: "green.solid" },
+            { name: "Kambing", value: 190, color: "orange.solid" },
+            { name: "Domba", value: 110, color: "purple.solid" },
+          ]}
+          showLegend={Boolean(props.showLegend)}
+        />
       </Box>
     ),
   },
@@ -552,12 +567,12 @@ export const CHART_DOCS: Record<string, ComponentDocSpec> = {
       <Box w={"full"} maxW={"420px"}>
         <RadarChart
           data={[
-  { metric: "Kesehatan", skor: 92 },
-  { metric: "Pakan", skor: 85 },
-  { metric: "Produksi", skor: 78 },
-  { metric: "Kebersihan", skor: 88 },
-  { metric: "Vaksinasi", skor: 95 },
-]}
+            { metric: "Kesehatan", skor: 92 },
+            { metric: "Pakan", skor: 85 },
+            { metric: "Produksi", skor: 78 },
+            { metric: "Kebersihan", skor: 88 },
+            { metric: "Vaksinasi", skor: 95 },
+          ]}
           angleKey={"metric"}
           series={[{ name: "skor", color: "teal.solid", label: "Skor" }]}
           showLegend={Boolean(props.showLegend)}
@@ -622,13 +637,13 @@ export const CHART_DOCS: Record<string, ComponentDocSpec> = {
       <Box w={"full"} maxW={"520px"}>
         <ScatterChart
           data={[
-  { umur: 6, berat: 140 },
-  { umur: 9, berat: 210 },
-  { umur: 12, berat: 280 },
-  { umur: 15, berat: 345 },
-  { umur: 18, berat: 410 },
-  { umur: 24, berat: 510 },
-]}
+            { umur: 6, berat: 140 },
+            { umur: 9, berat: 210 },
+            { umur: 12, berat: 280 },
+            { umur: 15, berat: 345 },
+            { umur: 18, berat: 410 },
+            { umur: 24, berat: 510 },
+          ]}
           xKey={"umur"}
           yKey={"berat"}
           name={"Pertumbuhan"}
@@ -675,15 +690,17 @@ export const CHART_DOCS: Record<string, ComponentDocSpec> = {
   { month: "Jun", produksi: 210, target: 170 },
 ]} dataKey={"produksi"} />`,
     renderPlayground: () => (
-      <Sparkline data={[
-  { month: "Jan", produksi: 120, target: 100 },
-  { month: "Feb", produksi: 145, target: 115 },
-  { month: "Mar", produksi: 132, target: 125 },
-  { month: "Apr", produksi: 168, target: 140 },
-  { month: "Mei", produksi: 185, target: 155 },
-  { month: "Jun", produksi: 210, target: 170 },
-]} dataKey={"produksi"} />
+      <Sparkline
+        data={[
+          { month: "Jan", produksi: 120, target: 100 },
+          { month: "Feb", produksi: 145, target: 115 },
+          { month: "Mar", produksi: 132, target: 125 },
+          { month: "Apr", produksi: 168, target: 140 },
+          { month: "Mei", produksi: 185, target: 155 },
+          { month: "Jun", produksi: 210, target: 170 },
+        ]}
+        dataKey={"produksi"}
+      />
     ),
   },
 };
-

@@ -1,9 +1,18 @@
 // src/design-system/components/chart/pie-chart/pie-chart.tsx
 
 import type { PieChartProps } from "@/design-system/components/chart/chart.type";
-import { ChartTooltip, ChartTooltipContent } from "@/design-system/components/charts/chart-tooltip/chart-tooltip";
+import {
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/design-system/components/chart/chart-tooltip/chart-tooltip";
 import { Chart, useChart } from "@chakra-ui/charts";
-import { Cell, Legend, Pie, PieChart as RechartsPieChart, ResponsiveContainer } from "recharts";
+import {
+  Cell,
+  Legend,
+  Pie,
+  PieChart as RechartsPieChart,
+  ResponsiveContainer,
+} from "recharts";
 
 export const PieChart = (props: PieChartProps) => {
   // Props
@@ -44,4 +53,3 @@ export const PieChart = (props: PieChartProps) => {
     </Chart.Root>
   );
 };
-
