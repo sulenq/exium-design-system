@@ -21,8 +21,8 @@ import {
   VScrollContainer,
 } from "@/design-system/components/layout/scroll-container/scroll-container";
 import { Separator } from "@/design-system/components/layout/separator/separator";
-import { Dialog } from "@/design-system/components/overlay/dialog/dialog";
 import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
+import { Modal } from "@/design-system/components/overlay/modal/modal";
 import { Popover } from "@/design-system/components/overlay/popover/popover";
 import { Tooltip } from "@/design-system/components/overlay/tooltip/tooltip";
 import { Badge } from "@/design-system/components/typography/badge/badge";
@@ -34,15 +34,15 @@ import {
   ArrowUUpLeftIcon,
   ArrowUUpRightIcon,
   ArrowsOutCardinalIcon,
-  EraserIcon,
-  EyedropperIcon,
   BulldozerIcon,
   CaretDownIcon,
   CaretUpIcon,
   CornersInIcon,
   CornersOutIcon,
   CursorIcon,
+  EraserIcon,
   EyeIcon,
+  EyedropperIcon,
   GridNineIcon,
   HammerIcon,
   MagnifyingGlassIcon,
@@ -436,38 +436,40 @@ export const FloorplanTopBar = () => {
           <AppIcon icon={TagIcon} />
         </IconButton>
 
-        <Dialog.Root
+        <Modal.Root
           modalKey={labelSearchModal.modalKey}
           opened={labelSearchModal.isOpen}
           close={labelSearchModal.close}
           size={"sm"}
         >
-          <Dialog.Content>
-            <Dialog.Header>
+          <Modal.Content>
+            <Modal.Header>
               <P fontWeight={"semibold"}>
                 {t["floorplan.search_rooms_tooltip"]()}
               </P>
-            </Dialog.Header>
 
-            <Dialog.Body>
-              <VStack gap={3} align={"stretch"}>
-                <SearchInput
-                  size={"sm"}
-                  w={"full"}
-                  placeholder={t["floorplan.search_labels"]()}
-                  value={labelQuery}
-                  onValueChange={setLabelQuery}
-                />
+              <Modal.CloseButton />
+            </Modal.Header>
 
-                {isEmptyArray(filteredLabels) && (
-                  <StateNoData
-                    title={t["floorplan.no_labels_found"]()}
-                    py={4}
+            <Modal.Body p={0}>
+              {!isEmptyArray(filteredLabels) && (
+                <VScrollContainer maxH={"320px"} gap={4} w={"full"} p={4}>
+                  <SearchInput
+                    size={"sm"}
+                    w={"full"}
+                    placeholder={t["floorplan.search_labels"]()}
+                    value={labelQuery}
+                    onValueChange={setLabelQuery}
                   />
-                )}
 
-                {!isEmptyArray(filteredLabels) && (
-                  <VScrollContainer maxH={"320px"} gap={1} w={"full"}>
+                  {isEmptyArray(filteredLabels) && (
+                    <StateNoData
+                      title={t["floorplan.no_labels_found"]()}
+                      py={4}
+                    />
+                  )}
+
+                  <VStack gap={1}>
                     {filteredLabels.map(({ floor, label }) => (
                       <Button
                         key={`${floor.id}-${label.id}`}
@@ -494,12 +496,12 @@ export const FloorplanTopBar = () => {
                         </Badge>
                       </Button>
                     ))}
-                  </VScrollContainer>
-                )}
-              </VStack>
-            </Dialog.Body>
-          </Dialog.Content>
-        </Dialog.Root>
+                  </VStack>
+                </VScrollContainer>
+              )}
+            </Modal.Body>
+          </Modal.Content>
+        </Modal.Root>
 
         {hasAnyEditPermission && (
           <IconButton
@@ -512,16 +514,6 @@ export const FloorplanTopBar = () => {
             <AppIcon icon={EyeIcon} />
           </IconButton>
         )}
-
-        <IconButton
-          size={"xs"}
-          variant={"ghost"}
-          loading={isPrinting}
-          onClick={onPrint}
-          tooltip={t["floorplan.print"]()}
-        >
-          <AppIcon icon={PrinterIcon} />
-        </IconButton>
 
         <IconButton
           size={"xs"}
@@ -543,7 +535,15 @@ export const FloorplanTopBar = () => {
           <AppIcon icon={isFullscreen ? CornersInIcon : CornersOutIcon} />
         </IconButton>
 
-        {/* <Separator orientation={"horizontal"} w={"1px"} h={"20px"} /> */}
+        <IconButton
+          size={"xs"}
+          variant={"ghost"}
+          loading={isPrinting}
+          onClick={onPrint}
+          tooltip={t["floorplan.print"]()}
+        >
+          <AppIcon icon={PrinterIcon} />
+        </IconButton>
 
         <SegmentGroupInput
           size={"sm"}
