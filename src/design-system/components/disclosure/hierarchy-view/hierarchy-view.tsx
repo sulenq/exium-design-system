@@ -105,11 +105,11 @@ const VerticalPedigreeTree = (
 
   return (
     <Box w={"full"} maxH={"full"} overflow={"auto"} py={2}>
-      <VStack
+      <HStack
         role={"tree"}
         aria-label={label}
         aria-orientation={"vertical"}
-        align={"center"}
+        gapX={4}
         w={"max-content"}
         minW={"full"}
         gap={0}
@@ -125,7 +125,7 @@ const VerticalPedigreeTree = (
             onSelect={onSelect}
           />
         ))}
-      </VStack>
+      </HStack>
     </Box>
   );
 };
