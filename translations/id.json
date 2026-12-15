@@ -622,6 +622,8 @@
     "no_labels_found": "Label ruangan belum ada.",
     "toggle_labels": "Tampilkan label ruangan",
     "area_labels": "Daftar Label Area",
+    "decorative_structure": "Blok / Pilar",
+    "stairwell_hole": "Lubang Tangga",
     "default_label_prefix": "Area"
   }
 }
