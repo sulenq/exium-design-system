@@ -4,9 +4,9 @@
 
 import { IconButton } from "@/design-system/components/button/button/button";
 import type {
+  HierarchyViewProps,
   PedigreeNodeProps,
   TreeNodeData,
-  HierarchyViewProps,
 } from "@/design-system/components/disclosure/hierarchy-view/hierarchy-view.type";
 import {
   buildTreeIndex,
@@ -15,39 +15,40 @@ import {
 } from "@/design-system/components/disclosure/hierarchy-view/hierarchy-view.utils";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Box } from "@/design-system/components/layout/box/box";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { P } from "@/design-system/components/typography/p/p";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
-import { TreeView as ChakraTreeView, createTreeCollection } from "@chakra-ui/react";
-import { CaretRightIcon as ChevronRightIcon, QuestionIcon as CircleHelpIcon, MinusIcon, PlusIcon } from "@phosphor-icons/react";
-import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import {
+  QuestionIcon as CircleHelpIcon,
+  MinusIcon,
+  PlusIcon,
+} from "@phosphor-icons/react";
+import {
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 
-const ROOT_ID = "__exium_tree_root__";
 const CONNECTOR = "24px";
 
-/**
- * Tree in two orientations.
- *
- * - `vertical`: Chakra/Ark HierarchyView (indented branches, full keyboard support).
- * - `horizontal`: a pedigree. The subject is on the left and each generation is one
- *   column to the right, with connector lines, collapse per node and dashed
- *   "Tidak diketahui" nodes for unrecorded parents. Arrow keys move between
- *   generations (left/right) and siblings (up/down); Enter selects.
- */
 export const HierarchyView = (props: HierarchyViewProps) => {
   // Props
   const { orientation = "vertical", ...restProps } = props;
 
   if (orientation === "horizontal") return <PedigreeTree {...restProps} />;
-  return <VerticalTree {...restProps} />;
+  return <VerticalPedigreeTree {...restProps} />;
 };
 
-// -------------------------------------------------------------------------------------
-// Shared node content
-// -------------------------------------------------------------------------------------
-
-const NodeContent = (props: { node: TreeNodeData; renderNode?: (node: TreeNodeData) => ReactNode }) => {
+const NodeContent = (props: {
+  node: TreeNodeData;
+  renderNode?: (node: TreeNodeData) => ReactNode;
+}) => {
   // Props
   const { node, renderNode } = props;
 
@@ -56,17 +57,21 @@ const NodeContent = (props: { node: TreeNodeData; renderNode?: (node: TreeNodeDa
   return (
     <HStack gap={2} align={"center"} minW={0}>
       {(node.unknown || node.icon) && (
-        <AppIcon icon={node.unknown ? CircleHelpIcon : (node.icon ?? CircleHelpIcon)} color={"fg.muted"} />
+        <AppIcon
+          icon={node.unknown ? CircleHelpIcon : (node.icon ?? CircleHelpIcon)}
+          color={"fg.subtle"}
+        />
       )}
-      <VStack gap={0} align={"start"} minW={0}>
+
+      <VStack align={"start"} minW={0}>
         <P
           lineClamp={1}
           fontWeight={"medium"}
-          fontStyle={node.unknown ? "italic" : undefined}
-          color={node.unknown ? "fg.muted" : undefined}
+          color={node.unknown ? "fg.subtle" : undefined}
         >
           {node.unknown && !node.label ? t["tree_view.unknown"]() : node.label}
         </P>
+
         {node.description && (
           <P lineClamp={1} fontSize={"sm"} color={"fg.muted"}>
             {node.description}
@@ -77,95 +82,195 @@ const NodeContent = (props: { node: TreeNodeData; renderNode?: (node: TreeNodeDa
   );
 };
 
-// -------------------------------------------------------------------------------------
-// Vertical: Chakra HierarchyView
-// -------------------------------------------------------------------------------------
+const VerticalPedigreeTree = (
+  props: Omit<HierarchyViewProps, "orientation">,
+) => {
+  const { data, label, defaultExpandedIds, selectedId, onSelect, renderNode } =
+    props;
 
-const VerticalTree = (props: Omit<HierarchyViewProps, "orientation">) => {
-  // Props
-  const { data, label, defaultExpandedIds, selectedId, onSelect, renderNode } = props;
-
-  // Derived Values
-  const collection = useMemo(
-    () =>
-      createTreeCollection<TreeNodeData>({
-        nodeToValue: (node) => node.id,
-        nodeToString: (node) => node.label,
-        rootNode: { id: ROOT_ID, label: "", children: data },
-      }),
-    [data],
+  const [expanded, setExpanded] = useState<Set<string>>(
+    () => new Set(defaultExpandedIds ?? []),
   );
-  const index = useMemo(() => buildTreeIndex(data), [data]);
 
-  return (
-    <ChakraTreeView.Root
-      collection={collection}
-      defaultExpandedValue={defaultExpandedIds}
-      selectedValue={selectedId ? [selectedId] : selectedId === null ? [] : undefined}
-      selectionMode={"single"}
-      onSelectionChange={(details) => {
-        const node = index.byId.get(details.selectedValue[0] ?? "");
-        if (node) onSelect?.(node);
-      }}
-      w={"full"}
-    >
-      <ChakraTreeView.Label srOnly>{label}</ChakraTreeView.Label>
-      <ChakraTreeView.Tree>
-        <ChakraTreeView.Node<TreeNodeData>
-          indentGuide={<ChakraTreeView.BranchIndentGuide />}
-          render={({ node, nodeState }) => (
-            <VerticalTreeNode node={node} isBranch={nodeState.isBranch} renderNode={renderNode} />
-          )}
-        />
-      </ChakraTreeView.Tree>
-    </ChakraTreeView.Root>
-  );
-};
+  function toggle(id: string) {
+    setExpanded((current) => {
+      const next = new Set(current);
 
-const VerticalTreeNode = (props: {
-  node: TreeNodeData;
-  isBranch: boolean;
-  renderNode?: (node: TreeNodeData) => ReactNode;
-}) => {
-  // Props
-  const { node, isBranch, renderNode } = props;
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
 
-  if (isBranch) {
-    return (
-      <ChakraTreeView.BranchControl>
-        <ChakraTreeView.BranchIndicator>
-          <AppIcon icon={ChevronRightIcon} />
-        </ChakraTreeView.BranchIndicator>
-        <ChakraTreeView.BranchText>
-          <NodeContent node={node} renderNode={renderNode} />
-        </ChakraTreeView.BranchText>
-      </ChakraTreeView.BranchControl>
-    );
+      return next;
+    });
   }
 
   return (
-    <ChakraTreeView.Item>
-      <ChakraTreeView.ItemText>
-        <NodeContent node={node} renderNode={renderNode} />
-      </ChakraTreeView.ItemText>
-    </ChakraTreeView.Item>
+    <Box w={"full"} maxH={"full"} overflow={"auto"} py={2}>
+      <VStack
+        role={"tree"}
+        aria-label={label}
+        aria-orientation={"vertical"}
+        align={"center"}
+        w={"max-content"}
+        minW={"full"}
+        gap={0}
+      >
+        {data.map((node) => (
+          <VerticalPedigreeNode
+            key={node.id}
+            node={node}
+            expanded={expanded}
+            selectedId={selectedId}
+            renderNode={renderNode}
+            onToggle={toggle}
+            onSelect={onSelect}
+          />
+        ))}
+      </VStack>
+    </Box>
   );
 };
 
-// -------------------------------------------------------------------------------------
-// Horizontal: pedigree
-// -------------------------------------------------------------------------------------
+const VerticalPedigreeNode = (props: {
+  node: TreeNodeData;
+  expanded: Set<string>;
+  selectedId?: string | null;
+  renderNode?: (node: TreeNodeData) => ReactNode;
+  onToggle: (id: string) => void;
+  onSelect?: (node: TreeNodeData) => void;
+}) => {
+  const { node, expanded, selectedId, renderNode, onToggle, onSelect } = props;
+
+  const { theme } = useThemeStore();
+
+  const children = node.children ?? [];
+  const hasChildren = children.length > 0;
+  const isExpanded = hasChildren && expanded.has(node.id);
+  const isSelected = selectedId === node.id;
+
+  return (
+    <VStack align={"center"} gap={0}>
+      <HStack
+        role={"treeitem"}
+        aria-level={1}
+        aria-expanded={hasChildren ? isExpanded : undefined}
+        aria-selected={isSelected}
+        data-unknown={node.unknown || undefined}
+        align={"center"}
+        gap={4}
+        minW={"160px"}
+        maxW={"240px"}
+        px={3}
+        py={2}
+        rounded={theme.radii.component}
+        bg={"bg.body"}
+        border={"1px solid"}
+        borderStyle={node.unknown ? "dashed" : "solid"}
+        borderColor={
+          isSelected ? `${theme.colorPalette}.solid` : "border.emphasized"
+        }
+        cursor={onSelect ? "pointer" : undefined}
+        onClick={() => onSelect?.(node)}
+      >
+        <Box flex={1} minW={0}>
+          <NodeContent node={node} renderNode={renderNode} />
+        </Box>
+
+        {hasChildren && (
+          <IconButton
+            size={"xs"}
+            variant={"ghost"}
+            aria-label={
+              isExpanded ? t["tree_view.collapse"]() : t["tree_view.expand"]()
+            }
+            onClick={(event) => {
+              event.stopPropagation();
+              onToggle(node.id);
+            }}
+          >
+            <AppIcon icon={isExpanded ? MinusIcon : PlusIcon} />
+          </IconButton>
+        )}
+      </HStack>
+
+      {isExpanded && (
+        <>
+          <Box
+            h={CONNECTOR}
+            borderLeft={"1px solid"}
+            borderColor={"border.emphasized"}
+            aria-hidden
+          />
+
+          <HStack align={"start"} gap={0}>
+            {children.map((child, position) => (
+              <VStack
+                key={child.id}
+                pos={"relative"}
+                align={"center"}
+                minW={"200px"}
+                pt={CONNECTOR}
+                _before={{
+                  content: '""',
+                  pos: "absolute",
+                  left: "50%",
+                  top: 0,
+                  h: CONNECTOR,
+                  borderLeft: "1px solid",
+                  borderColor: "border.emphasized",
+                }}
+                _after={
+                  children.length > 1
+                    ? {
+                        content: '""',
+                        pos: "absolute",
+                        top: 0,
+                        left: position === 0 ? "50%" : 0,
+                        right: position === children.length - 1 ? "50%" : 0,
+                        borderTop: "1px solid",
+                        borderColor: "border.emphasized",
+                      }
+                    : undefined
+                }
+              >
+                <VerticalPedigreeNode
+                  node={child}
+                  expanded={expanded}
+                  selectedId={selectedId}
+                  renderNode={renderNode}
+                  onToggle={onToggle}
+                  onSelect={onSelect}
+                />
+              </VStack>
+            ))}
+          </HStack>
+        </>
+      )}
+    </VStack>
+  );
+};
 
 const PedigreeTree = (props: Omit<HierarchyViewProps, "orientation">) => {
   // Props
-  const { data, label, expandDepth = 3, selectedId, onSelect, renderNode } = props;
+  const {
+    data,
+    label,
+    expandDepth = 3,
+    selectedId,
+    onSelect,
+    renderNode,
+  } = props;
 
   // Derived Values
   const subject = data[0];
-  const index = useMemo(() => buildTreeIndex(subject ? [subject] : []), [subject]);
+  const index = useMemo(
+    () => buildTreeIndex(subject ? [subject] : []),
+    [subject],
+  );
 
   // States
-  const [expanded, setExpanded] = useState<Set<string>>(() => idsUpToDepth(subject, expandDepth));
+  const [expanded, setExpanded] = useState<Set<string>>(() =>
+    idsUpToDepth(subject, expandDepth),
+  );
   const [focusedId, setFocusedId] = useState<string>(subject?.id ?? "");
 
   // Refs
@@ -192,7 +297,12 @@ const PedigreeTree = (props: Omit<HierarchyViewProps, "orientation">) => {
       focusNode(subject.id);
       return;
     }
-    const target = getPedigreeFocusTarget(event.key, focusedId, index, expanded);
+    const target = getPedigreeFocusTarget(
+      event.key,
+      focusedId,
+      index,
+      expanded,
+    );
     if (!target.focus && !target.toggle) return;
     event.preventDefault();
     if (target.toggle) toggle(target.toggle);
@@ -203,7 +313,13 @@ const PedigreeTree = (props: Omit<HierarchyViewProps, "orientation">) => {
 
   return (
     <Box w={"full"} overflowX={"auto"} py={2}>
-      <Box role={"tree"} aria-label={label} aria-orientation={"horizontal"} w={"max-content"} onKeyDown={handleKeyDown}>
+      <Box
+        role={"tree"}
+        aria-label={label}
+        aria-orientation={"horizontal"}
+        w={"max-content"}
+        onKeyDown={handleKeyDown}
+      >
         <PedigreeNode
           node={subject}
           level={1}
@@ -249,7 +365,7 @@ const PedigreeNode = (props: PedigreeNodeProps) => {
   const isSelected = selectedId === node.id;
 
   return (
-    <HStack align={"center"} gap={0}>
+    <HStack align={"center"}>
       <HStack
         ref={(element: HTMLDivElement | null) => registerRef(node.id, element)}
         role={"treeitem"}
@@ -258,19 +374,20 @@ const PedigreeNode = (props: PedigreeNodeProps) => {
         aria-selected={isSelected}
         tabIndex={focusedId === node.id ? 0 : -1}
         data-unknown={node.unknown || undefined}
-        gap={1}
+        align={"center"}
+        gap={4}
         minW={"160px"}
         maxW={"240px"}
         px={3}
         py={2}
-        rounded={"md"}
-        bg={"bg.panel"}
+        rounded={theme.radii.component}
+        bg={"bg.body"}
         border={"1px solid"}
         borderStyle={node.unknown ? "dashed" : "solid"}
-        borderColor={isSelected ? `${theme.colorPalette}.solid` : "border.emphasized"}
-        boxShadow={isSelected ? "0 0 0 1px var(--chakra-colors-border-emphasized)" : undefined}
+        borderColor={
+          isSelected ? `${theme.colorPalette}.solid` : "border.emphasized"
+        }
         cursor={onSelect ? "pointer" : undefined}
-        _focusVisible={{ outline: "2px solid", outlineColor: `${theme.colorPalette}.focusRing`, outlineOffset: "2px" }}
         onFocus={() => onFocusNode(node.id)}
         onClick={() => onSelect?.(node)}
         onKeyDown={(event) => {
@@ -283,12 +400,15 @@ const PedigreeNode = (props: PedigreeNodeProps) => {
         <Box flex={1} minW={0}>
           <NodeContent node={node} renderNode={renderNode} />
         </Box>
+
         {hasChildren && (
           <IconButton
             size={"xs"}
             variant={"ghost"}
             tabIndex={-1}
-            aria-label={isExpanded ? t["tree_view.collapse"]() : t["tree_view.expand"]()}
+            aria-label={
+              isExpanded ? t["tree_view.collapse"]() : t["tree_view.expand"]()
+            }
             onClick={(event) => {
               event.stopPropagation();
               onToggle(node.id);
@@ -302,7 +422,13 @@ const PedigreeNode = (props: PedigreeNodeProps) => {
       {isExpanded && (
         <>
           {/* Line from this node to its parents' column */}
-          <Box w={CONNECTOR} borderTop={"1px solid"} borderColor={"border.emphasized"} aria-hidden />
+          <Box
+            w={CONNECTOR}
+            borderTop={"1px solid"}
+            borderColor={"border.emphasized"}
+            aria-hidden
+          />
+
           <VStack role={"group"} align={"start"} gap={3}>
             {children.map((child, position) => (
               <Box
@@ -325,7 +451,8 @@ const PedigreeNode = (props: PedigreeNodeProps) => {
                         pos: "absolute",
                         left: 0,
                         top: position === 0 ? "50%" : "-6px",
-                        bottom: position === children.length - 1 ? "50%" : "-6px",
+                        bottom:
+                          position === children.length - 1 ? "50%" : "-6px",
                         borderLeft: "1px solid",
                         borderColor: "border.emphasized",
                       }
