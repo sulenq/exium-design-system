@@ -5,11 +5,11 @@ import {
   HStack,
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
-import { BaseMap, Map } from "@/design-system/components/map/map/map";
-import { MapLayerManagementPanel } from "@/design-system/components/map/map/map.controls/map.layer-management-panel";
-import { MapDrawControls } from "@/design-system/components/map/map/map.draw-controls";
-import { MapFeatureInfoPanel } from "@/design-system/components/map/map/map.feature-info-panel";
-import type { GenericMapLayer } from "@/design-system/components/map/map/map.layer-management.type";
+import { BaseMap, Map } from "@/design-system/components/map/components/map";
+import { MapLayerManagementPanel } from "@/design-system/components/map/components/map.controls/map.layer-management-panel";
+import { MapDrawControls } from "@/design-system/components/map/components/map.draw-controls";
+import { MapFeatureInfoPanel } from "@/design-system/components/map/components/map.feature-info-panel";
+import type { GenericMapLayer } from "@/design-system/components/map/types/map.layer-management.type";
 import { useMapFeatureInfoStore } from "@/design-system/components/map/stores/map.feature-info.store";
 import { useMapDrawStore } from "@/design-system/components/map/stores/map.draw.store";
 import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-docs-spec.type";
@@ -22,7 +22,7 @@ export const MAP_DOCS: Record<string, ComponentDocSpec> = {
     category: "Map",
     description:
       "Peta MapLibre lengkap: basemap, layer dari config, gambar poligon, info fitur, pencarian, kontrol, dan koordinat. Komponen ini generik: data domain dipasang lewat `layers`, dan kontrol layer lewat slot `layerManagement`.",
-    importPath: `import { Map } from "@/design-system/components/map/map/map";`,
+    importPath: `import { Map } from "@/design-system/components/map/components/map";`,
     component: Map,
     defaultProps: {},
     propsSpec: [
@@ -127,7 +127,7 @@ export const MAP_DOCS: Record<string, ComponentDocSpec> = {
     category: "Map",
     description:
       "Kontrol untuk menggambar poligon di peta, misalnya batas lahan. Hasil dikirim lewat `onDrawFinish` pada Map.",
-    importPath: `import { MapDrawControls } from "@/design-system/components/map/map/map.draw-controls";`,
+    importPath: `import { MapDrawControls } from "@/design-system/components/map/components/map.draw-controls";`,
     component: MapDrawControls,
     defaultProps: {},
     propsSpec: [],
@@ -194,7 +194,7 @@ export const MAP_DOCS: Record<string, ComponentDocSpec> = {
     category: "Map",
     description:
       "Panel atribut fitur yang diklik di peta, dengan pencarian atribut dan zoom ke fitur. Warna dan label kategori mengikuti `appearance` layer asal fitur.",
-    importPath: `import { MapFeatureInfoPanel } from "@/design-system/components/map/map/map.feature-info-panel";`,
+    importPath: `import { MapFeatureInfoPanel } from "@/design-system/components/map/components/map.feature-info-panel";`,
     component: MapFeatureInfoPanel,
     defaultProps: {},
     propsSpec: [],

@@ -17,8 +17,8 @@ import {
   getWmsRasterConfigFromCatalogLayer,
   type CatalogMapLayer,
   type MapLayerConfig,
-} from "@/design-system/components/map/map/map.type";
-import { BaseMap, MapShell } from "@/design-system/components/map/map/map";
+} from "@/design-system/components/map/types/map.type";
+import { BaseMap, MapShell } from "@/design-system/components/map/components/map";
 import { NavLink } from "@/design-system/components/navigation/link/link";
 import { NavButton } from "@/design-system/components/navigation/nav/nav.button";
 import { Sidebar } from "@/design-system/components/navigation/sidebar/sidebar";

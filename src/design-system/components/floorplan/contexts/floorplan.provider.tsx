@@ -5,7 +5,7 @@ import {
   DEFAULT_GRID_SNAP_STEP,
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import { FloorplanContext } from "@/design-system/components/floorplan/contexts/floorplan.context";
-import { DEFAULT_FLOORPLAN_OBJECT_CATALOG } from "@/design-system/components/floorplan/registries/object-ssot.registry";
+import { DEFAULT_FLOORPLAN_OBJECT_CATALOG } from "@/design-system/components/floorplan/registries/floorplan.object-ssot.registry";
 import type {
   FloorDecorativeBlock2D,
   FloorPlanData,
@@ -26,15 +26,15 @@ import {
   computeBuildingBounds,
   normalizeFloorsData,
   translateBuilding,
-} from "@/design-system/components/floorplan/utils/floorplan-building.utils";
+} from "@/design-system/components/floorplan/utils/floorplan.building.utils";
 import {
   getStairwellHolesForFloor,
   resolveObjectSurfacePlacement,
-} from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
+} from "@/design-system/components/floorplan/utils/floorplan.geometry.utils";
 import {
   deleteStructureFromFloor,
   isTextEditingTarget,
-} from "@/design-system/components/floorplan/utils/floorplan-structure-actions.utils";
+} from "@/design-system/components/floorplan/utils/floorplan.structure-actions.utils";
 import { Box } from "@/design-system/components/layout/box/box";
 import { toast } from "@/design-system/components/toast";
 import { P } from "@/design-system/components/typography/p/p";

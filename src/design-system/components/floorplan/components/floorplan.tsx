@@ -1,15 +1,15 @@
 // src/design-system/components/floorplan/components/floorplan-builder.tsx
 
-import { Floorplan2DView } from "@/design-system/components/floorplan/components/floorplan-2d-view";
-import { Floorplan3DView } from "@/design-system/components/floorplan/components/floorplan-3d-view";
-import { FloorplanObjectToolbar } from "@/design-system/components/floorplan/components/floorplan-object-toolbar";
-import { FloorplanPalette } from "@/design-system/components/floorplan/components/floorplan-palette";
-import { FloorplanPrintSheet } from "@/design-system/components/floorplan/components/floorplan-print-sheet";
-import { FloorplanTopBar } from "@/design-system/components/floorplan/components/floorplan-top-bar";
+import { Floorplan2DView } from "@/design-system/components/floorplan/components/floorplan.2d-view";
+import { Floorplan3DView } from "@/design-system/components/floorplan/components/floorplan.3d-view";
+import { FloorplanObjectToolbar } from "@/design-system/components/floorplan/components/floorplan.object-toolbar";
+import { FloorplanPalette } from "@/design-system/components/floorplan/components/floorplan.palette";
+import { FloorplanPrintSheet } from "@/design-system/components/floorplan/components/floorplan.print-sheet";
+import { FloorplanTopBar } from "@/design-system/components/floorplan/components/floorplan.top-bar";
 import { useFloorplanContext } from "@/design-system/components/floorplan/contexts/floorplan.context";
 import { FloorplanContextProvider } from "@/design-system/components/floorplan/contexts/floorplan.provider";
 import type { FloorplanProps } from "@/design-system/components/floorplan/types/floorplan.type";
-import { getStairwellHolesForFloor } from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
+import { getStairwellHolesForFloor } from "@/design-system/components/floorplan/utils/floorplan.geometry.utils";
 import { Box } from "@/design-system/components/layout/box/box";
 import { Center } from "@/design-system/components/layout/center/center";
 import { useContainerContext } from "@/design-system/components/layout/container/container.context";
