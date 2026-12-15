@@ -4,8 +4,8 @@ export const FLOORPLAN_3D_COLORS = {
   light: {
     blockTop: "#c8c8c8",
     blockBody: "#a3a3a3",
-    wallTop: "#f4f4f4",
-    wallBody: "#d4d4d4",
+    wallTop: "#ffffff",
+    wallBody: "#f7f7f7",
     openingFrame: "#3e4042ff",
     windowGlass: "#93c5fd",
     stairwellHole: "#5c5c5cff",
