@@ -2050,8 +2050,8 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
             {
               id: "lbl-c76ef050",
               text: "Toilet",
-              x: 6,
-              z: -8.5,
+              x: 5.75,
+              z: -8,
             },
           ],
         },
