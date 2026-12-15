@@ -198,8 +198,8 @@ export const FloorplanTopBar = () => {
           size={"xs"}
           aria-label={t["floorplan.floor_prev"]()}
           tooltip={t["floorplan.floor_prev"]()}
-          disabled={activeFloorIndex <= 0}
-          onClick={() => onSelectFloor(sortedFloors[activeFloorIndex - 1].id)}
+          disabled={activeFloorIndex >= sortedFloors.length - 1}
+          onClick={() => onSelectFloor(sortedFloors[activeFloorIndex + 1].id)}
         >
           <AppIcon icon={CaretDownIcon} />
         </IconButton>
@@ -208,8 +208,8 @@ export const FloorplanTopBar = () => {
           size={"xs"}
           aria-label={t["floorplan.floor_next"]()}
           tooltip={t["floorplan.floor_next"]()}
-          disabled={activeFloorIndex >= sortedFloors.length - 1}
-          onClick={() => onSelectFloor(sortedFloors[activeFloorIndex + 1].id)}
+          disabled={activeFloorIndex <= 0}
+          onClick={() => onSelectFloor(sortedFloors[activeFloorIndex - 1].id)}
         >
           <AppIcon icon={CaretUpIcon} />
         </IconButton>
