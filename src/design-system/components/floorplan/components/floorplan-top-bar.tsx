@@ -46,7 +46,6 @@ import {
   GridNineIcon,
   HammerIcon,
   MagnifyingGlassIcon,
-  MapPinIcon,
   PrinterIcon,
   TagIcon,
 } from "@phosphor-icons/react";
@@ -485,7 +484,6 @@ export const FloorplanTopBar = () => {
                         }}
                       >
                         <HStack gap={1.5} align={"center"} minW={0}>
-                          <AppIcon icon={MapPinIcon} />
                           <P fontSize={"xs"} lineClamp={1} noTooltip={true}>
                             {label.text}
                           </P>
