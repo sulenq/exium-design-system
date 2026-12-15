@@ -13,6 +13,7 @@ import {
   STRUCTURE_GRID_SNAP_STEP,
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import { STRUCTURE_2D_COLORS } from "@/design-system/components/floorplan/constants/structure-colors.constants";
+import { useFloorplanContext } from "@/design-system/components/floorplan/contexts/floorplan.context";
 import { OBJECT_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/object-ssot.registry";
 import type {
   FloorDecorativeBlock2D,
@@ -154,7 +155,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     northAngleDeg = 0,
     onNorthAngleChange,
     isHammerMode = false,
-    isEyedropperMode: _isEyedropperMode = false,
+    isEyedropperMode = false,
     isMoveBuildingMode = false,
     onMoveBuilding,
     allFloors,
@@ -173,6 +174,15 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   // Hooks
   const { colorMode } = useColorMode();
   const isDark = colorMode === "dark";
+  const {
+    setIsEyedropperMode,
+    setActiveTool,
+    setActivePlacementType,
+    eyedropperBlockTemplate,
+    setEyedropperBlockTemplate,
+    eyedropperOpeningWidth,
+    setEyedropperOpeningWidth,
+  } = useFloorplanContext();
 
   // States
   const [draftStart, setDraftStart] = useState<{ x: number; z: number } | null>(
@@ -275,6 +285,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   }
   const baseViewRef = useRef({ baseViewW: 21, baseViewH: 17 });
   const latestCameraRef = useRef(panZoom);
+  const dirtyCameraRef = useRef(false);
   const onCameraStateChangeRef = useRef(onCameraStateChange);
   const panDragRef = useRef<{
     startClientX: number;
@@ -306,7 +317,9 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
 
   useEffect(() => {
     return () => {
-      onCameraStateChangeRef.current?.(latestCameraRef.current);
+      if (dirtyCameraRef.current) {
+        onCameraStateChangeRef.current?.(latestCameraRef.current);
+      }
     };
   }, []);
 
@@ -325,6 +338,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   const isStructureTool =
     editableStructure &&
     !isHammerMode &&
+    !isEyedropperMode &&
     !isMoveBuildingMode &&
     !activePlacementType &&
     (activeTool === "floor" ||
@@ -378,11 +392,12 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
 
   // Opening hover preview when door/window tool is active
   const activeOpeningWidth =
-    activeTool === "door"
+    eyedropperOpeningWidth ??
+    (activeTool === "door"
       ? DEFAULT_DOOR_WIDTH
       : activeTool === "window"
         ? DEFAULT_WINDOW_WIDTH
-        : openingWidth;
+        : openingWidth);
 
   const openingPreview = useMemo(() => {
     if (
@@ -559,7 +574,11 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     const isMiddle = e.button === 1;
     if (
       !isMiddle &&
-      (e.button !== 0 || isHammerMode || isStructureTool || activePlacementType)
+      (e.button !== 0 ||
+        isHammerMode ||
+        isEyedropperMode ||
+        isStructureTool ||
+        activePlacementType)
     ) {
       return;
     }
@@ -581,6 +600,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         drag.moved = true;
       }
       if (drag.moved) {
+        dirtyCameraRef.current = true;
         setPanZoom((prev) => ({
           ...prev,
           rotationDeg: drag.startRotationDeg - dxPx * 0.35,
@@ -691,11 +711,14 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           drag.startPanX + dvx * Math.cos(rad) - dvz * Math.sin(rad);
         const nextPanZ =
           drag.startPanZ + dvx * Math.sin(rad) + dvz * Math.cos(rad);
-        setPanZoom((prev) => ({
-          ...prev,
-          panX: nextPanX,
-          panZ: nextPanZ,
-        }));
+        setPanZoom((prev) => {
+          dirtyCameraRef.current = true;
+          return {
+            ...prev,
+            panX: nextPanX,
+            panZ: nextPanZ,
+          };
+        });
       }
       return;
     }
@@ -719,103 +742,113 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       return;
     }
 
-    if (isHammerMode) {
-      const hoveredCluster = clusters.find(
-        (c) => Math.hypot(raw.x - c.x, raw.z - c.z) <= 0.65,
-      );
-      if (hoveredCluster) {
-        setHammerHover({
-          x: hoveredCluster.x,
-          z: hoveredCluster.z,
-          w: 0.96,
-          d: 0.96,
-          angleDeg: 0,
-        });
-        return;
-      }
-      const hit = findStructureAtPoint(floor, raw.x, raw.z);
-      if (hit?.kind === "segment") {
-        const seg = floor.segments.find((s) => s.id === hit.id);
-        if (seg) {
-          const ind = getSegmentIndicatorTransform(seg, 0);
-          setHammerHover({
-            x: ind.x,
-            z: ind.z,
-            w: ind.w,
-            d: ind.d,
-            angleDeg: (-ind.rotY * 180) / Math.PI,
-          });
-          return;
-        }
-      } else if (hit?.kind === "opening") {
-        const seg = floor.segments.find((s) => s.id === hit.parentId);
-        const op = (seg?.openings ?? []).find((o) => o.id === hit.id);
-        if (seg && op) {
-          const ind = getOpeningIndicatorTransform(seg, op, 0);
-          setHammerHover({
-            x: ind.x,
-            z: ind.z,
-            w: ind.w,
-            d: ind.d,
-            angleDeg: (-ind.rotY * 180) / Math.PI,
-          });
-          return;
-        }
-      } else if (hit?.kind === "stair") {
-        const st = (floor.stairs ?? []).find((s) => s.id === hit.id);
-        if (st) {
-          const ind = getStairIndicatorTransform(st);
-          setHammerHover({
-            x: ind.cx,
-            z: ind.cz,
-            w: ind.w,
-            d: ind.d,
-            angleDeg: (-ind.rotY * 180) / Math.PI,
-          });
-          return;
-        }
-      } else if (hit?.kind === "block") {
-        const blk = (floor.blocks ?? []).find((b) => b.id === hit.id);
-        if (blk) {
-          const ind = getBlockIndicatorTransform(blk, 0);
-          setHammerHover({
-            x: ind.x,
-            z: ind.z,
-            w: ind.w,
-            d: ind.d,
-            angleDeg: (-ind.rotY * 180) / Math.PI,
-          });
-          return;
-        }
-      } else if (hit?.kind === "label") {
-        const lbl = (floor.labels ?? []).find((l) => l.id === hit.id);
-        if (lbl) {
-          const ind = getLabelIndicatorTransform(lbl, floor.elevationY);
-          setHammerHover({
-            x: ind.x,
-            z: ind.z,
-            w: ind.w,
-            d: ind.d,
+    const resolveHoverBox = (
+      includeFloorTiles: boolean,
+    ): { x: number; z: number; w: number; d: number; angleDeg: number } | null => {
+      if (editableObjects || includeFloorTiles) {
+        const hoveredCluster = clusters.find(
+          (c) => Math.hypot(raw.x - c.x, raw.z - c.z) <= 0.65,
+        );
+        if (hoveredCluster) {
+          return {
+            x: hoveredCluster.x,
+            z: hoveredCluster.z,
+            w: 0.96,
+            d: 0.96,
             angleDeg: 0,
-          });
-          return;
+          };
         }
       }
-      const tileX = Math.floor(raw.x);
-      const tileZ = Math.floor(raw.z);
-      if (
-        doesTileOverlapFloorPolygons(tileX, tileZ, effectiveFloorPolygons, 1)
-      ) {
-        setHammerHover({
-          x: tileX + 0.5,
-          z: tileZ + 0.5,
-          w: 1,
-          d: 1,
-          angleDeg: 0,
-        });
-        return;
+      if (editableStructure || includeFloorTiles) {
+        const hit = findStructureAtPoint(floor, raw.x, raw.z);
+        if (hit?.kind === "segment") {
+          const seg = floor.segments.find((s) => s.id === hit.id);
+          if (seg) {
+            const ind = getSegmentIndicatorTransform(seg, 0);
+            return {
+              x: ind.x,
+              z: ind.z,
+              w: ind.w,
+              d: ind.d,
+              angleDeg: (-ind.rotY * 180) / Math.PI,
+            };
+          }
+        } else if (hit?.kind === "opening") {
+          const seg = floor.segments.find((s) => s.id === hit.parentId);
+          const op = (seg?.openings ?? []).find((o) => o.id === hit.id);
+          if (seg && op) {
+            const ind = getOpeningIndicatorTransform(seg, op, 0);
+            return {
+              x: ind.x,
+              z: ind.z,
+              w: ind.w,
+              d: ind.d,
+              angleDeg: (-ind.rotY * 180) / Math.PI,
+            };
+          }
+        } else if (hit?.kind === "stair") {
+          const st = (floor.stairs ?? []).find((s) => s.id === hit.id);
+          if (st) {
+            const ind = getStairIndicatorTransform(st);
+            return {
+              x: ind.cx,
+              z: ind.cz,
+              w: ind.w,
+              d: ind.d,
+              angleDeg: (-ind.rotY * 180) / Math.PI,
+            };
+          }
+        } else if (hit?.kind === "block") {
+          const blk = (floor.blocks ?? []).find((b) => b.id === hit.id);
+          if (blk) {
+            const ind = getBlockIndicatorTransform(blk, 0);
+            return {
+              x: ind.x,
+              z: ind.z,
+              w: ind.w,
+              d: ind.d,
+              angleDeg: (-ind.rotY * 180) / Math.PI,
+            };
+          }
+        } else if (hit?.kind === "label") {
+          const lbl = (floor.labels ?? []).find((l) => l.id === hit.id);
+          if (lbl) {
+            const ind = getLabelIndicatorTransform(lbl, floor.elevationY);
+            return {
+              x: ind.x,
+              z: ind.z,
+              w: ind.w,
+              d: ind.d,
+              angleDeg: 0,
+            };
+          }
+        }
+        if (includeFloorTiles) {
+          const tileX = Math.floor(raw.x);
+          const tileZ = Math.floor(raw.z);
+          if (
+            doesTileOverlapFloorPolygons(tileX, tileZ, effectiveFloorPolygons, 1)
+          ) {
+            return {
+              x: tileX + 0.5,
+              z: tileZ + 0.5,
+              w: 1,
+              d: 1,
+              angleDeg: 0,
+            };
+          }
+        }
       }
-      setHammerHover(null);
+      return null;
+    };
+
+    if (isEyedropperMode) {
+      setHammerHover(resolveHoverBox(false));
+      return;
+    }
+
+    if (isHammerMode) {
+      setHammerHover(resolveHoverBox(true));
       return;
     }
 
@@ -839,6 +872,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         setPolygonDraft([]);
         setStairDraftPoints([]);
       } else {
+        dirtyCameraRef.current = false;
         onCameraStateChangeRef.current?.(latestCameraRef.current);
       }
       return;
@@ -935,6 +969,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       const wasPan = panDragRef.current.moved;
       panDragRef.current = null;
       if (wasPan) {
+        dirtyCameraRef.current = false;
         onCameraStateChangeRef.current?.(latestCameraRef.current);
         return;
       }
@@ -974,6 +1009,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           panX: prev.panX + sx * Math.cos(rad) - sy * Math.sin(rad),
           panZ: prev.panZ + sx * Math.sin(rad) + sy * Math.cos(rad),
         };
+        dirtyCameraRef.current = false;
         onCameraStateChangeRef.current?.(next);
         return next;
       });
@@ -1036,6 +1072,64 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
 
     if (isMoveBuildingMode) return;
 
+    if (isEyedropperMode) {
+      if (editableObjects) {
+        const clickedCluster = clusters.find(
+          (c) => Math.hypot(raw.x - c.x, raw.z - c.z) <= 0.65,
+        );
+        const pickedObj = clickedCluster?.objects[0];
+        if (pickedObj) {
+          setEyedropperBlockTemplate(null);
+          setActivePlacementType(pickedObj.type);
+          setIsEyedropperMode(false);
+          return;
+        }
+      }
+      if (!editableStructure) return;
+      const hit = findStructureAtPoint(floor, raw.x, raw.z);
+      if (hit) {
+        if (hit.kind === "block") {
+          const blk = (floor.blocks ?? []).find((b) => b.id === hit.id);
+          if (blk) {
+            setEyedropperBlockTemplate({
+              kind: blk.kind,
+              width: blk.width,
+              depth: blk.depth,
+              height: blk.height,
+              elevation: blk.elevation,
+              rotationY: blk.rotationY,
+            });
+            setActiveTool(blk.kind);
+            setIsEyedropperMode(false);
+          }
+        } else if (hit.kind === "stair") {
+          const st = (floor.stairs ?? []).find((s) => s.id === hit.id);
+          setEyedropperBlockTemplate(null);
+          setActiveTool(st?.shape ?? "stair");
+          setIsEyedropperMode(false);
+        } else if (hit.kind === "opening") {
+          const seg = floor.segments.find((s) => s.id === hit.parentId);
+          const op = seg?.openings?.find((o) => o.id === hit.id);
+          setEyedropperBlockTemplate(null);
+          if (op) {
+            setEyedropperOpeningWidth(op.width);
+            setActiveTool(op.kind);
+          }
+          setIsEyedropperMode(false);
+        } else if (hit.kind === "segment") {
+          const seg = floor.segments.find((s) => s.id === hit.id);
+          setEyedropperBlockTemplate(null);
+          if (seg) setActiveTool(seg.kind);
+          setIsEyedropperMode(false);
+        } else if (hit.kind === "label") {
+          setEyedropperBlockTemplate(null);
+          setActiveTool("label");
+          setIsEyedropperMode(false);
+        }
+      }
+      return;
+    }
+
     if (isHammerMode) {
       const hit = findStructureAtPoint(floor, raw.x, raw.z);
       if (hit) {
@@ -1070,6 +1164,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           activeTool,
           openingPreview.segmentId,
           openingPreview.offsetRatio,
+          eyedropperOpeningWidth ?? undefined,
         ),
       );
       return;
@@ -1118,6 +1213,9 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         blockKindToPlace,
         raw.x,
         raw.z,
+        eyedropperBlockTemplate?.kind === blockKindToPlace
+          ? eyedropperBlockTemplate
+          : null,
       );
       onFloorChange(nextFloor);
       return;
@@ -1229,7 +1327,10 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           touchAction: "none",
           cursor: isMoveBuildingMode
             ? "grab"
-            : isHammerMode || isStructureTool || activePlacementType
+            : isHammerMode ||
+                isEyedropperMode ||
+                isStructureTool ||
+                activePlacementType
               ? "crosshair"
               : "grab",
         }}
@@ -1266,6 +1367,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                   pinchRef.current.zoom * (dist / pinchRef.current.dist),
                 ),
               );
+              dirtyCameraRef.current = true;
               setPanZoom((prev) => ({
                 ...prev,
                 zoom: nextZoom,
@@ -1278,6 +1380,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           if (e.touches.length < 2) {
             if (pinchRef.current) {
               pinchRef.current = null;
+              dirtyCameraRef.current = false;
               onCameraStateChangeRef.current?.(latestCameraRef.current);
             }
           }
@@ -1524,11 +1627,13 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                 transform={`translate(${displayBlock.x}, ${displayBlock.z}) rotate(${angleDeg})`}
                 opacity={isBeingDragged ? 0.55 : 1}
                 pointerEvents={
-                  isHammerMode
-                    ? "auto"
-                    : isStructureTool || activePlacementType
-                      ? "none"
-                      : undefined
+                  isEyedropperMode
+                    ? "none"
+                    : isHammerMode
+                      ? "auto"
+                      : isStructureTool || activePlacementType
+                        ? "none"
+                        : undefined
                 }
                 style={{
                   cursor: isHammerMode
@@ -1621,11 +1726,13 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                 key={st.id}
                 opacity={isBeingDragged ? 0.55 : 1}
                 pointerEvents={
-                  isHammerMode
-                    ? "auto"
-                    : isStructureTool || activePlacementType
-                      ? "none"
-                      : undefined
+                  isEyedropperMode
+                    ? "none"
+                    : isHammerMode
+                      ? "auto"
+                      : isStructureTool || activePlacementType
+                        ? "none"
+                        : undefined
                 }
                 style={{
                   cursor: isHammerMode
@@ -1759,11 +1866,13 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                   strokeDasharray={isFence ? "0.28 0.2" : undefined}
                   strokeLinecap={"round"}
                   pointerEvents={
-                    isHammerMode
-                      ? "auto"
-                      : isStructureTool || activePlacementType
-                        ? "none"
-                        : undefined
+                    isEyedropperMode
+                      ? "none"
+                      : isHammerMode
+                        ? "auto"
+                        : isStructureTool || activePlacementType
+                          ? "none"
+                          : undefined
                   }
                   style={{
                     cursor: isHammerMode
@@ -2044,11 +2153,18 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
             (() => {
               const bk = toolToBlockKind(activeTool);
               if (!bk) return null;
-              const bw = bk === "block-ramp" ? 2.0 : 1.0;
-              const bd = 1.0;
+              const matchedTpl =
+                eyedropperBlockTemplate?.kind === bk
+                  ? eyedropperBlockTemplate
+                  : null;
+              const bw = matchedTpl?.width ?? (bk === "block-ramp" ? 2.0 : 1.0);
+              const bd = matchedTpl?.depth ?? 1.0;
+              const rotDeg = matchedTpl
+                ? (-matchedTpl.rotationY * 180) / Math.PI
+                : 0;
               return (
                 <g
-                  transform={`translate(${hoverPt.x}, ${hoverPt.z})`}
+                  transform={`translate(${hoverPt.x}, ${hoverPt.z}) rotate(${rotDeg})`}
                   pointerEvents={"none"}
                   opacity={0.65}
                 >
@@ -2203,11 +2319,13 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                   transform={`translate(${displayLabel.x}, ${displayLabel.z}) rotate(${-panZoom.rotationDeg}) scale(${labelInvScale})`}
                   opacity={isBeingDragged ? 0.55 : 1}
                   pointerEvents={
-                    isHammerMode
-                      ? "auto"
-                      : isStructureTool || activePlacementType
-                        ? "none"
-                        : undefined
+                    isEyedropperMode
+                      ? "none"
+                      : isHammerMode
+                        ? "auto"
+                        : isStructureTool || activePlacementType
+                          ? "none"
+                          : undefined
                   }
                   style={{
                     cursor: isHammerMode
@@ -2283,13 +2401,15 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
 
           {/* Objects & Cluster Stacks (locked/non-interactive in Structure or Placement mode) */}
           <g
-            opacity={editableStructure && !isHammerMode ? 0.35 : 1}
+            opacity={editableStructure && !isHammerMode && !isEyedropperMode ? 0.35 : 1}
             style={{
-              pointerEvents: isHammerMode
-                ? "auto"
-                : editableStructure || activePlacementType
-                  ? "none"
-                  : "auto",
+              pointerEvents: isEyedropperMode
+                ? "none"
+                : isHammerMode
+                  ? "auto"
+                  : editableStructure || activePlacementType
+                    ? "none"
+                    : "auto",
             }}
           >
             {clusters.map((cluster) => {
@@ -2426,8 +2546,8 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           </g>
         </g>
 
-        {/* Hammer mode green hover indicator underneath target */}
-        {isHammerMode && hammerHover && (
+        {/* Hammer / Eyedropper mode green hover indicator underneath target */}
+        {(isHammerMode || isEyedropperMode) && hammerHover && (
           <g
             transform={`translate(${hammerHover.x}, ${hammerHover.z}) rotate(${hammerHover.angleDeg})`}
             pointerEvents={"none"}
@@ -2474,6 +2594,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
               tooltip={t["floorplan.reset_2d"]()}
               onClick={() => {
                 const next = { panX: 0, panZ: 0, zoom: 1, rotationDeg: 0 };
+                dirtyCameraRef.current = false;
                 setPanZoom(next);
                 onCameraStateChangeRef.current?.(next);
               }}
@@ -2511,6 +2632,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
 
         {!isMoveBuildingMode &&
           !isHammerMode &&
+          !isEyedropperMode &&
           ((editableObjects && Boolean(activePlacementType)) ||
             isStructureTool) && (
             <Box
@@ -2539,6 +2661,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
 
         {!isMoveBuildingMode &&
           !isHammerMode &&
+          !isEyedropperMode &&
           !activePlacementType &&
           !isStructureTool &&
           editableStructure &&
