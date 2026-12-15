@@ -89,7 +89,6 @@ import {
   GridFourIcon,
   MinusSquareIcon,
   SquareHalfIcon,
-  TagIcon,
   WallIcon,
 } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -166,7 +165,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     allObjects,
     onDeleteObject,
     showLabels = true,
-    onToggleLabels,
     focusRequest = null,
     initialCameraState = null,
     onCameraStateChange,
@@ -3075,19 +3073,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           rounded={theme.radii.container}
           pointerEvents={"auto"}
         >
-          <IconButton
-            size={"xs"}
-            variant={showLabels ? "solid" : "ghost"}
-            primary={showLabels}
-            layerStyle={showLabels ? undefined : "glassGhost"}
-            aria-pressed={showLabels}
-            aria-label={t["floorplan.toggle_labels"]()}
-            tooltip={t["floorplan.toggle_labels"]()}
-            onClick={() => onToggleLabels?.(!showLabels)}
-          >
-            <AppIcon icon={TagIcon} />
-          </IconButton>
-
           <IconButton
             size={"xs"}
             layerStyle={"glassGhost"}

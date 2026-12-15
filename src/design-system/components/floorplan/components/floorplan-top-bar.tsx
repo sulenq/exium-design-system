@@ -48,6 +48,7 @@ import {
   MagnifyingGlassIcon,
   MapPinIcon,
   PrinterIcon,
+  TagIcon,
 } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 
@@ -82,6 +83,8 @@ export const FloorplanTopBar = () => {
     handleLotSizeChange: onLotSizeChange,
     print: onPrint,
     toggleFullscreen,
+    showLabels,
+    setShowLabels,
     focusFloorLabel,
     toggleViewOnly: onToggleViewOnly,
     setViewMode: onViewModeChange,
@@ -420,6 +423,18 @@ export const FloorplanTopBar = () => {
             <AppIcon icon={MagnifyingGlassIcon} />
           </IconButton>
         </Tooltip>
+
+        <IconButton
+          size={"xs"}
+          variant={showLabels ? "solid" : "ghost"}
+          primary={showLabels}
+          aria-pressed={showLabels}
+          aria-label={t["floorplan.toggle_labels"]()}
+          tooltip={t["floorplan.toggle_labels"]()}
+          onClick={() => setShowLabels(!showLabels)}
+        >
+          <AppIcon icon={TagIcon} />
+        </IconButton>
 
         <Dialog.Root
           modalKey={labelSearchModal.modalKey}

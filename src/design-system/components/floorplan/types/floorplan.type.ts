@@ -379,7 +379,6 @@ export type Floorplan3DViewProps = {
   allObjects?: PlacedFloorplanObject[];
   onDeleteObject?: (objectId: string) => void;
   showLabels?: boolean;
-  onToggleLabels?: (next: boolean) => void;
   focusRequest?: FloorplanLabelFocusRequest | null;
   initialCameraState?: Floorplan3DCameraState | null;
   onCameraStateChange?: (next: Floorplan3DCameraState | null) => void;

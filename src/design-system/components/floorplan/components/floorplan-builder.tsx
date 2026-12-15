@@ -177,7 +177,6 @@ const FloorplanContent = (props: { height: string | number }) => {
               allObjects={floorplanContext.objects}
               onDeleteObject={floorplanContext.handleDeleteObject}
               showLabels={floorplanContext.showLabels}
-              onToggleLabels={floorplanContext.setShowLabels}
               focusRequest={floorplanContext.focusRequest}
               initialCameraState={floorplanContext.camera3D}
               onCameraStateChange={floorplanContext.setCamera3D}
