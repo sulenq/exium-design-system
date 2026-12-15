@@ -1,5 +1,8 @@
 import { Button } from "@/design-system/components/button/button/button";
-import { HierarchyView } from "@/design-system/components/disclosure/hierarchy-view/hierarchy-view";
+import {
+  HierarchyExpandAllTrigger,
+  HierarchyView,
+} from "@/design-system/components/disclosure/hierarchy-view/hierarchy-view";
 import type { TreeNodeData } from "@/design-system/components/disclosure/hierarchy-view/hierarchy-view.type";
 import { CurrencyInput } from "@/design-system/components/input/currency-input/currency-input";
 import { Field } from "@/design-system/components/input/field/field";
@@ -531,7 +534,7 @@ export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
     description:
       'Pohon data dalam dua orientasi. `vertical` untuk struktur bertingkat (kategori dan sub-kategori). `horizontal` untuk silsilah atau hierarki relasi: node utama di kiri, setiap generasi satu kolom ke kanan, bisa di-collapse per node, dan induk yang tidak tercatat tampil sebagai node "Tidak diketahui".',
     importPath:
-      'import { HierarchyView } from "@/design-system/components/disclosure/hierarchy-view/hierarchy-view";',
+      'import { HierarchyExpandAllTrigger, HierarchyView } from "@/design-system/components/disclosure/hierarchy-view/hierarchy-view";',
     component: HierarchyView,
     defaultProps: { orientation: "horizontal" },
     propsSpec: [
@@ -636,15 +639,31 @@ export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
 
           // States
           const [selected, setSelected] = useState<string | null>(null);
+          const [expandedIds, setExpandedIds] = useState<string[]>([
+            "melati",
+            "bima",
+            "sari",
+          ]);
 
           return (
             <VStack w={"full"} gap={2} align={"stretch"}>
+              <HierarchyExpandAllTrigger
+                data={DEMO_PEDIGREE}
+                expandedIds={expandedIds}
+                onExpandedIdsChange={setExpandedIds}
+              >
+                <Button variant={"outline"} size={"sm"}>
+                  {"Toggle Expand All"}
+                </Button>
+              </HierarchyExpandAllTrigger>
+
               <HierarchyView
                 key={orientation}
                 orientation={orientation}
                 label={"Silsilah Melati"}
                 data={DEMO_PEDIGREE}
-                defaultExpandedIds={["melati", "bima", "sari"]}
+                expandedIds={expandedIds}
+                onExpandedIdsChange={setExpandedIds}
                 selectedId={selected}
                 onSelect={(node) => setSelected(node.id)}
               />
