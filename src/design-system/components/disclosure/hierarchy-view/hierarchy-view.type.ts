@@ -25,6 +25,9 @@ export type HierarchyViewProps = {
   orientation?: "vertical" | "horizontal";
   /** Vertical: branches open at first render. */
   defaultExpandedIds?: string[];
+  /** Controlled expanded node ids (works for both orientations). */
+  expandedIds?: string[];
+  onExpandedIdsChange?: (ids: string[]) => void;
   /** Horizontal: generations open at first render, counting the subject. Default 3. */
   expandDepth?: number;
   selectedId?: string | null;
@@ -49,4 +52,13 @@ export type PedigreeNodeProps = {
 export type TreeIndex = {
   byId: Map<string, TreeNodeData>;
   parentOf: Map<string, string | null>;
+};
+
+export type HierarchyExpandAllTriggerProps = {
+  data: TreeNodeData[];
+  expandedIds: string[];
+  onExpandedIdsChange: (nextIds: string[]) => void;
+  children:
+    | ReactNode
+    | ((ctx: { isAllExpanded: boolean; toggle: () => void }) => ReactNode);
 };

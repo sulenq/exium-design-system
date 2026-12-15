@@ -29,6 +29,19 @@ export function idsUpToDepth(root: TreeNodeData | undefined, depth: number): Set
   return ids;
 }
 
+/** Collects ids of every expandable node (nodes that have children). */
+export function collectExpandableIds(roots: TreeNodeData[]): string[] {
+  const ids: string[] = [];
+  const visit = (node: TreeNodeData) => {
+    if (node.children && node.children.length > 0) {
+      ids.push(node.id);
+      node.children.forEach(visit);
+    }
+  };
+  roots.forEach(visit);
+  return ids;
+}
+
 /** The next focus target for an arrow key in the horizontal (pedigree) tree. */
 export function getPedigreeFocusTarget(
   key: string,

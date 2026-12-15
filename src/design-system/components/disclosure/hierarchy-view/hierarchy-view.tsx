@@ -4,12 +4,14 @@
 
 import { IconButton } from "@/design-system/components/button/button/button";
 import type {
+  HierarchyExpandAllTriggerProps,
   HierarchyViewProps,
   PedigreeNodeProps,
   TreeNodeData,
 } from "@/design-system/components/disclosure/hierarchy-view/hierarchy-view.type";
 import {
   buildTreeIndex,
+  collectExpandableIds,
   getPedigreeFocusTarget,
   idsUpToDepth,
 } from "@/design-system/components/disclosure/hierarchy-view/hierarchy-view.utils";
@@ -43,6 +45,33 @@ export const HierarchyView = (props: HierarchyViewProps) => {
 
   if (orientation === "horizontal") return <PedigreeTree {...restProps} />;
   return <VerticalPedigreeTree {...restProps} />;
+};
+
+export const HierarchyExpandAllTrigger = (
+  props: HierarchyExpandAllTriggerProps,
+) => {
+  // Props
+  const { data, expandedIds, onExpandedIdsChange, children } = props;
+
+  // Derived Values
+  const allIds = useMemo(() => collectExpandableIds(data), [data]);
+  const isAllExpanded =
+    allIds.length > 0 && allIds.every((id) => expandedIds.includes(id));
+
+  // Handlers
+  const toggle = () => {
+    onExpandedIdsChange(isAllExpanded ? [] : allIds);
+  };
+
+  if (typeof children === "function") {
+    return <>{children({ isAllExpanded, toggle })}</>;
+  }
+
+  return (
+    <Box display={"inline-flex"} onClick={toggle}>
+      {children}
+    </Box>
+  );
 };
 
 const NodeContent = (props: {
@@ -85,22 +114,36 @@ const NodeContent = (props: {
 const VerticalPedigreeTree = (
   props: Omit<HierarchyViewProps, "orientation">,
 ) => {
-  const { data, label, defaultExpandedIds, selectedId, onSelect, renderNode } =
-    props;
+  const {
+    data,
+    label,
+    defaultExpandedIds,
+    expandedIds: controlledExpandedIds,
+    onExpandedIdsChange,
+    selectedId,
+    onSelect,
+    renderNode,
+  } = props;
 
-  const [expanded, setExpanded] = useState<Set<string>>(
+  const [internalExpanded, setInternalExpanded] = useState<Set<string>>(
     () => new Set(defaultExpandedIds ?? []),
+  );
+  const expanded = useMemo(
+    () =>
+      controlledExpandedIds !== undefined
+        ? new Set(controlledExpandedIds)
+        : internalExpanded,
+    [controlledExpandedIds, internalExpanded],
   );
 
   function toggle(id: string) {
-    setExpanded((current) => {
-      const next = new Set(current);
-
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-
-      return next;
-    });
+    const next = new Set(expanded);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    if (controlledExpandedIds === undefined) {
+      setInternalExpanded(next);
+    }
+    onExpandedIdsChange?.(Array.from(next));
   }
 
   return (
@@ -255,6 +298,8 @@ const PedigreeTree = (props: Omit<HierarchyViewProps, "orientation">) => {
     data,
     label,
     expandDepth = 3,
+    expandedIds: controlledExpandedIds,
+    onExpandedIdsChange,
     selectedId,
     onSelect,
     renderNode,
@@ -268,8 +313,15 @@ const PedigreeTree = (props: Omit<HierarchyViewProps, "orientation">) => {
   );
 
   // States
-  const [expanded, setExpanded] = useState<Set<string>>(() =>
+  const [internalExpanded, setInternalExpanded] = useState<Set<string>>(() =>
     idsUpToDepth(subject, expandDepth),
+  );
+  const expanded = useMemo(
+    () =>
+      controlledExpandedIds !== undefined
+        ? new Set(controlledExpandedIds)
+        : internalExpanded,
+    [controlledExpandedIds, internalExpanded],
   );
   const [focusedId, setFocusedId] = useState<string>(subject?.id ?? "");
 
@@ -278,12 +330,13 @@ const PedigreeTree = (props: Omit<HierarchyViewProps, "orientation">) => {
 
   // Handlers
   function toggle(id: string) {
-    setExpanded((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+    const next = new Set(expanded);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    if (controlledExpandedIds === undefined) {
+      setInternalExpanded(next);
+    }
+    onExpandedIdsChange?.(Array.from(next));
   }
 
   function focusNode(id: string) {

@@ -628,22 +628,6 @@ export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
             ],
           },
         ];
-        const DEMO_FOLDERS: TreeNodeData[] = [
-          {
-            id: "blok-a",
-            label: "Blok A",
-            description: "3 kandang",
-            children: [
-              { id: "a1", label: "Kandang A1", description: "12 ekor" },
-              { id: "a2", label: "Kandang A2", description: "8 ekor" },
-            ],
-          },
-          {
-            id: "blok-b",
-            label: "Blok B",
-            children: [{ id: "b1", label: "Kandang B1" }],
-          },
-        ];
         const HierarchyViewDemo = (props: {
           orientation: "vertical" | "horizontal";
         }) => {
@@ -658,13 +642,9 @@ export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
               <HierarchyView
                 key={orientation}
                 orientation={orientation}
-                label={
-                  orientation === "horizontal" ? "Silsilah Melati" : "Kandang"
-                }
-                data={
-                  orientation === "horizontal" ? DEMO_PEDIGREE : DEMO_FOLDERS
-                }
-                defaultExpandedIds={["blok-a"]}
+                label={"Silsilah Melati"}
+                data={DEMO_PEDIGREE}
+                defaultExpandedIds={["melati", "bima", "sari"]}
                 selectedId={selected}
                 onSelect={(node) => setSelected(node.id)}
               />
