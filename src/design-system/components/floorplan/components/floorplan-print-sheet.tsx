@@ -10,6 +10,7 @@ import { getStairwellHolesForFloor } from "@/design-system/components/floorplan/
 import { P } from "@/design-system/components/typography/p/p";
 import { PrintLayout } from "@/design-system/components/utilities/print-layout/print-layout";
 import {
+  getFloorplan2DStructureLegendItems,
   LegendShapeMark,
   StructureLegendMark,
 } from "@/design-system/components/floorplan/components/floorplan-legend";
@@ -18,7 +19,6 @@ import {
   getEffectiveFloorPolygons,
 } from "@/design-system/components/floorplan/utils/floorplan-polygon.utils";
 import { STRUCTURE_2D_COLORS } from "@/design-system/components/floorplan/constants/structure-colors.constants";
-import { STRUCTURE_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/structure-ssot.registry";
 import {
   DEFAULT_DOOR_WIDTH,
   DEFAULT_STAIR_WIDTH,
@@ -30,7 +30,6 @@ import type {
   FloorplanObjectTemplate,
   FloorplanPrintSheetProps,
   PrintLabelCalloutItem,
-  StructureLegendSpec,
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import { clusterObjects2D } from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
 import { decomposeStairParts } from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
@@ -124,61 +123,7 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
 
   const templateMap = new Map<string, FloorplanObjectTemplate>();
   for (const tpl of catalog) templateMap.set(tpl.type, tpl);
-  const printStructureLegendItems: Array<{
-    key: string;
-    label: string;
-    legend: StructureLegendSpec;
-  }> = [
-    {
-      key: "wall",
-      label: STRUCTURE_SSOT_REGISTRY.wall.getLabel(),
-      legend: { shape: "line", color: "#0F172A" },
-    },
-    {
-      key: "glass-wall",
-      label: STRUCTURE_SSOT_REGISTRY["glass-wall"].getLabel(),
-      legend: STRUCTURE_SSOT_REGISTRY["glass-wall"].legend,
-    },
-    {
-      key: "fence",
-      label: STRUCTURE_SSOT_REGISTRY.fence.getLabel(),
-      legend: { shape: "dashed-line", color: "#64748B" },
-    },
-    {
-      key: "door",
-      label: STRUCTURE_SSOT_REGISTRY.door.getLabel(),
-      legend: { shape: "door", color: "#0F172A", fill: "#FB923C" },
-    },
-    {
-      key: "window",
-      label: STRUCTURE_SSOT_REGISTRY.window.getLabel(),
-      legend: { shape: "window", color: "#0F172A", fill: "#38BDF8" },
-    },
-    {
-      key: "stair",
-      label: t["floorplan.tool_stair"](),
-      legend: { shape: "stair", color: "#475569", fill: "#E2E8F0" },
-    },
-    {
-      key: "stairwell-hole",
-      label: t["floorplan.stairwell_hole"](),
-      legend: {
-        shape: "stair",
-        color: "#64748B",
-        fill: "#F1F5F9",
-        strokeDasharray: "2.2 1.6",
-      },
-    },
-    {
-      key: "decorative",
-      label: t["floorplan.decorative_structure"](),
-      legend: {
-        shape: "block-cube",
-        color: STRUCTURE_2D_COLORS.block,
-        fill: STRUCTURE_2D_COLORS.blockFill,
-      },
-    },
-  ];
+  const printStructureLegendItems = getFloorplan2DStructureLegendItems();
 
   return (
     <PrintLayout
