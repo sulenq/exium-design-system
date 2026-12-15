@@ -37,7 +37,7 @@ import { StateNoResult } from "@/design-system/components/feedback/state-no-resu
 import { StateRetry } from "@/design-system/components/feedback/state-retry/state.retry";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Checkbox } from "@/design-system/components/input/checkbox/checkbox";
-import { CurrencyInput } from "@/design-system/components/input/currency-input/currency-input";
+import { CurrencySelect } from "@/design-system/components/input/currency-select/currency-select";
 import { DateInput } from "@/design-system/components/input/date-input/date-input";
 import { Field } from "@/design-system/components/input/field/field";
 import { FileInput } from "@/design-system/components/input/file-input/file-input";
@@ -373,8 +373,8 @@ const InputCard = () => {
         <Field label={"Nominal"}>
           <NumberInput />
         </Field>
-        <Field label={"Harga (CurrencyInput)"}>
-          <CurrencyInput />
+        <Field label={"Mata Uang (CurrencySelect)"}>
+          <CurrencySelect />
         </Field>
         <Field label={"Berat (UnitInput)"}>
           <UnitInput quantity={"mass"} />
