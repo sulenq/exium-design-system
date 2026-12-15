@@ -604,7 +604,7 @@ export const DS_NAVS_MAP = {
   // New primitives
   currency_input: {
     icon: CurrencyCircleDollarIcon,
-    title: "CurrencyInput",
+    title: "CurrencySelect",
   },
   code_scanner: {
     icon: ScanIcon,

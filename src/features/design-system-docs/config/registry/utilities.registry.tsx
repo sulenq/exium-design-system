@@ -4,7 +4,7 @@ import {
   HierarchyView,
 } from "@/design-system/components/disclosure/hierarchy-view/hierarchy-view";
 import type { TreeNodeData } from "@/design-system/components/disclosure/hierarchy-view/hierarchy-view.type";
-import { CurrencyInput } from "@/design-system/components/input/currency-input/currency-input";
+import { CurrencySelect } from "@/design-system/components/input/currency-select/currency-select";
 import { Field } from "@/design-system/components/input/field/field";
 import { Box } from "@/design-system/components/layout/box/box";
 import { VStack } from "@/design-system/components/layout/flex-box/flex-box";
@@ -22,7 +22,6 @@ import {
   usePrint,
 } from "@/design-system/components/utilities/print-layout/print-layout";
 import type { PrintPageSize } from "@/design-system/components/utilities/print-layout/print-layout.type";
-import { useExchangeRate } from "@/design-system/hooks/use-exchange-rate";
 import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-docs-spec.type";
 import { useState } from "react";
 
@@ -76,114 +75,48 @@ const CameraCaptureDemo = (props: {
 export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
   currency_input: {
     key: "currency_input",
-    title: "CurrencyInput",
+    title: "CurrencySelect",
     category: "Inputs",
     description:
-      'Input uang: Rp1.500.000 tanpa desimal untuk IDR, angka dikelompokkan saat diketik, shorthand "1,5jt" dan "250rb", clamp ke min/max saat blur, dan nilai berupa number. Konversi kurs hanya untuk display dan diambil dengan `useExchangeRate` (Frankfurter, fallback currency-api, cache 24 jam).',
+      "Pemilih mata uang dunia (ISO 4217) berbasis FocusSelectInput dengan sumber data SSOT `WORLD_CURRENCIES_MAP`.",
     importPath:
-      'import { CurrencyInput } from "@/design-system/components/input/currency-input/currency-input";\nimport { useExchangeRate } from "@/design-system/hooks/use-exchange-rate";',
-    component: CurrencyInput,
-    defaultProps: { shorthand: true, withConversion: true, max: 0 },
+      'import { CurrencySelect } from "@/design-system/components/input/currency-select/currency-select";',
+    component: CurrencySelect,
+    defaultProps: { clearable: true },
     propsSpec: [
       {
         name: "value / onValueChange",
-        type: "number | null",
-        description:
-          "Nilai numerik tanpa format. Pakai `Controller` untuk react-hook-form.",
-      },
-      {
-        name: "currency",
         type: "string",
-        defaultValue: "IDR",
-        description: "Kode ISO 4217.",
+        description: "Kode mata uang ISO 4217 terpilih (mis. IDR, USD, EUR).",
       },
       {
-        name: "locale",
-        type: "string",
-        defaultValue: "id-ID",
-        description: "Format tampilan.",
-      },
-      {
-        name: "fractionDigits",
-        type: "number",
-        description: "Default per mata uang: IDR 0, USD 2.",
-      },
-      {
-        name: "min / max",
-        type: "number",
-        description: "Di-clamp saat blur. Demo: 0 berarti tanpa batas.",
-        controlKind: "number",
-      },
-      {
-        name: "shorthand",
+        name: "clearable",
         type: "boolean",
         defaultValue: true,
-        description: "Terima rb, ribu, k, jt, juta, m (miliar).",
-        controlKind: "boolean",
-      },
-      {
-        name: "conversion",
-        type: "{ to, rate, rateDate }",
-        description: "Konversi display-only di bawah input.",
-      },
-      {
-        name: "withConversion",
-        type: "boolean",
-        defaultValue: true,
-        description: "Demo: ambil kurs IDR→USD dengan useExchangeRate.",
+        description: "Tampilkan tombol hapus pilihan.",
         controlKind: "boolean",
       },
     ],
-    a11y: {
-      notes:
-        '`inputMode="decimal"` membuka keypad angka di HP. Shorthand membutuhkan huruf, jadi set `inputMode="text"` bila pengguna perlu mengetik "jt" di HP. Teks konversi terhubung lewat `aria-describedby`.',
-    },
     renderPlayground: (props) =>
       (() => {
-        const CurrencyInputDemo = (props: {
-          shorthand: boolean;
-          withConversion: boolean;
-          max?: number;
-        }) => {
-          // Props
-          const { shorthand, withConversion, max } = props;
-
-          // States
-          const [value, setValue] = useState<number | null>(1500000);
-
-          // Hooks
-          const { conversion, isError } = useExchangeRate("IDR", "USD", {
-            enabled: withConversion,
-          });
-
+        const CurrencySelectDemo = (demoProps: { clearable: boolean }) => {
+          const [value, setValue] = useState<string>("IDR");
           return (
             <VStack w={"full"} maxW={"360px"} gap={2} align={"stretch"}>
-              <Field
-                label={"Harga jual"}
-                helperText={"Coba ketik 1,5jt atau 250rb"}
-              >
-                <CurrencyInput
+              <Field label={"Mata Uang"}>
+                <CurrencySelect
                   value={value}
                   onValueChange={setValue}
-                  shorthand={shorthand}
-                  max={max}
-                  conversion={withConversion ? conversion : undefined}
+                  clearable={demoProps.clearable}
                 />
               </Field>
               <P fontSize={"xs"} color={"fg.muted"}>
-                {`Nilai: ${value === null ? "null" : value}`}
-                {withConversion && isError && " · kurs tidak tersedia"}
+                {`Dipilih: ${value || "-"}`}
               </P>
             </VStack>
           );
         };
-        return (
-          <CurrencyInputDemo
-            shorthand={Boolean(props.shorthand)}
-            withConversion={Boolean(props.withConversion)}
-            max={Number(props.max) > 0 ? Number(props.max) : undefined}
-          />
-        );
+        return <CurrencySelectDemo clearable={props.clearable !== false} />;
       })(),
   },
 
