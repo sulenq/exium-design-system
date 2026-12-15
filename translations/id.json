@@ -621,6 +621,7 @@
     "search_rooms_tooltip": "Cari ruangan & area",
     "no_labels_found": "Label ruangan belum ada.",
     "toggle_labels": "Tampilkan label ruangan",
+    "area_labels": "Daftar Label Area",
     "default_label_prefix": "Area"
   }
 }

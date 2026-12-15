@@ -422,6 +422,15 @@ export type FloorplanPrintSheetProps = {
   northAngleDeg?: number;
 };
 
+export type PrintLabelCalloutItem = {
+  label: FloorRoomLabel2D;
+  dotX: number;
+  dotY: number;
+  exitY: number;
+  rowY: number;
+  gutterX: number;
+};
+
 export type FloorplanFloorManagerProps = {
   floors: FloorPlanData[];
   objects: PlacedFloorplanObject[];
