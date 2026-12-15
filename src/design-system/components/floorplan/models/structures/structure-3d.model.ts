@@ -27,7 +27,10 @@ import {
   getEffectiveFloorPolygons,
   isPointInFloorPolygon,
 } from "@/design-system/components/floorplan/utils/floorplan-polygon.utils";
-import { decomposeStairParts } from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
+import {
+  decomposeStairParts,
+  getStairIndicatorTransform,
+} from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
 import { buildLabelSprite } from "@/design-system/components/floorplan/utils/floorplan-3d-label.utils";
 import * as THREE from "three";
 
@@ -230,6 +233,31 @@ export function buildFloorStructureGroup(
     };
 
     for (const st of stairHoles) {
+      if (st.shape === "stair-u") {
+        const ind = getStairIndicatorTransform(st);
+        if (isPointInFloorPolygon(ind.cx, ind.cz, poly)) {
+          const fx = Math.sin(ind.rotY);
+          const fz = Math.cos(ind.rotY);
+          const rx = Math.cos(ind.rotY);
+          const rz = -Math.sin(ind.rotY);
+          const hw = ind.w / 2;
+          const hd = ind.d / 2;
+          pushHoleRect(
+            [
+              [-hw, -hd],
+              [hw, -hd],
+              [hw, hd],
+              [-hw, hd],
+            ].map(([lx, lz]) => {
+              const wx = ind.cx + lx * rx + lz * fx;
+              const wz = ind.cz + lx * rz + lz * fz;
+              return new THREE.Vector2(wx, -wz);
+            }),
+          );
+        }
+        continue;
+      }
+
       const { flights, landings } = decomposeStairParts(st);
       const stairHw = (st.width ?? DEFAULT_STAIR_WIDTH) / 2;
       const upperFlights = flights.length > 1 ? flights.slice(1) : flights;

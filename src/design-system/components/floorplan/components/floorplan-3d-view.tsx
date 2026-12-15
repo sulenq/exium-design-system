@@ -168,6 +168,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     showLabels = true,
     onToggleLabels,
     focusRequest = null,
+    initialCameraState = null,
+    onCameraStateChange,
   } = props;
 
   // Stores & Hooks
@@ -210,8 +212,20 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
   // States
   const setSelectedStructure = (item: SelectedStructureItem | null) =>
     onSelectStructure?.(item);
-  const [cameraAzimuthDeg, setCameraAzimuthDeg] = useState(0);
-  const [isCameraMoved, setIsCameraMoved] = useState(false);
+  const [cameraAzimuthDeg, setCameraAzimuthDeg] = useState(() => {
+    if (!initialCameraState) return 0;
+    return Math.round(
+      (Math.atan2(
+        initialCameraState.position[0] - initialCameraState.target[0],
+        initialCameraState.position[2] - initialCameraState.target[2],
+      ) *
+        180) /
+        Math.PI,
+    );
+  });
+  const [isCameraMoved, setIsCameraMoved] = useState(() =>
+    Boolean(initialCameraState?.isCameraMoved),
+  );
   const [wallVisibility, setWallVisibility] = useState<
     "full" | "transparent" | "none"
   >("full");
@@ -323,6 +337,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     allFloors,
     allObjects,
     onDeleteObject,
+    initialCameraState,
+    onCameraStateChange,
   });
 
   useEffect(() => {
@@ -377,6 +393,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       allFloors,
       allObjects,
       onDeleteObject,
+      initialCameraState,
+      onCameraStateChange,
     };
   });
 
@@ -461,7 +479,17 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       0.2,
       Math.max(220, initPose.maxDistance * 3),
     );
-    camera.position.set(0, initY + initPose.yOffset, initPose.zOffset);
+    const savedCam = propsRef.current.initialCameraState;
+    if (savedCam) {
+      const elevDelta = initY - savedCam.elevationY;
+      camera.position.set(
+        savedCam.position[0],
+        savedCam.position[1] + elevDelta,
+        savedCam.position[2],
+      );
+    } else {
+      camera.position.set(0, initY + initPose.yOffset, initPose.zOffset);
+    }
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = !isSoftwareGl;
@@ -480,7 +508,16 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       ONE: THREE.TOUCH.PAN,
       TWO: THREE.TOUCH.DOLLY_ROTATE,
     };
-    controls.target.set(0, initY + 0.8, 0);
+    if (savedCam) {
+      const elevDelta = initY - savedCam.elevationY;
+      controls.target.set(
+        savedCam.target[0],
+        savedCam.target[1] + elevDelta,
+        savedCam.target[2],
+      );
+    } else {
+      controls.target.set(0, initY + 0.8, 0);
+    }
     controls.update();
 
     let frameId = 0;
@@ -498,8 +535,30 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       });
     };
 
-    let lastAzimuthDeg = 0;
-    let lastCameraMoved = false;
+    let lastAzimuthDeg = savedCam
+      ? Math.round(
+          (Math.atan2(
+            savedCam.position[0] - savedCam.target[0],
+            savedCam.position[2] - savedCam.target[2],
+          ) *
+            180) /
+            Math.PI,
+        )
+      : 0;
+    let lastCameraMoved = Boolean(savedCam?.isCameraMoved);
+    const saveCameraState = () => {
+      const cur = propsRef.current;
+      if (!lastCameraMoved) {
+        cur.onCameraStateChange?.(null);
+        return;
+      }
+      cur.onCameraStateChange?.({
+        position: [camera.position.x, camera.position.y, camera.position.z],
+        target: [controls.target.x, controls.target.y, controls.target.z],
+        elevationY: cur.activeFloor?.elevationY ?? 0,
+        isCameraMoved: true,
+      });
+    };
     const markCameraMoved = () => {
       if (!lastCameraMoved) {
         lastCameraMoved = true;
@@ -523,6 +582,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     };
     controls.addEventListener("start", markCameraMoved);
     controls.addEventListener("change", handleControlsChange);
+    controls.addEventListener("end", saveCameraState);
 
     // Raycasting & Sims-lite direct drag state
     const raycaster = new THREE.Raycaster();
@@ -2330,15 +2390,23 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
 
     const setTopDownView = () => {
       const y = propsRef.current.activeFloor?.elevationY ?? 0;
+      const dx = camera.position.x - controls.target.x;
+      const dz = camera.position.z - controls.target.z;
+      const theta =
+        Math.hypot(dx, dz) > 1e-5
+          ? Math.atan2(dx, dz)
+          : (lastAzimuthDeg * Math.PI) / 180;
+      const eps = 0.01;
       const dist = Math.max(8, camera.position.distanceTo(controls.target));
       controls.target.y = y;
       camera.position.set(
-        controls.target.x,
+        controls.target.x + Math.sin(theta) * eps,
         y + dist,
-        controls.target.z + 0.01,
+        controls.target.z + Math.cos(theta) * eps,
       );
       controls.update();
       markCameraMoved();
+      saveCameraState();
       requestRender();
     };
 
@@ -2358,6 +2426,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       controls.update();
       lastCameraMoved = false;
       setIsCameraMoved(false);
+      propsRef.current.onCameraStateChange?.(null);
       requestRender();
     };
 
@@ -2384,11 +2453,13 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     requestRender();
 
     return () => {
+      saveCameraState();
       disposed = true;
       cancelAnimationFrame(frameId);
       resizeObserver.disconnect();
       controls.removeEventListener("start", markCameraMoved);
       controls.removeEventListener("change", handleControlsChange);
+      controls.removeEventListener("end", saveCameraState);
       container.removeEventListener("pointerdown", onPointerDown, true);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
@@ -2451,7 +2522,12 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       const isActive = fl.id === activeFloor?.id;
       const targetOpacity = isActive ? wallOpacity : 1;
       const holes = getStairwellHolesForFloor(fl, floors);
-      const holesKey = holes.map((h) => `${h.id}:${h.x1},${h.z1},${h.x2},${h.z2}`).join("|");
+      const holesKey = holes
+        .map(
+          (h) =>
+            `${h.id}:${h.shape ?? "stair"}:${h.width}:${h.elevationStart}-${h.elevationEnd}:${h.x1},${h.z1},${h.x2},${h.z2}:${(h.points ?? []).map((p) => `${p.x},${p.z}`).join(";")}`,
+        )
+        .join("|");
       const cached = cache.get(fl.id);
 
       let entry = cached;

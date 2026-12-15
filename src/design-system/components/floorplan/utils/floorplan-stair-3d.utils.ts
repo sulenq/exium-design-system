@@ -11,6 +11,10 @@ function snapHalf(val: number): number {
   return Math.round(val * 2) / 2;
 }
 
+function roundCoord(val: number): number {
+  return Math.round(val * 1000) / 1000;
+}
+
 export function createDefaultStair(
   shape: FloorStairShape,
   x: number,
@@ -82,15 +86,17 @@ export function translateStair(
   dx: number,
   dz: number,
 ): FloorStair2D {
+  const sdx = snapHalf(dx);
+  const sdz = snapHalf(dz);
   return {
     ...stair,
-    x1: snapHalf(stair.x1 + dx),
-    z1: snapHalf(stair.z1 + dz),
-    x2: snapHalf(stair.x2 + dx),
-    z2: snapHalf(stair.z2 + dz),
+    x1: roundCoord(stair.x1 + sdx),
+    z1: roundCoord(stair.z1 + sdz),
+    x2: roundCoord(stair.x2 + sdx),
+    z2: roundCoord(stair.z2 + sdz),
     points: stair.points?.map((p) => ({
-      x: snapHalf(p.x + dx),
-      z: snapHalf(p.z + dz),
+      x: roundCoord(p.x + sdx),
+      z: roundCoord(p.z + sdz),
     })),
   };
 }
@@ -104,8 +110,8 @@ export function rotateStair90(stair: FloorStair2D): FloorStair2D {
   const cz = pts.reduce((acc, p) => acc + p.z, 0) / pts.length;
 
   const rotatePt = (p: { x: number; z: number }) => ({
-    x: snapHalf(cx - (p.z - cz)),
-    z: snapHalf(cz + (p.x - cx)),
+    x: roundCoord(cx - (p.z - cz)),
+    z: roundCoord(cz + (p.x - cx)),
   });
 
   const nextPts = pts.map(rotatePt);
@@ -162,14 +168,14 @@ export function resizeStraightStair(
   const len = Math.max(1, nextLength);
   const dx = stair.x2 - stair.x1;
   const dz = stair.z2 - stair.z1;
-  const cur = Math.hypot(dx, dz) || 1;
-  const ux = dx / cur;
-  const uz = dz / cur;
+  const cur = Math.hypot(dx, dz);
+  const ux = cur > 1e-6 ? dx / cur : 1;
+  const uz = cur > 1e-6 ? dz / cur : 0;
   return {
     ...stair,
     width: DEFAULT_STAIR_WIDTH,
-    x2: snapHalf(stair.x1 + ux * len),
-    z2: snapHalf(stair.z1 + uz * len),
+    x2: roundCoord(stair.x1 + ux * len),
+    z2: roundCoord(stair.z1 + uz * len),
   };
 }
 
@@ -186,23 +192,23 @@ export function resizeLStair(
 
   const d1x = p1.x - p0.x;
   const d1z = p1.z - p0.z;
-  const cur1 = Math.hypot(d1x, d1z) || 1;
-  const u1x = d1x / cur1;
-  const u1z = d1z / cur1;
+  const cur1 = Math.hypot(d1x, d1z);
+  const u1x = cur1 > 1e-6 ? d1x / cur1 : 1;
+  const u1z = cur1 > 1e-6 ? d1z / cur1 : 0;
 
   const d2x = p2.x - p1.x;
   const d2z = p2.z - p1.z;
-  const cur2 = Math.hypot(d2x, d2z) || 1;
-  const u2x = d2x / cur2;
-  const u2z = d2z / cur2;
+  const cur2 = Math.hypot(d2x, d2z);
+  const u2x = cur2 > 1e-6 ? d2x / cur2 : -u1z;
+  const u2z = cur2 > 1e-6 ? d2z / cur2 : u1x;
 
   const np1 = {
-    x: snapHalf(p0.x + u1x * lx),
-    z: snapHalf(p0.z + u1z * lx),
+    x: roundCoord(p0.x + u1x * lx),
+    z: roundCoord(p0.z + u1z * lx),
   };
   const np2 = {
-    x: snapHalf(np1.x + u2x * ly),
-    z: snapHalf(np1.z + u2z * ly),
+    x: roundCoord(np1.x + u2x * ly),
+    z: roundCoord(np1.z + u2z * ly),
   };
 
   return {
@@ -227,19 +233,19 @@ export function resizeUStair(
 
   const dx = p1.x - p0.x;
   const dz = p1.z - p0.z;
-  const cur = Math.hypot(dx, dz) || 1;
-  const ux = dx / cur;
-  const uz = dz / cur;
+  const cur = Math.hypot(dx, dz);
+  const ux = cur > 1e-6 ? dx / cur : 1;
+  const uz = cur > 1e-6 ? dz / cur : 0;
 
   const np1 = {
-    x: snapHalf(p0.x + ux * len),
-    z: snapHalf(p0.z + uz * len),
+    x: roundCoord(p0.x + ux * len),
+    z: roundCoord(p0.z + uz * len),
   };
   const bridgeX = p2.x - p1.x;
   const bridgeZ = p2.z - p1.z;
   const np2 = {
-    x: snapHalf(np1.x + bridgeX),
-    z: snapHalf(np1.z + bridgeZ),
+    x: roundCoord(np1.x + bridgeX),
+    z: roundCoord(np1.z + bridgeZ),
   };
 
   return {

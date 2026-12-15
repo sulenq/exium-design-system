@@ -9,7 +9,9 @@ import { DEFAULT_FLOORPLAN_OBJECT_CATALOG } from "@/design-system/components/flo
 import type {
   FloorDecorativeBlock2D,
   FloorPlanData,
+  Floorplan2DCameraState,
   Floorplan2DTool,
+  Floorplan3DCameraState,
   FloorplanProps,
   FloorplanContextValue,
   FloorplanHistorySnapshot,
@@ -111,6 +113,13 @@ export const FloorplanContextProvider = (
   const [undoStack, setUndoStack] = useState<FloorplanHistorySnapshot[]>([]);
   const [redoStack, setRedoStack] = useState<FloorplanHistorySnapshot[]>([]);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [camera2D, setCamera2D] = useState<Floorplan2DCameraState>({
+    panX: 0,
+    panZ: 0,
+    zoom: 1,
+    rotationDeg: 0,
+  });
+  const [camera3D, setCamera3D] = useState<Floorplan3DCameraState | null>(null);
 
   // Derived Values
   const rawFloors = useMemo(
@@ -691,6 +700,10 @@ export const FloorplanContextProvider = (
     handleDeleteObject,
     handleBulldozeFloor,
     toggleViewOnly,
+    camera2D,
+    setCamera2D,
+    camera3D,
+    setCamera3D,
   };
 
   return (

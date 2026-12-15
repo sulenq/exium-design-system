@@ -25,6 +25,7 @@ import type {
   WallExtrusionMetrics,
   WallOpening2D,
 } from "@/design-system/components/floorplan/types/floorplan.type";
+import { getStairIndicatorTransform } from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
 
 /**
  * Computes length, center XZ, and Y-axis rotation for a 2D segment.
@@ -231,6 +232,19 @@ export function isPointInsideStairFootprint(
   stair: FloorStair2D,
   margin = 0.05,
 ): boolean {
+  if (stair.shape === "stair-u") {
+    const ind = getStairIndicatorTransform(stair);
+    const fx = Math.sin(ind.rotY);
+    const fz = Math.cos(ind.rotY);
+    const rx = Math.cos(ind.rotY);
+    const rz = -Math.sin(ind.rotY);
+    const dx = x - ind.cx;
+    const dz = z - ind.cz;
+    const localR = Math.abs(dx * rx + dz * rz);
+    const localF = Math.abs(dx * fx + dz * fz);
+    return localR <= ind.w / 2 + margin && localF <= ind.d / 2 + margin;
+  }
+
   const dx = stair.x2 - stair.x1;
   const dz = stair.z2 - stair.z1;
   const len = Math.hypot(dx, dz);

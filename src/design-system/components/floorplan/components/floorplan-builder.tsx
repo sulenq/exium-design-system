@@ -128,6 +128,8 @@ const FloorplanContent = (props: { height: string | number }) => {
               onDeleteObject={floorplanContext.handleDeleteObject}
               showLabels={floorplanContext.showLabels}
               focusRequest={floorplanContext.focusRequest}
+              initialCameraState={floorplanContext.camera2D}
+              onCameraStateChange={floorplanContext.setCamera2D}
             />
           )}
 
@@ -177,6 +179,8 @@ const FloorplanContent = (props: { height: string | number }) => {
               showLabels={floorplanContext.showLabels}
               onToggleLabels={floorplanContext.setShowLabels}
               focusRequest={floorplanContext.focusRequest}
+              initialCameraState={floorplanContext.camera3D}
+              onCameraStateChange={floorplanContext.setCamera3D}
             />
           )}
 

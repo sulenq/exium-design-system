@@ -14,6 +14,7 @@ import {
   computeAlignmentSnap,
   computeWallExtrusionMetrics,
   getStairwellHolesForFloor,
+  isPointInsideStairFootprint,
   resolveObjectSurfacePlacement,
   validateOpeningPlacement,
 } from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
@@ -205,5 +206,35 @@ describe("floorplan-geometry.utils", () => {
       stairwellHoles: holes,
     });
     expect(ceilingAboveHole.valid).toBe(true);
+  });
+
+  it("covers full U-stair dimensions in stairwell hole footprint", () => {
+    const uStair = {
+      id: "st-u-1",
+      shape: "stair-u" as const,
+      x1: 0,
+      z1: 0,
+      x2: 0,
+      z2: 1,
+      points: [
+        { x: 0, z: 0 },
+        { x: 2.5, z: 0 },
+        { x: 2.5, z: 1 },
+        { x: 0, z: 1 },
+      ],
+      width: 1,
+      elevationStart: 0,
+      elevationEnd: 3,
+    };
+
+    // Flight 1 area
+    expect(isPointInsideStairFootprint(1, 0, uStair)).toBe(true);
+    // Landing area
+    expect(isPointInsideStairFootprint(2.5, 0.5, uStair)).toBe(true);
+    // Flight 2 area
+    expect(isPointInsideStairFootprint(1, 1, uStair)).toBe(true);
+    // Outside footprint
+    expect(isPointInsideStairFootprint(1, 2, uStair)).toBe(false);
+    expect(isPointInsideStairFootprint(3.5, 0.5, uStair)).toBe(false);
   });
 });
