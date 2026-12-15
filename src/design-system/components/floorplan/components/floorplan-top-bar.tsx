@@ -181,7 +181,7 @@ export const FloorplanTopBar = () => {
           modalKey={"floorplan-floor-select"}
           size={"sm"}
           clearable={false}
-          options={floors.map((fl) => ({
+          options={[...sortedFloors].reverse().map((fl) => ({
             value: fl.id,
             label: `Lt.${fl.level} - ${fl.name}`,
           }))}
@@ -198,8 +198,8 @@ export const FloorplanTopBar = () => {
           size={"xs"}
           aria-label={t["floorplan.floor_prev"]()}
           tooltip={t["floorplan.floor_prev"]()}
-          disabled={activeFloorIndex >= sortedFloors.length - 1}
-          onClick={() => onSelectFloor(sortedFloors[activeFloorIndex + 1].id)}
+          disabled={activeFloorIndex <= 0}
+          onClick={() => onSelectFloor(sortedFloors[activeFloorIndex - 1].id)}
         >
           <AppIcon icon={CaretDownIcon} />
         </IconButton>
@@ -208,8 +208,8 @@ export const FloorplanTopBar = () => {
           size={"xs"}
           aria-label={t["floorplan.floor_next"]()}
           tooltip={t["floorplan.floor_next"]()}
-          disabled={activeFloorIndex <= 0}
-          onClick={() => onSelectFloor(sortedFloors[activeFloorIndex - 1].id)}
+          disabled={activeFloorIndex >= sortedFloors.length - 1}
+          onClick={() => onSelectFloor(sortedFloors[activeFloorIndex + 1].id)}
         >
           <AppIcon icon={CaretUpIcon} />
         </IconButton>
