@@ -1,6 +1,6 @@
 // src/design-system/components/floorplan/components/floorplan-builder.test.tsx
 
-import { Floorplan } from "@/design-system/components/floorplan/components/floorplan-builder";
+import { Floorplan } from "@/design-system/components/floorplan/components/floorplan";
 import type {
   FloorPlanData,
   PlacedFloorplanObject,
@@ -53,11 +53,7 @@ const OBJECTS: PlacedFloorplanObject[] = [
 describe("Floorplan", () => {
   it("switches between 2D and 3D, toggles View Only, and shows Print in View Only + 2D", async () => {
     await renderInRouter(
-      <Floorplan
-        floors={FLOORS}
-        objects={OBJECTS}
-        defaultViewMode={"2d"}
-      />,
+      <Floorplan floors={FLOORS} objects={OBJECTS} defaultViewMode={"2d"} />,
     );
 
     // Editor mode shows object palette and 2D structure tools

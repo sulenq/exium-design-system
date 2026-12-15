@@ -1,6 +1,6 @@
 // src/design-system/components/floorplan/registries/structure-ssot.registry.ts
 
-import { STRUCTURE_2D_COLORS } from "@/design-system/components/floorplan/constants/structure-colors.constants";
+import { STRUCTURE_2D_COLORS } from "@/design-system/components/floorplan/constants/floorplan.structure-colors.constants";
 import type {
   StructureSsotEntry,
   StructureToolKey,

@@ -18,7 +18,7 @@ import {
   floorPolygonToSvgPath,
   getEffectiveFloorPolygons,
 } from "@/design-system/components/floorplan/utils/floorplan-polygon.utils";
-import { STRUCTURE_2D_COLORS } from "@/design-system/components/floorplan/constants/structure-colors.constants";
+import { STRUCTURE_2D_COLORS } from "@/design-system/components/floorplan/constants/floorplan.structure-colors.constants";
 import {
   DEFAULT_DOOR_WIDTH,
   DEFAULT_STAIR_WIDTH,

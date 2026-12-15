@@ -22,7 +22,7 @@ import { MaskedText } from "@/design-system/components/data-display/masked-text/
 import { ScheduleCalendar } from "@/design-system/components/data-display/schedule-calendar/schedule-calendar";
 import { StatGrid } from "@/design-system/components/data-display/stat-grid/stat-grid";
 import { Timeline } from "@/design-system/components/data-display/timeline/timeline";
-import { Floorplan } from "@/design-system/components/floorplan/components/floorplan-builder";
+import { Floorplan } from "@/design-system/components/floorplan/components/floorplan";
 import type {
   FloorPlanData,
   PlacedFloorplanObject,
