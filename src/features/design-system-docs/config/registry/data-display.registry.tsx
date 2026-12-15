@@ -1451,6 +1451,7 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
       const today = new Date();
       const addDays = (d: number) =>
         new Date(today.getFullYear(), today.getMonth(), today.getDate() + d);
+
       return (
         <ScheduleCalendar
           maxEventsPerCell={Number(props.maxEventsPerCell) || 3}
@@ -1463,6 +1464,18 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
             },
             {
               id: "2",
+              title: "Briefing Tim",
+              date: today,
+              colorPalette: "green",
+            },
+            {
+              id: "4",
+              title: "Briefing Tim",
+              date: today,
+              colorPalette: "green",
+            },
+            {
+              id: "5",
               title: "Briefing Tim",
               date: today,
               colorPalette: "green",
