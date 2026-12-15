@@ -583,7 +583,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       if (drag.moved) {
         setPanZoom((prev) => ({
           ...prev,
-          rotationDeg: drag.startRotationDeg + dxPx * 0.35,
+          rotationDeg: drag.startRotationDeg - dxPx * 0.35,
         }));
       }
       return;
