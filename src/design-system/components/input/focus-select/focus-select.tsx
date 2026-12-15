@@ -238,7 +238,17 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
         w={w}
         minW={0}
         maxW={"full"}
-        h={size === "sm" ? 8 : size === "lg" ? 12 : 10}
+        h={
+          isFloatingField && floatingLabel
+            ? "48px"
+            : size === "sm"
+              ? 8
+              : size === "lg"
+                ? 12
+                : 10
+        }
+        pt={isFloatingField && floatingLabel ? "20px" : undefined}
+        pb={isFloatingField && floatingLabel ? "6px" : undefined}
         px={3}
         pr={clearable && currentValue && !disabled ? "52px" : "36px"}
         rounded={theme.radii.component}
@@ -258,9 +268,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
         }
         {...(isFloatingField &&
           floatingLabel && {
-            h: "48px",
-            pt: "22px",
-            pb: "2px",
+            "data-part": "floating-trigger",
           })}
         {...CLICKY_STYLE_PROPS}
         {...restProps}

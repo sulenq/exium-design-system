@@ -85,17 +85,17 @@ export const NumberInput = (props: NumberInputProps) => {
 
   // Adaptive stepper sizing based on input size
   const stepperConfig = {
-    "2xs": { width: 18, inset: 2, gap: 0, iconSize: 10, peExtra: 26 },
-    xs: { width: 20, inset: 2, gap: 0, iconSize: 11, peExtra: 28 },
-    sm: { width: 24, inset: 3, gap: 0.5, iconSize: 12, peExtra: 34 },
-    md: { width: 28, inset: 4, gap: 1, iconSize: 14, peExtra: 40 },
-    lg: { width: 32, inset: 4, gap: 1, iconSize: 16, peExtra: 46 },
-    xl: { width: 36, inset: 5, gap: 1.5, iconSize: 18, peExtra: 52 },
-    "2xl": { width: 40, inset: 6, gap: 2, iconSize: 20, peExtra: 58 },
+    "2xs": { width: 18, inset: 2, iconSize: 10, peExtra: 26 },
+    xs: { width: 20, inset: 2, iconSize: 11, peExtra: 28 },
+    sm: { width: 24, inset: 3, iconSize: 12, peExtra: 34 },
+    md: { width: 28, inset: 4, iconSize: 14, peExtra: 40 },
+    lg: { width: 32, inset: 4, iconSize: 16, peExtra: 46 },
+    xl: { width: 36, inset: 5, iconSize: 18, peExtra: 52 },
+    "2xl": { width: 40, inset: 6, iconSize: 20, peExtra: 58 },
   }[size as "2xs" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl"] ?? {
     width: 28,
     inset: 4,
-    gap: 1,
+
     iconSize: 14,
     peExtra: 40,
   };
@@ -204,11 +204,6 @@ export const NumberInput = (props: NumberInputProps) => {
             : stepper
               ? { pe: `${stepperConfig.peExtra}px` }
               : {})}
-          {...(isFloatingVariant && {
-            h: "48px",
-            pt: floatingLabel ? "22px" : "0px",
-            pb: floatingLabel ? "4px" : "0px",
-          })}
         />
 
         {endElement && (
@@ -252,7 +247,6 @@ export const NumberInput = (props: NumberInputProps) => {
           width={`${stepperConfig.width}px`}
           height={`calc(100% - ${stepperConfig.inset * 2}px)`}
           margin={"0 !important"}
-          gap={stepperConfig.gap}
           zIndex={1}
         >
           <ChakraNumberInput.IncrementTrigger

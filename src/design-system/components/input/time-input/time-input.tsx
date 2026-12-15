@@ -5,6 +5,7 @@
 import { IconButton } from "@/design-system/components/button/button/button";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Input } from "@/design-system/components/input/input/input";
+import { InputGroup } from "@/design-system/components/input/input-group/input-group";
 import type {
   TimeInputProps,
   TimeValue,
@@ -15,7 +16,6 @@ import {
   formatTimeInputValue,
   formatTimeValueToDisplay,
 } from "@/design-system/components/input/utils/time.utils";
-import { Box } from "@/design-system/components/layout/box/box";
 import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
 import { t } from "@/shared/libs/i18n";
 import { toast } from "@/design-system/components/toast/core/toast.manager";
@@ -205,43 +205,44 @@ export const TimeInput = forwardRef<HTMLInputElement, TimeInputProps>(
           value={committedValue ?? ""}
         />
 
-        <Input
-          value={draftText}
-          onChange={handleInputChange}
-          onBlur={handleInputBlur}
-          placeholder={placeholder ?? formatHint}
-          disabled={disabled}
-          floatingLabel={floatingLabelProp}
-          inputMode={"numeric"}
+        <InputGroup
           endElement={
-            <Box display={"inline-flex"} alignItems={"center"}>
-              <TimePickerTrigger
-                modalKey={modalKey}
-                title={resolvedTitle}
-                value={committedValue}
-                onValueChange={(nextVal) => {
-                  commitValue(nextVal);
-                  setDraftText(formatTimeValueToDisplay(nextVal, withSeconds));
-                }}
-                withSeconds={withSeconds}
-                minuteStep={minuteStep}
-                secondStep={secondStep}
+            <TimePickerTrigger
+              modalKey={modalKey}
+              title={resolvedTitle}
+              value={committedValue}
+              onValueChange={(nextVal) => {
+                commitValue(nextVal);
+                setDraftText(formatTimeValueToDisplay(nextVal, withSeconds));
+              }}
+              withSeconds={withSeconds}
+              minuteStep={minuteStep}
+              secondStep={secondStep}
+              disabled={disabled}
+            >
+              <IconButton
+                size={"xs"}
+                variant={"filledIcon"}
+                aria-label={resolvedTitle}
                 disabled={disabled}
+                mr={-2}
               >
-                <IconButton
-                  size={"xs"}
-                  variant={"filledIcon"}
-                  aria-label={resolvedTitle}
-                  disabled={disabled}
-                  mr={-2}
-                >
-                  <AppIcon icon={ClockIcon} weight={"fill"} />
-                </IconButton>
-              </TimePickerTrigger>
-            </Box>
+                <AppIcon icon={ClockIcon} weight={"fill"} />
+              </IconButton>
+            </TimePickerTrigger>
           }
-          {...(restProps as Record<string, unknown>)}
-        />
+        >
+          <Input
+            value={draftText}
+            onChange={handleInputChange}
+            onBlur={handleInputBlur}
+            placeholder={placeholder ?? formatHint}
+            disabled={disabled}
+            floatingLabel={floatingLabelProp}
+            inputMode={"numeric"}
+            {...(restProps as Record<string, unknown>)}
+          />
+        </InputGroup>
       </>
     );
   },

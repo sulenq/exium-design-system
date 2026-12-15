@@ -12,6 +12,7 @@ import type {
   PasswordInputProps,
   PasswordStrengthMeterProps,
 } from "@/design-system/components/input/password-input/password-input.type";
+import { InputGroup } from "@/design-system/components/input/input-group/input-group";
 import { Box } from "@/design-system/components/layout/box/box";
 import {
   HStack,
@@ -23,7 +24,6 @@ import { t } from "@/shared/libs/i18n";
 import { mergeRefs } from "@/shared/utils/react/merge-refs";
 import {
   Input as ChakraInput,
-  InputGroup as ChakraInputGroup,
   useControllableState,
   type ButtonProps,
 } from "@chakra-ui/react";
@@ -152,9 +152,6 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
         {...restProps}
         {...(isFloatingVariant && {
           placeholder: getFloatingPlaceholder(restProps.placeholder),
-          h: "48px",
-          pt: floatingLabel ? "22px" : "0px",
-          pb: floatingLabel ? "4px" : "0px",
         })}
         onKeyDown={(e) => {
           if (
@@ -209,7 +206,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
     );
 
     const inputGroupElement = (
-      <ChakraInputGroup
+      <InputGroup
         startElement={
           startElement ? (
             <Box ref={startElementRef} display={"inline-flex"}>
@@ -218,11 +215,9 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
           ) : undefined
         }
         endElement={endElementNode}
-        endElementProps={{ zIndex: 2 }}
-        w={"full"}
       >
         {inputCore}
-      </ChakraInputGroup>
+      </InputGroup>
     );
 
     const labelLeft = startElement

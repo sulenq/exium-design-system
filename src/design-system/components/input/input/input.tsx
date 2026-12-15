@@ -6,16 +6,14 @@ import {
   getFloatingPlaceholder,
 } from "@/design-system/styles/floating-label.css";
 import { FloatingLabel } from "@/design-system/components/input/floating-label/floating-label";
+import { InputGroup } from "@/design-system/components/input/input-group/input-group";
 import type { InputProps } from "@/design-system/components/input/input/input.type";
 import { Box } from "@/design-system/components/layout/box/box";
 import { toast } from "@/design-system/components/toast";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
 import { mergeRefs } from "@/shared/utils/react/merge-refs";
-import {
-  Input as ChakraInput,
-  InputGroup as ChakraInputGroup,
-} from "@chakra-ui/react";
+import { Input as ChakraInput } from "@chakra-ui/react";
 import { forwardRef, useEffect, useRef, useState } from "react";
 
 export const Input = forwardRef<HTMLInputElement, InputProps>((props, ref) => {
@@ -67,9 +65,6 @@ export const Input = forwardRef<HTMLInputElement, InputProps>((props, ref) => {
       {...restProps}
       {...(isFloatingVariant && {
         placeholder: getFloatingPlaceholder(restProps.placeholder),
-        h: "48px",
-        pt: floatingLabel ? "22px" : "0px",
-        pb: floatingLabel ? "4px" : "0px",
       })}
       onKeyDown={(e) => {
         if (
@@ -136,7 +131,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>((props, ref) => {
 
   const inputElement =
     startElement || endElement ? (
-      <ChakraInputGroup
+      <InputGroup
         startElement={
           startElement ? (
             <Box ref={setStartElementEl} display={"inline-flex"}>
@@ -145,11 +140,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>((props, ref) => {
           ) : undefined
         }
         endElement={endElement}
-        endElementProps={{ zIndex: 2 }}
-        w={"full"}
       >
         {inputCore}
-      </ChakraInputGroup>
+      </InputGroup>
     ) : (
       inputCore
     );

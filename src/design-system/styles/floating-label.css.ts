@@ -49,9 +49,17 @@ export const floatingLabelWrapperCss = {
 
   // Floated state
   [floatedSelector("[data-part='floating-label']")]: {
-    top: "4px",
-    transform: "translateY(3px) scale(0.75)",
+    top: "6px",
+    transform: "translateY(0px) scale(0.75)",
   },
+
+  // Centralized floating input & trigger sizing/padding
+  "& :is(input:not([type='hidden']), [data-part='trigger'], [data-part='floating-trigger'])":
+    {
+      height: "48px",
+      paddingTop: "20px",
+      paddingBottom: "6px",
+    },
 
   // Placeholder visibility: hide placeholder when resting, show when focused or floated
   "& :is(input, textarea)::placeholder": {
