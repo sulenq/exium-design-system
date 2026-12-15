@@ -265,6 +265,7 @@ export const StructureLegendMark = (props: {
             fill={fill}
             stroke={color}
             strokeWidth={1.3}
+            strokeDasharray={legend.strokeDasharray}
           />
           <line
             x1={3.5}
@@ -273,6 +274,7 @@ export const StructureLegendMark = (props: {
             y2={8}
             stroke={color}
             strokeWidth={1.3}
+            strokeDasharray={legend.strokeDasharray}
           />
           <polygon points={"12.8,8 9.6,5.8 9.6,10.2"} fill={color} />
         </g>

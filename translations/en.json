@@ -623,6 +623,8 @@
     "no_labels_found": "No room labels found.",
     "toggle_labels": "Toggle room labels",
     "area_labels": "Area Labels",
+    "decorative_structure": "Block / Pillar",
+    "stairwell_hole": "Stairwell Opening",
     "default_label_prefix": "Area"
   }
 }

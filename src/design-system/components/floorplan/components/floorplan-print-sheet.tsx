@@ -17,10 +17,8 @@ import {
   floorPolygonToSvgPath,
   getEffectiveFloorPolygons,
 } from "@/design-system/components/floorplan/utils/floorplan-polygon.utils";
-import {
-  STRUCTURE_2D_COLORS,
-} from "@/design-system/components/floorplan/constants/structure-colors.constants";
-import { STRUCTURE_SSOT_LIST } from "@/design-system/components/floorplan/registries/structure-ssot.registry";
+import { STRUCTURE_2D_COLORS } from "@/design-system/components/floorplan/constants/structure-colors.constants";
+import { STRUCTURE_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/structure-ssot.registry";
 import {
   DEFAULT_DOOR_WIDTH,
   DEFAULT_STAIR_WIDTH,
@@ -32,6 +30,7 @@ import type {
   FloorplanObjectTemplate,
   FloorplanPrintSheetProps,
   PrintLabelCalloutItem,
+  StructureLegendSpec,
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import { clusterObjects2D } from "@/design-system/components/floorplan/utils/floorplan-geometry.utils";
 import { decomposeStairParts } from "@/design-system/components/floorplan/utils/floorplan-stair-3d.utils";
@@ -101,8 +100,7 @@ function buildLabelCallouts(
     const downPos = downIndices.indexOf(idx);
     const gutterX =
       upPos >= 0
-        ? GUTTER_START_MM +
-          ((upPos + 1) / (upIndices.length + 1)) * gutterSpan
+        ? GUTTER_START_MM + ((upPos + 1) / (upIndices.length + 1)) * gutterSpan
         : GUTTER_END_MM -
           ((downPos + 1) / (downIndices.length + 1)) * gutterSpan;
     return { ...it, gutterX };
@@ -126,9 +124,61 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
 
   const templateMap = new Map<string, FloorplanObjectTemplate>();
   for (const tpl of catalog) templateMap.set(tpl.type, tpl);
-  const structureLegendItems = STRUCTURE_SSOT_LIST.filter(
-    (entry) => entry.key !== "label",
-  );
+  const printStructureLegendItems: Array<{
+    key: string;
+    label: string;
+    legend: StructureLegendSpec;
+  }> = [
+    {
+      key: "wall",
+      label: STRUCTURE_SSOT_REGISTRY.wall.getLabel(),
+      legend: { shape: "line", color: "#0F172A" },
+    },
+    {
+      key: "glass-wall",
+      label: STRUCTURE_SSOT_REGISTRY["glass-wall"].getLabel(),
+      legend: STRUCTURE_SSOT_REGISTRY["glass-wall"].legend,
+    },
+    {
+      key: "fence",
+      label: STRUCTURE_SSOT_REGISTRY.fence.getLabel(),
+      legend: { shape: "dashed-line", color: "#64748B" },
+    },
+    {
+      key: "door",
+      label: STRUCTURE_SSOT_REGISTRY.door.getLabel(),
+      legend: { shape: "door", color: "#0F172A", fill: "#FB923C" },
+    },
+    {
+      key: "window",
+      label: STRUCTURE_SSOT_REGISTRY.window.getLabel(),
+      legend: { shape: "window", color: "#0F172A", fill: "#38BDF8" },
+    },
+    {
+      key: "stair",
+      label: t["floorplan.tool_stair"](),
+      legend: { shape: "stair", color: "#475569", fill: "#E2E8F0" },
+    },
+    {
+      key: "stairwell-hole",
+      label: t["floorplan.stairwell_hole"](),
+      legend: {
+        shape: "stair",
+        color: "#64748B",
+        fill: "#F1F5F9",
+        strokeDasharray: "2.2 1.6",
+      },
+    },
+    {
+      key: "decorative",
+      label: t["floorplan.decorative_structure"](),
+      legend: {
+        shape: "block-cube",
+        color: STRUCTURE_2D_COLORS.block,
+        fill: STRUCTURE_2D_COLORS.blockFill,
+      },
+    },
+  ];
 
   return (
     <PrintLayout
@@ -571,7 +621,8 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                           lineClamp={1}
                           noTooltip={true}
                         >
-                          {label.text.trim() || t["floorplan.default_label_prefix"]()}
+                          {label.text.trim() ||
+                            t["floorplan.default_label_prefix"]()}
                         </P>
                       </HStack>
                     ))}
@@ -611,7 +662,7 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                         </P>
                       </HStack>
                     ))}
-                    {structureLegendItems.map((entry) => (
+                    {printStructureLegendItems.map((entry) => (
                       <HStack key={entry.key} gap={1} align={"center"} minW={0}>
                         <StructureLegendMark legend={entry.legend} size={9} />
                         <P
@@ -620,7 +671,7 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                           lineClamp={1}
                           noTooltip={true}
                         >
-                          {entry.getLabel()}
+                          {entry.label}
                         </P>
                       </HStack>
                     ))}
@@ -636,41 +687,53 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                     width={"100%"}
                     height={"100%"}
                   >
-                    {labelCallouts.map(({ label, dotX, dotY, exitY, rowY, gutterX }) => {
-                      const points =
-                        Math.abs(exitY - dotY) > 0.2
-                          ? `${dotX},${dotY} ${dotX},${exitY} ${gutterX},${exitY} ${gutterX},${rowY} ${RIGHT_COL_X_MM},${rowY}`
-                          : `${dotX},${dotY} ${gutterX},${dotY} ${gutterX},${rowY} ${RIGHT_COL_X_MM},${rowY}`;
-                      return (
-                        <g key={`callout-${label.id}`}>
-                          <polyline
-                            points={points}
-                            fill={"none"}
-                            stroke={"#FFFFFF"}
-                            strokeWidth={0.95}
-                            strokeOpacity={0.9}
-                            strokeLinecap={"round"}
-                            strokeLinejoin={"round"}
-                          />
-                          <polyline
-                            points={points}
-                            fill={"none"}
-                            stroke={"#334155"}
-                            strokeWidth={0.32}
-                            strokeLinecap={"round"}
-                            strokeLinejoin={"round"}
-                          />
-                          <circle cx={dotX} cy={dotY} r={1.35} fill={"#FFFFFF"} />
-                          <circle cx={dotX} cy={dotY} r={0.85} fill={"#0F172A"} />
-                          <circle
-                            cx={RIGHT_COL_X_MM}
-                            cy={rowY}
-                            r={0.65}
-                            fill={"#0F172A"}
-                          />
-                        </g>
-                      );
-                    })}
+                    {labelCallouts.map(
+                      ({ label, dotX, dotY, exitY, rowY, gutterX }) => {
+                        const points =
+                          Math.abs(exitY - dotY) > 0.2
+                            ? `${dotX},${dotY} ${dotX},${exitY} ${gutterX},${exitY} ${gutterX},${rowY} ${RIGHT_COL_X_MM},${rowY}`
+                            : `${dotX},${dotY} ${gutterX},${dotY} ${gutterX},${rowY} ${RIGHT_COL_X_MM},${rowY}`;
+                        return (
+                          <g key={`callout-${label.id}`}>
+                            <polyline
+                              points={points}
+                              fill={"none"}
+                              stroke={"#FFFFFF"}
+                              strokeWidth={0.95}
+                              strokeOpacity={0.9}
+                              strokeLinecap={"round"}
+                              strokeLinejoin={"round"}
+                            />
+                            <polyline
+                              points={points}
+                              fill={"none"}
+                              stroke={"#334155"}
+                              strokeWidth={0.32}
+                              strokeLinecap={"round"}
+                              strokeLinejoin={"round"}
+                            />
+                            <circle
+                              cx={dotX}
+                              cy={dotY}
+                              r={1.35}
+                              fill={"#FFFFFF"}
+                            />
+                            <circle
+                              cx={dotX}
+                              cy={dotY}
+                              r={0.85}
+                              fill={"#0F172A"}
+                            />
+                            <circle
+                              cx={RIGHT_COL_X_MM}
+                              cy={rowY}
+                              r={0.65}
+                              fill={"#0F172A"}
+                            />
+                          </g>
+                        );
+                      },
+                    )}
                   </svg>
                 </Box>
               )}
