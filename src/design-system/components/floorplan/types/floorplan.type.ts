@@ -272,6 +272,7 @@ export type Floorplan3DCameraState = {
   position: [number, number, number];
   target: [number, number, number];
   elevationY: number;
+  defaultDist: number;
   isCameraMoved: boolean;
 };
 

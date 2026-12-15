@@ -509,6 +509,7 @@ export const FloorplanContextProvider = (
 
       if (e.key === "Escape") {
         setIsHammerMode(false);
+        setIsEyedropperMode(false);
         setIsMoveBuildingMode(false);
         setActivePlacementType(null);
         setActiveTool("select");
@@ -567,6 +568,92 @@ export const FloorplanContextProvider = (
 
   const toggleFullscreen = () => setIsFullscreen((prev) => !prev);
 
+  const default3DDist = useMemo(() => {
+    const tanHalfV = Math.tan((20 * Math.PI) / 180);
+    return Math.max(
+      24,
+      (((lotSize.depth / 2) * 0.68 + 1.8) * 1.16) / tanHalfV,
+    );
+  }, [lotSize.depth]);
+
+  const handleCamera2DChange = (next2D: Floorplan2DCameraState) => {
+    setCamera2D(next2D);
+    const isReset =
+      Math.abs(next2D.panX) < 1e-4 &&
+      Math.abs(next2D.panZ) < 1e-4 &&
+      Math.abs(next2D.zoom - 1) < 1e-4 &&
+      Math.abs(next2D.rotationDeg) < 1e-4;
+    if (isReset) {
+      setCamera3D(null);
+      return;
+    }
+    setCamera3D((prev3D) => {
+      const baseDist = prev3D?.defaultDist ?? default3DDist;
+      const maxDist = Math.max(72, baseDist * 2.4);
+      const nextDist = Math.max(
+        5,
+        Math.min(maxDist, baseDist / Math.max(next2D.zoom, 0.25)),
+      );
+      let sinPhi = 0.774;
+      let cosPhi = 0.633;
+      let targetY = (activeFloor?.elevationY ?? 0) + 0.8;
+      let elevY = activeFloor?.elevationY ?? 0;
+      if (prev3D) {
+        const dx = prev3D.position[0] - prev3D.target[0];
+        const dy = prev3D.position[1] - prev3D.target[1];
+        const dz = prev3D.position[2] - prev3D.target[2];
+        const prevDist = Math.hypot(dx, dy, dz);
+        if (prevDist > 1e-4) {
+          sinPhi = Math.hypot(dx, dz) / prevDist;
+          cosPhi = dy / prevDist;
+        }
+        targetY = prev3D.target[1];
+        elevY = prev3D.elevationY;
+      }
+      const thetaRad = (next2D.rotationDeg * Math.PI) / 180;
+      const horiz = nextDist * sinPhi;
+      const vert = nextDist * cosPhi;
+      return {
+        position: [
+          next2D.panX + Math.sin(thetaRad) * horiz,
+          targetY + vert,
+          next2D.panZ + Math.cos(thetaRad) * horiz,
+        ],
+        target: [next2D.panX, targetY, next2D.panZ],
+        elevationY: elevY,
+        defaultDist: baseDist,
+        isCameraMoved: true,
+      };
+    });
+  };
+
+  const handleCamera3DChange = (next3D: Floorplan3DCameraState | null) => {
+    setCamera3D(next3D);
+    if (!next3D) {
+      setCamera2D({ panX: 0, panZ: 0, zoom: 1, rotationDeg: 0 });
+      return;
+    }
+    const dx = next3D.position[0] - next3D.target[0];
+    const dy = next3D.position[1] - next3D.target[1];
+    const dz = next3D.position[2] - next3D.target[2];
+    const dist = Math.hypot(dx, dy, dz) || next3D.defaultDist;
+    const horiz = Math.hypot(dx, dz);
+    const zoom = Math.max(
+      0.5,
+      Math.min(
+        4,
+        Number((next3D.defaultDist / Math.max(dist, 0.5)).toFixed(2)),
+      ),
+    );
+    setCamera2D((prev2D) => ({
+      panX: next3D.target[0],
+      panZ: next3D.target[2],
+      zoom,
+      rotationDeg:
+        horiz > 1e-4 ? (Math.atan2(dx, dz) * 180) / Math.PI : prev2D.rotationDeg,
+    }));
+  };
+
   const focusFloorLabel = (floorId: string, labelId: string) => {
     const targetFloor = floors.find((f) => f.id === floorId);
     const targetLabel = (targetFloor?.labels ?? []).find(
@@ -575,6 +662,7 @@ export const FloorplanContextProvider = (
     if (!targetFloor || !targetLabel) return;
     setShowLabels(true);
     setIsHammerMode(false);
+    setIsEyedropperMode(false);
     setIsMoveBuildingMode(false);
     setActivePlacementType(null);
     setActiveTool("select");
@@ -586,12 +674,18 @@ export const FloorplanContextProvider = (
     } else {
       setSelectedStructureState(null);
     }
-    setFocusRequest({
+    setFocusRequest((prev) => ({
       floorId,
       labelId,
       x: targetLabel.x,
       z: targetLabel.z,
-      nonce: Date.now(),
+      nonce: (prev?.nonce ?? 0) + 1,
+    }));
+    handleCamera2DChange({
+      ...camera2D,
+      panX: targetLabel.x,
+      panZ: targetLabel.z,
+      zoom: Math.max(camera2D.zoom, 1.35),
     });
   };
 
@@ -701,9 +795,9 @@ export const FloorplanContextProvider = (
     handleBulldozeFloor,
     toggleViewOnly,
     camera2D,
-    setCamera2D,
+    setCamera2D: handleCamera2DChange,
     camera3D,
-    setCamera3D,
+    setCamera3D: handleCamera3DChange,
   };
 
   return (

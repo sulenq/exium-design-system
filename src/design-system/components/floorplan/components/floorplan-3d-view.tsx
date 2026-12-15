@@ -118,7 +118,7 @@ function computeDefaultCameraOffsets(
   lotWidth: number,
   lotDepth: number,
   aspect: number,
-): { yOffset: number; zOffset: number; maxDistance: number } {
+): { dist: number; yOffset: number; zOffset: number; maxDistance: number } {
   const fovHalfRad = (20 * Math.PI) / 180;
   const tanHalfV = Math.tan(fovHalfRad);
   const tanHalfH = tanHalfV * Math.max(0.5, aspect);
@@ -126,6 +126,7 @@ function computeDefaultCameraOffsets(
   const distForD = (((lotDepth / 2) * 0.68 + 1.8) * 1.16) / tanHalfV;
   const dist = Math.max(24, distForW, distForD);
   return {
+    dist,
     yOffset: dist * 0.633,
     zOffset: dist * 0.774,
     maxDistance: Math.max(72, dist * 2.4),
@@ -544,7 +545,9 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         )
       : 0;
     let lastCameraMoved = Boolean(savedCam?.isCameraMoved);
+    let dirtyCamera3D = false;
     const saveCameraState = () => {
+      dirtyCamera3D = false;
       const cur = propsRef.current;
       if (!lastCameraMoved) {
         cur.onCameraStateChange?.(null);
@@ -554,10 +557,12 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         position: [camera.position.x, camera.position.y, camera.position.z],
         target: [controls.target.x, controls.target.y, controls.target.z],
         elevationY: cur.activeFloor?.elevationY ?? 0,
+        defaultDist: initPose.dist,
         isCameraMoved: true,
       });
     };
     const markCameraMoved = () => {
+      dirtyCamera3D = true;
       if (!lastCameraMoved) {
         lastCameraMoved = true;
         setIsCameraMoved(true);
@@ -2423,6 +2428,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       camera.position.set(0, y + pose.yOffset, pose.zOffset);
       controls.update();
       lastCameraMoved = false;
+      dirtyCamera3D = false;
       setIsCameraMoved(false);
       propsRef.current.onCameraStateChange?.(null);
       requestRender();
@@ -2451,7 +2457,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     requestRender();
 
     return () => {
-      saveCameraState();
+      if (dirtyCamera3D) saveCameraState();
       disposed = true;
       cancelAnimationFrame(frameId);
       resizeObserver.disconnect();
