@@ -33,14 +33,12 @@ export function buildLabelSprite(
   opts?: { opacity?: number; yOffset?: number },
 ): THREE.Sprite {
   const text = label.text.trim() || "Area";
-  const palette = isDark
-    ? FLOORPLAN_3D_COLORS.dark
-    : FLOORPLAN_3D_COLORS.light;
+  const palette = isDark ? FLOORPLAN_3D_COLORS.dark : FLOORPLAN_3D_COLORS.light;
 
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
   const dpr = 2;
-  const fontPx = 15 * dpr;
+  const fontPx = 14 * dpr;
   const padX = 12 * dpr;
   const padY = 6 * dpr;
 
@@ -65,9 +63,7 @@ export function buildLabelSprite(
     const oy = borderW + shadowPad;
 
     ctx.save();
-    ctx.shadowColor = isDark
-      ? "rgba(0, 0, 0, 0.45)"
-      : "rgba(15, 23, 42, 0.22)";
+    ctx.shadowColor = isDark ? "rgba(0, 0, 0, 0.45)" : "rgba(15, 23, 42, 0.22)";
     ctx.shadowBlur = 3 * dpr;
     ctx.shadowOffsetY = 1.5 * dpr;
     drawRoundedRectPath(ctx, ox, oy, pillW, pillH, radius);
@@ -117,4 +113,3 @@ export function buildLabelSprite(
   sprite.userData = { labelId: label.id };
   return sprite;
 }
-

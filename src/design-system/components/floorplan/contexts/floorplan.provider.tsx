@@ -151,7 +151,7 @@ export const FloorplanContextProvider = (
     [floors, activeFloorId],
   );
   const sortedFloors = useMemo(
-    () => [...floors].sort((a, b) => a.level - b.level),
+    () => [...floors].sort((a, b) => b.level - a.level),
     [floors],
   );
   const activeFloorIndex = sortedFloors.findIndex(

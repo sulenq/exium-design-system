@@ -2413,6 +2413,23 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     eng.requestRender();
   }, [isDark]);
 
+  const floorCacheRef = useRef<
+    Map<
+      string,
+      {
+        fl: FloorPlanData;
+        holesKey: string;
+        isActive: boolean;
+        isDark: boolean;
+        wallOpacity: number;
+        showLabels: boolean;
+        group: THREE.Group;
+        upperWallMaterials: THREE.MeshStandardMaterial[];
+        upperWallMeshes: THREE.Mesh[];
+      }
+    >
+  >(new Map());
+
   // Effect 3: Rebuild Structure ONLY when floors/displayMode/darkMode change
   useEffect(() => {
     const eng = engineRef.current;
@@ -2428,33 +2445,67 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     const visibleFloors = activeFloor
       ? floors.filter((fl) => fl.level <= activeFloor.level)
       : [];
+    const cache = floorCacheRef.current;
 
     for (const fl of visibleFloors) {
       const isActive = fl.id === activeFloor?.id;
-      const floorData = isActive
-        ? fl
-        : {
-            ...fl,
-            zones: [],
-            labels: [],
-          };
-      const { group, upperWallMaterials, upperWallMeshes } =
-        buildFloorStructureGroup(floorData, {
-          wallOpacity: isActive ? wallOpacity : 1,
+      const targetOpacity = isActive ? wallOpacity : 1;
+      const holes = getStairwellHolesForFloor(fl, floors);
+      const holesKey = holes.map((h) => `${h.id}:${h.x1},${h.z1},${h.x2},${h.z2}`).join("|");
+      const cached = cache.get(fl.id);
+
+      let entry = cached;
+      if (
+        !entry ||
+        entry.fl !== fl ||
+        entry.holesKey !== holesKey ||
+        entry.isActive !== isActive ||
+        entry.isDark !== isDark ||
+        entry.wallOpacity !== targetOpacity ||
+        entry.showLabels !== showLabels
+      ) {
+        const floorData = isActive
+          ? fl
+          : {
+              ...fl,
+              zones: [],
+              labels: [],
+            };
+        const built = buildFloorStructureGroup(floorData, {
+          wallOpacity: targetOpacity,
           maxAnisotropy: maxAniso,
           isDark,
-          stairwellHoles: getStairwellHolesForFloor(fl, floors),
+          stairwellHoles: holes,
           showLotGrid: isActive,
           showLabels,
         });
-      group.position.y = fl.elevationY;
-      if (!isActive) {
-        group.scale.y = 0.97;
+        built.group.position.y = fl.elevationY;
+        if (!isActive) {
+          built.group.scale.y = 0.97;
+          built.group.traverse((obj) => {
+            if ((obj as THREE.Mesh).isMesh) {
+              obj.castShadow = false;
+            }
+          });
+        }
+        entry = {
+          fl,
+          holesKey,
+          isActive,
+          isDark,
+          wallOpacity: targetOpacity,
+          showLabels,
+          group: built.group,
+          upperWallMaterials: built.upperWallMaterials,
+          upperWallMeshes: built.upperWallMeshes,
+        };
+        cache.set(fl.id, entry);
       }
-      eng.structureRoot.add(group);
+
+      eng.structureRoot.add(entry.group);
       if (isActive) {
-        eng.upperWallMaterials.push(...upperWallMaterials);
-        eng.upperWallMeshes.push(...upperWallMeshes);
+        eng.upperWallMaterials.push(...entry.upperWallMaterials);
+        eng.upperWallMeshes.push(...entry.upperWallMeshes);
       }
     }
 
