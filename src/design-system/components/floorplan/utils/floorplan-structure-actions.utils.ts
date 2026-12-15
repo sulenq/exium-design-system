@@ -209,8 +209,8 @@ export function getLabelIndicatorTransform(
     y: elevationY + 0.025,
     z: label.z,
     rotY: 0,
-    w: Math.max(1.2, Math.min(4.2, label.text.length * 0.24 + 0.7)),
-    d: 0.9,
+    w: 1,
+    d: 1,
     showArrow: false,
   };
 }
