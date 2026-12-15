@@ -1470,13 +1470,13 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
             },
             {
               id: "4",
-              title: "Briefing Tim",
+              title: "Meditasi",
               date: today,
               colorPalette: "green",
             },
             {
               id: "5",
-              title: "Briefing Tim",
+              title: "Beli pakan",
               date: today,
               colorPalette: "green",
             },
