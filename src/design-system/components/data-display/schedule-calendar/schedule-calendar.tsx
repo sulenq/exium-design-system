@@ -157,13 +157,18 @@ export const ScheduleCalendar = (props: ScheduleCalendarProps) => {
           const isCurrentMonth = dayDate.getMonth() === month;
           const isToday = key === todayKey;
           const dayEvents = eventsByDate.get(key) ?? [];
-          const visibleEvents = dayEvents.slice(0, maxEventsPerCell);
+          const hasOverflow = dayEvents.length > maxEventsPerCell;
+          const visibleLimit = hasOverflow
+            ? Math.max(1, maxEventsPerCell - 1)
+            : maxEventsPerCell;
+          const visibleEvents = dayEvents.slice(0, visibleLimit);
           const overflowCount = dayEvents.length - visibleEvents.length;
 
           return (
             <VStack
               key={key}
-              minH={"88px"}
+              h={"96px"}
+              overflow={"hidden"}
               p={1.5}
               gap={1}
               border={"1px solid"}
