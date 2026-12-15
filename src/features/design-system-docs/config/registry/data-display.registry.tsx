@@ -3029,7 +3029,7 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
             readOnly={Boolean(props.readOnly)}
             canEditStructure={props.canEditStructure !== false}
             canEditObjects={props.canEditObjects !== false}
-            height={"520px"}
+            height={"600px"}
           />
         </Box>
       );
