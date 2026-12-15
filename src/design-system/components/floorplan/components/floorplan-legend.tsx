@@ -12,7 +12,7 @@ import type {
   ObjectLegendShape,
   StructureLegendSpec,
 } from "@/design-system/components/floorplan/types/floorplan.type";
-import { STRUCTURE_2D_COLORS } from "@/design-system/components/floorplan/constants/structure-colors.constants";
+import { STRUCTURE_2D_COLORS } from "@/design-system/components/floorplan/constants/floorplan.structure-colors.constants";
 import { STRUCTURE_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/structure-ssot.registry";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { isEmptyArray } from "@/shared/utils/data/array";

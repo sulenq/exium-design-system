@@ -14,7 +14,7 @@ import {
   STANDARD_WINDOW_SILL_HEIGHT,
   WALL_PLINTH_HEIGHT,
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
-import { FLOORPLAN_3D_COLORS } from "@/design-system/components/floorplan/constants/structure-colors.constants";
+import { FLOORPLAN_3D_COLORS } from "@/design-system/components/floorplan/constants/floorplan.structure-colors.constants";
 import type {
   FloorDecorativeBlock2D,
   FloorPlanData,

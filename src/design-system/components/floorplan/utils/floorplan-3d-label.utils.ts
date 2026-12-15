@@ -1,6 +1,6 @@
 // src/design-system/components/floorplan/utils/floorplan-3d-label.utils.ts
 
-import { FLOORPLAN_3D_COLORS } from "@/design-system/components/floorplan/constants/structure-colors.constants";
+import { FLOORPLAN_3D_COLORS } from "@/design-system/components/floorplan/constants/floorplan.structure-colors.constants";
 import type { FloorRoomLabel2D } from "@/design-system/components/floorplan/types/floorplan.type";
 import * as THREE from "three";
 
