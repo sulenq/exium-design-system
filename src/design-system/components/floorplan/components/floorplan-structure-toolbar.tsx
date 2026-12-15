@@ -9,6 +9,7 @@ import {
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import { STRUCTURE_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/structure-ssot.registry";
 import type {
+  FloorRoomLabel2D,
   FloorplanStructureToolbarProps,
   StructureToolKey,
 } from "@/design-system/components/floorplan/types/floorplan.type";
@@ -31,6 +32,41 @@ import { P } from "@/design-system/components/typography/p/p";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
 import { ArrowClockwiseIcon, TrashIcon } from "@phosphor-icons/react";
+import { useEffect, useRef, useState } from "react";
+
+const LabelTextField = (props: {
+  label: FloorRoomLabel2D;
+  onUpdateLabel: (next: FloorRoomLabel2D) => void;
+}) => {
+  const { label, onUpdateLabel } = props;
+  const [text, setText] = useState(label.text);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  return (
+    <Field label={t["floorplan.label_name"]()} w={"full"}>
+      <Input
+        size={"xs"}
+        w={"full"}
+        placeholder={t["floorplan.label_placeholder"]()}
+        value={text}
+        onChange={(e) => {
+          const next = e.target.value;
+          setText(next);
+          if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+          timerRef.current = window.setTimeout(() => {
+            onUpdateLabel({ ...label, text: next });
+          }, 250);
+        }}
+      />
+    </Field>
+  );
+};
 
 export const FloorplanStructureToolbar = (
   props: FloorplanStructureToolbarProps,
@@ -101,17 +137,11 @@ export const FloorplanStructureToolbar = (
         <VStack p={1}>
           {selectedLabel && onUpdateLabel && (
             <HStack gap={1} align={"center"}>
-              <Field label={t["floorplan.label_name"]()} w={"full"}>
-                <Input
-                  size={"xs"}
-                  w={"full"}
-                  placeholder={t["floorplan.label_placeholder"]()}
-                  value={selectedLabel.text}
-                  onChange={(e) =>
-                    onUpdateLabel({ ...selectedLabel, text: e.target.value })
-                  }
-                />
-              </Field>
+              <LabelTextField
+                key={selectedLabel.id}
+                label={selectedLabel}
+                onUpdateLabel={onUpdateLabel}
+              />
             </HStack>
           )}
 

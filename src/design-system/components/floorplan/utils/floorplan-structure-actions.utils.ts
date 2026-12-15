@@ -134,13 +134,7 @@ export function appendBlockToFloor(
     ...(overrides ?? {}),
     kind,
   };
-  const snapped = snapBlockToLotAndGrid(
-    draft,
-    x,
-    z,
-    floor.width,
-    floor.depth,
-  );
+  const snapped = snapBlockToLotAndGrid(draft, x, z, floor.width, floor.depth);
   const block: FloorDecorativeBlock2D = {
     ...draft,
     x: snapped.x,
@@ -669,4 +663,3 @@ export function moveOpeningOnFloor(
     }),
   };
 }
-
