@@ -11,7 +11,6 @@ export type NumberInputProps = NumberInputRootProps & {
   endElement?: ReactNode;
   endElementPlacement?: "before-stepper" | "after-stepper";
   stepper?: boolean;
-  stepperVariant?: "default" | "borderless";
   inputProps?: NumberInputInputProps;
   onValueChange?: (details: { value: number; formattedValue: string }) => void;
   floatingLabel?: boolean;

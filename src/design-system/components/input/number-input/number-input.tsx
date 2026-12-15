@@ -20,12 +20,7 @@ import { useThemeStore } from "@/design-system/stores/theme-store";
 import { dispatchNativeInputEvent } from "@/shared/utils/dom/dispatch-native-input-event";
 import { mergeRefs } from "@/shared/utils/react/merge-refs";
 import { NumberInput as ChakraNumberInput } from "@chakra-ui/react";
-import {
-  CaretDownIcon as ChevronDown,
-  CaretUpIcon as ChevronUp,
-  MinusIcon,
-  PlusIcon,
-} from "@phosphor-icons/react";
+import { MinusIcon, PlusIcon } from "@phosphor-icons/react";
 import { useCallback, useRef, useState } from "react";
 import { t } from "@/shared/libs/i18n";
 
@@ -57,7 +52,6 @@ export const NumberInput = (props: NumberInputProps) => {
     endElement,
     endElementPlacement = "before-stepper",
     stepper = true,
-    stepperVariant = "default",
     value,
     defaultValue,
     floatingLabel: floatingLabelProp = true,
@@ -258,15 +252,11 @@ export const NumberInput = (props: NumberInputProps) => {
             boxShadow={"none !important"}
             bg={"transparent"}
             color={"fg.muted"}
-            rounded={`calc(${theme.radii.component})`}
+            rounded={`calc(${theme.radii.component} - 2px)`}
             _hover={{ bg: "bg.muted" }}
             _active={{ bg: "bg.emphasized" }}
             _disabled={{ opacity: "0.5", bg: "transparent" }}
-          >
-            {stepperVariant === "borderless" ? (
-              <ChevronUp size={stepperConfig.iconSize} />
-            ) : undefined}
-          </ChakraNumberInput.IncrementTrigger>
+          ></ChakraNumberInput.IncrementTrigger>
 
           <ChakraNumberInput.DecrementTrigger
             aria-label={t["common.decrease"]()}
@@ -277,15 +267,11 @@ export const NumberInput = (props: NumberInputProps) => {
             boxShadow={"none !important"}
             bg={"transparent"}
             color={"fg.muted"}
-            rounded={`calc(${theme.radii.component})`}
+            rounded={`calc(${theme.radii.component} - 2px)`}
             _hover={{ bg: "bg.muted" }}
             _active={{ bg: "bg.emphasized" }}
             _disabled={{ opacity: "0.5", bg: "transparent" }}
-          >
-            {stepperVariant === "borderless" ? (
-              <ChevronDown size={stepperConfig.iconSize} />
-            ) : undefined}
-          </ChakraNumberInput.DecrementTrigger>
+          ></ChakraNumberInput.DecrementTrigger>
         </ChakraNumberInput.Control>
       )}
     </ChakraNumberInput.Root>
