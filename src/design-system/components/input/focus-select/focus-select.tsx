@@ -95,7 +95,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
 
   // Derived Values
   const isControlled = controlledValue !== undefined;
-  const currentValue = isControlled ? controlledValue : internalValue;
+  const resolvedValue = isControlled ? controlledValue : internalValue;
 
   const resolvedTitle = title ?? t["action.select"]();
 
@@ -136,13 +136,13 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
   }, [options, searchQuery]);
 
   const selectedOption = useMemo(() => {
-    const found = options.find((opt) => opt.value === currentValue);
+    const found = options.find((opt) => opt.value === resolvedValue);
     if (found) return found;
-    if (currentValue && !isFetchingLoading) {
-      return { label: currentValue, value: currentValue };
+    if (resolvedValue && !isFetchingLoading) {
+      return { label: resolvedValue, value: resolvedValue };
     }
     return undefined;
-  }, [options, currentValue, isFetchingLoading]);
+  }, [options, resolvedValue, isFetchingLoading]);
 
   // Handlers
   const handleOptionSelect = (
@@ -185,7 +185,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
     floatingLabelProp && fieldContext?.variant === "floating";
   const floatingLabel = isFloatingField ? fieldContext?.label : undefined;
   const isOptional = fieldContext?.optional;
-  const isLabelFloating = Boolean(currentValue);
+  const isLabelFloating = Boolean(resolvedValue);
 
   // Trigger Node
   const customTrigger = triggerRender ?? children;
@@ -213,7 +213,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
     if (typeof customTrigger === "function") {
       return customTrigger({
         selectedOption,
-        value: currentValue,
+        value: resolvedValue,
         placeholder,
         disabled,
         clearable,
@@ -250,7 +250,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
         pt={isFloatingField && floatingLabel ? "20px" : undefined}
         pb={isFloatingField && floatingLabel ? "6px" : undefined}
         px={3}
-        pr={clearable && currentValue && !disabled ? "52px" : "36px"}
+        pr={clearable && resolvedValue && !disabled ? "52px" : "36px"}
         rounded={theme.radii.component}
         border={variant === "outline" ? "1px solid" : undefined}
         borderColor={variant === "outline" ? "border" : undefined}
@@ -260,7 +260,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
         opacity={disabled ? 0.5 : 1}
         textAlign={"start"}
         aria-disabled={disabled || isFetchingLoading || undefined}
-        data-has-value={currentValue ? "true" : "false"}
+        data-has-value={resolvedValue ? "true" : "false"}
         data-manual-float={"true"}
         data-floated={isLabelFloating ? "true" : undefined}
         css={
@@ -283,7 +283,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
         )}
 
         <HStack flex={1} minW={0} gap={2} align={"center"}>
-          {isFetchingLoading && !currentValue ? (
+          {isFetchingLoading && !resolvedValue ? (
             <Skeleton
               h={"16px"}
               w={"120px"}
@@ -336,7 +336,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
         >
           {isFetchingLoading ? (
             <Loader size={"xs"} />
-          ) : clearable && currentValue && !disabled ? (
+          ) : clearable && resolvedValue && !disabled ? (
             <AppIcon
               icon={XCircleIcon}
               weight={"fill"}
@@ -371,7 +371,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
   );
 
   const isCustomValueSelected =
-    Boolean(currentValue) && !options.some((opt) => opt.value === currentValue);
+    Boolean(resolvedValue) && !options.some((opt) => opt.value === resolvedValue);
 
   // Listbox keyboard navigation: ArrowUp/ArrowDown/Home/End move between options
   function focusOption(target: "first" | "last" | "next" | "prev") {
@@ -467,7 +467,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
             <VStack w={"full"} px={4} mb={3}>
               <Button
                 variant={
-                  isCustomValueSelected && currentValue === searchQuery.trim()
+                  isCustomValueSelected && resolvedValue === searchQuery.trim()
                     ? "subtle"
                     : "outline"
                 }
@@ -528,7 +528,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
                 onKeyDown={handleListboxKeyDown}
               >
                 {filteredOptions.map((opt) => {
-                  const isSelected = opt.value === currentValue;
+                  const isSelected = opt.value === resolvedValue;
 
                   return (
                     <Button
@@ -599,7 +599,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
               variant={"ghost"}
               bouncy={true}
               w={"full"}
-              disabled={!currentValue}
+              disabled={!resolvedValue}
               onClick={handleResetSelection}
             >
               {t["action.reset"]()}

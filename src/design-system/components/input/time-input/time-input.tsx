@@ -91,19 +91,19 @@ export const TimeInput = forwardRef<HTMLInputElement, TimeInputProps>(
 
     // States
     const isControlled = controlledValue !== undefined;
-    const [uncontrolledValue, setUncontrolledValue] = useState<TimeValue>(
+    const [internalValue, setInternalValue] = useState<TimeValue>(
       () => defaultValue,
     );
-    const committedValue = isControlled ? controlledValue : uncontrolledValue;
+    const resolvedValue = isControlled ? controlledValue : internalValue;
 
     const [draftText, setDraftText] = useState<string>(() =>
-      formatTimeValueToDisplay(committedValue, withSeconds),
+      formatTimeValueToDisplay(resolvedValue, withSeconds),
     );
     const [prevCommitted, setPrevCommitted] =
-      useState<TimeValue>(committedValue);
-    if (committedValue !== prevCommitted) {
-      setPrevCommitted(committedValue);
-      setDraftText(formatTimeValueToDisplay(committedValue, withSeconds));
+      useState<TimeValue>(resolvedValue);
+    if (resolvedValue !== prevCommitted) {
+      setPrevCommitted(resolvedValue);
+      setDraftText(formatTimeValueToDisplay(resolvedValue, withSeconds));
     }
 
     // Derived Values
@@ -113,7 +113,7 @@ export const TimeInput = forwardRef<HTMLInputElement, TimeInputProps>(
     // Handlers
     function commitValue(nextVal: TimeValue) {
       if (!isControlled) {
-        setUncontrolledValue(nextVal);
+        setInternalValue(nextVal);
       }
       onValueChange?.(nextVal);
       if (onChange) {
@@ -162,7 +162,7 @@ export const TimeInput = forwardRef<HTMLInputElement, TimeInputProps>(
       if (draftText) {
         const parsed = parseDisplayToTimeValue(draftText, withSeconds);
         if (!parsed) {
-          setDraftText(formatTimeValueToDisplay(committedValue, withSeconds));
+          setDraftText(formatTimeValueToDisplay(resolvedValue, withSeconds));
         }
       }
       onBlur?.(e);
@@ -175,12 +175,12 @@ export const TimeInput = forwardRef<HTMLInputElement, TimeInputProps>(
             ref={ref}
             type={"hidden"}
             name={name}
-            value={committedValue ?? ""}
+            value={resolvedValue ?? ""}
           />
           <TimePickerTrigger
             modalKey={modalKey}
             title={resolvedTitle}
-            value={committedValue}
+            value={resolvedValue}
             onValueChange={(nextVal) => {
               commitValue(nextVal);
               setDraftText(formatTimeValueToDisplay(nextVal, withSeconds));
@@ -202,7 +202,7 @@ export const TimeInput = forwardRef<HTMLInputElement, TimeInputProps>(
           ref={ref}
           type={"hidden"}
           name={name}
-          value={committedValue ?? ""}
+          value={resolvedValue ?? ""}
         />
 
         <InputGroup
@@ -210,7 +210,7 @@ export const TimeInput = forwardRef<HTMLInputElement, TimeInputProps>(
             <TimePickerTrigger
               modalKey={modalKey}
               title={resolvedTitle}
-              value={committedValue}
+              value={resolvedValue}
               onValueChange={(nextVal) => {
                 commitValue(nextVal);
                 setDraftText(formatTimeValueToDisplay(nextVal, withSeconds));
