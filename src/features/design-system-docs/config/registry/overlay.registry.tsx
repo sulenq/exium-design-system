@@ -3,6 +3,7 @@ import { Center } from "@/design-system/components/layout/center/center";
 import { useState } from "react";
 import { ActionBar } from "@/design-system/components/overlay/action-bar/action-bar";
 import { CursorTooltip } from "@/design-system/components/overlay/cursor-tooltip/cursor-tooltip";
+import { SettingsTrigger } from "@/features/settings/components/settings";
 import { Button } from "@/design-system/components/button/button/button";
 import { VStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
@@ -756,6 +757,29 @@ export const OVERLAY_DOCS: Record<string, ComponentDocSpec> = {
           </VStack>
         </Center>
       </CursorTooltip>
+    ),
+  },
+
+  overlay_with_navs: {
+    key: "overlay_with_navs",
+    title: "Overlay with Navs",
+    category: "Overlay",
+    description:
+      "Contoh overlay container (Modal adaptif) dengan navigasi internal (sidebar navs di desktop, drill-down/drawer navs di mobile) menggunakan SettingsTrigger.",
+    importPath:
+      'import { SettingsTrigger } from "@/features/settings/components/settings";',
+    component: SettingsTrigger,
+    defaultProps: {
+      modalKey: "docs-overlay-with-navs",
+    },
+    propsSpec: [],
+    generateCode: () => `<SettingsTrigger modalKey={"docs-overlay-with-navs"}>
+  <Button variant={"outline"}>{"Buka Overlay with Navs"}</Button>
+</SettingsTrigger>`,
+    renderPlayground: () => (
+      <SettingsTrigger modalKey={"docs-overlay-with-navs"} w={"fit"}>
+        <Button variant={"outline"}>{"Buka Overlay with Navs"}</Button>
+      </SettingsTrigger>
     ),
   },
 };

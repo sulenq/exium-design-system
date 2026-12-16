@@ -230,6 +230,7 @@ export const DS_NAV_GROUPS_LIST: NavGroup<DsNavKey>[] = [
           { key: "drawer" },
           { key: "menu" },
           { key: "modal" },
+          { key: "overlay_with_navs" },
           { key: "popover" },
           { key: "toggle_tip" },
           { key: "tooltip" },
