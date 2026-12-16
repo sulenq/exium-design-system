@@ -348,9 +348,17 @@ export const DS_NAVS_MAP = {
     icon: ClockIcon,
     title: "ScheduleCalendar",
   },
-  floorplan_builder: {
+  cat_floorplan: {
     icon: BlueprintIcon,
     title: "Floorplan",
+  },
+  floorplan_builder: {
+    icon: BlueprintIcon,
+    title: "Floorplan Builder",
+  },
+  floorplan_viewer: {
+    icon: BlueprintIcon,
+    title: "Floorplan View Only",
   },
   file_item: {
     icon: FileIcon,

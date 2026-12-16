@@ -4,6 +4,7 @@ import { BRANDING_DOCS } from "@/features/design-system-docs/config/registry/bra
 import { BUTTONS_DOCS } from "@/features/design-system-docs/config/registry/buttons.registry";
 import { CHART_DOCS } from "@/features/design-system-docs/config/registry/chart.registry";
 import { DATA_DISPLAY_DOCS } from "@/features/design-system-docs/config/registry/data-display.registry";
+import { FLOORPLAN_DOCS } from "@/features/design-system-docs/config/registry/floorplan.registry";
 import { DISCLOSURE_DOCS } from "@/features/design-system-docs/config/registry/disclosure.registry";
 import { FEEDBACK_DOCS } from "@/features/design-system-docs/config/registry/feedback.registry";
 import { ICONS_DOCS } from "@/features/design-system-docs/config/registry/icons.registry";
@@ -26,6 +27,7 @@ export const COMPONENTS_REGISTRY: Record<
   buttons: BUTTONS_DOCS,
   chart: CHART_DOCS,
   data_display: DATA_DISPLAY_DOCS,
+  floorplan: FLOORPLAN_DOCS,
   disclosure: DISCLOSURE_DOCS,
   feedback: FEEDBACK_DOCS,
   icons: ICONS_DOCS,
