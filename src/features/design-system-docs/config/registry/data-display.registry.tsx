@@ -2289,9 +2289,9 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
             {
               id: "stair-a916de08",
               shape: "stair",
-              x1: -6,
+              x1: -6.5,
               z1: -6,
-              x2: -6,
+              x2: -6.5,
               z2: -0.5,
               width: 1,
               elevationStart: 3,
