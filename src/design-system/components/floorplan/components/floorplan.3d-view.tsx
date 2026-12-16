@@ -169,6 +169,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     focusRequest = null,
     initialCameraState = null,
     onCameraStateChange,
+    wallVisibility: controlledWallVisibility,
+    onWallVisibilityChange,
   } = props;
 
   // Stores & Hooks
@@ -225,9 +227,16 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
   const [isCameraMoved, setIsCameraMoved] = useState(() =>
     Boolean(initialCameraState?.isCameraMoved),
   );
-  const [wallVisibility, setWallVisibility] = useState<
+  const [internalWallVisibility, setInternalWallVisibility] = useState<
     "full" | "transparent" | "none"
   >("full");
+  const wallVisibility = controlledWallVisibility ?? internalWallVisibility;
+  const setWallVisibility = (next: "full" | "transparent" | "none") => {
+    if (controlledWallVisibility === undefined) {
+      setInternalWallVisibility(next);
+    }
+    onWallVisibilityChange?.(next);
+  };
   const wallOpacity =
     wallVisibility === "full" ? 1 : wallVisibility === "transparent" ? 0.35 : 0;
   const [webglError] = useState(() => {

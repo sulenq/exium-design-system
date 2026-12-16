@@ -18,6 +18,7 @@ import type {
   FloorplanLabelFocusRequest,
   FloorplanObjectTemplate,
   FloorplanViewMode,
+  FloorplanWallVisibility,
   PlacedFloorplanObject,
   SelectedStructureItem,
   SnapSurfaceResult,
@@ -120,6 +121,8 @@ export const FloorplanContextProvider = (
     rotationDeg: 0,
   });
   const [camera3D, setCamera3D] = useState<Floorplan3DCameraState | null>(null);
+  const [wallVisibility, setWallVisibility] =
+    useState<FloorplanWallVisibility>("full");
 
   // Derived Values
   const rawFloors = useMemo(
@@ -817,6 +820,8 @@ export const FloorplanContextProvider = (
     setCamera2D: handleCamera2DChange,
     camera3D,
     setCamera3D: handleCamera3DChange,
+    wallVisibility,
+    setWallVisibility,
   };
 
   return (
