@@ -664,6 +664,42 @@ export type FloorplanContextValue = {
   setWallVisibility: (next: FloorplanWallVisibility) => void;
 };
 
+export type FloorplanActionsContextValue = Pick<
+  FloorplanContextValue,
+  | "setViewMode"
+  | "setPaletteTab"
+  | "setActiveTool"
+  | "setActivePlacementType"
+  | "setIsHammerMode"
+  | "setIsEyedropperMode"
+  | "setEyedropperBlockTemplate"
+  | "setEyedropperOpeningWidth"
+  | "setIsMoveBuildingMode"
+  | "setShowLabels"
+  | "setSelectedStructure"
+  | "setNorthAngleDeg"
+  | "toggleFullscreen"
+  | "selectFloor"
+  | "selectObject"
+  | "undo"
+  | "redo"
+  | "handleMoveBuilding"
+  | "handleFloorChange"
+  | "handlePlaceObject2D"
+  | "handlePlaceObject3D"
+  | "handleMoveObject2D"
+  | "handleMoveObject3D"
+  | "handleRotateObject"
+  | "handleUpdateObjectElevation"
+  | "handleDuplicateObject"
+  | "handleDeleteObject"
+  | "handleBulldozeFloor"
+  | "toggleViewOnly"
+  | "setCamera2D"
+  | "setCamera3D"
+  | "setWallVisibility"
+>;
+
 export type FloorplanFloorManagerItemProps = {
   floor: FloorPlanData;
   index: number;
