@@ -589,8 +589,8 @@ export const FloorplanContextProvider = (
   const default3DDist = useMemo(() => {
     const tanHalfV = Math.tan((20 * Math.PI) / 180);
     return Math.max(
-      24,
-      (((lotSize.depth / 2) * 0.68 + 1.8) * 1.16) / tanHalfV,
+      32,
+      (((lotSize.depth / 2) * 0.68 + 1.8) * 1.45) / tanHalfV,
     );
   }, [lotSize.depth]);
 
@@ -607,7 +607,7 @@ export const FloorplanContextProvider = (
     }
     setCamera3D((prev3D) => {
       const baseDist = prev3D?.defaultDist ?? default3DDist;
-      const maxDist = Math.max(72, baseDist * 2.4);
+      const maxDist = Math.max(96, baseDist * 2.8);
       const nextDist = Math.max(
         5,
         Math.min(maxDist, baseDist / Math.max(next2D.zoom, 0.25)),
@@ -657,7 +657,7 @@ export const FloorplanContextProvider = (
     const dist = Math.hypot(dx, dy, dz) || next3D.defaultDist;
     const horiz = Math.hypot(dx, dz);
     const zoom = Math.max(
-      0.5,
+      0.25,
       Math.min(
         4,
         Number((next3D.defaultDist / Math.max(dist, 0.5)).toFixed(2)),

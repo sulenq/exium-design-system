@@ -122,14 +122,14 @@ function computeDefaultCameraOffsets(
   const fovHalfRad = (20 * Math.PI) / 180;
   const tanHalfV = Math.tan(fovHalfRad);
   const tanHalfH = tanHalfV * Math.max(0.5, aspect);
-  const distForW = ((lotWidth / 2) * 1.16) / tanHalfH;
-  const distForD = (((lotDepth / 2) * 0.68 + 1.8) * 1.16) / tanHalfV;
-  const dist = Math.max(24, distForW, distForD);
+  const distForW = ((lotWidth / 2) * 1.45) / tanHalfH;
+  const distForD = (((lotDepth / 2) * 0.68 + 1.8) * 1.45) / tanHalfV;
+  const dist = Math.max(32, distForW, distForD);
   return {
     dist,
     yOffset: dist * 0.633,
     zOffset: dist * 0.774,
-    maxDistance: Math.max(72, dist * 2.4),
+    maxDistance: Math.max(96, dist * 2.8),
   };
 }
 
