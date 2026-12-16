@@ -1643,28 +1643,6 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
               z2: -9,
             },
             {
-              id: "wall-43ed0847",
-              kind: "wall",
-              x1: -2,
-              z1: 8,
-              x2: 7,
-              z2: 8,
-              openings: [
-                {
-                  id: "door-dbb8af6f",
-                  kind: "door",
-                  offsetRatio: 0.611,
-                  width: 1,
-                },
-                {
-                  id: "door-34a01336",
-                  kind: "door",
-                  offsetRatio: 0.5,
-                  width: 1,
-                },
-              ],
-            },
-            {
               id: "wall-4e1ec921",
               kind: "wall",
               x1: 0,
@@ -1705,28 +1683,6 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
               ],
             },
             {
-              id: "wall-06c85396",
-              kind: "wall",
-              x1: -7,
-              z1: 8,
-              x2: -2,
-              z2: 8,
-              openings: [
-                {
-                  id: "door-d8163ca6",
-                  kind: "door",
-                  offsetRatio: 0.3,
-                  width: 1,
-                },
-                {
-                  id: "door-b756f334",
-                  kind: "door",
-                  offsetRatio: 0.5,
-                  width: 1,
-                },
-              ],
-            },
-            {
               id: "wall-1598c493",
               kind: "wall",
               x1: 0,
@@ -1757,6 +1713,40 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
               z1: -7,
               x2: 0,
               z2: -2,
+            },
+            {
+              id: "glass-wall-4322d80d",
+              kind: "glass-wall",
+              x1: -7,
+              z1: 8,
+              x2: 7,
+              z2: 8,
+              openings: [
+                {
+                  id: "door-42771fc8",
+                  kind: "door",
+                  offsetRatio: 0.714,
+                  width: 1,
+                },
+                {
+                  id: "door-a5d605f2",
+                  kind: "door",
+                  offsetRatio: 0.643,
+                  width: 1,
+                },
+                {
+                  id: "door-99bc2ec7",
+                  kind: "door",
+                  offsetRatio: 0.214,
+                  width: 1,
+                },
+                {
+                  id: "door-221b500a",
+                  kind: "door",
+                  offsetRatio: 0.143,
+                  width: 1,
+                },
+              ],
             },
           ],
           stairs: [
@@ -2299,9 +2289,9 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
             {
               id: "stair-a916de08",
               shape: "stair",
-              x1: -6.5,
+              x1: -6,
               z1: -6,
-              x2: -6.5,
+              x2: -6,
               z2: -0.5,
               width: 1,
               elevationStart: 3,
