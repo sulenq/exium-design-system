@@ -87,7 +87,6 @@ export const DS_NAV_GROUPS_LIST: NavGroup<DsNavKey>[] = [
           { key: "countdown" },
           { key: "data_table" },
           { key: "file_item" },
-          { key: "floorplan_builder" },
           { key: "masked_text" },
           { key: "stat_grid" },
           { key: "timeline" },
@@ -188,6 +187,13 @@ export const DS_NAV_GROUPS_LIST: NavGroup<DsNavKey>[] = [
           { key: "map" },
           { key: "map_draw_controls" },
           { key: "map_feature_info_panel" },
+        ],
+      },
+      {
+        key: "cat_floorplan",
+        children: [
+          { key: "floorplan_builder" },
+          { key: "floorplan_viewer" },
         ],
       },
       {
