@@ -713,6 +713,14 @@ export const FloorplanContextProvider = (
     });
   };
 
+  useEffect(() => {
+    if (!focusRequest) return;
+    const timeoutId = window.setTimeout(() => {
+      setFocusRequest(null);
+    }, 2500);
+    return () => window.clearTimeout(timeoutId);
+  }, [focusRequest]);
+
   const actionsValue = useMemo(
     () => ({
       setViewMode,
