@@ -4,7 +4,10 @@ import {
   DEFAULT_DOOR_WIDTH,
   DEFAULT_GRID_SNAP_STEP,
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
-import { FloorplanContext } from "@/design-system/components/floorplan/contexts/floorplan.context";
+import {
+  FloorplanActionsContext,
+  FloorplanContext,
+} from "@/design-system/components/floorplan/contexts/floorplan.context";
 import { DEFAULT_FLOORPLAN_OBJECT_CATALOG } from "@/design-system/components/floorplan/registries/floorplan.object-ssot.registry";
 import type {
   FloorDecorativeBlock2D,
@@ -710,6 +713,45 @@ export const FloorplanContextProvider = (
     });
   };
 
+  const actionsValue = useMemo(
+    () => ({
+      setViewMode,
+      setPaletteTab: handleSetPaletteTab,
+      setActiveTool: handleSetActiveTool,
+      setActivePlacementType: handleSetActivePlacementType,
+      setIsHammerMode: handleSetIsHammerMode,
+      setIsEyedropperMode,
+      setEyedropperBlockTemplate,
+      setEyedropperOpeningWidth,
+      setIsMoveBuildingMode: handleSetIsMoveBuildingMode,
+      setShowLabels,
+      setSelectedStructure,
+      setNorthAngleDeg,
+      toggleFullscreen,
+      selectFloor,
+      selectObject,
+      undo,
+      redo,
+      handleMoveBuilding,
+      handleFloorChange,
+      handlePlaceObject2D,
+      handlePlaceObject3D,
+      handleMoveObject2D,
+      handleMoveObject3D,
+      handleRotateObject,
+      handleUpdateObjectElevation,
+      handleDuplicateObject,
+      handleDeleteObject,
+      handleBulldozeFloor,
+      toggleViewOnly,
+      setCamera2D: handleCamera2DChange,
+      setCamera3D: handleCamera3DChange,
+      setWallVisibility,
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+
   if (!activeFloor) {
     return (
       <Box
@@ -825,9 +867,11 @@ export const FloorplanContextProvider = (
   };
 
   return (
-    <FloorplanContext.Provider value={value}>
-      {children}
-    </FloorplanContext.Provider>
+    <FloorplanActionsContext.Provider value={actionsValue}>
+      <FloorplanContext.Provider value={value}>
+        {children}
+      </FloorplanContext.Provider>
+    </FloorplanActionsContext.Provider>
   );
 };
 

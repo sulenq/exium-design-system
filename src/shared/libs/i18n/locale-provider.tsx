@@ -3,6 +3,7 @@
 import {
   createContext,
   useContext,
+  useMemo,
   useState,
   useCallback,
   type ReactNode,
@@ -24,8 +25,10 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     setLocaleState(newLocale);
   }, []);
 
+  const value = useMemo(() => ({ locale, setLocale }), [locale, setLocale]);
+
   return (
-    <LocaleContext.Provider value={{ locale, setLocale }}>
+    <LocaleContext.Provider value={value}>
       <div id={"locale-provider"} key={locale}>
         {children}
       </div>
