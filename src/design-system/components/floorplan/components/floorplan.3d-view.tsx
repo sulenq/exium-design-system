@@ -2615,16 +2615,10 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
   }, [
     activeTool,
     activeFloor?.id,
+    activePlacementType,
     editableStructure,
     isHammerMode,
     isEyedropperMode,
-    eyedropperBlockTemplate,
-    eyedropperOpeningWidth,
-    setIsEyedropperMode,
-    setActiveTool,
-    setActivePlacementType,
-    setEyedropperBlockTemplate,
-    setEyedropperOpeningWidth,
     isMoveBuildingMode,
   ]);
 
