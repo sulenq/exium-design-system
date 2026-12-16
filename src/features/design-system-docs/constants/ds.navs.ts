@@ -674,6 +674,10 @@ export const DS_NAVS_MAP = {
     icon: ArrowsOutIcon,
     title: "Modal (Adaptive)",
   },
+  overlay_with_navs: {
+    icon: ArrowsOutIcon,
+    title: "Overlay with Navs",
+  },
   dialog: {
     icon: ArrowsOutIcon,
     title: "Dialog Modal",
