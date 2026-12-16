@@ -657,3 +657,13 @@ export type FloorplanContextValue = {
   camera3D: Floorplan3DCameraState | null;
   setCamera3D: (next: Floorplan3DCameraState | null) => void;
 };
+
+export type FloorplanFloorManagerItemProps = {
+  floor: FloorPlanData;
+  index: number;
+  canDelete: boolean;
+  isDragDisabled: boolean;
+  onRename: (id: string, name: string) => void;
+  onDelete: (id: string) => void;
+  onReorder: (sourceIndex: number, targetIndex: number) => void;
+};

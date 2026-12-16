@@ -1,15 +1,21 @@
 // src/design-system/components/input/string-array-input/string-array-input.tsx
 
-import { Button, IconButton } from "@/design-system/components/button/button/button";
+import {
+  Button,
+  IconButton,
+} from "@/design-system/components/button/button/button";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
-import type { StringArrayInputProps } from "@/design-system/components/input/string-array-input/string-array-input.type";
 import { FieldContext } from "@/design-system/components/input/context/field.context";
 import { Input } from "@/design-system/components/input/input/input";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import type { StringArrayInputProps } from "@/design-system/components/input/string-array-input/string-array-input.type";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { P } from "@/design-system/components/typography/p/p";
-import { isEmptyArray } from "@/shared/utils/data/array";
-import { PlusIcon, XIcon } from "@phosphor-icons/react";
 import { t } from "@/shared/libs/i18n";
+import { isEmptyArray } from "@/shared/utils/data/array";
+import { PlusIcon, TrashIcon } from "@phosphor-icons/react";
 
 export const StringArrayInput = (props: StringArrayInputProps) => {
   // Props
@@ -76,9 +82,10 @@ export const StringArrayInput = (props: StringArrayInputProps) => {
                   aria-label={`Hapus item ke-${index + 1}`}
                   variant={"outline"}
                   color={"fg.muted"}
+                  tooltip={t["action.remove"]()}
                   onClick={() => handleRemoveItem(index)}
                 >
-                  <AppIcon icon={XIcon} />
+                  <AppIcon icon={TrashIcon} />
                 </IconButton>
               </HStack>
             ))}
