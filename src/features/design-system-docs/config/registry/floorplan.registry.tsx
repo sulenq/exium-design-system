@@ -8,54 +8,7 @@ import type {
 import { Box } from "@/design-system/components/layout/box/box";
 import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-docs-spec.type";
 
-export const FLOORPLAN_DOCS: Record<string, ComponentDocSpec> = {
-  floorplan_builder: {
-    key: "floorplan_builder",
-    title: "Floorplan Builder",
-    category: "Floorplan",
-    description:
-      "Builder denah 2D (tembok, pintu, jendela, fence, tangga) dan penataan object 3D bergaya Sims-lite dengan wall cutaway, auto-face, cluster stack 2D, legenda, toggle View Only, dan cetak A4 per lantai.",
-    importPath:
-      'import { Floorplan } from "@/design-system/components/floorplan/components/floorplan";',
-    component: Floorplan,
-    defaultProps: {
-      readOnly: false,
-      canEditStructure: true,
-      canEditObjects: true,
-      gridSnapStep: 0.25,
-    },
-    propsSpec: [
-      {
-        name: "readOnly",
-        type: "boolean",
-        defaultValue: false,
-        description: "Kunci seluruh builder ke mode View Only.",
-        controlKind: "boolean",
-      },
-      {
-        name: "canEditStructure",
-        type: "boolean",
-        defaultValue: true,
-        description: "Izinkan edit struktur ruang di mode 2D.",
-        controlKind: "boolean",
-      },
-      {
-        name: "canEditObjects",
-        type: "boolean",
-        defaultValue: true,
-        description: "Izinkan taruh, geser, dan hapus object.",
-        controlKind: "boolean",
-      },
-    ],
-    generateCode: (props) => `<Floorplan
-  defaultFloors={SAMPLE_FLOORS}
-  defaultObjects={SAMPLE_OBJECTS}
-  readOnly={${Boolean(props.readOnly)}}
-  canEditStructure={${props.canEditStructure !== false}}
-  canEditObjects={${props.canEditObjects !== false}}
-/>`,
-    renderPlayground: (props) => {
-      const sampleFloors: FloorPlanData[] = [
+const SAMPLE_FLOORS: FloorPlanData[] = [
         {
           id: "fl-1",
           name: "Bar & Alva Sales Station",
@@ -1533,20 +1486,58 @@ export const FLOORPLAN_DOCS: Record<string, ComponentDocSpec> = {
         },
       ];
 
-      const sampleObjects: PlacedFloorplanObject[] = [];
+const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [];
 
+export const FLOORPLAN_DOCS: Record<string, ComponentDocSpec> = {
+  floorplan_builder: {
+    key: "floorplan_builder",
+    title: "Floorplan Builder",
+    category: "Floorplan",
+    description:
+      "Builder denah 2D (tembok, pintu, jendela, fence, tangga) dan penataan object 3D bergaya Sims-lite dengan wall cutaway, auto-face, cluster stack 2D, legenda, toggle View Only, dan cetak A4 per lantai.",
+    importPath:
+      'import { Floorplan } from "@/design-system/components/floorplan/components/floorplan";',
+    component: Floorplan,
+    defaultProps: {
+      canEditStructure: true,
+      canEditObjects: true,
+      gridSnapStep: 0.25,
+    },
+    propsSpec: [
+      {
+        name: "canEditStructure",
+        type: "boolean",
+        defaultValue: true,
+        description: "Izinkan edit struktur ruang di mode 2D.",
+        controlKind: "boolean",
+      },
+      {
+        name: "canEditObjects",
+        type: "boolean",
+        defaultValue: true,
+        description: "Izinkan taruh, geser, dan hapus object.",
+        controlKind: "boolean",
+      },
+    ],
+    generateCode: (props) => `<Floorplan
+  defaultFloors={SAMPLE_FLOORS}
+  defaultObjects={SAMPLE_OBJECTS}
+  canEditStructure={${props.canEditStructure !== false}}
+  canEditObjects={${props.canEditObjects !== false}}
+/>`,
+    renderPlayground: (props) => {
       return (
         <Box w={"full"}>
           <Floorplan
-            defaultFloors={sampleFloors}
-            defaultObjects={sampleObjects}
+            defaultFloors={SAMPLE_FLOORS}
+            defaultObjects={SAMPLE_OBJECTS}
             onFloorsChange={(nextFloors) =>
               console.log("[Floorplan] floors:", nextFloors)
             }
             onObjectsChange={(nextObjects) =>
               console.log("[Floorplan] objects:", nextObjects)
             }
-            readOnly={Boolean(props.readOnly)}
+            readOnly={false}
             canEditStructure={props.canEditStructure !== false}
             canEditObjects={props.canEditObjects !== false}
             height={"600px"}
@@ -1567,16 +1558,8 @@ export const FLOORPLAN_DOCS: Record<string, ComponentDocSpec> = {
     component: Floorplan,
     defaultProps: {
       defaultViewMode: "2d",
-      readOnly: true,
     },
     propsSpec: [
-      {
-        name: "readOnly",
-        type: "boolean",
-        defaultValue: true,
-        description: "Mengunci seluruh floorplan ke mode View Only.",
-        controlKind: "boolean",
-      },
       {
         name: "defaultViewMode",
         type: "\"2d\" | \"3d\"",
@@ -1590,48 +1573,16 @@ export const FLOORPLAN_DOCS: Record<string, ComponentDocSpec> = {
   defaultFloors={SAMPLE_FLOORS}
   defaultObjects={SAMPLE_OBJECTS}
   defaultViewMode={"${props.defaultViewMode === "3d" ? "3d" : "2d"}"}
-  readOnly={${props.readOnly !== false}}
+  readOnly={true}
 />`,
     renderPlayground: (props) => {
-      const sampleFloors: FloorPlanData[] = [
-        {
-          id: "fl-view-1",
-          name: "Lantai 1",
-          level: 1,
-          elevationY: 0,
-          width: 16,
-          depth: 12,
-          segments: [
-            { id: "w-1", kind: "wall", x1: -6, z1: -4, x2: 6, z2: -4 },
-            { id: "w-2", kind: "wall", x1: 6, z1: -4, x2: 6, z2: 4 },
-            { id: "w-3", kind: "wall", x1: 6, z1: 4, x2: -6, z2: 4 },
-            { id: "w-4", kind: "wall", x1: -6, z1: 4, x2: -6, z2: -4 },
-          ],
-          labels: [
-            { id: "lbl-1", text: "Lobby", x: 0, z: 0 },
-          ],
-        },
-      ];
-      const sampleObjects: PlacedFloorplanObject[] = [
-        {
-          id: "obj-view-1",
-          floorId: "fl-view-1",
-          type: "APAR",
-          label: "APAR-01",
-          x: -4,
-          y: 0,
-          z: -2,
-          status: "normal",
-        },
-      ];
-
       return (
         <Box w={"full"}>
           <Floorplan
-            defaultFloors={sampleFloors}
-            defaultObjects={sampleObjects}
+            defaultFloors={SAMPLE_FLOORS}
+            defaultObjects={SAMPLE_OBJECTS}
             defaultViewMode={props.defaultViewMode === "3d" ? "3d" : "2d"}
-            readOnly={props.readOnly !== false}
+            readOnly={true}
             height={"600px"}
           />
         </Box>
