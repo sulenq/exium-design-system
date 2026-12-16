@@ -344,6 +344,8 @@ export type Floorplan2DViewProps = {
   onCameraStateChange?: (next: Floorplan2DCameraState) => void;
 };
 
+export type FloorplanWallVisibility = "full" | "transparent" | "none";
+
 export type Floorplan3DViewProps = {
   floors: FloorPlanData[];
   activeFloorId: string;
@@ -383,6 +385,8 @@ export type Floorplan3DViewProps = {
   focusRequest?: FloorplanLabelFocusRequest | null;
   initialCameraState?: Floorplan3DCameraState | null;
   onCameraStateChange?: (next: Floorplan3DCameraState | null) => void;
+  wallVisibility?: FloorplanWallVisibility;
+  onWallVisibilityChange?: (next: FloorplanWallVisibility) => void;
 };
 
 export type FloorplanPaletteProps = {
@@ -656,6 +660,8 @@ export type FloorplanContextValue = {
   setCamera2D: (next: Floorplan2DCameraState) => void;
   camera3D: Floorplan3DCameraState | null;
   setCamera3D: (next: Floorplan3DCameraState | null) => void;
+  wallVisibility: FloorplanWallVisibility;
+  setWallVisibility: (next: FloorplanWallVisibility) => void;
 };
 
 export type FloorplanFloorManagerItemProps = {
