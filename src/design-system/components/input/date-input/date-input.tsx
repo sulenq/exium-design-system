@@ -102,19 +102,19 @@ export const DateInput = memo(
 
     // States
     const isControlled = controlledValue !== undefined;
-    const [uncontrolledValue, setUncontrolledValue] = useState<DateValue>(
+    const [internalValue, setInternalValue] = useState<DateValue>(
       defaultValue ?? null,
     );
-    const committedValue = isControlled ? controlledValue : uncontrolledValue;
+    const resolvedValue = isControlled ? controlledValue : internalValue;
 
     const [draftText, setDraftText] = useState<string>(() =>
-      formatIsoToDisplayDate(committedValue, inputFormat),
+      formatIsoToDisplayDate(resolvedValue, inputFormat),
     );
     const [prevCommitted, setPrevCommitted] =
-      useState<DateValue>(committedValue);
-    if (committedValue !== prevCommitted) {
-      setPrevCommitted(committedValue);
-      setDraftText(formatIsoToDisplayDate(committedValue, inputFormat));
+      useState<DateValue>(resolvedValue);
+    if (resolvedValue !== prevCommitted) {
+      setPrevCommitted(resolvedValue);
+      setDraftText(formatIsoToDisplayDate(resolvedValue, inputFormat));
     }
 
     // Derived Values
@@ -123,7 +123,7 @@ export const DateInput = memo(
     // Handlers
     function commitValue(nextVal: DateValue) {
       if (!isControlled) {
-        setUncontrolledValue(nextVal);
+        setInternalValue(nextVal);
       }
       onValueChange?.(nextVal);
       if (onChange) {
@@ -178,7 +178,7 @@ export const DateInput = memo(
       if (draftText) {
         const cd = parseDisplayToCalendarDate(draftText, inputFormat);
         if (!cd) {
-          setDraftText(formatIsoToDisplayDate(committedValue, inputFormat));
+          setDraftText(formatIsoToDisplayDate(resolvedValue, inputFormat));
         }
       }
       onBlur?.(e);
@@ -190,7 +190,7 @@ export const DateInput = memo(
           type={"hidden"}
           name={name}
           ref={ref}
-          value={committedValue || ""}
+          value={resolvedValue || ""}
         />
 
         <InputGroup
@@ -199,7 +199,7 @@ export const DateInput = memo(
               <DatePickerTrigger
                 modalKey={modalKey}
                 datePickerSubtitle={datePickerSubtitle}
-                value={committedValue}
+                value={resolvedValue}
                 onValueChange={(nextVal) => {
                   commitValue(nextVal);
                   setDraftText(formatIsoToDisplayDate(nextVal, inputFormat));

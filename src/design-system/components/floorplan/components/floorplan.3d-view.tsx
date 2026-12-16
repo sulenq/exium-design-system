@@ -230,7 +230,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
   const [internalWallVisibility, setInternalWallVisibility] = useState<
     "full" | "transparent" | "none"
   >("full");
-  const wallVisibility = controlledWallVisibility ?? internalWallVisibility;
+  const resolvedWallVisibility =
+    controlledWallVisibility ?? internalWallVisibility;
   const setWallVisibility = (next: "full" | "transparent" | "none") => {
     if (controlledWallVisibility === undefined) {
       setInternalWallVisibility(next);
@@ -238,7 +239,11 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     onWallVisibilityChange?.(next);
   };
   const wallOpacity =
-    wallVisibility === "full" ? 1 : wallVisibility === "transparent" ? 0.35 : 0;
+    resolvedWallVisibility === "full"
+      ? 1
+      : resolvedWallVisibility === "transparent"
+        ? 0.35
+        : 0;
   const [webglError] = useState(() => {
     try {
       const canvas = document.createElement("canvas");
@@ -3065,7 +3070,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               leftIcon: MinusSquareIcon,
             },
           ]}
-          value={wallVisibility}
+          value={resolvedWallVisibility}
           pointerEvents={"auto"}
           onValueChange={(e) => {
             if (e.value) {

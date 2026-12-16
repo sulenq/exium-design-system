@@ -88,7 +88,7 @@ export default function SelectInput(props: SelectProps) {
   // States (Controlled & Uncontrolled support)
   const [internalValue, setInternalValue] = useState<string>(defaultValue);
   const isControlled = controlledValue !== undefined;
-  const currentValue = isControlled ? controlledValue : internalValue;
+  const resolvedValue = isControlled ? controlledValue : internalValue;
 
   // Derived Values
   const focusSelectOptions: FocusSelectOption[] = useMemo(() => {
@@ -102,8 +102,8 @@ export default function SelectInput(props: SelectProps) {
   }, [options]);
 
   const selectedOption = useMemo(() => {
-    return options.find((opt) => String(opt.value) === String(currentValue));
-  }, [options, currentValue]);
+    return options.find((opt) => String(opt.value) === String(resolvedValue));
+  }, [options, resolvedValue]);
 
   const collection = useMemo(
     () =>
@@ -124,7 +124,7 @@ export default function SelectInput(props: SelectProps) {
         title={title ?? placeholder}
         placeholder={placeholder}
         options={focusSelectOptions}
-        value={currentValue}
+        value={resolvedValue}
         defaultValue={defaultValue}
         onValueChange={(val) => {
           if (!isControlled) {
@@ -191,13 +191,13 @@ export default function SelectInput(props: SelectProps) {
     return <>{target}</>;
   };
 
-  const hasValue = Boolean(currentValue);
+  const hasValue = Boolean(resolvedValue);
 
   const renderTriggerContent = () => {
     if (typeof customTrigger === "function") {
       return customTrigger({
         selectedOption,
-        value: currentValue,
+        value: resolvedValue,
         placeholder,
         disabled,
         clearable,
@@ -281,7 +281,7 @@ export default function SelectInput(props: SelectProps) {
     <ChakraSelect.Root
       collection={collection}
       size={size}
-      value={currentValue ? [currentValue] : []}
+      value={resolvedValue ? [resolvedValue] : []}
       colorPalette={"neutral"}
       disabled={disabled}
       ids={{
@@ -329,7 +329,7 @@ export default function SelectInput(props: SelectProps) {
               : undefined
           }
           data-manual-float={"true"}
-          data-floated={currentValue ? "true" : undefined}
+          data-floated={resolvedValue ? "true" : undefined}
         >
           {isFloatingField && floatingLabel && (
             <FloatingLabel label={floatingLabel} optional={isOptional} />

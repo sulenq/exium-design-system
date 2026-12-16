@@ -19,17 +19,17 @@ export function useDataViewSelection(
 
   // Resolved selected items — controlled takes priority
   const isControlled = controlledSelectedItems !== undefined;
-  const selectedItems = isControlled
+  const resolvedSelectedItems = isControlled
     ? controlledSelectedItems
     : internalSelectedItems;
-  const isAllItemsSelected = isControlled
-    ? selectedItems.length === formattedListItems.length &&
+  const resolvedIsAllItemsSelected = isControlled
+    ? resolvedSelectedItems.length === formattedListItems.length &&
       formattedListItems.length > 0
     : internalIsAllItemsSelected;
 
   const selectedItemIds = useMemo(
-    () => selectedItems.map((i) => i.id),
-    [selectedItems],
+    () => resolvedSelectedItems.map((i) => i.id),
+    [resolvedSelectedItems],
   );
 
   function selectAllItems(isChecked: boolean) {
@@ -79,10 +79,10 @@ export function useDataViewSelection(
       );
     } else {
       // Controlled — compute next without setState
-      const isSelected = selectedItems.some((s) => s.id === item.id);
+      const isSelected = resolvedSelectedItems.some((s) => s.id === item.id);
       nextSelectedItems = isSelected
-        ? selectedItems.filter((s) => s.id !== item.id)
-        : [...selectedItems, item];
+        ? resolvedSelectedItems.filter((s) => s.id !== item.id)
+        : [...resolvedSelectedItems, item];
     }
 
     onSelectedItemChange?.({
@@ -92,9 +92,9 @@ export function useDataViewSelection(
   }
 
   return {
-    isAllItemsSelected,
+    isAllItemsSelected: resolvedIsAllItemsSelected,
     selectedItemIds,
-    selectedItems,
+    selectedItems: resolvedSelectedItems,
     selectAllItems,
     clearSelectedItems,
     toggleItemSelection,

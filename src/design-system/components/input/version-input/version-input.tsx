@@ -205,20 +205,20 @@ export const VersionInput = memo(
       () => defaultValue ?? "1.0.0",
     );
 
-    const activeValue = isControlled ? (controlledValue ?? "") : internalValue;
+    const resolvedValue = isControlled ? (controlledValue ?? "") : internalValue;
 
     const [fields, setFields] = useState<VersionFieldValues>(() =>
-      parseVersionToFields(activeValue),
+      parseVersionToFields(resolvedValue),
     );
 
     // Refs
     const fieldsRef = useRef<VersionFieldValues>(fields);
     fieldsRef.current = fields;
 
-    const prevActiveValueRef = useRef<string>(activeValue);
-    if (prevActiveValueRef.current !== activeValue) {
-      prevActiveValueRef.current = activeValue;
-      const parsed = parseVersionToFields(activeValue);
+    const prevActiveValueRef = useRef<string>(resolvedValue);
+    if (prevActiveValueRef.current !== resolvedValue) {
+      prevActiveValueRef.current = resolvedValue;
+      const parsed = parseVersionToFields(resolvedValue);
       fieldsRef.current = parsed;
       setFields(parsed);
     }
