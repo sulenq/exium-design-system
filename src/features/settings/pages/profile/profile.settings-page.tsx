@@ -125,107 +125,107 @@ const PersonalInformationSection = () => {
       </P>
 
       <Container.Body p={4}>
-          <VStack
-            as={"form"}
-            gap={4}
-            w={"full"}
-            onSubmit={form.handleSubmit(onSubmit)}
-          >
-            <Fieldset w={"full"} gap={4}>
-              <Field label={t["settings.profile.avatar.label"]()}>
-                <HStack gap={4} align={"center"} w={"full"}>
-                  <Avatar
-                    size={"xl"}
-                    name={watchedName}
-                    src={avatarPreviewUrl}
+        <VStack
+          as={"form"}
+          gap={4}
+          w={"full"}
+          onSubmit={form.handleSubmit(onSubmit)}
+        >
+          <Fieldset w={"full"} gap={4}>
+            <Field label={t["settings.profile.avatar.label"]()}>
+              <HStack gap={4} align={"center"} w={"full"}>
+                <Avatar
+                  size={"2xl"}
+                  name={watchedName}
+                  src={avatarPreviewUrl}
+                />
+
+                <VStack gap={1.5}>
+                  <input
+                    ref={avatarInputRef}
+                    type={"file"}
+                    accept={"image/png,image/jpeg"}
+                    style={{ display: "none" }}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      setAvatarPreviewUrl(URL.createObjectURL(file));
+                    }}
                   />
 
-                  <VStack gap={1.5}>
-                    <input
-                      ref={avatarInputRef}
-                      type={"file"}
-                      accept={"image/png,image/jpeg"}
-                      style={{ display: "none" }}
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (!file) return;
-                        setAvatarPreviewUrl(URL.createObjectURL(file));
-                      }}
-                    />
+                  <HStack gap={2}>
+                    <Button
+                      type={"button"}
+                      variant={"outline"}
+                      w={"fit"}
+                      onClick={() => avatarInputRef.current?.click()}
+                    >
+                      {t["settings.profile.avatar.upload"]()}
+                    </Button>
 
-                    <HStack gap={2}>
+                    {avatarPreviewUrl && (
                       <Button
                         type={"button"}
-                        variant={"outline"}
+                        variant={"ghost"}
+                        colorPalette={"red"}
                         w={"fit"}
-                        onClick={() => avatarInputRef.current?.click()}
+                        onClick={() => setAvatarPreviewUrl(undefined)}
                       >
-                        {t["settings.profile.avatar.upload"]()}
+                        {t["action.remove"]()}
                       </Button>
+                    )}
+                  </HStack>
 
-                      {avatarPreviewUrl && (
-                        <Button
-                          type={"button"}
-                          variant={"ghost"}
-                          colorPalette={"red"}
-                          w={"fit"}
-                          onClick={() => setAvatarPreviewUrl(undefined)}
-                        >
-                          {t["action.remove"]()}
-                        </Button>
-                      )}
-                    </HStack>
+                  <P fontSize={"xs"} color={"fg.subtle"}>
+                    {t["settings.profile.avatar.helper"]()}
+                  </P>
+                </VStack>
+              </HStack>
+            </Field>
 
-                    <P fontSize={"xs"} color={"fg.subtle"}>
-                      {t["settings.profile.avatar.helper"]()}
-                    </P>
-                  </VStack>
-                </HStack>
-              </Field>
+            <Field
+              label={t["settings.profile.name.label"]()}
+              invalid={Boolean(form.formState.errors.name)}
+              errorText={form.formState.errors.name?.message}
+            >
+              <Input
+                w={"full"}
+                placeholder={t["settings.profile.name.placeholder"]()}
+                {...form.register("name")}
+              />
+            </Field>
 
-              <Field
-                label={t["settings.profile.name.label"]()}
-                invalid={Boolean(form.formState.errors.name)}
-                errorText={form.formState.errors.name?.message}
-              >
-                <Input
-                  w={"full"}
-                  placeholder={t["settings.profile.name.placeholder"]()}
-                  {...form.register("name")}
-                />
-              </Field>
+            <Field
+              label={t["settings.profile.email.label"]()}
+              invalid={Boolean(form.formState.errors.email)}
+              errorText={form.formState.errors.email?.message}
+            >
+              <Input
+                w={"full"}
+                type={"email"}
+                placeholder={"user@exium.id"}
+                {...form.register("email")}
+              />
+            </Field>
+          </Fieldset>
 
-              <Field
-                label={t["settings.profile.email.label"]()}
-                invalid={Boolean(form.formState.errors.email)}
-                errorText={form.formState.errors.email?.message}
-              >
-                <Input
-                  w={"full"}
-                  type={"email"}
-                  placeholder={"user@exium.id"}
-                  {...form.register("email")}
-                />
-              </Field>
-            </Fieldset>
-
-            <HStack justify={"space-between"} align={"center"} w={"full"} pt={2}>
-              <ResetPasswordTrigger
-                modalKey={`${modalKey}.reset-password`}
-                defaultEmail={watchedEmail}
-              >
-                <Button type={"button"} variant={"outline"}>
-                  <AppIcon icon={KeyIcon} />
-                  {t["settings.profile.change_password"]()}
-                </Button>
-              </ResetPasswordTrigger>
-
-              <Button type={"submit"} primary={true}>
-                {t["action.save"]()}
+          <HStack justify={"space-between"} align={"center"} w={"full"} pt={2}>
+            <ResetPasswordTrigger
+              modalKey={`${modalKey}.reset-password`}
+              defaultEmail={watchedEmail}
+            >
+              <Button type={"button"} variant={"outline"}>
+                <AppIcon icon={KeyIcon} />
+                {t["settings.profile.change_password"]()}
               </Button>
-            </HStack>
-          </VStack>
-        </Container.Body>
+            </ResetPasswordTrigger>
+
+            <Button type={"submit"} primary={true}>
+              {t["action.save"]()}
+            </Button>
+          </HStack>
+        </VStack>
+      </Container.Body>
     </Container.Root>
   );
 };
@@ -253,73 +253,73 @@ const AuthLogSection = () => {
       </P>
 
       <Container.Body p={0}>
-          <VStack p={4} w={"full"}>
-            <SearchInput
-              w={"full"}
-              value={search}
-              onValueChange={setSearch}
-              placeholder={t["settings.profile.auth_log.search_placeholder"]()}
-            />
-          </VStack>
+        <VStack p={4} w={"full"}>
+          <SearchInput
+            w={"full"}
+            value={search}
+            onValueChange={setSearch}
+            placeholder={t["settings.profile.auth_log.search_placeholder"]()}
+          />
+        </VStack>
 
-          <Separator borderColor={"bg.canvas"} />
+        <Separator borderColor={"bg.canvas"} />
 
-          {isEmptyArray(filteredLogs) && (
-            <P fontSize={"sm"} color={"fg.muted"} textAlign={"center"} p={4}>
-              {t["settings.profile.auth_log.empty"]()}
-            </P>
-          )}
+        {isEmptyArray(filteredLogs) && (
+          <P fontSize={"sm"} color={"fg.muted"} textAlign={"center"} p={4}>
+            {t["settings.profile.auth_log.empty"]()}
+          </P>
+        )}
 
-          {!isEmptyArray(filteredLogs) && (
-            <VStack w={"full"}>
-              {filteredLogs.map((log, index) => {
-                const isSignin = log.action === "Sign in";
+        {!isEmptyArray(filteredLogs) && (
+          <VStack w={"full"}>
+            {filteredLogs.map((log, index) => {
+              const isSignin = log.action === "Sign in";
 
-                return (
-                  <HStack
-                    key={log.id}
-                    align={"center"}
-                    gap={4}
-                    p={4}
-                    justify={"space-between"}
-                    borderTop={index === 0 ? undefined : "1px solid"}
-                    borderColor={"border.subtle"}
-                    w={"full"}
+              return (
+                <HStack
+                  key={log.id}
+                  align={"center"}
+                  gap={4}
+                  p={4}
+                  justify={"space-between"}
+                  borderTop={index === 0 ? undefined : "1px solid"}
+                  borderColor={"border.subtle"}
+                  w={"full"}
+                >
+                  <Box
+                    p={1.5}
+                    rounded={"full"}
+                    bg={isSignin ? "bg.success" : "bg.error"}
+                    flexShrink={0}
                   >
-                    <Box
-                      p={1.5}
-                      rounded={"full"}
-                      bg={isSignin ? "bg.success" : "bg.error"}
-                      flexShrink={0}
-                    >
-                      <AppIcon
-                        icon={isSignin ? ArrowDownIcon : ArrowUpIcon}
-                        color={isSignin ? "fg.success" : "fg.error"}
-                      />
-                    </Box>
+                    <AppIcon
+                      icon={isSignin ? ArrowDownIcon : ArrowUpIcon}
+                      color={isSignin ? "fg.success" : "fg.error"}
+                    />
+                  </Box>
 
-                    <VStack flex={1} gap={0.5}>
-                      <P fontWeight={"medium"}>{log.createdAt}</P>
-                      <P fontSize={"sm"} color={"fg.subtle"}>
-                        {log.ip}
-                      </P>
-                    </VStack>
-
-                    <P
-                      fontSize={"sm"}
-                      color={"fg.subtle"}
-                      textAlign={"right"}
-                      lineClamp={2}
-                      maxW={"220px"}
-                    >
-                      {log.userAgent}
+                  <VStack flex={1} gap={0.5}>
+                    <P fontWeight={"medium"}>{log.createdAt}</P>
+                    <P fontSize={"sm"} color={"fg.subtle"}>
+                      {log.ip}
                     </P>
-                  </HStack>
-                );
-              })}
-            </VStack>
-          )}
-        </Container.Body>
+                  </VStack>
+
+                  <P
+                    fontSize={"sm"}
+                    color={"fg.subtle"}
+                    textAlign={"right"}
+                    lineClamp={2}
+                    maxW={"220px"}
+                  >
+                    {log.userAgent}
+                  </P>
+                </HStack>
+              );
+            })}
+          </VStack>
+        )}
+      </Container.Body>
     </Container.Root>
   );
 };
@@ -370,67 +370,62 @@ const ActivityLogSection = () => {
       </P>
 
       <Container.Body p={0}>
-          <VStack p={4} w={"full"}>
-            <SearchInput
-              w={"full"}
-              value={search}
-              onValueChange={setSearch}
-              placeholder={
-                t["settings.profile.activity_log.search_placeholder"]()
-              }
-            />
-          </VStack>
+        <VStack p={4} w={"full"}>
+          <SearchInput
+            w={"full"}
+            value={search}
+            onValueChange={setSearch}
+            placeholder={t[
+              "settings.profile.activity_log.search_placeholder"
+            ]()}
+          />
+        </VStack>
 
-          <Separator borderColor={"bg.canvas"} />
+        <Separator borderColor={"bg.canvas"} />
 
-          {isEmptyArray(filteredLogs) && (
-            <P fontSize={"sm"} color={"fg.muted"} textAlign={"center"} p={4}>
-              {t["settings.profile.activity_log.empty"]()}
-            </P>
-          )}
+        {isEmptyArray(filteredLogs) && (
+          <P fontSize={"sm"} color={"fg.muted"} textAlign={"center"} p={4}>
+            {t["settings.profile.activity_log.empty"]()}
+          </P>
+        )}
 
-          {!isEmptyArray(filteredLogs) && (
-            <VStack w={"full"}>
-              {filteredLogs.map((log, index) => (
-                <HStack
-                  key={log.id}
-                  align={"center"}
-                  gap={4}
-                  p={4}
-                  justify={"space-between"}
-                  borderTop={index === 0 ? undefined : "1px solid"}
-                  borderColor={"border.subtle"}
-                  w={"full"}
-                >
-                  <Box
-                    p={1.5}
-                    rounded={"full"}
-                    bg={"bg.subtle"}
-                    flexShrink={0}
-                  >
-                    <AppIcon icon={ActivityIcon} color={"fg.muted"} />
-                  </Box>
+        {!isEmptyArray(filteredLogs) && (
+          <VStack w={"full"}>
+            {filteredLogs.map((log, index) => (
+              <HStack
+                key={log.id}
+                align={"center"}
+                gap={4}
+                p={4}
+                justify={"space-between"}
+                borderTop={index === 0 ? undefined : "1px solid"}
+                borderColor={"border.subtle"}
+                w={"full"}
+              >
+                <Box p={1.5} rounded={"full"} bg={"bg.subtle"} flexShrink={0}>
+                  <AppIcon icon={ActivityIcon} color={"fg.muted"} />
+                </Box>
 
-                  <VStack flex={1} gap={0.5}>
-                    <P fontWeight={"medium"}>{log.action}</P>
-                    <P fontSize={"sm"} color={"fg.subtle"}>
-                      {log.description}
-                    </P>
-                  </VStack>
-
-                  <P
-                    fontSize={"xs"}
-                    color={"fg.subtle"}
-                    textAlign={"right"}
-                    flexShrink={0}
-                  >
-                    {log.createdAt}
+                <VStack flex={1} gap={0.5}>
+                  <P fontWeight={"medium"}>{log.action}</P>
+                  <P fontSize={"sm"} color={"fg.subtle"}>
+                    {log.description}
                   </P>
-                </HStack>
-              ))}
-            </VStack>
-          )}
-        </Container.Body>
+                </VStack>
+
+                <P
+                  fontSize={"xs"}
+                  color={"fg.subtle"}
+                  textAlign={"right"}
+                  flexShrink={0}
+                >
+                  {log.createdAt}
+                </P>
+              </HStack>
+            ))}
+          </VStack>
+        )}
+      </Container.Body>
     </Container.Root>
   );
 };
