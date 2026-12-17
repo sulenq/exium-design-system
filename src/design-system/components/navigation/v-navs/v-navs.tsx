@@ -327,7 +327,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
             )}
 
             <P
-              fontWeight={isActive ? "semibold" : "medium"}
+              fontWeight={"medium"}
               color={isActive ? `${colorPalette}.fg` : undefined}
               lineClamp={1}
               noTooltip={true}

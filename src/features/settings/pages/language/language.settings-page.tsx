@@ -29,7 +29,7 @@ export const LanguageSettingsPage = (props: LanguageSettingsPageProps) => {
   const { locale, setLocale } = useLocale();
 
   return (
-    <Container.Root w={"full"} {...restProps}>
+    <Container.Root gap={4} w={"full"} {...restProps}>
       <Container.Body p={4}>
         <HStack justify={"space-between"} align={"center"} gap={4} w={"full"}>
           <VStack gap={1}>
@@ -53,13 +53,15 @@ export const LanguageSettingsPage = (props: LanguageSettingsPageProps) => {
         </HStack>
       </Container.Body>
 
-      <P fontSize={"xs"} color={"fg.subtle"} px={1}>
-        {t["settings.language.helper"]()}
-      </P>
+      <VStack>
+        <P fontSize={"xs"} color={"fg.subtle"} px={1}>
+          {t["settings.language.helper"]()}
+        </P>
 
-      <P fontSize={"xs"} color={"fg.subtle"} px={1}>
-        {t["settings.local_storage_hint"]()}
-      </P>
+        <P fontSize={"xs"} color={"fg.subtle"} px={1}>
+          {t["settings.local_storage_hint"]()}
+        </P>
+      </VStack>
     </Container.Root>
   );
 };
