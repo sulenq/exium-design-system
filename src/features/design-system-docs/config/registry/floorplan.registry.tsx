@@ -1486,7 +1486,25 @@ const SAMPLE_FLOORS: FloorPlanData[] = [
   },
 ];
 
-const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [];
+const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
+  {
+    id: "obj-1797546035740-3428",
+    floorId: "fl-1",
+    type: "APAR",
+    label: "APAR",
+    x: 6.5,
+    y: 1.5,
+    z: -6.68,
+    rotationY: 0,
+    attachedTo: {
+      kind: "wall",
+      id: "wall-047f4c71",
+      offsetRatio: 0.875,
+      side: 1,
+    },
+    status: "normal",
+  },
+];
 
 export const FLOORPLAN_DOCS: Record<string, ComponentDocSpec> = {
   floorplan_builder: {
