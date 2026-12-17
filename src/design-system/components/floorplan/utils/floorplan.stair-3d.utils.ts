@@ -267,20 +267,41 @@ export function resizeStairThickness(
 ): FloorStair2D {
   const w = roundCoord(Math.max(0.4, nextWidth));
 
+  if (stair.shape === "stair-l" && stair.points && stair.points.length >= 3) {
+    const prevDims = getStairDimensions(stair);
+    return resizeLStair(
+      { ...stair, width: w },
+      prevDims.lengthX,
+      prevDims.lengthY,
+    );
+  }
+
   if (stair.shape === "stair-u" && stair.points && stair.points.length >= 4) {
+    const prevDims = getStairDimensions(stair);
     const [p0, p1, p2] = stair.points;
+    const halfW = w / 2;
+    const len = Math.max(halfW, prevDims.length - halfW);
+
     const fdx = p1.x - p0.x;
     const fdz = p1.z - p0.z;
-    const flen = Math.hypot(fdx, fdz) || 1;
+    const flen = Math.hypot(fdx, fdz);
+    const fux = flen > 1e-6 ? fdx / flen : 1;
+    const fuz = flen > 1e-6 ? fdz / flen : 0;
+
+    const np1 = {
+      x: roundCoord(p0.x + fux * len),
+      z: roundCoord(p0.z + fuz * len),
+    };
+
     const bx = p2.x - p1.x;
     const bz = p2.z - p1.z;
     const blen = Math.hypot(bx, bz);
-    const bux = blen > 1e-6 ? bx / blen : -fdz / flen;
-    const buz = blen > 1e-6 ? bz / blen : fdx / flen;
+    const bux = blen > 1e-6 ? bx / blen : -fuz;
+    const buz = blen > 1e-6 ? bz / blen : fux;
 
     const np2 = {
-      x: roundCoord(p1.x + bux * w),
-      z: roundCoord(p1.z + buz * w),
+      x: roundCoord(np1.x + bux * w),
+      z: roundCoord(np1.z + buz * w),
     };
     const np3 = {
       x: roundCoord(p0.x + bux * w),
@@ -294,7 +315,7 @@ export function resizeStairThickness(
       z1: p0.z,
       x2: np3.x,
       z2: np3.z,
-      points: [p0, p1, np2, np3],
+      points: [p0, np1, np2, np3],
     };
   }
 
