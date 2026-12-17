@@ -1,31 +1,30 @@
-import { CloseButton } from "@/design-system/components/button/close-button/close-button";
-import { Center } from "@/design-system/components/layout/center/center";
-import { useState } from "react";
-import { ActionBar } from "@/design-system/components/overlay/action-bar/action-bar";
-import { CursorTooltip } from "@/design-system/components/overlay/cursor-tooltip/cursor-tooltip";
-import { NavModal } from "@/design-system/components/overlay/nav-modal/nav-modal";
-import { SettingsTrigger } from "@/features/settings/components/settings";
-import { GearIcon } from "@phosphor-icons/react";
 import {
   Button,
   IconButton,
 } from "@/design-system/components/button/button/button";
-import { VStack } from "@/design-system/components/layout/flex-box/flex-box";
-import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
-import { Dialog } from "@/design-system/components/overlay/dialog/dialog";
-import { Drawer } from "@/design-system/components/overlay/drawer/drawer";
-import { Modal } from "@/design-system/components/overlay/modal/modal";
-import { P } from "@/design-system/components/typography/p/p";
+import { CloseButton } from "@/design-system/components/button/close-button/close-button";
+import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import {
   InfoTip,
   ToggleTip,
 } from "@/design-system/components/input/toggle-tip/toggle-tip";
-import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
+import { Center } from "@/design-system/components/layout/center/center";
+import { VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import { ActionBar } from "@/design-system/components/overlay/action-bar/action-bar";
+import { CursorTooltip } from "@/design-system/components/overlay/cursor-tooltip/cursor-tooltip";
+import { Dialog } from "@/design-system/components/overlay/dialog/dialog";
+import { Drawer } from "@/design-system/components/overlay/drawer/drawer";
+import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
 import { Menu } from "@/design-system/components/overlay/menu/menu";
+import { Modal } from "@/design-system/components/overlay/modal/modal";
+import { NavModal } from "@/design-system/components/overlay/nav-modal/nav-modal";
 import { Popover } from "@/design-system/components/overlay/popover/popover";
 import { Tooltip } from "@/design-system/components/overlay/tooltip/tooltip";
+import { P } from "@/design-system/components/typography/p/p";
 import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-docs-spec.type";
-import { CaretDownIcon } from "@phosphor-icons/react";
+import { SettingsTrigger } from "@/features/settings/components/settings";
+import { CaretDownIcon, GearFineIcon } from "@phosphor-icons/react";
+import { useState } from "react";
 
 export const OVERLAY_DOCS: Record<string, ComponentDocSpec> = {
   toggle_tip: {
@@ -796,7 +795,7 @@ export const OVERLAY_DOCS: Record<string, ComponentDocSpec> = {
     renderPlayground: () => (
       <SettingsTrigger modalKey={"docs-nav-modal"} w={"fit"}>
         <IconButton variant={"outline"} aria-label={"Buka Pengaturan"}>
-          <AppIcon icon={GearIcon} />
+          <AppIcon icon={GearFineIcon} />
         </IconButton>
       </SettingsTrigger>
     ),
