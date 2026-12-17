@@ -97,14 +97,21 @@ export const PermissionSettingsPage = (props: PermissionSettingsPageProps) => {
   };
 
   return (
-    <Container.Root gap={4} w={"full"} pb={6} {...restProps}>
+    <Container.Root w={"full"} pb={6} {...restProps}>
       <Container.Body p={0}>
-          <HStack
-            justify={"space-between"}
-            align={"center"}
+          <Switch
+            w={"full"}
+            justifyContent={"space-between"}
+            flexDirection={"row-reverse"}
             gap={4}
             p={4}
-            w={"full"}
+            cursor={"pointer"}
+            transition={"200ms"}
+            _hover={{ bg: "bg.subtle" }}
+            checked={cameraState === "granted"}
+            onCheckedChange={(e) => {
+              void handleToggleCamera(e.checked);
+            }}
           >
             <VStack gap={1}>
               <HStack gap={2} align={"center"}>
@@ -119,14 +126,7 @@ export const PermissionSettingsPage = (props: PermissionSettingsPageProps) => {
                 {t["settings.permission.camera.description"]()}
               </P>
             </VStack>
-
-            <Switch
-              checked={cameraState === "granted"}
-              onCheckedChange={(e) => {
-                void handleToggleCamera(e.checked);
-              }}
-            />
-          </HStack>
+          </Switch>
 
           <Separator borderColor={"bg.canvas"} />
 
@@ -155,12 +155,19 @@ export const PermissionSettingsPage = (props: PermissionSettingsPageProps) => {
         </Container.Body>
 
       <Container.Body p={0}>
-          <HStack
-            justify={"space-between"}
-            align={"center"}
+          <Switch
+            w={"full"}
+            justifyContent={"space-between"}
+            flexDirection={"row-reverse"}
             gap={4}
             p={4}
-            w={"full"}
+            cursor={"pointer"}
+            transition={"200ms"}
+            _hover={{ bg: "bg.subtle" }}
+            checked={micState === "granted"}
+            onCheckedChange={(e) => {
+              void handleToggleMic(e.checked);
+            }}
           >
             <VStack gap={1}>
               <HStack gap={2} align={"center"}>
@@ -175,14 +182,7 @@ export const PermissionSettingsPage = (props: PermissionSettingsPageProps) => {
                 {t["settings.permission.mic.description"]()}
               </P>
             </VStack>
-
-            <Switch
-              checked={micState === "granted"}
-              onCheckedChange={(e) => {
-                void handleToggleMic(e.checked);
-              }}
-            />
-          </HStack>
+          </Switch>
 
           <Separator borderColor={"bg.canvas"} />
 
@@ -211,12 +211,17 @@ export const PermissionSettingsPage = (props: PermissionSettingsPageProps) => {
         </Container.Body>
 
       <Container.Body p={0}>
-          <HStack
-            justify={"space-between"}
-            align={"center"}
+          <Switch
+            w={"full"}
+            justifyContent={"space-between"}
+            flexDirection={"row-reverse"}
             gap={4}
             p={4}
-            w={"full"}
+            cursor={"pointer"}
+            transition={"200ms"}
+            _hover={{ bg: "bg.subtle" }}
+            checked={locationState === "granted"}
+            onCheckedChange={(e) => handleToggleLocation(e.checked)}
           >
             <VStack gap={1}>
               <HStack gap={2} align={"center"}>
@@ -234,12 +239,7 @@ export const PermissionSettingsPage = (props: PermissionSettingsPageProps) => {
                 {t["settings.permission.location.description"]()}
               </P>
             </VStack>
-
-            <Switch
-              checked={locationState === "granted"}
-              onCheckedChange={(e) => handleToggleLocation(e.checked)}
-            />
-          </HStack>
+          </Switch>
 
           <Separator borderColor={"bg.canvas"} />
 

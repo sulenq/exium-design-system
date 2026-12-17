@@ -120,7 +120,7 @@ const ColorModeSection = () => {
   const [adaptiveDarkMode, setAdaptiveDarkMode] = useState<boolean>(false);
 
   return (
-    <Container.Root gap={2} w={"full"}>
+    <Container.Root w={"full"}>
       <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.muted"}>
         {t["settings.appearance.color_mode.title"]()}
       </P>
@@ -176,12 +176,17 @@ const ColorModeSection = () => {
 
         <Separator borderColor={"bg.canvas"} />
 
-        <HStack
-          justify={"space-between"}
-          align={"center"}
+        <Switch
+          w={"full"}
+          justifyContent={"space-between"}
+          flexDirection={"row-reverse"}
           gap={4}
           p={4}
-          w={"full"}
+          cursor={"pointer"}
+          transition={"200ms"}
+          _hover={{ bg: "bg.subtle" }}
+          checked={adaptiveDarkMode}
+          onCheckedChange={(e) => setAdaptiveDarkMode(e.checked)}
         >
           <VStack gap={1}>
             <P fontWeight={"medium"}>
@@ -191,12 +196,7 @@ const ColorModeSection = () => {
               {t["settings.appearance.color_mode.adaptive_description"]()}
             </P>
           </VStack>
-
-          <Switch
-            checked={adaptiveDarkMode}
-            onCheckedChange={(e) => setAdaptiveDarkMode(e.checked)}
-          />
-        </HStack>
+        </Switch>
 
         <Separator borderColor={"bg.canvas"} />
 
@@ -254,7 +254,7 @@ const AccentColorSection = () => {
   }
 
   return (
-    <Container.Root gap={2} w={"full"}>
+    <Container.Root w={"full"}>
       <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.muted"}>
         {t["settings.appearance.accent_color.title"]()}
       </P>
@@ -317,12 +317,22 @@ const AccentColorSection = () => {
 
         <Separator borderColor={"bg.canvas"} />
 
-        <HStack
-          justify={"space-between"}
-          align={"center"}
+        <Switch
+          w={"full"}
+          justifyContent={"space-between"}
+          flexDirection={"row-reverse"}
           gap={4}
           p={4}
-          w={"full"}
+          cursor={"pointer"}
+          transition={"200ms"}
+          _hover={{ bg: "bg.subtle" }}
+          checked={optimisticAmbience}
+          onCheckedChange={(e) => {
+            setOptimisticAmbience(e.checked);
+            startTransition(() => {
+              setTheme({ ambienceColor: e.checked });
+            });
+          }}
         >
           <VStack gap={1}>
             <P fontWeight={"medium"}>
@@ -332,17 +342,7 @@ const AccentColorSection = () => {
               {t["settings.appearance.accent_color.ambience_description"]()}
             </P>
           </VStack>
-
-          <Switch
-            checked={optimisticAmbience}
-            onCheckedChange={(e) => {
-              setOptimisticAmbience(e.checked);
-              startTransition(() => {
-                setTheme({ ambienceColor: e.checked });
-              });
-            }}
-          />
-        </HStack>
+        </Switch>
       </Container.Body>
     </Container.Root>
   );
@@ -354,7 +354,7 @@ const RoundedSection = () => {
   const setTheme = useSetTheme();
 
   return (
-    <Container.Root gap={2} w={"full"}>
+    <Container.Root w={"full"}>
       <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.muted"}>
         {t["settings.appearance.rounded.title"]()}
       </P>
@@ -460,7 +460,7 @@ const ConstrainedContainerSection = () => {
   const parsedMaxW = Number.parseInt(String(layout.maxW), 10) || 720;
 
   return (
-    <Container.Root gap={2} w={"full"}>
+    <Container.Root w={"full"}>
       <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.muted"}>
         {t["settings.appearance.constrained_container.title"]()}
       </P>
