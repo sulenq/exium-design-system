@@ -29,7 +29,7 @@ export const LanguageSettingsPage = (props: LanguageSettingsPageProps) => {
   const { locale, setLocale } = useLocale();
 
   return (
-    <Container.Root gap={2} w={"full"} {...restProps}>
+    <Container.Root w={"full"} {...restProps}>
       <Container.Body p={4}>
         <HStack justify={"space-between"} align={"center"} gap={4} w={"full"}>
           <VStack gap={1}>

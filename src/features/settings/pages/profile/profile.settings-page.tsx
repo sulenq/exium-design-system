@@ -119,7 +119,7 @@ const PersonalInformationSection = () => {
   };
 
   return (
-    <Container.Root gap={2} w={"full"}>
+    <Container.Root w={"full"}>
       <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.muted"}>
         {t["settings.profile.personal_info.title"]()}
       </P>
@@ -247,7 +247,7 @@ const AuthLogSection = () => {
   }, [search]);
 
   return (
-    <Container.Root gap={2} w={"full"}>
+    <Container.Root w={"full"}>
       <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.muted"}>
         {t["settings.profile.auth_log.title"]()}
       </P>
@@ -364,7 +364,7 @@ const ActivityLogSection = () => {
   }, [activityLogs, search]);
 
   return (
-    <Container.Root gap={2} w={"full"}>
+    <Container.Root w={"full"}>
       <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.muted"}>
         {t["settings.profile.activity_log.title"]()}
       </P>

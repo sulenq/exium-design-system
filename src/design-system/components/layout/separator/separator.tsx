@@ -17,7 +17,6 @@ export const Separator = (props: SeparatorProps) => {
       w={isVertical ? "1px" : "full"}
       h={isVertical ? "full" : "1px"}
       bg={borderColor || "border"}
-      my={1}
       {...restProps}
     />
   );
