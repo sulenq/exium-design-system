@@ -1,6 +1,6 @@
 import { CloseButton } from "@/design-system/components/button/close-button/close-button";
 import { Center } from "@/design-system/components/layout/center/center";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ActionBar } from "@/design-system/components/overlay/action-bar/action-bar";
 import { ColorModeToggleButton } from "@/design-system/components/button/color-mode/color-mode";
 import { FocusSearchTrigger } from "@/design-system/components/input/focus-search/focus-search";
@@ -810,12 +810,14 @@ export const OVERLAY_DOCS: Record<string, ComponentDocSpec> = {
         const { modalKey, activeKey, setActiveKey, close, isSmallViewport } =
           useNavModalContext();
 
-        const searchIndex = Object.entries(SETTINGS_NAVS_SSOT).map(
-          ([key, entry]) => ({
-            id: key,
-            title: t[entry.titleKey](),
-            keywords: [key, t[entry.titleKey]()],
-          }),
+        const searchIndex = useMemo(
+          () =>
+            Object.entries(SETTINGS_NAVS_SSOT).map(([key, entry]) => ({
+              id: key,
+              title: t[entry.titleKey](),
+              keywords: [key, t[entry.titleKey]()],
+            })),
+          [],
         );
 
         const activeEntry = activeKey

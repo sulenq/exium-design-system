@@ -9,7 +9,10 @@ import type {
   FocusTriggerContextValue,
 } from "@/design-system/components/input/focus-search/focus-search.type";
 import { SearchInput } from "@/design-system/components/input/search-input/search-input";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { VScrollContainer } from "@/design-system/components/layout/scroll-container/scroll-container";
 import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
 import { Modal } from "@/design-system/components/overlay/modal/modal";
@@ -116,7 +119,7 @@ const FocusSearchResultItem = (
     if (isSelected) {
       const el = document.getElementById(`focus-search-item-${result.id}`);
       if (el) {
-        el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        el.scrollIntoView({ block: "nearest" });
       }
     }
   }, [isSelected, result.id]);
@@ -168,14 +171,16 @@ const FocusSearchBody = () => {
 
   const inputRef = useRef<HTMLInputElement>(null);
 
+  useEffect(() => {
+    const rafId = window.requestAnimationFrame(() => {
+      inputRef.current?.focus();
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, []);
+
   function handleValueChange(value: string) {
     setQuery(value);
     setSelectedIdx(0);
-    requestAnimationFrame(() => {
-      if (inputRef.current && document.activeElement !== inputRef.current) {
-        inputRef.current.focus();
-      }
-    });
   }
 
   function handleSelect(result: SearchIndexItem) {
