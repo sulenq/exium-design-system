@@ -5,7 +5,11 @@
 import { IconButton } from "@/design-system/components/button/button/button";
 import { ColorModeToggleButton } from "@/design-system/components/button/color-mode/color-mode";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
+import { VScrollContainer } from "@/design-system/components/layout/scroll-container/scroll-container";
 import { VNavs } from "@/design-system/components/navigation/v-navs/v-navs";
 import { useNavModalContext } from "@/design-system/components/overlay/nav-modal/nav-modal";
 import { P } from "@/design-system/components/typography/p/p";
@@ -76,16 +80,17 @@ export const SettingsSidebarBody = () => {
   const { activeKey, setActiveKey, isSmallViewport } = useNavModalContext();
 
   return (
-    <VNavs<SettingNavKey>
-      groups={SETTINGS_NAV_GROUPS_LIST}
-      navs={SETTINGS_NAVS_SSOT}
-      activeKey={(activeKey as SettingNavKey | null) ?? undefined}
-      onNavClick={(key) => setActiveKey(key)}
-      flex={1}
-      gap={isSmallViewport ? 4 : 0}
-      overflowY={"auto"}
-      w={"full"}
-      p={2}
-    />
+    <VScrollContainer>
+      <VNavs<SettingNavKey>
+        groups={SETTINGS_NAV_GROUPS_LIST}
+        navs={SETTINGS_NAVS_SSOT}
+        activeKey={(activeKey as SettingNavKey | null) ?? undefined}
+        onNavClick={(key) => setActiveKey(key)}
+        flex={1}
+        gap={isSmallViewport ? 4 : 0}
+        w={"full"}
+        p={2}
+      />
+    </VScrollContainer>
   );
 };

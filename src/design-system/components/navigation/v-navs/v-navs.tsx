@@ -230,9 +230,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
               justifyContent={"center"}
               w={"40px"}
               color={
-                isActive || isAncestorActive
-                  ? `${colorPalette}.fg`
-                  : undefined
+                isActive || isAncestorActive ? `${colorPalette}.fg` : undefined
               }
               _hover={{
                 bg: "bg.muted",
@@ -281,9 +279,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
                   {childNav.icon && (
                     <AppIcon
                       icon={childNav.icon}
-                      color={
-                        isChildActive ? `${colorPalette}.fg` : "fg.muted"
-                      }
+                      color={isChildActive ? `${colorPalette}.fg` : "fg.muted"}
                     />
                   )}
 
@@ -372,9 +368,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
             rounded={isSmallViewport ? 0 : radii.component}
             bg={"transparent"}
             color={
-              isActive || isAncestorActive
-                ? `${colorPalette}.fg`
-                : undefined
+              isActive || isAncestorActive ? `${colorPalette}.fg` : undefined
             }
             _open={{
               bg: "transparent",
@@ -391,18 +385,14 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
             <NavIcon
               nav={nav}
               color={
-                isActive || isAncestorActive
-                  ? `${colorPalette}.fg`
-                  : "fg.muted"
+                isActive || isAncestorActive ? `${colorPalette}.fg` : "fg.muted"
               }
             />
 
             <P
               fontWeight={isActive || isAncestorActive ? "semibold" : "medium"}
               color={
-                isActive || isAncestorActive
-                  ? `${colorPalette}.fg`
-                  : undefined
+                isActive || isAncestorActive ? `${colorPalette}.fg` : undefined
               }
               lineClamp={1}
               noTooltip={true}
@@ -415,9 +405,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
               size={"sm"}
               ml={"auto"}
               color={
-                isActive || isAncestorActive
-                  ? `${colorPalette}.fg`
-                  : "fg.muted"
+                isActive || isAncestorActive ? `${colorPalette}.fg` : "fg.muted"
               }
               transform={opened ? "rotate(180deg)" : undefined}
               transition={"transform 150ms ease"}
