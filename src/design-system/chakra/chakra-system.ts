@@ -194,11 +194,11 @@ export const chakraConfig = defineConfig({
       colors: {
         canvasLight: {
           value:
-            "color-mix(in oklch, #e8e8e8, var(--exium-primary-hex, #808080) 1.5%)",
+            "color-mix(in oklch, #e8e8e8, var(--theme-primary-hex, #808080) 1.5%)",
         },
         canvasDark: {
           value:
-            "color-mix(in oklch, #141414, var(--exium-primary-hex, #808080) 1.5%)",
+            "color-mix(in oklch, #141414, var(--theme-primary-hex, #808080) 1.5%)",
         },
 
         canvasLightAlpha: { value: "rgba(232, 232, 232, 0.45)" },
@@ -206,11 +206,11 @@ export const chakraConfig = defineConfig({
 
         bodyLight: {
           value:
-            "color-mix(in oklch, #f7f7f7, var(--exium-primary-hex, #808080) 0.75%)",
+            "color-mix(in oklch, #f7f7f7, var(--theme-primary-hex, #808080) 1.5%)",
         },
         bodyDark: {
           value:
-            "color-mix(in oklch, #1b1b1b, var(--exium-primary-hex, #808080) 0.75%)",
+            "color-mix(in oklch, #1b1b1b, var(--theme-primary-hex, #808080) 1.5%)",
         },
 
         bodyLightAlpha: { value: "rgba(247, 247, 247, 0.75)" },
@@ -227,47 +227,47 @@ export const chakraConfig = defineConfig({
         neutral: {
           50: {
             value:
-              "color-mix(in oklch, #f1f1f1, var(--exium-primary-hex, #808080) 1.5%)",
+              "color-mix(in oklch, #f1f1f1, var(--theme-primary-hex, #808080) 1.5%)",
           },
           100: {
             value:
-              "color-mix(in oklch, #ededed, var(--exium-primary-hex, #808080) 1.5%)",
+              "color-mix(in oklch, #ededed, var(--theme-primary-hex, #808080) 1.5%)",
           },
           200: {
             value:
-              "color-mix(in oklch, #e1e1e1, var(--exium-primary-hex, #808080) 1.5%)",
+              "color-mix(in oklch, #e1e1e1, var(--theme-primary-hex, #808080) 1.5%)",
           },
           300: {
             value:
-              "color-mix(in oklch, #cccccc, var(--exium-primary-hex, #808080) 1.5%)",
+              "color-mix(in oklch, #cccccc, var(--theme-primary-hex, #808080) 1.5%)",
           },
           400: {
             value:
-              "color-mix(in oklch, #a3a3a3, var(--exium-primary-hex, #808080) 1.5%)",
+              "color-mix(in oklch, #a3a3a3, var(--theme-primary-hex, #808080) 1.5%)",
           },
           500: {
             value:
-              "color-mix(in oklch, #808080, var(--exium-primary-hex, #808080) 1.5%)",
+              "color-mix(in oklch, #808080, var(--theme-primary-hex, #808080) 1.5%)",
           },
           600: {
             value:
-              "color-mix(in oklch, #6b6b6b, var(--exium-primary-hex, #808080) 1.5%)",
+              "color-mix(in oklch, #6b6b6b, var(--theme-primary-hex, #808080) 1.5%)",
           },
           700: {
             value:
-              "color-mix(in oklch, #545454, var(--exium-primary-hex, #808080) 1.5%)",
+              "color-mix(in oklch, #545454, var(--theme-primary-hex, #808080) 1.5%)",
           },
           800: {
             value:
-              "color-mix(in oklch, #2e2e2e, var(--exium-primary-hex, #808080) 1.5%)",
+              "color-mix(in oklch, #2e2e2e, var(--theme-primary-hex, #808080) 1.5%)",
           },
           900: {
             value:
-              "color-mix(in oklch, #232323, var(--exium-primary-hex, #808080) 1.5%)",
+              "color-mix(in oklch, #232323, var(--theme-primary-hex, #808080) 1.5%)",
           },
           950: {
             value:
-              "color-mix(in oklch, #181818, var(--exium-primary-hex, #808080) 1.5%)",
+              "color-mix(in oklch, #181818, var(--theme-primary-hex, #808080) 1.5%)",
           },
         },
 

@@ -22,9 +22,9 @@ export const DEFAULT: ThemeStore = {
 function syncThemeCssVars(theme: ThemeStore) {
   if (typeof document === "undefined") return;
   const rootStyle = document.documentElement.style;
-  rootStyle.setProperty("--exium-radius-component", theme.radii.component);
-  rootStyle.setProperty("--exium-radius-container", theme.radii.container);
-  rootStyle.setProperty("--exium-primary-hex", theme.primaryColorHex);
+  rootStyle.setProperty("--theme-radius-component", theme.radii.component);
+  rootStyle.setProperty("--theme-radius-container", theme.radii.container);
+  rootStyle.setProperty("--theme-primary-hex", theme.primaryColorHex);
 }
 
 export const useThemeStore = create<ThemeConfigStore>()(
