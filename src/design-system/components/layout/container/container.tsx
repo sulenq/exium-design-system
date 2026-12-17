@@ -76,6 +76,7 @@ const ContainerBody = (props: ContainerBodyProps) => {
       w={"full"}
       bg={"bg.body"}
       rounded={radii.container}
+      overflow={"clip"}
       // shadow={"sm"}
       {...restProps}
     >
