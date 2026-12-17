@@ -281,7 +281,7 @@ export const FloorplanTopBar = () => {
             </IconButton>
           )}
 
-          <Separator />
+          <Separator orientation={"vertical"} my={1} />
 
           {/* Floor dimension */}
           <Popover.Root>
