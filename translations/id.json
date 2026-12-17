@@ -286,11 +286,11 @@
         "reset_description": "Kembalikan mode warna mengikuti pengaturan sistem.",
         "reset_toast": "Mode warna dikembalikan ke pengaturan sistem."
       },
-      "accent_color": {
-        "title": "Warna Aksen",
-        "description": "Pilih warna aksen utama untuk tombol, fokus, dan indikator aktif.",
+      "theme_palette": {
+        "title": "Palet Tema",
+        "description": "Pilih palet warna utama yang memengaruhi warna aksen, permukaan, dan nuansa tema.",
         "ambience_title": "Warna Ambience",
-        "ambience_description": "Tambahkan nuansa warna aksen halus pada permukaan kontainer."
+        "ambience_description": "Tambahkan nuansa warna tema halus pada permukaan kontainer."
       },
       "rounded": {
         "title": "Sudut Membulat (Border Radius)"

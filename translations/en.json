@@ -286,11 +286,11 @@
         "reset_description": "Restore color mode to follow system settings.",
         "reset_toast": "Color mode restored to system settings."
       },
-      "accent_color": {
-        "title": "Accent Color",
-        "description": "Choose the primary accent color for buttons, focus rings, and active indicators.",
+      "theme_palette": {
+        "title": "Theme Palette",
+        "description": "Choose the primary color palette that shapes accent colors, surfaces, and theme tone.",
         "ambience_title": "Ambience Color",
-        "ambience_description": "Add a subtle accent color nuance to container surfaces."
+        "ambience_description": "Add a subtle theme color nuance to container surfaces."
       },
       "rounded": {
         "title": "Rounded Corners (Border Radius)"
