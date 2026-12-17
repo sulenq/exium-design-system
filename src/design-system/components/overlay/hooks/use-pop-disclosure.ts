@@ -5,7 +5,13 @@ import type {
   UsePopDisclosureReturn,
 } from "@/design-system/components/overlay/modal/modal.type";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { startTransition, useCallback, useEffect, useMemo, useRef } from "react";
+import {
+  startTransition,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+} from "react";
 
 export const OVERLAY_SEARCH_PARAM_KEY = "overlay";
 
