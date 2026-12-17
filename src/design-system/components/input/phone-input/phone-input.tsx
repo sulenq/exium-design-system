@@ -282,8 +282,8 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(
 
         <Separator
           orientation={"vertical"}
+          alignSelf={"center"}
           h={isFloatingVariant ? "26px" : "20px"}
-          // ml={2}
           borderColor={"border.muted"}
         />
 

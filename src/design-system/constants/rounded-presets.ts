@@ -7,6 +7,6 @@ export const ROUNDED_PRESETS_LIST = [
   { label: "Md", component: "6px", container: "8px" },
   { label: "Lg", component: "8px", container: "12px" },
   { label: "XL", component: "12px", container: "16px" },
-  { label: "2XL", component: "18px", container: "24px" },
+  { label: "2XL", component: "20px", container: "24px" },
   { label: "3XL", component: "24px", container: "32px" },
 ];
