@@ -584,5 +584,42 @@
     "decorative_structure": "Structure",
     "stairwell_hole": "Stairwell Opening",
     "default_label_prefix": "Area"
+  },
+  "auth": {
+    "reset_password": {
+      "title": "Reset Password",
+      "success_title": "Password Reset Successfully!",
+      "success_description": "Your account password has been reset. Please sign in with your new password.",
+      "done": "Done",
+      "continue": "Continue",
+      "change_method": "Change Method",
+      "back_to_verify": "Back to Verification",
+      "method_email_title": "OTP via Email",
+      "method_email_description": "Send a 6-digit verification code to email",
+      "method_totp_title": "Google Authenticator (TOTP)",
+      "method_totp_description": "Use a 6-digit code from your authenticator app",
+      "method_instant_badge": "Instant",
+      "email_locked_hint": "Email is locked to your active signed-in account",
+      "email_locked_info": "Your email is locked to the active account session. The OTP code will be sent to this email.",
+      "email_enter_info": "Enter your email. A verification code (OTP) will be sent to reset your password.",
+      "email_label": "Email",
+      "account_email_label": "Account Email",
+      "send_otp": "Send OTP Code",
+      "otp_sent_info": "A 6-digit OTP code has been sent to {email}. Please enter the code below.",
+      "otp_label": "Email Verification OTP Code",
+      "change_email": "Change Email",
+      "resend_otp": "Resend OTP",
+      "verify_otp": "Verify OTP",
+      "otp_verified_info": "Verification code validated. Create a strong new password for your account.",
+      "new_password_label": "New Password",
+      "new_password_placeholder": "At least 8 characters",
+      "confirm_password_label": "Confirm New Password",
+      "confirm_password_placeholder": "Repeat new password",
+      "save_new_password": "Save New Password",
+      "totp_info": "Open your Google Authenticator app and enter the 6-digit code shown for this account.",
+      "totp_label": "Google Authenticator Code (6 Digits)",
+      "verify_totp": "Verify Authenticator Code",
+      "totp_verified_info": "Authenticator code validated. Create a strong new password for your account."
+    }
   }
 }

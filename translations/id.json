@@ -584,5 +584,42 @@
     "decorative_structure": "Struktur",
     "stairwell_hole": "Lubang Tangga",
     "default_label_prefix": "Area"
+  },
+  "auth": {
+    "reset_password": {
+      "title": "Reset Kata Sandi",
+      "success_title": "Kata Sandi Berhasil Direset!",
+      "success_description": "Kata sandi akun Anda telah berhasil direset. Silakan masuk menggunakan kata sandi baru Anda.",
+      "done": "Selesai",
+      "continue": "Lanjutkan",
+      "change_method": "Ganti Metode",
+      "back_to_verify": "Kembali ke Verifikasi",
+      "method_email_title": "OTP via Email",
+      "method_email_description": "Kirim 6-digit kode verifikasi ke email",
+      "method_totp_title": "Google Authenticator (TOTP)",
+      "method_totp_description": "Gunakan kode 6 digit dari aplikasi authenticator",
+      "method_instant_badge": "Instan",
+      "email_locked_hint": "Email terkunci sesuai akun login aktif",
+      "email_locked_info": "Email Anda terkunci sesuai sesi akun yang sedang aktif. Kode OTP akan dikirimkan ke email ini.",
+      "email_enter_info": "Masukkan email Anda. Kode verifikasi (OTP) akan dikirimkan untuk mengatur ulang kata sandi.",
+      "email_label": "Email",
+      "account_email_label": "Email Akun",
+      "send_otp": "Kirim Kode OTP",
+      "otp_sent_info": "Kode OTP 6 digit telah dikirimkan ke {email}. Silakan masukkan kode di bawah ini.",
+      "otp_label": "Kode OTP Verifikasi Email",
+      "change_email": "Ganti Email",
+      "resend_otp": "Kirim Ulang OTP",
+      "verify_otp": "Verifikasi OTP",
+      "otp_verified_info": "Kode verifikasi berhasil divalidasi. Buat kata sandi baru yang kuat untuk akun Anda.",
+      "new_password_label": "Kata Sandi Baru",
+      "new_password_placeholder": "Minimal 8 karakter",
+      "confirm_password_label": "Konfirmasi Kata Sandi Baru",
+      "confirm_password_placeholder": "Ulangi kata sandi baru",
+      "save_new_password": "Simpan Kata Sandi Baru",
+      "totp_info": "Buka aplikasi Google Authenticator Anda dan masukkan 6 digit kode yang tertera untuk akun ini.",
+      "totp_label": "Kode Google Authenticator (6 Digit)",
+      "verify_totp": "Verifikasi Kode Authenticator",
+      "totp_verified_info": "Kode Authenticator berhasil divalidasi. Buat kata sandi baru yang kuat untuk akun Anda."
+    }
   }
 }
