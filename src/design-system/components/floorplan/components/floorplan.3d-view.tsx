@@ -2571,7 +2571,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           maxAnisotropy: maxAniso,
           isDark,
           stairwellHoles: holes,
-          showLotGrid: isActive,
+          showLotGrid: isActive && (editableStructure || editableObjects),
           showLabels,
         });
         built.group.position.y = fl.elevationY;
@@ -2605,7 +2605,15 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     }
 
     eng.requestRender();
-  }, [floors, activeFloor, isDark, wallOpacity, editableStructure, showLabels]);
+  }, [
+    floors,
+    activeFloor,
+    isDark,
+    wallOpacity,
+    editableStructure,
+    editableObjects,
+    showLabels,
+  ]);
 
   useEffect(() => {
     const eng = engineRef.current;
