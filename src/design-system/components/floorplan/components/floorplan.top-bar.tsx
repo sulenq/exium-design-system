@@ -192,7 +192,7 @@ export const FloorplanTopBar = () => {
             if (next) onSelectFloor(next);
           }}
           variant={"ghost"}
-          w={"226px"}
+          w={"176px"}
         />
 
         {/* Floor stepper */}
