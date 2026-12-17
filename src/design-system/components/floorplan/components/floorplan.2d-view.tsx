@@ -1478,17 +1478,19 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           )}
 
           {/* Buildable Lot Grid (no slab, land boundary guide) */}
-          <rect
-            x={-floor.width / 2}
-            y={-floor.depth / 2}
-            width={floor.width}
-            height={floor.depth}
-            fill={"url(#exium-fg-grid-2d)"}
-            stroke={"rgba(100, 116, 139, 0.5)"}
-            strokeWidth={0.08}
-            strokeDasharray={"0.3 0.2"}
-            pointerEvents={"none"}
-          />
+          {(editableStructure || editableObjects) && (
+            <rect
+              x={-floor.width / 2}
+              y={-floor.depth / 2}
+              width={floor.width}
+              height={floor.depth}
+              fill={"url(#exium-fg-grid-2d)"}
+              stroke={"rgba(100, 116, 139, 0.5)"}
+              strokeWidth={0.08}
+              strokeDasharray={"0.3 0.2"}
+              pointerEvents={"none"}
+            />
+          )}
 
           {/* Move Building Green Footprint Indicator (no arrow) */}
           {isMoveBuildingMode && buildingBounds && (
