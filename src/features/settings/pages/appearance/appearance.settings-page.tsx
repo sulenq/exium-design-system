@@ -47,7 +47,7 @@ export const AppearanceSettingsPage = (props: AppearanceSettingsPageProps) => {
   return (
     <VStack gap={6} w={"full"} pb={6} {...restProps}>
       <ColorModeSection />
-      <AccentColorSection />
+      <ThemePaletteSection />
       <RoundedSection />
       <ConstrainedContainerSection />
       <P fontSize={"xs"} color={"fg.subtle"} px={1}>
@@ -120,8 +120,8 @@ const ColorModeSection = () => {
   const [adaptiveDarkMode, setAdaptiveDarkMode] = useState<boolean>(false);
 
   return (
-    <Container.Root w={"full"}>
-      <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.muted"}>
+    <Container.Root w={"full"} gap={2}>
+      <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.muted"} mx={4}>
         {t["settings.appearance.color_mode.title"]()}
       </P>
 
@@ -237,7 +237,7 @@ const ColorModeSection = () => {
   );
 };
 
-const AccentColorSection = () => {
+const ThemePaletteSection = () => {
   // Stores
   const radii = useThemeRadii();
   const colorPalette = useThemeColorPalette();
@@ -254,9 +254,9 @@ const AccentColorSection = () => {
   }
 
   return (
-    <Container.Root w={"full"}>
-      <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.muted"}>
-        {t["settings.appearance.accent_color.title"]()}
+    <Container.Root w={"full"} gap={2}>
+      <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.muted"} mx={4}>
+        {t["settings.appearance.theme_palette.title"]()}
       </P>
 
       <Container.Body p={0}>
@@ -310,7 +310,7 @@ const AccentColorSection = () => {
 
           <Box px={4} pb={4}>
             <P fontSize={"sm"} color={"fg.subtle"}>
-              {t["settings.appearance.accent_color.description"]()}
+              {t["settings.appearance.theme_palette.description"]()}
             </P>
           </Box>
         </VStack>
@@ -333,10 +333,10 @@ const AccentColorSection = () => {
         >
           <VStack gap={1}>
             <P fontWeight={"medium"}>
-              {t["settings.appearance.accent_color.ambience_title"]()}
+              {t["settings.appearance.theme_palette.ambience_title"]()}
             </P>
             <P fontSize={"sm"} color={"fg.subtle"}>
-              {t["settings.appearance.accent_color.ambience_description"]()}
+              {t["settings.appearance.theme_palette.ambience_description"]()}
             </P>
           </VStack>
 
@@ -353,8 +353,8 @@ const RoundedSection = () => {
   const setTheme = useSetTheme();
 
   return (
-    <Container.Root w={"full"}>
-      <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.muted"}>
+    <Container.Root w={"full"} gap={2}>
+      <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.muted"} mx={4}>
         {t["settings.appearance.rounded.title"]()}
       </P>
 
@@ -459,8 +459,8 @@ const ConstrainedContainerSection = () => {
   const parsedMaxW = Number.parseInt(String(layout.maxW), 10) || 720;
 
   return (
-    <Container.Root w={"full"}>
-      <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.muted"}>
+    <Container.Root w={"full"} gap={2}>
+      <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.muted"} mx={4}>
         {t["settings.appearance.constrained_container.title"]()}
       </P>
 
