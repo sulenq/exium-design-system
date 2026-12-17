@@ -203,6 +203,7 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                   ))}
 
                   {getStairwellHolesForFloor(floor, floors).map((st) => {
+                    const stairW = st.width || DEFAULT_STAIR_WIDTH;
                     const { flights, landings } = decomposeStairParts(st);
                     return (
                       <g key={`hole-${st.id}`} opacity={0.45}>
@@ -219,9 +220,9 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                             >
                               <rect
                                 x={0}
-                                y={-DEFAULT_STAIR_WIDTH / 2}
+                                y={-stairW / 2}
                                 width={len}
-                                height={DEFAULT_STAIR_WIDTH}
+                                height={stairW}
                                 fill={"#F1F5F9"}
                                 stroke={"#64748B"}
                                 strokeWidth={0.06}
@@ -262,6 +263,7 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                   })}
 
                   {(floor.stairs ?? []).map((st) => {
+                    const stairW = st.width || DEFAULT_STAIR_WIDTH;
                     const { flights, landings } = decomposeStairParts(st);
                     return (
                       <g key={st.id}>
@@ -278,9 +280,9 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                             >
                               <rect
                                 x={0}
-                                y={-DEFAULT_STAIR_WIDTH / 2}
+                                y={-stairW / 2}
                                 width={len}
-                                height={DEFAULT_STAIR_WIDTH}
+                                height={stairW}
                                 fill={"#E2E8F0"}
                                 stroke={"#475569"}
                                 strokeWidth={0.08}

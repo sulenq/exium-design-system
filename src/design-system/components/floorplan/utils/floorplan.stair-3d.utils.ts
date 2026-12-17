@@ -133,7 +133,7 @@ export function getStairDimensions(stair: FloorStair2D): {
   lengthX: number;
   lengthY: number;
 } {
-  const halfW = DEFAULT_STAIR_WIDTH / 2;
+  const halfW = (stair.width || DEFAULT_STAIR_WIDTH) / 2;
   if (stair.shape === "stair-l" && stair.points && stair.points.length >= 3) {
     const [p0, p1, p2] = stair.points;
     const leg1 = Math.hypot(p1.x - p0.x, p1.z - p0.z) + halfW;
@@ -173,7 +173,7 @@ export function resizeStraightStair(
   const uz = cur > 1e-6 ? dz / cur : 0;
   return {
     ...stair,
-    width: DEFAULT_STAIR_WIDTH,
+    width: stair.width || DEFAULT_STAIR_WIDTH,
     x2: roundCoord(stair.x1 + ux * len),
     z2: roundCoord(stair.z1 + uz * len),
   };
@@ -186,7 +186,8 @@ export function resizeLStair(
 ): FloorStair2D {
   if (!stair.points || stair.points.length < 3) return stair;
   const [p0, p1, p2] = stair.points;
-  const halfW = DEFAULT_STAIR_WIDTH / 2;
+  const stairW = stair.width || DEFAULT_STAIR_WIDTH;
+  const halfW = stairW / 2;
   const lx = Math.max(halfW, nextLengthX - halfW);
   const ly = Math.max(halfW, nextLengthY - halfW);
 
@@ -213,7 +214,7 @@ export function resizeLStair(
 
   return {
     ...stair,
-    width: DEFAULT_STAIR_WIDTH,
+    width: stairW,
     x1: p0.x,
     z1: p0.z,
     x2: np2.x,
@@ -228,7 +229,8 @@ export function resizeUStair(
 ): FloorStair2D {
   if (!stair.points || stair.points.length < 4) return stair;
   const [p0, p1, p2, p3] = stair.points;
-  const halfW = DEFAULT_STAIR_WIDTH / 2;
+  const stairW = stair.width || DEFAULT_STAIR_WIDTH;
+  const halfW = stairW / 2;
   const len = Math.max(halfW, nextLength - halfW);
 
   const dx = p1.x - p0.x;
@@ -250,12 +252,55 @@ export function resizeUStair(
 
   return {
     ...stair,
-    width: DEFAULT_STAIR_WIDTH,
+    width: stairW,
     x1: p0.x,
     z1: p0.z,
     x2: p3.x,
     z2: p3.z,
     points: [p0, np1, np2, p3],
+  };
+}
+
+export function resizeStairThickness(
+  stair: FloorStair2D,
+  nextWidth: number,
+): FloorStair2D {
+  const w = roundCoord(Math.max(0.4, nextWidth));
+
+  if (stair.shape === "stair-u" && stair.points && stair.points.length >= 4) {
+    const [p0, p1, p2] = stair.points;
+    const fdx = p1.x - p0.x;
+    const fdz = p1.z - p0.z;
+    const flen = Math.hypot(fdx, fdz) || 1;
+    const bx = p2.x - p1.x;
+    const bz = p2.z - p1.z;
+    const blen = Math.hypot(bx, bz);
+    const bux = blen > 1e-6 ? bx / blen : -fdz / flen;
+    const buz = blen > 1e-6 ? bz / blen : fdx / flen;
+
+    const np2 = {
+      x: roundCoord(p1.x + bux * w),
+      z: roundCoord(p1.z + buz * w),
+    };
+    const np3 = {
+      x: roundCoord(p0.x + bux * w),
+      z: roundCoord(p0.z + buz * w),
+    };
+
+    return {
+      ...stair,
+      width: w,
+      x1: p0.x,
+      z1: p0.z,
+      x2: np3.x,
+      z2: np3.z,
+      points: [p0, p1, np2, np3],
+    };
+  }
+
+  return {
+    ...stair,
+    width: w,
   };
 }
 
@@ -278,7 +323,8 @@ export function decomposeStairParts(stair: FloorStair2D): {
     elevRatio: number;
   }>;
 } {
-  const halfW = DEFAULT_STAIR_WIDTH / 2;
+  const stairW = stair.width || DEFAULT_STAIR_WIDTH;
+  const halfW = stairW / 2;
   const pts =
     stair.points && stair.points.length >= 2
       ? stair.points
@@ -322,8 +368,8 @@ export function decomposeStairParts(stair: FloorStair2D): {
         {
           cx: p1.x,
           cz: p1.z,
-          w: DEFAULT_STAIR_WIDTH,
-          d: DEFAULT_STAIR_WIDTH,
+          w: stairW,
+          d: stairW,
           angleY,
           angleDeg: (-angleY * 180) / Math.PI,
           elevRatio: midRatio,
@@ -367,8 +413,8 @@ export function decomposeStairParts(stair: FloorStair2D): {
         {
           cx: (p1.x + p2.x) / 2,
           cz: (p1.z + p2.z) / 2,
-          w: DEFAULT_STAIR_WIDTH,
-          d: bridgeSpan + DEFAULT_STAIR_WIDTH,
+          w: stairW,
+          d: bridgeSpan + stairW,
           angleY,
           angleDeg: (-angleY * 180) / Math.PI,
           elevRatio: 0.5,
@@ -418,7 +464,8 @@ export function getStairIndicatorTransform(stair: FloorStair2D): {
   const rx = Math.cos(rotY);
   const rz = -Math.sin(rotY);
 
-  const halfW = DEFAULT_STAIR_WIDTH / 2;
+  const stairW = stair.width || DEFAULT_STAIR_WIDTH;
+  const halfW = stairW / 2;
   const { flights, landings } = decomposeStairParts(stair);
   const corners: Array<{ x: number; z: number }> = [];
 
@@ -451,7 +498,7 @@ export function getStairIndicatorTransform(stair: FloorStair2D): {
   }
 
   if (corners.length === 0) {
-    return { cx: stair.x1, cz: stair.z1, rotY, w: DEFAULT_STAIR_WIDTH, d: 1 };
+    return { cx: stair.x1, cz: stair.z1, rotY, w: stairW, d: 1 };
   }
 
   let minR = Infinity;

@@ -1032,7 +1032,7 @@ function addStairGroup(
   topFaceMat: THREE.MeshStandardMaterial,
   stepLineMat: THREE.MeshStandardMaterial,
 ) {
-  const stairW = DEFAULT_STAIR_WIDTH;
+  const stairW = stair.width || DEFAULT_STAIR_WIDTH;
   const startLocalY = stair.elevationStart - floorBaseY;
   const endLocalY = stair.elevationEnd - floorBaseY;
   const totalRise = endLocalY - startLocalY;

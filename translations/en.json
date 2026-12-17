@@ -523,6 +523,7 @@
     "tool_fence": "Fence",
     "tool_stair": "Stair",
     "dim_width": "Width",
+    "dim_thickness": "Thickness",
     "dim_length": "Length",
     "dim_height": "Height",
     "dim_elevation": "Elevation",
