@@ -29,6 +29,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   type KeyboardEvent,
 } from "react";
@@ -123,11 +124,14 @@ const FocusSearchResultItem = (
   return (
     <VStack
       id={`focus-search-item-${result.id}`}
-      gap={2}
+      gap={0.5}
+      justify={"center"}
+      minH={"40px"}
       rounded={theme.radii.component}
-      p={4}
-      cursor="pointer"
-      transition="200ms"
+      px={3}
+      py={2}
+      cursor={"pointer"}
+      transition={"200ms"}
       bg={isSelected ? "bg.subtle" : undefined}
       _hover={{ bg: "bg.subtle" }}
       onClick={() => onResultSelect?.(result)}
@@ -136,8 +140,12 @@ const FocusSearchResultItem = (
       }}
       {...restProps}
     >
-      <P>{result.title}</P>
-      <P color="fg.subtle">{result.description}</P>
+      <P fontWeight={"medium"}>{result.title}</P>
+      {result.description && (
+        <P fontSize={"sm"} color={"fg.subtle"}>
+          {result.description}
+        </P>
+      )}
     </VStack>
   );
 };
@@ -158,9 +166,16 @@ const FocusSearchBody = () => {
   const items = hasQuery ? results : recentResults;
   const [selectedIdx, setSelectedIdx] = useState(0);
 
+  const inputRef = useRef<HTMLInputElement>(null);
+
   function handleValueChange(value: string) {
     setQuery(value);
     setSelectedIdx(0);
+    requestAnimationFrame(() => {
+      if (inputRef.current && document.activeElement !== inputRef.current) {
+        inputRef.current.focus();
+      }
+    });
   }
 
   function handleSelect(result: SearchIndexItem) {
@@ -190,7 +205,7 @@ const FocusSearchBody = () => {
     <VStack gap={2} overflowY={"auto"} py={2}>
       <HStack px={2}>
         <SearchInput
-          queryKey={queryKey}
+          ref={inputRef}
           placeholder={t["settings.search.placeholder"]()}
           onValueChange={handleValueChange}
           w={"full"}
