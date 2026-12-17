@@ -7,6 +7,7 @@ import {
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
 import { AppPageContainer } from "@/design-system/components/layout/page-container/page-container";
+import { ThemeAmbienceOverlay } from "@/design-system/components/shell/theme-ambience-overlay/theme-ambience-overlay";
 import { Avatar } from "@/design-system/components/media/avatar/avatar";
 import { Splitter } from "@/design-system/components/layout/splitter/splitter";
 import { useMapViewPadding } from "@/design-system/components/map/hooks/use-map-view-padding";
@@ -124,6 +125,8 @@ export const GisAppShell = (props: GisAppShellProps) => {
       />
 
       {isSmallViewport && <MobileBottomNav />}
+
+      <ThemeAmbienceOverlay />
     </AppPageContainer>
   );
 };

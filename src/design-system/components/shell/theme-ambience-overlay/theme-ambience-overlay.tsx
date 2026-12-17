@@ -1,0 +1,30 @@
+// src/design-system/components/shell/theme-ambience-overlay/theme-ambience-overlay.tsx
+
+import { Box } from "@/design-system/components/layout/box/box";
+import {
+  useThemeAmbience,
+  useThemeColorPalette,
+} from "@/design-system/stores/theme-store";
+
+export const ThemeAmbienceOverlay = () => {
+  // Stores
+  const ambienceColor = useThemeAmbience();
+  const colorPalette = useThemeColorPalette();
+
+  return (
+    <Box
+      w={"full"}
+      h={"500px"}
+      pointerEvents={"none"}
+      opacity={ambienceColor ? 0.12 : 0}
+      bgGradient={"to-t"}
+      gradientFrom={`${colorPalette}.solid`}
+      gradientTo={"transparent 90%"}
+      transition={"opacity 600ms ease"}
+      pos={"fixed"}
+      bottom={0}
+      left={0}
+      zIndex={0}
+    />
+  );
+};
