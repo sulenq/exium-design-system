@@ -22,7 +22,13 @@ import type {
   NavModalTriggerProps,
 } from "@/design-system/components/overlay/nav-modal/nav-modal.type";
 import { useIsSmallViewport } from "@/design-system/hooks/use-is-small-viewport";
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+} from "react";
 
 const NavModalContext = createContext<NavModalContextValue | null>(null);
 
@@ -119,12 +125,7 @@ const NavModalContent = (props: NavModalContentProps) => {
       h={!isSmallViewport ? "600px" : "full"}
       {...restProps}
     >
-      <Modal.Body
-        display={"flex"}
-        flexDir={"column"}
-        overflow={"hidden"}
-        p={0}
-      >
+      <Modal.Body display={"flex"} flexDir={"column"} overflow={"hidden"} p={0}>
         <HStack flex={1} h={"full"} overflow={"hidden"}>
           {children}
         </HStack>
@@ -179,7 +180,13 @@ const NavModalPage = (props: NavModalPageProps) => {
   if (isSmallViewport && !activeKey) return null;
 
   return (
-    <VStack flex={1} h={"full"} overflow={"hidden"} bg={"bg.canvas"} {...props} />
+    <VStack
+      flex={1}
+      h={"full"}
+      overflow={"hidden"}
+      bg={"bg.canvas"}
+      {...props}
+    />
   );
 };
 
