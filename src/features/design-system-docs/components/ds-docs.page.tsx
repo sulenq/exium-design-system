@@ -10,6 +10,7 @@ import { Container } from "@/design-system/components/layout/container/container
 import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { VScrollContainer } from "@/design-system/components/layout/scroll-container/scroll-container";
 import { Drawer } from "@/design-system/components/overlay/drawer/drawer";
+import { ThemeAmbienceOverlay } from "@/design-system/components/shell/theme-ambience-overlay/theme-ambience-overlay";
 import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
 import { P } from "@/design-system/components/typography/p/p";
 import { useIsSmallViewport } from "@/design-system/hooks/use-is-small-viewport";
@@ -120,6 +121,7 @@ export const DsDocsPage = () => {
       align={"stretch"}
       overflow={"hidden"}
     >
+      <ThemeAmbienceOverlay />
       {!isSmallViewport && (
         <DsDocsSidebar
           activeNavKey={activeNavKey}

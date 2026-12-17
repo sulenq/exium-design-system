@@ -26,13 +26,18 @@ import {
   DEFAULT_LAYOUT_CONFIG,
   useLayoutStore,
 } from "@/design-system/stores/layout-store";
-import { useThemeStore } from "@/design-system/stores/theme-store";
+import {
+  useSetTheme,
+  useThemeAmbience,
+  useThemeColorPalette,
+  useThemeRadii,
+} from "@/design-system/stores/theme-store";
 import type {
   AppearanceDisplaySkeletonProps,
   AppearanceSettingsPageProps,
 } from "@/features/settings/types/settings.type";
 import { Grid } from "@/design-system/components/layout/grid/grid";
-import { useState } from "react";
+import { startTransition, useState } from "react";
 
 const PreviewBar = (props: BoxProps) => {
   return (
@@ -45,7 +50,7 @@ const DisplaySkeleton = (props: AppearanceDisplaySkeletonProps) => {
   const { colorMode, ...restProps } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeRadii();
 
   // Constants
   const palette = {
@@ -67,7 +72,7 @@ const DisplaySkeleton = (props: AppearanceDisplaySkeletonProps) => {
     <HStack
       aspectRatio={4 / 3}
       w={"full"}
-      rounded={theme.radii.component}
+      rounded={radii.component}
       shadow={"sm"}
       overflow={"clip"}
       {...restProps}
@@ -88,7 +93,7 @@ const DisplaySkeleton = (props: AppearanceDisplaySkeletonProps) => {
 
 const ColorModeSection = () => {
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeRadii();
 
   // Hooks
   const { colorMode, setColorMode } = useColorMode();
@@ -110,7 +115,7 @@ const ColorModeSection = () => {
             w={"full"}
             maxW={"200px"}
             p={3}
-            rounded={theme.radii.component}
+            rounded={radii.component}
             cursor={"pointer"}
             transition={"200ms"}
             _hover={{ bg: "bg.muted" }}
@@ -129,7 +134,7 @@ const ColorModeSection = () => {
             w={"full"}
             maxW={"200px"}
             p={3}
-            rounded={theme.radii.component}
+            rounded={radii.component}
             cursor={"pointer"}
             transition={"200ms"}
             _hover={{ bg: "bg.muted" }}
@@ -204,7 +209,19 @@ const ColorModeSection = () => {
 
 const AccentColorSection = () => {
   // Stores
-  const { theme, setTheme } = useThemeStore();
+  const radii = useThemeRadii();
+  const colorPalette = useThemeColorPalette();
+  const ambienceColor = useThemeAmbience();
+  const setTheme = useSetTheme();
+
+  // States
+  const [prevStoreAmbience, setPrevStoreAmbience] = useState(ambienceColor);
+  const [optimisticAmbience, setOptimisticAmbience] = useState(ambienceColor);
+
+  if (ambienceColor !== prevStoreAmbience) {
+    setPrevStoreAmbience(ambienceColor);
+    setOptimisticAmbience(ambienceColor);
+  }
 
   return (
     <Container.Root gap={2} w={"full"}>
@@ -216,9 +233,9 @@ const AccentColorSection = () => {
         <VStack w={"full"}>
           <HScrollContainer w={"full"}>
             <Box w={"max"} p={4}>
-              <HStack rounded={theme.radii.component} overflow={"clip"}>
+              <HStack rounded={radii.component} overflow={"clip"}>
                 {COLOR_PALETTES_LIST.map((color, index) => {
-                  const isSelected = color.palette === theme.colorPalette;
+                  const isSelected = color.palette === colorPalette;
                   const isNeutral = color.palette === "neutral";
 
                   return (
@@ -235,12 +252,14 @@ const AccentColorSection = () => {
                         overflow={"clip"}
                         pos={"relative"}
                         onClick={() => {
-                          setTheme({
-                            colorPalette: color.palette,
-                            primaryColor: isNeutral
-                              ? "ibody"
-                              : `${color.palette}.solid`,
-                            primaryColorHex: color.primaryHex,
+                          startTransition(() => {
+                            setTheme({
+                              colorPalette: color.palette,
+                              primaryColor: isNeutral
+                                ? "ibody"
+                                : `${color.palette}.solid`,
+                              primaryColorHex: color.primaryHex,
+                            });
                           });
                         }}
                       >
@@ -285,8 +304,13 @@ const AccentColorSection = () => {
           </VStack>
 
           <Switch
-            checked={theme.ambienceColor}
-            onCheckedChange={(e) => setTheme({ ambienceColor: e.checked })}
+            checked={optimisticAmbience}
+            onCheckedChange={(e) => {
+              setOptimisticAmbience(e.checked);
+              startTransition(() => {
+                setTheme({ ambienceColor: e.checked });
+              });
+            }}
           />
         </HStack>
       </Container.Body>
@@ -296,7 +320,8 @@ const AccentColorSection = () => {
 
 const RoundedSection = () => {
   // Stores
-  const { theme, setTheme } = useThemeStore();
+  const radii = useThemeRadii();
+  const setTheme = useSetTheme();
 
   return (
     <Container.Root gap={2} w={"full"}>
@@ -311,24 +336,26 @@ const RoundedSection = () => {
           gapY={3}
         >
           {ROUNDED_PRESETS_LIST.map((preset, index) => {
-            const isSelected = preset.label === theme.radii.label;
+            const isSelected = preset.label === radii.label;
 
             return (
               <VStack
                 key={`${preset.label}-${index}`}
                 gap={2}
                 p={3}
-                rounded={theme.radii.component}
+                rounded={radii.component}
                 cursor={"pointer"}
                 transition={"200ms"}
                 _hover={{ bg: "bg.muted" }}
                 onClick={() => {
-                  setTheme({
-                    radii: {
-                      label: preset.label,
-                      component: preset.component,
-                      container: preset.container,
-                    },
+                  startTransition(() => {
+                    setTheme({
+                      radii: {
+                        label: preset.label,
+                        component: preset.component,
+                        container: preset.container,
+                      },
+                    });
                   });
                 }}
               >

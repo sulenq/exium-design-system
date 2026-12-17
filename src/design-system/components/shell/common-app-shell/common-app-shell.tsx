@@ -10,6 +10,7 @@ import {
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
 import { AppPageContainer } from "@/design-system/components/layout/page-container/page-container";
+import { ThemeAmbienceOverlay } from "@/design-system/components/shell/theme-ambience-overlay/theme-ambience-overlay";
 import { Avatar } from "@/design-system/components/media/avatar/avatar";
 import { NavLink } from "@/design-system/components/navigation/link/link";
 import { NavButton } from "@/design-system/components/navigation/nav/nav.button";
@@ -108,6 +109,8 @@ export const CommonAppShell = (props: CommonAppShellProps) => {
       </Box>
 
       {isSmallViewport && <MobileBottomNav />}
+
+      <ThemeAmbienceOverlay />
     </AppPageContainer>
   );
 };
