@@ -7,20 +7,19 @@ import { ColorModeToggleButton } from "@/design-system/components/button/color-m
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { VNavs } from "@/design-system/components/navigation/v-navs/v-navs";
+import { useNavModalContext } from "@/design-system/components/overlay/nav-modal/nav-modal";
 import { P } from "@/design-system/components/typography/p/p";
-import { useIsSmallViewport } from "@/design-system/hooks/use-is-small-viewport";
 import { SettingsSearchButton } from "@/features/settings/components/settings.search";
 import { SETTINGS_NAV_GROUPS_LIST } from "@/features/settings/constants/settings.nav-groups";
 import { SETTINGS_NAVS_SSOT } from "@/features/settings/constants/settings.navs";
 import type { SettingNavKey } from "@/features/settings/types/settings-navs.type";
 import { t } from "@/shared/libs/i18n";
 import { back } from "@/shared/utils/client/navigation";
-import { useNavigate, useSearch } from "@tanstack/react-router";
 import { CaretLeftIcon } from "@phosphor-icons/react";
 
 export const SettingsSidebar = () => {
-  // Hooks
-  const isSmallViewport = useIsSmallViewport();
+  // Contexts
+  const { isSmallViewport } = useNavModalContext();
 
   return (
     <VStack
@@ -38,8 +37,8 @@ export const SettingsSidebar = () => {
 };
 
 export const SettingsSidebarHeader = () => {
-  // Hooks
-  const isSmallViewport = useIsSmallViewport();
+  // Contexts
+  const { isSmallViewport } = useNavModalContext();
 
   return (
     <HStack
@@ -73,26 +72,15 @@ export const SettingsSidebarHeader = () => {
 };
 
 export const SettingsSidebarBody = () => {
-  // Hooks
-  const { activeSettingNavKey } = useSearch({
-    strict: false,
-  });
-  const navigate = useNavigate();
-  const isSmallViewport = useIsSmallViewport();
+  // Contexts
+  const { activeKey, setActiveKey, isSmallViewport } = useNavModalContext();
 
   return (
     <VNavs<SettingNavKey>
       groups={SETTINGS_NAV_GROUPS_LIST}
       navs={SETTINGS_NAVS_SSOT}
-      activeKey={activeSettingNavKey}
-      onNavClick={(key) => {
-        navigate({
-          to: ".",
-          resetScroll: false,
-          replace: !!activeSettingNavKey,
-          search: (old) => ({ ...old, activeSettingNavKey: key }),
-        });
-      }}
+      activeKey={(activeKey as SettingNavKey | null) ?? undefined}
+      onNavClick={(key) => setActiveKey(key)}
       flex={1}
       gap={isSmallViewport ? 4 : 0}
       overflowY={"auto"}
