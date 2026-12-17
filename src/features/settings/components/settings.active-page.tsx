@@ -3,68 +3,36 @@
 import { IconButton } from "@/design-system/components/button/button/button";
 import FeedbackState from "@/design-system/components/feedback/feedback-state/feedback-state";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
-import type { StackProps } from "@/design-system/components/layout/flex-box/flex-box.type";
 import {
   HStack,
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
+import type { StackProps } from "@/design-system/components/layout/flex-box/flex-box.type";
 import { VScrollContainer } from "@/design-system/components/layout/scroll-container/scroll-container";
 import { Dialog } from "@/design-system/components/overlay/dialog/dialog";
 import { Modal } from "@/design-system/components/overlay/modal/modal";
+import { useNavModalContext } from "@/design-system/components/overlay/nav-modal/nav-modal";
 import { P } from "@/design-system/components/typography/p/p";
-import { useIsSmallViewport } from "@/design-system/hooks/use-is-small-viewport";
 import { SettingsSearchButton } from "@/features/settings/components/settings.search";
 import { SETTINGS_PAGES_SSOT } from "@/features/settings/constants/settings.pages";
 import type { SettingNavKey } from "@/features/settings/types/settings-navs.type";
-import type { SettingsActivePageContextValue } from "@/features/settings/types/settings.type";
 import { t } from "@/shared/libs/i18n";
 import { back } from "@/shared/utils/client/navigation";
-import { useSearch } from "@tanstack/react-router";
 import { CaretLeftIcon } from "@phosphor-icons/react";
-import { createContext, useContext, useEffect, useState } from "react";
-
-const SettingsActivePageContext =
-  createContext<SettingsActivePageContextValue | null>(null);
-
-export const useActivePageContext = () => {
-  const context = useContext(SettingsActivePageContext);
-
-  if (!context) {
-    throw new Error(
-      "useActivePageContext must be used within SettingsActivePage",
-    );
-  }
-
-  return context;
-};
 
 export const SettingsActivePage = () => {
-  // Hooks
-  const { activeSettingNavKey: activeSettingNavKeySearch } = useSearch({
-    strict: false,
-  });
-
-  // States
-  const [activeSettingNavKey, setActiveSettingNavKey] = useState<
-    SettingNavKey | undefined
-  >(activeSettingNavKeySearch);
-
   return (
-    <SettingsActivePageContext.Provider
-      value={{ activeSettingNavKey, setActiveSettingNavKey }}
+    <VStack
+      className={"settings-active-page"}
+      flex={1}
+      h={"full"}
+      overflow={"hidden"}
+      bg={"bg.canvas"}
     >
-      <VStack
-        className={"settings-active-page"}
-        flex={1}
-        h={"full"}
-        overflow={"hidden"}
-        bg={"bg.canvas"}
-      >
-        <SettingsActivePageHeader />
+      <SettingsActivePageHeader />
 
-        <SettingsActivePageBody />
-      </VStack>
-    </SettingsActivePageContext.Provider>
+      <SettingsActivePageBody />
+    </VStack>
   );
 };
 
@@ -73,12 +41,10 @@ export const SettingsActivePageHeader = (props: StackProps) => {
   const { ...restProps } = props;
 
   // Contexts
-  const { activeSettingNavKey } = useActivePageContext();
+  const { activeKey, isSmallViewport } = useNavModalContext();
+  const activeSettingNavKey = activeKey as SettingNavKey | null;
 
-  // Hooks
-  const isSmallViewport = useIsSmallViewport();
-
-  // Resolved Values
+  // Derived Values
   const resolvedTitle = activeSettingNavKey
     ? t[`settings.${activeSettingNavKey}.title`]()
     : "";
@@ -140,26 +106,13 @@ export const SettingsActivePageBody = (props: StackProps) => {
   const { ...restProps } = props;
 
   // Contexts
-  const { activeSettingNavKey, setActiveSettingNavKey } =
-    useActivePageContext();
-
-  // Hooks
-  const { activeSettingNavKey: activeSettingsNavKeySearch } = useSearch({
-    strict: false,
-  });
-  // const isSmallViewport = useIsSmallViewport();
+  const { activeKey } = useNavModalContext();
+  const activeSettingNavKey = activeKey as SettingNavKey | null;
 
   // Derived Values
   const ActiveSettingPageContent = activeSettingNavKey
     ? SETTINGS_PAGES_SSOT[activeSettingNavKey]
     : null;
-
-  // Handle key changes
-  useEffect(() => {
-    if (activeSettingsNavKeySearch) {
-      setActiveSettingNavKey(activeSettingsNavKeySearch);
-    }
-  }, [activeSettingsNavKeySearch, setActiveSettingNavKey]);
 
   return (
     <VScrollContainer

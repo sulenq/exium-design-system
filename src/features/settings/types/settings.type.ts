@@ -2,12 +2,7 @@
 
 import type { StackProps } from "@/design-system/components/layout/flex-box/flex-box.type";
 import type { SettingNavKey } from "@/features/settings/types/settings-navs.type";
-import type { Dispatch, ReactNode, SetStateAction } from "react";
-
-export type SettingsActivePageContextValue = {
-  activeSettingNavKey: SettingNavKey | undefined;
-  setActiveSettingNavKey: Dispatch<SetStateAction<SettingNavKey | undefined>>;
-};
+import type { ReactNode } from "react";
 
 export type SettingsSearchTriggerProps = {
   children: ReactNode;

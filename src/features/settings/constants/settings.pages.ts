@@ -7,7 +7,6 @@ import type { ComponentType } from "react";
 
 export const SETTINGS_PAGES_SSOT = {
   profile: ProfileSettingsPage,
-  account: ProfileSettingsPage,
   privacy: ProfileSettingsPage,
   notification: ProfileSettingsPage,
   appearance: AppearanceSettingsPage,
