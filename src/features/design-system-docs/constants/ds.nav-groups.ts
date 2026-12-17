@@ -123,6 +123,10 @@ export const DS_NAV_GROUPS_LIST: NavGroup<DsNavKey>[] = [
         ],
       },
       {
+        key: "cat_floorplan",
+        children: [{ key: "floorplan_builder" }, { key: "floorplan_viewer" }],
+      },
+      {
         key: "cat_icons",
         children: [{ key: "app_icon" }],
       },
@@ -187,13 +191,6 @@ export const DS_NAV_GROUPS_LIST: NavGroup<DsNavKey>[] = [
           { key: "map" },
           { key: "map_draw_controls" },
           { key: "map_feature_info_panel" },
-        ],
-      },
-      {
-        key: "cat_floorplan",
-        children: [
-          { key: "floorplan_builder" },
-          { key: "floorplan_viewer" },
         ],
       },
       {
