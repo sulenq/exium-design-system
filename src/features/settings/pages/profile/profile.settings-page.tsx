@@ -262,7 +262,7 @@ const AuthLogSection = () => {
             />
           </VStack>
 
-          <Separator borderColor={"border.subtle"} />
+          <Separator borderColor={"bg.canvas"} />
 
           {isEmptyArray(filteredLogs) && (
             <P fontSize={"sm"} color={"fg.muted"} textAlign={"center"} p={4}>
@@ -381,7 +381,7 @@ const ActivityLogSection = () => {
             />
           </VStack>
 
-          <Separator borderColor={"border.subtle"} />
+          <Separator borderColor={"bg.canvas"} />
 
           {isEmptyArray(filteredLogs) && (
             <P fontSize={"sm"} color={"fg.muted"} textAlign={"center"} p={4}>
