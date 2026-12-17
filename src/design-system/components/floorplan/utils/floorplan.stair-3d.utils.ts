@@ -81,13 +81,95 @@ export function createDefaultStair(
   };
 }
 
+/** Computes all outer world-space XY(Z) footprint corners of a stair across flights and landings. */
+function getStairFootprintCorners(
+  stair: FloorStair2D,
+): Array<{ x: number; z: number }> {
+  const stairW = stair.width || DEFAULT_STAIR_WIDTH;
+  const halfW = stairW / 2;
+  const { flights, landings } = decomposeStairParts(stair);
+  const corners: Array<{ x: number; z: number }> = [];
+
+  for (const f of flights) {
+    const fdx = f.x2 - f.x1;
+    const fdz = f.z2 - f.z1;
+    const flen = Math.hypot(fdx, fdz) || 1;
+    const nx = (-fdz / flen) * halfW;
+    const nz = (fdx / flen) * halfW;
+    corners.push(
+      { x: f.x1 - nx, z: f.z1 - nz },
+      { x: f.x1 + nx, z: f.z1 + nz },
+      { x: f.x2 - nx, z: f.z2 - nz },
+      { x: f.x2 + nx, z: f.z2 + nz },
+    );
+  }
+  for (const l of landings) {
+    const c = Math.cos(l.angleY);
+    const s = Math.sin(l.angleY);
+    const hw = l.w / 2;
+    const hd = l.d / 2;
+    for (const [lx, lz] of [
+      [-hw, -hd],
+      [hw, -hd],
+      [hw, hd],
+      [-hw, hd],
+    ]) {
+      corners.push({ x: l.cx + lx * c + lz * s, z: l.cz - lx * s + lz * c });
+    }
+  }
+
+  return corners;
+}
+
+/** Returns the axis-aligned world-space bounding box of a stair footprint. */
+export function getStairWorldBounds(stair: FloorStair2D): {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+} | null {
+  const corners = getStairFootprintCorners(stair);
+  if (corners.length === 0) return null;
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  for (const pt of corners) {
+    if (pt.x < minX) minX = pt.x;
+    if (pt.x > maxX) maxX = pt.x;
+    if (pt.z < minZ) minZ = pt.z;
+    if (pt.z > maxZ) maxZ = pt.z;
+  }
+  return { minX, maxX, minZ, maxZ };
+}
+
+/** Snaps an axis bounding interval's nearest edge after applying delta onto the 0.5m grid. */
+function snapAxisBoundsToHalfGrid(
+  minVal: number,
+  maxVal: number,
+  delta: number,
+): number {
+  const rawMin = minVal + delta;
+  const rawMax = maxVal + delta;
+  const snappedMin = snapHalf(rawMin);
+  const snappedMax = snapHalf(rawMax);
+  return Math.abs(snappedMin - rawMin) <= Math.abs(snappedMax - rawMax)
+    ? snappedMin - minVal
+    : snappedMax - maxVal;
+}
+
 export function translateStair(
   stair: FloorStair2D,
   dx: number,
   dz: number,
 ): FloorStair2D {
-  const sdx = snapHalf(dx);
-  const sdz = snapHalf(dz);
+  const bounds = getStairWorldBounds(stair);
+  const sdx = bounds
+    ? snapAxisBoundsToHalfGrid(bounds.minX, bounds.maxX, dx)
+    : snapHalf(dx);
+  const sdz = bounds
+    ? snapAxisBoundsToHalfGrid(bounds.minZ, bounds.maxZ, dz)
+    : snapHalf(dz);
   return {
     ...stair,
     x1: roundCoord(stair.x1 + sdx),
@@ -486,37 +568,7 @@ export function getStairIndicatorTransform(stair: FloorStair2D): {
   const rz = -Math.sin(rotY);
 
   const stairW = stair.width || DEFAULT_STAIR_WIDTH;
-  const halfW = stairW / 2;
-  const { flights, landings } = decomposeStairParts(stair);
-  const corners: Array<{ x: number; z: number }> = [];
-
-  for (const f of flights) {
-    const fdx = f.x2 - f.x1;
-    const fdz = f.z2 - f.z1;
-    const flen = Math.hypot(fdx, fdz) || 1;
-    const nx = (-fdz / flen) * halfW;
-    const nz = (fdx / flen) * halfW;
-    corners.push(
-      { x: f.x1 - nx, z: f.z1 - nz },
-      { x: f.x1 + nx, z: f.z1 + nz },
-      { x: f.x2 - nx, z: f.z2 - nz },
-      { x: f.x2 + nx, z: f.z2 + nz },
-    );
-  }
-  for (const l of landings) {
-    const c = Math.cos(l.angleY);
-    const s = Math.sin(l.angleY);
-    const hw = l.w / 2;
-    const hd = l.d / 2;
-    for (const [lx, lz] of [
-      [-hw, -hd],
-      [hw, -hd],
-      [hw, hd],
-      [-hw, hd],
-    ]) {
-      corners.push({ x: l.cx + lx * c + lz * s, z: l.cz - lx * s + lz * c });
-    }
-  }
+  const corners = getStairFootprintCorners(stair);
 
   if (corners.length === 0) {
     return { cx: stair.x1, cz: stair.z1, rotY, w: stairW, d: 1 };
