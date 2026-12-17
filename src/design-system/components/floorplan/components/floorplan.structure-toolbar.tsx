@@ -4,6 +4,7 @@ import { IconButton } from "@/design-system/components/button/button/button";
 import { HeaderCloseButton } from "@/design-system/components/button/close-button/close-button";
 import {
   DEFAULT_DOOR_WIDTH,
+  DEFAULT_STAIR_WIDTH,
   DEFAULT_WINDOW_WIDTH,
   STANDARD_DECORATIVE_BLOCK_HEIGHT,
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
@@ -16,6 +17,7 @@ import type {
 import {
   getStairDimensions,
   resizeLStair,
+  resizeStairThickness,
   resizeStraightStair,
   resizeUStair,
   rotateStair90,
@@ -220,36 +222,34 @@ export const FloorplanStructureToolbar = (
           )}
 
           {selectedStair && dims && (
-            <>
+            <VStack gap={1.5} px={1}>
               {(stairShapeSelected === "stair" ||
                 stairShapeSelected === "stair-u") && (
-                <VStack gap={1.5}>
-                  <Field label={t["floorplan.dim_length"]()} w={"full"}>
-                    <NumberInput
-                      floatingLabel={true}
-                      size={"xs"}
-                      w={"full"}
-                      min={1}
-                      max={20}
-                      step={0.1}
-                      value={String(dims.length)}
-                      onValueChange={(d) => {
-                        const val = Number(d.value);
-                        if (Number.isFinite(val) && val >= 1) {
-                          onUpdateStair(
-                            stairShapeSelected === "stair-u"
-                              ? resizeUStair(selectedStair, val)
-                              : resizeStraightStair(selectedStair, val),
-                          );
-                        }
-                      }}
-                    />
-                  </Field>
-                </VStack>
+                <Field label={t["floorplan.dim_length"]()} w={"full"}>
+                  <NumberInput
+                    floatingLabel={true}
+                    size={"xs"}
+                    w={"full"}
+                    min={1}
+                    max={20}
+                    step={0.1}
+                    value={String(dims.length)}
+                    onValueChange={(d) => {
+                      const val = Number(d.value);
+                      if (Number.isFinite(val) && val >= 1) {
+                        onUpdateStair(
+                          stairShapeSelected === "stair-u"
+                            ? resizeUStair(selectedStair, val)
+                            : resizeStraightStair(selectedStair, val),
+                        );
+                      }
+                    }}
+                  />
+                </Field>
               )}
 
               {stairShapeSelected === "stair-l" && (
-                <VStack gap={1.5} px={1}>
+                <>
                   <Field label={t["floorplan.dim_length"]()} w={"full"}>
                     <NumberInput
                       floatingLabel={true}
@@ -289,9 +289,31 @@ export const FloorplanStructureToolbar = (
                       }}
                     />
                   </Field>
-                </VStack>
+                </>
               )}
-            </>
+
+              <Field label={t["floorplan.dim_thickness"]()} w={"full"}>
+                <NumberInput
+                  floatingLabel={true}
+                  size={"xs"}
+                  w={"full"}
+                  min={0.4}
+                  max={5}
+                  step={0.1}
+                  value={String(
+                    Number(
+                      (selectedStair.width || DEFAULT_STAIR_WIDTH).toFixed(2),
+                    ),
+                  )}
+                  onValueChange={(d) => {
+                    const val = Number(d.value);
+                    if (Number.isFinite(val) && val >= 0.4) {
+                      onUpdateStair(resizeStairThickness(selectedStair, val));
+                    }
+                  }}
+                />
+              </Field>
+            </VStack>
           )}
         </VStack>
       )}

@@ -1570,6 +1570,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
 
             {/* Stairwell holes from floor below (dimmed & dashed stair footprint) */}
             {stairwellHoles.map((st) => {
+              const stairW = st.width || DEFAULT_STAIR_WIDTH;
               const { flights, landings } = decomposeStairParts(st);
               return (
                 <g key={`hole-${st.id}`} opacity={0.45} pointerEvents={"none"}>
@@ -1586,9 +1587,9 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                       >
                         <rect
                           x={0}
-                          y={-DEFAULT_STAIR_WIDTH / 2}
+                          y={-stairW / 2}
                           width={len}
-                          height={DEFAULT_STAIR_WIDTH}
+                          height={stairW}
                           fill={"rgba(100, 116, 139, 0.14)"}
                           stroke={"#64748b"}
                           strokeWidth={0.06}
@@ -1735,6 +1736,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
               const isBeingDragged = stairDragPreview?.id === st.id;
               const displayStair =
                 isBeingDragged && stairDragPreview ? stairDragPreview : st;
+              const stairW = displayStair.width || DEFAULT_STAIR_WIDTH;
               const { flights, landings } = decomposeStairParts(displayStair);
               const isSel =
                 selectedStructureId?.kind === "stair" &&
@@ -1813,9 +1815,9 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                       >
                         <rect
                           x={0}
-                          y={-DEFAULT_STAIR_WIDTH / 2}
+                          y={-stairW / 2}
                           width={len}
-                          height={DEFAULT_STAIR_WIDTH}
+                          height={stairW}
                           fill={"rgba(100, 116, 139, 0.22)"}
                           stroke={
                             isSel ? "#22C55E" : "var(--chakra-colors-fg-muted)"
@@ -2234,6 +2236,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
             {/* Stair hover ghost preview */}
             {stairHoverPreview &&
               (() => {
+                const stairW = stairHoverPreview.width || DEFAULT_STAIR_WIDTH;
                 const { flights, landings } =
                   decomposeStairParts(stairHoverPreview);
                 return (
@@ -2251,9 +2254,9 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                         >
                           <rect
                             x={0}
-                            y={-DEFAULT_STAIR_WIDTH / 2}
+                            y={-stairW / 2}
                             width={len}
-                            height={DEFAULT_STAIR_WIDTH}
+                            height={stairW}
                             fill={"rgba(100, 116, 139, 0.22)"}
                             stroke={"var(--chakra-colors-fg-muted)"}
                             strokeWidth={0.08}

@@ -523,6 +523,7 @@
     "tool_fence": "Pagar",
     "tool_stair": "Tangga",
     "dim_width": "Lebar",
+    "dim_thickness": "Ketebalan",
     "dim_length": "Panjang",
     "dim_height": "Tinggi",
     "dim_elevation": "Elevasi",
