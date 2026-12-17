@@ -107,6 +107,8 @@ export const SwitchRoot = forwardRef<HTMLInputElement, SwitchRootProps>(
           size={size}
           colorPalette={colorPalette}
           disabled={disabled}
+          transition={"200ms"}
+          _hover={{ bg: "bg.subtle" }}
           onPointerDown={(e) => {
             if (!disabled && e.button === 0) {
               setIsHolding(true);

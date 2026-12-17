@@ -176,15 +176,12 @@ const ColorModeSection = () => {
 
         <Separator borderColor={"bg.canvas"} />
 
-        <Switch
+        <Switch.Root
           w={"full"}
           justifyContent={"space-between"}
-          flexDirection={"row-reverse"}
           gap={4}
           p={4}
           cursor={"pointer"}
-          transition={"200ms"}
-          _hover={{ bg: "bg.subtle" }}
           checked={adaptiveDarkMode}
           onCheckedChange={(e) => setAdaptiveDarkMode(e.checked)}
         >
@@ -192,11 +189,14 @@ const ColorModeSection = () => {
             <P fontWeight={"medium"}>
               {t["settings.appearance.color_mode.adaptive_title"]()}
             </P>
+
             <P fontSize={"sm"} color={"fg.subtle"}>
               {t["settings.appearance.color_mode.adaptive_description"]()}
             </P>
           </VStack>
-        </Switch>
+
+          <Switch.Control />
+        </Switch.Root>
 
         <Separator borderColor={"bg.canvas"} />
 
@@ -317,15 +317,12 @@ const AccentColorSection = () => {
 
         <Separator borderColor={"bg.canvas"} />
 
-        <Switch
+        <Switch.Root
           w={"full"}
           justifyContent={"space-between"}
-          flexDirection={"row-reverse"}
           gap={4}
           p={4}
           cursor={"pointer"}
-          transition={"200ms"}
-          _hover={{ bg: "bg.subtle" }}
           checked={optimisticAmbience}
           onCheckedChange={(e) => {
             setOptimisticAmbience(e.checked);
@@ -342,7 +339,9 @@ const AccentColorSection = () => {
               {t["settings.appearance.accent_color.ambience_description"]()}
             </P>
           </VStack>
-        </Switch>
+
+          <Switch.Control />
+        </Switch.Root>
       </Container.Body>
     </Container.Root>
   );
