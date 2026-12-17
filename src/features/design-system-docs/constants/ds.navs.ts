@@ -712,10 +712,6 @@ export const DS_NAVS_SSOT = {
     icon: SquaresFourIcon,
     title: "Simple Grid",
   },
-  card: {
-    icon: CubeIcon,
-    title: "Card",
-  },
   container: {
     icon: CubeIcon,
     title: "Container",

@@ -2,12 +2,473 @@
 
 "use client";
 
-import { VStack } from "@/design-system/components/layout/flex-box/flex-box";
-import type { AppearanceSettingsPageProps } from "@/features/settings/types/settings.type";
+import { Button } from "@/design-system/components/button/button/button";
+import { RadioIndicator } from "@/design-system/components/input/radio-indicator/radio-indicator";
+import { NumberInput } from "@/design-system/components/input/number-input/number-input";
+import { Switch } from "@/design-system/components/input/switch/switch";
+import { Box } from "@/design-system/components/layout/box/box";
+import type { BoxProps } from "@/design-system/components/layout/box/box.type";
+import { Container } from "@/design-system/components/layout/container/container";
+import { Center } from "@/design-system/components/layout/center/center";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HScrollContainer,
+} from "@/design-system/components/layout/scroll-container/scroll-container";
+import { Separator } from "@/design-system/components/layout/separator/separator";
+import { Tooltip } from "@/design-system/components/overlay/tooltip/tooltip";
+import { toast } from "@/design-system/components/toast";
+import { P } from "@/design-system/components/typography/p/p";
+import { COLOR_PALETTES_LIST } from "@/design-system/constants/colors";
+import { ROUNDED_PRESETS_LIST } from "@/design-system/constants/rounded-presets";
+import { useColorMode } from "@/design-system/hooks/use-color-mode";
+import {
+  DEFAULT_LAYOUT_CONFIG,
+  useLayoutStore,
+} from "@/design-system/stores/layout-store";
+import { useThemeStore } from "@/design-system/stores/theme-store";
+import type {
+  AppearanceDisplaySkeletonProps,
+  AppearanceSettingsPageProps,
+} from "@/features/settings/types/settings.type";
+import { Grid } from "@/design-system/components/layout/grid/grid";
+import { useState } from "react";
+
+const PreviewBar = (props: BoxProps) => {
+  return (
+    <Box h={"10px"} w={"full"} bg={"bg.muted"} rounded={"full"} {...props} />
+  );
+};
+
+const DisplaySkeleton = (props: AppearanceDisplaySkeletonProps) => {
+  // Props
+  const { colorMode, ...restProps } = props;
+
+  // Stores
+  const { theme } = useThemeStore();
+
+  // Constants
+  const palette = {
+    canvas: {
+      light: "canvasLight",
+      dark: "canvasDark",
+    },
+    body: {
+      light: "bodyLight",
+      dark: "bodyDark",
+    },
+  };
+
+  return (
+    <HStack
+      aspectRatio={4 / 3}
+      w={"full"}
+      rounded={theme.radii.component}
+      shadow={"sm"}
+      overflow={"clip"}
+      {...restProps}
+    >
+      <VStack flex={1} gap={2} p={2} bg={palette.body[colorMode]}>
+        <PreviewBar w={"50%"} mx={"auto"} mb={1} />
+        <PreviewBar />
+        <PreviewBar />
+        <PreviewBar />
+      </VStack>
+
+      <VStack flex={2} gap={2} px={4} py={2} bg={palette.canvas[colorMode]}>
+        <PreviewBar w={"40%"} mx={"auto"} mb={1} />
+      </VStack>
+    </HStack>
+  );
+};
+
+const ColorModeSection = () => {
+  // Stores
+  const { theme } = useThemeStore();
+
+  // Hooks
+  const { colorMode, setColorMode } = useColorMode();
+
+  // States
+  const [adaptiveDarkMode, setAdaptiveDarkMode] = useState<boolean>(false);
+
+  return (
+    <Container.Root gap={2} w={"full"}>
+      <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.muted"}>
+        {"Mode Warna"}
+      </P>
+
+      <Container.Body p={0}>
+          <HStack justify={"center"} gap={4} p={4}>
+            <VStack
+              align={"center"}
+              gap={2}
+              w={"full"}
+              maxW={"200px"}
+              p={3}
+              rounded={theme.radii.component}
+              cursor={"pointer"}
+              transition={"200ms"}
+              _hover={{ bg: "bg.muted" }}
+              onClick={() => setColorMode("light")}
+            >
+              <DisplaySkeleton colorMode={"light"} />
+              <VStack align={"center"} gap={2}>
+                <P textAlign={"center"}>{"Light Mode"}</P>
+                <RadioIndicator checked={colorMode === "light"} />
+              </VStack>
+            </VStack>
+
+            <VStack
+              align={"center"}
+              gap={2}
+              w={"full"}
+              maxW={"200px"}
+              p={3}
+              rounded={theme.radii.component}
+              cursor={"pointer"}
+              transition={"200ms"}
+              _hover={{ bg: "bg.muted" }}
+              onClick={() => setColorMode("dark")}
+            >
+              <DisplaySkeleton colorMode={"dark"} />
+              <VStack align={"center"} gap={2}>
+                <P textAlign={"center"}>{"Dark Mode"}</P>
+                <RadioIndicator checked={colorMode === "dark"} />
+              </VStack>
+            </VStack>
+          </HStack>
+
+          <Separator borderColor={"border.subtle"} />
+
+          <HStack
+            justify={"space-between"}
+            align={"center"}
+            gap={4}
+            p={4}
+            w={"full"}
+          >
+            <VStack gap={1}>
+              <P fontWeight={"medium"}>{"Adaptive Dark Mode"}</P>
+              <P fontSize={"sm"} color={"fg.subtle"}>
+                {"Aktifkan mode gelap otomatis pada pukul 18:00 - 06:00."}
+              </P>
+            </VStack>
+
+            <Switch
+              checked={adaptiveDarkMode}
+              onCheckedChange={(e) => setAdaptiveDarkMode(e.checked)}
+            />
+          </HStack>
+
+          <Separator borderColor={"border.subtle"} />
+
+          <HStack
+            justify={"space-between"}
+            align={"center"}
+            gap={4}
+            p={4}
+            w={"full"}
+          >
+            <VStack gap={1}>
+              <P fontWeight={"medium"}>{"Reset Mode Warna"}</P>
+              <P fontSize={"sm"} color={"fg.subtle"}>
+                {"Kembalikan mode warna mengikuti pengaturan sistem."}
+              </P>
+            </VStack>
+
+            <Button
+              variant={"outline"}
+              w={"fit"}
+              onClick={() => {
+                const systemMode = window.matchMedia(
+                  "(prefers-color-scheme: dark)",
+                ).matches
+                  ? "dark"
+                  : "light";
+                setColorMode(systemMode);
+                toast.info("Mode warna dikembalikan ke pengaturan sistem.");
+              }}
+            >
+              {"Reset"}
+            </Button>
+          </HStack>
+        </Container.Body>
+    </Container.Root>
+  );
+};
+
+const AccentColorSection = () => {
+  // Stores
+  const { theme, setTheme } = useThemeStore();
+
+  return (
+    <Container.Root gap={2} w={"full"}>
+      <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.muted"}>
+        {"Warna Aksen"}
+      </P>
+
+      <Container.Body p={0}>
+          <VStack w={"full"}>
+            <HScrollContainer w={"full"}>
+              <Box w={"max"} p={4}>
+                <HStack rounded={theme.radii.component} overflow={"clip"}>
+                  {COLOR_PALETTES_LIST.map((color, index) => {
+                    const isSelected = color.palette === theme.colorPalette;
+                    const isNeutral = color.palette === "neutral";
+
+                    return (
+                      <Tooltip
+                        key={`${color.palette}-${index}`}
+                        content={color.label}
+                      >
+                        <Center
+                          minW={"40px"}
+                          aspectRatio={1}
+                          p={2}
+                          bg={color.primaryHex}
+                          cursor={"pointer"}
+                          overflow={"clip"}
+                          pos={"relative"}
+                          onClick={() => {
+                            setTheme({
+                              colorPalette: color.palette,
+                              primaryColor: isNeutral
+                                ? "ibody"
+                                : `${color.palette}.solid`,
+                              primaryColorHex: color.primaryHex,
+                            });
+                          }}
+                        >
+                          {isSelected && (
+                            <RadioIndicator
+                              checked={true}
+                              bg={"transparent"}
+                              borderColor={"white"}
+                            />
+                          )}
+                        </Center>
+                      </Tooltip>
+                    );
+                  })}
+                </HStack>
+              </Box>
+            </HScrollContainer>
+
+            <Box px={4} pb={4}>
+              <P fontSize={"sm"} color={"fg.subtle"}>
+                {"Pilih warna aksen utama untuk tombol, fokus, dan indikator aktif."}
+              </P>
+            </Box>
+          </VStack>
+
+          <Separator borderColor={"border.subtle"} />
+
+          <HStack
+            justify={"space-between"}
+            align={"center"}
+            gap={4}
+            p={4}
+            w={"full"}
+          >
+            <VStack gap={1}>
+              <P fontWeight={"medium"}>{"Ambience Color"}</P>
+              <P fontSize={"sm"} color={"fg.subtle"}>
+                {"Tambahkan nuansa warna aksen halus pada permukaan kontainer."}
+              </P>
+            </VStack>
+
+            <Switch
+              checked={theme.ambienceColor}
+              onCheckedChange={(e) => setTheme({ ambienceColor: e.checked })}
+            />
+          </HStack>
+        </Container.Body>
+    </Container.Root>
+  );
+};
+
+const RoundedSection = () => {
+  // Stores
+  const { theme, setTheme } = useThemeStore();
+
+  return (
+    <Container.Root gap={2} w={"full"}>
+      <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.muted"}>
+        {"Sudut Membulat (Border Radius)"}
+      </P>
+
+      <Container.Body p={2}>
+          <Grid
+            templateColumns={"repeat(auto-fill, minmax(140px, 1fr))"}
+            gapX={1}
+            gapY={3}
+          >
+            {ROUNDED_PRESETS_LIST.map((preset, index) => {
+              const isSelected = preset.label === theme.radii.label;
+
+              return (
+                <VStack
+                  key={`${preset.label}-${index}`}
+                  gap={2}
+                  p={3}
+                  rounded={theme.radii.component}
+                  cursor={"pointer"}
+                  transition={"200ms"}
+                  _hover={{ bg: "bg.muted" }}
+                  onClick={() => {
+                    setTheme({
+                      radii: {
+                        label: preset.label,
+                        component: preset.component,
+                        container: preset.container,
+                      },
+                    });
+                  }}
+                >
+                  <VStack
+                    gap={2}
+                    aspectRatio={3 / 4}
+                    p={2}
+                    rounded={preset.container}
+                    border={"1px solid"}
+                    borderColor={"border.emphasized"}
+                    pos={"relative"}
+                  >
+                    <HStack align={"center"} gap={2} pl={1}>
+                      <PreviewBar w={"40%"} />
+                      <Box
+                        w={"22px"}
+                        h={"22px"}
+                        rounded={"full"}
+                        bg={"bg.muted"}
+                        border={"1px solid"}
+                        borderColor={"border.muted"}
+                        ml={"auto"}
+                      />
+                    </HStack>
+
+                    <Box
+                      flex={1}
+                      rounded={preset.component}
+                      border={"1px solid"}
+                      borderColor={"border.muted"}
+                      bg={"bg.muted"}
+                    />
+
+                    <HStack gap={2} justify={"end"}>
+                      <Box
+                        w={"30%"}
+                        h={"26px"}
+                        rounded={preset.component}
+                        border={"1px solid"}
+                        borderColor={"border.muted"}
+                        bg={"bg.muted"}
+                      />
+                      <Box
+                        w={"30%"}
+                        h={"26px"}
+                        rounded={preset.component}
+                        border={"1px solid"}
+                        borderColor={"border.muted"}
+                        bg={"bg.muted"}
+                      />
+                    </HStack>
+                  </VStack>
+
+                  <VStack align={"center"} gap={2}>
+                    <P textAlign={"center"}>{preset.label}</P>
+                    <RadioIndicator checked={isSelected} />
+                  </VStack>
+                </VStack>
+              );
+            })}
+          </Grid>
+        </Container.Body>
+    </Container.Root>
+  );
+};
+
+const ConstrainedContainerSection = () => {
+  // Stores
+  const { layout, setMaxW, resetLayout } = useLayoutStore();
+
+  // Derived Values
+  const parsedMaxW = Number.parseInt(String(layout.maxW), 10) || 720;
+
+  return (
+    <Container.Root gap={2} w={"full"}>
+      <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.muted"}>
+        {"Constrained Container"}
+      </P>
+
+      <Container.Body p={0}>
+          <HStack
+            justify={"space-between"}
+            align={"center"}
+            gap={4}
+            p={4}
+            w={"full"}
+          >
+            <VStack gap={1}>
+              <P fontWeight={"medium"}>{"Lebar Maksimum Kontainer (px)"}</P>
+              <P fontSize={"sm"} color={"fg.subtle"}>
+                {"Atur batas lebar maksimum area konten utama."}
+              </P>
+            </VStack>
+
+            <NumberInput
+              w={"140px"}
+              min={720}
+              max={1920}
+              step={20}
+              value={String(parsedMaxW)}
+              onValueChange={(details) => {
+                const nextNum = details.value;
+                if (!Number.isNaN(nextNum) && nextNum >= 720) {
+                  setMaxW(`${nextNum}px`);
+                }
+              }}
+            />
+          </HStack>
+
+          <Separator borderColor={"border.subtle"} />
+
+          <HStack
+            justify={"space-between"}
+            align={"center"}
+            gap={4}
+            p={4}
+            w={"full"}
+          >
+            <VStack gap={1}>
+              <P fontWeight={"medium"}>{"Reset Ukuran Kontainer"}</P>
+              <P fontSize={"sm"} color={"fg.subtle"}>
+                {`Kembalikan ke default (${DEFAULT_LAYOUT_CONFIG.maxW}).`}
+              </P>
+            </VStack>
+
+            <Button variant={"outline"} w={"fit"} onClick={resetLayout}>
+              {"Reset"}
+            </Button>
+          </HStack>
+        </Container.Body>
+    </Container.Root>
+  );
+};
 
 export const AppearanceSettingsPage = (props: AppearanceSettingsPageProps) => {
   // Props
   const { ...restProps } = props;
 
-  return <VStack {...restProps}>Appearance Settings Page</VStack>;
+  return (
+    <VStack gap={6} w={"full"} pb={6} {...restProps}>
+      <ColorModeSection />
+      <AccentColorSection />
+      <RoundedSection />
+      <ConstrainedContainerSection />
+    </VStack>
+  );
 };
