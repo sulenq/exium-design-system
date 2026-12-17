@@ -4,6 +4,7 @@ import { resolveSemanticColor } from "@/design-system/chakra/utils/chakra-system
 import type { LogoProps } from "@/design-system/components/branding/logo/logo.type";
 import { useColorMode } from "@/design-system/hooks/use-color-mode";
 import { useThemeStore } from "@/design-system/stores/theme-store";
+import { tintLight } from "@/shared/utils/style/color";
 import { Center } from "@chakra-ui/react";
 import { useId, useMemo } from "react";
 
@@ -25,7 +26,7 @@ export const Logo = (props: LogoProps) => {
       return colorMode === "dark" ? "#fff" : "#1b1b1b";
     }
     return (
-      resolveSemanticColor(`${colorPalette}.solid`, colorMode) || "#1471eb"
+      resolveSemanticColor(`${colorPalette}.fg`, colorMode) || "#1471eb"
     );
   }, [color, colorPalette, colorMode]);
 
@@ -53,7 +54,7 @@ export const Logo = (props: LogoProps) => {
           >
             <stop
               offset={"0%"}
-              stopColor={`color-mix(in srgb, ${resolvedColor} 65%, white)`}
+              stopColor={tintLight(resolvedColor, 35)}
             />
             <stop offset={"75%"} stopColor={resolvedColor} />
           </radialGradient>
