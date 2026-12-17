@@ -192,8 +192,14 @@ export const chakraConfig = defineConfig({
 
     tokens: {
       colors: {
-        canvasLight: { value: "#e8e8e8" },
-        canvasDark: { value: "#141414" },
+        canvasLight: {
+          value:
+            "color-mix(in oklch, #e8e8e8, var(--exium-primary-hex, #808080) 1.5%)",
+        },
+        canvasDark: {
+          value:
+            "color-mix(in oklch, #141414, var(--exium-primary-hex, #808080) 1.5%)",
+        },
 
         canvasLightAlpha: { value: "rgba(232, 232, 232, 0.45)" },
         canvasDarkAlpha: { value: "rgba(20, 20, 20, 0.55)" },
@@ -213,17 +219,50 @@ export const chakraConfig = defineConfig({
         placeholder: { value: "#9ca3af91" },
 
         neutral: {
-          50: { value: "#f1f1f1" },
-          100: { value: "#ededed" },
-          200: { value: "#e1e1e1" },
-          300: { value: "#cccccc" },
-          400: { value: "#a3a3a3" },
-          500: { value: "#808080" },
-          600: { value: "#6b6b6b" },
-          700: { value: "#545454" },
-          800: { value: "#2e2e2e" },
-          900: { value: "#232323" },
-          950: { value: "#181818" },
+          50: {
+            value:
+              "color-mix(in oklch, #f1f1f1, var(--exium-primary-hex, #808080) 1.5%)",
+          },
+          100: {
+            value:
+              "color-mix(in oklch, #ededed, var(--exium-primary-hex, #808080) 1.5%)",
+          },
+          200: {
+            value:
+              "color-mix(in oklch, #e1e1e1, var(--exium-primary-hex, #808080) 1.5%)",
+          },
+          300: {
+            value:
+              "color-mix(in oklch, #cccccc, var(--exium-primary-hex, #808080) 1.5%)",
+          },
+          400: {
+            value:
+              "color-mix(in oklch, #a3a3a3, var(--exium-primary-hex, #808080) 1.5%)",
+          },
+          500: {
+            value:
+              "color-mix(in oklch, #808080, var(--exium-primary-hex, #808080) 1.5%)",
+          },
+          600: {
+            value:
+              "color-mix(in oklch, #6b6b6b, var(--exium-primary-hex, #808080) 1.5%)",
+          },
+          700: {
+            value:
+              "color-mix(in oklch, #545454, var(--exium-primary-hex, #808080) 1.5%)",
+          },
+          800: {
+            value:
+              "color-mix(in oklch, #2e2e2e, var(--exium-primary-hex, #808080) 1.5%)",
+          },
+          900: {
+            value:
+              "color-mix(in oklch, #232323, var(--exium-primary-hex, #808080) 1.5%)",
+          },
+          950: {
+            value:
+              "color-mix(in oklch, #181818, var(--exium-primary-hex, #808080) 1.5%)",
+          },
         },
 
         grey: {
