@@ -109,7 +109,7 @@ export const SHELL_DOCS: Record<string, ComponentDocSpec> = {
     defaultProps: {},
     propsSpec: [
       {
-        name: "navsMap",
+        name: "navs",
         type: "Record<string, NavItem>",
         description:
           "Nav map yang dicocokkan dengan pathname. Default nav map app.",
@@ -121,7 +121,7 @@ export const SHELL_DOCS: Record<string, ComponentDocSpec> = {
       },
     ],
     generateCode: () => `<AppNavTitle
-  navsMap={{
+  navs={{
     docs: { pathname: "/design-system/ui", titleKey: "app.navs.profile" },
   }}
   endAdornment={<Button size={"sm"} variant={"outline"}>{"Tambah"}</Button>}
@@ -134,7 +134,7 @@ export const SHELL_DOCS: Record<string, ComponentDocSpec> = {
         rounded={"md"}
       >
         <AppNavTitle
-          navsMap={{
+          navs={{
             docs: {
               pathname: "/design-system/ui",
               titleKey: "app.navs.profile",

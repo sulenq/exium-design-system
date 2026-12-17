@@ -3,7 +3,7 @@
 import type { NavItem } from "@/shared/types/nav.type";
 import { BellIcon, ClockIcon, QuestionIcon, InfoIcon, TranslateIcon, LockIcon, MonitorIcon, PlugIcon, SlidersHorizontalIcon, UserIcon, UserCircleIcon } from "@phosphor-icons/react";
 
-export const SETTINGS_NAVS_MAP = {
+export const SETTINGS_NAVS_SSOT = {
   profile: {
     icon: UserIcon,
     titleKey: "settings.profile.title",

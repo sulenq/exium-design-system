@@ -7,7 +7,7 @@ import { LAYOUT_DOCS } from "@/features/design-system-docs/config/registry/layou
 import { NAVIGATION_DOCS } from "@/features/design-system-docs/config/registry/navigation.registry";
 import { COMPONENTS_REGISTRY } from "@/features/design-system-docs/config/components-registry";
 import { DS_NAV_GROUPS_LIST } from "@/features/design-system-docs/constants/ds.nav-groups";
-import { DS_NAVS_MAP } from "@/features/design-system-docs/constants/ds.navs";
+import { DS_NAVS_SSOT } from "@/features/design-system-docs/constants/ds.navs";
 import { renderWithSystem } from "@/test/render";
 import {
   createMemoryHistory,
@@ -77,14 +77,14 @@ describe("docs registry", () => {
     );
     for (const group of Object.values(COMPONENTS_REGISTRY)) {
       for (const key of Object.keys(group)) {
-        expect(DS_NAVS_MAP, `nav entry for ${key}`).toHaveProperty(key);
+        expect(DS_NAVS_SSOT, `nav entry for ${key}`).toHaveProperty(key);
         expect(grouped.has(key), `group for ${key}`).toBe(true);
       }
     }
   });
 
   it("has no group label with '&'", () => {
-    for (const [key, nav] of Object.entries(DS_NAVS_MAP)) {
+    for (const [key, nav] of Object.entries(DS_NAVS_SSOT)) {
       if (key.startsWith("cat_")) expect(nav.title, key).not.toContain("&");
     }
   });

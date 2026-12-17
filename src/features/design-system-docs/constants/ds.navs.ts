@@ -92,7 +92,7 @@ import {
   XCircleIcon,
 } from "@phosphor-icons/react";
 
-export const DS_NAVS_MAP = {
+export const DS_NAVS_SSOT = {
   overview: {
     icon: InfoIcon,
     title: "Overview",

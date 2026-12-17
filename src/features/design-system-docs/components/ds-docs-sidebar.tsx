@@ -12,7 +12,7 @@ import { P } from "@/design-system/components/typography/p/p";
 import { usePersistedState } from "@/design-system/hooks/use-persisted-state";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { DS_NAV_GROUPS_LIST } from "@/features/design-system-docs/constants/ds.nav-groups";
-import { DS_NAVS_MAP } from "@/features/design-system-docs/constants/ds.navs";
+import { DS_NAVS_SSOT } from "@/features/design-system-docs/constants/ds.navs";
 import type {
   DsDocsSidebarProps,
   DsNavKey,
@@ -58,14 +58,14 @@ export const DsDocsSidebar = (props: DsDocsSidebarProps) => {
         .map((item) => {
           if (item.children) {
             const filteredChildren = item.children.filter((child) => {
-              const nav = DS_NAVS_MAP[child.key as keyof typeof DS_NAVS_MAP];
+              const nav = DS_NAVS_SSOT[child.key as keyof typeof DS_NAVS_SSOT];
               return nav?.title?.toLowerCase().includes(query);
             });
             if (filteredChildren.length > 0) {
               return { ...item, children: filteredChildren };
             }
           }
-          const nav = DS_NAVS_MAP[item.key as keyof typeof DS_NAVS_MAP];
+          const nav = DS_NAVS_SSOT[item.key as keyof typeof DS_NAVS_SSOT];
           return nav?.title?.toLowerCase().includes(query) ? item : null;
         })
         .filter((item): item is NonNullable<typeof item> => item !== null),
@@ -116,7 +116,7 @@ export const DsDocsSidebar = (props: DsDocsSidebarProps) => {
               expandAll={Boolean(searchQuery.trim())}
               flex={1}
               groups={filteredGroups}
-              navs={DS_NAVS_MAP as unknown as Record<DsNavKey, NavItem>}
+              navs={DS_NAVS_SSOT as unknown as Record<DsNavKey, NavItem>}
               activeKey={activeNavKey}
               expanded={expanded}
               onNavClick={onSelectNav}

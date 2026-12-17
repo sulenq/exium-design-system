@@ -10,8 +10,8 @@ import { Separator } from "@/design-system/components/layout/separator/separator
 import { Heading } from "@/design-system/components/typography/heading/heading";
 import { P } from "@/design-system/components/typography/p/p";
 import {
-  APP_NAVS_MAP,
-  INTERNAL_APP_NAVS_MAP,
+  APP_NAVS_SSOT,
+  INTERNAL_APP_NAVS_SSOT,
 } from "@/shared/constants/app.navs";
 import { t } from "@/shared/libs/i18n";
 import type { NavItem } from "@/shared/types/nav.type";
@@ -25,7 +25,7 @@ import { useMemo } from "react";
 const NO_FALLBACK_NAV_KEYS: string[] = [];
 
 const getDisplayNavItems = (isMitra: boolean, fallbackNavKeys: string[]) => {
-  const navsMap = (isMitra ? APP_NAVS_MAP : INTERNAL_APP_NAVS_MAP) as Record<
+  const navs = (isMitra ? APP_NAVS_SSOT : INTERNAL_APP_NAVS_SSOT) as Record<
     string,
     NavItem
   >;
@@ -33,7 +33,7 @@ const getDisplayNavItems = (isMitra: boolean, fallbackNavKeys: string[]) => {
 
   const fromHistory = history
     .map((item: RecentNavItem) => {
-      const matchingNav = Object.values(navsMap).find(
+      const matchingNav = Object.values(navs).find(
         (nav) => nav.pathname === item.pathname,
       );
       if (!matchingNav) return null;
@@ -57,7 +57,7 @@ const getDisplayNavItems = (isMitra: boolean, fallbackNavKeys: string[]) => {
 
   const fallbackItems = fallbackNavKeys
     .map((key) => {
-      const nav = navsMap[key];
+      const nav = navs[key];
       if (!nav || !nav.pathname) return null;
       return {
         pathname: nav.pathname,
