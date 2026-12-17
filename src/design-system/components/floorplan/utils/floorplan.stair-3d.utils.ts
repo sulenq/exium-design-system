@@ -21,9 +21,10 @@ export function createDefaultStair(
   z: number,
   elevationStart: number,
   elevationEnd: number,
+  disableSnap = false,
 ): FloorStair2D {
-  const sx = snapHalf(x);
-  const sz = snapHalf(z);
+  const sx = disableSnap ? roundCoord(x) : snapHalf(x);
+  const sz = disableSnap ? roundCoord(z) : snapHalf(z);
   const id = `stair-${crypto.randomUUID().slice(0, 8)}`;
 
   if (shape === "stair-l") {
@@ -162,14 +163,17 @@ export function translateStair(
   stair: FloorStair2D,
   dx: number,
   dz: number,
+  disableSnap = false,
 ): FloorStair2D {
-  const bounds = getStairWorldBounds(stair);
-  const sdx = bounds
-    ? snapAxisBoundsToHalfGrid(bounds.minX, bounds.maxX, dx)
-    : snapHalf(dx);
-  const sdz = bounds
-    ? snapAxisBoundsToHalfGrid(bounds.minZ, bounds.maxZ, dz)
-    : snapHalf(dz);
+  let sdx = disableSnap ? roundCoord(dx) : snapHalf(dx);
+  let sdz = disableSnap ? roundCoord(dz) : snapHalf(dz);
+  if (!disableSnap) {
+    const bounds = getStairWorldBounds(stair);
+    if (bounds) {
+      sdx = snapAxisBoundsToHalfGrid(bounds.minX, bounds.maxX, dx);
+      sdz = snapAxisBoundsToHalfGrid(bounds.minZ, bounds.maxZ, dz);
+    }
+  }
   return {
     ...stair,
     x1: roundCoord(stair.x1 + sdx),

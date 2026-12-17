@@ -58,4 +58,14 @@ describe("floorplan.stair-3d.utils", () => {
     expect(isOnHalfGrid(bounds.minX) || isOnHalfGrid(bounds.maxX)).toBe(true);
     expect(isOnHalfGrid(bounds.minZ) || isOnHalfGrid(bounds.maxZ)).toBe(true);
   });
+
+  it("places and moves stairs freely when disableSnap is true", () => {
+    const stair = createDefaultStair("stair", 0.37, 0.62, 0, 3, true);
+    expect(stair.x1).toBeCloseTo(0.37, 3);
+    expect(stair.z1).toBeCloseTo(0.62, 3);
+
+    const moved = translateStair(stair, 0.13, 0.11, true);
+    expect(moved.x1).toBeCloseTo(0.5, 3);
+    expect(moved.z1).toBeCloseTo(0.73, 3);
+  });
 });

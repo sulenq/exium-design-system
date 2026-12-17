@@ -71,6 +71,9 @@ export const FloorplanContextProvider = (
     canEditStructure = true,
     canEditObjects = true,
     gridSnapStep = DEFAULT_GRID_SNAP_STEP,
+    isSnapEnabled: controlledSnapEnabled,
+    defaultSnapEnabled = true,
+    onSnapEnabledChange,
   } = props;
 
   // Hooks
@@ -92,6 +95,8 @@ export const FloorplanContextProvider = (
     null,
   );
   const [internalViewOnly, setInternalViewOnly] = useState(defaultViewOnly);
+  const [internalSnapEnabled, setInternalSnapEnabled] =
+    useState(defaultSnapEnabled);
   const [viewMode, setViewMode] = useState<FloorplanViewMode>(defaultViewMode);
   const [activeTool, setActiveTool] = useState<Floorplan2DTool>("select");
   const [activePlacementType, setActivePlacementType] = useState<string | null>(
@@ -358,6 +363,7 @@ export const FloorplanContextProvider = (
       floor: activeFloor,
       template: tpl,
       gridSnapStep,
+      disableSnap: !(controlledSnapEnabled ?? internalSnapEnabled),
       stairwellHoles: getStairwellHolesForFloor(activeFloor, floors),
     });
     if (!snap.valid) return;
@@ -402,6 +408,7 @@ export const FloorplanContextProvider = (
       floor: activeFloor,
       template: tpl,
       gridSnapStep,
+      disableSnap: !(controlledSnapEnabled ?? internalSnapEnabled),
       stairwellHoles: getStairwellHolesForFloor(activeFloor, floors),
     });
     if (!snap.valid) return;
@@ -789,6 +796,13 @@ export const FloorplanContextProvider = (
     selectedObject,
     selectedTemplate,
     gridSnapStep,
+    isSnapEnabled: controlledSnapEnabled ?? internalSnapEnabled,
+    setIsSnapEnabled: (next: boolean) => {
+      if (controlledSnapEnabled === undefined) {
+        setInternalSnapEnabled(next);
+      }
+      onSnapEnabledChange?.(next);
+    },
     openingWidth,
     isViewOnly,
     editableStructure,

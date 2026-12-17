@@ -24,6 +24,7 @@ import type {
   WallOpening2D,
   WallOpeningKind,
   WallSnapMatch,
+  WallSnapOptions,
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import { createDefaultStair } from "@/design-system/components/floorplan/utils/floorplan.stair-3d.utils";
 import { t } from "@/shared/libs/i18n";
@@ -100,9 +101,14 @@ export function snapBlockToLotAndGrid(
   const halfSpanX = spanX / 2;
   const halfSpanZ = spanZ / 2;
 
-  const fineStep = Math.min(step, 0.25);
-  const snappedX = Math.round(rawCenterX / fineStep) * fineStep;
-  const snappedZ = Math.round(rawCenterZ / fineStep) * fineStep;
+  const snappedX =
+    step > 0
+      ? Math.round(rawCenterX / Math.min(step, 0.25)) * Math.min(step, 0.25)
+      : rawCenterX;
+  const snappedZ =
+    step > 0
+      ? Math.round(rawCenterZ / Math.min(step, 0.25)) * Math.min(step, 0.25)
+      : rawCenterZ;
 
   const hw = floorWidth / 2;
   const hd = floorDepth / 2;
@@ -128,13 +134,21 @@ export function appendBlockToFloor(
       "width" | "depth" | "height" | "elevation" | "rotationY"
     >
   > | null,
+  disableSnap = false,
 ): { nextFloor: FloorPlanData; block: FloorDecorativeBlock2D } {
   const draft: FloorDecorativeBlock2D = {
     ...createDefaultBlock(kind, x, z),
     ...(overrides ?? {}),
     kind,
   };
-  const snapped = snapBlockToLotAndGrid(draft, x, z, floor.width, floor.depth);
+  const snapped = snapBlockToLotAndGrid(
+    draft,
+    x,
+    z,
+    floor.width,
+    floor.depth,
+    disableSnap ? 0 : STRUCTURE_GRID_SNAP_STEP,
+  );
   const block: FloorDecorativeBlock2D = {
     ...draft,
     x: snapped.x,
@@ -154,23 +168,18 @@ export function appendLabelToFloor(
   rawX: number,
   rawZ: number,
   defaultPrefix = "Area",
+  disableSnap = false,
 ): { nextFloor: FloorPlanData; label: FloorRoomLabel2D } {
   const hw = floor.width / 2;
   const hd = floor.depth / 2;
-  const sx = Math.max(
-    -hw,
-    Math.min(
-      hw,
-      Math.round(rawX / STRUCTURE_GRID_SNAP_STEP) * STRUCTURE_GRID_SNAP_STEP,
-    ),
-  );
-  const sz = Math.max(
-    -hd,
-    Math.min(
-      hd,
-      Math.round(rawZ / STRUCTURE_GRID_SNAP_STEP) * STRUCTURE_GRID_SNAP_STEP,
-    ),
-  );
+  const qx = disableSnap
+    ? Number(rawX.toFixed(3))
+    : Math.round(rawX / STRUCTURE_GRID_SNAP_STEP) * STRUCTURE_GRID_SNAP_STEP;
+  const qz = disableSnap
+    ? Number(rawZ.toFixed(3))
+    : Math.round(rawZ / STRUCTURE_GRID_SNAP_STEP) * STRUCTURE_GRID_SNAP_STEP;
+  const sx = Math.max(-hw, Math.min(hw, qx));
+  const sz = Math.max(-hd, Math.min(hd, qz));
   const label: FloorRoomLabel2D = {
     id: `lbl-${crypto.randomUUID().slice(0, 8)}`,
     text: `${defaultPrefix} ${(floor.labels?.length ?? 0) + 1}`,
@@ -232,10 +241,60 @@ export function getBlockIndicatorTransform(
   };
 }
 
+/** Computes full-wall and T-junction sub-span midpoints along a wall segment. */
+function getWallMidpointCandidates(
+  seg: FloorPlanData["segments"][number],
+  segments: FloorPlanData["segments"],
+  len: number,
+): number[] {
+  const dx = seg.x2 - seg.x1;
+  const dz = seg.z2 - seg.z1;
+  const lenSq = dx * dx + dz * dz;
+  const midpoints = [len / 2];
+  if (lenSq < 0.01) return midpoints;
+
+  const splits: number[] = [];
+  for (const other of segments) {
+    if (
+      other.id === seg.id ||
+      (other.kind !== "wall" && other.kind !== "glass-wall")
+    ) {
+      continue;
+    }
+    for (const [ox, oz] of [
+      [other.x1, other.z1],
+      [other.x2, other.z2],
+    ]) {
+      const rx = ox - seg.x1;
+      const rz = oz - seg.z1;
+      const proj = ((rx * dx + rz * dz) / lenSq) * len;
+      if (proj <= 0.2 || proj >= len - 0.2) continue;
+      const px = seg.x1 + (proj / len) * dx;
+      const pz = seg.z1 + (proj / len) * dz;
+      if (Math.hypot(ox - px, oz - pz) < 0.15) {
+        splits.push(proj);
+      }
+    }
+  }
+
+  if (splits.length > 0) {
+    splits.sort((a, b) => a - b);
+    const bounds = [0, ...splits, len];
+    for (let i = 0; i < bounds.length - 1; i++) {
+      if (bounds[i + 1] - bounds[i] >= 0.5) {
+        midpoints.push((bounds[i] + bounds[i + 1]) / 2);
+      }
+    }
+  }
+  return midpoints;
+}
+
 function snapPointToWallSegment(
   seg: FloorPlanData["segments"][number],
   rawX: number,
   rawZ: number,
+  segments: FloorPlanData["segments"],
+  options?: WallSnapOptions,
 ): (WallSnapMatch & { dist: number }) | null {
   if (seg.kind !== "wall" && seg.kind !== "glass-wall") return null;
   const dx = seg.x2 - seg.x1;
@@ -245,12 +304,54 @@ function snapPointToWallSegment(
 
   const len = Math.sqrt(lenSq);
   const rawRatio = ((rawX - seg.x1) * dx + (rawZ - seg.z1) * dz) / lenSq;
-  const snappedDist =
-    Math.round((rawRatio * len) / STRUCTURE_GRID_SNAP_STEP) *
-    STRUCTURE_GRID_SNAP_STEP;
-  const clampedRatio = Math.max(0.1, Math.min(0.9, snappedDist / len));
+  const rawDist = Math.max(0, Math.min(len, rawRatio * len));
+
+  const openingWidth = options?.openingWidth;
+  const hasWidthBounds =
+    openingWidth !== undefined &&
+    openingWidth > 0 &&
+    len >= openingWidth + 0.3;
+  const margin = hasWidthBounds
+    ? openingWidth / 2 + 0.15
+    : Math.min(len / 2, Math.max(0.1 * len, 0.05));
+  const minCenter = Math.min(len / 2, margin);
+  const maxCenter = Math.max(len / 2, len - margin);
+  const clampDist = (d: number) => Math.max(minCenter, Math.min(maxCenter, d));
+
+  let snappedDist = clampDist(rawDist);
+  if (!options?.disableSnap) {
+    const step = STRUCTURE_GRID_SNAP_STEP;
+    const candidates = [
+      Math.floor(rawDist / step) * step,
+      Math.ceil(rawDist / step) * step,
+      ...getWallMidpointCandidates(seg, segments, len),
+    ];
+    if (openingWidth && openingWidth > 0) {
+      const halfW = openingWidth / 2;
+      if (
+        Math.abs((halfW * 2) % 1) > 0.01 &&
+        Math.abs((halfW * 4) % 1) < 0.01
+      ) {
+        candidates.push(
+          Math.floor((rawDist - halfW) / step) * step + halfW,
+          Math.ceil((rawDist - halfW) / step) * step + halfW,
+        );
+      }
+    }
+
+    let bestErr = Infinity;
+    for (const rawCand of candidates) {
+      const cand = clampDist(rawCand);
+      const err = Math.abs(cand - rawDist);
+      if (err < bestErr) {
+        bestErr = err;
+        snappedDist = cand;
+      }
+    }
+  }
+
   // Compute snap coordinates using the exact quantized offsetRatio stored on the opening
-  const offsetRatio = Number(clampedRatio.toFixed(3));
+  const offsetRatio = Number((snappedDist / len).toFixed(4));
   const px = seg.x1 + dx * offsetRatio;
   const pz = seg.z1 + dz * offsetRatio;
   return {
@@ -270,11 +371,18 @@ export function resolveWallSnap(
   rawZ: number,
   maxDist = 0.6,
   preferredSegId?: string,
+  options?: WallSnapOptions,
 ): WallSnapMatch | null {
   if (preferredSegId) {
     const preferred = floor.segments.find((s) => s.id === preferredSegId);
     if (preferred) {
-      const snapped = snapPointToWallSegment(preferred, rawX, rawZ);
+      const snapped = snapPointToWallSegment(
+        preferred,
+        rawX,
+        rawZ,
+        floor.segments,
+        options,
+      );
       if (snapped && snapped.dist < maxDist) {
         return {
           segId: snapped.segId,
@@ -292,7 +400,13 @@ export function resolveWallSnap(
   let bestDist = maxDist;
 
   for (const seg of floor.segments) {
-    const snapped = snapPointToWallSegment(seg, rawX, rawZ);
+    const snapped = snapPointToWallSegment(
+      seg,
+      rawX,
+      rawZ,
+      floor.segments,
+      options,
+    );
     if (snapped && snapped.dist < bestDist) {
       bestDist = snapped.dist;
       best = {
@@ -395,6 +509,7 @@ export function appendStairToFloor(
   shape: FloorStairShape,
   x: number,
   z: number,
+  disableSnap = false,
 ): { nextFloor: FloorPlanData; stair: FloorStair2D } {
   const stair = createDefaultStair(
     shape,
@@ -402,6 +517,7 @@ export function appendStairToFloor(
     z,
     floor.elevationY,
     floor.elevationY + 3.0,
+    disableSnap,
   );
   return {
     stair,

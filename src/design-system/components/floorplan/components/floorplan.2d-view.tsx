@@ -144,6 +144,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     editableStructure,
     editableObjects,
     openingWidth,
+    isSnapEnabled = true,
     blueprintUrl,
     onSelectObject,
     selectedStructure = null,
@@ -408,7 +409,10 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       return null;
     }
 
-    const snap = resolveWallSnap(floor, hoverPt.x, hoverPt.z, 1.5);
+    const snap = resolveWallSnap(floor, hoverPt.x, hoverPt.z, 1.5, undefined, {
+      openingWidth: activeOpeningWidth,
+      disableSnap: !isSnapEnabled,
+    });
     if (!snap) return null;
     const seg = floor.segments.find((s) => s.id === snap.segId);
     if (!seg) return null;
@@ -427,25 +431,31 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       offsetRatio: check.clampedRatio,
       valid: check.valid,
     };
-  }, [editableStructure, activeTool, hoverPt, activeOpeningWidth, floor]);
+  }, [
+    editableStructure,
+    activeTool,
+    hoverPt,
+    activeOpeningWidth,
+    isSnapEnabled,
+    floor,
+  ]);
 
   const stairHoverPreview = useMemo(() => {
     if (!editableStructure || !hoverPt) return null;
     const shape = toolToStairShape(activeTool);
     if (!shape) return null;
-    const snapped = snapPointToGrid(
-      hoverPt.x,
-      hoverPt.z,
-      STRUCTURE_GRID_SNAP_STEP,
-    );
+    const snapped = isSnapEnabled
+      ? snapPointToGrid(hoverPt.x, hoverPt.z, STRUCTURE_GRID_SNAP_STEP)
+      : { x: hoverPt.x, z: hoverPt.z };
     return createDefaultStair(
       shape,
       snapped.x,
       snapped.z,
       floor.elevationY,
       floor.elevationY + 3.0,
+      !isSnapEnabled,
     );
-  }, [editableStructure, activeTool, hoverPt, floor.elevationY]);
+  }, [editableStructure, activeTool, hoverPt, floor.elevationY, isSnapEnabled]);
 
   const selectedSegment = useMemo(() => {
     if (selectedStructureId?.kind !== "segment") return null;
@@ -520,6 +530,12 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       x: Math.max(-hw, Math.min(hw, pt.x)),
       z: Math.max(-hd, Math.min(hd, pt.z)),
     });
+    if (!isSnapEnabled) {
+      return clampPt({
+        x: Number(rawX.toFixed(3)),
+        z: Number(rawZ.toFixed(3)),
+      });
+    }
     const magnet = findNearestEndpoint(
       rawX,
       rawZ,
@@ -620,7 +636,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       const drag = draggingStairRef.current;
       const dx = raw.x - drag.startX;
       const dz = raw.z - drag.startZ;
-      setStairDragPreview(translateStair(drag.stair, dx, dz));
+      setStairDragPreview(translateStair(drag.stair, dx, dz, !isSnapEnabled));
       return;
     }
 
@@ -634,16 +650,20 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         -hw,
         Math.min(
           hw,
-          Math.round((drag.label.x + dx) / STRUCTURE_GRID_SNAP_STEP) *
-            STRUCTURE_GRID_SNAP_STEP,
+          isSnapEnabled
+            ? Math.round((drag.label.x + dx) / STRUCTURE_GRID_SNAP_STEP) *
+                STRUCTURE_GRID_SNAP_STEP
+            : Number((drag.label.x + dx).toFixed(3)),
         ),
       );
       const sz = Math.max(
         -hd,
         Math.min(
           hd,
-          Math.round((drag.label.z + dz) / STRUCTURE_GRID_SNAP_STEP) *
-            STRUCTURE_GRID_SNAP_STEP,
+          isSnapEnabled
+            ? Math.round((drag.label.z + dz) / STRUCTURE_GRID_SNAP_STEP) *
+                STRUCTURE_GRID_SNAP_STEP
+            : Number((drag.label.z + dz).toFixed(3)),
         ),
       );
       setLabelDragPreview({
@@ -664,6 +684,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         drag.block.z + dz,
         floor.width,
         floor.depth,
+        isSnapEnabled ? STRUCTURE_GRID_SNAP_STEP : 0,
       );
       setBlockDragPreview({
         ...drag.block,
@@ -675,19 +696,37 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
 
     if (draggingOpeningRef.current && editableStructure) {
       const drag = draggingOpeningRef.current;
-      const snap = resolveWallSnap(floor, raw.x, raw.z, 1.5);
+      const snap = resolveWallSnap(floor, raw.x, raw.z, 1.5, undefined, {
+        openingWidth: drag.width,
+        disableSnap: !isSnapEnabled,
+      });
       if (snap) {
-        setOpeningDragPreview({
-          kind: drag.kind,
-          openingId: drag.openingId,
-          origSegId: drag.origSegId,
-          targetSegId: snap.segId,
-          offsetRatio: snap.offsetRatio,
-          width: drag.width,
-          x: snap.x,
-          z: snap.z,
-          angleDeg: snap.angleDeg,
-        });
+        const targetSeg = floor.segments.find((s) => s.id === snap.segId);
+        const check = targetSeg
+          ? validateOpeningPlacement(
+              targetSeg,
+              snap.offsetRatio,
+              drag.width,
+              drag.openingId,
+            )
+          : null;
+        if (check?.valid && targetSeg) {
+          const cx =
+            targetSeg.x1 + check.clampedRatio * (targetSeg.x2 - targetSeg.x1);
+          const cz =
+            targetSeg.z1 + check.clampedRatio * (targetSeg.z2 - targetSeg.z1);
+          setOpeningDragPreview({
+            kind: drag.kind,
+            openingId: drag.openingId,
+            origSegId: drag.origSegId,
+            targetSegId: snap.segId,
+            offsetRatio: check.clampedRatio,
+            width: drag.width,
+            x: cx,
+            z: cz,
+            angleDeg: snap.angleDeg,
+          });
+        }
       }
       return;
     }
@@ -730,7 +769,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           floor.depth,
           raw.x - buildingDragRef.current.startX,
           raw.z - buildingDragRef.current.startZ,
-          0.5,
+          isSnapEnabled ? 0.5 : 0,
         );
         buildingDragRef.current.lastDx = dx;
         buildingDragRef.current.lastDz = dz;
@@ -1211,6 +1250,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         raw.x,
         raw.z,
         t["floorplan.default_label_prefix"](),
+        !isSnapEnabled,
       );
       onFloorChange(nextFloor);
       return;
@@ -1226,6 +1266,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         eyedropperBlockTemplate?.kind === blockKindToPlace
           ? eyedropperBlockTemplate
           : null,
+        !isSnapEnabled,
       );
       onFloorChange(nextFloor);
       return;
@@ -1239,6 +1280,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         stairShapeToPlace,
         snapped.x,
         snapped.z,
+        !isSnapEnabled,
       );
       onFloorChange(nextFloor);
       setStairDraftPoints([]);
@@ -2717,6 +2759,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                     nextBlock.z,
                     floor.width,
                     floor.depth,
+                    isSnapEnabled ? STRUCTURE_GRID_SNAP_STEP : 0,
                   );
                   const alignedBlock = {
                     ...nextBlock,

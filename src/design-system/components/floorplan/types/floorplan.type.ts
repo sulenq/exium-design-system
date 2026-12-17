@@ -304,8 +304,16 @@ export type FloorplanProps = {
 
   defaultViewMode?: FloorplanViewMode;
   gridSnapStep?: number;
+  isSnapEnabled?: boolean;
+  defaultSnapEnabled?: boolean;
+  onSnapEnabledChange?: (enabled: boolean) => void;
   title?: string;
   height?: string | number;
+};
+
+export type WallSnapOptions = {
+  openingWidth?: number;
+  disableSnap?: boolean;
 };
 
 export type Floorplan2DViewProps = {
@@ -319,6 +327,7 @@ export type Floorplan2DViewProps = {
   editableObjects: boolean;
   openingWidth: number;
   gridSnapStep: number;
+  isSnapEnabled?: boolean;
   stairwellHoles?: FloorStair2D[];
   blueprintUrl?: string | null;
   onSelectObject: (objectId: string | null) => void;
@@ -355,6 +364,7 @@ export type Floorplan3DViewProps = {
   activePlacementType: string | null;
   editableObjects: boolean;
   gridSnapStep: number;
+  isSnapEnabled?: boolean;
   onSelectFloor: (floorId: string) => void;
   onSelectObject: (objectId: string | null) => void;
   onPlaceObject: (
@@ -580,6 +590,8 @@ export type FloorplanContextValue = {
   selectedObject: PlacedFloorplanObject | null;
   selectedTemplate: FloorplanObjectTemplate | undefined;
   gridSnapStep: number;
+  isSnapEnabled: boolean;
+  setIsSnapEnabled: (enabled: boolean) => void;
   openingWidth: number;
   isViewOnly: boolean;
   editableStructure: boolean;

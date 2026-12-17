@@ -582,6 +582,8 @@
     "search_rooms_tooltip": "Cari ruangan & area",
     "no_labels_found": "Label ruangan belum ada.",
     "toggle_labels": "Tampilkan label ruangan",
+    "snap_on": "Snap aktif (Klik untuk penempatan bebas)",
+    "snap_off": "Place bebas (Klik untuk aktifkan snap)",
     "area_labels": "Daftar Label Area",
     "decorative_structure": "Struktur",
     "stairwell_hole": "Lubang Tangga",

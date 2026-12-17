@@ -45,6 +45,7 @@ import {
   EyedropperIcon,
   GridNineIcon,
   HammerIcon,
+  MagnetIcon,
   MagnifyingGlassIcon,
   PrinterIcon,
   TagIcon,
@@ -84,6 +85,8 @@ export const FloorplanTopBar = () => {
     toggleFullscreen,
     showLabels,
     setShowLabels,
+    isSnapEnabled,
+    setIsSnapEnabled,
     focusFloorLabel,
     toggleViewOnly: onToggleViewOnly,
     setViewMode: onViewModeChange,
@@ -349,6 +352,27 @@ export const FloorplanTopBar = () => {
             onClick={() => onToggleMoveBuilding(!isMoveBuildingMode)}
           >
             <AppIcon icon={ArrowsOutCardinalIcon} />
+          </IconButton>
+
+          {/* Toggle grid & midpoint snap vs free placement */}
+          <IconButton
+            size={"xs"}
+            variant={isSnapEnabled ? "solid" : "ghost"}
+            primary={isSnapEnabled}
+            aria-pressed={isSnapEnabled}
+            aria-label={
+              isSnapEnabled
+                ? t["floorplan.snap_on"]()
+                : t["floorplan.snap_off"]()
+            }
+            tooltip={
+              isSnapEnabled
+                ? t["floorplan.snap_on"]()
+                : t["floorplan.snap_off"]()
+            }
+            onClick={() => setIsSnapEnabled(!isSnapEnabled)}
+          >
+            <AppIcon icon={MagnetIcon} />
           </IconButton>
 
           <IconButton

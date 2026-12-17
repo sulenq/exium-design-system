@@ -6,7 +6,12 @@ import { FloorplanCompass } from "@/design-system/components/floorplan/component
 import { useFloorplanContext } from "@/design-system/components/floorplan/contexts/floorplan.context";
 import { OBJECT_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/floorplan.object-ssot.registry";
 import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
-import { DEFAULT_GRID_SNAP_STEP } from "@/design-system/components/floorplan/constants/floorplan.constants";
+import {
+  DEFAULT_DOOR_WIDTH,
+  DEFAULT_GRID_SNAP_STEP,
+  DEFAULT_WINDOW_WIDTH,
+  STRUCTURE_GRID_SNAP_STEP,
+} from "@/design-system/components/floorplan/constants/floorplan.constants";
 import type {
   FloorDecorativeBlock2D,
   FloorPlanData,
@@ -73,6 +78,7 @@ import {
   computeAlignmentSnap,
   getStairwellHolesForFloor,
   resolveObjectSurfacePlacement,
+  validateOpeningPlacement,
 } from "@/design-system/components/floorplan/utils/floorplan.geometry.utils";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Box } from "@/design-system/components/layout/box/box";
@@ -144,6 +150,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     activePlacementType,
     editableObjects,
     gridSnapStep = DEFAULT_GRID_SNAP_STEP,
+    isSnapEnabled = true,
     // onSelectFloor,
     onSelectObject,
     onPlaceObject,
@@ -325,6 +332,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     activePlacementType,
     editableObjects,
     gridSnapStep,
+    isSnapEnabled,
     isDark,
     onSelectObject,
     onPlaceObject,
@@ -381,6 +389,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       activePlacementType,
       editableObjects,
       gridSnapStep,
+      isSnapEnabled,
       isDark,
       onSelectObject,
       onPlaceObject,
@@ -775,11 +784,17 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         -cur.activeFloor.elevationY,
       );
       if (!raycaster.ray.intersectPlane(plane, _planeHit)) return null;
-      const step = cur.gridSnapStep || 0.5;
+      const step = cur.isSnapEnabled ? cur.gridSnapStep || 0.5 : 0;
       const hw = cur.activeFloor.width / 2;
       const hd = cur.activeFloor.depth / 2;
-      const snappedX = Math.round(_planeHit.x / step) * step;
-      const snappedZ = Math.round(_planeHit.z / step) * step;
+      const snappedX =
+        step > 0
+          ? Math.round(_planeHit.x / step) * step
+          : Number(_planeHit.x.toFixed(3));
+      const snappedZ =
+        step > 0
+          ? Math.round(_planeHit.z / step) * step
+          : Number(_planeHit.z.toFixed(3));
       return {
         x: Math.max(-hw, Math.min(hw, snappedX)),
         z: Math.max(-hd, Math.min(hd, snappedZ)),
@@ -1081,19 +1096,23 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           const dz = pt.rawZ - draggingLabel.startZ;
           const hw = cur.activeFloor.width / 2;
           const hd = cur.activeFloor.depth / 2;
-          const step = cur.gridSnapStep || 0.5;
+          const step = cur.isSnapEnabled ? cur.gridSnapStep || 0.5 : 0;
           const sx = Math.max(
             -hw,
             Math.min(
               hw,
-              Math.round((draggingLabel.label.x + dx) / step) * step,
+              step > 0
+                ? Math.round((draggingLabel.label.x + dx) / step) * step
+                : Number((draggingLabel.label.x + dx).toFixed(3)),
             ),
           );
           const sz = Math.max(
             -hd,
             Math.min(
               hd,
-              Math.round((draggingLabel.label.z + dz) / step) * step,
+              step > 0
+                ? Math.round((draggingLabel.label.z + dz) / step) * step
+                : Number((draggingLabel.label.z + dz).toFixed(3)),
             ),
           );
           draggingLabel.lastDx = sx - draggingLabel.label.x;
@@ -1135,6 +1154,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             draggingBlock.block.z + dz,
             cur.activeFloor.width,
             cur.activeFloor.depth,
+            cur.isSnapEnabled ? STRUCTURE_GRID_SNAP_STEP : 0,
           );
           draggingBlock.lastDx = snappedPos.x - draggingBlock.block.x;
           draggingBlock.lastDz = snappedPos.z - draggingBlock.block.z;
@@ -1178,11 +1198,31 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
                 target.rawZ,
                 1.5,
                 target.preferredSegId,
+                {
+                  openingWidth: draggingOpening.width,
+                  disableSnap: !cur.isSnapEnabled,
+                },
               )
             : null;
-          if (snap) {
+          const targetSeg = snap
+            ? cur.activeFloor.segments.find((s) => s.id === snap.segId)
+            : null;
+          const check =
+            snap && targetSeg
+              ? validateOpeningPlacement(
+                  targetSeg,
+                  snap.offsetRatio,
+                  draggingOpening.width,
+                  draggingOpening.openingId,
+                )
+              : null;
+          if (snap && targetSeg && check?.valid) {
+            const cx =
+              targetSeg.x1 + check.clampedRatio * (targetSeg.x2 - targetSeg.x1);
+            const cz =
+              targetSeg.z1 + check.clampedRatio * (targetSeg.z2 - targetSeg.z1);
             draggingOpening.targetSegId = snap.segId;
-            draggingOpening.offsetRatio = snap.offsetRatio;
+            draggingOpening.offsetRatio = check.clampedRatio;
             draggingOpening.moved = true;
             setStructureItemVisible(
               eng.structureRoot,
@@ -1192,9 +1232,9 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             );
             const res = buildOpeningDragGhostGroup({
               kind: draggingOpening.kind,
-              x: snap.x,
+              x: cx,
               elevationY: cur.activeFloor.elevationY,
-              z: snap.z,
+              z: cz,
               rotY: snap.rotY,
               width: draggingOpening.width,
               isDark: cur.isDark,
@@ -1217,7 +1257,12 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           if (dx !== draggingStair.lastDx || dz !== draggingStair.lastDz) {
             draggingStair.lastDx = dx;
             draggingStair.lastDz = dz;
-            const moved = translateStair(draggingStair.stair, dx, dz);
+            const moved = translateStair(
+              draggingStair.stair,
+              dx,
+              dz,
+              !cur.isSnapEnabled,
+            );
             draggingStair.movedStair = moved;
             const eng = engineRef.current;
             if (eng) {
@@ -1374,7 +1419,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               cur.activeFloor.depth,
               pt.x - draggingBuilding.startX,
               pt.z - draggingBuilding.startZ,
-              0.5,
+              cur.isSnapEnabled ? 0.5 : 0,
             );
             draggingBuilding.lastDx = dx;
             draggingBuilding.lastDz = dz;
@@ -1415,12 +1460,15 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         const floorObjs = cur.objects.filter(
           (o) => o.floorId === cur.activeFloor.id,
         );
-        const aligned = computeAlignmentSnap({
-          x: hit.x,
-          z: hit.z,
-          floorObjects: floorObjs,
-          excludeObjectId: draggingObj.object.id,
-        });
+        const disableObjSnap = !cur.isSnapEnabled || e.altKey;
+        const aligned = disableObjSnap
+          ? { x: hit.x, z: hit.z }
+          : computeAlignmentSnap({
+              x: hit.x,
+              z: hit.z,
+              floorObjects: floorObjs,
+              excludeObjectId: draggingObj.object.id,
+            });
 
         const snap = resolveObjectSurfacePlacement({
           x: aligned.x,
@@ -1428,7 +1476,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           floor: cur.activeFloor,
           template: draggingObj.template,
           gridSnapStep: cur.gridSnapStep,
-          disableSnap: e.altKey,
+          disableSnap: disableObjSnap,
           stairwellHoles: getStairwellHolesForFloor(
             cur.activeFloor,
             cur.floors,
@@ -1686,7 +1734,14 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               cur.eyedropperBlockTemplate?.kind === cur.activeTool
                 ? cur.eyedropperBlockTemplate
                 : null,
-            openingWidth: cur.eyedropperOpeningWidth ?? undefined,
+            openingWidth:
+              cur.eyedropperOpeningWidth ??
+              (cur.activeTool === "door"
+                ? DEFAULT_DOOR_WIDTH
+                : cur.activeTool === "window"
+                  ? DEFAULT_WINDOW_WIDTH
+                  : undefined),
+            snapEnabled: cur.isSnapEnabled,
           });
           clearGroupChildren(ghostRoot);
           if (res) {
@@ -1718,7 +1773,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           floor: cur.activeFloor,
           template: tpl,
           gridSnapStep: cur.gridSnapStep,
-          disableSnap: e.altKey,
+          disableSnap: !cur.isSnapEnabled || e.altKey,
           stairwellHoles: getStairwellHolesForFloor(
             cur.activeFloor,
             cur.floors,
@@ -2209,6 +2264,11 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             cur.activeFloor,
             eng.structureRoot,
           );
+          const activeW =
+            cur.eyedropperOpeningWidth ??
+            (cur.activeTool === "door"
+              ? DEFAULT_DOOR_WIDTH
+              : DEFAULT_WINDOW_WIDTH);
           const snap = target
             ? resolveWallSnap(
                 cur.activeFloor,
@@ -2216,9 +2276,20 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
                 target.rawZ,
                 0.6,
                 target.preferredSegId,
+                {
+                  openingWidth: activeW,
+                  disableSnap: !cur.isSnapEnabled,
+                },
               )
             : null;
-          if (snap) {
+          const targetSeg = snap
+            ? cur.activeFloor.segments.find((s) => s.id === snap.segId)
+            : null;
+          if (
+            snap &&
+            targetSeg &&
+            validateOpeningPlacement(targetSeg, snap.offsetRatio, activeW).valid
+          ) {
             cur.onFloorChange(
               appendOpeningToFloor(
                 cur.activeFloor,
@@ -2240,6 +2311,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               pt.rawX,
               pt.rawZ,
               t["floorplan.default_label_prefix"](),
+              !cur.isSnapEnabled,
             );
             cur.onFloorChange(nextFloor);
           }
@@ -2258,6 +2330,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               cur.eyedropperBlockTemplate?.kind === blockKindToPlace
                 ? cur.eyedropperBlockTemplate
                 : null,
+              !cur.isSnapEnabled,
             );
             cur.onFloorChange(nextFloor);
           }
@@ -2273,6 +2346,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               stairShapeToPlace,
               pt.x,
               pt.z,
+              !cur.isSnapEnabled,
             );
             cur.onFloorChange(nextFloor);
           }
@@ -2999,6 +3073,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
                       nextBlock.z,
                       activeFloor.width,
                       activeFloor.depth,
+                      isSnapEnabled ? STRUCTURE_GRID_SNAP_STEP : 0,
                     );
                     const alignedBlock = {
                       ...nextBlock,
