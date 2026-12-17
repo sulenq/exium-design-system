@@ -8,7 +8,7 @@ import { VersionInput } from "@/design-system/components/input/version-input/ver
 import { VStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { P } from "@/design-system/components/typography/p/p";
 import type { SearchIndex } from "@/design-system/types/search.type";
-import { DS_NAVS_MAP } from "@/features/design-system-docs/constants/ds.navs";
+import { DS_NAVS_SSOT } from "@/features/design-system-docs/constants/ds.navs";
 import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-docs-spec.type";
 import { useState } from "react";
 import { FocusSelectInput } from "@/design-system/components/input/focus-select/focus-select";
@@ -438,7 +438,7 @@ export const INPUTS_DOCS: Record<string, ComponentDocSpec> = {
 </FocusSearchTrigger>`,
     renderPlayground: () =>
       (() => {
-        const FOCUS_SEARCH_DEMO_INDEX: SearchIndex = Object.entries(DS_NAVS_MAP)
+        const FOCUS_SEARCH_DEMO_INDEX: SearchIndex = Object.entries(DS_NAVS_SSOT)
           .filter(([key]) => !key.startsWith("cat_"))
           .map(([id, item]) => ({
             id,

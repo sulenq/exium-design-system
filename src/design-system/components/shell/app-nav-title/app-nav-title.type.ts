@@ -4,5 +4,5 @@ import type { StackProps } from "@/design-system/components/layout/flex-box/flex
 import type { NavItem } from "@/shared/types/nav.type";
 
 export type AppNavTitleProps = StackProps & {
-  navsMap?: Record<string, NavItem>;
+  navs?: Record<string, NavItem>;
 };

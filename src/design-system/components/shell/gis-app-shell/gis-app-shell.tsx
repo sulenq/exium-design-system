@@ -45,8 +45,8 @@ import {
   INTERNAL_APP_OTHER_NAV_GROUPS_LIST,
 } from "@/shared/constants/app.nav-groups";
 import {
-  APP_NAVS_MAP,
-  INTERNAL_APP_NAVS_MAP,
+  APP_NAVS_SSOT,
+  INTERNAL_APP_NAVS_SSOT,
 } from "@/shared/constants/app.navs";
 import { t } from "@/shared/libs/i18n";
 import type { AdminAppNavKey, AppNavKey } from "@/shared/types/app-navs.type";
@@ -91,11 +91,11 @@ export const GisAppShell = (props: GisAppShellProps) => {
       : pathname.startsWith("/mitra")
         ? "mitra"
         : (userData?.role ?? "mitra");
-    const navsMap = (
-      role === "internal" ? INTERNAL_APP_NAVS_MAP : APP_NAVS_MAP
+    const navs = (
+      role === "internal" ? INTERNAL_APP_NAVS_SSOT : APP_NAVS_SSOT
     ) as Record<string, NavItem>;
-    const navKey = getNavKeyFromPathname(navsMap, pathname);
-    const navItem = navKey ? navsMap[navKey] : undefined;
+    const navKey = getNavKeyFromPathname(navs, pathname);
+    const navItem = navKey ? navs[navKey] : undefined;
     if (navItem?.pathname && navItem?.titleKey) {
       recordRecentNav({
         pathname: navItem.pathname,
@@ -211,24 +211,24 @@ const SidebarBody = () => {
     : pathname.startsWith("/mitra")
       ? "mitra"
       : (userData?.role ?? "mitra");
-  const navsMap = (role === "internal"
-    ? INTERNAL_APP_NAVS_MAP
-    : APP_NAVS_MAP) as unknown as Record<AdminAppNavKey | AppNavKey, NavItem>;
+  const navs = (role === "internal"
+    ? INTERNAL_APP_NAVS_SSOT
+    : APP_NAVS_SSOT) as unknown as Record<AdminAppNavKey | AppNavKey, NavItem>;
   const navGroups =
     role === "internal" ? INTERNAL_APP_NAV_GROUPS_LIST : APP_NAV_GROUPS_LIST;
-  const activeKey = getNavKeyFromPathname(navsMap, pathname);
+  const activeKey = getNavKeyFromPathname(navs, pathname);
 
   return (
     <Sidebar.Body>
       <VNavs
         flex={1}
         groups={navGroups}
-        navs={navsMap}
+        navs={navs}
         activeKey={activeKey}
         expanded={expanded}
         onNavClick={(key) => {
           navigate({
-            to: navsMap[key].pathname,
+            to: navs[key].pathname,
             resetScroll: false,
           });
         }}
@@ -257,20 +257,20 @@ const SidebarFooter = () => {
     : pathname.startsWith("/mitra")
       ? "mitra"
       : (userData?.role ?? "mitra");
-  const navsMap = (role === "internal"
-    ? INTERNAL_APP_NAVS_MAP
-    : APP_NAVS_MAP) as unknown as Record<AdminAppNavKey | AppNavKey, NavItem>;
+  const navs = (role === "internal"
+    ? INTERNAL_APP_NAVS_SSOT
+    : APP_NAVS_SSOT) as unknown as Record<AdminAppNavKey | AppNavKey, NavItem>;
   const otherNavGroups: NavGroup<AdminAppNavKey | AppNavKey>[] =
     role === "internal"
       ? INTERNAL_APP_OTHER_NAV_GROUPS_LIST
       : APP_OTHER_NAV_GROUPS_LIST;
-  const activeKey = getNavKeyFromPathname(navsMap, pathname);
+  const activeKey = getNavKeyFromPathname(navs, pathname);
 
   return (
     <Sidebar.Footer>
       <VNavs
         groups={otherNavGroups}
-        navs={navsMap}
+        navs={navs}
         activeKey={activeKey}
         expanded={expanded}
         navNodeProps={{
@@ -280,7 +280,7 @@ const SidebarFooter = () => {
         }}
         onNavClick={(key) => {
           navigate({
-            to: navsMap[key].pathname,
+            to: navs[key].pathname,
             resetScroll: false,
           });
         }}
@@ -587,9 +587,9 @@ const MobileBottomNav = () => {
     : pathname.startsWith("/mitra")
       ? "mitra"
       : (userData?.role ?? "mitra");
-  const navsMap = (role === "internal"
-    ? INTERNAL_APP_NAVS_MAP
-    : APP_NAVS_MAP) as unknown as Record<AdminAppNavKey | AppNavKey, NavItem>;
+  const navs = (role === "internal"
+    ? INTERNAL_APP_NAVS_SSOT
+    : APP_NAVS_SSOT) as unknown as Record<AdminAppNavKey | AppNavKey, NavItem>;
   const mainGroups = (role === "internal"
     ? INTERNAL_APP_NAV_GROUPS_LIST
     : APP_NAV_GROUPS_LIST) as unknown as NavGroup<AdminAppNavKey | AppNavKey>[];
@@ -605,17 +605,17 @@ const MobileBottomNav = () => {
     return [...mainNodes, ...otherNodes];
   }, [mainGroups, otherGroups]);
 
-  const activeKey = getNavKeyFromPathname(navsMap, pathname);
+  const activeKey = getNavKeyFromPathname(navs, pathname);
 
   return (
     <SnackbarContainer pointerEvents={"auto"}>
       <Box flex={1} minW={0} overflow={"hidden"}>
         <HNavs<AdminAppNavKey | AppNavKey>
-          navs={navsMap}
+          navs={navs}
           items={allNavNodes}
           activeKey={activeKey}
           onNavClick={(key) => {
-            const target = navsMap[key];
+            const target = navs[key];
             if (target?.pathname) {
               navigate({
                 to: target.pathname,

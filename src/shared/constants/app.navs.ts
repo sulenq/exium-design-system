@@ -9,7 +9,7 @@ import {
   SparkleIcon,
 } from "@phosphor-icons/react";
 
-export const APP_NAVS_MAP = {
+export const APP_NAVS_SSOT = {
   docs: {
     icon: BookOpenIcon,
     title: "Documentation",
@@ -38,7 +38,7 @@ export const APP_NAVS_MAP = {
 } as const satisfies Record<string, NavItem>;
 
 // Admin / Internal Navigation
-export const INTERNAL_APP_NAVS_MAP = {
+export const INTERNAL_APP_NAVS_SSOT = {
   docs: {
     icon: BookOpenIcon,
     title: "Documentation",

@@ -67,14 +67,14 @@ export const NAVIGATION_DOCS: Record<string, ComponentDocSpec> = {
     ],
     generateCode: () => `<HNavs
   navGroups={DEMO_NAV_GROUPS}
-  navsMap={DEMO_NAVS_MAP}
+  navs={DEMO_NAVS_SSOT}
   activePath={active}
   onNavClick={(nav) => setActive(nav.pathname)}
 />`,
     renderPlayground: () =>
       (() => {
         const DEMO_NAV_KEYS = ["home", "livestock", "health", "feed"] as const;
-        const DEMO_NAVS: Record<(typeof DEMO_NAV_KEYS)[number], NavItem> = {
+        const DEMO_NAVS_SSOT: Record<(typeof DEMO_NAV_KEYS)[number], NavItem> = {
           home: { icon: HouseIcon, title: "Beranda" },
           livestock: { icon: PawPrintIcon, title: "Ternak" },
           health: { icon: SyringeIcon, title: "Kesehatan" },
@@ -88,7 +88,7 @@ export const NAVIGATION_DOCS: Record<string, ComponentDocSpec> = {
           return (
             <Box w={"full"} maxW={"420px"}>
               <HNavs<(typeof DEMO_NAV_KEYS)[number]>
-                navs={DEMO_NAVS}
+                navs={DEMO_NAVS_SSOT}
                 navKeys={[...DEMO_NAV_KEYS]}
                 activeKey={activeKey}
                 onNavClick={setActiveKey}
@@ -143,7 +143,7 @@ export const NAVIGATION_DOCS: Record<string, ComponentDocSpec> = {
     renderPlayground: (props) =>
       (() => {
         const DEMO_NAV_KEYS = ["home", "livestock", "health", "feed"] as const;
-        const DEMO_NAVS: Record<(typeof DEMO_NAV_KEYS)[number], NavItem> = {
+        const DEMO_NAVS_SSOT: Record<(typeof DEMO_NAV_KEYS)[number], NavItem> = {
           home: { icon: HouseIcon, title: "Beranda" },
           livestock: { icon: PawPrintIcon, title: "Ternak" },
           health: { icon: SyringeIcon, title: "Kesehatan" },
@@ -172,8 +172,8 @@ export const NAVIGATION_DOCS: Record<string, ComponentDocSpec> = {
                   aria-current={key === activeKey ? "page" : undefined}
                   onClick={() => setActiveKey(key)}
                 >
-                  <AppIcon icon={DEMO_NAVS[key].icon} />
-                  {DEMO_NAVS[key].title}
+                  <AppIcon icon={DEMO_NAVS_SSOT[key].icon} />
+                  {DEMO_NAVS_SSOT[key].title}
                 </NavButton>
               ))}
             </VStack>
@@ -415,7 +415,7 @@ const [isOpened, setIsOpened] = usePersistedState<boolean>(
       <VNavs
         flex={1}
         groups={navGroups}
-        navs={navsMap}
+        navs={navs}
         activeKey={activeNavKey}
         expanded={isOpened}
         onNavClick={setActiveNavKey}
@@ -431,7 +431,7 @@ const [isOpened, setIsOpened] = usePersistedState<boolean>(
       const expandedWidth = Number(props.expandedWidth) || 240;
       const activeNavKey = (props.activeKey as string) || "home";
 
-      const DEMO_NAVS_MAP: Record<string, { title: string; path: string }> = {
+      const DEMO_NAVS_SSOT: Record<string, { title: string; path: string }> = {
         home: { title: "Beranda", path: "/home" },
         settings: { title: "Pengaturan", path: "/settings" },
         profile: { title: "Profil", path: "/profile" },
@@ -501,7 +501,7 @@ const [isOpened, setIsOpened] = usePersistedState<boolean>(
                 <VNavs
                   flex={1}
                   groups={DEMO_NAV_GROUPS}
-                  navs={DEMO_NAVS_MAP}
+                  navs={DEMO_NAVS_SSOT}
                   activeKey={activeNavKey}
                   expanded={expanded}
                   onNavClick={(key) => onPropChange?.("activeKey", key)}
@@ -525,7 +525,7 @@ const [isOpened, setIsOpened] = usePersistedState<boolean>(
                 {"Area Konten Utama"}
               </P>
               <Badge colorPalette={"blue"} variant={"subtle"}>
-                {`Navigasi Aktif: ${DEMO_NAVS_MAP[activeNavKey]?.title ?? activeNavKey}`}
+                {`Navigasi Aktif: ${DEMO_NAVS_SSOT[activeNavKey]?.title ?? activeNavKey}`}
               </Badge>
             </HStack>
             <P fontSize={"sm"} color={"fg.muted"}>
@@ -607,7 +607,7 @@ const [isOpened, setIsOpened] = usePersistedState<boolean>(
       const isExpanded = Boolean(props.expanded);
       const withIcon = props.withIcon !== false;
       return (() => {
-        const DEMO_NAVS_MAP: Record<string, { title: string; path: string }> = {
+        const DEMO_NAVS_SSOT: Record<string, { title: string; path: string }> = {
           home: { title: "Beranda", path: "/home" },
           settings: { title: "Pengaturan", path: "/settings" },
           profile: { title: "Profil", path: "/profile" },
@@ -627,10 +627,10 @@ const [isOpened, setIsOpened] = usePersistedState<boolean>(
         }) => {
           const [activeNavKey, setActiveNavKey] = useState("home");
 
-          const navsMap = withIcon
-            ? DEMO_NAVS_MAP
+          const navs = withIcon
+            ? DEMO_NAVS_SSOT
             : Object.fromEntries(
-                Object.entries(DEMO_NAVS_MAP).map(([key, val]) => [
+                Object.entries(DEMO_NAVS_SSOT).map(([key, val]) => [
                   key,
                   { ...val, icon: undefined },
                 ]),
@@ -651,7 +651,7 @@ const [isOpened, setIsOpened] = usePersistedState<boolean>(
                 <VNavs
                   flex={1}
                   groups={DEMO_NAV_GROUPS}
-                  navs={navsMap}
+                  navs={navs}
                   activeKey={activeNavKey}
                   expanded={expanded}
                   onNavClick={setActiveNavKey}

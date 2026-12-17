@@ -21,10 +21,10 @@ export function findActivePath<TNavKey extends string>(
 }
 
 export function getNavKeyFromPathname<TNavKey extends string>(
-  navsMap: Record<TNavKey, NavItem>,
+  navs: Record<TNavKey, NavItem>,
   pathname: string,
 ): TNavKey | undefined {
-  const entries = Object.entries(navsMap) as [TNavKey, NavItem][];
+  const entries = Object.entries(navs) as [TNavKey, NavItem][];
 
   // Exact matches first, then longest prefix match
   const exactMatch = entries.find(

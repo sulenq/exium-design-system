@@ -5,7 +5,7 @@ import { ActionBar } from "@/design-system/components/overlay/action-bar/action-
 import { CursorTooltip } from "@/design-system/components/overlay/cursor-tooltip/cursor-tooltip";
 import { NavModal } from "@/design-system/components/overlay/nav-modal/nav-modal";
 import { SETTINGS_NAV_GROUPS_LIST } from "@/features/settings/constants/settings.nav-groups";
-import { SETTINGS_NAVS_MAP } from "@/features/settings/constants/settings.navs";
+import { SETTINGS_NAVS_SSOT } from "@/features/settings/constants/settings.navs";
 import { t } from "@/shared/libs/i18n";
 import { Button } from "@/design-system/components/button/button/button";
 import { VStack } from "@/design-system/components/layout/flex-box/flex-box";
@@ -791,7 +791,7 @@ export const OVERLAY_DOCS: Record<string, ComponentDocSpec> = {
 </NavModal>`,
     renderPlayground: () => {
       const navs = Object.fromEntries(
-        Object.entries(SETTINGS_NAVS_MAP).map(([key, entry]) => [
+        Object.entries(SETTINGS_NAVS_SSOT).map(([key, entry]) => [
           key,
           {
             title: t[entry.titleKey](),
