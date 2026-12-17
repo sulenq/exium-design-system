@@ -139,11 +139,12 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
 
   // Constants
   const nav = navs[node.key];
-  const navTitle = nav.title || (nav.titleKey ? t[nav.titleKey]() : "");
+  const navTitle = nav?.title || (nav?.titleKey ? t[nav.titleKey]() : "");
   const hasChildren = !!node.children?.length;
   const isSubNav = depth > 0;
-  const resolvedNavNodeProps =
-    typeof navNodeProps === "function"
+  const resolvedNavNodeProps = !nav
+    ? {}
+    : typeof navNodeProps === "function"
       ? navNodeProps(node, nav)
       : (navNodeProps ?? {});
 

@@ -1,18 +1,24 @@
 // src/features/settings/constants/settings.navs.ts
 
 import type { NavItem } from "@/shared/types/nav.type";
-import { BellIcon, ClockIcon, QuestionIcon, InfoIcon, TranslateIcon, LockIcon, MonitorIcon, PlugIcon, SlidersHorizontalIcon, UserIcon, UserCircleIcon } from "@phosphor-icons/react";
+import {
+  BellIcon,
+  ClockIcon,
+  QuestionIcon,
+  InfoIcon,
+  TranslateIcon,
+  LockIcon,
+  MonitorIcon,
+  PlugIcon,
+  SlidersHorizontalIcon,
+  UserCircleIcon,
+} from "@phosphor-icons/react";
 
 export const SETTINGS_NAVS_SSOT = {
   profile: {
-    icon: UserIcon,
+    icon: UserCircleIcon,
     titleKey: "settings.profile.title",
     descriptionKey: "settings.profile.description",
-  },
-  account: {
-    icon: UserCircleIcon,
-    titleKey: "settings.account.title",
-    descriptionKey: "settings.account.description",
   },
   privacy: {
     icon: LockIcon,

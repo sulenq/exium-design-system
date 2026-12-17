@@ -6,12 +6,7 @@ import type { NavGroup } from "@/shared/types/nav.type";
 export const SETTINGS_NAV_GROUPS_LIST: NavGroup<SettingNavKey>[] = [
   {
     titleKey: "settings.group.account.title",
-    items: [
-      { key: "profile" },
-      { key: "account" },
-      { key: "privacy" },
-      { key: "notification" },
-    ],
+    items: [{ key: "profile" }, { key: "privacy" }, { key: "notification" }],
   },
 
   {
