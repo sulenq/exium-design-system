@@ -186,8 +186,8 @@
       "description": "Kelola pengaturan akun dan kredensial Anda."
     },
     "privacy": {
-      "title": "Privasi",
-      "description": "Atur preferensi privasi dan visibilitas data Anda."
+      "title": "Privasi / Permission",
+      "description": "Atur preferensi privasi, perizinan perangkat, dan visibilitas data Anda."
     },
     "notification": {
       "title": "Notifikasi",

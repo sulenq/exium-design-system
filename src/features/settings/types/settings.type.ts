@@ -17,3 +17,33 @@ export type SettingsNavSearchData = {
 export type AppearanceSettingsPageProps = StackProps;
 
 export type ProfileSettingsPageProps = StackProps;
+
+export type LanguageSettingsPageProps = StackProps;
+
+export type PermissionSettingsPageProps = StackProps;
+
+export type SettingsPermissionState = "granted" | "denied" | "prompt";
+
+export type AppearanceDisplaySkeletonProps = StackProps & {
+  colorMode: "light" | "dark";
+};
+
+export type SettingsProfileFormValues = {
+  name: string;
+  email: string;
+};
+
+export type SettingsAuthLogItem = {
+  id: string;
+  action: "Sign in" | "Sign out";
+  createdAt: string;
+  ip: string;
+  userAgent: string;
+};
+
+export type SettingsActivityLogItem = {
+  id: string;
+  action: string;
+  createdAt: string;
+  description: string;
+};

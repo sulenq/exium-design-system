@@ -169,7 +169,6 @@ export const DS_NAV_GROUPS_LIST: NavGroup<DsNavKey>[] = [
           { key: "action_header_scroll_container" },
           { key: "aspect_ratio" },
           { key: "box" },
-          { key: "card" },
           { key: "center" },
           { key: "label_container" },
           { key: "constrained_container" },

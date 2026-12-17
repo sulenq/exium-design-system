@@ -1,0 +1,666 @@
+// src/features/settings/pages/permission/permission.settings-page.tsx
+
+"use client";
+
+import { Button } from "@/design-system/components/button/button/button";
+import { Switch } from "@/design-system/components/input/switch/switch";
+import { Box } from "@/design-system/components/layout/box/box";
+import { Container } from "@/design-system/components/layout/container/container";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
+import { Separator } from "@/design-system/components/layout/separator/separator";
+import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
+import { Modal } from "@/design-system/components/overlay/modal/modal";
+import { useNavModalContext } from "@/design-system/components/overlay/nav-modal/nav-modal";
+import { toast } from "@/design-system/components/toast";
+import { Badge } from "@/design-system/components/typography/badge/badge";
+import { P } from "@/design-system/components/typography/p/p";
+import { useThemeStore } from "@/design-system/stores/theme-store";
+import type {
+  PermissionSettingsPageProps,
+  SettingsPermissionState,
+} from "@/features/settings/types/settings.type";
+import { useEffect, useRef, useState } from "react";
+
+const BADGE_COLOR: Record<SettingsPermissionState, string> = {
+  granted: "green",
+  denied: "red",
+  prompt: "gray",
+};
+
+const BADGE_LABEL: Record<SettingsPermissionState, string> = {
+  granted: "Diizinkan",
+  denied: "Ditolak",
+  prompt: "Belum Diatur",
+};
+
+const CameraTester = (props: {
+  parentModalKey: string;
+  status: SettingsPermissionState;
+  onStatusChange: (next: SettingsPermissionState) => void;
+}) => {
+  // Props
+  const { parentModalKey, status, onStatusChange } = props;
+
+  // Stores
+  const { theme } = useThemeStore();
+
+  // Hooks
+  const disclosure = usePopDisclosure({
+    modalKey: `${parentModalKey}.camera-test`,
+  });
+
+  // Refs
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+
+  // States
+  const [isActive, setIsActive] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+
+  // Handlers
+  const stopCameraStream = () => {
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+    setIsActive(false);
+  };
+
+  const startCameraStream = async () => {
+    try {
+      setIsLoading(true);
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+      }
+      setIsActive(true);
+      onStatusChange("granted");
+    } catch {
+      onStatusChange("denied");
+      toast.error("Gagal mengakses kamera. Pastikan izin browser aktif.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    };
+  }, []);
+
+  const isGranted = status === "granted";
+
+  return (
+    <Modal.Root
+      modalKey={disclosure.modalKey}
+      opened={disclosure.isOpen}
+      open={disclosure.open}
+      close={() => {
+        stopCameraStream();
+        disclosure.close();
+      }}
+      size={"sm"}
+    >
+      <Modal.Trigger>
+        <Button
+          size={"xs"}
+          variant={"outline"}
+          disabled={!isGranted}
+          onClick={() => disclosure.open()}
+        >
+          {"Coba Kamera"}
+        </Button>
+      </Modal.Trigger>
+
+      <Modal.Content>
+        <Modal.Header>
+          <Modal.Title>{"Uji Coba Kamera"}</Modal.Title>
+          <Modal.CloseButton />
+        </Modal.Header>
+
+        <Modal.Body>
+          <VStack gap={3} w={"full"}>
+            <Box
+              w={"full"}
+              aspectRatio={16 / 9}
+              bg={"bg.subtle"}
+              rounded={theme.radii.component}
+              overflow={"hidden"}
+              border={"1px solid"}
+              borderColor={"border.subtle"}
+            >
+              <video
+                ref={videoRef}
+                autoPlay
+                playsInline
+                muted
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                }}
+              />
+            </Box>
+
+            {!isActive && (
+              <Button
+                primary={true}
+                w={"full"}
+                loading={isLoading}
+                onClick={() => {
+                  void startCameraStream();
+                }}
+              >
+                {"Mulai Kamera"}
+              </Button>
+            )}
+
+            {isActive && (
+              <Button
+                variant={"outline"}
+                colorPalette={"red"}
+                w={"full"}
+                onClick={stopCameraStream}
+              >
+                {"Hentikan Kamera"}
+              </Button>
+            )}
+          </VStack>
+        </Modal.Body>
+      </Modal.Content>
+    </Modal.Root>
+  );
+};
+
+const MicTester = (props: {
+  parentModalKey: string;
+  status: SettingsPermissionState;
+  onStatusChange: (next: SettingsPermissionState) => void;
+}) => {
+  // Props
+  const { parentModalKey, status, onStatusChange } = props;
+
+  // Hooks
+  const disclosure = usePopDisclosure({
+    modalKey: `${parentModalKey}.mic-test`,
+  });
+
+  // Refs
+  const streamRef = useRef<MediaStream | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const rafRef = useRef<number | null>(null);
+
+  // States
+  const [isActive, setIsActive] = useState<boolean>(false);
+  const [volumePct, setVolumePct] = useState<number>(0);
+
+  // Handlers
+  const stopMicTest = () => {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    void audioCtxRef.current?.close();
+    audioCtxRef.current = null;
+    setVolumePct(0);
+    setIsActive(false);
+  };
+
+  const startMicTest = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+      const ctx = new AudioContext();
+      audioCtxRef.current = ctx;
+      const source = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      source.connect(analyser);
+
+      const dataArray = new Uint8Array(analyser.frequencyBinCount);
+      const tick = () => {
+        analyser.getByteFrequencyData(dataArray);
+        const avg =
+          dataArray.reduce((sum, val) => sum + val, 0) / dataArray.length;
+        setVolumePct(Math.min(100, Math.round((avg / 128) * 100)));
+        rafRef.current = requestAnimationFrame(tick);
+      };
+      tick();
+
+      setIsActive(true);
+      onStatusChange("granted");
+    } catch {
+      onStatusChange("denied");
+      toast.error("Gagal mengakses mikrofon. Pastikan izin browser aktif.");
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      void audioCtxRef.current?.close();
+    };
+  }, []);
+
+  const isGranted = status === "granted";
+
+  return (
+    <Modal.Root
+      modalKey={disclosure.modalKey}
+      opened={disclosure.isOpen}
+      open={disclosure.open}
+      close={() => {
+        stopMicTest();
+        disclosure.close();
+      }}
+      size={"sm"}
+    >
+      <Modal.Trigger>
+        <Button
+          size={"xs"}
+          variant={"outline"}
+          disabled={!isGranted}
+          onClick={() => disclosure.open()}
+        >
+          {"Coba Mikrofon"}
+        </Button>
+      </Modal.Trigger>
+
+      <Modal.Content>
+        <Modal.Header>
+          <Modal.Title>{"Uji Coba Mikrofon"}</Modal.Title>
+          <Modal.CloseButton />
+        </Modal.Header>
+
+        <Modal.Body>
+          <VStack gap={4} w={"full"}>
+            <VStack gap={1.5} w={"full"}>
+              <HStack justify={"space-between"} w={"full"}>
+                <P fontSize={"sm"} color={"fg.muted"}>
+                  {"Level Input Suara"}
+                </P>
+                <P fontSize={"sm"} fontWeight={"semibold"}>
+                  {`${volumePct}%`}
+                </P>
+              </HStack>
+
+              <Box
+                w={"full"}
+                h={"10px"}
+                bg={"bg.subtle"}
+                rounded={"full"}
+                overflow={"hidden"}
+              >
+                <Box
+                  h={"full"}
+                  w={`${volumePct}%`}
+                  bg={"green.500"}
+                  transition={"width 80ms linear"}
+                />
+              </Box>
+            </VStack>
+
+            {!isActive && (
+              <Button
+                primary={true}
+                w={"full"}
+                onClick={() => {
+                  void startMicTest();
+                }}
+              >
+                {"Mulai Uji Mikrofon"}
+              </Button>
+            )}
+
+            {isActive && (
+              <Button
+                variant={"outline"}
+                colorPalette={"red"}
+                w={"full"}
+                onClick={stopMicTest}
+              >
+                {"Hentikan"}
+              </Button>
+            )}
+          </VStack>
+        </Modal.Body>
+      </Modal.Content>
+    </Modal.Root>
+  );
+};
+
+const LocationTester = (props: {
+  parentModalKey: string;
+  status: SettingsPermissionState;
+  onStatusChange: (next: SettingsPermissionState) => void;
+}) => {
+  // Props
+  const { parentModalKey, status, onStatusChange } = props;
+
+  // Stores
+  const { theme } = useThemeStore();
+  // Hooks
+  const disclosure = usePopDisclosure({
+    modalKey: `${parentModalKey}.location-test`,
+  });
+
+  // States
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(
+    null,
+  );
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+
+  // Handlers
+  const handleDetectLocation = () => {
+    if (!("geolocation" in navigator)) {
+      onStatusChange("denied");
+      return;
+    }
+    setIsLoading(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setCoords({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+        });
+        onStatusChange("granted");
+        setIsLoading(false);
+      },
+      () => {
+        onStatusChange("denied");
+        setIsLoading(false);
+        toast.error("Gagal mengambil koordinat lokasi.");
+      },
+    );
+  };
+
+  const isGranted = status === "granted";
+
+  return (
+    <Modal.Root
+      modalKey={disclosure.modalKey}
+      opened={disclosure.isOpen}
+      open={disclosure.open}
+      close={disclosure.close}
+      size={"sm"}
+    >
+      <Modal.Trigger>
+        <Button
+          size={"xs"}
+          variant={"outline"}
+          disabled={!isGranted}
+          onClick={() => disclosure.open()}
+        >
+          {"Coba Lokasi"}
+        </Button>
+      </Modal.Trigger>
+
+      <Modal.Content>
+        <Modal.Header>
+          <Modal.Title>{"Uji Coba Lokasi"}</Modal.Title>
+          <Modal.CloseButton />
+        </Modal.Header>
+
+        <Modal.Body>
+          <VStack gap={3} w={"full"}>
+            {coords && (
+              <VStack
+                p={3}
+                bg={"bg.subtle"}
+                rounded={theme.radii.component}
+                gap={1}
+                w={"full"}
+              >
+                <P fontSize={"sm"} fontWeight={"medium"}>
+                  {`Latitude: ${coords.lat.toFixed(6)}`}
+                </P>
+                <P fontSize={"sm"} fontWeight={"medium"}>
+                  {`Longitude: ${coords.lng.toFixed(6)}`}
+                </P>
+              </VStack>
+            )}
+
+            <Button
+              primary={true}
+              w={"full"}
+              loading={isLoading}
+              onClick={handleDetectLocation}
+            >
+              {"Ambil Lokasi Saat Ini"}
+            </Button>
+          </VStack>
+        </Modal.Body>
+      </Modal.Content>
+    </Modal.Root>
+  );
+};
+
+export const PermissionSettingsPage = (props: PermissionSettingsPageProps) => {
+  // Props
+  const { ...restProps } = props;
+
+  // Contexts
+  const { modalKey } = useNavModalContext();
+
+  // States
+  const [cameraState, setCameraState] =
+    useState<SettingsPermissionState>("prompt");
+  const [micState, setMicState] = useState<SettingsPermissionState>("prompt");
+  const [locationState, setLocationState] =
+    useState<SettingsPermissionState>("prompt");
+
+  // Handlers
+  const handleToggleCamera = async (checked: boolean) => {
+    if (!checked) {
+      setCameraState("prompt");
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      stream.getTracks().forEach((track) => track.stop());
+      setCameraState("granted");
+    } catch {
+      setCameraState("denied");
+    }
+  };
+
+  const handleToggleMic = async (checked: boolean) => {
+    if (!checked) {
+      setMicState("prompt");
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach((track) => track.stop());
+      setMicState("granted");
+    } catch {
+      setMicState("denied");
+    }
+  };
+
+  const handleToggleLocation = (checked: boolean) => {
+    if (!checked) {
+      setLocationState("prompt");
+      return;
+    }
+    if (!("geolocation" in navigator)) {
+      setLocationState("denied");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      () => setLocationState("granted"),
+      () => setLocationState("denied"),
+    );
+  };
+
+  return (
+    <Container.Root gap={4} w={"full"} pb={6} {...restProps}>
+      <Container.Body p={0}>
+          <HStack
+            justify={"space-between"}
+            align={"center"}
+            gap={4}
+            p={4}
+            w={"full"}
+          >
+            <VStack gap={1}>
+              <HStack gap={2} align={"center"}>
+                <P fontWeight={"medium"}>{"Kamera"}</P>
+                <Badge colorPalette={BADGE_COLOR[cameraState]} variant={"subtle"}>
+                  {BADGE_LABEL[cameraState]}
+                </Badge>
+              </HStack>
+              <P fontSize={"sm"} color={"fg.subtle"}>
+                {"Izinkan akses kamera untuk pemindaian atau pengambilan foto."}
+              </P>
+            </VStack>
+
+            <Switch
+              checked={cameraState === "granted"}
+              onCheckedChange={(e) => {
+                void handleToggleCamera(e.checked);
+              }}
+            />
+          </HStack>
+
+          <Separator borderColor={"border.subtle"} />
+
+          <HStack
+            justify={"space-between"}
+            align={"center"}
+            gap={4}
+            p={4}
+            w={"full"}
+          >
+            <VStack gap={1}>
+              <P fontWeight={"medium"}>{"Pengujian Kamera"}</P>
+              <P fontSize={"sm"} color={"fg.subtle"}>
+                {"Pastikan preview kamera berfungsi dengan baik."}
+              </P>
+            </VStack>
+
+            <CameraTester
+              parentModalKey={modalKey}
+              status={cameraState}
+              onStatusChange={setCameraState}
+            />
+          </HStack>
+        </Container.Body>
+
+      <Container.Body p={0}>
+          <HStack
+            justify={"space-between"}
+            align={"center"}
+            gap={4}
+            p={4}
+            w={"full"}
+          >
+            <VStack gap={1}>
+              <HStack gap={2} align={"center"}>
+                <P fontWeight={"medium"}>{"Mikrofon"}</P>
+                <Badge colorPalette={BADGE_COLOR[micState]} variant={"subtle"}>
+                  {BADGE_LABEL[micState]}
+                </Badge>
+              </HStack>
+              <P fontSize={"sm"} color={"fg.subtle"}>
+                {"Izinkan akses mikrofon untuk input suara."}
+              </P>
+            </VStack>
+
+            <Switch
+              checked={micState === "granted"}
+              onCheckedChange={(e) => {
+                void handleToggleMic(e.checked);
+              }}
+            />
+          </HStack>
+
+          <Separator borderColor={"border.subtle"} />
+
+          <HStack
+            justify={"space-between"}
+            align={"center"}
+            gap={4}
+            p={4}
+            w={"full"}
+          >
+            <VStack gap={1}>
+              <P fontWeight={"medium"}>{"Pengujian Mikrofon"}</P>
+              <P fontSize={"sm"} color={"fg.subtle"}>
+                {"Pantau indikator level suara mikrofon secara langsung."}
+              </P>
+            </VStack>
+
+            <MicTester
+              parentModalKey={modalKey}
+              status={micState}
+              onStatusChange={setMicState}
+            />
+          </HStack>
+        </Container.Body>
+
+      <Container.Body p={0}>
+          <HStack
+            justify={"space-between"}
+            align={"center"}
+            gap={4}
+            p={4}
+            w={"full"}
+          >
+            <VStack gap={1}>
+              <HStack gap={2} align={"center"}>
+                <P fontWeight={"medium"}>{"Lokasi"}</P>
+                <Badge
+                  colorPalette={BADGE_COLOR[locationState]}
+                  variant={"subtle"}
+                >
+                  {BADGE_LABEL[locationState]}
+                </Badge>
+              </HStack>
+              <P fontSize={"sm"} color={"fg.subtle"}>
+                {"Izinkan akses lokasi untuk fitur peta dan geotagging."}
+              </P>
+            </VStack>
+
+            <Switch
+              checked={locationState === "granted"}
+              onCheckedChange={(e) => handleToggleLocation(e.checked)}
+            />
+          </HStack>
+
+          <Separator borderColor={"border.subtle"} />
+
+          <HStack
+            justify={"space-between"}
+            align={"center"}
+            gap={4}
+            p={4}
+            w={"full"}
+          >
+            <VStack gap={1}>
+              <P fontWeight={"medium"}>{"Pengujian Lokasi"}</P>
+              <P fontSize={"sm"} color={"fg.subtle"}>
+                {"Uji deteksi koordinat latitude & longitude perangkat."}
+              </P>
+            </VStack>
+
+            <LocationTester
+              parentModalKey={modalKey}
+              status={locationState}
+              onStatusChange={setLocationState}
+            />
+          </HStack>
+        </Container.Body>
+    </Container.Root>
+  );
+};

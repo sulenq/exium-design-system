@@ -16,7 +16,6 @@ import { Badge } from "@/design-system/components/typography/badge/badge";
 import { CountBadge } from "@/design-system/components/typography/count-badge/count-badge";
 import { P } from "@/design-system/components/typography/p/p";
 import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-docs-spec.type";
-import { Card } from "@/design-system/components/layout/card/card";
 import { Container } from "@/design-system/components/layout/container/container";
 import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { SimpleGrid } from "@/design-system/components/layout/grid/grid";
@@ -918,60 +917,6 @@ return <DemoTile key={label} label={label} />;
           </Box>
         ))}
       </SimpleGrid>
-    ),
-  },
-
-
-  card: {
-    key: "card",
-    title: "Card",
-    category: "Layout",
-    description:
-      "Kartu presentasi informasi modular dengan container token styling.",
-    importPath:
-      'import { Card } from "@/design-system/components/layout/card/card";',
-    component: Card.Root,
-    defaultProps: {
-      variant: "outline",
-      size: "md",
-    },
-    propsSpec: [
-      {
-        name: "variant",
-        type: '"outline" | "subtle" | "elevated"',
-        defaultValue: "outline",
-        description: "Gaya visual tampilan kartu.",
-        controlKind: "select",
-        options: ["outline", "subtle", "elevated"],
-      },
-      {
-        name: "size",
-        type: '"sm" | "md" | "lg"',
-        defaultValue: "md",
-        description: "Ukuran padding dan konten kartu.",
-        controlKind: "select",
-        options: ["sm", "md", "lg"],
-      },
-    ],
-    renderPlayground: (props) => (
-      <Card.Root
-        variant={
-          (props.variant as "outline" | "subtle" | "elevated") || "outline"
-        }
-        size={(props.size as "sm" | "md" | "lg") || "md"}
-        maxW={"320px"}
-        w={"full"}
-      >
-        <Card.Header>
-          <P fontWeight={"bold"}>Exium Card</P>
-        </Card.Header>
-        <Card.Body>
-          <P fontSize={"sm"} color={"fg.muted"}>
-            Kartu layout dengan styling border, padding, dan background serasi
-            tema.
-          </P>
-        </Card.Body>
-      </Card.Root>
     ),
   },
 

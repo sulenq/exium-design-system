@@ -1,0 +1,62 @@
+// src/features/settings/pages/language/language.settings-page.tsx
+
+"use client";
+
+import SelectInput from "@/design-system/components/input/select/select";
+import { Container } from "@/design-system/components/layout/container/container";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
+import { useNavModalContext } from "@/design-system/components/overlay/nav-modal/nav-modal";
+import { P } from "@/design-system/components/typography/p/p";
+import type { LanguageSettingsPageProps } from "@/features/settings/types/settings.type";
+import type { Locale } from "@/paraglide/runtime";
+import { useLocale } from "@/shared/libs/i18n/locale-provider";
+
+const LANGUAGE_OPTIONS = [
+  { label: "Indonesia", value: "id" },
+  { label: "English", value: "en" },
+];
+
+export const LanguageSettingsPage = (props: LanguageSettingsPageProps) => {
+  // Props
+  const { ...restProps } = props;
+
+  // Contexts
+  const { modalKey } = useNavModalContext();
+  const { locale, setLocale } = useLocale();
+
+  return (
+    <Container.Root gap={2} w={"full"} {...restProps}>
+      <Container.Body p={4}>
+        <HStack justify={"space-between"} align={"center"} gap={4} w={"full"}>
+          <VStack gap={1}>
+            <P fontWeight={"medium"}>{"Bahasa"}</P>
+            <P fontSize={"sm"} color={"fg.subtle"}>
+              {"Pilih bahasa tampilan yang digunakan di seluruh aplikasi."}
+            </P>
+          </VStack>
+
+          <SelectInput
+            modalKey={`${modalKey}.language-select`}
+            w={"180px"}
+            options={LANGUAGE_OPTIONS}
+            value={locale}
+            onValueChange={(next) => {
+              if (next === "id" || next === "en") {
+                setLocale(next as Locale);
+              }
+            }}
+          />
+        </HStack>
+      </Container.Body>
+
+      <P fontSize={"xs"} color={"fg.subtle"} px={1}>
+        {
+          "Perubahan bahasa akan langsung diterapkan ke seluruh label dan pesan."
+        }
+      </P>
+    </Container.Root>
+  );
+};

@@ -186,8 +186,8 @@
       "description": "Manage your account settings and credentials."
     },
     "privacy": {
-      "title": "Privacy",
-      "description": "Control your privacy preferences and data visibility."
+      "title": "Privacy / Permission",
+      "description": "Control your privacy preferences, device permissions, and data visibility."
     },
     "notification": {
       "title": "Notifications",
