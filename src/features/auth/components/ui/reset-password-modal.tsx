@@ -225,56 +225,45 @@ const ResetPasswordModalContent = (props: ResetPasswordModalContentProps) => {
       <Modal.Content>
         <Modal.Header>
           <Modal.CloseButton />
-          <Modal.Title textAlign={"center"}>{"Reset Kata Sandi"}</Modal.Title>
+          <Modal.Title textAlign={"center"}>
+            {t["auth.reset_password.title"]()}
+          </Modal.Title>
         </Modal.Header>
 
-        <Modal.Body p={4}>
-          {isSuccess ? (
-            <VStack gap={4} align={"stretch"} py={3}>
-              <FocusAlertView
-                variant={"success"}
-                title={"Kata Sandi Berhasil Direset!"}
-                description={
-                  "Kata sandi akun Anda telah berhasil direset. Silakan masuk menggunakan kata sandi baru Anda."
-                }
-              />
+        {isSuccess ? (
+          <>
+            <Modal.Body p={4}>
+              <VStack gap={4} align={"stretch"} py={3}>
+                <FocusAlertView
+                  variant={"success"}
+                  title={t["auth.reset_password.success_title"]()}
+                  description={t["auth.reset_password.success_description"]()}
+                />
+              </VStack>
+            </Modal.Body>
 
-              <Button
-                primary={true}
-                w={"full"}
-                mt={3}
-                onClick={handleCloseModal}
-              >
-                {"Selesai"}
+            <Modal.Footer>
+              <Button primary={true} w={"full"} onClick={handleCloseModal}>
+                {t["auth.reset_password.done"]()}
               </Button>
-            </VStack>
-          ) : selectedMethod === null ? (
-            <ResetPasswordMethodSelector
-              onSelectMethod={(method: ResetMethod) =>
-                setSelectedMethod(method)
-              }
-            />
-          ) : selectedMethod === "email" ? (
-            <EmailResetPasswordFlow
-              defaultEmail={defaultEmail}
-              onBackToMethod={() => setSelectedMethod(null)}
-              onSuccess={() => setIsSuccess(true)}
-            />
-          ) : (
-            <TotpResetPasswordFlow
-              defaultEmail={defaultEmail}
-              onBackToMethod={() => setSelectedMethod(null)}
-              onSuccess={() => setIsSuccess(true)}
-            />
-          )}
-        </Modal.Body>
-
-        {!isSuccess && (
-          <Modal.Footer>
-            <Button w={"full"} onClick={handleCloseModal}>
-              {t["action.close"]()}
-            </Button>
-          </Modal.Footer>
+            </Modal.Footer>
+          </>
+        ) : selectedMethod === null ? (
+          <ResetPasswordMethodSelector
+            onSelectMethod={(method: ResetMethod) => setSelectedMethod(method)}
+          />
+        ) : selectedMethod === "email" ? (
+          <EmailResetPasswordFlow
+            defaultEmail={defaultEmail}
+            onBackToMethod={() => setSelectedMethod(null)}
+            onSuccess={() => setIsSuccess(true)}
+          />
+        ) : (
+          <TotpResetPasswordFlow
+            defaultEmail={defaultEmail}
+            onBackToMethod={() => setSelectedMethod(null)}
+            onSuccess={() => setIsSuccess(true)}
+          />
         )}
       </Modal.Content>
     </Modal.Root>
@@ -287,7 +276,7 @@ const ResetPasswordMethodSelector = ({
   const methodForm = useForm<ResetPasswordMethodFormValues>({
     resolver: zodResolver(createResetPasswordMethodSchema()),
     defaultValues: {
-      method: "email",
+      method: "totp",
     },
   });
 
@@ -298,42 +287,50 @@ const ResetPasswordMethodSelector = ({
         e.stopPropagation();
         methodForm.handleSubmit((values) => onSelectMethod(values.method))(e);
       }}
-      gap={4}
+      gap={0}
       align={"stretch"}
     >
-      <Fieldset>
-        <Controller
-          name={"method"}
-          control={methodForm.control}
-          render={({ field }) => (
-            <VStack gap={2} align={"stretch"} w={"full"}>
-              <ResetMethodRadioItem
-                method={"email"}
-                isSelected={field.value === "email"}
-                onSelect={() => field.onChange("email")}
-                title={"OTP via Email"}
-                description={"Kirim 6-digit kode verifikasi ke email"}
-                icon={EnvelopeIcon}
-              />
+      <Modal.Body p={4}>
+        <Fieldset>
+          <Controller
+            name={"method"}
+            control={methodForm.control}
+            render={({ field }) => (
+              <VStack gap={2} align={"stretch"} w={"full"}>
+                <ResetMethodRadioItem
+                  method={"totp"}
+                  isSelected={field.value === "totp"}
+                  onSelect={() => field.onChange("totp")}
+                  title={t["auth.reset_password.method_totp_title"]()}
+                  description={t[
+                    "auth.reset_password.method_totp_description"
+                  ]()}
+                  badge={t["auth.reset_password.method_instant_badge"]()}
+                  icon={DeviceMobileIcon}
+                />
 
-              <ResetMethodRadioItem
-                method={"totp"}
-                isSelected={field.value === "totp"}
-                onSelect={() => field.onChange("totp")}
-                title={"Google Authenticator (TOTP)"}
-                description={"Gunakan kode 6 digit dari aplikasi authenticator"}
-                badge={"Instan"}
-                icon={DeviceMobileIcon}
-              />
-            </VStack>
-          )}
-        />
-      </Fieldset>
+                <ResetMethodRadioItem
+                  method={"email"}
+                  isSelected={field.value === "email"}
+                  onSelect={() => field.onChange("email")}
+                  title={t["auth.reset_password.method_email_title"]()}
+                  description={t[
+                    "auth.reset_password.method_email_description"
+                  ]()}
+                  icon={EnvelopeIcon}
+                />
+              </VStack>
+            )}
+          />
+        </Fieldset>
+      </Modal.Body>
 
-      <Button primary={true} type={"submit"} w={"full"}>
-        {"Lanjutkan"}
-        <AppIcon icon={ArrowRightIcon} />
-      </Button>
+      <Modal.Footer>
+        <Button primary={true} type={"submit"} w={"full"}>
+          {t["auth.reset_password.continue"]()}
+          <AppIcon icon={ArrowRightIcon} />
+        </Button>
+      </Modal.Footer>
     </VStack>
   );
 };
@@ -468,63 +465,75 @@ const EmailResetPasswordFlow = ({
           e.stopPropagation();
           requestForm.handleSubmit(handleRequestSubmit)(e);
         }}
-        gap={4}
+        gap={0}
         align={"stretch"}
       >
-        <Alert.Root status={"info"} colorPalette={"blue"} variant={"subtle"}>
-          <AppIcon icon={InfoIcon} />
-          <Alert.Description fontSize={"xs"}>
-            {isUserLoggedIn
-              ? "Email Anda terkunci sesuai sesi akun yang sedang aktif. Kode OTP akan dikirimkan ke email ini."
-              : "Masukkan email Anda. Kode verifikasi (OTP) akan dikirimkan untuk mengatur ulang kata sandi."}
-          </Alert.Description>
-        </Alert.Root>
+        <Modal.Body p={4}>
+          <VStack gap={4} align={"stretch"}>
+            <Alert.Root
+              status={"info"}
+              colorPalette={"blue"}
+              variant={"subtle"}
+            >
+              <AppIcon icon={InfoIcon} />
+              <Alert.Description fontSize={"xs"}>
+                {isUserLoggedIn
+                  ? t["auth.reset_password.email_locked_info"]()
+                  : t["auth.reset_password.email_enter_info"]()}
+              </Alert.Description>
+            </Alert.Root>
 
-        <Fieldset>
-          <Field
-            label={"Email"}
-            invalid={Boolean(requestForm.formState.errors.email)}
-            errorText={requestForm.formState.errors.email?.message}
-            helperText={
-              isUserLoggedIn ? (
-                <HStack gap={1} align={"center"} color={"fg.muted"}>
-                  <AppIcon icon={LockIcon} size={"xs"} />
-                  <P fontSize={"xs"}>
-                    {"Email terkunci sesuai akun login aktif"}
-                  </P>
-                </HStack>
-              ) : undefined
-            }
-          >
-            <Input
-              autoFocus={!isUserLoggedIn}
-              startElement={<AppIcon icon={EnvelopeIcon} color={"fg.subtle"} />}
-              placeholder={"contoh@email.com"}
-              readOnly={isUserLoggedIn}
-              bg={isUserLoggedIn ? "bg.subtle" : undefined}
-              cursor={isUserLoggedIn ? "not-allowed" : undefined}
-              tabIndex={isUserLoggedIn ? -1 : undefined}
-              {...requestForm.register("email")}
-            />
-          </Field>
-        </Fieldset>
+            <Fieldset>
+              <Field
+                label={t["auth.reset_password.email_label"]()}
+                invalid={Boolean(requestForm.formState.errors.email)}
+                errorText={requestForm.formState.errors.email?.message}
+                helperText={
+                  isUserLoggedIn ? (
+                    <HStack gap={1} align={"center"} color={"fg.muted"}>
+                      <AppIcon icon={LockIcon} size={"xs"} />
+                      <P fontSize={"xs"}>
+                        {t["auth.reset_password.email_locked_hint"]()}
+                      </P>
+                    </HStack>
+                  ) : undefined
+                }
+              >
+                <Input
+                  autoFocus={!isUserLoggedIn}
+                  startElement={
+                    <AppIcon icon={EnvelopeIcon} color={"fg.subtle"} />
+                  }
+                  placeholder={"contoh@email.com"}
+                  readOnly={isUserLoggedIn}
+                  bg={isUserLoggedIn ? "bg.subtle" : undefined}
+                  cursor={isUserLoggedIn ? "not-allowed" : undefined}
+                  tabIndex={isUserLoggedIn ? -1 : undefined}
+                  {...requestForm.register("email")}
+                />
+              </Field>
+            </Fieldset>
+          </VStack>
+        </Modal.Body>
 
-        <VStack gap={2} mt={2}>
-          <Button
-            primary={true}
-            type={"submit"}
-            w={"full"}
-            loading={requestMutation.isPending}
-          >
-            <AppIcon icon={KeyIcon} />
-            {"Kirim Kode OTP"}
-          </Button>
+        <Modal.Footer>
+          <VStack gap={2} align={"stretch"} w={"full"}>
+            <Button
+              primary={true}
+              type={"submit"}
+              w={"full"}
+              loading={requestMutation.isPending}
+            >
+              <AppIcon icon={KeyIcon} />
+              {t["auth.reset_password.send_otp"]()}
+            </Button>
 
-          <Button onClick={onBackToMethod}>
-            <AppIcon icon={ArrowLeftIcon} />
-            {"Ganti Metode"}
-          </Button>
-        </VStack>
+            <Button onClick={onBackToMethod}>
+              <AppIcon icon={ArrowLeftIcon} />
+              {t["auth.reset_password.change_method"]()}
+            </Button>
+          </VStack>
+        </Modal.Footer>
       </VStack>
     );
   }
@@ -537,74 +546,86 @@ const EmailResetPasswordFlow = ({
           e.stopPropagation();
           otpForm.handleSubmit(handleOtpSubmit)(e);
         }}
-        gap={4}
+        gap={0}
         align={"stretch"}
       >
-        <Alert.Root status={"info"} colorPalette={"purple"} variant={"subtle"}>
-          <AppIcon icon={InfoIcon} />
-          <Alert.Description fontSize={"xs"}>
-            {`Kode OTP 6 digit telah dikirimkan ke ${email}. Silakan masukkan kode di bawah ini.`}
-          </Alert.Description>
-        </Alert.Root>
+        <Modal.Body p={4}>
+          <VStack gap={4} align={"stretch"}>
+            <Alert.Root
+              status={"info"}
+              colorPalette={"purple"}
+              variant={"subtle"}
+            >
+              <AppIcon icon={InfoIcon} />
+              <Alert.Description fontSize={"xs"}>
+                {t["auth.reset_password.otp_sent_info"]({ email })}
+              </Alert.Description>
+            </Alert.Root>
 
-        <Fieldset>
-          <Field
-            label={"Kode OTP Verifikasi Email"}
-            invalid={Boolean(otpForm.formState.errors.resetToken)}
-            errorText={otpForm.formState.errors.resetToken?.message}
-          >
-            <VStack align={"center"} w={"full"} py={2}>
-              <PinInput
-                count={6}
-                otp={true}
-                autoFocus={true}
-                onValueChange={(details) => {
-                  otpForm.setValue("resetToken", details.value.join(""));
-                }}
-                onValueComplete={(details) => {
-                  const code = details.value.join("");
-                  otpForm.setValue("resetToken", code, {
-                    shouldValidate: true,
-                  });
-                  otpForm.handleSubmit(handleOtpSubmit)();
-                }}
-              />
-            </VStack>
-          </Field>
-        </Fieldset>
+            <Fieldset>
+              <Field
+                label={t["auth.reset_password.otp_label"]()}
+                invalid={Boolean(otpForm.formState.errors.resetToken)}
+                errorText={otpForm.formState.errors.resetToken?.message}
+              >
+                <VStack align={"center"} w={"full"} py={2}>
+                  <PinInput
+                    count={6}
+                    otp={true}
+                    autoFocus={true}
+                    onValueChange={(details) => {
+                      otpForm.setValue("resetToken", details.value.join(""));
+                    }}
+                    onValueComplete={(details) => {
+                      const code = details.value.join("");
+                      otpForm.setValue("resetToken", code, {
+                        shouldValidate: true,
+                      });
+                      otpForm.handleSubmit(handleOtpSubmit)();
+                    }}
+                  />
+                </VStack>
+              </Field>
+            </Fieldset>
 
-        <HStack justify={"space-between"} align={"center"} mt={2}>
+            <HStack justify={"space-between"} align={"center"} mt={2}>
+              <Button
+                variant={"ghost"}
+                size={"xs"}
+                type={"button"}
+                onClick={() => setSubStep("request")}
+              >
+                <AppIcon icon={ArrowLeftIcon} />
+                {isUserLoggedIn
+                  ? t["action.back"]()
+                  : t["auth.reset_password.change_email"]()}
+              </Button>
+
+              <Button
+                variant={"ghost"}
+                size={"xs"}
+                type={"button"}
+                onClick={handleResendOtp}
+                loading={requestMutation.isPending}
+              >
+                <AppIcon icon={ArrowCounterClockwiseIcon} />
+                {t["auth.reset_password.resend_otp"]()}
+              </Button>
+            </HStack>
+          </VStack>
+        </Modal.Body>
+
+        <Modal.Footer>
           <Button
-            variant={"ghost"}
-            size={"xs"}
-            type={"button"}
-            onClick={() => setSubStep("request")}
+            primary={true}
+            type={"submit"}
+            w={"full"}
+            loading={verifyOtpMutation.isPending}
           >
-            <AppIcon icon={ArrowLeftIcon} />
-            {isUserLoggedIn ? "Kembali" : "Ganti Email"}
+            <AppIcon icon={ShieldCheckIcon} />
+            {t["auth.reset_password.verify_otp"]()}
           </Button>
-
-          <Button
-            variant={"ghost"}
-            size={"xs"}
-            type={"button"}
-            onClick={handleResendOtp}
-            loading={requestMutation.isPending}
-          >
-            <AppIcon icon={ArrowCounterClockwiseIcon} />
-            {"Kirim Ulang OTP"}
-          </Button>
-        </HStack>
-
-        <Button
-          primary={true}
-          type={"submit"}
-          w={"full"}
-          loading={verifyOtpMutation.isPending}
-        >
-          <AppIcon icon={ShieldCheckIcon} />
-          {"Verifikasi OTP"}
-        </Button>
+        </Modal.Footer>
       </VStack>
     );
   }
@@ -616,66 +637,82 @@ const EmailResetPasswordFlow = ({
         e.stopPropagation();
         newPasswordForm.handleSubmit(handlePasswordSubmit)(e);
       }}
-      gap={4}
+      gap={0}
       align={"stretch"}
     >
-      <Alert.Root status={"success"} colorPalette={"green"} variant={"subtle"}>
-        <AppIcon icon={CheckCircleIcon} />
-        <Alert.Description fontSize={"xs"}>
-          {
-            "Kode verifikasi berhasil divalidasi. Buat kata sandi baru yang kuat untuk akun Anda."
-          }
-        </Alert.Description>
-      </Alert.Root>
+      <Modal.Body p={4}>
+        <VStack gap={4} align={"stretch"}>
+          <Alert.Root
+            status={"success"}
+            colorPalette={"green"}
+            variant={"subtle"}
+          >
+            <AppIcon icon={CheckCircleIcon} />
+            <Alert.Description fontSize={"xs"}>
+              {t["auth.reset_password.otp_verified_info"]()}
+            </Alert.Description>
+          </Alert.Root>
 
-      <Fieldset>
-        <Field
-          label={"Kata Sandi Baru"}
-          invalid={Boolean(newPasswordForm.formState.errors.newPassword)}
-          errorText={newPasswordForm.formState.errors.newPassword?.message}
-        >
-          <PasswordInput
-            autoFocus={true}
-            startElement={<AppIcon icon={LockIcon} color={"fg.subtle"} />}
-            placeholder={"Minimal 8 karakter"}
-            withPasswordStrength={true}
-            {...newPasswordForm.register("newPassword")}
-          />
-        </Field>
+          <Fieldset>
+            <Field
+              label={t["auth.reset_password.new_password_label"]()}
+              invalid={Boolean(newPasswordForm.formState.errors.newPassword)}
+              errorText={newPasswordForm.formState.errors.newPassword?.message}
+            >
+              <PasswordInput
+                autoFocus={true}
+                startElement={<AppIcon icon={LockIcon} color={"fg.subtle"} />}
+                placeholder={t[
+                  "auth.reset_password.new_password_placeholder"
+                ]()}
+                withPasswordStrength={true}
+                {...newPasswordForm.register("newPassword")}
+              />
+            </Field>
 
-        <Field
-          label={"Konfirmasi Kata Sandi Baru"}
-          invalid={Boolean(newPasswordForm.formState.errors.confirmPassword)}
-          errorText={newPasswordForm.formState.errors.confirmPassword?.message}
-        >
-          <PasswordInput
-            startElement={<AppIcon icon={LockIcon} color={"fg.subtle"} />}
-            placeholder={"Ulangi kata sandi baru"}
-            {...newPasswordForm.register("confirmPassword")}
-          />
-        </Field>
-      </Fieldset>
+            <Field
+              label={t["auth.reset_password.confirm_password_label"]()}
+              invalid={Boolean(
+                newPasswordForm.formState.errors.confirmPassword,
+              )}
+              errorText={
+                newPasswordForm.formState.errors.confirmPassword?.message
+              }
+            >
+              <PasswordInput
+                startElement={<AppIcon icon={LockIcon} color={"fg.subtle"} />}
+                placeholder={t[
+                  "auth.reset_password.confirm_password_placeholder"
+                ]()}
+                {...newPasswordForm.register("confirmPassword")}
+              />
+            </Field>
+          </Fieldset>
 
-      <HStack justify={"start"} align={"center"} mt={2}>
+          <HStack justify={"start"} align={"center"} mt={2}>
+            <Button
+              variant={"ghost"}
+              size={"xs"}
+              type={"button"}
+              onClick={() => setSubStep("otp")}
+            >
+              <AppIcon icon={ArrowLeftIcon} />
+              {t["auth.reset_password.back_to_verify"]()}
+            </Button>
+          </HStack>
+        </VStack>
+      </Modal.Body>
+
+      <Modal.Footer>
         <Button
-          variant={"ghost"}
-          size={"xs"}
-          type={"button"}
-          onClick={() => setSubStep("otp")}
+          primary={true}
+          type={"submit"}
+          w={"full"}
+          loading={confirmMutation.isPending}
         >
-          <AppIcon icon={ArrowLeftIcon} />
-          {"Kembali ke Verifikasi"}
+          {t["auth.reset_password.save_new_password"]()}
         </Button>
-      </HStack>
-
-      <Button
-        primary={true}
-        type={"submit"}
-        w={"full"}
-        loading={confirmMutation.isPending}
-      >
-        {"Simpan Kata Sandi Baru"}
-      </Button>
+      </Modal.Footer>
     </VStack>
   );
 };
@@ -771,89 +808,99 @@ const TotpResetPasswordFlow = ({
           e.stopPropagation();
           totpForm.handleSubmit(handleTotpSubmit)(e);
         }}
-        gap={4}
+        gap={0}
         align={"stretch"}
       >
-        <Alert.Root status={"info"} colorPalette={"blue"} variant={"subtle"}>
-          <AppIcon icon={DeviceMobileIcon} />
-          <Alert.Description fontSize={"xs"}>
-            {
-              "Buka aplikasi Google Authenticator Anda dan masukkan 6 digit kode yang tertera untuk akun ini."
-            }
-          </Alert.Description>
-        </Alert.Root>
+        <Modal.Body p={4}>
+          <VStack gap={4} align={"stretch"}>
+            <Alert.Root
+              status={"info"}
+              colorPalette={"blue"}
+              variant={"subtle"}
+            >
+              <AppIcon icon={DeviceMobileIcon} />
+              <Alert.Description fontSize={"xs"}>
+                {t["auth.reset_password.totp_info"]()}
+              </Alert.Description>
+            </Alert.Root>
 
-        <Fieldset>
-          <Field
-            label={"Email Akun"}
-            invalid={Boolean(totpForm.formState.errors.email)}
-            errorText={totpForm.formState.errors.email?.message}
-            helperText={
-              isUserLoggedIn ? (
-                <HStack gap={1} align={"center"} color={"fg.muted"}>
-                  <AppIcon icon={LockIcon} size={"xs"} />
-                  <P fontSize={"xs"}>
-                    {"Email terkunci sesuai akun login aktif"}
-                  </P>
-                </HStack>
-              ) : undefined
-            }
-          >
-            <Input
-              autoFocus={!isUserLoggedIn}
-              startElement={<AppIcon icon={EnvelopeIcon} color={"fg.subtle"} />}
-              placeholder={"pegawai@atrbpn.go.id"}
-              readOnly={isUserLoggedIn}
-              bg={isUserLoggedIn ? "bg.subtle" : undefined}
-              cursor={isUserLoggedIn ? "not-allowed" : undefined}
-              tabIndex={isUserLoggedIn ? -1 : undefined}
-              {...totpForm.register("email", {
-                required: "Email wajib diisi",
-              })}
-            />
-          </Field>
+            <Fieldset>
+              <Field
+                label={t["auth.reset_password.account_email_label"]()}
+                invalid={Boolean(totpForm.formState.errors.email)}
+                errorText={totpForm.formState.errors.email?.message}
+                helperText={
+                  isUserLoggedIn ? (
+                    <HStack gap={1} align={"center"} color={"fg.muted"}>
+                      <AppIcon icon={LockIcon} size={"xs"} />
+                      <P fontSize={"xs"}>
+                        {t["auth.reset_password.email_locked_hint"]()}
+                      </P>
+                    </HStack>
+                  ) : undefined
+                }
+              >
+                <Input
+                  autoFocus={!isUserLoggedIn}
+                  startElement={
+                    <AppIcon icon={EnvelopeIcon} color={"fg.subtle"} />
+                  }
+                  placeholder={"pegawai@atrbpn.go.id"}
+                  readOnly={isUserLoggedIn}
+                  bg={isUserLoggedIn ? "bg.subtle" : undefined}
+                  cursor={isUserLoggedIn ? "not-allowed" : undefined}
+                  tabIndex={isUserLoggedIn ? -1 : undefined}
+                  {...totpForm.register("email", {
+                    required: "Email wajib diisi",
+                  })}
+                />
+              </Field>
 
-          <Field
-            label={"Kode Google Authenticator (6 Digit)"}
-            invalid={Boolean(totpForm.formState.errors.totpCode)}
-            errorText={totpForm.formState.errors.totpCode?.message}
-          >
-            <VStack align={"center"} w={"full"} py={2}>
-              <PinInput
-                count={6}
-                otp={true}
-                autoFocus={isUserLoggedIn}
-                onValueChange={(details) => {
-                  totpForm.setValue("totpCode", details.value.join(""));
-                }}
-                onValueComplete={(details) => {
-                  const code = details.value.join("");
-                  totpForm.setValue("totpCode", code, {
-                    shouldValidate: true,
-                  });
-                  totpForm.handleSubmit(handleTotpSubmit)();
-                }}
-              />
-            </VStack>
-          </Field>
-        </Fieldset>
+              <Field
+                label={t["auth.reset_password.totp_label"]()}
+                invalid={Boolean(totpForm.formState.errors.totpCode)}
+                errorText={totpForm.formState.errors.totpCode?.message}
+              >
+                <VStack align={"center"} w={"full"} py={2}>
+                  <PinInput
+                    count={6}
+                    otp={true}
+                    autoFocus={isUserLoggedIn}
+                    onValueChange={(details) => {
+                      totpForm.setValue("totpCode", details.value.join(""));
+                    }}
+                    onValueComplete={(details) => {
+                      const code = details.value.join("");
+                      totpForm.setValue("totpCode", code, {
+                        shouldValidate: true,
+                      });
+                      totpForm.handleSubmit(handleTotpSubmit)();
+                    }}
+                  />
+                </VStack>
+              </Field>
+            </Fieldset>
+          </VStack>
+        </Modal.Body>
 
-        <VStack gap={2}>
-          <Button
-            primary={true}
-            type={"submit"}
-            w={"full"}
-            loading={verifyTotpMutation.isPending}
-          >
-            <AppIcon icon={ShieldCheckIcon} />
-            {"Verifikasi Kode Authenticator"}
-          </Button>
+        <Modal.Footer>
+          <VStack gap={2} align={"stretch"} w={"full"}>
+            <Button
+              primary={true}
+              type={"submit"}
+              w={"full"}
+              loading={verifyTotpMutation.isPending}
+            >
+              <AppIcon icon={ShieldCheckIcon} />
+              {t["auth.reset_password.verify_totp"]()}
+            </Button>
 
-          <Button onClick={onBackToMethod}>
-            <AppIcon icon={ArrowLeftIcon} />
-            {"Ganti Metode"}
-          </Button>
-        </VStack>
+            <Button onClick={onBackToMethod}>
+              <AppIcon icon={ArrowLeftIcon} />
+              {t["auth.reset_password.change_method"]()}
+            </Button>
+          </VStack>
+        </Modal.Footer>
       </VStack>
     );
   }
@@ -865,61 +912,77 @@ const TotpResetPasswordFlow = ({
         e.stopPropagation();
         newPasswordForm.handleSubmit(handlePasswordSubmit)(e);
       }}
-      gap={4}
+      gap={0}
       align={"stretch"}
     >
-      <Alert.Root status={"success"} colorPalette={"green"} variant={"subtle"}>
-        <AppIcon icon={CheckCircleIcon} />
-        <Alert.Description fontSize={"xs"}>
-          {
-            "Kode Authenticator berhasil divalidasi. Buat kata sandi baru yang kuat untuk akun Anda."
-          }
-        </Alert.Description>
-      </Alert.Root>
+      <Modal.Body p={4}>
+        <VStack gap={4} align={"stretch"}>
+          <Alert.Root
+            status={"success"}
+            colorPalette={"green"}
+            variant={"subtle"}
+          >
+            <AppIcon icon={CheckCircleIcon} />
+            <Alert.Description fontSize={"xs"}>
+              {t["auth.reset_password.totp_verified_info"]()}
+            </Alert.Description>
+          </Alert.Root>
 
-      <Fieldset>
-        <Field
-          label={"Kata Sandi Baru"}
-          invalid={Boolean(newPasswordForm.formState.errors.newPassword)}
-          errorText={newPasswordForm.formState.errors.newPassword?.message}
-        >
-          <PasswordInput
-            autoFocus={true}
-            startElement={<AppIcon icon={LockIcon} color={"fg.subtle"} />}
-            placeholder={"Minimal 8 karakter"}
-            withPasswordStrength={true}
-            {...newPasswordForm.register("newPassword")}
-          />
-        </Field>
+          <Fieldset>
+            <Field
+              label={t["auth.reset_password.new_password_label"]()}
+              invalid={Boolean(newPasswordForm.formState.errors.newPassword)}
+              errorText={newPasswordForm.formState.errors.newPassword?.message}
+            >
+              <PasswordInput
+                autoFocus={true}
+                startElement={<AppIcon icon={LockIcon} color={"fg.subtle"} />}
+                placeholder={t[
+                  "auth.reset_password.new_password_placeholder"
+                ]()}
+                withPasswordStrength={true}
+                {...newPasswordForm.register("newPassword")}
+              />
+            </Field>
 
-        <Field
-          label={"Konfirmasi Kata Sandi Baru"}
-          invalid={Boolean(newPasswordForm.formState.errors.confirmPassword)}
-          errorText={newPasswordForm.formState.errors.confirmPassword?.message}
-        >
-          <PasswordInput
-            startElement={<AppIcon icon={LockIcon} color={"fg.subtle"} />}
-            placeholder={"Ulangi kata sandi baru"}
-            {...newPasswordForm.register("confirmPassword")}
-          />
-        </Field>
-      </Fieldset>
+            <Field
+              label={t["auth.reset_password.confirm_password_label"]()}
+              invalid={Boolean(
+                newPasswordForm.formState.errors.confirmPassword,
+              )}
+              errorText={
+                newPasswordForm.formState.errors.confirmPassword?.message
+              }
+            >
+              <PasswordInput
+                startElement={<AppIcon icon={LockIcon} color={"fg.subtle"} />}
+                placeholder={t[
+                  "auth.reset_password.confirm_password_placeholder"
+                ]()}
+                {...newPasswordForm.register("confirmPassword")}
+              />
+            </Field>
+          </Fieldset>
+        </VStack>
+      </Modal.Body>
 
-      <VStack gap={2}>
-        <Button
-          primary={true}
-          type={"submit"}
-          w={"full"}
-          loading={confirmMutation.isPending}
-        >
-          {"Simpan Kata Sandi Baru"}
-        </Button>
+      <Modal.Footer>
+        <VStack gap={2} align={"stretch"} w={"full"}>
+          <Button
+            primary={true}
+            type={"submit"}
+            w={"full"}
+            loading={confirmMutation.isPending}
+          >
+            {t["auth.reset_password.save_new_password"]()}
+          </Button>
 
-        <Button onClick={() => setSubStep("totp")}>
-          <AppIcon icon={ArrowLeftIcon} />
-          {"Kembali ke Verifikasi"}
-        </Button>
-      </VStack>
+          <Button onClick={() => setSubStep("totp")}>
+            <AppIcon icon={ArrowLeftIcon} />
+            {t["auth.reset_password.back_to_verify"]()}
+          </Button>
+        </VStack>
+      </Modal.Footer>
     </VStack>
   );
 };
