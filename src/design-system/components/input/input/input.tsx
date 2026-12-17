@@ -54,14 +54,14 @@ export const Input = forwardRef<HTMLInputElement, InputProps>((props, ref) => {
   const isOptional = fieldContext?.optional;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   const inputCore = (
     <ChakraInput
       ref={mergeRefs(internalInputRef, ref)}
       colorPalette={"neutral"}
       fontSize={"md"}
-      rounded={theme.radii.component}
+      rounded={radii.component}
       _placeholderShown={{ textOverflow: "ellipsis" }}
       {...restProps}
       {...(isFloatingVariant && {

@@ -54,7 +54,7 @@ const MapLayerManagementItemComponent = <
   } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
   const { flyTo } = useFlyToLayer();
 
   // Refs
@@ -201,7 +201,7 @@ const MapLayerManagementItemComponent = <
           <HStack
             align={"center"}
             gap={4}
-            rounded={theme.radii.component}
+            rounded={radii.component}
             cursor={"pointer"}
             w={"full"}
           >
@@ -355,7 +355,7 @@ const MapLayerManagementItemComponent = <
               gap={2}
               p={3}
               bg={"bg.subtle"}
-              rounded={theme.radii.component}
+              rounded={radii.component}
               onClick={(e) => e.stopPropagation()}
               onDragStart={(e) => e.stopPropagation()}
               align={"stretch"}

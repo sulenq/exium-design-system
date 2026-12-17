@@ -88,7 +88,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     });
 
     // Stores
-    const { theme } = useThemeStore();
+    const themeColorPalette = useThemeStore((s) => s.theme.colorPalette);
+  const radii = useThemeStore((s) => s.theme.radii);
 
     // Derived Values — Combine contiguous text nodes into a single clamped Span
     const resolvedVariant = variant || (primary ? "solid" : "ghost");
@@ -171,10 +172,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         ref={mergedRef}
         variant={resolvedVariant as ChakraButtonProps["variant"]}
         colorPalette={
-          colorPalette ?? (primary ? theme.colorPalette : "neutral")
+          colorPalette ?? (primary ? themeColorPalette : "neutral")
         }
         gap={2}
-        rounded={theme.radii.component}
+        rounded={radii.component}
         fontSize={"md"}
         fontWeight={"normal"}
         userSelect={"none"}
@@ -287,7 +288,8 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
     });
 
     // Stores
-    const { theme } = useThemeStore();
+    const themeColorPalette = useThemeStore((s) => s.theme.colorPalette);
+  const radii = useThemeStore((s) => s.theme.radii);
 
     // Derived Values
     const resolvedVariant = variant || (primary ? "solid" : "ghost");
@@ -298,7 +300,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
         ref={mergedRef}
         variant={resolvedVariant as ChakraButtonProps["variant"]}
         colorPalette={
-          colorPalette ?? (primary ? theme.colorPalette : "neutral")
+          colorPalette ?? (primary ? themeColorPalette : "neutral")
         }
         overflow={"hidden"}
         bg={
@@ -306,7 +308,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
             ? `linear-gradient(35deg, {colors.colorPalette.solid}, ${tintLight("{colors.colorPalette.solid}", 20)})`
             : undefined
         }
-        rounded={theme.radii.component}
+        rounded={radii.component}
         fontWeight={"normal"}
         userSelect={"none"}
         touchAction={bouncy ? "none" : undefined}

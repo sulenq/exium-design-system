@@ -132,7 +132,7 @@ const DataViewTableRootInternal = <
   useImperativeHandle(ref, () => tableContainerRef.current as HTMLDivElement);
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   const headersList = headers as unknown as FormattedTableHeader[];
   const itemsList = items as unknown as FormattedListItem[];
@@ -387,7 +387,7 @@ const DataViewTableRootInternal = <
         flex={1}
         w={"full"}
         maxH={"full"}
-        roundedTop={theme.radii.container}
+        roundedTop={radii.container}
         bg={"bg.body"}
         {...restProps}
       >
@@ -603,7 +603,7 @@ const DataViewTableRow = memo(
       rowContextMenu = true,
       setActiveContextMenu,
     } = useDataViewTableContext();
-    const { theme } = useThemeStore();
+    const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
     // Hooks
     const { inputType } = useDeviceCapability();
@@ -717,14 +717,14 @@ const DataViewTableRow = memo(
     const isMenuOpen =
       isStickyMenuOpen || activeContextMenu?.item?.id === item.id;
     const cellBg = isItemSelected
-      ? tintAlpha(`${theme.colorPalette}.subtle`, 40)
+      ? tintAlpha(`${colorPalette}.subtle`, 40)
       : isMenuOpen
         ? "bg.subtle"
         : "bg.body";
 
     const cellHoverBg = hasRowActions
       ? isItemSelected
-        ? tintAlpha(`${theme.colorPalette}.subtle`, 60)
+        ? tintAlpha(`${colorPalette}.subtle`, 60)
         : "bg.subtle"
       : undefined;
 
@@ -764,7 +764,7 @@ const DataViewTableRow = memo(
               hasRowActions
                 ? {
                     bg: isItemSelected
-                      ? tintAlpha(`${theme.colorPalette}.subtle`, 50)
+                      ? tintAlpha(`${colorPalette}.subtle`, 50)
                       : "bg.subtle",
                   }
                 : undefined
@@ -1104,10 +1104,10 @@ const DataViewTableSortIcon = ({
   direction,
 }: DataViewTableSortIconProps) => {
   // Stores
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
   // Derived Values
-  const primaryFg = `${theme.colorPalette}.fg`;
+  const primaryFg = `${colorPalette}.fg`;
   const isAscActive = active && direction === "asc";
   const isDescActive = active && direction === "desc";
 

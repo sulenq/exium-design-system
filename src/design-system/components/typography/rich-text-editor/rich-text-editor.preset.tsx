@@ -23,7 +23,7 @@ export const RichTextEditorPresetEssential = (props: RichEditorPresetProps) => {
   const { editorOptions, ...rootProps } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // Hooks
   const editor = useEditor({
@@ -50,7 +50,7 @@ export const RichTextEditorPresetEssential = (props: RichEditorPresetProps) => {
     <RichTextEditor.Root
       editor={editor}
       borderWidth={"1px"}
-      rounded={theme.radii.component}
+      rounded={radii.component}
       {...rootProps}
     >
       <RichTextEditor.Toolbar>

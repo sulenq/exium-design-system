@@ -126,16 +126,16 @@ export const PLink = forwardRef<HTMLSpanElement, PProps>(
     const { children = "", ...restProps } = props;
 
     // Stores
-    const { theme } = useThemeStore();
+    const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
     return (
       <Span
         ref={ref}
-        color={`${theme.colorPalette}.fg`}
+        color={`${colorPalette}.fg`}
         cursor={"pointer"}
         borderBottom={"1px solid"}
         borderColor={"transparent"}
-        _hover={{ borderColor: `${theme.colorPalette}.fg` }}
+        _hover={{ borderColor: `${colorPalette}.fg` }}
         {...restProps}
       >
         {children}

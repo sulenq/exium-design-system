@@ -118,7 +118,7 @@ export const useMapFeatureInfo = (
   cqlFilter?: string,
 ) => {
   // Stores
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
   const isDrawing = useMapDrawStore((s) => s.isDrawing);
   const selectedFeature = useMapFeatureInfoStore((s) => s.selectedFeature);
   const setSelectedFeature = useMapFeatureInfoStore(
@@ -274,7 +274,7 @@ export const useMapFeatureInfo = (
       map.off(MAP_EVENTS.styleReady, onStyleReady);
       map.off(MAP_EVENTS.layersReady, onLayersReady);
     };
-  }, [map, theme]);
+  }, [map, colorPalette]);
 
   // Effects — Update highlight geometry and ensure top layer stack when selectedFeature changes
   useEffect(() => {

@@ -65,7 +65,7 @@ export const UnitInput = <Q extends UnitQuantity>(props: UnitInputProps<Q>) => {
   } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
   const measurementSystem = useMeasurementSystem();
 
   // Contexts
@@ -466,7 +466,7 @@ export const UnitInput = <Q extends UnitQuantity>(props: UnitInputProps<Q>) => {
         w={"full"}
         h={isFloatingVariant ? "48px" : "40px"}
         align={"center"}
-        rounded={theme.radii.component}
+        rounded={radii.component}
         opacity={disabled ? 0.5 : 1}
         pointerEvents={disabled ? "none" : undefined}
         {...variantStyles}

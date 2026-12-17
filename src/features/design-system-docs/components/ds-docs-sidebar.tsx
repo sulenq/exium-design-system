@@ -137,7 +137,7 @@ const DsDocsSidebarHeader = ({
   isMobileDrawer?: boolean;
 }) => {
   // Stores
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
   return (
     <HStack align={"center"} justify={"space-between"} w={"full"}>
@@ -149,7 +149,7 @@ const DsDocsSidebarHeader = ({
           w={expanded ? "" : 0}
           fontSize={"lg"}
           fontWeight={"semibold"}
-          color={`${theme.colorPalette}.fg`}
+          color={`${colorPalette}.fg`}
           mb={"3px"}
         >
           exium

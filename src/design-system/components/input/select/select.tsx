@@ -78,7 +78,8 @@ export default function SelectInput(props: SelectProps) {
   const isFetchingLoading = Boolean(isFetching || isLoading);
 
   // Stores
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
+  const radii = useThemeStore((s) => s.theme.radii);
   const fieldContext = useFieldContextValue();
   const isFloatingField =
     floatingLabelProp && fieldContext?.variant === "floating";
@@ -334,9 +335,9 @@ export default function SelectInput(props: SelectProps) {
           {isFloatingField && floatingLabel && (
             <FloatingLabel label={floatingLabel} optional={isOptional} />
           )}
-          <ChakraSelect.Control rounded={theme.radii.component} _hover={_hover}>
+          <ChakraSelect.Control rounded={radii.component} _hover={_hover}>
             <ChakraSelect.Trigger
-              rounded={theme.radii.component}
+              rounded={radii.component}
               cursor={"pointer"}
               minW={0}
               px={3}
@@ -357,7 +358,7 @@ export default function SelectInput(props: SelectProps) {
             gap={1}
             minW={"160px"}
             bg={"bg.body"}
-            rounded={theme?.radii.container}
+            rounded={radii.container}
             border={"1px solid {colors.border.subtle}"}
             shadow={"sm"}
             {...contentProps}
@@ -399,7 +400,7 @@ export default function SelectInput(props: SelectProps) {
                   item={item}
                   gap={2}
                   p={2}
-                  rounded={theme?.radii.component}
+                  rounded={radii.component}
                   fontSize={restProps.fontSize}
                   cursor={"pointer"}
                   transition={"200ms"}
@@ -420,7 +421,7 @@ export default function SelectInput(props: SelectProps) {
                   )}
 
                   <ChakraSelect.ItemIndicator
-                    color={`${theme.colorPalette}.fg`}
+                    color={`${colorPalette}.fg`}
                   />
                 </ChakraSelect.Item>
               ))

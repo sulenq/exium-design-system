@@ -54,14 +54,15 @@ export const QrCode = (props: QrCodeProps) => {
   const gradId = useId();
 
   // Stores
-  const { theme } = useThemeStore();
+  const themeColorPalette = useThemeStore((s) => s.theme.colorPalette);
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // Derived Values
   const hasOverlay = Boolean(overlay);
   const resolvedErrorCorrection = errorCorrection ?? (hasOverlay ? "H" : "M");
   const resolvedLabel = label ?? t["common.qr_code"]();
   const pxSize = QR_SIZE_PX[size];
-  const resolvedColorPalette = colorPalette ?? theme.colorPalette;
+  const resolvedColorPalette = colorPalette ?? themeColorPalette;
   const resolvedColor = color ?? (colorPalette ? `${colorPalette}.fg` : "fg");
 
   const qr = useMemo(
@@ -140,7 +141,7 @@ export const QrCode = (props: QrCodeProps) => {
         overflow={"hidden"}
         color={resolvedColor}
         p={isCircleVariant ? 0 : 3}
-        rounded={isCircleVariant ? "full" : theme.radii.component}
+        rounded={isCircleVariant ? "full" : radii.component}
         w={"fit-content"}
         h={"fit-content"}
       >

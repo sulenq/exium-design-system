@@ -20,7 +20,7 @@ export const RadioInput = React.forwardRef<HTMLInputElement, RadioInputProps>(
     const fieldsetContext = useFieldsetContext();
 
     // Stores
-    const { theme } = useThemeStore();
+    const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
     // Derived Values
     const isDisabled = Boolean(
@@ -30,7 +30,7 @@ export const RadioInput = React.forwardRef<HTMLInputElement, RadioInputProps>(
     return (
       <ChakraRadioGroup.Root
         ref={ref}
-        colorPalette={theme.colorPalette}
+        colorPalette={colorPalette}
         {...restProps}
         disabled={isDisabled}
       >

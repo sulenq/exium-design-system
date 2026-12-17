@@ -109,7 +109,7 @@ const FocusSearchResultItem = (
   } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // Derived Values
   const isSelected = idx === selectedIdx;
@@ -130,7 +130,7 @@ const FocusSearchResultItem = (
       gap={0.5}
       justify={"center"}
       minH={"40px"}
-      rounded={theme.radii.component}
+      rounded={radii.component}
       px={3}
       py={2}
       cursor={"pointer"}

@@ -53,7 +53,7 @@ import { useMemo, useState } from "react";
 
 export const FloorplanTopBar = () => {
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // States
   const labelSearchModal = usePopDisclosure({
@@ -174,7 +174,7 @@ export const FloorplanTopBar = () => {
         align={"center"}
         gap={1}
         p={1}
-        rounded={theme.radii.container}
+        rounded={radii.container}
         border={"1px solid"}
         borderColor={"border.subtle"}
       >
@@ -238,7 +238,7 @@ export const FloorplanTopBar = () => {
           align={"center"}
           gap={1}
           p={1}
-          rounded={theme.radii.container}
+          rounded={radii.container}
           border={"1px solid"}
           borderColor={"border.subtle"}
         >
@@ -407,7 +407,7 @@ export const FloorplanTopBar = () => {
         align={"center"}
         gap={1}
         p={1}
-        rounded={theme.radii.container}
+        rounded={radii.container}
         border={"1px solid"}
         borderColor={"border.subtle"}
       >

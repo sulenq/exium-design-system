@@ -12,7 +12,7 @@ import { IconMoodPuzzled } from "@tabler/icons-react";
 
 export const NotFoundPage = () => {
   // Stores
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
   return (
     <PageContainer>
@@ -23,7 +23,7 @@ export const NotFoundPage = () => {
       >
         <ButtonGroup>
           <Button
-            colorPalette={theme.colorPalette}
+            colorPalette={colorPalette}
             onClick={() => {
               back();
             }}
@@ -32,7 +32,7 @@ export const NotFoundPage = () => {
           </Button>
 
           <NavLink to={"/"}>
-            <Button colorPalette={theme.colorPalette}>
+            <Button colorPalette={colorPalette}>
               {t["action.back_to_main_page"]()}
             </Button>
           </NavLink>

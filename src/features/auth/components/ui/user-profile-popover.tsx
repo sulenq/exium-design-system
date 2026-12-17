@@ -26,7 +26,7 @@ export const UserProfilePopoverTrigger = (
   const { children } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
   const { colorMode, toggleColorMode } = useColorMode();
 
   // States
@@ -76,7 +76,7 @@ export const UserProfilePopoverTrigger = (
               <Avatar
                 name={displayName || displayEmail || "User"}
                 size={"2xl"}
-                colorPalette={theme.colorPalette}
+                colorPalette={colorPalette}
                 flexShrink={0}
               />
 

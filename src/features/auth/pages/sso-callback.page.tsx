@@ -16,7 +16,8 @@ import { useEffect, useRef } from "react";
 
 export const SsoCallbackPage = () => {
   // Stores
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // Hooks
   const search = useSearch({ strict: false }) as SsoCallbackSearch;
@@ -69,7 +70,7 @@ export const SsoCallbackPage = () => {
         px={[4, null, 8]}
         borderWidth={"1px"}
         borderColor={"border.subtle"}
-        rounded={theme.radii.container}
+        rounded={radii.container}
         bg={"bg.subtle"}
         shadow={"sm"}
         gap={6}
@@ -105,7 +106,7 @@ export const SsoCallbackPage = () => {
               bg={"bg.error"}
               borderColor={"border.error"}
               borderWidth={"1px"}
-              rounded={theme.radii.component}
+              rounded={radii.component}
               w={"full"}
               gap={3}
               align={"start"}
@@ -150,7 +151,7 @@ export const SsoCallbackPage = () => {
           </VStack>
         ) : (
           <VStack gap={4} py={4} align={"center"}>
-            <Loader size={"xl"} color={`${theme.colorPalette}.solid`} />
+            <Loader size={"xl"} color={`${colorPalette}.solid`} />
 
             <VStack gap={1} align={"center"}>
               <P fontSize={"lg"} fontWeight={"semibold"}>

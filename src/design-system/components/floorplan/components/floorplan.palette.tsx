@@ -41,7 +41,7 @@ export const FloorplanPalette = () => {
   } = useFloorplanContext();
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // States
   const [query, setQuery] = useState("");
@@ -75,7 +75,7 @@ export const FloorplanPalette = () => {
       bg={"bg.body"}
       border={"1px solid"}
       borderColor={"border.subtle"}
-      rounded={theme.radii.container}
+      rounded={radii.container}
       overflow={"hidden"}
     >
       {editableObjects && editableStructure && (

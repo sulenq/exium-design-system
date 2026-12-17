@@ -44,7 +44,8 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
     });
 
     // Stores
-    const { theme } = useThemeStore();
+    const colorPalette = useThemeStore((s) => s.theme.colorPalette);
+  const radii = useThemeStore((s) => s.theme.radii);
 
     // Contexts
     const fieldContext = useFieldContext();
@@ -61,7 +62,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
         ref={ref}
         w={"full"}
         thumbAlignment={"contain"}
-        colorPalette={theme.colorPalette}
+        colorPalette={colorPalette}
         {...restProps}
         {...(thickness === "thin" && {
           css: {
@@ -144,7 +145,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
                       h: rangeSize,
                       bg: `linear-gradient(to top, {colors.colorPalette.solid}, ${tintLight("{colors.colorPalette.solid}", 20)})`,
                     }}
-                    rounded={theme.radii.component}
+                    rounded={radii.component}
                   />
                 );
               }}

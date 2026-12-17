@@ -13,7 +13,7 @@ import { t } from "@/shared/libs/i18n";
 
 export const Map3DToggle = (props: StackProps) => {
   // Stores
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
   const { is3D, setIs3D } = useMapBaseMapStore();
 
   // Map Instance
@@ -112,7 +112,7 @@ export const Map3DToggle = (props: StackProps) => {
           size={"sm"}
           variant={"ghost"}
           layerStyle={"glassGhost"}
-          color={is3D ? `${theme.colorPalette}.300` : undefined}
+          color={is3D ? `${colorPalette}.300` : undefined}
           onClick={handleToggle}
         >
           <P fontSize={"sm"} fontWeight={"medium"}>

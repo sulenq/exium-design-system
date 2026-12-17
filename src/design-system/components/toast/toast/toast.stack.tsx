@@ -43,7 +43,7 @@ export const ToastStack = <TItem,>({
   }, [itemsProp, getPriority]);
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // Hooks
   // const { maxVisiblePerGroup } = getToastConfig();
@@ -161,7 +161,7 @@ export const ToastStack = <TItem,>({
         pos={"relative"}
         w={"full"}
         cursor={!expanded ? "pointer" : undefined}
-        rounded={theme.radii.container}
+        rounded={radii.container}
         onClick={
           !expanded
             ? () => {
@@ -229,7 +229,7 @@ export const ToastStack = <TItem,>({
                 overflow={
                   isCollapsed && !isRelative && !isLeaving ? "clip" : "visible"
                 }
-                rounded={theme.radii.container}
+                rounded={radii.container}
                 zIndex={items.length - index}
                 mt={expanded && index > 0 && !isLeaving ? 2 : 0}
                 opacity={!expanded && !isStackedVisible && !isLeaving ? 0 : 1}

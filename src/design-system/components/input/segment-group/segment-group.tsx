@@ -13,15 +13,16 @@ import { forwardRef } from "react";
 
 const SegmentGroupRoot = forwardRef<HTMLDivElement, SegmentGroupRootProps>(
   function SegmentGroupRoot(props, ref) {
-    const { theme } = useThemeStore();
+    const colorPalette = useThemeStore((s) => s.theme.colorPalette);
+  const radii = useThemeStore((s) => s.theme.radii);
 
     return (
       <ChakraSegmentGroup.Root
         ref={ref}
-        colorPalette={theme.colorPalette}
+        colorPalette={colorPalette}
         overflow={"clip"}
         minW={0}
-        rounded={theme.radii.component}
+        rounded={radii.component}
         bg={"bg.subtle"}
         shadow={"none"}
         {...props}
@@ -34,7 +35,7 @@ const SegmentGroupIndicator = forwardRef<
   HTMLDivElement,
   SegmentGroupIndicatorProps
 >(function SegmentGroupIndicator(props, ref) {
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   return (
     <ChakraSegmentGroup.Indicator
@@ -42,7 +43,7 @@ const SegmentGroupIndicator = forwardRef<
       border={"1px solid"}
       bg={"bg.muted"}
       borderColor={"border.subtle"}
-      rounded={theme.radii.component}
+      rounded={radii.component}
       {...props}
     />
   );

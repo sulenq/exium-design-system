@@ -186,7 +186,7 @@ export const VersionInput = memo(
     } = props;
 
     // Stores
-    const { theme } = useThemeStore();
+    const radii = useThemeStore((s) => s.theme.radii);
 
     // Contexts
     const chakraFieldContext = useFieldContext();
@@ -324,7 +324,7 @@ export const VersionInput = memo(
         gap={1}
         border={"1px solid"}
         borderColor={isFieldInvalid ? "border.error" : "border.muted"}
-        rounded={theme.radii.component}
+        rounded={radii.component}
         opacity={disabled ? 0.5 : 1}
         pointerEvents={disabled ? "none" : undefined}
         transition={"200ms"}

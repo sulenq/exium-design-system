@@ -61,7 +61,7 @@ const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
     const { portalled = true, portalRef, ...restProps } = props;
 
     // Stores
-    const { theme } = useThemeStore();
+    const radii = useThemeStore((s) => s.theme.radii);
 
     return (
       <Portal disabled={!portalled} container={portalRef}>
@@ -74,7 +74,7 @@ const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
             bg={"bg.body"}
             border={"1px solid"}
             borderColor={"border.subtle"}
-            rounded={theme.radii.container}
+            rounded={radii.container}
             shadow={"sm"}
             _open={{
               animation: "scale-up",

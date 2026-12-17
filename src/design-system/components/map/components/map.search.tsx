@@ -28,7 +28,7 @@ const SEARCH_QUERY_KEY = "map-search";
 
 export const MapSearch = () => {
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // Contexts
   const map = useMapInstanceStore((state) => state.map);
@@ -269,7 +269,7 @@ export const MapSearch = () => {
           right={0}
           w={"300px"}
           bg={"bg.body"}
-          rounded={theme.radii.component}
+          rounded={radii.component}
           shadow={"xs"}
           maxH={"360px"}
           overflowY={"auto"}

@@ -174,7 +174,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
   } = props;
 
   // Stores & Hooks
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
+  const radii = useThemeStore((s) => s.theme.radii);
   const {
     setIsEyedropperMode,
     setActiveTool,
@@ -2843,7 +2844,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         alignItems={"center"}
         justifyContent={"center"}
         bg={isDark ? "an2" : "gray.300"}
-        rounded={theme.radii.container}
+        rounded={radii.container}
         p={6}
       >
         <P fontSize={"sm"} color={"fg.muted"}>
@@ -2861,7 +2862,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       h={"full"}
       overflow={"hidden"}
       bg={isDark ? "an2" : "gray.300"}
-      rounded={theme.radii.container}
+      rounded={radii.container}
     >
       <Box
         ref={mountRef}
@@ -2923,7 +2924,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             editableObjects &&
             activePlacementType && (
               <Box
-                bg={`${theme.colorPalette}.solid`}
+                bg={`${colorPalette}.solid`}
                 color={"white"}
                 px={2.5}
                 py={1}
@@ -3084,7 +3085,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           gap={0.5}
           layerStyle={"glass"}
           p={1}
-          rounded={theme.radii.container}
+          rounded={radii.container}
           pointerEvents={"auto"}
         >
           <IconButton

@@ -281,7 +281,7 @@ export const ResetMethodRadioItem = (props: ResetMethodRadioItemProps) => {
   } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   return (
     <Box
@@ -289,7 +289,7 @@ export const ResetMethodRadioItem = (props: ResetMethodRadioItemProps) => {
       p={4}
       borderWidth={"1px"}
       borderColor={isSelected ? `${colorPalette}.solid` : "border.subtle"}
-      rounded={theme.radii.component}
+      rounded={radii.component}
       transition={"all 0.15s ease"}
       cursor={"pointer"}
       textAlign={"start"}

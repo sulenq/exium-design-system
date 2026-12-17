@@ -84,13 +84,13 @@ export const MapOverlay = (props: MapOverlayProps) => {
 
 export const MapOverlayContainer = (props: StackProps) => {
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   return (
     <HStack
       layerStyle={"glass"}
       align={"center"}
-      rounded={theme.radii.component}
+      rounded={radii.component}
       pointerEvents={"auto"}
       {...props}
     />

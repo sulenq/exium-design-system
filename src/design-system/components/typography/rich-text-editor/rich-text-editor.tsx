@@ -221,7 +221,7 @@ export const RichTextEditorToolbar = React.forwardRef<
   const { variant = "fixed", stickyOffset = "0px", ...rest } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // Derived Values
   const variantStyles = toolbarStylesMap[variant];
@@ -233,7 +233,7 @@ export const RichTextEditorToolbar = React.forwardRef<
       gapY={2}
       p={2}
       bg={"bg.body"}
-      roundedTop={theme.radii.component}
+      roundedTop={radii.component}
       separator={<StackSeparator h={"5"} alignSelf={"center"} />}
       {...rest}
       style={{

@@ -19,12 +19,12 @@ import { useThemeStore } from "@/design-system/stores/theme-store";
 const TimelineRoot = forwardRef<HTMLDivElement, TimelineRootProps>(
   (props, ref) => {
     // Stores
-    const { theme } = useThemeStore();
+    const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
     return (
       <ChakraTimeline.Root
         ref={ref}
-        colorPalette={theme.colorPalette}
+        colorPalette={colorPalette}
         {...props}
       />
     );

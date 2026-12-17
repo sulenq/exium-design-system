@@ -19,7 +19,7 @@ export const CountBadge = (props: CountBadgeProps) => {
   } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const themeColorPalette = useThemeStore((s) => s.theme.colorPalette);
 
   // Derived Values
   const formattedCount = useMemo(() => {
@@ -31,7 +31,7 @@ export const CountBadge = (props: CountBadgeProps) => {
 
   const badgeContent = (
     <Badge
-      colorPalette={colorPalette ?? theme.colorPalette}
+      colorPalette={colorPalette ?? themeColorPalette}
       size={size}
       rounded={"full"}
       px={1.5}

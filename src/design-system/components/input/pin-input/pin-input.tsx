@@ -20,11 +20,12 @@ export const PinInput = React.forwardRef<HTMLInputElement, PinInputProps>(
     } = props;
 
     // Stores
-    const { theme } = useThemeStore();
+    const colorPalette = useThemeStore((s) => s.theme.colorPalette);
+  const radii = useThemeStore((s) => s.theme.radii);
 
     return (
       <ChakraPinInput.Root
-        colorPalette={theme.colorPalette}
+        colorPalette={colorPalette}
         count={count}
         attached={attached}
         mask={mask}
@@ -52,17 +53,17 @@ export const PinInput = React.forwardRef<HTMLInputElement, PinInputProps>(
               minW={fluid ? 0 : undefined}
               maxW={fluid ? "64px" : undefined}
               textAlign={"center"}
-              rounded={attached ? undefined : theme.radii.component}
+              rounded={attached ? undefined : radii.component}
               pb={"2px"}
               fontSize={inputProps?.fontSize ?? (inputHeight ? "2xl" : "md")}
               _first={
                 attached
-                  ? { borderStartRadius: theme.radii.component }
+                  ? { borderStartRadius: radii.component }
                   : undefined
               }
               _last={
                 attached
-                  ? { borderEndRadius: theme.radii.component }
+                  ? { borderEndRadius: radii.component }
                   : undefined
               }
               {...inputProps}

@@ -14,20 +14,20 @@ export const Logo = (props: LogoProps) => {
   // Hooks
   const gradId = useId();
   const { colorMode } = useColorMode();
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
   // Resolved Values
   const resolvedBoxSize =
     typeof boxSize === "number" ? `${boxSize}px` : boxSize;
   const resolvedColor = useMemo(() => {
     if (color) return resolveSemanticColor(color, colorMode) || color;
-    if (theme.colorPalette === "gray") {
+    if (colorPalette === "gray") {
       return colorMode === "dark" ? "#fff" : "#1b1b1b";
     }
     return (
-      resolveSemanticColor(`${theme.colorPalette}.solid`, colorMode) || "#1471eb"
+      resolveSemanticColor(`${colorPalette}.solid`, colorMode) || "#1471eb"
     );
-  }, [color, theme.colorPalette, colorMode]);
+  }, [color, colorPalette, colorMode]);
 
   return (
     <Center

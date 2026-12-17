@@ -46,13 +46,14 @@ export const FeaturesCarousel = (props: FeaturesCarouselProps) => {
   const { ...restProps } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
+  const radii = useThemeStore((s) => s.theme.radii);
 
   return (
     <VStack
       p={[4, null, 6]}
-      rounded={theme.radii.container}
-      bg={`${theme.colorPalette}.solid`}
+      rounded={radii.container}
+      bg={`${colorPalette}.solid`}
       pos={"relative"}
       {...restProps}
     >
@@ -85,7 +86,7 @@ export const FeaturesCarousel = (props: FeaturesCarouselProps) => {
           <Carousel.ItemGroup
             w={"full"}
             flex={1}
-            rounded={theme.radii.container}
+            rounded={radii.container}
             bg={"whiteAlpha.200"}
           >
             {CAROUSEL_ITEMS_LIST.map((carousel, index) => (

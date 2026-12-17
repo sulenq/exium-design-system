@@ -36,7 +36,7 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
   } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // Derived Values
   const elevation = Math.max(
@@ -70,7 +70,7 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
     <VStack
       layerStyle={"glass"}
       maxW={"200px"}
-      rounded={theme.radii.container}
+      rounded={radii.container}
       pointerEvents={"auto"}
     >
       <HStack align={"center"} justify={"space-between"} gap={4} p={2}>

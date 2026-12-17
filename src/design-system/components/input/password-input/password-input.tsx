@@ -86,7 +86,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
     const isOptional = fieldContext?.optional;
 
     // Stores
-    const { theme } = useThemeStore();
+    const radii = useThemeStore((s) => s.theme.radii);
 
     // States
     const [visible, setVisible] = useControllableState({
@@ -147,7 +147,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
         type={visible ? "text" : "password"}
         colorPalette={"neutral"}
         fontSize={"md"}
-        rounded={theme.radii.component}
+        rounded={radii.component}
         placeholder={""}
         {...restProps}
         {...(isFloatingVariant && {

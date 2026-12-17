@@ -11,7 +11,7 @@ export const RadioIndicator = forwardRef<HTMLDivElement, RadioIndicatorProps>(
     const { checked = false, size = "18px", ...restProps } = props;
 
     // Stores
-    const { theme } = useThemeStore();
+    const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
     return (
       <Circle
@@ -19,7 +19,7 @@ export const RadioIndicator = forwardRef<HTMLDivElement, RadioIndicatorProps>(
         size={size}
         borderWidth={checked ? "5px" : "1.5px"}
         borderColor={
-          checked ? `${theme.colorPalette}.solid` : "border.emphasized"
+          checked ? `${colorPalette}.solid` : "border.emphasized"
         }
         bg={"bg.body"}
         transition={"all 0.15s ease-in-out"}

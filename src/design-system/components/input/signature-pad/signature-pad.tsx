@@ -29,7 +29,7 @@ export const SignaturePad = (props: SignaturePadProps) => {
   } = props;
 
   // Hooks
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // States
   const [strokes, setStrokes] = useState<SignatureStrokePoint[][]>([]);
@@ -157,7 +157,7 @@ export const SignaturePad = (props: SignaturePadProps) => {
       bg={"white"}
       border={"1px solid"}
       borderColor={invalid ? "border.error" : "border.subtle"}
-      rounded={theme.radii.component}
+      rounded={radii.component}
       overflow={"hidden"}
       opacity={disabled ? 0.6 : 1}
       {...restProps}

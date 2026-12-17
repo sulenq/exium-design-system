@@ -84,7 +84,8 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
   } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
+  const radii = useThemeStore((s) => s.theme.radii);
   const isFetchingLoading = Boolean(
     isFetching || isLoading || restProps.loading,
   );
@@ -251,7 +252,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
         pb={isFloatingField && floatingLabel ? "6px" : undefined}
         px={3}
         pr={clearable && resolvedValue && !disabled ? "52px" : "36px"}
-        rounded={theme.radii.component}
+        rounded={radii.component}
         border={variant === "outline" ? "1px solid" : undefined}
         borderColor={variant === "outline" ? "border" : undefined}
         bg={"transparent"}
@@ -581,7 +582,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
                       {isSelected && (
                         <AppIcon
                           icon={CheckIcon}
-                          color={`${theme.colorPalette}.fg`}
+                          color={`${colorPalette}.fg`}
                           mr={"-2px"}
                         />
                       )}

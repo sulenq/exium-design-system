@@ -211,7 +211,7 @@ const DrawerContent = (props: DrawerContentProps) => {
   // Contexts
   const { modalKey, opened, fullscreen, swipeToDismiss, placement, size } =
     useDrawerContext();
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // Refs
   const startYRef = useRef<number>(0);
@@ -226,16 +226,16 @@ const DrawerContent = (props: DrawerContentProps) => {
   // Constants
   const rounded = {
     start: {
-      roundedRight: theme.radii.container,
+      roundedRight: radii.container,
     },
     end: {
-      roundedLeft: theme.radii.container,
+      roundedLeft: radii.container,
     },
     top: {
-      roundedBottom: theme.radii.container,
+      roundedBottom: radii.container,
     },
     bottom: {
-      roundedTop: theme.radii.container,
+      roundedTop: radii.container,
     },
   };
 

@@ -24,10 +24,10 @@ import { useThemeStore } from "@/design-system/stores/theme-store";
 
 const StepsRoot = forwardRef<HTMLDivElement, StepsRootProps>((props, ref) => {
   // Stores
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
   return (
-    <ChakraSteps.Root ref={ref} colorPalette={theme.colorPalette} {...props} />
+    <ChakraSteps.Root ref={ref} colorPalette={colorPalette} {...props} />
   );
 });
 
