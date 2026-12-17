@@ -45,7 +45,7 @@ export const AppearanceSettingsPage = (props: AppearanceSettingsPageProps) => {
   const { ...restProps } = props;
 
   return (
-    <VStack gap={6} w={"full"} pb={6} {...restProps}>
+    <VStack gap={6} w={"full"} {...restProps}>
       <ColorModeSection />
       <ThemePaletteSection />
       <RoundedSection />
