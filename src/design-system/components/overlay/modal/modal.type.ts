@@ -84,6 +84,7 @@ export type ModalContextValue = {
 export type UsePopDisclosureOptions = {
   modalKey: string;
   depth?: number;
+  clearSearchKeys?: string[];
 };
 
 export type UsePopDisclosureReturn = {

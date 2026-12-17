@@ -21,6 +21,7 @@ export const SettingsTrigger = (props: PopModalTriggerProps) => {
     <NavModal.Root
       modalKey={modalKey}
       activeKey={activeSettingNavKey ?? null}
+      clearSearchKeys={["activeSettingNavKey"]}
       onActiveKeyChange={(nextKey) => {
         void navigate({
           to: ".",

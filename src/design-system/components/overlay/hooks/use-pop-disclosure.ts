@@ -18,16 +18,18 @@ export function usePopDisclosure(
   options: UsePopDisclosureOptions,
 ): UsePopDisclosureReturn {
   // Options
-  const { modalKey, depth } = options;
+  const { modalKey, depth, clearSearchKeys } = options;
 
   // Refs — stable references so callbacks have zero unstable dependencies
   const modalKeyRef = useRef(modalKey);
   const depthRef = useRef(depth);
+  const clearSearchKeysRef = useRef(clearSearchKeys);
 
   useEffect(() => {
     modalKeyRef.current = modalKey;
     depthRef.current = depth;
-  }, [modalKey, depth]);
+    clearSearchKeysRef.current = clearSearchKeys;
+  }, [modalKey, depth, clearSearchKeys]);
 
   // Select only overlay (with activeModalKey fallback for legacy links)
   const activeOverlayKey = useSearch({
@@ -102,6 +104,9 @@ export function usePopDisclosure(
           search: (old) => {
             const next = { ...old, [OVERLAY_SEARCH_PARAM_KEY]: targetKey };
             delete (next as Record<string, unknown>).activeModalKey;
+            for (const key of clearSearchKeysRef.current ?? []) {
+              delete (next as Record<string, unknown>)[key];
+            }
             return next;
           },
         });
@@ -168,6 +173,9 @@ export function usePopDisclosure(
           delete (next as Record<string, unknown>)[OVERLAY_SEARCH_PARAM_KEY];
         }
         delete (next as Record<string, unknown>).activeModalKey;
+        for (const key of clearSearchKeysRef.current ?? []) {
+          delete (next as Record<string, unknown>)[key];
+        }
         return next;
       },
     }).finally(() => {

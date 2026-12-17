@@ -49,12 +49,9 @@ const NavModalRoot = (props: NavModalRootProps) => {
     defaultActiveKey = null,
     activeKey: controlledActiveKey,
     onActiveKeyChange,
+    clearSearchKeys,
     children,
   } = props;
-
-  // Hooks
-  const { isOpen, open, close } = usePopDisclosure({ modalKey });
-  const isSmallViewport = useIsSmallViewport();
 
   // States
   const [internalActiveKey, setInternalActiveKey] = useState<string | null>(
@@ -64,6 +61,23 @@ const NavModalRoot = (props: NavModalRootProps) => {
   const resolvedActiveKey = isControlled
     ? controlledActiveKey
     : internalActiveKey;
+
+  // Hooks
+  const { isOpen, open, close } = usePopDisclosure({
+    modalKey,
+    depth: resolvedActiveKey ? 2 : 1,
+    clearSearchKeys,
+  });
+  const isSmallViewport = useIsSmallViewport();
+
+  // Reset uncontrolled nav state to index whenever the modal closes
+  const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
+  if (isOpen !== prevIsOpen) {
+    setPrevIsOpen(isOpen);
+    if (!isOpen && !isControlled) {
+      setInternalActiveKey(defaultActiveKey);
+    }
+  }
 
   // Handlers
   const setActiveKey = useCallback(
