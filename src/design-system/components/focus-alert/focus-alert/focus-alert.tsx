@@ -143,7 +143,7 @@ export const FocusAlertTrigger = (props: FocusAlertTriggerProps) => {
   );
 };
 
-export const FOCUS_ALERT_VARIANTS_MAP: Partial<
+export const FOCUS_ALERT_VARIANTS: Partial<
   Record<FocusAlertVariant, { colorPalette: string; icon: ComponentType }>
 > &
   Record<
@@ -277,12 +277,12 @@ export const FocusAlertView = (props: FocusAlertViewProps) => {
   } = props;
 
   // Resolved Values
-  const fallback = FOCUS_ALERT_VARIANTS_MAP.neutral ?? {
+  const fallback = FOCUS_ALERT_VARIANTS.neutral ?? {
     colorPalette: "neutral",
     icon: SparklesIcon,
   };
   const resolved =
-    (variant ? FOCUS_ALERT_VARIANTS_MAP[variant] : undefined) ?? fallback;
+    (variant ? FOCUS_ALERT_VARIANTS[variant] : undefined) ?? fallback;
   const resolvedColorPalette = colorPalette ?? resolved.colorPalette;
 
   return (
@@ -389,12 +389,12 @@ const FocusAlertContent = (props: FocusAlertContentProps) => {
   };
 
   // Resolved Values
-  const fallback = FOCUS_ALERT_VARIANTS_MAP.neutral ?? {
+  const fallback = FOCUS_ALERT_VARIANTS.neutral ?? {
     colorPalette: "neutral",
     icon: SparklesIcon,
   };
   const resolved =
-    (variant ? FOCUS_ALERT_VARIANTS_MAP[variant] : undefined) ?? fallback;
+    (variant ? FOCUS_ALERT_VARIANTS[variant] : undefined) ?? fallback;
   const resolvedColorPalette = colorPalette ?? resolved.colorPalette;
   const resolvedDoneLabel = doneLabel ?? t["action.close"]();
   const hasCancel = Boolean(cancelLabel || onCancel);

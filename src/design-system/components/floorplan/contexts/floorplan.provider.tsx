@@ -111,7 +111,7 @@ export const FloorplanContextProvider = (
   const [isMoveBuildingMode, setIsMoveBuildingMode] = useState(false);
   const [selectedStructure, setSelectedStructureState] =
     useState<SelectedStructureItem | null>(null);
-  const [showLabels, setShowLabels] = useState(true);
+  const [showLabels, setShowLabels] = useState(false);
   const [focusRequest, setFocusRequest] =
     useState<FloorplanLabelFocusRequest | null>(null);
   const [undoStack, setUndoStack] = useState<FloorplanHistorySnapshot[]>([]);

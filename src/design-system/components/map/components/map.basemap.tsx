@@ -7,7 +7,7 @@ import {
 } from "@/design-system/components/map/constants/map.basemap-options";
 import {
   MAP_CONFIG,
-  MAP_EVENTS_MAP,
+  MAP_EVENTS,
 } from "@/design-system/components/map/constants/map.config";
 import { useMapResizeObserver } from "@/design-system/components/map/hooks/use-map-resize-observer";
 import { useMapBaseMapStore } from "@/design-system/components/map/stores/map.base-map.store";
@@ -203,7 +203,7 @@ export const BaseMap = ({ styleUrl, children }: BaseMapProps) => {
       );
 
       // Signal that basemap + globe + paint overrides + 3D buildings are settled.
-      instance.fire(MAP_EVENTS_MAP.styleReady);
+      instance.fire(MAP_EVENTS.styleReady);
     };
 
     // style.load fires for both the initial load and every subsequent setStyle() call with different URL
@@ -231,7 +231,7 @@ export const BaseMap = ({ styleUrl, children }: BaseMapProps) => {
     if (!map) return;
 
     if (map.isStyleLoaded()) {
-      map.fire(MAP_EVENTS_MAP.styleReady);
+      map.fire(MAP_EVENTS.styleReady);
     }
   }, [map]);
 
@@ -322,7 +322,7 @@ export const BaseMap = ({ styleUrl, children }: BaseMapProps) => {
           basemapLayerIdsRef.current,
         );
 
-        map.fire(MAP_EVENTS_MAP.styleReady);
+        map.fire(MAP_EVENTS.styleReady);
       };
 
       if (map.isStyleLoaded()) {

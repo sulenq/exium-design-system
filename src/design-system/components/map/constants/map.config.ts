@@ -36,7 +36,7 @@ export const MAP_CONFIG = {
 // Event Names Dictionary (_EVENTS_MAP)
 // ---------------------------------------------------------------------------
 
-export const MAP_EVENTS_MAP = {
+export const MAP_EVENTS = {
   styleReady: "map-style-ready",
   layersReady: "map-layers-ready",
 } as const;
@@ -46,7 +46,7 @@ export const MAP_EVENTS_MAP = {
 // ---------------------------------------------------------------------------
 
 /** Maps our semantic WFS layer type to the actual MapLibre render layer type. */
-export const WFS_LAYER_RENDER_TYPE_MAP: Record<
+export const WFS_LAYER_RENDER_TYPES: Record<
   WfsLayerConfig["type"],
   LayerSpecification["type"]
 > = {

@@ -3,7 +3,7 @@
 import { t } from "@/shared/libs/i18n";
 import {
   MAP_CONFIG,
-  MAP_EVENTS_MAP,
+  MAP_EVENTS,
 } from "@/design-system/components/map/constants/map.config";
 import {
   isMapActive,
@@ -265,7 +265,7 @@ export const useMapLayers = (
       }
     }
     if (!isMapActive(map)) return;
-    map.fire(MAP_EVENTS_MAP.layersReady);
+    map.fire(MAP_EVENTS.layersReady);
   }, [map, addLayer]);
 
   // Setup on map-style-ready and map error listener
@@ -294,13 +294,13 @@ export const useMapLayers = (
       }
     };
 
-    map.on(MAP_EVENTS_MAP.styleReady as string, handleStyleReady);
+    map.on(MAP_EVENTS.styleReady as string, handleStyleReady);
     map.on("error", handleError);
     void setupLayers();
 
     return () => {
       if (!isMapActive(map)) return;
-      map.off(MAP_EVENTS_MAP.styleReady as string, handleStyleReady);
+      map.off(MAP_EVENTS.styleReady as string, handleStyleReady);
       map.off("error", handleError);
     };
   }, [map, setupLayers, removeLayers]);

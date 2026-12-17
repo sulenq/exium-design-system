@@ -9,13 +9,13 @@ import type {
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import { getEffectiveFloorPolygons } from "@/design-system/components/floorplan/utils/floorplan.polygon.utils";
 
-const LEGACY_STAIR_SHAPE_MAP: Record<string, FloorStairShape> = {
+const LEGACY_STAIR_SHAPES: Record<string, FloorStairShape> = {
   straight: "stair",
   "l-shape": "stair-l",
   "u-shape": "stair-u",
 };
 
-const LEGACY_BLOCK_KIND_MAP: Record<string, DecorativeBlockKind> = {
+const LEGACY_BLOCK_KINDS: Record<string, DecorativeBlockKind> = {
   cube: "block-cube",
   ramp: "block-ramp",
   cylinder: "block-cylinder",
@@ -30,13 +30,13 @@ const LEGACY_BLOCK_KIND_MAP: Record<string, DecorativeBlockKind> = {
 export function normalizeFloorPlanData(floor: FloorPlanData): FloorPlanData {
   let changed = false;
   const stairs = floor.stairs?.map((st) => {
-    const mapped = st.shape ? LEGACY_STAIR_SHAPE_MAP[st.shape] : undefined;
+    const mapped = st.shape ? LEGACY_STAIR_SHAPES[st.shape] : undefined;
     if (!mapped) return st;
     changed = true;
     return { ...st, shape: mapped };
   });
   const blocks = floor.blocks?.map((blk) => {
-    const mapped = LEGACY_BLOCK_KIND_MAP[blk.kind];
+    const mapped = LEGACY_BLOCK_KINDS[blk.kind];
     if (!mapped) return blk;
     changed = true;
     return { ...blk, kind: mapped };

@@ -199,7 +199,7 @@ const RBI_STYLE: maplibregl.StyleSpecification = {
   ],
 };
 
-export const MAP_BASEMAP_MAP = {
+export const MAP_BASEMAP_SSOT = {
   "plain-light": {
     thumbnail: `${PATH_CONFIG.images}/base_map_styles/plain_light.png`,
     label: "Plain Light",
@@ -338,16 +338,16 @@ export const MAP_BASEMAP_MAP = {
 } as const satisfies Record<BasemapKey, BasemapOption>;
 
 export const MAP_BASEMAP_OPTIONS_LIST = (
-  Object.keys(MAP_BASEMAP_MAP) as BasemapKey[]
-).filter((key) => !(MAP_BASEMAP_MAP[key] as BasemapOption).hidden);
+  Object.keys(MAP_BASEMAP_SSOT) as BasemapKey[]
+).filter((key) => !(MAP_BASEMAP_SSOT[key] as BasemapOption).hidden);
 
 // -----------------------------------------------------------------
 
 export const getBasemapOption = (key: BasemapKey): BasemapOption =>
-  MAP_BASEMAP_MAP[key];
+  MAP_BASEMAP_SSOT[key];
 
 export const getBaseLayerStyle = (
   key: BasemapKey,
   colorMode: "light" | "dark",
 ): string | maplibregl.StyleSpecification =>
-  MAP_BASEMAP_MAP[key].style[colorMode];
+  MAP_BASEMAP_SSOT[key].style[colorMode];

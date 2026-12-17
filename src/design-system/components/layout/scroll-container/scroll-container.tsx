@@ -336,7 +336,7 @@ export const HScrollContainer = forwardRef<
   );
 });
 
-const DIRECTION_ICON_MAP = {
+const DIRECTION_ICONS = {
   left: ChevronLeft,
   right: ChevronRight,
   up: ChevronUp,
@@ -346,7 +346,7 @@ const DIRECTION_ICON_MAP = {
 export const ScrollButton = (props: ScrollButtonProps) => {
   const { direction, ...restProps } = props;
 
-  const IconComponent = DIRECTION_ICON_MAP[direction];
+  const IconComponent = DIRECTION_ICONS[direction];
 
   return (
     <IconButton

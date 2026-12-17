@@ -8,7 +8,7 @@ import { t } from "@/shared/libs/i18n";
 import { StarIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
-const SIZE_MAP = {
+const STAR_RATING_SIZES = {
   sm: 4,
   md: 5,
   lg: 6,
@@ -34,7 +34,7 @@ export const StarRating = (props: StarRatingProps) => {
   // Derived Values
   const activeValue = hoverValue ?? value;
   const isInteractive = !readOnly && !disabled;
-  const iconBoxSize = SIZE_MAP[size];
+  const iconBoxSize = STAR_RATING_SIZES[size];
 
   // Handlers
   const resolveStarValue = (

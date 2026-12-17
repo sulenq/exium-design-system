@@ -165,7 +165,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     allFloors,
     allObjects,
     onDeleteObject,
-    showLabels = true,
+    showLabels = false,
     focusRequest = null,
     initialCameraState = null,
     onCameraStateChange,

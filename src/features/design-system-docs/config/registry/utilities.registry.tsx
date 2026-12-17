@@ -78,7 +78,7 @@ export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
     title: "CurrencySelect",
     category: "Inputs",
     description:
-      "Pemilih mata uang dunia (ISO 4217) berbasis FocusSelectInput dengan sumber data SSOT `WORLD_CURRENCIES_MAP`.",
+      "Pemilih mata uang dunia (ISO 4217) berbasis FocusSelectInput dengan sumber data SSOT `WORLD_CURRENCIES_SSOT`.",
     importPath:
       'import { CurrencySelect } from "@/design-system/components/input/currency-select/currency-select";',
     component: CurrencySelect,
