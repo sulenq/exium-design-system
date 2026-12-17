@@ -121,36 +121,6 @@ import { useForm } from "react-hook-form";
 import { LuArrowLeft, LuArrowRight } from "react-icons/lu";
 
 // ---------------------------------------------------------------------------
-// Card Shell (Atomic Container for each component)
-// ---------------------------------------------------------------------------
-
-const DemoCard = ({
-  title,
-  icon,
-  children,
-}: {
-  title: string;
-  icon?: typeof CursorClickIcon;
-  children: ReactNode;
-}) => {
-  return (
-    <Container.Root w={"full"}>
-      <Container.Body gap={3} p={4} align={"start"}>
-        <HStack align={"center"} gap={2} w={"full"} pb={1}>
-          {icon && (
-            <AppIcon icon={icon} size={"sm"} color={"colorPalette.fg"} />
-          )}
-          <P fontSize={"sm"} fontWeight={"semibold"}>
-            {title}
-          </P>
-        </HStack>
-        <Box w={"full"}>{children}</Box>
-      </Container.Body>
-    </Container.Root>
-  );
-};
-
-// ---------------------------------------------------------------------------
 // Main Demo Page
 // ---------------------------------------------------------------------------
 
@@ -220,6 +190,186 @@ export const DemoPage = () => {
       <Layout />
       <DataDisplay />
     </VStack>
+  );
+};
+
+export const DataDisplay = () => {
+  const dataList = {
+    fields: [
+      { th: "Name", sortable: true },
+      { th: "Email", sortable: true },
+      { th: "Account Status", sortable: true },
+      { th: "Role", sortable: true },
+      { th: "Department", sortable: true },
+      { th: "Location", sortable: true },
+      { th: "Plan", sortable: true },
+    ],
+
+    items: [
+      {
+        id: "1",
+        data: {
+          name: "Sulenq",
+          email: "sulenq@email.com",
+          accountStatus: "Active",
+          role: "Developer",
+          department: "Engineering",
+          location: "Semarang",
+          plan: "Pro",
+        },
+        columns: [
+          { value: "Sulenq", td: "Sulenq" },
+          { value: "sulenq@email.com", td: "sulenq@email.com" },
+          { value: "Active", td: "Active" },
+          { value: "Developer", td: "Developer" },
+          { value: "Engineering", td: "Engineering" },
+          { value: "Semarang", td: "Semarang" },
+          { value: "Pro", td: "Pro" },
+        ],
+      },
+      {
+        id: "2",
+        data: {
+          name: "Budi Santoso",
+          email: "budi@email.com",
+          accountStatus: "Active",
+          role: "Designer",
+          department: "Design",
+          location: "Jakarta",
+          plan: "Enterprise",
+        },
+        columns: [
+          { value: "Budi Santoso", td: "Budi Santoso" },
+          { value: "budi@email.com", td: "budi@email.com" },
+          { value: "Active", td: "Active" },
+          { value: "Designer", td: "Designer" },
+          { value: "Design", td: "Design" },
+          { value: "Jakarta", td: "Jakarta" },
+          { value: "Enterprise", td: "Enterprise" },
+        ],
+      },
+    ],
+
+    batchActions: [
+      ({ clearSelectedItems }) => (
+        <Button
+          colorPalette={"red"}
+          onClick={() => {
+            clearSelectedItems();
+          }}
+        >
+          <AppIcon icon={TrashIcon} />
+          {"Hapus terpilih"}
+        </Button>
+      ),
+    ] as DataViewBatchActionsGenerator[],
+
+    itemActions: [
+      {
+        key: "edit",
+        label: "Edit",
+        icon: PencilSimpleIcon,
+        onClick: (item) => {
+          console.log("Edit item:", item);
+        },
+      },
+      {
+        key: "restore",
+        label: "Restore",
+        icon: ArrowUUpLeftIcon,
+        onClick: (item) => {
+          console.log("Restore item:", item);
+        },
+      },
+      {
+        key: "delete",
+        label: "Delete",
+        icon: TrashIcon,
+        colorPalette: "red",
+        modal: {
+          triggerComponent: (item) => (
+            <ConfirmationTrigger
+              modalKey={`demo-delete-${(item as Record<string, unknown>).id || "item"}`}
+              title={"Hapus Item"}
+              description={`Data ${(item as Record<string, unknown>).name || item.id} akan dihapus secara permanen.`}
+              confirmLabel={"hapus"}
+              colorPalette={"red"}
+              onConfirm={() => {
+                console.log("Delete confirmed:", item);
+              }}
+            />
+          ),
+        },
+      },
+    ] as DataViewItemActionsGenerator[],
+  };
+
+  // States
+  const [pageSize, setPageSize] = useState<number>(20);
+  const [page, setPage] = useState<number>(1);
+
+  return (
+    <Container.Root w={"full"}>
+      <Container.Body gap={3} p={4}>
+        <HStack align={"center"} gap={2} w={"full"} pb={1}>
+          <AppIcon icon={TableIcon} size={"md"} color={"colorPalette.fg"} />
+          <P fontSize={"md"} fontWeight={"semibold"}>
+            DataViewTable
+          </P>
+        </HStack>
+
+        <VStack align={"stretch"} gap={2} w={"full"}>
+          <DataViewTable.Root
+            headers={dataList.fields}
+            items={dataList.items}
+            batchActions={dataList.batchActions}
+            itemActions={dataList.itemActions}
+          >
+            <DataViewTable.Header />
+            <DataViewTable.Body />
+          </DataViewTable.Root>
+
+          <DataViewFooter
+            pageSize={pageSize}
+            setPageSize={setPageSize}
+            page={page}
+            setPage={setPage}
+            currentDataLength={dataList.items.length}
+            totalData={100}
+          />
+        </VStack>
+      </Container.Body>
+    </Container.Root>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// Card Shell (Atomic Container for each component)
+// ---------------------------------------------------------------------------
+
+const DemoCard = ({
+  title,
+  icon,
+  children,
+}: {
+  title: string;
+  icon?: typeof CursorClickIcon;
+  children: ReactNode;
+}) => {
+  return (
+    <Container.Root w={"full"}>
+      <Container.Body gap={3} p={4} align={"start"}>
+        <HStack align={"center"} gap={2} w={"full"} pb={1}>
+          {icon && (
+            <AppIcon icon={icon} size={"sm"} color={"colorPalette.fg"} />
+          )}
+          <P fontSize={"sm"} fontWeight={"semibold"}>
+            {title}
+          </P>
+        </HStack>
+        <Box w={"full"}>{children}</Box>
+      </Container.Body>
+    </Container.Root>
   );
 };
 
@@ -1232,156 +1382,6 @@ const Layout = () => {
             {[panelA, resizeTrigger, panelB]}
           </Splitter.Root>
         </HStack>
-      </Container.Body>
-    </Container.Root>
-  );
-};
-
-export const DataDisplay = () => {
-  const dataList = {
-    fields: [
-      { th: "Name", sortable: true },
-      { th: "Email", sortable: true },
-      { th: "Account Status", sortable: true },
-      { th: "Role", sortable: true },
-      { th: "Department", sortable: true },
-      { th: "Location", sortable: true },
-      { th: "Plan", sortable: true },
-    ],
-
-    items: [
-      {
-        id: "1",
-        data: {
-          name: "Sulenq",
-          email: "sulenq@email.com",
-          accountStatus: "Active",
-          role: "Developer",
-          department: "Engineering",
-          location: "Semarang",
-          plan: "Pro",
-        },
-        columns: [
-          { value: "Sulenq", td: "Sulenq" },
-          { value: "sulenq@email.com", td: "sulenq@email.com" },
-          { value: "Active", td: "Active" },
-          { value: "Developer", td: "Developer" },
-          { value: "Engineering", td: "Engineering" },
-          { value: "Semarang", td: "Semarang" },
-          { value: "Pro", td: "Pro" },
-        ],
-      },
-      {
-        id: "2",
-        data: {
-          name: "Budi Santoso",
-          email: "budi@email.com",
-          accountStatus: "Active",
-          role: "Designer",
-          department: "Design",
-          location: "Jakarta",
-          plan: "Enterprise",
-        },
-        columns: [
-          { value: "Budi Santoso", td: "Budi Santoso" },
-          { value: "budi@email.com", td: "budi@email.com" },
-          { value: "Active", td: "Active" },
-          { value: "Designer", td: "Designer" },
-          { value: "Design", td: "Design" },
-          { value: "Jakarta", td: "Jakarta" },
-          { value: "Enterprise", td: "Enterprise" },
-        ],
-      },
-    ],
-
-    batchActions: [
-      ({ clearSelectedItems }) => (
-        <Button
-          colorPalette={"red"}
-          onClick={() => {
-            clearSelectedItems();
-          }}
-        >
-          <AppIcon icon={TrashIcon} />
-          {"Hapus terpilih"}
-        </Button>
-      ),
-    ] as DataViewBatchActionsGenerator[],
-
-    itemActions: [
-      {
-        key: "edit",
-        label: "Edit",
-        icon: PencilSimpleIcon,
-        onClick: (item) => {
-          console.log("Edit item:", item);
-        },
-      },
-      {
-        key: "restore",
-        label: "Restore",
-        icon: ArrowUUpLeftIcon,
-        onClick: (item) => {
-          console.log("Restore item:", item);
-        },
-      },
-      {
-        key: "delete",
-        label: "Delete",
-        icon: TrashIcon,
-        colorPalette: "red",
-        modal: {
-          triggerComponent: (item) => (
-            <ConfirmationTrigger
-              modalKey={`demo-delete-${(item as Record<string, unknown>).id || "item"}`}
-              title={"Hapus Item"}
-              description={`Data ${(item as Record<string, unknown>).name || item.id} akan dihapus secara permanen.`}
-              confirmLabel={"hapus"}
-              colorPalette={"red"}
-              onConfirm={() => {
-                console.log("Delete confirmed:", item);
-              }}
-            />
-          ),
-        },
-      },
-    ] as DataViewItemActionsGenerator[],
-  };
-
-  // States
-  const [pageSize, setPageSize] = useState<number>(20);
-  const [page, setPage] = useState<number>(1);
-
-  return (
-    <Container.Root w={"full"}>
-      <Container.Body gap={3} p={4}>
-        <HStack align={"center"} gap={2} w={"full"} pb={1}>
-          <AppIcon icon={TableIcon} size={"md"} color={"colorPalette.fg"} />
-          <P fontSize={"md"} fontWeight={"semibold"}>
-            DataViewTable
-          </P>
-        </HStack>
-
-        <VStack align={"stretch"} gap={2} w={"full"}>
-          <DataViewTable.Root
-            headers={dataList.fields}
-            items={dataList.items}
-            batchActions={dataList.batchActions}
-            itemActions={dataList.itemActions}
-          >
-            <DataViewTable.Header />
-            <DataViewTable.Body />
-          </DataViewTable.Root>
-
-          <DataViewFooter
-            pageSize={pageSize}
-            setPageSize={setPageSize}
-            page={page}
-            setPage={setPage}
-            currentDataLength={dataList.items.length}
-            totalData={100}
-          />
-        </VStack>
       </Container.Body>
     </Container.Root>
   );

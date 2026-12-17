@@ -27,6 +27,7 @@ import type {
   SettingsProfileFormValues,
 } from "@/features/settings/types/settings.type";
 import { isEmptyArray } from "@/shared/utils/data/array";
+import { t } from "@/shared/libs/i18n";
 import { Box } from "@/design-system/components/layout/box/box";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -38,11 +39,6 @@ import {
 import { useMemo, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
-
-const PROFILE_SCHEMA = z.object({
-  name: z.string().min(1, "Nama wajib diisi."),
-  email: z.string().email("Format email tidak valid."),
-});
 
 const DUMMY_AUTH_LOGS: SettingsAuthLogItem[] = [
   {
@@ -68,26 +64,18 @@ const DUMMY_AUTH_LOGS: SettingsAuthLogItem[] = [
   },
 ];
 
-const DUMMY_ACTIVITY_LOGS: SettingsActivityLogItem[] = [
-  {
-    id: "act-1",
-    action: "Memperbarui pengaturan tampilan",
-    createdAt: "17 Des 2026, 10:20",
-    description: "Mengubah warna aksen tema dan sudut membulat kontainer.",
-  },
-  {
-    id: "act-2",
-    action: "Menyimpan perubahan denah lantai",
-    createdAt: "16 Des 2026, 22:38",
-    description: "Memperbarui visibilitas dinding 3D pada Floorplan Builder.",
-  },
-  {
-    id: "act-3",
-    action: "Mengubah profil pengguna",
-    createdAt: "15 Des 2026, 14:12",
-    description: "Memperbarui nama tampilan akun.",
-  },
-];
+export const ProfileSettingsPage = (props: ProfileSettingsPageProps) => {
+  // Props
+  const { ...restProps } = props;
+
+  return (
+    <VStack gap={6} w={"full"} pb={6} {...restProps}>
+      <PersonalInformationSection />
+      <AuthLogSection />
+      <ActivityLogSection />
+    </VStack>
+  );
+};
 
 const PersonalInformationSection = () => {
   // Contexts
@@ -104,8 +92,18 @@ const PersonalInformationSection = () => {
     undefined,
   );
 
+  // Derived Values
+  const profileSchema = useMemo(
+    () =>
+      z.object({
+        name: z.string().min(1, t["settings.profile.name_required"]()),
+        email: z.string().email(t["validation.email_invalid"]()),
+      }),
+    [],
+  );
+
   const form = useForm<SettingsProfileFormValues>({
-    resolver: zodResolver(PROFILE_SCHEMA),
+    resolver: zodResolver(profileSchema),
     defaultValues: {
       name: user?.name || "Exium User",
       email: user?.email || "user@exium.id",
@@ -114,15 +112,16 @@ const PersonalInformationSection = () => {
 
   const watchedName = useWatch({ control: form.control, name: "name" });
   const watchedEmail = useWatch({ control: form.control, name: "email" });
+
   // Handlers
   const onSubmit = (values: SettingsProfileFormValues) => {
-    toast.success(`Profil "${values.name}" berhasil disimpan.`);
+    toast.success(t["settings.profile.save_success"]({ name: values.name }));
   };
 
   return (
     <Container.Root gap={2} w={"full"}>
       <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.muted"}>
-        {"Informasi Pribadi"}
+        {t["settings.profile.personal_info.title"]()}
       </P>
 
       <Container.Body p={4}>
@@ -133,7 +132,7 @@ const PersonalInformationSection = () => {
             onSubmit={form.handleSubmit(onSubmit)}
           >
             <Fieldset w={"full"} gap={4}>
-              <Field label={"Avatar"}>
+              <Field label={t["settings.profile.avatar.label"]()}>
                 <HStack gap={4} align={"center"} w={"full"}>
                   <Avatar
                     size={"xl"}
@@ -161,7 +160,7 @@ const PersonalInformationSection = () => {
                         w={"fit"}
                         onClick={() => avatarInputRef.current?.click()}
                       >
-                        {"Unggah Avatar"}
+                        {t["settings.profile.avatar.upload"]()}
                       </Button>
 
                       {avatarPreviewUrl && (
@@ -172,32 +171,32 @@ const PersonalInformationSection = () => {
                           w={"fit"}
                           onClick={() => setAvatarPreviewUrl(undefined)}
                         >
-                          {"Hapus"}
+                          {t["action.remove"]()}
                         </Button>
                       )}
                     </HStack>
 
                     <P fontSize={"xs"} color={"fg.subtle"}>
-                      {"Format PNG atau JPG, maksimal 2 MB."}
+                      {t["settings.profile.avatar.helper"]()}
                     </P>
                   </VStack>
                 </HStack>
               </Field>
 
               <Field
-                label={"Nama Lengkap"}
+                label={t["settings.profile.name.label"]()}
                 invalid={Boolean(form.formState.errors.name)}
                 errorText={form.formState.errors.name?.message}
               >
                 <Input
                   w={"full"}
-                  placeholder={"Masukkan nama lengkap"}
+                  placeholder={t["settings.profile.name.placeholder"]()}
                   {...form.register("name")}
                 />
               </Field>
 
               <Field
-                label={"Email"}
+                label={t["settings.profile.email.label"]()}
                 invalid={Boolean(form.formState.errors.email)}
                 errorText={form.formState.errors.email?.message}
               >
@@ -217,12 +216,12 @@ const PersonalInformationSection = () => {
               >
                 <Button type={"button"} variant={"outline"}>
                   <AppIcon icon={KeyIcon} />
-                  {"Ubah Password"}
+                  {t["settings.profile.change_password"]()}
                 </Button>
               </ResetPasswordTrigger>
 
               <Button type={"submit"} primary={true}>
-                {"Simpan"}
+                {t["action.save"]()}
               </Button>
             </HStack>
           </VStack>
@@ -250,7 +249,7 @@ const AuthLogSection = () => {
   return (
     <Container.Root gap={2} w={"full"}>
       <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.muted"}>
-        {"Riwayat Autentikasi"}
+        {t["settings.profile.auth_log.title"]()}
       </P>
 
       <Container.Body p={0}>
@@ -259,7 +258,7 @@ const AuthLogSection = () => {
               w={"full"}
               value={search}
               onValueChange={setSearch}
-              placeholder={"Cari IP atau perangkat..."}
+              placeholder={t["settings.profile.auth_log.search_placeholder"]()}
             />
           </VStack>
 
@@ -267,7 +266,7 @@ const AuthLogSection = () => {
 
           {isEmptyArray(filteredLogs) && (
             <P fontSize={"sm"} color={"fg.muted"} textAlign={"center"} p={4}>
-              {"Tidak ada riwayat autentikasi."}
+              {t["settings.profile.auth_log.empty"]()}
             </P>
           )}
 
@@ -330,20 +329,44 @@ const ActivityLogSection = () => {
   const [search, setSearch] = useState<string>("");
 
   // Derived Values
+  const activityLogs = useMemo<SettingsActivityLogItem[]>(
+    () => [
+      {
+        id: "act-1",
+        action: t["settings.profile.activity_log.sample_1_action"](),
+        createdAt: "17 Des 2026, 10:20",
+        description: t["settings.profile.activity_log.sample_1_description"](),
+      },
+      {
+        id: "act-2",
+        action: t["settings.profile.activity_log.sample_2_action"](),
+        createdAt: "16 Des 2026, 22:38",
+        description: t["settings.profile.activity_log.sample_2_description"](),
+      },
+      {
+        id: "act-3",
+        action: t["settings.profile.activity_log.sample_3_action"](),
+        createdAt: "15 Des 2026, 14:12",
+        description: t["settings.profile.activity_log.sample_3_description"](),
+      },
+    ],
+    [],
+  );
+
   const filteredLogs = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return DUMMY_ACTIVITY_LOGS;
-    return DUMMY_ACTIVITY_LOGS.filter(
+    if (!q) return activityLogs;
+    return activityLogs.filter(
       (log) =>
         log.action.toLowerCase().includes(q) ||
         log.description.toLowerCase().includes(q),
     );
-  }, [search]);
+  }, [activityLogs, search]);
 
   return (
     <Container.Root gap={2} w={"full"}>
       <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.muted"}>
-        {"Log Aktivitas"}
+        {t["settings.profile.activity_log.title"]()}
       </P>
 
       <Container.Body p={0}>
@@ -352,7 +375,9 @@ const ActivityLogSection = () => {
               w={"full"}
               value={search}
               onValueChange={setSearch}
-              placeholder={"Cari aktivitas..."}
+              placeholder={
+                t["settings.profile.activity_log.search_placeholder"]()
+              }
             />
           </VStack>
 
@@ -360,7 +385,7 @@ const ActivityLogSection = () => {
 
           {isEmptyArray(filteredLogs) && (
             <P fontSize={"sm"} color={"fg.muted"} textAlign={"center"} p={4}>
-              {"Tidak ada aktivitas ditemukan."}
+              {t["settings.profile.activity_log.empty"]()}
             </P>
           )}
 
@@ -407,18 +432,5 @@ const ActivityLogSection = () => {
           )}
         </Container.Body>
     </Container.Root>
-  );
-};
-
-export const ProfileSettingsPage = (props: ProfileSettingsPageProps) => {
-  // Props
-  const { ...restProps } = props;
-
-  return (
-    <VStack gap={6} w={"full"} pb={6} {...restProps}>
-      <PersonalInformationSection />
-      <AuthLogSection />
-      <ActivityLogSection />
-    </VStack>
   );
 };

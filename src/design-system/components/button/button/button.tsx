@@ -89,7 +89,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
     // Stores
     const themeColorPalette = useThemeStore((s) => s.theme.colorPalette);
-  const radii = useThemeStore((s) => s.theme.radii);
+    const radii = useThemeStore((s) => s.theme.radii);
 
     // Derived Values — Combine contiguous text nodes into a single clamped Span
     const resolvedVariant = variant || (primary ? "solid" : "ghost");
@@ -104,7 +104,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       const flushTextGroup = () => {
         if (currentTextGroup.length > 0) {
           const combinedText = currentTextGroup.join("");
-          const hasLineClamp = lineClamp !== undefined && lineClamp !== null;
+          const hasLineClamp =
+            lineClamp !== undefined && lineClamp !== null && lineClamp !== 0;
           const clampVal = hasLineClamp ? Number(lineClamp) : undefined;
 
           if (
@@ -171,9 +172,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <ChakraButton
         ref={mergedRef}
         variant={resolvedVariant as ChakraButtonProps["variant"]}
-        colorPalette={
-          colorPalette ?? (primary ? themeColorPalette : "neutral")
-        }
+        colorPalette={colorPalette ?? (primary ? themeColorPalette : "neutral")}
         gap={2}
         rounded={radii.component}
         fontSize={"md"}
@@ -205,7 +204,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         }
         _active={clicky ? CLICKY_STYLE_PROPS._active : undefined}
         onPointerEnter={() => {
-          if (lineClamp !== undefined && lineClamp !== null && !tooltip) {
+          if (
+            lineClamp !== undefined &&
+            lineClamp !== null &&
+            lineClamp !== 0 &&
+            !tooltip
+          ) {
             setIsTruncated(isTextTruncated(textSpanRef.current));
           }
         }}
@@ -289,7 +293,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
 
     // Stores
     const themeColorPalette = useThemeStore((s) => s.theme.colorPalette);
-  const radii = useThemeStore((s) => s.theme.radii);
+    const radii = useThemeStore((s) => s.theme.radii);
 
     // Derived Values
     const resolvedVariant = variant || (primary ? "solid" : "ghost");
@@ -299,9 +303,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
       <ChakraIconButton
         ref={mergedRef}
         variant={resolvedVariant as ChakraButtonProps["variant"]}
-        colorPalette={
-          colorPalette ?? (primary ? themeColorPalette : "neutral")
-        }
+        colorPalette={colorPalette ?? (primary ? themeColorPalette : "neutral")}
         overflow={"hidden"}
         bg={
           isSolid

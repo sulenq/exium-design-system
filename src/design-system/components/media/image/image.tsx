@@ -11,8 +11,29 @@ import type { ImageProps } from "@/design-system/components/media/image/image.ty
 import { Box, Image as ChakraImage } from "@chakra-ui/react";
 import { ImageBrokenIcon as ImageOffIcon } from "@phosphor-icons/react";
 
+/** Icon size as a fraction of the container's dimension. */
+const ICON_SIZE_RATIO = 0.5;
+
 export const Image = (props: ImageProps) => {
   return <ImageImpl key={props.src} {...props} />;
+};
+
+export const ImageFallback = (props: AspectRatioProps) => {
+  return (
+    <Center
+      bg={"bg.subtle"}
+      color={"fg.subtle"}
+      position={"absolute"}
+      inset={"0"}
+      {...props}
+    >
+      <AppIcon
+        icon={ImageOffIcon}
+        boxSize={`${ICON_SIZE_RATIO * 100}%`}
+        strokeWidth={(2 + ICON_SIZE_RATIO) * ICON_SIZE_RATIO}
+      />
+    </Center>
+  );
 };
 
 const ImageImpl = (props: ImageProps) => {
@@ -85,26 +106,5 @@ const ImageImpl = (props: ImageProps) => {
         />
       </Box>
     </AspectRatio>
-  );
-};
-
-/** Icon size as a fraction of the container's dimension. */
-const ICON_SIZE_RATIO = 0.5;
-
-export const ImageFallback = (props: AspectRatioProps) => {
-  return (
-    <Center
-      bg={"bg.subtle"}
-      color={"fg.subtle"}
-      position={"absolute"}
-      inset={"0"}
-      {...props}
-    >
-      <AppIcon
-        icon={ImageOffIcon}
-        boxSize={`${ICON_SIZE_RATIO * 100}%`}
-        strokeWidth={(2 + ICON_SIZE_RATIO) * ICON_SIZE_RATIO}
-      />
-    </Center>
   );
 };

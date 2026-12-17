@@ -19,7 +19,6 @@ export const ComponentPlaygroundContainer = (
       rounded={radii.container}
       border={"1px solid"}
       borderColor={"border.subtle"}
-      bg={"bg.body"}
       minH={minH}
       display={"flex"}
       alignItems={"center"}

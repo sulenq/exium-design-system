@@ -61,106 +61,6 @@ const fieldsToVersionString = (
   return withPrefix ? `v${numPart}` : numPart;
 };
 
-// Segment Input
-const VersionSegmentInput = memo(function VersionSegmentInput(
-  props: VersionSegmentInputProps,
-) {
-  // Props
-  const {
-    fieldKey,
-    value,
-    disabled = false,
-    readOnly = false,
-    onValueChange,
-    onAutoAdvance,
-    onArrowNavigate,
-    onStep,
-    inputRef,
-    onBlur,
-  } = props;
-
-  // Handlers
-  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const raw = e.target.value.replace(/\D/g, "").slice(0, 3);
-    onValueChange(fieldKey, raw);
-
-    if (raw.length === 3) {
-      onAutoAdvance(fieldKey);
-    }
-  };
-
-  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (disabled || readOnly) return;
-
-    if (e.key === "ArrowUp") {
-      e.preventDefault();
-      onStep(fieldKey, "up");
-      return;
-    }
-
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      onStep(fieldKey, "down");
-      return;
-    }
-
-    if (e.key === "." || e.key === "ArrowRight") {
-      const { selectionStart, selectionEnd } = e.currentTarget;
-      const atEnd =
-        selectionStart === value.length && selectionEnd === value.length;
-      if (atEnd || e.key === ".") {
-        e.preventDefault();
-        onArrowNavigate(fieldKey, "right");
-      }
-      return;
-    }
-
-    if (e.key === "ArrowLeft") {
-      const { selectionStart, selectionEnd } = e.currentTarget;
-      const atStart = selectionStart === 0 && selectionEnd === 0;
-      if (atStart) {
-        e.preventDefault();
-        onArrowNavigate(fieldKey, "left");
-      }
-      return;
-    }
-
-    if (e.key === "Backspace" && value === "") {
-      onAutoAdvance(fieldKey);
-    }
-  };
-
-  return (
-    <input
-      ref={inputRef as RefObject<HTMLInputElement>}
-      type={"text"}
-      inputMode={"numeric"}
-      pattern={"[0-9]*"}
-      value={value}
-      disabled={disabled}
-      readOnly={readOnly}
-      aria-label={`Versi ${fieldKey}`}
-      onChange={handleChange}
-      onKeyDown={handleKeyDown}
-      onFocus={(e) => e.target.select()}
-      onBlur={onBlur}
-      style={{
-        width: "32px",
-        height: "26px",
-        textAlign: "center",
-        background: "transparent",
-        border: "none",
-        outline: "none",
-        fontWeight: "500",
-        fontSize: "14px",
-        color: "inherit",
-        padding: "0",
-        margin: "0",
-      }}
-    />
-  );
-});
-
 // VersionInput
 export const VersionInput = memo(
   forwardRef<HTMLInputElement, VersionInputProps>(function VersionInput(
@@ -424,3 +324,103 @@ export const VersionInput = memo(
     return inputCore;
   }),
 );
+
+// Segment Input
+const VersionSegmentInput = memo(function VersionSegmentInput(
+  props: VersionSegmentInputProps,
+) {
+  // Props
+  const {
+    fieldKey,
+    value,
+    disabled = false,
+    readOnly = false,
+    onValueChange,
+    onAutoAdvance,
+    onArrowNavigate,
+    onStep,
+    inputRef,
+    onBlur,
+  } = props;
+
+  // Handlers
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value.replace(/\D/g, "").slice(0, 3);
+    onValueChange(fieldKey, raw);
+
+    if (raw.length === 3) {
+      onAutoAdvance(fieldKey);
+    }
+  };
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (disabled || readOnly) return;
+
+    if (e.key === "ArrowUp") {
+      e.preventDefault();
+      onStep(fieldKey, "up");
+      return;
+    }
+
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      onStep(fieldKey, "down");
+      return;
+    }
+
+    if (e.key === "." || e.key === "ArrowRight") {
+      const { selectionStart, selectionEnd } = e.currentTarget;
+      const atEnd =
+        selectionStart === value.length && selectionEnd === value.length;
+      if (atEnd || e.key === ".") {
+        e.preventDefault();
+        onArrowNavigate(fieldKey, "right");
+      }
+      return;
+    }
+
+    if (e.key === "ArrowLeft") {
+      const { selectionStart, selectionEnd } = e.currentTarget;
+      const atStart = selectionStart === 0 && selectionEnd === 0;
+      if (atStart) {
+        e.preventDefault();
+        onArrowNavigate(fieldKey, "left");
+      }
+      return;
+    }
+
+    if (e.key === "Backspace" && value === "") {
+      onAutoAdvance(fieldKey);
+    }
+  };
+
+  return (
+    <input
+      ref={inputRef as RefObject<HTMLInputElement>}
+      type={"text"}
+      inputMode={"numeric"}
+      pattern={"[0-9]*"}
+      value={value}
+      disabled={disabled}
+      readOnly={readOnly}
+      aria-label={`Versi ${fieldKey}`}
+      onChange={handleChange}
+      onKeyDown={handleKeyDown}
+      onFocus={(e) => e.target.select()}
+      onBlur={onBlur}
+      style={{
+        width: "32px",
+        height: "26px",
+        textAlign: "center",
+        background: "transparent",
+        border: "none",
+        outline: "none",
+        fontWeight: "500",
+        fontSize: "14px",
+        color: "inherit",
+        padding: "0",
+        margin: "0",
+      }}
+    />
+  );
+});

@@ -12,6 +12,7 @@ import { useNavModalContext } from "@/design-system/components/overlay/nav-modal
 import { P } from "@/design-system/components/typography/p/p";
 import type { LanguageSettingsPageProps } from "@/features/settings/types/settings.type";
 import type { Locale } from "@/paraglide/runtime";
+import { t } from "@/shared/libs/i18n";
 import { useLocale } from "@/shared/libs/i18n/locale-provider";
 
 const LANGUAGE_OPTIONS = [
@@ -32,9 +33,9 @@ export const LanguageSettingsPage = (props: LanguageSettingsPageProps) => {
       <Container.Body p={4}>
         <HStack justify={"space-between"} align={"center"} gap={4} w={"full"}>
           <VStack gap={1}>
-            <P fontWeight={"medium"}>{"Bahasa"}</P>
+            <P fontWeight={"medium"}>{t["settings.language.title"]()}</P>
             <P fontSize={"sm"} color={"fg.subtle"}>
-              {"Pilih bahasa tampilan yang digunakan di seluruh aplikasi."}
+              {t["settings.language.select_description"]()}
             </P>
           </VStack>
 
@@ -53,9 +54,7 @@ export const LanguageSettingsPage = (props: LanguageSettingsPageProps) => {
       </Container.Body>
 
       <P fontSize={"xs"} color={"fg.subtle"} px={1}>
-        {
-          "Perubahan bahasa akan langsung diterapkan ke seluruh label dan pesan."
-        }
+        {t["settings.language.helper"]()}
       </P>
     </Container.Root>
   );

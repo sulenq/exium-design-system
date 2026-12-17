@@ -183,6 +183,58 @@ const greeting = t["common_loading"]();`,
   },
 };
 
+export const HookDocs = (props: HookDocsProps) => {
+  const { navKey } = props;
+  const spec = HOOKS_SPECS[navKey] ?? {
+    title: navKey,
+    description: "Design system hook reference.",
+    usage: `// Hook: ${navKey}`,
+    returns: "unknown",
+  };
+
+  return (
+    <VStack gap={6}>
+      <FoundationHeader
+        title={spec.title}
+        badge={"Hook"}
+        description={spec.description}
+      />
+
+      <Box
+        rounded={"lg"}
+        border={"1px solid"}
+        borderColor={"border.subtle"}
+        bg={"bg.body"}
+      >
+        <VStack gap={3} p={4}>
+          <Heading size={"sm"} fontWeight={"bold"}>
+            {"Usage Example"}
+          </Heading>
+          <CodeBlock code={spec.usage} language={"tsx"} />
+        </VStack>
+      </Box>
+
+      <Box
+        rounded={"lg"}
+        border={"1px solid"}
+        borderColor={"border.subtle"}
+        bg={"bg.body"}
+      >
+        <VStack gap={2} p={4}>
+          <Heading size={"sm"} fontWeight={"bold"}>
+            {"Return Value"}
+          </Heading>
+          <P fontSize={"sm"} fontFamily={"mono"} color={"blue.fg"}>
+            {spec.returns}
+          </P>
+        </VStack>
+      </Box>
+
+      {navKey === "use_locale" && <UseLocaleInteractiveDemo />}
+    </VStack>
+  );
+};
+
 const UseLocaleInteractiveDemo = () => {
   // Hooks
   const { locale, setLocale } = useLocale();
@@ -269,57 +321,5 @@ const UseLocaleInteractiveDemo = () => {
         </VStack>
       </VStack>
     </Box>
-  );
-};
-
-export const HookDocs = (props: HookDocsProps) => {
-  const { navKey } = props;
-  const spec = HOOKS_SPECS[navKey] ?? {
-    title: navKey,
-    description: "Design system hook reference.",
-    usage: `// Hook: ${navKey}`,
-    returns: "unknown",
-  };
-
-  return (
-    <VStack gap={6}>
-      <FoundationHeader
-        title={spec.title}
-        badge={"Hook"}
-        description={spec.description}
-      />
-
-      <Box
-        rounded={"lg"}
-        border={"1px solid"}
-        borderColor={"border.subtle"}
-        bg={"bg.body"}
-      >
-        <VStack gap={3} p={4}>
-          <Heading size={"sm"} fontWeight={"bold"}>
-            {"Usage Example"}
-          </Heading>
-          <CodeBlock code={spec.usage} language={"tsx"} />
-        </VStack>
-      </Box>
-
-      <Box
-        rounded={"lg"}
-        border={"1px solid"}
-        borderColor={"border.subtle"}
-        bg={"bg.body"}
-      >
-        <VStack gap={2} p={4}>
-          <Heading size={"sm"} fontWeight={"bold"}>
-            {"Return Value"}
-          </Heading>
-          <P fontSize={"sm"} fontFamily={"mono"} color={"blue.fg"}>
-            {spec.returns}
-          </P>
-        </VStack>
-      </Box>
-
-      {navKey === "use_locale" && <UseLocaleInteractiveDemo />}
-    </VStack>
   );
 };

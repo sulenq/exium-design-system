@@ -9,6 +9,24 @@ import type {
 import { Avatar as ChakraAvatar } from "@chakra-ui/react";
 import { forwardRef } from "react";
 
+// Closed Component
+export const Avatar = forwardRef<HTMLDivElement, AvatarProps>((props, ref) => {
+  const { name, src, srcSet, loading, icon, fallback, children, ...restProps } =
+    props;
+
+  return (
+    <ChakraAvatar.Root ref={ref} {...restProps}>
+      <ChakraAvatar.Fallback name={name}>
+        {icon || fallback}
+      </ChakraAvatar.Fallback>
+      {src && (
+        <ChakraAvatar.Image src={src} srcSet={srcSet} loading={loading} />
+      )}
+      {children}
+    </ChakraAvatar.Root>
+  );
+});
+
 // Compound Parts
 const AvatarRoot = forwardRef<HTMLDivElement, AvatarRootProps>((props, ref) => {
   return <ChakraAvatar.Root ref={ref} {...props} />;
@@ -34,21 +52,3 @@ export const AvatarPrimitive = {
   Fallback: AvatarFallback,
   Icon: AvatarIcon,
 };
-
-// Closed Component
-export const Avatar = forwardRef<HTMLDivElement, AvatarProps>((props, ref) => {
-  const { name, src, srcSet, loading, icon, fallback, children, ...restProps } =
-    props;
-
-  return (
-    <ChakraAvatar.Root ref={ref} {...restProps}>
-      <ChakraAvatar.Fallback name={name}>
-        {icon || fallback}
-      </ChakraAvatar.Fallback>
-      {src && (
-        <ChakraAvatar.Image src={src} srcSet={srcSet} loading={loading} />
-      )}
-      {children}
-    </ChakraAvatar.Root>
-  );
-});
