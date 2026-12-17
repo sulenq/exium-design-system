@@ -3,7 +3,10 @@ import { Center } from "@/design-system/components/layout/center/center";
 import { useState } from "react";
 import { ActionBar } from "@/design-system/components/overlay/action-bar/action-bar";
 import { CursorTooltip } from "@/design-system/components/overlay/cursor-tooltip/cursor-tooltip";
-import { SettingsTrigger } from "@/features/settings/components/settings";
+import { NavModal } from "@/design-system/components/overlay/nav-modal/nav-modal";
+import { SETTINGS_NAV_GROUPS_LIST } from "@/features/settings/constants/settings.nav-groups";
+import { SETTINGS_NAVS_MAP } from "@/features/settings/constants/settings.navs";
+import { t } from "@/shared/libs/i18n";
 import { Button } from "@/design-system/components/button/button/button";
 import { VStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
@@ -762,24 +765,53 @@ export const OVERLAY_DOCS: Record<string, ComponentDocSpec> = {
 
   overlay_with_navs: {
     key: "overlay_with_navs",
-    title: "Overlay with Navs",
+    title: "NavModal",
     category: "Overlay",
     description:
-      "Contoh overlay container (Modal adaptif) dengan navigasi internal (sidebar navs di desktop, drill-down/drawer navs di mobile) menggunakan SettingsTrigger.",
+      "Closed component overlay container (Modal adaptif) dengan navigasi internal: sidebar di desktop dan drill-down di mobile.",
     importPath:
-      'import { SettingsTrigger } from "@/features/settings/components/settings";',
-    component: SettingsTrigger,
+      'import { NavModal } from "@/design-system/components/overlay/nav-modal/nav-modal";',
+    component: NavModal,
     defaultProps: {
-      modalKey: "docs-overlay-with-navs",
+      modalKey: "docs-nav-modal",
+      title: "Pengaturan",
+      emptyTitle: "Pilih Pengaturan",
+      emptyDescription: "Pengaturan yang dipilih akan ditampilkan di sini.",
     },
     propsSpec: [],
-    generateCode: () => `<SettingsTrigger modalKey={"docs-overlay-with-navs"}>
-  <Button variant={"outline"}>{"Buka Overlay with Navs"}</Button>
-</SettingsTrigger>`,
-    renderPlayground: () => (
-      <SettingsTrigger modalKey={"docs-overlay-with-navs"} w={"fit"}>
-        <Button variant={"outline"}>{"Buka Overlay with Navs"}</Button>
-      </SettingsTrigger>
-    ),
+    generateCode: () => `<NavModal
+  modalKey={"docs-nav-modal"}
+  title={"Pengaturan"}
+  navGroups={SETTINGS_NAV_GROUPS_LIST}
+  navs={navs}
+  emptyTitle={"Pilih Pengaturan"}
+  emptyDescription={"Pengaturan yang dipilih akan ditampilkan di sini."}
+>
+  <Button variant={"outline"}>{"Buka NavModal"}</Button>
+</NavModal>`,
+    renderPlayground: () => {
+      const navs = Object.fromEntries(
+        Object.entries(SETTINGS_NAVS_MAP).map(([key, entry]) => [
+          key,
+          {
+            title: t[entry.titleKey](),
+            icon: entry.icon,
+          },
+        ]),
+      );
+
+      return (
+        <NavModal
+          modalKey={"docs-nav-modal"}
+          title={"Pengaturan"}
+          navGroups={SETTINGS_NAV_GROUPS_LIST}
+          navs={navs}
+          emptyTitle={"Pilih Pengaturan"}
+          emptyDescription={"Pengaturan yang dipilih akan ditampilkan di sini."}
+        >
+          <Button variant={"outline"}>{"Buka NavModal"}</Button>
+        </NavModal>
+      );
+    },
   },
 };

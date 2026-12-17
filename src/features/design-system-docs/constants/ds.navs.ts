@@ -676,7 +676,7 @@ export const DS_NAVS_MAP = {
   },
   overlay_with_navs: {
     icon: ArrowsOutIcon,
-    title: "Overlay with Navs",
+    title: "NavModal",
   },
   dialog: {
     icon: ArrowsOutIcon,
