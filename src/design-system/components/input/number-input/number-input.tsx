@@ -242,6 +242,7 @@ export const NumberInput = (props: NumberInputProps) => {
           height={`calc(100% - ${stepperConfig.inset * 2}px)`}
           margin={"0 !important"}
           zIndex={1}
+          pr={1}
         >
           <ChakraNumberInput.IncrementTrigger
             aria-label={t["common.increase"]()}
@@ -253,8 +254,8 @@ export const NumberInput = (props: NumberInputProps) => {
             bg={"transparent"}
             color={"fg.muted"}
             rounded={`calc(${radii.component} - 2px)`}
-            _hover={{ bg: "bg.muted" }}
-            _active={{ bg: "bg.emphasized" }}
+            // _hover={{ bg: "bg.muted" }}
+            // _active={{ bg: "bg.emphasized" }}
             _disabled={{ opacity: "0.5", bg: "transparent" }}
           ></ChakraNumberInput.IncrementTrigger>
 
@@ -268,8 +269,8 @@ export const NumberInput = (props: NumberInputProps) => {
             bg={"transparent"}
             color={"fg.muted"}
             rounded={`calc(${radii.component} - 2px)`}
-            _hover={{ bg: "bg.muted" }}
-            _active={{ bg: "bg.emphasized" }}
+            // _hover={{ bg: "bg.muted" }}
+            // _active={{ bg: "bg.emphasized" }}
             _disabled={{ opacity: "0.5", bg: "transparent" }}
           ></ChakraNumberInput.DecrementTrigger>
         </ChakraNumberInput.Control>

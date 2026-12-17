@@ -507,6 +507,7 @@ export const UnitInput = <Q extends UnitQuantity>(props: UnitInputProps<Q>) => {
 
         <Separator
           orientation={"vertical"}
+          alignSelf={"center"}
           h={isFloatingVariant ? "26px" : "20px"}
           borderColor={"border.muted"}
         />
