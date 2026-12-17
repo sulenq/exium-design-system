@@ -1,37 +1,48 @@
 // src/design-system/components/overlay/nav-modal/nav-modal.tsx
 
 import {
-  Button,
-  IconButton,
-} from "@/design-system/components/button/button/button";
-import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
-import {
   HStack,
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
 import { VScrollContainer } from "@/design-system/components/layout/scroll-container/scroll-container";
 import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
 import { Modal } from "@/design-system/components/overlay/modal/modal";
-import type { NavModalProps } from "@/design-system/components/overlay/nav-modal/nav-modal.type";
-import { Heading } from "@/design-system/components/typography/heading/heading";
-import { P } from "@/design-system/components/typography/p/p";
+import type {
+  NavModalContentProps,
+  NavModalContextValue,
+  NavModalPageBodyProps,
+  NavModalPageFooterProps,
+  NavModalPageHeaderProps,
+  NavModalPageProps,
+  NavModalRootProps,
+  NavModalSidebarBodyProps,
+  NavModalSidebarFooterProps,
+  NavModalSidebarHeaderProps,
+  NavModalSidebarProps,
+  NavModalTriggerProps,
+} from "@/design-system/components/overlay/nav-modal/nav-modal.type";
 import { useIsSmallViewport } from "@/design-system/hooks/use-is-small-viewport";
-import { ArrowLeftIcon } from "@phosphor-icons/react";
-import { useState } from "react";
+import { createContext, useCallback, useContext, useMemo, useState } from "react";
 
-export const NavModal = (props: NavModalProps) => {
+const NavModalContext = createContext<NavModalContextValue | null>(null);
+
+export function useNavModalContext(): NavModalContextValue {
+  const ctx = useContext(NavModalContext);
+  if (!ctx) {
+    throw new Error("useNavModalContext must be used within NavModal.Root");
+  }
+  return ctx;
+}
+
+// ---------------------------------------------------------------------------
+
+const NavModalRoot = (props: NavModalRootProps) => {
   // Props
   const {
     modalKey,
-    title = "Menu",
-    navGroups,
-    navs,
     defaultActiveKey = null,
     activeKey: controlledActiveKey,
     onActiveKeyChange,
-    emptyTitle = "Pilih Menu",
-    emptyDescription = "Menu yang dipilih akan ditampilkan di sini.",
-    renderPage,
     children,
   } = props;
 
@@ -48,162 +59,160 @@ export const NavModal = (props: NavModalProps) => {
     ? controlledActiveKey
     : internalActiveKey;
 
-  // Derived Values
-  const shouldRenderMenu = !isSmallViewport || !resolvedActiveKey;
-  const shouldRenderActivePage = !isSmallViewport || Boolean(resolvedActiveKey);
-  const activeEntry = resolvedActiveKey ? navs[resolvedActiveKey] : undefined;
-
   // Handlers
-  const handleSelectKey = (nextKey: string | null) => {
-    if (!isControlled) {
-      setInternalActiveKey(nextKey);
-    }
-    onActiveKeyChange?.(nextKey);
-  };
+  const setActiveKey = useCallback(
+    (nextKey: string | null) => {
+      if (!isControlled) {
+        setInternalActiveKey(nextKey);
+      }
+      onActiveKeyChange?.(nextKey);
+    },
+    [isControlled, onActiveKeyChange],
+  );
+
+  const contextValue = useMemo<NavModalContextValue>(
+    () => ({
+      modalKey,
+      activeKey: resolvedActiveKey,
+      setActiveKey,
+      open,
+      close,
+      isSmallViewport,
+    }),
+    [modalKey, resolvedActiveKey, setActiveKey, open, close, isSmallViewport],
+  );
 
   return (
-    <Modal.Root
-      modalKey={modalKey}
-      opened={isOpen}
-      open={open}
-      close={close}
-      size={isSmallViewport ? "full" : "5xl"}
-      dialogClickOriginAnimation
-      drawerPlacement={"end"}
-      drawerSwipeToDismiss={false}
-    >
-      <Modal.Trigger>{children}</Modal.Trigger>
+    <NavModalContext.Provider value={contextValue}>
+      <Modal.Root
+        modalKey={modalKey}
+        opened={isOpen}
+        open={open}
+        close={close}
+        size={isSmallViewport ? "full" : "5xl"}
+        dialogClickOriginAnimation
+        drawerPlacement={"end"}
+        drawerSwipeToDismiss={false}
+      >
+        {children}
+      </Modal.Root>
+    </NavModalContext.Provider>
+  );
+};
 
-      <Modal.Content
+const NavModalTrigger = (props: NavModalTriggerProps) => {
+  return <Modal.Trigger {...props} />;
+};
+
+const NavModalContent = (props: NavModalContentProps) => {
+  // Props
+  const { children, ...restProps } = props;
+
+  // Contexts
+  const { isSmallViewport } = useNavModalContext();
+
+  return (
+    <Modal.Content
+      display={"flex"}
+      flexDir={"column"}
+      overflow={"hidden"}
+      h={!isSmallViewport ? "600px" : "full"}
+      {...restProps}
+    >
+      <Modal.Body
         display={"flex"}
         flexDir={"column"}
         overflow={"hidden"}
-        h={!isSmallViewport ? "600px" : "full"}
+        p={0}
       >
-        <Modal.Body
-          display={"flex"}
-          flexDir={"column"}
-          overflow={"hidden"}
-          p={0}
-        >
-          <HStack flex={1} h={"full"} overflow={"hidden"}>
-            {shouldRenderMenu && (
-              <VStack
-                w={isSmallViewport ? "full" : "260px"}
-                h={"full"}
-                borderRightWidth={isSmallViewport ? 0 : "1px"}
-                borderColor={"border.subtle"}
-                bg={"bg.subtle"}
-                flexShrink={0}
-              >
-                <HStack
-                  px={4}
-                  h={"headerH"}
-                  align={"center"}
-                  justify={"space-between"}
-                  borderBottomWidth={"1px"}
-                  borderColor={"border.subtle"}
-                >
-                  <Heading size={"sm"} fontWeight={"bold"}>
-                    {title}
-                  </Heading>
-                  {isSmallViewport && <Modal.CloseButton />}
-                </HStack>
-
-                <VScrollContainer flex={1} p={2}>
-                  <VStack gap={3} w={"full"}>
-                    {navGroups.map((group, groupIdx) => (
-                      <VStack key={group.key ?? groupIdx} gap={1} w={"full"}>
-                        {group.title && (
-                          <P
-                            px={2}
-                            py={1}
-                            fontSize={"xs"}
-                            fontWeight={"semibold"}
-                            color={"fg.muted"}
-                          >
-                            {group.title}
-                          </P>
-                        )}
-                        {group.children?.map((item) => {
-                          const entry = navs[item.key];
-                          const isActive = resolvedActiveKey === item.key;
-                          return (
-                            <Button
-                              key={item.key}
-                              w={"full"}
-                              justifyContent={"flex-start"}
-                              variant={isActive ? "subtle" : "ghost"}
-                              onClick={() => handleSelectKey(item.key)}
-                            >
-                              {entry?.icon && <AppIcon icon={entry.icon} />}
-                              <P lineClamp={1}>{entry?.title ?? item.key}</P>
-                            </Button>
-                          );
-                        })}
-                      </VStack>
-                    ))}
-                  </VStack>
-                </VScrollContainer>
-              </VStack>
-            )}
-
-            {shouldRenderActivePage && (
-              <VStack flex={1} h={"full"} overflow={"hidden"}>
-                <HStack
-                  px={4}
-                  h={"headerH"}
-                  align={"center"}
-                  justify={"space-between"}
-                  borderBottomWidth={"1px"}
-                  borderColor={"border.subtle"}
-                >
-                  <HStack gap={2} align={"center"}>
-                    {isSmallViewport && resolvedActiveKey && (
-                      <IconButton
-                        size={"xs"}
-                        variant={"ghost"}
-                        aria-label={"Kembali"}
-                        onClick={() => handleSelectKey(null)}
-                      >
-                        <AppIcon icon={ArrowLeftIcon} />
-                      </IconButton>
-                    )}
-                    <Heading size={"sm"} fontWeight={"semibold"}>
-                      {activeEntry?.title ?? emptyTitle}
-                    </Heading>
-                  </HStack>
-                  <Modal.CloseButton />
-                </HStack>
-
-                <VScrollContainer flex={1} p={6}>
-                  {resolvedActiveKey && renderPage ? (
-                    renderPage(resolvedActiveKey)
-                  ) : (
-                    <VStack
-                      h={"full"}
-                      minH={"320px"}
-                      align={"center"}
-                      justify={"center"}
-                      textAlign={"center"}
-                      gap={2}
-                    >
-                      <Heading size={"md"} fontWeight={"semibold"}>
-                        {activeEntry?.title ?? emptyTitle}
-                      </Heading>
-                      <P fontSize={"sm"} color={"fg.muted"} maxW={"360px"}>
-                        {resolvedActiveKey
-                          ? `Konten untuk "${activeEntry?.title ?? resolvedActiveKey}" akan ditampilkan di sini.`
-                          : emptyDescription}
-                      </P>
-                    </VStack>
-                  )}
-                </VScrollContainer>
-              </VStack>
-            )}
-          </HStack>
-        </Modal.Body>
-      </Modal.Content>
-    </Modal.Root>
+        <HStack flex={1} h={"full"} overflow={"hidden"}>
+          {children}
+        </HStack>
+      </Modal.Body>
+    </Modal.Content>
   );
+};
+
+const NavModalSidebar = (props: NavModalSidebarProps) => {
+  // Contexts
+  const { activeKey, isSmallViewport } = useNavModalContext();
+
+  if (isSmallViewport && activeKey) return null;
+
+  return (
+    <VStack
+      h={"full"}
+      overflow={"hidden"}
+      minW={["full", null, "250px"]}
+      w={isSmallViewport ? "full" : "250px"}
+      bg={isSmallViewport ? "bg.canvas" : "bg.body"}
+      flexShrink={0}
+      {...props}
+    />
+  );
+};
+
+const NavModalSidebarHeader = (props: NavModalSidebarHeaderProps) => {
+  return (
+    <HStack
+      align={"center"}
+      justify={"space-between"}
+      h={"headerH"}
+      p={2}
+      {...props}
+    />
+  );
+};
+
+const NavModalSidebarBody = (props: NavModalSidebarBodyProps) => {
+  return <VStack flex={1} overflowY={"auto"} w={"full"} p={2} {...props} />;
+};
+
+const NavModalSidebarFooter = (props: NavModalSidebarFooterProps) => {
+  return <HStack p={2} {...props} />;
+};
+
+const NavModalPage = (props: NavModalPageProps) => {
+  // Contexts
+  const { activeKey, isSmallViewport } = useNavModalContext();
+
+  if (isSmallViewport && !activeKey) return null;
+
+  return (
+    <VStack flex={1} h={"full"} overflow={"hidden"} bg={"bg.canvas"} {...props} />
+  );
+};
+
+const NavModalPageHeader = (props: NavModalPageHeaderProps) => {
+  return (
+    <HStack
+      align={"center"}
+      justify={"space-between"}
+      h={"headerH"}
+      p={2}
+      {...props}
+    />
+  );
+};
+
+const NavModalPageBody = (props: NavModalPageBodyProps) => {
+  return <VScrollContainer flex={1} p={6} {...props} />;
+};
+
+const NavModalPageFooter = (props: NavModalPageFooterProps) => {
+  return <HStack p={2} {...props} />;
+};
+
+export const NavModal = {
+  Root: NavModalRoot,
+  Trigger: NavModalTrigger,
+  Content: NavModalContent,
+  Sidebar: NavModalSidebar,
+  SidebarHeader: NavModalSidebarHeader,
+  SidebarBody: NavModalSidebarBody,
+  SidebarFooter: NavModalSidebarFooter,
+  Page: NavModalPage,
+  PageHeader: NavModalPageHeader,
+  PageBody: NavModalPageBody,
+  PageFooter: NavModalPageFooter,
 };

@@ -4,7 +4,10 @@ import { IconButton } from "@/design-system/components/button/button/button";
 import FeedbackState from "@/design-system/components/feedback/feedback-state/feedback-state";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import type { StackProps } from "@/design-system/components/layout/flex-box/flex-box.type";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { VScrollContainer } from "@/design-system/components/layout/scroll-container/scroll-container";
 import { Dialog } from "@/design-system/components/overlay/dialog/dialog";
 import { Modal } from "@/design-system/components/overlay/modal/modal";
@@ -18,12 +21,7 @@ import { t } from "@/shared/libs/i18n";
 import { back } from "@/shared/utils/client/navigation";
 import { useSearch } from "@tanstack/react-router";
 import { CaretLeftIcon } from "@phosphor-icons/react";
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 
 const SettingsActivePageContext =
   createContext<SettingsActivePageContextValue | null>(null);
@@ -106,12 +104,7 @@ export const SettingsActivePageHeader = (props: StackProps) => {
         {resolvedTitle}
       </P>
 
-      <HStack
-        justify={"end"}
-        gap={3}
-        w={"modalControlsW"}
-        pr={[0, null, 1.5]}
-      >
+      <HStack justify={"end"} gap={3} w={"modalControlsW"} pr={[0, null, 1.5]}>
         {isSmallViewport && <SettingsSearchButton />}
 
         {!isSmallViewport && (
