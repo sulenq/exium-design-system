@@ -3,6 +3,7 @@
 "use client";
 
 import { Button } from "@/design-system/components/button/button/button";
+import { ColorModeToggleTrigger } from "@/design-system/components/button/color-mode/color-mode";
 import { RadioIndicator } from "@/design-system/components/input/radio-indicator/radio-indicator";
 import { NumberInput } from "@/design-system/components/input/number-input/number-input";
 import { Switch } from "@/design-system/components/input/switch/switch";
@@ -127,51 +128,53 @@ const ColorModeSection = () => {
 
       <Container.Body p={0}>
         <HStack justify={"center"} gap={4} p={4}>
-          <VStack
-            align={"center"}
-            gap={2}
-            w={"full"}
-            maxW={"200px"}
-            p={3}
-            rounded={radii.component}
-            cursor={"pointer"}
-            transition={"200ms"}
-            _hover={{ bg: "bg.muted" }}
-            onClick={() => setColorMode("light")}
-          >
-            <DisplaySkeleton colorMode={"light"} />
+          <ColorModeToggleTrigger mode={"light"}>
+            <VStack
+              align={"center"}
+              gap={2}
+              w={"full"}
+              maxW={"200px"}
+              p={3}
+              rounded={radii.component}
+              cursor={"pointer"}
+              transition={"200ms"}
+              _hover={{ bg: "bg.muted" }}
+            >
+              <DisplaySkeleton colorMode={"light"} />
 
-            <VStack align={"center"} gap={2}>
-              <P textAlign={"center"}>
-                {t["settings.appearance.color_mode.light"]()}
-              </P>
+              <VStack align={"center"} gap={2}>
+                <P textAlign={"center"}>
+                  {t["settings.appearance.color_mode.light"]()}
+                </P>
 
-              <RadioIndicator checked={colorMode === "light"} />
+                <RadioIndicator checked={colorMode === "light"} />
+              </VStack>
             </VStack>
-          </VStack>
+          </ColorModeToggleTrigger>
 
-          <VStack
-            align={"center"}
-            gap={2}
-            w={"full"}
-            maxW={"200px"}
-            p={3}
-            rounded={radii.component}
-            cursor={"pointer"}
-            transition={"200ms"}
-            _hover={{ bg: "bg.muted" }}
-            onClick={() => setColorMode("dark")}
-          >
-            <DisplaySkeleton colorMode={"dark"} />
+          <ColorModeToggleTrigger mode={"dark"}>
+            <VStack
+              align={"center"}
+              gap={2}
+              w={"full"}
+              maxW={"200px"}
+              p={3}
+              rounded={radii.component}
+              cursor={"pointer"}
+              transition={"200ms"}
+              _hover={{ bg: "bg.muted" }}
+            >
+              <DisplaySkeleton colorMode={"dark"} />
 
-            <VStack align={"center"} gap={2}>
-              <P textAlign={"center"}>
-                {t["settings.appearance.color_mode.dark"]()}
-              </P>
+              <VStack align={"center"} gap={2}>
+                <P textAlign={"center"}>
+                  {t["settings.appearance.color_mode.dark"]()}
+                </P>
 
-              <RadioIndicator checked={colorMode === "dark"} />
+                <RadioIndicator checked={colorMode === "dark"} />
+              </VStack>
             </VStack>
-          </VStack>
+          </ColorModeToggleTrigger>
         </HStack>
 
         <Separator borderColor={"bg.canvas"} />
