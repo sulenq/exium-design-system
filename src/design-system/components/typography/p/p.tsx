@@ -35,7 +35,10 @@ export const P = forwardRef<HTMLParagraphElement, PProps>(
       middleClamp,
     );
     const hasLineClamp =
-      !isMiddleClamped && lineClamp !== undefined && lineClamp !== null;
+      !isMiddleClamped &&
+      lineClamp !== undefined &&
+      lineClamp !== null &&
+      lineClamp !== 0;
     const isClamped = isMiddleClamped || hasLineClamp;
 
     const parsedContent =

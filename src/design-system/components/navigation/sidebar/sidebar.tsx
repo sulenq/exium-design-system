@@ -100,7 +100,7 @@ export const SidebarRoot = (props: SidebarRootProps) => {
           overflowY={"auto"}
           overflowX={"clip"}
           h={"full"}
-          bg={"bg.body"}
+          // bg={"bg.body"}
           borderRight={restProps.borderRight ?? "1px solid"}
           borderColor={restProps.borderColor ?? "border.subtle"}
           align={"start"}

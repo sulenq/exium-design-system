@@ -16,7 +16,7 @@ export const ThemeAmbienceOverlay = () => {
       w={"full"}
       h={"500px"}
       pointerEvents={"none"}
-      opacity={ambienceColor ? 0.12 : 0}
+      opacity={ambienceColor ? 0.05 : 0}
       bgGradient={"to-t"}
       gradientFrom={`${colorPalette}.solid`}
       gradientTo={"transparent 90%"}

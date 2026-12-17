@@ -4,7 +4,79 @@
 
 import { CloseButton } from "@/design-system/components/button/close-button/close-button";
 import type { ImageViewerProps } from "@/design-system/components/media/image-viewer/image-viewer.type";
+import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
+import { Dialog } from "@/design-system/components/overlay/dialog/dialog";
+import { t } from "@/shared/libs/i18n";
 import { useEffect, useRef, useState } from "react";
+
+export const ImageViewer = (props: ImageViewerProps) => {
+  // Props
+  const {
+    modalKey,
+    src,
+    alt = "",
+    title,
+    opened: controlledOpened,
+    open: controlledOpen,
+    close: controlledClose,
+    children,
+  } = props;
+
+  // Hooks
+  const disclosure = usePopDisclosure({ modalKey });
+  const isOpen = controlledOpened ?? disclosure.isOpen;
+  const onOpen = controlledOpen ?? disclosure.open;
+  const onClose = controlledClose ?? disclosure.close;
+
+  return (
+    <Dialog.Root
+      modalKey={modalKey}
+      opened={isOpen}
+      open={onOpen}
+      close={onClose}
+      size={"full"}
+    >
+      {children && <Dialog.Trigger asChild>{children}</Dialog.Trigger>}
+
+      <Dialog.Content
+        bg={"transparent"}
+        shadow={"none"}
+        p={0}
+        rounded={0}
+        h={"full"}
+        overflow={"hidden"}
+        pos={"relative"}
+        onClick={onClose}
+      >
+        <CloseButton
+          pos={"fixed"}
+          top={3}
+          right={3}
+          size={"xs"}
+          rounded={"full"}
+          zIndex={"popover"}
+          // colorPalette={"light"}
+          variant={"glass"}
+          aria-label={t["common.close"]()}
+          onClick={onClose}
+        />
+
+        {title && <Dialog.Header color={"white"}>{title}</Dialog.Header>}
+
+        <Dialog.Body
+          p={0}
+          display={"flex"}
+          alignItems={"center"}
+          justifyContent={"center"}
+          overflow={"hidden"}
+          h={"full"}
+        >
+          {src && <PinchZoomImage src={src} alt={alt} />}
+        </Dialog.Body>
+      </Dialog.Content>
+    </Dialog.Root>
+  );
+};
 
 const PinchZoomImage = ({ src, alt }: { src: string; alt?: string }) => {
   const [scale, setScale] = useState(1);
@@ -131,77 +203,5 @@ const PinchZoomImage = ({ src, alt }: { src: string; alt?: string }) => {
             : "none",
       }}
     />
-  );
-};
-import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
-import { Dialog } from "@/design-system/components/overlay/dialog/dialog";
-import { t } from "@/shared/libs/i18n";
-
-export const ImageViewer = (props: ImageViewerProps) => {
-  // Props
-  const {
-    modalKey,
-    src,
-    alt = "",
-    title,
-    opened: controlledOpened,
-    open: controlledOpen,
-    close: controlledClose,
-    children,
-  } = props;
-
-  // Hooks
-  const disclosure = usePopDisclosure({ modalKey });
-  const isOpen = controlledOpened ?? disclosure.isOpen;
-  const onOpen = controlledOpen ?? disclosure.open;
-  const onClose = controlledClose ?? disclosure.close;
-
-  return (
-    <Dialog.Root
-      modalKey={modalKey}
-      opened={isOpen}
-      open={onOpen}
-      close={onClose}
-      size={"full"}
-    >
-      {children && <Dialog.Trigger asChild>{children}</Dialog.Trigger>}
-
-      <Dialog.Content
-        bg={"transparent"}
-        shadow={"none"}
-        p={0}
-        rounded={0}
-        h={"full"}
-        overflow={"hidden"}
-        pos={"relative"}
-        onClick={onClose}
-      >
-        <CloseButton
-          pos={"fixed"}
-          top={3}
-          right={3}
-          size={"xs"}
-          rounded={"full"}
-          zIndex={"popover"}
-          // colorPalette={"light"}
-          variant={"glass"}
-          aria-label={t["common.close"]()}
-          onClick={onClose}
-        />
-
-        {title && <Dialog.Header color={"white"}>{title}</Dialog.Header>}
-
-        <Dialog.Body
-          p={0}
-          display={"flex"}
-          alignItems={"center"}
-          justifyContent={"center"}
-          overflow={"hidden"}
-          h={"full"}
-        >
-          {src && <PinchZoomImage src={src} alt={alt} />}
-        </Dialog.Body>
-      </Dialog.Content>
-    </Dialog.Root>
   );
 };

@@ -189,7 +189,7 @@ export const ToastItem = memo(function ToastItem(
                 fontWeight={"medium"}
                 lineClamp={
                   (stackExpanded && !toastData.description) || toastItemExpanded
-                    ? 0
+                    ? undefined
                     : 1
                 }
                 w={

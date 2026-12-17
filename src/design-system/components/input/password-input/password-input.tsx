@@ -251,25 +251,6 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
   },
 );
 
-const VisibilityTrigger = forwardRef<HTMLButtonElement, ButtonProps>(
-  function VisibilityTrigger(props, ref) {
-    return (
-      <IconButton
-        tabIndex={-1}
-        ref={ref}
-        size={"xs"}
-        variant={"filledIcon"}
-        aspectRatio={"square"}
-        mr={-2}
-        position={"relative"}
-        zIndex={10}
-        aria-label={t["common.toggle_password_visibility"]()}
-        {...props}
-      />
-    );
-  },
-);
-
 export const PasswordStrengthMeter = forwardRef<
   HTMLDivElement,
   PasswordStrengthMeterProps
@@ -302,6 +283,25 @@ export const PasswordStrengthMeter = forwardRef<
     </VStack>
   );
 });
+
+const VisibilityTrigger = forwardRef<HTMLButtonElement, ButtonProps>(
+  function VisibilityTrigger(props, ref) {
+    return (
+      <IconButton
+        tabIndex={-1}
+        ref={ref}
+        size={"xs"}
+        variant={"filledIcon"}
+        aspectRatio={"square"}
+        mr={-2}
+        position={"relative"}
+        zIndex={10}
+        aria-label={t["common.toggle_password_visibility"]()}
+        {...props}
+      />
+    );
+  },
+);
 
 function getColorPalette(percent: number) {
   switch (true) {

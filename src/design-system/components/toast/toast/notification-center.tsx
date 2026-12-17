@@ -12,6 +12,45 @@ import { VStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { isEmptyArray } from "@/shared/utils/data/array";
 import { t } from "@/shared/libs/i18n";
 
+export const NotificationCenter = () => {
+  const { groups, deleteOne, deleteMany, markAllRead } = useToastHistory();
+  const { maxVisiblePerGroup } = getToastConfig();
+
+  if (isEmptyArray(groups)) {
+    return (
+      <P fontSize={"sm"} color={"fg.muted"}>
+        {"No notifications yet"}
+      </P>
+    );
+  }
+
+  return (
+    <Box display={"flex"} flexDirection={"column"} gap={4}>
+      <Box display={"flex"} justifyContent={"flex-end"}>
+        <Button size={"2xs"} variant={"ghost"} onClick={markAllRead}>
+          {"Mark all as read"}
+        </Button>
+      </Box>
+
+      {groups.map(({ group, entries }) => (
+        <ToastStack
+          key={group}
+          groupLabel={group}
+          items={entries}
+          getId={(entry) => entry.historyEntryId}
+          maxVisible={maxVisiblePerGroup}
+          renderItem={(entry) => (
+            <ToastHistoryItem entry={entry.item} onDelete={deleteOne} />
+          )}
+          onCloseAll={() =>
+            deleteMany(entries.map((entry) => entry.historyEntryId))
+          }
+        />
+      ))}
+    </Box>
+  );
+};
+
 const ToastHistoryItem = ({
   entry,
   onDelete,
@@ -59,43 +98,4 @@ const ToastHistoryItem = ({
       </Box>
     </Box>
   );
-}
-
-export const NotificationCenter = () => {
-  const { groups, deleteOne, deleteMany, markAllRead } = useToastHistory();
-  const { maxVisiblePerGroup } = getToastConfig();
-
-  if (isEmptyArray(groups)) {
-    return (
-      <P fontSize={"sm"} color={"fg.muted"}>
-        {"No notifications yet"}
-      </P>
-    );
-  }
-
-  return (
-    <Box display={"flex"} flexDirection={"column"} gap={4}>
-      <Box display={"flex"} justifyContent={"flex-end"}>
-        <Button size={"2xs"} variant={"ghost"} onClick={markAllRead}>
-          {"Mark all as read"}
-        </Button>
-      </Box>
-
-      {groups.map(({ group, entries }) => (
-        <ToastStack
-          key={group}
-          groupLabel={group}
-          items={entries}
-          getId={(entry) => entry.historyEntryId}
-          maxVisible={maxVisiblePerGroup}
-          renderItem={(entry) => (
-            <ToastHistoryItem entry={entry.item} onDelete={deleteOne} />
-          )}
-          onCloseAll={() =>
-            deleteMany(entries.map((entry) => entry.historyEntryId))
-          }
-        />
-      ))}
-    </Box>
-  );
-}
+};

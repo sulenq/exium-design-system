@@ -351,12 +351,11 @@ export const ScrollButton = (props: ScrollButtonProps) => {
   return (
     <IconButton
       size={"xs"}
-      variant={"frosted"}
+      variant={"glass"}
       rounded={"full"}
       aria-label={`Scroll ${direction}`}
       border={"1px solid"}
       borderColor={"border.subtle"}
-      shadow={"sm"}
       {...restProps}
     >
       <AppIcon icon={IconComponent} />

@@ -126,6 +126,64 @@ export const ResetPasswordModal = (props: ResetPasswordModalProps) => {
   );
 };
 
+export const ResetMethodRadioItem = (props: ResetMethodRadioItemProps) => {
+  const {
+    isSelected,
+    onSelect,
+    title,
+    description,
+    badge,
+    icon,
+    colorPalette = "blue",
+  } = props;
+
+  // Stores
+  const radii = useThemeStore((s) => s.theme.radii);
+
+  return (
+    <Box
+      onClick={onSelect}
+      p={4}
+      borderWidth={"1px"}
+      borderColor={isSelected ? `${colorPalette}.solid` : "border.subtle"}
+      rounded={radii.component}
+      transition={"all 0.15s ease"}
+      cursor={"pointer"}
+      textAlign={"start"}
+      _hover={{ borderColor: `${colorPalette}.fg` }}
+    >
+      <HStack justify={"space-between"} align={"center"} gap={4} w={"full"}>
+        <HStack gap={3} align={"start"}>
+          <AppIcon
+            icon={icon}
+            size={"sm"}
+            color={`${colorPalette}.fg`}
+            mt={1}
+          />
+
+          <VStack align={"start"} gap={1}>
+            <HStack gap={2} align={"center"}>
+              <P fontWeight={"semibold"}>{title}</P>
+
+              {badge && (
+                <Badge size={"sm"} colorPalette={colorPalette}>
+                  {badge}
+                </Badge>
+              )}
+            </HStack>
+
+            <P fontSize={"sm"} color={"fg.muted"}>
+              {description}
+            </P>
+          </VStack>
+        </HStack>
+
+        <RadioIndicator checked={isSelected} />
+      </HStack>
+    </Box>
+  );
+};
+
 const ResetPasswordModalContent = (props: ResetPasswordModalContentProps) => {
   const { modalKey, isOpen, open, close, defaultEmail } = props;
 
@@ -266,64 +324,6 @@ const ResetPasswordMethodSelector = ({
         <AppIcon icon={ArrowRightIcon} />
       </Button>
     </VStack>
-  );
-};
-
-export const ResetMethodRadioItem = (props: ResetMethodRadioItemProps) => {
-  const {
-    isSelected,
-    onSelect,
-    title,
-    description,
-    badge,
-    icon,
-    colorPalette = "blue",
-  } = props;
-
-  // Stores
-  const radii = useThemeStore((s) => s.theme.radii);
-
-  return (
-    <Box
-      onClick={onSelect}
-      p={4}
-      borderWidth={"1px"}
-      borderColor={isSelected ? `${colorPalette}.solid` : "border.subtle"}
-      rounded={radii.component}
-      transition={"all 0.15s ease"}
-      cursor={"pointer"}
-      textAlign={"start"}
-      _hover={{ borderColor: `${colorPalette}.fg` }}
-    >
-      <HStack justify={"space-between"} align={"center"} gap={4} w={"full"}>
-        <HStack gap={3} align={"start"}>
-          <AppIcon
-            icon={icon}
-            size={"sm"}
-            color={`${colorPalette}.fg`}
-            mt={1}
-          />
-
-          <VStack align={"start"} gap={1}>
-            <HStack gap={2} align={"center"}>
-              <P fontWeight={"semibold"}>{title}</P>
-
-              {badge && (
-                <Badge size={"sm"} colorPalette={colorPalette}>
-                  {badge}
-                </Badge>
-              )}
-            </HStack>
-
-            <P fontSize={"sm"} color={"fg.muted"}>
-              {description}
-            </P>
-          </VStack>
-        </HStack>
-
-        <RadioIndicator checked={isSelected} />
-      </HStack>
-    </Box>
   );
 };
 

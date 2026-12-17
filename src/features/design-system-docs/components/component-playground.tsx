@@ -32,15 +32,6 @@ import {
 import { useState } from "react";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 
-const SpecPlayground = (props: {
-  render: NonNullable<ComponentDocSpec["renderPlayground"]>;
-  propsState: Record<string, unknown>;
-  onPropChange: (key: string, value: unknown) => void;
-}) => {
-  const { render, propsState, onPropChange } = props;
-  return <>{render(propsState, onPropChange)}</>;
-};
-
 export const ComponentPlayground = ({ spec }: { spec: ComponentDocSpec }) => {
   // Stores
   const radii = useThemeStore((s) => s.theme.radii);
@@ -602,4 +593,13 @@ export const ComponentPlayground = ({ spec }: { spec: ComponentDocSpec }) => {
       </Tabs.Root>
     </VStack>
   );
+};
+
+const SpecPlayground = (props: {
+  render: NonNullable<ComponentDocSpec["renderPlayground"]>;
+  propsState: Record<string, unknown>;
+  onPropChange: (key: string, value: unknown) => void;
+}) => {
+  const { render, propsState, onPropChange } = props;
+  return <>{render(propsState, onPropChange)}</>;
 };

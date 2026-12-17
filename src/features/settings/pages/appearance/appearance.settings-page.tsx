@@ -37,7 +37,22 @@ import type {
   AppearanceSettingsPageProps,
 } from "@/features/settings/types/settings.type";
 import { Grid } from "@/design-system/components/layout/grid/grid";
+import { t } from "@/shared/libs/i18n";
 import { startTransition, useState } from "react";
+
+export const AppearanceSettingsPage = (props: AppearanceSettingsPageProps) => {
+  // Props
+  const { ...restProps } = props;
+
+  return (
+    <VStack gap={6} w={"full"} pb={6} {...restProps}>
+      <ColorModeSection />
+      <AccentColorSection />
+      <RoundedSection />
+      <ConstrainedContainerSection />
+    </VStack>
+  );
+};
 
 const PreviewBar = (props: BoxProps) => {
   return (
@@ -104,7 +119,7 @@ const ColorModeSection = () => {
   return (
     <Container.Root gap={2} w={"full"}>
       <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.muted"}>
-        {"Mode Warna"}
+        {t["settings.appearance.color_mode.title"]()}
       </P>
 
       <Container.Body p={0}>
@@ -122,8 +137,12 @@ const ColorModeSection = () => {
             onClick={() => setColorMode("light")}
           >
             <DisplaySkeleton colorMode={"light"} />
+
             <VStack align={"center"} gap={2}>
-              <P textAlign={"center"}>{"Light Mode"}</P>
+              <P textAlign={"center"}>
+                {t["settings.appearance.color_mode.light"]()}
+              </P>
+
               <RadioIndicator checked={colorMode === "light"} />
             </VStack>
           </VStack>
@@ -141,8 +160,12 @@ const ColorModeSection = () => {
             onClick={() => setColorMode("dark")}
           >
             <DisplaySkeleton colorMode={"dark"} />
+
             <VStack align={"center"} gap={2}>
-              <P textAlign={"center"}>{"Dark Mode"}</P>
+              <P textAlign={"center"}>
+                {t["settings.appearance.color_mode.dark"]()}
+              </P>
+
               <RadioIndicator checked={colorMode === "dark"} />
             </VStack>
           </VStack>
@@ -158,9 +181,11 @@ const ColorModeSection = () => {
           w={"full"}
         >
           <VStack gap={1}>
-            <P fontWeight={"medium"}>{"Adaptive Dark Mode"}</P>
+            <P fontWeight={"medium"}>
+              {t["settings.appearance.color_mode.adaptive_title"]()}
+            </P>
             <P fontSize={"sm"} color={"fg.subtle"}>
-              {"Aktifkan mode gelap otomatis pada pukul 18:00 - 06:00."}
+              {t["settings.appearance.color_mode.adaptive_description"]()}
             </P>
           </VStack>
 
@@ -180,9 +205,11 @@ const ColorModeSection = () => {
           w={"full"}
         >
           <VStack gap={1}>
-            <P fontWeight={"medium"}>{"Reset Mode Warna"}</P>
+            <P fontWeight={"medium"}>
+              {t["settings.appearance.color_mode.reset_title"]()}
+            </P>
             <P fontSize={"sm"} color={"fg.subtle"}>
-              {"Kembalikan mode warna mengikuti pengaturan sistem."}
+              {t["settings.appearance.color_mode.reset_description"]()}
             </P>
           </VStack>
 
@@ -196,10 +223,10 @@ const ColorModeSection = () => {
                 ? "dark"
                 : "light";
               setColorMode(systemMode);
-              toast.info("Mode warna dikembalikan ke pengaturan sistem.");
+              toast.info(t["settings.appearance.color_mode.reset_toast"]());
             }}
           >
-            {"Reset"}
+            {t["action.reset"]()}
           </Button>
         </HStack>
       </Container.Body>
@@ -226,12 +253,12 @@ const AccentColorSection = () => {
   return (
     <Container.Root gap={2} w={"full"}>
       <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.muted"}>
-        {"Warna Aksen"}
+        {t["settings.appearance.accent_color.title"]()}
       </P>
 
       <Container.Body p={0}>
         <VStack w={"full"}>
-          <HScrollContainer w={"full"}>
+          <HScrollContainer showScrollButtons w={"full"}>
             <Box w={"max"} p={4}>
               <HStack rounded={radii.component} overflow={"clip"}>
                 {COLOR_PALETTES_LIST.map((color, index) => {
@@ -280,9 +307,7 @@ const AccentColorSection = () => {
 
           <Box px={4} pb={4}>
             <P fontSize={"sm"} color={"fg.subtle"}>
-              {
-                "Pilih warna aksen utama untuk tombol, fokus, dan indikator aktif."
-              }
+              {t["settings.appearance.accent_color.description"]()}
             </P>
           </Box>
         </VStack>
@@ -297,9 +322,11 @@ const AccentColorSection = () => {
           w={"full"}
         >
           <VStack gap={1}>
-            <P fontWeight={"medium"}>{"Ambience Color"}</P>
+            <P fontWeight={"medium"}>
+              {t["settings.appearance.accent_color.ambience_title"]()}
+            </P>
             <P fontSize={"sm"} color={"fg.subtle"}>
-              {"Tambahkan nuansa warna aksen halus pada permukaan kontainer."}
+              {t["settings.appearance.accent_color.ambience_description"]()}
             </P>
           </VStack>
 
@@ -326,7 +353,7 @@ const RoundedSection = () => {
   return (
     <Container.Root gap={2} w={"full"}>
       <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.muted"}>
-        {"Sudut Membulat (Border Radius)"}
+        {t["settings.appearance.rounded.title"]()}
       </P>
 
       <Container.Body p={2}>
@@ -432,7 +459,7 @@ const ConstrainedContainerSection = () => {
   return (
     <Container.Root gap={2} w={"full"}>
       <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.muted"}>
-        {"Constrained Container"}
+        {t["settings.appearance.constrained_container.title"]()}
       </P>
 
       <Container.Body p={0}>
@@ -444,9 +471,13 @@ const ConstrainedContainerSection = () => {
           w={"full"}
         >
           <VStack gap={1}>
-            <P fontWeight={"medium"}>{"Lebar Maksimum Kontainer (px)"}</P>
+            <P fontWeight={"medium"}>
+              {t["settings.appearance.constrained_container.max_w_title"]()}
+            </P>
             <P fontSize={"sm"} color={"fg.subtle"}>
-              {"Atur batas lebar maksimum area konten utama."}
+              {t[
+                "settings.appearance.constrained_container.max_w_description"
+              ]()}
             </P>
           </VStack>
 
@@ -475,31 +506,23 @@ const ConstrainedContainerSection = () => {
           w={"full"}
         >
           <VStack gap={1}>
-            <P fontWeight={"medium"}>{"Reset Ukuran Kontainer"}</P>
+            <P fontWeight={"medium"}>
+              {t["settings.appearance.constrained_container.reset_title"]()}
+            </P>
             <P fontSize={"sm"} color={"fg.subtle"}>
-              {`Kembalikan ke default (${DEFAULT_LAYOUT_CONFIG.maxW}).`}
+              {t["settings.appearance.constrained_container.reset_description"](
+                {
+                  maxW: DEFAULT_LAYOUT_CONFIG.maxW,
+                },
+              )}
             </P>
           </VStack>
 
           <Button variant={"outline"} w={"fit"} onClick={resetLayout}>
-            {"Reset"}
+            {t["action.reset"]()}
           </Button>
         </HStack>
       </Container.Body>
     </Container.Root>
-  );
-};
-
-export const AppearanceSettingsPage = (props: AppearanceSettingsPageProps) => {
-  // Props
-  const { ...restProps } = props;
-
-  return (
-    <VStack gap={6} w={"full"} pb={6} {...restProps}>
-      <ColorModeSection />
-      <AccentColorSection />
-      <RoundedSection />
-      <ConstrainedContainerSection />
-    </VStack>
   );
 };

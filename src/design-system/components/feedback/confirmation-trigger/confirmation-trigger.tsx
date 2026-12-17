@@ -34,6 +34,124 @@ import {
   type PointerEvent,
 } from "react";
 
+export const ConfirmationTrigger = (props: ConfirmationTriggerProps) => {
+  // Props
+  const {
+    children,
+    title,
+    desc,
+    description,
+    confirmLabel,
+    colorPalette,
+    icon,
+    modalKey,
+    onConfirm,
+    onCancel,
+  } = props;
+
+  // Stores
+  const themeColorPalette = useThemeStore((s) => s.theme.colorPalette);
+
+  // Hooks (Modal)
+  const popModal = usePopDisclosure({
+    modalKey,
+  });
+
+  // Resolved Values
+  const resolvedColorPalette = colorPalette ?? themeColorPalette;
+  const resolvedTitle = title ?? t["action.confirm"]?.() ?? "Konfirmasi";
+  const resolvedDesc =
+    description ??
+    desc ??
+    t["confirm.default_description"]?.() ??
+    "Tindakan ini akan diproses pada sistem.";
+
+  // Handlers
+  const handleCancel = () => {
+    popModal.close();
+    void Promise.resolve(onCancel?.()).catch(console.error);
+  };
+
+  const handleConfirm = () => {
+    setTimeout(() => {
+      popModal.close();
+      void Promise.resolve(onConfirm?.()).catch(console.error);
+    }, 220);
+  };
+
+  return (
+    <>
+      <Modal.Root
+        modalKey={popModal.modalKey}
+        opened={popModal.isOpen}
+        open={popModal.open}
+        close={handleCancel}
+      >
+        <Modal.Trigger>{children}</Modal.Trigger>
+
+        <Modal.Content>
+          <Modal.CloseButton zIndex={2} />
+
+          <Modal.Body pt={8} pb={6}>
+            <VStack align={"center"} gap={4}>
+              <Circle
+                pos={"relative"}
+                size={"76px"}
+                bg={`${resolvedColorPalette}.muted/40`}
+                color={`${resolvedColorPalette}.fg`}
+                mb={4}
+              >
+                <AbsoluteCenter>
+                  <Circle size={"52px"} bg={`${resolvedColorPalette}.muted`} />
+                </AbsoluteCenter>
+
+                {icon ? (
+                  isValidElement(icon) ? (
+                    icon
+                  ) : (
+                    <AppIcon
+                      icon={icon as ComponentType}
+                      size={"lg"}
+                      zIndex={2}
+                    />
+                  )
+                ) : (
+                  <AppIcon icon={AlertTriangleIcon} size={"lg"} zIndex={2} />
+                )}
+              </Circle>
+
+              <Heading size={"md"} fontWeight={"semibold"} textAlign={"center"}>
+                {resolvedTitle}
+              </Heading>
+
+              <P
+                fontSize={"sm"}
+                color={"fg.muted"}
+                textAlign={"center"}
+                maxW={"260px"}
+              >
+                {resolvedDesc}
+              </P>
+            </VStack>
+          </Modal.Body>
+
+          <Modal.Footer>
+            <SlideToConfirm
+              label={
+                confirmLabel
+                  ? `Geser untuk ${confirmLabel}`
+                  : "Geser untuk konfirmasi"
+              }
+              colorPalette={resolvedColorPalette}
+              onConfirm={handleConfirm}
+            />
+          </Modal.Footer>
+        </Modal.Content>
+      </Modal.Root>
+    </>
+  );
+};
+
 const SlideToConfirm = (props: SlideToConfirmProps) => {
   // Props
   const { label, colorPalette, onConfirm } = props;
@@ -190,124 +308,6 @@ const SlideToConfirm = (props: SlideToConfirmProps) => {
         </Box>
       </Box>
     </HStack>
-  );
-};
-
-export const ConfirmationTrigger = (props: ConfirmationTriggerProps) => {
-  // Props
-  const {
-    children,
-    title,
-    desc,
-    description,
-    confirmLabel,
-    colorPalette,
-    icon,
-    modalKey,
-    onConfirm,
-    onCancel,
-  } = props;
-
-  // Stores
-  const themeColorPalette = useThemeStore((s) => s.theme.colorPalette);
-
-  // Hooks (Modal)
-  const popModal = usePopDisclosure({
-    modalKey,
-  });
-
-  // Resolved Values
-  const resolvedColorPalette = colorPalette ?? themeColorPalette;
-  const resolvedTitle = title ?? t["action.confirm"]?.() ?? "Konfirmasi";
-  const resolvedDesc =
-    description ??
-    desc ??
-    t["confirm.default_description"]?.() ??
-    "Tindakan ini akan diproses pada sistem.";
-
-  // Handlers
-  const handleCancel = () => {
-    popModal.close();
-    void Promise.resolve(onCancel?.()).catch(console.error);
-  };
-
-  const handleConfirm = () => {
-    setTimeout(() => {
-      popModal.close();
-      void Promise.resolve(onConfirm?.()).catch(console.error);
-    }, 220);
-  };
-
-  return (
-    <>
-      <Modal.Root
-        modalKey={popModal.modalKey}
-        opened={popModal.isOpen}
-        open={popModal.open}
-        close={handleCancel}
-      >
-        <Modal.Trigger>{children}</Modal.Trigger>
-
-        <Modal.Content>
-          <Modal.CloseButton zIndex={2} />
-
-          <Modal.Body pt={8} pb={6}>
-            <VStack align={"center"} gap={4}>
-              <Circle
-                pos={"relative"}
-                size={"76px"}
-                bg={`${resolvedColorPalette}.muted/40`}
-                color={`${resolvedColorPalette}.fg`}
-                mb={4}
-              >
-                <AbsoluteCenter>
-                  <Circle size={"52px"} bg={`${resolvedColorPalette}.muted`} />
-                </AbsoluteCenter>
-
-                {icon ? (
-                  isValidElement(icon) ? (
-                    icon
-                  ) : (
-                    <AppIcon
-                      icon={icon as ComponentType}
-                      size={"lg"}
-                      zIndex={2}
-                    />
-                  )
-                ) : (
-                  <AppIcon icon={AlertTriangleIcon} size={"lg"} zIndex={2} />
-                )}
-              </Circle>
-
-              <Heading size={"md"} fontWeight={"semibold"} textAlign={"center"}>
-                {resolvedTitle}
-              </Heading>
-
-              <P
-                fontSize={"sm"}
-                color={"fg.muted"}
-                textAlign={"center"}
-                maxW={"260px"}
-              >
-                {resolvedDesc}
-              </P>
-            </VStack>
-          </Modal.Body>
-
-          <Modal.Footer>
-            <SlideToConfirm
-              label={
-                confirmLabel
-                  ? `Geser untuk ${confirmLabel}`
-                  : "Geser untuk konfirmasi"
-              }
-              colorPalette={resolvedColorPalette}
-              onConfirm={handleConfirm}
-            />
-          </Modal.Footer>
-        </Modal.Content>
-      </Modal.Root>
-    </>
   );
 };
 

@@ -69,6 +69,7 @@
     "clear": "Bersihkan",
     "clear_all": "Bersihkan semua",
     "reset": "Atur Ulang",
+    "save": "Simpan",
     "search": "Cari...",
     "retry": "Coba lagi",
     "select": "Pilih",
@@ -179,7 +180,43 @@
     },
     "profile": {
       "title": "Profil",
-      "description": "Kelola informasi pribadi dan detail profil Anda."
+      "description": "Kelola informasi pribadi dan detail profil Anda.",
+      "name_required": "Nama wajib diisi.",
+      "save_success": "Profil \"{name}\" berhasil disimpan.",
+      "personal_info": {
+        "title": "Informasi Pribadi"
+      },
+      "avatar": {
+        "label": "Avatar",
+        "upload": "Unggah Avatar",
+        "helper": "Format PNG atau JPG, maksimal 2 MB."
+      },
+      "name": {
+        "label": "Nama Lengkap",
+        "placeholder": "Masukkan nama lengkap"
+      },
+      "email": {
+        "label": "Email"
+      },
+      "change_password": "Ubah Password",
+      "auth_log": {
+        "title": "Riwayat Autentikasi",
+        "search_placeholder": "Cari IP atau perangkat...",
+        "empty": "Tidak ada riwayat autentikasi.",
+        "sign_in": "Masuk",
+        "sign_out": "Keluar"
+      },
+      "activity_log": {
+        "title": "Log Aktivitas",
+        "search_placeholder": "Cari aktivitas...",
+        "empty": "Tidak ada aktivitas ditemukan.",
+        "sample_1_action": "Memperbarui pengaturan tampilan",
+        "sample_1_description": "Mengubah warna aksen tema dan sudut membulat kontainer.",
+        "sample_2_action": "Menyimpan perubahan denah lantai",
+        "sample_2_description": "Memperbarui visibilitas dinding 3D pada Floorplan Builder.",
+        "sample_3_action": "Mengubah profil pengguna",
+        "sample_3_description": "Memperbarui nama tampilan akun."
+      }
     },
     "account": {
       "title": "Akun",
@@ -189,17 +226,87 @@
       "title": "Privasi / Permission",
       "description": "Atur preferensi privasi, perizinan perangkat, dan visibilitas data Anda."
     },
+    "permission": {
+      "status": {
+        "granted": "Diizinkan",
+        "denied": "Ditolak",
+        "prompt": "Belum Diatur"
+      },
+      "camera": {
+        "title": "Kamera",
+        "description": "Izinkan akses kamera untuk pemindaian atau pengambilan foto.",
+        "test_title": "Pengujian Kamera",
+        "test_description": "Pastikan pratinjau kamera berfungsi dengan baik.",
+        "try_button": "Coba Kamera",
+        "modal_title": "Uji Coba Kamera",
+        "start_button": "Mulai Kamera",
+        "stop_button": "Hentikan Kamera",
+        "error_toast": "Gagal mengakses kamera. Pastikan izin browser aktif."
+      },
+      "mic": {
+        "title": "Mikrofon",
+        "description": "Izinkan akses mikrofon untuk input suara.",
+        "test_title": "Pengujian Mikrofon",
+        "test_description": "Pantau indikator level suara mikrofon secara langsung.",
+        "try_button": "Coba Mikrofon",
+        "modal_title": "Uji Coba Mikrofon",
+        "level_label": "Level Input Suara",
+        "start_button": "Mulai Uji Mikrofon",
+        "stop_button": "Hentikan",
+        "error_toast": "Gagal mengakses mikrofon. Pastikan izin browser aktif."
+      },
+      "location": {
+        "title": "Lokasi",
+        "description": "Izinkan akses lokasi untuk fitur peta dan geotagging.",
+        "test_title": "Pengujian Lokasi",
+        "test_description": "Uji deteksi koordinat latitude & longitude perangkat.",
+        "try_button": "Coba Lokasi",
+        "modal_title": "Uji Coba Lokasi",
+        "detect_button": "Ambil Lokasi Saat Ini",
+        "error_toast": "Gagal mengambil koordinat lokasi.",
+        "latitude": "Lintang: {value}",
+        "longitude": "Bujur: {value}"
+      }
+    },
     "notification": {
       "title": "Notifikasi",
       "description": "Atur bagaimana dan kapan Anda menerima notifikasi."
     },
     "appearance": {
       "title": "Tampilan",
-      "description": "Kustomisasi tema, tata letak, dan preferensi visual."
+      "description": "Kustomisasi tema, tata letak, dan preferensi visual.",
+      "color_mode": {
+        "title": "Mode Warna",
+        "light": "Mode Terang",
+        "dark": "Mode Gelap",
+        "adaptive_title": "Mode Gelap Adaptif",
+        "adaptive_description": "Aktifkan mode gelap otomatis pada pukul 18:00 - 06:00.",
+        "reset_title": "Reset Mode Warna",
+        "reset_description": "Kembalikan mode warna mengikuti pengaturan sistem.",
+        "reset_toast": "Mode warna dikembalikan ke pengaturan sistem."
+      },
+      "accent_color": {
+        "title": "Warna Aksen",
+        "description": "Pilih warna aksen utama untuk tombol, fokus, dan indikator aktif.",
+        "ambience_title": "Warna Ambience",
+        "ambience_description": "Tambahkan nuansa warna aksen halus pada permukaan kontainer."
+      },
+      "rounded": {
+        "title": "Sudut Membulat (Border Radius)"
+      },
+      "constrained_container": {
+        "title": "Kontainer Terbatas",
+        "max_w_title": "Lebar Maksimum Kontainer (px)",
+        "max_w_description": "Atur batas lebar maksimum area konten utama.",
+        "reset_title": "Reset Ukuran Kontainer",
+        "reset_description": "Kembalikan ke default ({maxW})."
+      }
     },
     "language": {
       "title": "Bahasa",
-      "description": "Atur bahasa pilihan Anda untuk antarmuka."
+      "description": "Atur bahasa pilihan Anda untuk antarmuka.",
+      "select_description": "Pilih bahasa tampilan yang digunakan di seluruh aplikasi.",
+      "helper": "Perubahan bahasa akan langsung diterapkan ke seluruh label dan pesan."
     },
     "datetime": {
       "title": "Tanggal & Waktu",

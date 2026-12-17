@@ -52,55 +52,6 @@ export const SnackbarContainer = (props: SnackbarContainerProps) => {
   );
 };
 
-const SnackbarButton = (props: {
-  item: SnackbarItem;
-  isActive: boolean;
-  onSelect: (key: string) => void;
-}) => {
-  // Props
-  const { item, isActive, onSelect } = props;
-
-  // Stores
-  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
-
-  // Derived Values
-  const color = isActive ? `${colorPalette}.fg` : "fg.muted";
-
-  return (
-    <Button
-      variant={"ghost"}
-      flex={1}
-      minW={0}
-      h={"auto"}
-      minH={12}
-      px={1}
-      py={2}
-      aria-current={isActive ? "page" : undefined}
-      onClick={() => onSelect(item.key)}
-    >
-      <VStack align={"center"} gap={1} minW={0}>
-        <Box pos={"relative"}>
-          <AppIcon icon={item.icon} color={color} />
-          {item.badge !== undefined && item.badge > 0 && (
-            <CountBadge floating={true}>{item.badge}</CountBadge>
-          )}
-        </Box>
-
-        <P
-          lineClamp={1}
-          fontSize={"2xs"}
-          fontWeight={isActive ? "semibold" : "medium"}
-          color={color}
-          textAlign={"center"}
-          lineHeight={"normal"}
-        >
-          {item.label}
-        </P>
-      </VStack>
-    </Button>
-  );
-};
-
 export const Snackbar = (props: SnackbarProps) => {
   // Props
   const { items, activeKey, onSelect, endSlot, ...restProps } = props;
@@ -161,5 +112,54 @@ export const Snackbar = (props: SnackbarProps) => {
 
       {endSlot}
     </SnackbarContainer>
+  );
+};
+
+const SnackbarButton = (props: {
+  item: SnackbarItem;
+  isActive: boolean;
+  onSelect: (key: string) => void;
+}) => {
+  // Props
+  const { item, isActive, onSelect } = props;
+
+  // Stores
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
+
+  // Derived Values
+  const color = isActive ? `${colorPalette}.fg` : "fg.muted";
+
+  return (
+    <Button
+      variant={"ghost"}
+      flex={1}
+      minW={0}
+      h={"auto"}
+      minH={12}
+      px={1}
+      py={2}
+      aria-current={isActive ? "page" : undefined}
+      onClick={() => onSelect(item.key)}
+    >
+      <VStack align={"center"} gap={1} minW={0}>
+        <Box pos={"relative"}>
+          <AppIcon icon={item.icon} color={color} />
+          {item.badge !== undefined && item.badge > 0 && (
+            <CountBadge floating={true}>{item.badge}</CountBadge>
+          )}
+        </Box>
+
+        <P
+          lineClamp={1}
+          fontSize={"2xs"}
+          fontWeight={isActive ? "semibold" : "medium"}
+          color={color}
+          textAlign={"center"}
+          lineHeight={"normal"}
+        >
+          {item.label}
+        </P>
+      </VStack>
+    </Button>
   );
 };

@@ -69,6 +69,7 @@
     "clear": "Clear",
     "clear_all": "Clear all",
     "reset": "Reset",
+    "save": "Save",
     "search": "Search...",
     "retry": "Retry",
     "select": "Select",
@@ -179,7 +180,43 @@
     },
     "profile": {
       "title": "Profile",
-      "description": "Manage your personal information and profile details."
+      "description": "Manage your personal information and profile details.",
+      "name_required": "Name is required.",
+      "save_success": "Profile \"{name}\" saved successfully.",
+      "personal_info": {
+        "title": "Personal Information"
+      },
+      "avatar": {
+        "label": "Avatar",
+        "upload": "Upload Avatar",
+        "helper": "PNG or JPG format, max 2 MB."
+      },
+      "name": {
+        "label": "Full Name",
+        "placeholder": "Enter full name"
+      },
+      "email": {
+        "label": "Email"
+      },
+      "change_password": "Change Password",
+      "auth_log": {
+        "title": "Authentication History",
+        "search_placeholder": "Search IP or device...",
+        "empty": "No authentication history.",
+        "sign_in": "Sign in",
+        "sign_out": "Sign out"
+      },
+      "activity_log": {
+        "title": "Activity Log",
+        "search_placeholder": "Search activities...",
+        "empty": "No activities found.",
+        "sample_1_action": "Updated appearance settings",
+        "sample_1_description": "Changed theme accent color and container border radius.",
+        "sample_2_action": "Saved floorplan changes",
+        "sample_2_description": "Updated 3D wall visibility in Floorplan Builder.",
+        "sample_3_action": "Updated user profile",
+        "sample_3_description": "Updated account display name."
+      }
     },
     "account": {
       "title": "Account",
@@ -189,17 +226,87 @@
       "title": "Privacy / Permission",
       "description": "Control your privacy preferences, device permissions, and data visibility."
     },
+    "permission": {
+      "status": {
+        "granted": "Allowed",
+        "denied": "Denied",
+        "prompt": "Not Set"
+      },
+      "camera": {
+        "title": "Camera",
+        "description": "Allow camera access for scanning or taking photos.",
+        "test_title": "Camera Test",
+        "test_description": "Make sure the camera preview works properly.",
+        "try_button": "Try Camera",
+        "modal_title": "Camera Test",
+        "start_button": "Start Camera",
+        "stop_button": "Stop Camera",
+        "error_toast": "Failed to access camera. Make sure browser permission is enabled."
+      },
+      "mic": {
+        "title": "Microphone",
+        "description": "Allow microphone access for audio input.",
+        "test_title": "Microphone Test",
+        "test_description": "Monitor the live microphone audio level indicator.",
+        "try_button": "Try Microphone",
+        "modal_title": "Microphone Test",
+        "level_label": "Audio Input Level",
+        "start_button": "Start Microphone Test",
+        "stop_button": "Stop",
+        "error_toast": "Failed to access microphone. Make sure browser permission is enabled."
+      },
+      "location": {
+        "title": "Location",
+        "description": "Allow location access for map and geotagging features.",
+        "test_title": "Location Test",
+        "test_description": "Test device latitude & longitude coordinate detection.",
+        "try_button": "Try Location",
+        "modal_title": "Location Test",
+        "detect_button": "Get Current Location",
+        "error_toast": "Failed to retrieve location coordinates.",
+        "latitude": "Latitude: {value}",
+        "longitude": "Longitude: {value}"
+      }
+    },
     "notification": {
       "title": "Notifications",
       "description": "Configure how and when you receive notifications."
     },
     "appearance": {
       "title": "Appearance",
-      "description": "Customize theme, layout, and visual preferences."
+      "description": "Customize theme, layout, and visual preferences.",
+      "color_mode": {
+        "title": "Color Mode",
+        "light": "Light Mode",
+        "dark": "Dark Mode",
+        "adaptive_title": "Adaptive Dark Mode",
+        "adaptive_description": "Automatically enable dark mode from 18:00 to 06:00.",
+        "reset_title": "Reset Color Mode",
+        "reset_description": "Restore color mode to follow system settings.",
+        "reset_toast": "Color mode restored to system settings."
+      },
+      "accent_color": {
+        "title": "Accent Color",
+        "description": "Choose the primary accent color for buttons, focus rings, and active indicators.",
+        "ambience_title": "Ambience Color",
+        "ambience_description": "Add a subtle accent color nuance to container surfaces."
+      },
+      "rounded": {
+        "title": "Rounded Corners (Border Radius)"
+      },
+      "constrained_container": {
+        "title": "Constrained Container",
+        "max_w_title": "Container Max Width (px)",
+        "max_w_description": "Set the maximum width limit of the main content area.",
+        "reset_title": "Reset Container Size",
+        "reset_description": "Restore to default ({maxW})."
+      }
     },
     "language": {
       "title": "Language",
-      "description": "Set your preferred language for the interface."
+      "description": "Set your preferred language for the interface.",
+      "select_description": "Choose the display language used across the application.",
+      "helper": "Language changes are applied immediately to all labels and messages."
     },
     "datetime": {
       "title": "Date & Time",

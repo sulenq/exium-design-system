@@ -137,6 +137,274 @@ function useDatePickerState(props: DatePickerProps) {
 }
 
 // -------------------------------------------------------------------------------------
+// DatePicker (public)
+// -------------------------------------------------------------------------------------
+
+export const DatePicker = memo(function DatePicker(props: DatePickerProps) {
+  // Props
+  const {
+    value,
+    defaultValue,
+    onValueChange,
+    min,
+    max,
+    disabledDates,
+    availableDates,
+    timezone,
+    disabled,
+    locale: localeProp,
+    inputFormat: _inputFormat,
+    ...restProps
+  } = props;
+
+  // Derived Values
+  const locale = localeProp ?? getLocale();
+
+  // Hooks
+  const {
+    selectedDate,
+    viewDate,
+    datePickerMode,
+    todayDate,
+    tz,
+    bounds,
+    isDateDisabled,
+    selectDate,
+    setViewDate,
+    setDatePickerMode,
+  } = useDatePickerState({
+    value,
+    defaultValue,
+    onValueChange,
+    min,
+    max,
+    disabledDates,
+    availableDates,
+    timezone,
+  });
+
+  // Month navigation stops at the first and last month that still has a selectable date
+  const prevMonthDisabled = Boolean(
+    bounds.start &&
+      viewDate.year * 12 + viewDate.month <=
+        bounds.start.year * 12 + bounds.start.month,
+  );
+  const nextMonthDisabled = Boolean(
+    bounds.end &&
+      viewDate.year * 12 + viewDate.month >=
+        bounds.end.year * 12 + bounds.end.month,
+  );
+
+  const [yearPageStart, setYearPageStart] = useState(() =>
+    getYearPageStart(viewDate.year),
+  );
+
+  // Keep year page in sync with datePickerMode when switching
+  const [prevDatePickerMode, setPrevDatePickerMode] = useState(datePickerMode);
+  if (prevDatePickerMode !== datePickerMode) {
+    setPrevDatePickerMode(datePickerMode);
+    if (datePickerMode === "year") {
+      setYearPageStart(getYearPageStart(viewDate.year));
+    }
+  }
+
+  // Navigation helpers
+  function prevMonth() {
+    setViewDate((v) =>
+      v.month === 1
+        ? v.set({ year: v.year - 1, month: 12 })
+        : v.set({ month: v.month - 1 }),
+    );
+  }
+  function nextMonth() {
+    setViewDate((v) =>
+      v.month === 12
+        ? v.set({ year: v.year + 1, month: 1 })
+        : v.set({ month: v.month + 1 }),
+    );
+  }
+
+  function prevYear() {
+    setViewDate((v) => v.set({ year: v.year - 1 }));
+  }
+  function nextYear() {
+    setViewDate((v) => v.set({ year: v.year + 1 }));
+  }
+
+  function prevYearPage() {
+    setYearPageStart((p) => p - YEAR_PAGE_SIZE);
+  }
+  function nextYearPage() {
+    setYearPageStart((p) => p + YEAR_PAGE_SIZE);
+  }
+
+  function handleSelectMonth(month: number) {
+    setViewDate((v) => v.set({ month }));
+    setDatePickerMode("day");
+  }
+
+  function handleSelectYear(year: number) {
+    setViewDate((v) => v.set({ year }));
+    setDatePickerMode("month");
+  }
+
+  // function goToToday() {
+  //   setViewDate(todayDate);
+  //   setDatePickerMode("day");
+  // }
+
+  const timezoneLabel = useMemo(() => buildTimezoneLabel(tz), [tz]);
+
+  return (
+    <VStack
+      w={"full"}
+      opacity={disabled ? 0.5 : 1}
+      pointerEvents={disabled ? "none" : undefined}
+      {...restProps}
+    >
+      {/* Calendar body */}
+      <VStack gap={4} w={"full"}>
+        {datePickerMode === "day" && (
+          <DayView
+            viewDate={viewDate}
+            selectedDate={selectedDate}
+            todayDate={todayDate}
+            isDateDisabled={isDateDisabled}
+            onSelectDay={selectDate}
+            onPrevMonth={prevMonth}
+            onNextMonth={nextMonth}
+            onGoToMonthView={() => setDatePickerMode("month")}
+            onFocusDate={(date) => {
+              if (date.month !== viewDate.month || date.year !== viewDate.year) {
+                setViewDate(date.set({ day: 1 }));
+              }
+            }}
+            prevMonthDisabled={prevMonthDisabled}
+            nextMonthDisabled={nextMonthDisabled}
+            locale={locale}
+          />
+        )}
+
+        {datePickerMode === "month" && (
+          <MonthView
+            viewDate={viewDate}
+            onSelectMonth={handleSelectMonth}
+            onPrevYear={prevYear}
+            onNextYear={nextYear}
+            onGoToYearView={() => setDatePickerMode("year")}
+            locale={locale}
+          />
+        )}
+
+        {datePickerMode === "year" && (
+          <YearView
+            viewDate={viewDate}
+            onSelectYear={handleSelectYear}
+            yearPageStart={yearPageStart}
+            onPrevPage={prevYearPage}
+            onNextPage={nextYearPage}
+          />
+        )}
+
+        <HStack align={"center"} justify={"space-between"} p={1}>
+          <HStack align={"center"} gap={2} color={"fg.muted"}>
+            <AppIcon icon={GlobeIcon} size={"sm"} />
+
+            <P lineClamp={1} fontSize={"sm"}>{timezoneLabel}</P>
+          </HStack>
+
+          {/* <Button
+            size={"xs"}
+            cursor={"pointer"}
+            userSelect={"none"}
+            onClick={goToToday}
+          >
+            <P>{t["common.go_to_today"]()}</P>
+          </Button> */}
+        </HStack>
+      </VStack>
+    </VStack>
+  );
+});
+
+// -------------------------------------------------------------------------------------
+// DatePickerTrigger (public)
+// -------------------------------------------------------------------------------------
+
+export const DatePickerTrigger = memo(function DatePickerTrigger(
+  props: DatePickerTriggerProps,
+) {
+  const {
+    children,
+    modalKey: propsModalKey = "",
+    datePickerSubtitle,
+    value,
+    onValueChange,
+    min,
+    max,
+    disabledDates,
+    availableDates,
+    timezone,
+    locale,
+    inputFormat,
+    ...restProps
+  } = props;
+
+  const { modalKey, isOpen, open, close } = usePopDisclosure({
+    modalKey: propsModalKey,
+  });
+
+  if (!modalKey) return <>{children}</>;
+
+  return (
+    <Modal.Root
+      modalKey={modalKey}
+      opened={isOpen}
+      open={open}
+      close={close}
+      size={"sm"}
+    >
+      <Modal.Trigger>{children}</Modal.Trigger>
+
+      <Modal.Content>
+        <Modal.Header>
+          <VStack gap={1} mx={"auto"}>
+            <Modal.Title fontWeight={"semibold"}>{t["common.select_date"]()}</Modal.Title>
+
+            {/* TODO: make the subtitle dynamic based on props */}
+            {datePickerSubtitle && (
+              <P fontSize={"sm"} textAlign={"center"} color={"fg.muted"}>
+                {datePickerSubtitle}
+              </P>
+            )}
+          </VStack>
+
+          <Modal.CloseButton mb={"auto"} />
+        </Modal.Header>
+
+        <Modal.Body pt={0}>
+          <DatePicker
+            value={value}
+            onValueChange={(val) => {
+              onValueChange?.(val);
+              close();
+            }}
+            min={min}
+            max={max}
+            disabledDates={disabledDates}
+            availableDates={availableDates}
+            timezone={timezone}
+            locale={locale}
+            inputFormat={inputFormat}
+            {...restProps}
+          />
+        </Modal.Body>
+      </Modal.Content>
+    </Modal.Root>
+  );
+});
+
+// -------------------------------------------------------------------------------------
 // Nav Header
 // -------------------------------------------------------------------------------------
 
@@ -460,274 +728,5 @@ const YearView = memo(function YearView(props: YearViewProps) {
         })}
       </Grid>
     </VStack>
-  );
-});
-
-// -------------------------------------------------------------------------------------
-// DatePicker (public)
-// -------------------------------------------------------------------------------------
-
-export const DatePicker = memo(function DatePicker(props: DatePickerProps) {
-  // Props
-  const {
-    value,
-    defaultValue,
-    onValueChange,
-    min,
-    max,
-    disabledDates,
-    availableDates,
-    timezone,
-    disabled,
-    locale: localeProp,
-    inputFormat: _inputFormat,
-    ...restProps
-  } = props;
-
-  // Derived Values
-  const locale = localeProp ?? getLocale();
-
-  // Hooks
-  const {
-    selectedDate,
-    viewDate,
-    datePickerMode,
-    todayDate,
-    tz,
-    bounds,
-    isDateDisabled,
-    selectDate,
-    setViewDate,
-    setDatePickerMode,
-  } = useDatePickerState({
-    value,
-    defaultValue,
-    onValueChange,
-    min,
-    max,
-    disabledDates,
-    availableDates,
-    timezone,
-  });
-
-  // Month navigation stops at the first and last month that still has a selectable date
-  const prevMonthDisabled = Boolean(
-    bounds.start &&
-      viewDate.year * 12 + viewDate.month <=
-        bounds.start.year * 12 + bounds.start.month,
-  );
-  const nextMonthDisabled = Boolean(
-    bounds.end &&
-      viewDate.year * 12 + viewDate.month >=
-        bounds.end.year * 12 + bounds.end.month,
-  );
-
-  const [yearPageStart, setYearPageStart] = useState(() =>
-    getYearPageStart(viewDate.year),
-  );
-
-  // Keep year page in sync with datePickerMode when switching
-  const [prevDatePickerMode, setPrevDatePickerMode] = useState(datePickerMode);
-  if (prevDatePickerMode !== datePickerMode) {
-    setPrevDatePickerMode(datePickerMode);
-    if (datePickerMode === "year") {
-      setYearPageStart(getYearPageStart(viewDate.year));
-    }
-  }
-
-  // Navigation helpers
-  function prevMonth() {
-    setViewDate((v) =>
-      v.month === 1
-        ? v.set({ year: v.year - 1, month: 12 })
-        : v.set({ month: v.month - 1 }),
-    );
-  }
-  function nextMonth() {
-    setViewDate((v) =>
-      v.month === 12
-        ? v.set({ year: v.year + 1, month: 1 })
-        : v.set({ month: v.month + 1 }),
-    );
-  }
-
-  function prevYear() {
-    setViewDate((v) => v.set({ year: v.year - 1 }));
-  }
-  function nextYear() {
-    setViewDate((v) => v.set({ year: v.year + 1 }));
-  }
-
-  function prevYearPage() {
-    setYearPageStart((p) => p - YEAR_PAGE_SIZE);
-  }
-  function nextYearPage() {
-    setYearPageStart((p) => p + YEAR_PAGE_SIZE);
-  }
-
-  function handleSelectMonth(month: number) {
-    setViewDate((v) => v.set({ month }));
-    setDatePickerMode("day");
-  }
-
-  function handleSelectYear(year: number) {
-    setViewDate((v) => v.set({ year }));
-    setDatePickerMode("month");
-  }
-
-  // function goToToday() {
-  //   setViewDate(todayDate);
-  //   setDatePickerMode("day");
-  // }
-
-  const timezoneLabel = useMemo(() => buildTimezoneLabel(tz), [tz]);
-
-  return (
-    <VStack
-      w={"full"}
-      opacity={disabled ? 0.5 : 1}
-      pointerEvents={disabled ? "none" : undefined}
-      {...restProps}
-    >
-      {/* Calendar body */}
-      <VStack gap={4} w={"full"}>
-        {datePickerMode === "day" && (
-          <DayView
-            viewDate={viewDate}
-            selectedDate={selectedDate}
-            todayDate={todayDate}
-            isDateDisabled={isDateDisabled}
-            onSelectDay={selectDate}
-            onPrevMonth={prevMonth}
-            onNextMonth={nextMonth}
-            onGoToMonthView={() => setDatePickerMode("month")}
-            onFocusDate={(date) => {
-              if (date.month !== viewDate.month || date.year !== viewDate.year) {
-                setViewDate(date.set({ day: 1 }));
-              }
-            }}
-            prevMonthDisabled={prevMonthDisabled}
-            nextMonthDisabled={nextMonthDisabled}
-            locale={locale}
-          />
-        )}
-
-        {datePickerMode === "month" && (
-          <MonthView
-            viewDate={viewDate}
-            onSelectMonth={handleSelectMonth}
-            onPrevYear={prevYear}
-            onNextYear={nextYear}
-            onGoToYearView={() => setDatePickerMode("year")}
-            locale={locale}
-          />
-        )}
-
-        {datePickerMode === "year" && (
-          <YearView
-            viewDate={viewDate}
-            onSelectYear={handleSelectYear}
-            yearPageStart={yearPageStart}
-            onPrevPage={prevYearPage}
-            onNextPage={nextYearPage}
-          />
-        )}
-
-        <HStack align={"center"} justify={"space-between"} p={1}>
-          <HStack align={"center"} gap={2} color={"fg.muted"}>
-            <AppIcon icon={GlobeIcon} size={"sm"} />
-
-            <P lineClamp={1} fontSize={"sm"}>{timezoneLabel}</P>
-          </HStack>
-
-          {/* <Button
-            size={"xs"}
-            cursor={"pointer"}
-            userSelect={"none"}
-            onClick={goToToday}
-          >
-            <P>{t["common.go_to_today"]()}</P>
-          </Button> */}
-        </HStack>
-      </VStack>
-    </VStack>
-  );
-});
-
-// -------------------------------------------------------------------------------------
-// DatePickerTrigger (public)
-// -------------------------------------------------------------------------------------
-
-
-export const DatePickerTrigger = memo(function DatePickerTrigger(
-  props: DatePickerTriggerProps,
-) {
-  const {
-    children,
-    modalKey: propsModalKey = "",
-    datePickerSubtitle,
-    value,
-    onValueChange,
-    min,
-    max,
-    disabledDates,
-    availableDates,
-    timezone,
-    locale,
-    inputFormat,
-    ...restProps
-  } = props;
-
-  const { modalKey, isOpen, open, close } = usePopDisclosure({
-    modalKey: propsModalKey,
-  });
-
-  if (!modalKey) return <>{children}</>;
-
-  return (
-    <Modal.Root
-      modalKey={modalKey}
-      opened={isOpen}
-      open={open}
-      close={close}
-      size={"sm"}
-    >
-      <Modal.Trigger>{children}</Modal.Trigger>
-
-      <Modal.Content>
-        <Modal.Header>
-          <VStack gap={1} mx={"auto"}>
-            <Modal.Title fontWeight={"semibold"}>{t["common.select_date"]()}</Modal.Title>
-
-            {/* TODO: make the subtitle dynamic based on props */}
-            {datePickerSubtitle && (
-              <P fontSize={"sm"} textAlign={"center"} color={"fg.muted"}>
-                {datePickerSubtitle}
-              </P>
-            )}
-          </VStack>
-
-          <Modal.CloseButton mb={"auto"} />
-        </Modal.Header>
-
-        <Modal.Body pt={0}>
-          <DatePicker
-            value={value}
-            onValueChange={(val) => {
-              onValueChange?.(val);
-              close();
-            }}
-            min={min}
-            max={max}
-            disabledDates={disabledDates}
-            availableDates={availableDates}
-            timezone={timezone}
-            locale={locale}
-            inputFormat={inputFormat}
-            {...restProps}
-          />
-        </Modal.Body>
-      </Modal.Content>
-    </Modal.Root>
   );
 });
