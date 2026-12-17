@@ -224,7 +224,7 @@ const DialogContent = (props: DialogContentProps) => {
   const { portalled = true, portalRef, backdrop = true, ...restProps } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // Contexts
   const { modalKey, fullscreen, size, clickOriginAnimation } =
@@ -294,7 +294,7 @@ const DialogContent = (props: DialogContentProps) => {
           overflow={"clip"}
           pos={"relative"}
           bg={"bg.body"}
-          rounded={isFullscreen ? 0 : theme.radii.container}
+          rounded={isFullscreen ? 0 : radii.container}
           shadow={"md"}
           style={
             {

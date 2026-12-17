@@ -19,7 +19,7 @@ export const SigninShell = (props: SigninShellProps) => {
   const { intro, children } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   return (
     <PageContainer p={[2, 4, 6]} pos={"relative"}>
@@ -49,7 +49,7 @@ export const SigninShell = (props: SigninShellProps) => {
         minH={[null, null, "720px"]}
         m={"auto"}
         bg={"bg.body"}
-        rounded={theme.radii.container}
+        rounded={radii.container}
       >
         <FeaturesCarousel h={"full"} />
 

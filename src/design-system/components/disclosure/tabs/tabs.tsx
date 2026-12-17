@@ -26,7 +26,7 @@ const TabsRoot = forwardRef<HTMLDivElement, TabsRootProps>((props, ref) => {
   const { variant, children, ...restProps } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
   // Derived Values
   const contextValue = useMemo(() => ({ variant }), [variant]);
@@ -36,7 +36,7 @@ const TabsRoot = forwardRef<HTMLDivElement, TabsRootProps>((props, ref) => {
       <ChakraTabs.Root
         ref={ref}
         variant={variant}
-        colorPalette={theme.colorPalette}
+        colorPalette={colorPalette}
         {...restProps}
       >
         {children}
@@ -71,7 +71,7 @@ const TabsTrigger = forwardRef<HTMLButtonElement, TabsTriggerProps>(
     const tabsContext = useTabsContext();
 
     // Stores
-    const { theme } = useThemeStore();
+    const radii = useThemeStore((s) => s.theme.radii);
 
     // Derived Values
     const isOutlineVariant = tabsContext?.variant === "outline";
@@ -81,7 +81,7 @@ const TabsTrigger = forwardRef<HTMLButtonElement, TabsTriggerProps>(
         ref={ref}
         fontSize={"md"}
         px={isOutlineVariant ? undefined : px}
-        roundedTop={isOutlineVariant ? theme.radii.component : undefined}
+        roundedTop={isOutlineVariant ? radii.component : undefined}
         {...restProps}
       />
     );

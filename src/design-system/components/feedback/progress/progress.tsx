@@ -18,9 +18,9 @@ import { useThemeStore } from "@/design-system/stores/theme-store";
 
 export const ProgressRoot = (props: ProgressRootProps) => {
   // Stores
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
-  return <ChakraProgress.Root colorPalette={theme.colorPalette} {...props} />;
+  return <ChakraProgress.Root colorPalette={colorPalette} {...props} />;
 };
 
 export const ProgressTrack = (props: ProgressTrackProps) => {
@@ -46,10 +46,10 @@ export const Progress = {
 
 export const ProgressCircleRoot = (props: ProgressCircleRootProps) => {
   // Stores
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
   return (
-    <ChakraProgressCircle.Root colorPalette={theme.colorPalette} {...props} />
+    <ChakraProgressCircle.Root colorPalette={colorPalette} {...props} />
   );
 };
 

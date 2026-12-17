@@ -200,7 +200,8 @@ const DayView = memo(function DayView(props: DayViewProps) {
   } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // Refs
   const gridRef = useRef<HTMLDivElement>(null);
@@ -321,7 +322,7 @@ const DayView = memo(function DayView(props: DayViewProps) {
                   w={"40px"}
                   h={"40px"}
                   p={0}
-                  rounded={theme.radii.component}
+                  rounded={radii.component}
                   color={
                     dimmed && !isSelected
                       ? "fg.subtle"
@@ -350,7 +351,7 @@ const DayView = memo(function DayView(props: DayViewProps) {
                     py={1}
                     borderBottom={"2px solid"}
                     borderColor={
-                      isToday ? `${theme.colorPalette}.solid` : "transparent"
+                      isToday ? `${colorPalette}.solid` : "transparent"
                     }
                   >
                     {cell.date.day}
@@ -381,7 +382,7 @@ const MonthView = memo(function MonthView(props: MonthViewProps) {
   } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // Resolved Values
   const monthNames = useMemo(() => getMonthNames(locale, "short"), [locale]);
@@ -405,7 +406,7 @@ const MonthView = memo(function MonthView(props: MonthViewProps) {
             <Button
               key={name}
               h={"40px"}
-              rounded={theme.radii.component}
+              rounded={radii.component}
               variant={isActive ? "subtle" : "ghost"}
               onClick={() => onSelectMonth(monthNum)}
               aria-label={name}
@@ -430,7 +431,7 @@ const YearView = memo(function YearView(props: YearViewProps) {
     props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // Resolved Values
   const years = useMemo(() => buildYearPage(yearPageStart), [yearPageStart]);
@@ -448,7 +449,7 @@ const YearView = memo(function YearView(props: YearViewProps) {
             <Button
               key={y}
               variant={isActive ? "subtle" : "ghost"}
-              rounded={theme.radii.component}
+              rounded={radii.component}
               onClick={() => onSelectYear(y)}
               aria-label={String(y)}
               aria-pressed={isActive}

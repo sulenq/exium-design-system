@@ -229,7 +229,7 @@ const FileInputInner = (props: FileinputInnerProps) => {
   } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // Contexts
   const { acceptedFiles, setFiles, dragging, openFilePicker } =
@@ -354,7 +354,7 @@ const FileInputInner = (props: FileinputInnerProps) => {
               borderColor={
                 disabled ? "border.subtle" : dragging ? "fg" : "border"
               }
-              rounded={theme.radii.component}
+              rounded={radii.component}
               cursor={disabled ? "not-allowed" : "pointer"}
               pointerEvents={disabled ? "none" : undefined}
               boxSizing={"border-box"}
@@ -451,7 +451,7 @@ const FileInputInner = (props: FileinputInnerProps) => {
           p={4}
           border={"1px dashed"}
           borderColor={"border.muted"}
-          rounded={theme.radii.component}
+          rounded={radii.component}
           bg={"bg.subtle"}
         >
           <P fontSize={"sm"} color={"fg.subtle"} textAlign={"center"}>
@@ -542,7 +542,7 @@ const FileItem = (props: FileItemProps) => {
   } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // Derived Values
   const contentOpacity = markedForDelete ? 0.5 : 1;
@@ -557,7 +557,7 @@ const FileItem = (props: FileItemProps) => {
       bg={"bg.body"}
       border={"1px solid"}
       borderColor={"border.subtle"}
-      rounded={theme.radii.component}
+      rounded={radii.component}
       opacity={disabled ? 0.5 : 1}
       cursor={disabled ? "not-allowed" : undefined}
       {...restProps}
@@ -569,7 +569,7 @@ const FileItem = (props: FileItemProps) => {
           fallback={<AppIcon icon={ImageOffIcon} opacity={contentOpacity} />}
           w={"20px"}
           h={"20px"}
-          rounded={`calc(${theme.radii.component} - 4px)`}
+          rounded={`calc(${radii.component} - 4px)`}
           objectFit={"cover"}
           opacity={contentOpacity}
         />

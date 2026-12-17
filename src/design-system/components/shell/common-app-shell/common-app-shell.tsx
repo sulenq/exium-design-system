@@ -139,7 +139,7 @@ const CommonAppSidebar = () => {
 
 const SidebarHeader = () => {
   // Stores
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
   const expanded = useSidebarStore(
     (s) => s.expandedByKey[SIDEBAR_KEY] ?? DEFAULT_SIDEBAR_EXPANDED,
   );
@@ -157,7 +157,7 @@ const SidebarHeader = () => {
             lineClamp={1}
             w={expanded ? "" : 0}
             fontWeight={"semibold"}
-            color={`${theme.colorPalette}.fg`}
+            color={`${colorPalette}.fg`}
             lineHeight={1.2}
           >
             {APP_CONFIG.title}
@@ -226,7 +226,7 @@ const SidebarBody = () => {
 
 const SidebarFooter = () => {
   // Stores
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
   const expanded = useSidebarStore(
     (s) => s.expandedByKey[SIDEBAR_KEY] ?? DEFAULT_SIDEBAR_EXPANDED,
   );
@@ -286,7 +286,7 @@ const SidebarFooter = () => {
           <Avatar
             name={displayName || "User"}
             size={"2xs"}
-            colorPalette={theme.colorPalette}
+            colorPalette={colorPalette}
             flexShrink={0}
           />
 

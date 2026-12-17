@@ -93,7 +93,7 @@ export const ToastItem = memo(function ToastItem(
   } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // Hooks
   const { showDeletedFromHistoryIndicator, showProgressBar } = getToastConfig();
@@ -139,7 +139,7 @@ export const ToastItem = memo(function ToastItem(
       border={"1px solid"}
       // border={"none"}
       borderColor={"an0"}
-      rounded={theme.radii.container}
+      rounded={radii.container}
       opacity={toastData.status === "visible" ? 1 : 0}
       tabIndex={0}
       userSelect={"text"}

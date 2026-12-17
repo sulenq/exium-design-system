@@ -11,7 +11,7 @@ export const TopBarLoader = (props: TopBarLoaderProps) => {
   const { isFetching = false } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
   // Refs
   const containerRef = useRef<HTMLDivElement>(null);
@@ -88,7 +88,7 @@ export const TopBarLoader = (props: TopBarLoaderProps) => {
           position={"relative"}
           h={"full"}
           w={"0%"}
-          bg={`${theme.colorPalette}.solid`}
+          bg={`${colorPalette}.solid`}
         >
           {/* Smooth elongated glow trailing leftwards from right edge */}
           <Box
@@ -99,7 +99,7 @@ export const TopBarLoader = (props: TopBarLoaderProps) => {
             w={"140px"}
             pointerEvents={"none"}
             opacity={0.85}
-            bg={`linear-gradient(to right, transparent, var(--chakra-colors-${theme.colorPalette}-solid))`}
+            bg={`linear-gradient(to right, transparent, var(--chakra-colors-${colorPalette}-solid))`}
             filter={"blur(3px)"}
           />
           {/* Subtle concentrated core glow at the leading edge */}
@@ -111,7 +111,7 @@ export const TopBarLoader = (props: TopBarLoaderProps) => {
             w={"60px"}
             pointerEvents={"none"}
             opacity={0.9}
-            bg={`linear-gradient(to right, transparent, var(--chakra-colors-${theme.colorPalette}-solid))`}
+            bg={`linear-gradient(to right, transparent, var(--chakra-colors-${colorPalette}-solid))`}
             filter={"blur(1.5px)"}
           />
         </Box>

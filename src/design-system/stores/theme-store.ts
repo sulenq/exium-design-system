@@ -19,6 +19,14 @@ export const DEFAULT: ThemeStore = {
   ambienceColor: false,
 };
 
+function syncThemeCssVars(theme: ThemeStore) {
+  if (typeof document === "undefined") return;
+  const rootStyle = document.documentElement.style;
+  rootStyle.setProperty("--exium-radius-component", theme.radii.component);
+  rootStyle.setProperty("--exium-radius-container", theme.radii.container);
+  rootStyle.setProperty("--exium-primary-hex", theme.primaryColorHex);
+}
+
 export const useThemeStore = create<ThemeConfigStore>()(
   persist(
     (set) => ({
@@ -31,6 +39,32 @@ export const useThemeStore = create<ThemeConfigStore>()(
         });
       },
     }),
-    { name: STORAGE_KEY },
+    {
+      name: STORAGE_KEY,
+      onRehydrateStorage: () => (state) => {
+        if (state) syncThemeCssVars(state.theme);
+      },
+    },
   ),
 );
+
+if (typeof document !== "undefined") {
+  syncThemeCssVars(useThemeStore.getState().theme);
+  useThemeStore.subscribe((state, prevState) => {
+    if (state.theme !== prevState.theme) {
+      syncThemeCssVars(state.theme);
+    }
+  });
+}
+
+// Fine-grained selectors to avoid re-rendering unrelated components on partial theme updates
+export const useThemeRadii = () => useThemeStore((s) => s.theme.radii);
+export const useThemeColorPalette = () =>
+  useThemeStore((s) => s.theme.colorPalette);
+export const useThemePrimaryColor = () =>
+  useThemeStore((s) => s.theme.primaryColor);
+export const useThemePrimaryColorHex = () =>
+  useThemeStore((s) => s.theme.primaryColorHex);
+export const useThemeAmbience = () =>
+  useThemeStore((s) => s.theme.ambienceColor);
+export const useSetTheme = () => useThemeStore((s) => s.setTheme);

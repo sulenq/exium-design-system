@@ -47,13 +47,13 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
     const isOptional = fieldContext?.optional;
 
     // Stores
-    const { theme } = useThemeStore();
+    const radii = useThemeStore((s) => s.theme.radii);
 
     const textareaElement = (
       <ChakraTextarea
         className={"noScrollbar"}
         ref={mergeRefs(internalTextareaRef, ref)}
-        rounded={theme.radii.component}
+        rounded={radii.component}
         fontSize={"md"}
         minH={"135px"}
         {...restProps}
@@ -166,7 +166,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
             h={"40px"}
             zIndex={1}
             pointerEvents={"none"}
-            roundedTop={theme.radii.component}
+            roundedTop={radii.component}
             bg={
               "linear-gradient(to bottom, {colors.bg.body} 20%,transparent 100%)"
             }

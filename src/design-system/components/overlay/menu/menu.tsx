@@ -39,7 +39,7 @@ const MenuContent = (props: MenuContentProps) => {
   const { portalled = true, portalRef, positionerProps, ...restProps } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   return (
     <Portal disabled={!portalled} container={portalRef}>
@@ -50,7 +50,7 @@ const MenuContent = (props: MenuContentProps) => {
           gap={1}
           p={1}
           bg={"bg.body"}
-          rounded={theme.radii.container}
+          rounded={radii.container}
           border={"1px solid"}
           borderColor={"border.subtle"}
           shadow={"sm"}
@@ -74,14 +74,14 @@ const MenuItem = (props: MenuItemProps) => {
   const { disabled, ...restProps } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   return (
     <Box cursor={disabled ? "not-allowed" : undefined}>
       <ChakraMenu.Item
         disabled={disabled}
         h={"40px"}
-        rounded={theme.radii.component}
+        rounded={radii.component}
         fontSize={"md"}
         cursor={"pointer"}
         pointerEvents={disabled ? "none" : "auto"}

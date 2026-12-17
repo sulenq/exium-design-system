@@ -45,7 +45,7 @@ const CameraTester = (props: {
   const { parentModalKey, status, onStatusChange } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // Hooks
   const disclosure = usePopDisclosure({
@@ -131,7 +131,7 @@ const CameraTester = (props: {
               w={"full"}
               aspectRatio={16 / 9}
               bg={"bg.subtle"}
-              rounded={theme.radii.component}
+              rounded={radii.component}
               overflow={"hidden"}
               border={"1px solid"}
               borderColor={"border.subtle"}
@@ -348,7 +348,7 @@ const LocationTester = (props: {
   const { parentModalKey, status, onStatusChange } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
   // Hooks
   const disclosure = usePopDisclosure({
     modalKey: `${parentModalKey}.location-test`,
@@ -417,7 +417,7 @@ const LocationTester = (props: {
               <VStack
                 p={3}
                 bg={"bg.subtle"}
-                rounded={theme.radii.component}
+                rounded={radii.component}
                 gap={1}
                 w={"full"}
               >

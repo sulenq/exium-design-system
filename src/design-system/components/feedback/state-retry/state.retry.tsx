@@ -22,7 +22,7 @@ export const StateRetry = (props: StateRetryProps) => {
   } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
   return (
     <FeedbackState
@@ -35,7 +35,7 @@ export const StateRetry = (props: StateRetryProps) => {
         <Button
           className={"clicky"}
           variant={"ghost"}
-          colorPalette={theme.colorPalette}
+          colorPalette={colorPalette}
           mx={"auto"}
           size={"sm"}
           onClick={onRetry}

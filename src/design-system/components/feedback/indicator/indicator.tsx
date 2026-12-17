@@ -15,13 +15,13 @@ export const DotIndicator = (props: DotIndicatorProps) => {
   const { checked = false, ...restProps } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
   return (
     <Circle
       aspectRatio={1}
       w={"6px"}
-      bg={checked ? `${theme.colorPalette}.solid` : "border.muted"}
+      bg={checked ? `${colorPalette}.solid` : "border.muted"}
       {...restProps}
     />
   );
@@ -32,7 +32,7 @@ export const CheckIndicator = (props: CheckIndicatorProps) => {
   const { checked = false, ...restProps } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
   if (!checked) return null;
 
@@ -40,7 +40,7 @@ export const CheckIndicator = (props: CheckIndicatorProps) => {
     <AppIcon
       icon={CheckIcon}
       boxSize={4}
-      color={`${theme.colorPalette}.solid`}
+      color={`${colorPalette}.solid`}
       {...restProps}
     />
   );
@@ -51,7 +51,7 @@ export const RadioIndicator = (props: RadioIndicatorProps) => {
   const { checked = false, size = "md", ...restProps } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
   const sizes = {
     xs: "12px",
@@ -65,9 +65,9 @@ export const RadioIndicator = (props: RadioIndicatorProps) => {
     <Circle
       aspectRatio={1}
       w={sizes[size as keyof typeof sizes]}
-      bg={checked ? `${theme.colorPalette}.muted` : ""}
+      bg={checked ? `${colorPalette}.muted` : ""}
       border={checked ? "4px solid" : "1px solid"}
-      borderColor={checked ? `${theme.colorPalette}.solid` : "border.muted"}
+      borderColor={checked ? `${colorPalette}.solid` : "border.muted"}
       cursor={"pointer"}
       transition={"200ms"}
       {...restProps}

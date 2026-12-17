@@ -22,14 +22,14 @@ const StatGridRoot = (props: StatGridRootProps) => {
   const { columns = 4, children, ...restProps } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   return (
     <SimpleGrid
       flex={1}
       columns={columns}
       overflow={"clip"}
-      roundedBottom={theme.radii.container}
+      roundedBottom={radii.container}
       {...restProps}
     >
       {children}

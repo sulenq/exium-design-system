@@ -28,7 +28,8 @@ export const UserIdCard = (props: UserIdCardProps) => {
   } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // Hooks
   const { user: authUser } = useAuthSession();
@@ -54,8 +55,8 @@ export const UserIdCard = (props: UserIdCardProps) => {
         aspectRatio={1 / 1.6}
         w={"full"}
         maxW={restProps?.maxW}
-        bg={`${theme.colorPalette}.solid`}
-        rounded={theme.radii.component}
+        bg={`${colorPalette}.solid`}
+        rounded={radii.component}
         shadow={"xs"}
         overflow={"clip"}
         pos={"absolute"}
@@ -79,7 +80,7 @@ export const UserIdCard = (props: UserIdCardProps) => {
           <P
             fontSize={"32px"}
             fontWeight={"semibold"}
-            color={`${theme.colorPalette}.contrast`}
+            color={`${colorPalette}.contrast`}
           >
             {APP_CONFIG.title}
           </P>
@@ -95,7 +96,7 @@ export const UserIdCard = (props: UserIdCardProps) => {
         bg={"bg.body"}
         borderWidth={"1px"}
         borderColor={"border.subtle"}
-        rounded={theme.radii.component}
+        rounded={radii.component}
         shadow={"sm"}
         overflow={"clip"}
         zIndex={2}
@@ -199,7 +200,7 @@ export const UserIdCard = (props: UserIdCardProps) => {
           <Box
             w={"30px"}
             h={"24px"}
-            bg={`${theme.colorPalette}.solid`}
+            bg={`${colorPalette}.solid`}
             roundedBottom={"sm"}
           />
         </VMaskedContainer>

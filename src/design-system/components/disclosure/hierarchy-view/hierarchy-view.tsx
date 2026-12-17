@@ -183,7 +183,8 @@ const VerticalPedigreeNode = (props: {
 }) => {
   const { node, expanded, selectedId, renderNode, onToggle, onSelect } = props;
 
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
+  const radii = useThemeStore((s) => s.theme.radii);
 
   const children = node.children ?? [];
   const hasChildren = children.length > 0;
@@ -204,12 +205,12 @@ const VerticalPedigreeNode = (props: {
         maxW={"240px"}
         px={3}
         py={2}
-        rounded={theme.radii.component}
+        rounded={radii.component}
         bg={"bg.body"}
         border={"1px solid"}
         borderStyle={node.unknown ? "dashed" : "solid"}
         borderColor={
-          isSelected ? `${theme.colorPalette}.solid` : "border.emphasized"
+          isSelected ? `${colorPalette}.solid` : "border.emphasized"
         }
         cursor={onSelect ? "pointer" : undefined}
         onClick={() => onSelect?.(node)}
@@ -409,7 +410,8 @@ const PedigreeNode = (props: PedigreeNodeProps) => {
   } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // Derived Values
   const children = node.children ?? [];
@@ -433,12 +435,12 @@ const PedigreeNode = (props: PedigreeNodeProps) => {
         maxW={"240px"}
         px={3}
         py={2}
-        rounded={theme.radii.component}
+        rounded={radii.component}
         bg={"bg.body"}
         border={"1px solid"}
         borderStyle={node.unknown ? "dashed" : "solid"}
         borderColor={
-          isSelected ? `${theme.colorPalette}.solid` : "border.emphasized"
+          isSelected ? `${colorPalette}.solid` : "border.emphasized"
         }
         cursor={onSelect ? "pointer" : undefined}
         onFocus={() => onFocusNode(node.id)}

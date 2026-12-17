@@ -74,7 +74,7 @@ export const SwitchRoot = forwardRef<HTMLInputElement, SwitchRootProps>(
     } = props;
 
     // Stores
-    const { theme } = useThemeStore();
+    const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
     // States
     const [isHolding, setIsHolding] = useState(false);
@@ -105,7 +105,7 @@ export const SwitchRoot = forwardRef<HTMLInputElement, SwitchRootProps>(
       <SwitchContext.Provider value={{ isHolding, sizeKey }}>
         <ChakraSwitch.Root
           size={size}
-          colorPalette={theme.colorPalette}
+          colorPalette={colorPalette}
           disabled={disabled}
           onPointerDown={(e) => {
             if (!disabled && e.button === 0) {

@@ -27,7 +27,7 @@ export const CheckboxRoot = (props: CheckboxRootProps) => {
   const fieldsetContext = useFieldsetContext();
 
   // Stores
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
   // Derived Values
   const isSubtleVariant = variant === "subtle";
@@ -38,7 +38,7 @@ export const CheckboxRoot = (props: CheckboxRootProps) => {
   return (
     <CheckboxContext.Provider value={{ isSubtleVariant }}>
       <ChakraCheckbox.Root
-        colorPalette={theme.colorPalette}
+        colorPalette={colorPalette}
         variant={variant}
         _disabled={{ opacity: 0.5, cursor: "not-allowed" }}
         {...restProps}
@@ -56,7 +56,7 @@ export const CheckboxControl = (props: CheckboxControlProps) => {
   const { isSubtleVariant } = useContext(CheckboxContext);
 
   // Stores
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
   return (
     <ChakraCheckbox.Control
@@ -66,7 +66,7 @@ export const CheckboxControl = (props: CheckboxControlProps) => {
       _checked={
         isSubtleVariant
           ? {
-              bg: `${theme.colorPalette}.solid`,
+              bg: `${colorPalette}.solid`,
             }
           : undefined
       }

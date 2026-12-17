@@ -20,7 +20,7 @@ const STATUS_COLOR_PALETTES: Record<string, string> = {
 
 export const AlertRoot = (props: AlertRootProps) => {
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   const { status, colorPalette, variant = "subtle", ...restProps } = props;
 
@@ -36,7 +36,7 @@ export const AlertRoot = (props: AlertRootProps) => {
       status={status}
       colorPalette={resolvedColorPalette}
       variant={variant}
-      rounded={props.rounded ?? theme.radii.component}
+      rounded={props.rounded ?? radii.component}
       {...restProps}
     />
   );

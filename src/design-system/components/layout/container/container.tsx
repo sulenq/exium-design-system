@@ -68,14 +68,14 @@ const ContainerBody = (props: ContainerBodyProps) => {
   const { children, ...restProps } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   return (
     <VStack
       flex={1}
       w={"full"}
       bg={"bg.body"}
-      rounded={theme.radii.container}
+      rounded={radii.container}
       // shadow={"sm"}
       {...restProps}
     >

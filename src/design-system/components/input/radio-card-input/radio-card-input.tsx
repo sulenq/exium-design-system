@@ -19,12 +19,12 @@ const RadioCardInputRoot = React.forwardRef<
   RadioCardInputRootProps
 >(function RadioCardInputRoot(props, ref) {
   const { children, ...restProps } = props;
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
   return (
     <ChakraRadioCard.Root
       ref={ref}
-      colorPalette={theme.colorPalette}
+      colorPalette={colorPalette}
       {...restProps}
     >
       {children}
@@ -50,14 +50,14 @@ const RadioCardInputItem = React.forwardRef<
   RadioCardInputItemProps
 >(function RadioCardInputItem(props, ref) {
   const { children, value, hideCheckedOutline = true, ...restProps } = props;
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   return (
     <ChakraRadioCard.Item
       ref={ref}
       value={value}
       cursor={"pointer"}
-      rounded={theme.radii.component}
+      rounded={radii.component}
       _checked={{
         bg: "transparent",
         ...(hideCheckedOutline

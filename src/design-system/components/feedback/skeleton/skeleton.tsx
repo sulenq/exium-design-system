@@ -34,7 +34,7 @@ export const Skeleton = (props: SkeletonProps) => {
   const { loading, loaded, children, variant = "shine", ...restProps } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   const isLoaded =
     loaded !== undefined
@@ -55,7 +55,7 @@ export const Skeleton = (props: SkeletonProps) => {
         w={"full"}
         h={"full"}
         bg={"bg.body"}
-        rounded={theme.radii.container}
+        rounded={radii.container}
         overflow={"clip"}
         {...restProps}
       >
@@ -65,7 +65,7 @@ export const Skeleton = (props: SkeletonProps) => {
           w={"full"}
           h={"full"}
           bg={"an1"}
-          rounded={theme.radii.container}
+          rounded={radii.container}
           {...(variant === "shine" ? shineAnimationProps : {})}
         >
           {children}
@@ -79,7 +79,7 @@ export const Skeleton = (props: SkeletonProps) => {
       w={"full"}
       h={"full"}
       bg={"bg.body"}
-      rounded={theme.radii.container}
+      rounded={radii.container}
       overflow={"clip"}
       {...restProps}
     >
@@ -88,7 +88,7 @@ export const Skeleton = (props: SkeletonProps) => {
         w={"full"}
         h={"full"}
         bg={"an1"}
-        rounded={theme.radii.container}
+        rounded={radii.container}
         {...(variant === "shine" ? shineAnimationProps : {})}
       />
     </Center>

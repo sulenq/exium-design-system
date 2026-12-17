@@ -61,10 +61,10 @@ const SnackbarButton = (props: {
   const { item, isActive, onSelect } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
   // Derived Values
-  const color = isActive ? `${theme.colorPalette}.fg` : "fg.muted";
+  const color = isActive ? `${colorPalette}.fg` : "fg.muted";
 
   return (
     <Button

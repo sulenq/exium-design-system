@@ -43,7 +43,7 @@ const SpecPlayground = (props: {
 
 export const ComponentPlayground = ({ spec }: { spec: ComponentDocSpec }) => {
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // States
   const [propsState, setPropsState] = useState<Record<string, unknown>>(
@@ -121,7 +121,7 @@ export const ComponentPlayground = ({ spec }: { spec: ComponentDocSpec }) => {
       {/* Code Card (Title Code, Import + Live Component Snippet, Dynamic & Clean) */}
       <HStack
         p={1}
-        rounded={theme.radii.container}
+        rounded={radii.container}
         bg={"bg.subtle"}
         align={"flex-start"}
         justify={"space-between"}

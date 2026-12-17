@@ -66,7 +66,7 @@ export const NumberInput = (props: NumberInputProps) => {
   const isOptional = fieldContext?.optional;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // States
   const [isFocused, setIsFocused] = useState(false);
@@ -187,7 +187,7 @@ export const NumberInput = (props: NumberInputProps) => {
               : placeholder
           }
           fontSize={"md"}
-          rounded={theme.radii.component}
+          rounded={radii.component}
           {...(startElement && {
             ps: `${(startElementWidth || 20) + 20}px`,
           })}
@@ -252,7 +252,7 @@ export const NumberInput = (props: NumberInputProps) => {
             boxShadow={"none !important"}
             bg={"transparent"}
             color={"fg.muted"}
-            rounded={`calc(${theme.radii.component} - 2px)`}
+            rounded={`calc(${radii.component} - 2px)`}
             _hover={{ bg: "bg.muted" }}
             _active={{ bg: "bg.emphasized" }}
             _disabled={{ opacity: "0.5", bg: "transparent" }}
@@ -267,7 +267,7 @@ export const NumberInput = (props: NumberInputProps) => {
             boxShadow={"none !important"}
             bg={"transparent"}
             color={"fg.muted"}
-            rounded={`calc(${theme.radii.component} - 2px)`}
+            rounded={`calc(${radii.component} - 2px)`}
             _hover={{ bg: "bg.muted" }}
             _active={{ bg: "bg.emphasized" }}
             _disabled={{ opacity: "0.5", bg: "transparent" }}
@@ -329,7 +329,7 @@ export const SteppedNumberInput = (props: SteppedNumberInputProps) => {
   } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // Refs
   const hiddenInputRef = useRef<HTMLInputElement>(null);
@@ -382,7 +382,7 @@ export const SteppedNumberInput = (props: SteppedNumberInputProps) => {
           placeholder={placeholder}
           flex={1}
           minW={"calc(24px + 3ch)"}
-          rounded={theme.radii.component}
+          rounded={radii.component}
           textAlign={"center"}
           fontSize={"md"}
         />

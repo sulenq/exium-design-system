@@ -29,7 +29,8 @@ export const MapBasemapSelect = () => {
   // Stores
   const { activeStyleKey, setActiveStyleKey, opacity, setOpacity } =
     useMapBaseMapStore();
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // Hooks
   const { colorMode } = useColorMode();
@@ -75,7 +76,7 @@ export const MapBasemapSelect = () => {
                 aspectRatio={1}
                 objectFit={"cover"}
                 w={["64px", null, "70px"]}
-                rounded={`calc(${theme.radii.component} - 2px)`}
+                rounded={`calc(${radii.component} - 2px)`}
               />
 
               {isActiveStylePlainAdaptive && (
@@ -138,10 +139,10 @@ export const MapBasemapSelect = () => {
                       aspectRatio={1}
                       w={"112px"}
                       objectFit={"cover"}
-                      rounded={`calc(${theme.radii.component} - 2px)`}
+                      rounded={`calc(${radii.component} - 2px)`}
                       cursor={"pointer"}
                       outline={isSelected ? "2px solid" : undefined}
-                      outlineColor={`${theme.colorPalette}.focusRing`}
+                      outlineColor={`${colorPalette}.focusRing`}
                       outlineOffset={"2px"}
                       onClick={() => setActiveStyleKey(styleKey)}
                     />

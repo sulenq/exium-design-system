@@ -167,7 +167,7 @@ const InboxCardItem = memo((props: InboxCardItemProps) => {
   const navigate = useNavigate();
 
   // Stores & Hooks
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // Derived Values
   const resolved = useMemo(() => resolveInboxUI(item), [item]);
@@ -209,7 +209,7 @@ const InboxCardItem = memo((props: InboxCardItemProps) => {
       gap={[3, null, 4]}
       bg={item.isRead ? "bg.body" : "bg.subtle"}
       shadow={"xs"}
-      rounded={theme.radii.container}
+      rounded={radii.container}
       w={"full"}
     >
       <Circle

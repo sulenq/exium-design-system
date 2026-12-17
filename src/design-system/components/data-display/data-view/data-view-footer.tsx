@@ -34,7 +34,7 @@ export const DataViewFooter = (props: DataViewFooterProps) => {
   } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   const dataLengthText = formatDataLengthText(currentDataLength, totalData);
 
@@ -46,7 +46,7 @@ export const DataViewFooter = (props: DataViewFooterProps) => {
       p={4}
       zIndex={4}
       bg={"bg.body"}
-      roundedBottom={theme.radii.container}
+      roundedBottom={radii.container}
       {...restProps}
     >
       <HStack

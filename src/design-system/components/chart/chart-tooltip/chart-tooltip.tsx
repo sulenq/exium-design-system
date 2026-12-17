@@ -31,7 +31,7 @@ export const ChartTooltipContent = (props: ChartTooltipContentProps) => {
   const { active, payload, label } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   if (!active || !payload?.length) return null;
 
@@ -40,7 +40,7 @@ export const ChartTooltipContent = (props: ChartTooltipContentProps) => {
       align={"start"}
       gap={1}
       p={3}
-      rounded={theme.radii.component}
+      rounded={radii.component}
       layerStyle={"glass"}
       shadow={"md"}
       zIndex={2}

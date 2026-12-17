@@ -13,7 +13,7 @@ export const BrandWatermark = (props: BrandWatermarkProps) => {
   const { ...restProps } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
   // States
   const currentYear = new Date().getFullYear();
@@ -26,7 +26,7 @@ export const BrandWatermark = (props: BrandWatermarkProps) => {
         target={"_blank"}
         fontWeight={"semibold"}
         _hover={{
-          color: `${theme.colorPalette}.fg`,
+          color: `${colorPalette}.fg`,
         }}
       >
         {APP_CONFIG.poweredBy}

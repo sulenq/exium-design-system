@@ -16,7 +16,7 @@ import { t } from "@/shared/libs/i18n";
 
 export const MapLocate = (props: StackProps) => {
   // Stores
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
   // Map Instance
   const map = useMapInstanceStore((state) => state.map);
@@ -37,7 +37,7 @@ export const MapLocate = (props: StackProps) => {
           layerStyle={"glassGhost"}
           loading={isLocating}
           onClick={toggle}
-          color={isActive ? `${theme.colorPalette}.fg` : undefined}
+          color={isActive ? `${colorPalette}.fg` : undefined}
         >
           <AppIcon
             icon={isActive ? IconCurrentLocationFilled : IconCurrentLocation}

@@ -83,7 +83,7 @@ export const FloorplanLegend = (props: FloorplanLegendProps) => {
   const { catalog, objects, hiddenTypes = {}, onToggleType } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // States
   const [collapsed, setCollapsed] = useState(true);
@@ -100,7 +100,7 @@ export const FloorplanLegend = (props: FloorplanLegendProps) => {
       opened={!collapsed}
       onOpenChange={(d) => setCollapsed(!d.open)}
       layerStyle={"glass"}
-      rounded={theme.radii.container}
+      rounded={radii.container}
       w={collapsed ? "140px" : "200px"}
       overflow={"hidden"}
       transition={"width 200ms ease"}

@@ -30,7 +30,7 @@ export const TimeWheelColumn = (props: TimeWheelColumnProps) => {
   const { label, value, count, step = 1, onValueChange } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // Refs
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -211,7 +211,7 @@ export const TimeWheelColumn = (props: TimeWheelColumnProps) => {
         top={`${EDGE_PADDING_PX}px`}
         h={`${ITEM_HEIGHT_PX}px`}
         bg={"bg.muted"}
-        rounded={theme.radii.component}
+        rounded={radii.component}
         pointerEvents={"none"}
       />
 
@@ -228,7 +228,7 @@ export const TimeWheelColumn = (props: TimeWheelColumnProps) => {
         h={"full"}
         overflowY={"auto"}
         py={`${EDGE_PADDING_PX}px`}
-        rounded={theme.radii.component}
+        rounded={radii.component}
         css={{
           scrollSnapType: "y mandatory",
           scrollbarWidth: "none",

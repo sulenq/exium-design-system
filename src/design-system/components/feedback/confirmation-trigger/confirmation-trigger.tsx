@@ -39,7 +39,7 @@ const SlideToConfirm = (props: SlideToConfirmProps) => {
   const { label, colorPalette, onConfirm } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // Refs
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -108,7 +108,7 @@ const SlideToConfirm = (props: SlideToConfirmProps) => {
       w={"full"}
       h={"fit"}
       p={2}
-      rounded={theme.radii.container}
+      rounded={radii.container}
       bg={"bg.subtle"}
       overflow={"hidden"}
       userSelect={"none"}
@@ -134,7 +134,7 @@ const SlideToConfirm = (props: SlideToConfirmProps) => {
         w={`${offsetX + 40}px`}
         h={"fit"}
         // p={1}
-        rounded={theme.radii.component}
+        rounded={radii.component}
         // bg={`linear-gradient(to right, {colors.${colorPalette}.solid}, ${tintLight(`${colorPalette}.solid`, 15)})`}
         bg={`radial-gradient(ellipse at 50% 100%, ${tintLight(`{colors.${colorPalette}.solid}`, 20)}, {colors.${colorPalette}.solid} 75%)`}
         transition={
@@ -174,7 +174,7 @@ const SlideToConfirm = (props: SlideToConfirmProps) => {
           aspectRatio={1}
           w={"40px"}
           h={"40px"}
-          rounded={theme.radii.component}
+          rounded={radii.component}
           bg={"bg.body"}
           outline={"1px solid"}
           outlineColor={"bg.body"}
@@ -209,7 +209,7 @@ export const ConfirmationTrigger = (props: ConfirmationTriggerProps) => {
   } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const themeColorPalette = useThemeStore((s) => s.theme.colorPalette);
 
   // Hooks (Modal)
   const popModal = usePopDisclosure({
@@ -217,7 +217,7 @@ export const ConfirmationTrigger = (props: ConfirmationTriggerProps) => {
   });
 
   // Resolved Values
-  const resolvedColorPalette = colorPalette ?? theme.colorPalette;
+  const resolvedColorPalette = colorPalette ?? themeColorPalette;
   const resolvedTitle = title ?? t["action.confirm"]?.() ?? "Konfirmasi";
   const resolvedDesc =
     description ??

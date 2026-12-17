@@ -12,7 +12,7 @@ export const Fieldset = forwardRef<HTMLFieldSetElement, FieldsetProps>(
     const { children, legend, containeredContent, ...restProps } = props;
 
     // Stores
-    const { theme } = useThemeStore();
+    const radii = useThemeStore((s) => s.theme.radii);
 
     return (
       <ChakraFieldset.Root ref={ref} w={"full"} minW={0} {...restProps}>
@@ -30,7 +30,7 @@ export const Fieldset = forwardRef<HTMLFieldSetElement, FieldsetProps>(
                 p={4}
                 border={"1px solid"}
                 borderColor={"border"}
-                rounded={`calc(${theme.radii.component} + 16px)`}
+                rounded={`calc(${radii.component} + 16px)`}
               >
                 {children}
               </VStack>

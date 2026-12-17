@@ -87,7 +87,7 @@ export const FloorplanStructureToolbar = (
   } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // Derived Values
   const dims = selectedStair ? getStairDimensions(selectedStair) : null;
@@ -122,7 +122,7 @@ export const FloorplanStructureToolbar = (
     <VStack
       layerStyle={"glass"}
       maxW={"200px"}
-      rounded={theme.radii.container}
+      rounded={radii.container}
       pointerEvents={"auto"}
     >
       <HStack align={"center"} justify={"space-between"} gap={4} p={2}>

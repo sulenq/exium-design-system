@@ -28,7 +28,7 @@ import { t } from "@/shared/libs/i18n";
 
 export const MapFeatureInfoPanel = () => {
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
   const map = useMapInstanceStore((s) => s.map);
   const selectedFeature = useMapFeatureInfoStore((s) => s.selectedFeature);
   const isLoading = useMapFeatureInfoStore((s) => s.isLoading);
@@ -122,7 +122,7 @@ export const MapFeatureInfoPanel = () => {
         bg={"bg.body"}
         border={"1px solid"}
         borderColor={"border.subtle"}
-        rounded={theme.radii.container}
+        rounded={radii.container}
         shadow={"md"}
         overflow={"hidden"}
         pointerEvents={"auto"}
@@ -158,7 +158,7 @@ export const MapFeatureInfoPanel = () => {
             <Center
               p={2}
               bg={`${colorPalette}.subtle`}
-              rounded={theme.radii.component}
+              rounded={radii.component}
               flexShrink={0}
             >
               <AppIcon icon={LayerIcon} color={`${colorPalette}.fg`} />

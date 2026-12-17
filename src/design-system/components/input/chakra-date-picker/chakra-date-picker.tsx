@@ -51,9 +51,9 @@ const DatePickerControl = ({ ...props }: DatePickerControlProps) => {
 
 const DatePickerInput = ({ ...props }: DatePickerInputProps) => {
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
-  return <ChakraDatePicker.Input rounded={theme.radii.component} {...props} />;
+  return <ChakraDatePicker.Input rounded={radii.component} {...props} />;
 };
 
 const DatePickerIndicatorGroup = ({
@@ -76,12 +76,12 @@ const DatePickerPositioner = ({ ...props }: DatePickerPositionerProps) => {
 
 const DatePickerContent = ({ ...props }: DatePickerContentProps) => {
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   return (
     <ChakraDatePicker.Content
       bg={"bg.body"}
-      rounded={theme.radii.container}
+      rounded={radii.container}
       border={"1px solid"}
       borderColor={"border.subtle"}
       shadow={"md"}

@@ -131,7 +131,8 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
   } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // Hooks
   const isSmallViewport = useIsSmallViewport();
@@ -186,7 +187,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
           variant={"ghost"}
           justifyContent={"center"}
           w={"40px"}
-          color={isActive ? `${theme.colorPalette}.fg` : undefined}
+          color={isActive ? `${colorPalette}.fg` : undefined}
           _hover={{
             bg: "bg.muted",
             ...resolvedNavNodeProps._hover,
@@ -197,7 +198,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
           <NavIcon
             expanded={false}
             nav={nav}
-            color={isActive ? `${theme.colorPalette}.fg` : "fg.muted"}
+            color={isActive ? `${colorPalette}.fg` : "fg.muted"}
           />
         </NavButton>
       </Tooltip>
@@ -230,7 +231,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
               w={"40px"}
               color={
                 isActive || isAncestorActive
-                  ? `${theme.colorPalette}.fg`
+                  ? `${colorPalette}.fg`
                   : undefined
               }
               _hover={{
@@ -244,7 +245,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
                 nav={nav}
                 color={
                   isActive || isAncestorActive
-                    ? `${theme.colorPalette}.fg`
+                    ? `${colorPalette}.fg`
                     : "fg.muted"
                 }
               />
@@ -275,13 +276,13 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
                   key={child.key}
                   value={child.key}
                   onClick={() => onNavClick?.(child.key)}
-                  color={isChildActive ? `${theme.colorPalette}.fg` : undefined}
+                  color={isChildActive ? `${colorPalette}.fg` : undefined}
                 >
                   {childNav.icon && (
                     <AppIcon
                       icon={childNav.icon}
                       color={
-                        isChildActive ? `${theme.colorPalette}.fg` : "fg.muted"
+                        isChildActive ? `${colorPalette}.fg` : "fg.muted"
                       }
                     />
                   )}
@@ -313,8 +314,8 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
             w={"full"}
             h={"40px"}
             bg={"transparent"}
-            rounded={isSmallViewport ? 0 : theme.radii.component}
-            color={isActive ? `${theme.colorPalette}.fg` : undefined}
+            rounded={isSmallViewport ? 0 : radii.component}
+            color={isActive ? `${colorPalette}.fg` : undefined}
             _hover={{
               bg: "bg.muted",
               ...resolvedNavNodeProps._hover,
@@ -325,13 +326,13 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
             {!isSubNav && (
               <NavIcon
                 nav={nav}
-                color={isActive ? `${theme.colorPalette}.fg` : "fg.muted"}
+                color={isActive ? `${colorPalette}.fg` : "fg.muted"}
               />
             )}
 
             <P
               fontWeight={isActive ? "semibold" : "medium"}
-              color={isActive ? `${theme.colorPalette}.fg` : undefined}
+              color={isActive ? `${colorPalette}.fg` : undefined}
               lineClamp={1}
               noTooltip={true}
             >
@@ -368,11 +369,11 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
             variant={"ghost"}
             w={"full"}
             h={"40px"}
-            rounded={isSmallViewport ? 0 : theme.radii.component}
+            rounded={isSmallViewport ? 0 : radii.component}
             bg={"transparent"}
             color={
               isActive || isAncestorActive
-                ? `${theme.colorPalette}.fg`
+                ? `${colorPalette}.fg`
                 : undefined
             }
             _open={{
@@ -391,7 +392,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
               nav={nav}
               color={
                 isActive || isAncestorActive
-                  ? `${theme.colorPalette}.fg`
+                  ? `${colorPalette}.fg`
                   : "fg.muted"
               }
             />
@@ -400,7 +401,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
               fontWeight={isActive || isAncestorActive ? "semibold" : "medium"}
               color={
                 isActive || isAncestorActive
-                  ? `${theme.colorPalette}.fg`
+                  ? `${colorPalette}.fg`
                   : undefined
               }
               lineClamp={1}
@@ -415,7 +416,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
               ml={"auto"}
               color={
                 isActive || isAncestorActive
-                  ? `${theme.colorPalette}.fg`
+                  ? `${colorPalette}.fg`
                   : "fg.muted"
               }
               transform={opened ? "rotate(180deg)" : undefined}
@@ -481,7 +482,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
               h={`${activeChildIndex * 40 + 20}px`}
               overflow={"visible"}
               pointerEvents={"none"}
-              color={`${theme.colorPalette}.fg`}
+              color={`${colorPalette}.fg`}
               zIndex={2}
             >
               <path

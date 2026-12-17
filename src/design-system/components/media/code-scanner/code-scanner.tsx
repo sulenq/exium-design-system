@@ -80,7 +80,7 @@ export const CodeScanner = (props: CodeScannerProps) => {
   } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   // States
   const [result, setResult] = useState<{
@@ -362,7 +362,7 @@ export const CodeScanner = (props: CodeScannerProps) => {
             gap={2}
             px={3}
             py={2}
-            rounded={theme.radii.component}
+            rounded={radii.component}
             bg={
               result?.kind === "success"
                 ? "green.600"

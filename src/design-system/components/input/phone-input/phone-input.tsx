@@ -86,7 +86,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(
     } = props;
 
     // Stores
-    const { theme } = useThemeStore();
+    const radii = useThemeStore((s) => s.theme.radii);
 
     // Contexts
     const chakraFieldContext = useFieldContext();
@@ -249,7 +249,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(
         w={"full"}
         h={isFloatingVariant ? "48px" : "40px"}
         align={"center"}
-        rounded={theme.radii.component}
+        rounded={radii.component}
         opacity={disabled ? 0.5 : 1}
         pointerEvents={disabled ? "none" : undefined}
         {...variantStyles}

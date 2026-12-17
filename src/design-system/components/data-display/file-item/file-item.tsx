@@ -31,7 +31,7 @@ export const FileItem = (props: FileItemProps) => {
   } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   return (
     <HStack
@@ -43,7 +43,7 @@ export const FileItem = (props: FileItemProps) => {
       bg={"bg.body"}
       border={"1px solid"}
       borderColor={"border.subtle"}
-      rounded={theme.radii.component}
+      rounded={radii.component}
       {...restProps}
     >
       {previewUrl && isImageFile(mimeType) ? (

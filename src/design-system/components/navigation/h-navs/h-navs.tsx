@@ -18,7 +18,7 @@ export const HNavs = <TNavKey extends string>(props: HNavsProps<TNavKey>) => {
   const { navs, navKeys, items, activeKey, onNavClick, ...restProps } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
   // Derived Values - Build normalized nodes array
   const nodes = useMemo<NavNode<TNavKey>[]>(() => {
@@ -64,7 +64,7 @@ export const HNavs = <TNavKey extends string>(props: HNavsProps<TNavKey>) => {
             >
               <Menu.Trigger asChild>
                 <NavButton
-                  colorPalette={isHighlighted ? theme.colorPalette : undefined}
+                  colorPalette={isHighlighted ? colorPalette : undefined}
                   size={"sm"}
                   h={"auto"}
                   p={2}
@@ -86,7 +86,7 @@ export const HNavs = <TNavKey extends string>(props: HNavsProps<TNavKey>) => {
                         icon={nav.icon}
                         color={
                           isHighlighted
-                            ? `${theme.colorPalette}.fg`
+                            ? `${colorPalette}.fg`
                             : "fg.muted"
                         }
                       />
@@ -97,7 +97,7 @@ export const HNavs = <TNavKey extends string>(props: HNavsProps<TNavKey>) => {
                       fontSize={"2xs"}
                       fontWeight={isHighlighted ? "semibold" : "medium"}
                       color={
-                        isHighlighted ? `${theme.colorPalette}.fg` : "fg.muted"
+                        isHighlighted ? `${colorPalette}.fg` : "fg.muted"
                       }
                       textAlign={"center"}
                       lineHeight={"normal"}
@@ -139,7 +139,7 @@ export const HNavs = <TNavKey extends string>(props: HNavsProps<TNavKey>) => {
                         value={child.key}
                         onClick={() => onNavClick?.(child.key)}
                         color={
-                          isChildActive ? `${theme.colorPalette}.fg` : undefined
+                          isChildActive ? `${colorPalette}.fg` : undefined
                         }
                       >
                         {childNav.icon && (
@@ -147,7 +147,7 @@ export const HNavs = <TNavKey extends string>(props: HNavsProps<TNavKey>) => {
                             icon={childNav.icon}
                             color={
                               isChildActive
-                                ? `${theme.colorPalette}.fg`
+                                ? `${colorPalette}.fg`
                                 : "fg.muted"
                             }
                           />
@@ -166,7 +166,7 @@ export const HNavs = <TNavKey extends string>(props: HNavsProps<TNavKey>) => {
         return (
           <NavButton
             key={node.key}
-            colorPalette={isActive ? theme.colorPalette : undefined}
+            colorPalette={isActive ? colorPalette : undefined}
             size={"sm"}
             h={"auto"}
             p={2}
@@ -187,7 +187,7 @@ export const HNavs = <TNavKey extends string>(props: HNavsProps<TNavKey>) => {
               {nav.icon && (
                 <AppIcon
                   icon={nav.icon}
-                  color={isActive ? `${theme.colorPalette}.fg` : "fg.muted"}
+                  color={isActive ? `${colorPalette}.fg` : "fg.muted"}
                 />
               )}
 
@@ -195,7 +195,7 @@ export const HNavs = <TNavKey extends string>(props: HNavsProps<TNavKey>) => {
                 lineClamp={1}
                 fontSize={"2xs"}
                 fontWeight={isActive ? "semibold" : "medium"}
-                color={isActive ? `${theme.colorPalette}.fg` : "fg.muted"}
+                color={isActive ? `${colorPalette}.fg` : "fg.muted"}
                 textAlign={"center"}
                 lineHeight={"normal"}
                 pb={"1px"}

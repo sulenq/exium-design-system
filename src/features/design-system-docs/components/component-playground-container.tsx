@@ -11,12 +11,12 @@ export const ComponentPlaygroundContainer = (
   const { children, minH = "220px" } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   return (
     <Box
       p={4}
-      rounded={theme.radii.container}
+      rounded={radii.container}
       border={"1px solid"}
       borderColor={"border.subtle"}
       bg={"bg.body"}

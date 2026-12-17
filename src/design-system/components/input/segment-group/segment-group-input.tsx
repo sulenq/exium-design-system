@@ -23,7 +23,7 @@ export const SegmentGroupInput = React.forwardRef<
   } = props;
 
   // States
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
 
   const activeIndicatorColor = "colorPalette.contrast";
 
@@ -74,7 +74,7 @@ export const SegmentGroupInput = React.forwardRef<
 
   if (variant === "glass") {
     return (
-      <Box layerStyle={"glass"} p={1} rounded={theme.radii.container}>
+      <Box layerStyle={"glass"} p={1} rounded={radii.container}>
         {segmentRoot}
       </Box>
     );

@@ -35,7 +35,7 @@ export const MapSymbologyPanel = memo((props: MapSymbologyPanelProps) => {
   const { layers } = props;
 
   // Stores
-  const { theme } = useThemeStore();
+  const radii = useThemeStore((s) => s.theme.radii);
   const enabledSymbologyLayerIds = useMapLayerStore(
     (s) => s.enabledSymbologyLayerIds,
   );
@@ -95,7 +95,7 @@ export const MapSymbologyPanel = memo((props: MapSymbologyPanelProps) => {
         maxW={"calc(100vw - 32px)"}
         maxH={"420px"}
         bg={"bg.body"}
-        rounded={theme.radii.container}
+        rounded={radii.container}
         shadow={"sm"}
         overflow={"hidden"}
         pointerEvents={"auto"}
@@ -168,7 +168,7 @@ export const MapSymbologyPanel = memo((props: MapSymbologyPanelProps) => {
                       <Center
                         p={2}
                         bg={`${colorPalette}.subtle`}
-                        rounded={theme.radii.component}
+                        rounded={radii.component}
                         flexShrink={0}
                       >
                         <AppIcon

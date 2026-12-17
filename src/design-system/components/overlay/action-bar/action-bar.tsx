@@ -28,7 +28,7 @@ const ActionBarPositioner = (props: ActionBarPositionerProps) => {
 const ActionBarContent = forwardRef<HTMLDivElement, ActionBarContentProps>(
   function ActionBarContent(props, ref) {
     // Stores
-    const { theme } = useThemeStore();
+    const radii = useThemeStore((s) => s.theme.radii);
 
     return (
       <ChakraActioBar.Content
@@ -39,7 +39,7 @@ const ActionBarContent = forwardRef<HTMLDivElement, ActionBarContentProps>(
         bg={"bg.body"}
         border={"1px solid"}
         borderColor={"border.subtle"}
-        rounded={theme.radii.container}
+        rounded={radii.container}
         shadow={"md"}
         _open={{
           animationDuration: "slow",
