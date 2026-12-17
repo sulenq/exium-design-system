@@ -153,6 +153,7 @@
     }
   },
   "settings": {
+    "local_storage_hint": "These settings are saved locally on your device and will not be synchronized with your account.",
     "index": {
       "title": "Select a setting",
       "description": "The selected setting will appear here"

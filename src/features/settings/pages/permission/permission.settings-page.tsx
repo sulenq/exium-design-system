@@ -266,6 +266,10 @@ export const PermissionSettingsPage = (props: PermissionSettingsPageProps) => {
             />
           </HStack>
         </Container.Body>
+
+      <P fontSize={"xs"} color={"fg.subtle"} px={1}>
+        {t["settings.local_storage_hint"]()}
+      </P>
     </Container.Root>
   );
 };

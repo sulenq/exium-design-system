@@ -50,6 +50,9 @@ export const AppearanceSettingsPage = (props: AppearanceSettingsPageProps) => {
       <AccentColorSection />
       <RoundedSection />
       <ConstrainedContainerSection />
+      <P fontSize={"xs"} color={"fg.subtle"} px={1}>
+        {t["settings.local_storage_hint"]()}
+      </P>
     </VStack>
   );
 };

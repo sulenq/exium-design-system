@@ -56,6 +56,10 @@ export const LanguageSettingsPage = (props: LanguageSettingsPageProps) => {
       <P fontSize={"xs"} color={"fg.subtle"} px={1}>
         {t["settings.language.helper"]()}
       </P>
+
+      <P fontSize={"xs"} color={"fg.subtle"} px={1}>
+        {t["settings.local_storage_hint"]()}
+      </P>
     </Container.Root>
   );
 };

@@ -153,6 +153,7 @@
     }
   },
   "settings": {
+    "local_storage_hint": "Pengaturan ini disimpan secara lokal di perangkat Anda dan tidak akan disinkronkan dengan akun Anda.",
     "index": {
       "title": "Pilih pengaturan",
       "description": "Pengaturan yang dipilih akan ditampilkan di sini"

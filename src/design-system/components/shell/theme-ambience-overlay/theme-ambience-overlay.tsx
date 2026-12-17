@@ -1,6 +1,7 @@
 // src/design-system/components/shell/theme-ambience-overlay/theme-ambience-overlay.tsx
 
 import { Box } from "@/design-system/components/layout/box/box";
+import { useColorMode } from "@/design-system/hooks";
 import {
   useThemeAmbience,
   useThemeColorPalette,
@@ -10,13 +11,14 @@ export const ThemeAmbienceOverlay = () => {
   // Stores
   const ambienceColor = useThemeAmbience();
   const colorPalette = useThemeColorPalette();
+  const { colorMode } = useColorMode();
 
   return (
     <Box
       w={"full"}
       h={"500px"}
       pointerEvents={"none"}
-      opacity={ambienceColor ? 0.05 : 0}
+      opacity={ambienceColor ? (colorMode === "light" ? 0.1 : 0.05) : 0}
       bgGradient={"to-t"}
       gradientFrom={`${colorPalette}.solid`}
       gradientTo={"transparent 90%"}
