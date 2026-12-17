@@ -618,9 +618,8 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
 
     if (draggingStairRef.current && editableStructure) {
       const drag = draggingStairRef.current;
-      const snapped = snapPointToGrid(raw.x, raw.z, STRUCTURE_GRID_SNAP_STEP);
-      const dx = snapped.x - drag.startX;
-      const dz = snapped.z - drag.startZ;
+      const dx = raw.x - drag.startX;
+      const dz = raw.z - drag.startZ;
       setStairDragPreview(translateStair(drag.stair, dx, dz));
       return;
     }
@@ -1775,15 +1774,10 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                     ev.stopPropagation();
                     panDragRef.current = null;
                     const raw = clientToWorld(ev.clientX, ev.clientY);
-                    const snapped = snapPointToGrid(
-                      raw.x,
-                      raw.z,
-                      STRUCTURE_GRID_SNAP_STEP,
-                    );
                     draggingStairRef.current = {
                       stair: st,
-                      startX: snapped.x,
-                      startZ: snapped.z,
+                      startX: raw.x,
+                      startZ: raw.z,
                     };
                   }}
                   onClick={(ev) => {
