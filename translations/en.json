@@ -198,7 +198,7 @@
       "email": {
         "label": "Email"
       },
-      "change_password": "Change Password",
+      "change_password": "Reset Password",
       "auth_log": {
         "title": "Authentication History",
         "search_placeholder": "Search IP or device...",
