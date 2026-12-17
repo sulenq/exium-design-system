@@ -97,7 +97,7 @@ export const PermissionSettingsPage = (props: PermissionSettingsPageProps) => {
   };
 
   return (
-    <Container.Root w={"full"} pb={6} {...restProps}>
+    <Container.Root gap={4} w={"full"} pb={6} {...restProps}>
       <Container.Body p={0}>
           <Switch.Root
             w={"full"}
