@@ -14,6 +14,7 @@ export type NavModalContextValue = {
   setActiveKey: (key: string | null) => void;
   open: () => void;
   close: () => void;
+  back: () => void;
   isSmallViewport: boolean;
 };
 

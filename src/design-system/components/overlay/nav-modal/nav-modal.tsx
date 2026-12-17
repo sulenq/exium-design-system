@@ -26,11 +26,15 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
 } from "react";
 
 const NavModalContext = createContext<NavModalContextValue | null>(null);
+
+// Tracks NavModal keys whose activeKey transition pushed a history entry in this session
+const pushedNavKeys = new Set<string>();
 
 export function useNavModalContext(): NavModalContextValue {
   const ctx = useContext(NavModalContext);
@@ -79,16 +83,42 @@ const NavModalRoot = (props: NavModalRootProps) => {
     }
   }
 
+  // Effects
+  useEffect(() => {
+    if (!isOpen || !resolvedActiveKey) {
+      pushedNavKeys.delete(modalKey);
+    }
+  }, [isOpen, resolvedActiveKey, modalKey]);
+
   // Handlers
   const setActiveKey = useCallback(
     (nextKey: string | null) => {
+      if (!resolvedActiveKey && nextKey) {
+        pushedNavKeys.add(modalKey);
+      } else if (!nextKey) {
+        pushedNavKeys.delete(modalKey);
+      }
       if (!isControlled) {
         setInternalActiveKey(nextKey);
       }
       onActiveKeyChange?.(nextKey);
     },
-    [isControlled, onActiveKeyChange],
+    [isControlled, modalKey, onActiveKeyChange, resolvedActiveKey],
   );
+
+  const back = useCallback(() => {
+    if (!resolvedActiveKey) {
+      close();
+      return;
+    }
+    if (pushedNavKeys.has(modalKey)) {
+      pushedNavKeys.delete(modalKey);
+      window.history.back();
+      return;
+    }
+    // Deep-linked directly to an active nav: replace URL back to the nav list
+    setActiveKey(null);
+  }, [close, modalKey, resolvedActiveKey, setActiveKey]);
 
   const contextValue = useMemo<NavModalContextValue>(
     () => ({
@@ -97,9 +127,10 @@ const NavModalRoot = (props: NavModalRootProps) => {
       setActiveKey,
       open,
       close,
+      back,
       isSmallViewport,
     }),
-    [modalKey, resolvedActiveKey, setActiveKey, open, close, isSmallViewport],
+    [modalKey, resolvedActiveKey, setActiveKey, open, close, back, isSmallViewport],
   );
 
   return (

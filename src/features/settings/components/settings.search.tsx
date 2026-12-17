@@ -5,19 +5,19 @@ import { IconButton } from "@/design-system/components/button/button/button";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { FocusSearchTrigger } from "@/design-system/components/input/focus-search/focus-search";
 import { useModalContext } from "@/design-system/components/overlay/modal/modal";
+import { useNavModalContext } from "@/design-system/components/overlay/nav-modal/nav-modal";
 import { useSettingsSearchIndex } from "@/features/settings/hooks/use-settings-search-index";
-import type { SettingNavKey } from "@/features/settings/types/settings-navs.type";
 import type { SettingsSearchTriggerProps } from "@/features/settings/types/settings.type";
-import { useNavigate, useSearch } from "@tanstack/react-router";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 
 export const SettingsSearchTrigger = (props: SettingsSearchTriggerProps) => {
   // Props
   const { children, modalKey, queryKey } = props;
 
+  // Contexts
+  const { setActiveKey } = useNavModalContext();
+
   // Hooks
-  const { activeSettingNavKey } = useSearch({ strict: false });
-  const navigate = useNavigate();
   const searchIndex = useSettingsSearchIndex();
 
   return (
@@ -27,14 +27,7 @@ export const SettingsSearchTrigger = (props: SettingsSearchTriggerProps) => {
       searchIndex={searchIndex}
       onResultSelect={(result) => {
         setTimeout(() => {
-          navigate({
-            to: ".",
-            search: (prev) => ({
-              ...prev,
-              activeSettingNavKey: result.id as SettingNavKey,
-            }),
-            replace: !!activeSettingNavKey,
-          });
+          setActiveKey(result.id);
         }, 200);
       }}
     >

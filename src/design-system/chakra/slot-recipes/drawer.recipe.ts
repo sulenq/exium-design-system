@@ -49,6 +49,18 @@ export const drawerRecipe = defineSlotRecipe({
           maxW: "6xl",
         },
       },
+
+      "4xl": {
+        content: {
+          maxW: "4xl",
+        },
+      },
+
+      "5xl": {
+        content: {
+          maxW: "5xl",
+        },
+      },
     },
   },
 
