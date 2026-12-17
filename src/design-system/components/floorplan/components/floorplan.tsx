@@ -104,6 +104,7 @@ const FloorplanContent = (props: { height: string | number }) => {
               }
               openingWidth={floorplanContext.openingWidth}
               gridSnapStep={floorplanContext.gridSnapStep}
+              isSnapEnabled={floorplanContext.isSnapEnabled}
               stairwellHoles={getStairwellHolesForFloor(
                 floorplanContext.activeFloor,
                 floorplanContext.floors,
@@ -148,6 +149,7 @@ const FloorplanContent = (props: { height: string | number }) => {
                   floorplanContext.paletteTab === "objects")
               }
               gridSnapStep={floorplanContext.gridSnapStep}
+              isSnapEnabled={floorplanContext.isSnapEnabled}
               onSelectFloor={floorplanContext.selectFloor}
               onSelectObject={floorplanContext.selectObject}
               onPlaceObject={floorplanContext.handlePlaceObject3D}

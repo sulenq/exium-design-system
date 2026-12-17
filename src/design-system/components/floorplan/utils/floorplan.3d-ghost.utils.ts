@@ -7,7 +7,9 @@ import {
   STANDARD_FENCE_THICKNESS,
   STANDARD_WALL_HEIGHT,
   STANDARD_WALL_THICKNESS,
+  STRUCTURE_GRID_SNAP_STEP,
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
+import { validateOpeningPlacement } from "@/design-system/components/floorplan/utils/floorplan.geometry.utils";
 import type {
   FloorDecorativeBlock2D,
   FloorPlanData,
@@ -332,6 +334,7 @@ export function buildStructureHoverGhostGroup(params: {
     >
   > | null;
   openingWidth?: number;
+  snapEnabled?: boolean;
 }): {
   group: THREE.Group;
   indicator?: {
@@ -355,6 +358,7 @@ export function buildStructureHoverGhostGroup(params: {
     isDark,
     blockTemplate,
     openingWidth,
+    snapEnabled = true,
   } = params;
   const elev = floor.elevationY;
 
@@ -376,10 +380,17 @@ export function buildStructureHoverGhostGroup(params: {
   }
 
   if (tool === "door" || tool === "window") {
-    const snap = resolveWallSnap(floor, rawX, rawZ, 0.6, preferredSegId);
     const defaultW =
       tool === "door" ? DEFAULT_DOOR_WIDTH : DEFAULT_WINDOW_WIDTH;
     const w = openingWidth ?? defaultW;
+    const snap = resolveWallSnap(floor, rawX, rawZ, 0.6, preferredSegId, {
+      openingWidth: w,
+      disableSnap: !snapEnabled,
+    });
+    const seg = snap ? floor.segments.find((s) => s.id === snap.segId) : null;
+    const valid = Boolean(
+      snap && seg && validateOpeningPlacement(seg, snap.offsetRatio, w).valid,
+    );
     const model = buildOpeningModelOnly(tool, isDark);
     const px = snap ? snap.x : rawX;
     const pz = snap ? snap.z : rawZ;
@@ -387,7 +398,10 @@ export function buildStructureHoverGhostGroup(params: {
     model.position.set(px, elev, pz);
     model.rotation.y = rotY;
     model.scale.x = w / defaultW;
-    applyGhostMaterial(model, { opacity: 0.6 });
+    applyGhostMaterial(model, {
+      opacity: 0.6,
+      tintHex: valid ? undefined : 0xef4444,
+    });
     return {
       group: model,
       indicator: {
@@ -404,7 +418,14 @@ export function buildStructureHoverGhostGroup(params: {
 
   const shape = toolToStairShape(tool);
   if (shape) {
-    const previewStair = createDefaultStair(shape, x, z, elev, elev + 3.0);
+    const previewStair = createDefaultStair(
+      shape,
+      snapEnabled ? x : rawX,
+      snapEnabled ? z : rawZ,
+      elev,
+      elev + 3.0,
+      !snapEnabled,
+    );
     return buildStairDragGhostGroup(previewStair, isDark);
   }
 
@@ -421,6 +442,7 @@ export function buildStructureHoverGhostGroup(params: {
       rawZ,
       floor.width,
       floor.depth,
+      snapEnabled ? STRUCTURE_GRID_SNAP_STEP : 0,
     );
     previewBlock.x = snappedPos.x;
     previewBlock.z = snappedPos.z;

@@ -142,8 +142,10 @@ export function clampBuildingDelta(
   const minDz = -hd - bounds.minZ;
   const maxDz = hd - bounds.maxZ;
 
-  const snappedDx = Math.round(rawDx / snapStep) * snapStep;
-  const snappedDz = Math.round(rawDz / snapStep) * snapStep;
+  const snappedDx =
+    snapStep > 0 ? Math.round(rawDx / snapStep) * snapStep : rawDx;
+  const snappedDz =
+    snapStep > 0 ? Math.round(rawDz / snapStep) * snapStep : rawDz;
 
   const dx = minDx <= maxDx ? Math.max(minDx, Math.min(maxDx, snappedDx)) : 0;
   const dz = minDz <= maxDz ? Math.max(minDz, Math.min(maxDz, snappedDz)) : 0;

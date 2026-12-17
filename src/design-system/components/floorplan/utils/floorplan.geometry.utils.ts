@@ -155,6 +155,7 @@ export function validateOpeningPlacement(
   segment: FloorStructureSegment2D,
   offsetRatio: number,
   width: number,
+  excludeOpeningId?: string,
 ): { valid: boolean; clampedRatio: number } {
   if (segment.kind !== "wall" && segment.kind !== "glass-wall") {
     return { valid: false, clampedRatio: offsetRatio };
@@ -168,6 +169,7 @@ export function validateOpeningPlacement(
   const newEnd = clampedRatio * length + width / 2;
 
   for (const existing of segment.openings ?? []) {
+    if (excludeOpeningId && existing.id === excludeOpeningId) continue;
     const exCenter = existing.offsetRatio * length;
     const exStart = exCenter - existing.width / 2 - 0.1;
     const exEnd = exCenter + existing.width / 2 + 0.1;

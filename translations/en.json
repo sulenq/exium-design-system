@@ -582,6 +582,8 @@
     "search_rooms_tooltip": "Search rooms & areas",
     "no_labels_found": "No room labels found.",
     "toggle_labels": "Toggle room labels",
+    "snap_on": "Snap enabled (Click for free placement)",
+    "snap_off": "Free placement (Click to enable snap)",
     "area_labels": "Area Labels",
     "decorative_structure": "Structure",
     "stairwell_hole": "Stairwell Opening",
