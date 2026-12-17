@@ -1,28 +1,16 @@
 import { CloseButton } from "@/design-system/components/button/close-button/close-button";
 import { Center } from "@/design-system/components/layout/center/center";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { ActionBar } from "@/design-system/components/overlay/action-bar/action-bar";
-import { ColorModeToggleButton } from "@/design-system/components/button/color-mode/color-mode";
-import { FocusSearchTrigger } from "@/design-system/components/input/focus-search/focus-search";
-import { VNavs } from "@/design-system/components/navigation/v-navs/v-navs";
 import { CursorTooltip } from "@/design-system/components/overlay/cursor-tooltip/cursor-tooltip";
-import {
-  NavModal,
-  useNavModalContext,
-} from "@/design-system/components/overlay/nav-modal/nav-modal";
-import { CaretLeftIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
-import { SETTINGS_NAV_GROUPS_LIST } from "@/features/settings/constants/settings.nav-groups";
-import { SETTINGS_NAVS_SSOT } from "@/features/settings/constants/settings.navs";
-import { t } from "@/shared/libs/i18n";
+import { NavModal } from "@/design-system/components/overlay/nav-modal/nav-modal";
+import { SettingsTrigger } from "@/features/settings/components/settings";
+import { GearIcon } from "@phosphor-icons/react";
 import {
   Button,
   IconButton,
 } from "@/design-system/components/button/button/button";
-import {
-  HStack,
-  VStack,
-} from "@/design-system/components/layout/flex-box/flex-box";
-import { Heading } from "@/design-system/components/typography/heading/heading";
+import { VStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
 import { Dialog } from "@/design-system/components/overlay/dialog/dialog";
 import { Drawer } from "@/design-system/components/overlay/drawer/drawer";
@@ -805,152 +793,12 @@ export const OVERLAY_DOCS: Record<string, ComponentDocSpec> = {
     </NavModal.Page>
   </NavModal.Content>
 </NavModal.Root>`,
-    renderPlayground: () => {
-      const NavModalDemoContent = () => {
-        const { modalKey, activeKey, setActiveKey, close, isSmallViewport } =
-          useNavModalContext();
-
-        const searchIndex = useMemo(
-          () =>
-            Object.entries(SETTINGS_NAVS_SSOT).map(([key, entry]) => ({
-              id: key,
-              title: t[entry.titleKey](),
-              keywords: [key, t[entry.titleKey]()],
-            })),
-          [],
-        );
-
-        const activeEntry = activeKey
-          ? SETTINGS_NAVS_SSOT[activeKey as keyof typeof SETTINGS_NAVS_SSOT]
-          : undefined;
-        const activeTitle = activeEntry ? t[activeEntry.titleKey]() : "";
-
-        return (
-          <>
-            <NavModal.Sidebar>
-              <NavModal.SidebarHeader>
-                <HStack w={"modalControlsW"}>
-                  {isSmallViewport && (
-                    <IconButton variant={"ghost"} onClick={close}>
-                      <AppIcon icon={CaretLeftIcon} />
-                    </IconButton>
-                  )}
-                  {!isSmallViewport && (
-                    <FocusSearchTrigger
-                      modalKey={`${modalKey}.search`}
-                      queryKey={"q"}
-                      searchIndex={searchIndex}
-                      onResultSelect={(item) => setActiveKey(item.id)}
-                    >
-                      <IconButton variant={"ghost"} aria-label={"Cari"}>
-                        <AppIcon icon={MagnifyingGlassIcon} />
-                      </IconButton>
-                    </FocusSearchTrigger>
-                  )}
-                </HStack>
-
-                <P fontWeight={"semibold"} textAlign={"center"}>
-                  {"Pengaturan"}
-                </P>
-
-                <HStack w={"modalControlsW"} justify={"end"}>
-                  {isSmallViewport && (
-                    <FocusSearchTrigger
-                      modalKey={`${modalKey}.search`}
-                      queryKey={"q"}
-                      searchIndex={searchIndex}
-                      onResultSelect={(item) => setActiveKey(item.id)}
-                    >
-                      <IconButton variant={"ghost"} aria-label={"Cari"}>
-                        <AppIcon icon={MagnifyingGlassIcon} />
-                      </IconButton>
-                    </FocusSearchTrigger>
-                  )}
-                  {!isSmallViewport && <ColorModeToggleButton />}
-                </HStack>
-              </NavModal.SidebarHeader>
-
-              <NavModal.SidebarBody>
-                <VNavs
-                  groups={SETTINGS_NAV_GROUPS_LIST}
-                  navs={SETTINGS_NAVS_SSOT}
-                  activeKey={activeKey ?? undefined}
-                  onNavClick={(key) => setActiveKey(key)}
-                  gap={isSmallViewport ? 4 : 0}
-                  w={"full"}
-                />
-              </NavModal.SidebarBody>
-            </NavModal.Sidebar>
-
-            <NavModal.Page>
-              <NavModal.PageHeader>
-                <HStack w={"modalControlsW"}>
-                  {isSmallViewport && activeKey && (
-                    <IconButton
-                      variant={"ghost"}
-                      aria-label={"Kembali"}
-                      onClick={() => setActiveKey(null)}
-                    >
-                      <AppIcon icon={CaretLeftIcon} />
-                    </IconButton>
-                  )}
-                </HStack>
-
-                <P fontWeight={"semibold"} textAlign={"center"}>
-                  {activeTitle}
-                </P>
-
-                <HStack
-                  justify={"end"}
-                  gap={3}
-                  w={"modalControlsW"}
-                  pr={[0, null, 1.5]}
-                >
-                  {!isSmallViewport && (
-                    <>
-                      <Dialog.FullscreenButton pos={"static"} />
-                      <Modal.CloseButton
-                        closeTriggerProps={{ pos: "static" }}
-                      />
-                    </>
-                  )}
-                </HStack>
-              </NavModal.PageHeader>
-
-              <NavModal.PageBody>
-                <VStack
-                  h={"full"}
-                  minH={"320px"}
-                  align={"center"}
-                  justify={"center"}
-                  textAlign={"center"}
-                  gap={2}
-                >
-                  <Heading size={"md"} fontWeight={"semibold"}>
-                    {activeTitle || "Pilih Pengaturan"}
-                  </Heading>
-                  <P fontSize={"sm"} color={"fg.muted"} maxW={"360px"}>
-                    {activeTitle
-                      ? `Pengaturan untuk "${activeTitle}" akan ditampilkan di sini.`
-                      : "Pengaturan yang dipilih akan ditampilkan di sini."}
-                  </P>
-                </VStack>
-              </NavModal.PageBody>
-            </NavModal.Page>
-          </>
-        );
-      };
-
-      return (
-        <NavModal.Root modalKey={"docs-nav-modal"}>
-          <NavModal.Trigger>
-            <Button variant={"outline"}>{"Buka NavModal"}</Button>
-          </NavModal.Trigger>
-          <NavModal.Content>
-            <NavModalDemoContent />
-          </NavModal.Content>
-        </NavModal.Root>
-      );
-    },
+    renderPlayground: () => (
+      <SettingsTrigger modalKey={"docs-nav-modal"} w={"fit"}>
+        <IconButton variant={"outline"} aria-label={"Buka Pengaturan"}>
+          <AppIcon icon={GearIcon} />
+        </IconButton>
+      </SettingsTrigger>
+    ),
   },
 };

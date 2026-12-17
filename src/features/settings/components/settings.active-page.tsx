@@ -130,6 +130,7 @@ export const ActiveSettingsPageContentIndex = () => {
       description={t["settings.index.description"]()}
       pb={"headerH"}
       m={"auto"}
+      transform={"translateY(-24px)"}
     />
   );
 };

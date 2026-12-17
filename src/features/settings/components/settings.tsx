@@ -1,13 +1,11 @@
 // src/features/settings/components/settings.tsx
 
-import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
-import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
 import type { PopModalTriggerProps } from "@/design-system/components/overlay/modal/modal.type";
-import { Modal } from "@/design-system/components/overlay/modal/modal";
-import { useIsSmallViewport } from "@/design-system/hooks/use-is-small-viewport";
+import { NavModal } from "@/design-system/components/overlay/nav-modal/nav-modal";
 import { SettingsActivePage } from "@/features/settings/components/settings.active-page";
 import { SettingsSidebar } from "@/features/settings/components/settings.sidebar";
-import { useSearch } from "@tanstack/react-router";
+import type { SettingNavKey } from "@/features/settings/types/settings-navs.type";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 
 export const SettingsTrigger = (props: PopModalTriggerProps) => {
   // Props
@@ -17,61 +15,49 @@ export const SettingsTrigger = (props: PopModalTriggerProps) => {
   const { activeSettingNavKey } = useSearch({
     strict: false,
   });
-  const { isOpen, open, close } = usePopDisclosure({
-    modalKey,
-    depth: activeSettingNavKey ? 2 : 1,
-  });
-  const isSmallViewport = useIsSmallViewport();
+  const navigate = useNavigate();
 
   return (
-    <Modal.Root
+    <NavModal.Root
       modalKey={modalKey}
-      opened={isOpen}
-      open={open}
-      close={close}
-      size={isSmallViewport ? "full" : "5xl"}
-      dialogClickOriginAnimation
-      drawerPlacement={"end"}
-      drawerSwipeToDismiss={false}
+      activeKey={activeSettingNavKey ?? null}
+      onActiveKeyChange={(nextKey) => {
+        void navigate({
+          to: ".",
+          resetScroll: false,
+          replace: !!activeSettingNavKey,
+          search: (old) => {
+            const next = { ...old };
+            if (nextKey) {
+              next.activeSettingNavKey = nextKey as SettingNavKey;
+            } else {
+              delete (next as Record<string, unknown>).activeSettingNavKey;
+            }
+            return next;
+          },
+        });
+      }}
     >
-      <Modal.Trigger {...restProps}>{children}</Modal.Trigger>
+      <NavModal.Trigger {...restProps}>{children}</NavModal.Trigger>
 
-      <Modal.Content
-        display={"flex"}
-        flexDir={"column"}
-        overflow={"hidden"}
-        h={!isSmallViewport ? "600px" : "full"}
-      >
-        <Modal.Body
-          display={"flex"}
-          flexDir={"column"}
-          overflow={"hidden"}
-          p={0}
-        >
-          <SettingsView />
-        </Modal.Body>
-      </Modal.Content>
-    </Modal.Root>
+      <NavModal.Content>
+        <SettingsView />
+      </NavModal.Content>
+    </NavModal.Root>
   );
 };
 
 const SettingsView = () => {
-  // Hooks
-  const isSmallViewport = useIsSmallViewport();
-  const { activeSettingNavKey } = useSearch({
-    strict: false,
-  });
-
-  // Derived Values
-  const shouldRenderMenu = !isSmallViewport || !activeSettingNavKey;
-  const shouldRenderActivePage = !isSmallViewport || !!activeSettingNavKey;
-
   return (
-    <HStack className={"settings-view"} flex={1} h={"full"} overflow={"hidden"}>
-      {shouldRenderMenu && <SettingsSidebar />}
+    <>
+      <NavModal.Sidebar>
+        <SettingsSidebar />
+      </NavModal.Sidebar>
 
-      {shouldRenderActivePage && <SettingsActivePage />}
-    </HStack>
+      <NavModal.Page>
+        <SettingsActivePage />
+      </NavModal.Page>
+    </>
   );
 };
 
