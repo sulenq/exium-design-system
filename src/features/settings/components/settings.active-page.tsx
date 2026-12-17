@@ -9,7 +9,6 @@ import {
 } from "@/design-system/components/layout/flex-box/flex-box";
 import type { StackProps } from "@/design-system/components/layout/flex-box/flex-box.type";
 import { VScrollContainer } from "@/design-system/components/layout/scroll-container/scroll-container";
-import { Dialog } from "@/design-system/components/overlay/dialog/dialog";
 import { Modal } from "@/design-system/components/overlay/modal/modal";
 import { useNavModalContext } from "@/design-system/components/overlay/nav-modal/nav-modal";
 import { P } from "@/design-system/components/typography/p/p";
@@ -75,7 +74,7 @@ export const SettingsActivePageHeader = (props: StackProps) => {
 
         {!isSmallViewport && (
           <>
-            <Dialog.FullscreenButton pos={"static"} />
+            <Modal.FullscreenButton pos={"static"} />
 
             <Modal.CloseButton
               closeTriggerProps={{

@@ -22,6 +22,7 @@ export type NavModalRootProps = {
   defaultActiveKey?: string | null;
   activeKey?: string | null;
   onActiveKeyChange?: (key: string | null) => void;
+  clearSearchKeys?: string[];
   children: ReactNode;
 };
 
