@@ -6,7 +6,7 @@ import type { ButtonProps } from "@/design-system/components/button/button/butto
 /**
  * Standard Chakra button height mapping by size.
  */
-export const BUTTON_SIZE_HEIGHT_MAP: Record<string, number> = {
+export const BUTTON_SIZE_HEIGHTS: Record<string, number> = {
   "2xs": 24,
   xs: 32,
   sm: 36,

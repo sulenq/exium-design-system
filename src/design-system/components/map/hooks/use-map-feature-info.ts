@@ -1,6 +1,6 @@
 // src/design-system/components/map/hooks/use-map-feature-info.ts
 
-import { MAP_EVENTS_MAP } from "@/design-system/components/map/constants/map.config";
+import { MAP_EVENTS } from "@/design-system/components/map/constants/map.config";
 import { useMapDrawStore } from "@/design-system/components/map/stores/map.draw.store";
 import { useMapFeatureInfoStore } from "@/design-system/components/map/stores/map.feature-info.store";
 import { useMapLayerStore } from "@/design-system/components/map/stores/map.layer.store";
@@ -267,12 +267,12 @@ export const useMapFeatureInfo = (
       setupFeatureInfoLayers();
     };
 
-    map.on(MAP_EVENTS_MAP.styleReady, onStyleReady);
-    map.on(MAP_EVENTS_MAP.layersReady, onLayersReady);
+    map.on(MAP_EVENTS.styleReady, onStyleReady);
+    map.on(MAP_EVENTS.layersReady, onLayersReady);
 
     return () => {
-      map.off(MAP_EVENTS_MAP.styleReady, onStyleReady);
-      map.off(MAP_EVENTS_MAP.layersReady, onLayersReady);
+      map.off(MAP_EVENTS.styleReady, onStyleReady);
+      map.off(MAP_EVENTS.layersReady, onLayersReady);
     };
   }, [map, theme]);
 

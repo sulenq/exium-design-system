@@ -21,7 +21,7 @@ import {
   useState,
 } from "react";
 
-const SWITCH_SIZE_MAP = {
+const SWITCH_SIZES = {
   xs: {
     controlW: "28px",
     controlH: "16px",
@@ -81,7 +81,7 @@ export const SwitchRoot = forwardRef<HTMLInputElement, SwitchRootProps>(
 
     // Derived Values
     const sizeKey = (
-      typeof size === "string" && size in SWITCH_SIZE_MAP ? size : "md"
+      typeof size === "string" && size in SWITCH_SIZES ? size : "md"
     ) as SwitchSizeKey;
 
     // Effects
@@ -137,7 +137,7 @@ export const SwitchControl = (props: SwitchControlProps) => {
   const { isHolding, sizeKey } = useContext(SwitchContext);
 
   // Derived Values
-  const sizeSpec = SWITCH_SIZE_MAP[sizeKey];
+  const sizeSpec = SWITCH_SIZES[sizeKey];
 
   return (
     <ChakraSwitch.Control

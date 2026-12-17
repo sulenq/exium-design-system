@@ -41,7 +41,7 @@ import {
 import { memo, useState } from "react";
 import { t } from "@/shared/libs/i18n";
 
-export const TOAST_VARIANT_MAP: ToastVariantMap = {
+export const TOAST_VARIANTS: ToastVariantMap = {
   success: {
     icon: <AppIcon icon={CheckCircleIcon} size={"sm"} />,
     bg: "green.muted",
@@ -172,9 +172,9 @@ export const ToastItem = memo(function ToastItem(
       <HStack gap={3} px={3} w={"full"} minW={0} align={"start"}>
         <ToastIcon
           toast={toastData}
-          icon={TOAST_VARIANT_MAP[toastData.variant].icon}
-          bg={TOAST_VARIANT_MAP[toastData.variant].bg}
-          color={TOAST_VARIANT_MAP[toastData.variant].color}
+          icon={TOAST_VARIANTS[toastData.variant].icon}
+          bg={TOAST_VARIANTS[toastData.variant].bg}
+          color={TOAST_VARIANTS[toastData.variant].color}
         />
 
         <VStack flex={1} minW={0} w={"full"}>

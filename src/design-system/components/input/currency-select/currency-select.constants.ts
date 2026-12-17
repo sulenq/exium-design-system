@@ -6,7 +6,7 @@ import type { FocusSelectOption } from "@/design-system/components/input/focus-s
 /**
  * SSOT map of ISO 4217 world currencies keyed by 3-letter currency code.
  */
-export const WORLD_CURRENCIES_MAP: Record<string, CurrencyInfo> = {
+export const WORLD_CURRENCIES_SSOT: Record<string, CurrencyInfo> = {
   AED: { code: "AED", name: "United Arab Emirates Dirham", symbol: "د.إ" },
   AFN: { code: "AFN", name: "Afghan Afghani", symbol: "؋" },
   ALL: { code: "ALL", name: "Albanian Lek", symbol: "L" },
@@ -164,7 +164,7 @@ export const WORLD_CURRENCIES_MAP: Record<string, CurrencyInfo> = {
 };
 
 export const WORLD_CURRENCY_OPTIONS: FocusSelectOption[] = Object.values(
-  WORLD_CURRENCIES_MAP,
+  WORLD_CURRENCIES_SSOT,
 ).map((currency) => ({
   value: currency.code,
   label: `${currency.code} — ${currency.name}`,

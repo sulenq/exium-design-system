@@ -10,7 +10,7 @@ import type {
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { Alert as ChakraAlert } from "@chakra-ui/react";
 
-const STATUS_COLOR_PALETTE_MAP: Record<string, string> = {
+const STATUS_COLOR_PALETTES: Record<string, string> = {
   info: "blue",
   warning: "orange",
   error: "red",
@@ -27,7 +27,7 @@ export const AlertRoot = (props: AlertRootProps) => {
   const resolvedColorPalette =
     colorPalette ??
     (typeof status === "string"
-      ? STATUS_COLOR_PALETTE_MAP[status]
+      ? STATUS_COLOR_PALETTES[status]
       : undefined) ??
     "neutral";
 

@@ -6,7 +6,7 @@ import type { UserRoleBadgeProps } from "@/features/shared/types/badge.type";
 import type { UserRole } from "@/shared/types/common-response.type";
 import { ShieldCheckIcon, UserIcon } from "@phosphor-icons/react";
 
-export const USER_ROLE_MAP = {
+export const USER_ROLES = {
   internal: {
     label: "Admin",
     colorPalette: "purple",
@@ -30,7 +30,7 @@ export const UserRoleBadge = (props: UserRoleBadgeProps) => {
 
   // Derived Values
   const roleKey = (children ?? "") as UserRole;
-  const config = USER_ROLE_MAP[roleKey];
+  const config = USER_ROLES[roleKey];
 
   return (
     <Badge

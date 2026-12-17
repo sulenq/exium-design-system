@@ -11,7 +11,7 @@ import { Modal } from "@/design-system/components/overlay/modal/modal";
 import { P } from "@/design-system/components/typography/p/p";
 import { useIsSmallViewport } from "@/design-system/hooks/use-is-small-viewport";
 import { SettingsSearchButton } from "@/features/settings/components/settings.search";
-import { SETTINGS_PAGES_MAP } from "@/features/settings/constants/settings.pages";
+import { SETTINGS_PAGES_SSOT } from "@/features/settings/constants/settings.pages";
 import type { SettingNavKey } from "@/features/settings/types/settings-navs.type";
 import type { SettingsActivePageContextValue } from "@/features/settings/types/settings.type";
 import { t } from "@/shared/libs/i18n";
@@ -157,7 +157,7 @@ export const SettingsActivePageBody = (props: StackProps) => {
 
   // Derived Values
   const ActiveSettingPageContent = activeSettingNavKey
-    ? SETTINGS_PAGES_MAP[activeSettingNavKey]
+    ? SETTINGS_PAGES_SSOT[activeSettingNavKey]
     : null;
 
   // Handle key changes

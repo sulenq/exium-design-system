@@ -20,7 +20,7 @@ import { getLocaleLabel, t } from "@/shared/libs/i18n";
 import { useLocale } from "@/shared/libs/i18n/locale-provider";
 import { TranslateIcon } from "@phosphor-icons/react";
 
-const HOOKS_SPECS_MAP: Record<string, HookDocSpec> = {
+const HOOKS_SPECS: Record<string, HookDocSpec> = {
   use_disclosure: {
     title: "useDisclosure",
     description: "Manage boolean open/closed state with toggle, open, and close callbacks.",
@@ -274,7 +274,7 @@ const UseLocaleInteractiveDemo = () => {
 
 export const HookDocs = (props: HookDocsProps) => {
   const { navKey } = props;
-  const spec = HOOKS_SPECS_MAP[navKey] ?? {
+  const spec = HOOKS_SPECS[navKey] ?? {
     title: navKey,
     description: "Design system hook reference.",
     usage: `// Hook: ${navKey}`,

@@ -11,7 +11,7 @@ import {
 } from "@/design-system/components/map/utils/geometry";
 import {
   MAP_CONFIG,
-  MAP_EVENTS_MAP,
+  MAP_EVENTS,
 } from "@/design-system/components/map/constants/map.config";
 import type { DrawPoint } from "@/design-system/components/map/types/map.type";
 
@@ -234,10 +234,10 @@ export const useMapDraw = (
     if (map.isStyleLoaded()) {
       onLayersReady();
     }
-    map.on(MAP_EVENTS_MAP.layersReady as string, onLayersReady);
+    map.on(MAP_EVENTS.layersReady as string, onLayersReady);
 
     return () => {
-      map.off(MAP_EVENTS_MAP.layersReady as string, onLayersReady);
+      map.off(MAP_EVENTS.layersReady as string, onLayersReady);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       if (!(map as any).style) return;
       [DRAW_VERTEX_LAYER_ID, DRAW_LINE_LAYER_ID, DRAW_FILL_LAYER_ID].forEach(

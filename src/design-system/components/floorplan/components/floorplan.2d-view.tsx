@@ -161,7 +161,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     allFloors,
     allObjects,
     onDeleteObject,
-    showLabels = true,
+    showLabels = false,
     focusRequest = null,
     initialCameraState,
     onCameraStateChange,

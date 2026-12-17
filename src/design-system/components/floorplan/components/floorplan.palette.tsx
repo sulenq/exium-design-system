@@ -7,7 +7,7 @@ import {
   StructureLegendMark,
 } from "@/design-system/components/floorplan/components/floorplan.legend";
 import { useFloorplanContext } from "@/design-system/components/floorplan/contexts/floorplan.context";
-import { OBJECT_GROUPS_MAP } from "@/design-system/components/floorplan/registries/floorplan.object-ssot.registry";
+import { OBJECT_GROUPS_SSOT } from "@/design-system/components/floorplan/registries/floorplan.object-ssot.registry";
 import { STRUCTURE_SSOT_LIST } from "@/design-system/components/floorplan/registries/floorplan.structure-ssot.registry";
 import { SearchInput } from "@/design-system/components/input/search-input/search-input";
 import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
@@ -158,7 +158,7 @@ export const FloorplanPalette = () => {
                       px={2}
                       pt={1}
                     >
-                      {OBJECT_GROUPS_MAP[category]?.label ?? category}
+                      {OBJECT_GROUPS_SSOT[category]?.label ?? category}
                     </P>
 
                     {items.map((tpl) => {

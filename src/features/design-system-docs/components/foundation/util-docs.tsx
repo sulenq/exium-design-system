@@ -8,7 +8,7 @@ import { CodeBlock } from "@/features/design-system-docs/components/code-block";
 import { FoundationHeader } from "@/features/design-system-docs/components/foundation/foundation-header";
 import type { DsNavKey } from "@/features/design-system-docs/types/ds-docs-navs.type";
 
-const UTILS_SPECS_MAP: Record<
+const UTILS_SPECS: Record<
   string,
   { title: string; description: string; usage: string; note: string }
 > = {
@@ -43,7 +43,7 @@ export const passwordSchema = z.string().min(8, "Minimum 8 characters");`,
 };
 
 export const UtilDocs = ({ navKey }: { navKey: DsNavKey }) => {
-  const spec = UTILS_SPECS_MAP[navKey] ?? {
+  const spec = UTILS_SPECS[navKey] ?? {
     title: navKey,
     description: "Utility documentation reference.",
     usage: `// Utility: ${navKey}`,

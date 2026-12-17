@@ -9,7 +9,7 @@ import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-
 import { Grid } from "@/design-system/components/layout/grid/grid";
 import { Separator } from "@/design-system/components/layout/separator/separator";
 import {
-  MAP_BASEMAP_MAP,
+  MAP_BASEMAP_SSOT,
   MAP_BASEMAP_OPTIONS_LIST,
   getBasemapOption,
 } from "@/design-system/components/map/constants/map.basemap-options";
@@ -38,11 +38,11 @@ export const MapBasemapSelect = () => {
   const activeStyle = getBasemapOption(activeStyleKey);
   const plainAdaptiveProps = {
     light: {
-      thumbnail: MAP_BASEMAP_MAP["plain-light"].thumbnail,
+      thumbnail: MAP_BASEMAP_SSOT["plain-light"].thumbnail,
       icon: SunIcon,
     },
     dark: {
-      thumbnail: MAP_BASEMAP_MAP["plain-dark"].thumbnail,
+      thumbnail: MAP_BASEMAP_SSOT["plain-dark"].thumbnail,
       icon: MoonIcon,
     },
   };
