@@ -16,7 +16,6 @@ import { SettingsSearchButton } from "@/features/settings/components/settings.se
 import { SETTINGS_PAGES_SSOT } from "@/features/settings/constants/settings.pages";
 import type { SettingNavKey } from "@/features/settings/types/settings-navs.type";
 import { t } from "@/shared/libs/i18n";
-import { back } from "@/shared/utils/client/navigation";
 import { CaretLeftIcon } from "@phosphor-icons/react";
 
 export const SettingsActivePage = () => {
@@ -40,7 +39,7 @@ export const SettingsActivePageHeader = (props: StackProps) => {
   const { ...restProps } = props;
 
   // Contexts
-  const { activeKey, isSmallViewport } = useNavModalContext();
+  const { activeKey, isSmallViewport, back } = useNavModalContext();
   const activeSettingNavKey = activeKey as SettingNavKey | null;
 
   // Derived Values
