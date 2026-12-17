@@ -5,16 +5,18 @@ import type { SeparatorProps } from "@/design-system/components/layout/separator
 
 export const Separator = (props: SeparatorProps) => {
   // Props
-  const { orientation = "vertical", ...restProps } = props;
+  const { orientation = "vertical", borderColor, ...restProps } = props;
 
   // Derived Values
-  const isVertical = orientation === "vertical";
+  const isVertical = orientation === "horizontal";
 
   return (
     <Box
+      flexShrink={0}
       alignSelf={"stretch"}
       w={isVertical ? "1px" : "full"}
-      bg={"border"}
+      h={isVertical ? "full" : "1px"}
+      bg={borderColor || "border"}
       my={1}
       {...restProps}
     />

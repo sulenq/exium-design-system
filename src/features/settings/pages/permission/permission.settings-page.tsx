@@ -128,7 +128,7 @@ export const PermissionSettingsPage = (props: PermissionSettingsPageProps) => {
             />
           </HStack>
 
-          <Separator borderColor={"border.subtle"} />
+          <Separator borderColor={"bg.canvas"} />
 
           <HStack
             justify={"space-between"}
@@ -184,7 +184,7 @@ export const PermissionSettingsPage = (props: PermissionSettingsPageProps) => {
             />
           </HStack>
 
-          <Separator borderColor={"border.subtle"} />
+          <Separator borderColor={"bg.canvas"} />
 
           <HStack
             justify={"space-between"}
@@ -241,7 +241,7 @@ export const PermissionSettingsPage = (props: PermissionSettingsPageProps) => {
             />
           </HStack>
 
-          <Separator borderColor={"border.subtle"} />
+          <Separator borderColor={"bg.canvas"} />
 
           <HStack
             justify={"space-between"}

@@ -11,8 +11,10 @@ import { PasswordInput } from "@/design-system/components/input/password-input/p
 import { PinInput } from "@/design-system/components/input/pin-input/pin-input";
 import { RadioIndicator } from "@/design-system/components/input/radio-indicator/radio-indicator";
 import { Box } from "@/design-system/components/layout/box/box";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
-import { Separator } from "@/design-system/components/layout/separator/separator";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
 import { Modal } from "@/design-system/components/overlay/modal/modal";
 import { Badge } from "@/design-system/components/typography/badge/badge";
@@ -49,7 +51,18 @@ import type {
 } from "@/features/auth/types/reset-password.type";
 
 import { t } from "@/shared/libs/i18n";
-import { ArrowLeftIcon, ArrowRightIcon, CheckCircleIcon, InfoIcon, KeyIcon, LockIcon, EnvelopeIcon, ArrowCounterClockwiseIcon, ShieldCheckIcon, DeviceMobileIcon } from "@phosphor-icons/react";
+import {
+  ArrowCounterClockwiseIcon,
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  CheckCircleIcon,
+  DeviceMobileIcon,
+  EnvelopeIcon,
+  InfoIcon,
+  KeyIcon,
+  LockIcon,
+  ShieldCheckIcon,
+} from "@phosphor-icons/react";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
@@ -214,8 +227,6 @@ const ResetPasswordModalContent = (props: ResetPasswordModalContentProps) => {
           <Modal.CloseButton />
           <Modal.Title textAlign={"center"}>{"Reset Kata Sandi"}</Modal.Title>
         </Modal.Header>
-
-        <Separator borderColor={"bg.canvas"} />
 
         <Modal.Body p={4}>
           {isSuccess ? (

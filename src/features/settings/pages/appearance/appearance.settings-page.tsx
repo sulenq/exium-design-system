@@ -171,7 +171,7 @@ const ColorModeSection = () => {
           </VStack>
         </HStack>
 
-        <Separator borderColor={"border.subtle"} />
+        <Separator borderColor={"bg.canvas"} />
 
         <HStack
           justify={"space-between"}
@@ -195,7 +195,7 @@ const ColorModeSection = () => {
           />
         </HStack>
 
-        <Separator borderColor={"border.subtle"} />
+        <Separator borderColor={"bg.canvas"} />
 
         <HStack
           justify={"space-between"}
@@ -312,7 +312,7 @@ const AccentColorSection = () => {
           </Box>
         </VStack>
 
-        <Separator borderColor={"border.subtle"} />
+        <Separator borderColor={"bg.canvas"} />
 
         <HStack
           justify={"space-between"}
@@ -373,7 +373,7 @@ const RoundedSection = () => {
                 rounded={radii.component}
                 cursor={"pointer"}
                 transition={"200ms"}
-                _hover={{ bg: "bg.muted" }}
+                _hover={{ bg: "bg.subtle" }}
                 onClick={() => {
                   startTransition(() => {
                     setTheme({
@@ -496,7 +496,7 @@ const ConstrainedContainerSection = () => {
           />
         </HStack>
 
-        <Separator borderColor={"border.subtle"} />
+        <Separator borderColor={"bg.canvas"} />
 
         <HStack
           justify={"space-between"}
