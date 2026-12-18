@@ -11,7 +11,6 @@ export function buildTable4SeatObject(
   const g = new THREE.Group();
   const {
     darkMatte,
-    brushedMetal,
     themePrimary: wood,
   } = createStandardObjectPalette(props.statusColor);
 
@@ -23,7 +22,7 @@ export function buildTable4SeatObject(
   const legGeometry = new THREE.CylinderGeometry(0.035, 0.04, 0.69, 12);
   for (const x of [-0.49, 0.49]) {
     for (const z of [-0.29, 0.29]) {
-      const leg = new THREE.Mesh(legGeometry, brushedMetal);
+      const leg = new THREE.Mesh(legGeometry, darkMatte);
       leg.position.set(x, 0.345, z);
       g.add(leg);
     }
@@ -50,6 +49,7 @@ export const table4SeatObject: ObjectSsotEntry = {
   label: "Meja 4 Seats",
   category: "dining",
   mountSurface: "floor",
+  showDirectionArrow: false,
   shape: "square",
   color: "#9A6238",
   defaultSize: { width: 1.2, height: 0.74, depth: 0.8 },
