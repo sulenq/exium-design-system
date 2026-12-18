@@ -37,7 +37,10 @@ import {
   setStructureItemVisible,
   updateFloorDragIndicator,
 } from "@/design-system/components/floorplan/utils/floorplan.3d-ghost.utils";
-import { buildPlacedObjectGroup } from "@/design-system/components/floorplan/utils/floorplan.3d-object.utils";
+import {
+  buildPlacedObjectGroup,
+  getObjectIndicatorTransform,
+} from "@/design-system/components/floorplan/utils/floorplan.3d-object.utils";
 import {
   clampBuildingDelta,
   computeBuildingBounds,
@@ -1530,14 +1533,19 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           activeGhost.position.set(snap.x, snap.y, snap.z);
           activeGhost.rotation.y = snap.rotationY;
         }
-        updateFloorDragIndicator(dragIndicator, {
-          x: snap.x,
-          y: cur.activeFloor.elevationY + 0.025,
-          z: snap.z,
-          rotY: snap.rotationY,
-          w: (draggingObj.template.defaultSize?.width ?? 0.6) + 0.16,
-          d: (draggingObj.template.defaultSize?.depth ?? 0.6) + 0.16,
-        });
+        updateFloorDragIndicator(
+          dragIndicator,
+          getObjectIndicatorTransform({
+            x: snap.x,
+            z: snap.z,
+            elevationY: cur.activeFloor.elevationY,
+            rotationY: snap.rotationY,
+            footprint: activeGhost?.userData?.footprint as
+              | { w: number; d: number }
+              | undefined,
+            template: draggingObj.template,
+          }),
+        );
         updateAlignmentGuides([], cur.activeFloor);
         renderer.domElement.style.cursor = snap.valid
           ? "grabbing"
@@ -1559,15 +1567,21 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             const found = cur.objects.find((o) => o.id === objId);
             if (found) {
               const foundTpl = cur.templateMap.get(found.type);
-              updateFloorDragIndicator(dragIndicator, {
-                x: found.x,
-                y: found.y + 0.025,
-                z: found.z,
-                rotY: found.rotationY ?? 0,
-                w: (foundTpl?.defaultSize?.width ?? 0.6) + 0.16,
-                d: (foundTpl?.defaultSize?.depth ?? 0.6) + 0.16,
-                showArrow: false,
-              });
+              const foundGrp = eng.objectGroups.get(found.id);
+              updateFloorDragIndicator(
+                dragIndicator,
+                getObjectIndicatorTransform({
+                  x: found.x,
+                  z: found.z,
+                  elevationY: cur.activeFloor.elevationY,
+                  rotationY: found.rotationY,
+                  footprint: foundGrp?.userData?.footprint as
+                    | { w: number; d: number }
+                    | undefined,
+                  template: foundTpl,
+                  showArrow: false,
+                }),
+              );
               requestRender();
               return;
             }
@@ -1828,14 +1842,19 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           activeGhost.position.set(snap.x, snap.y, snap.z);
           activeGhost.rotation.y = snap.rotationY;
         }
-        updateFloorDragIndicator(dragIndicator, {
-          x: snap.x,
-          y: cur.activeFloor.elevationY + 0.025,
-          z: snap.z,
-          rotY: snap.rotationY,
-          w: (tpl.defaultSize?.width ?? 0.6) + 0.16,
-          d: (tpl.defaultSize?.depth ?? 0.6) + 0.16,
-        });
+        updateFloorDragIndicator(
+          dragIndicator,
+          getObjectIndicatorTransform({
+            x: snap.x,
+            z: snap.z,
+            elevationY: cur.activeFloor.elevationY,
+            rotationY: snap.rotationY,
+            footprint: activeGhost?.userData?.footprint as
+              | { w: number; d: number }
+              | undefined,
+            template: tpl,
+          }),
+        );
         renderer.domElement.style.cursor = snap.valid
           ? "crosshair"
           : "not-allowed";
@@ -2843,14 +2862,20 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       }
     } else if (selectedObj && activeFloor) {
       const selectedTpl = templateMap.get(selectedObj.type);
-      updateFloorDragIndicator(eng.dragIndicator, {
-        x: selectedObj.x,
-        y: activeFloor.elevationY + 0.025,
-        z: selectedObj.z,
-        rotY: selectedObj.rotationY ?? 0,
-        w: (selectedTpl?.defaultSize?.width ?? 0.6) + 0.16,
-        d: (selectedTpl?.defaultSize?.depth ?? 0.6) + 0.16,
-      });
+      const selectedGrp = eng.objectGroups.get(selectedObj.id);
+      updateFloorDragIndicator(
+        eng.dragIndicator,
+        getObjectIndicatorTransform({
+          x: selectedObj.x,
+          z: selectedObj.z,
+          elevationY: activeFloor.elevationY,
+          rotationY: selectedObj.rotationY,
+          footprint: selectedGrp?.userData?.footprint as
+            | { w: number; d: number }
+            | undefined,
+          template: selectedTpl,
+        }),
+      );
     } else if (editableStructure && selectedBlock && activeFloor) {
       updateFloorDragIndicator(
         eng.dragIndicator,
@@ -2908,7 +2933,13 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         eng.dragIndicator,
         getSegmentIndicatorTransform(selectedSegment, activeFloor.elevationY),
       );
-    } else {
+    } else if (
+      !(
+        (propsRef.current.activePlacementType ||
+          (editableStructure && propsRef.current.activeTool !== "select")) &&
+        eng.ghostRoot.children.length > 0
+      )
+    ) {
       eng.dragIndicator.visible = false;
     }
 

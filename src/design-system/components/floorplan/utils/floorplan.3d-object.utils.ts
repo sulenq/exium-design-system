@@ -66,6 +66,43 @@ function buildFallbackBox(
  * Wraps a modular 1-file object builder with contact shadow, selection ring,
  * hitbox collider, and optional translucent ghost tint.
  */
+export function getObjectIndicatorTransform(params: {
+  x: number;
+  z: number;
+  elevationY: number;
+  rotationY?: number;
+  footprint?: { w: number; d: number } | null;
+  template?: Pick<FloorplanObjectTemplate, "defaultSize">;
+  showArrow?: boolean;
+}): {
+  x: number;
+  y: number;
+  z: number;
+  rotY: number;
+  w: number;
+  d: number;
+  showArrow: boolean;
+} {
+  const {
+    x,
+    z,
+    elevationY,
+    rotationY = 0,
+    footprint,
+    template,
+    showArrow = true,
+  } = params;
+  return {
+    x,
+    y: elevationY + 0.025,
+    z,
+    rotY: rotationY,
+    w: footprint?.w ?? (template?.defaultSize?.width ?? 0.6) + 0.16,
+    d: footprint?.d ?? (template?.defaultSize?.depth ?? 0.6) + 0.16,
+    showArrow,
+  };
+}
+
 export function buildPlacedObjectGroup(params: {
   object: PlacedFloorplanObject;
   template: FloorplanObjectTemplate;
@@ -118,12 +155,43 @@ export function buildPlacedObjectGroup(params: {
 
   group.add(visual);
 
+  const bounds = new THREE.Box3().setFromObject(visual);
+  const measuredSize = new THREE.Vector3();
+  const measuredCenter = new THREE.Vector3();
+  const hasBounds = !bounds.isEmpty();
+  if (hasBounds) {
+    bounds.getSize(measuredSize);
+    bounds.getCenter(measuredCenter);
+  }
+  const footprintW = Math.max(
+    0.3,
+    measuredSize.x > 0.05
+      ? measuredSize.x
+      : (template.defaultSize?.width ?? 0.6),
+  );
+  const footprintD = Math.max(
+    0.3,
+    measuredSize.z > 0.05
+      ? measuredSize.z
+      : (template.defaultSize?.depth ?? 0.6),
+  );
+  const footprintH = Math.max(
+    0.3,
+    measuredSize.y > 0.05
+      ? measuredSize.y
+      : (template.defaultSize?.height ?? 0.9),
+  );
+  group.userData.footprint = {
+    w: Number((footprintW + 0.16).toFixed(3)),
+    d: Number((footprintD + 0.16).toFixed(3)),
+  };
+
   const isCeiling = template.mountSurface === "ceiling";
 
   // Subtle ground shadow for floor-standing objects
   if (!isGhost && template.mountSurface === "floor") {
     const shadow = new THREE.Mesh(
-      new THREE.CircleGeometry(0.48, 20),
+      new THREE.CircleGeometry(Math.max(0.45, Math.max(footprintW, footprintD) * 0.55), 20),
       new THREE.MeshBasicMaterial({
         map: getContactShadowTexture(),
         transparent: true,
@@ -140,10 +208,18 @@ export function buildPlacedObjectGroup(params: {
 
   // Invisible hitbox for reliable clicking & dragging
   const hitMesh = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.55, 0.55, 1.1, 12),
+    new THREE.BoxGeometry(
+      Math.max(0.55, footprintW),
+      Math.max(0.6, footprintH),
+      Math.max(0.55, footprintD),
+    ),
     new THREE.MeshBasicMaterial({ visible: false }),
   );
-  hitMesh.position.y = isCeiling ? -0.25 : 0.45;
+  hitMesh.position.set(
+    hasBounds ? measuredCenter.x : 0,
+    hasBounds ? measuredCenter.y : isCeiling ? -0.25 : 0.45,
+    hasBounds ? measuredCenter.z : 0,
+  );
   hitMesh.userData = { objectId: object.id, isObjectHitbox: true };
   group.add(hitMesh);
 
