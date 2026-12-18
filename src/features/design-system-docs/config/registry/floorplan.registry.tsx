@@ -488,6 +488,16 @@ const SAMPLE_FLOORS: FloorPlanData[] = [
         rotationY: 0,
         elevation: 2,
       },
+      {
+        id: "blk-f52df34f",
+        kind: "block-cube",
+        x: 6.75,
+        z: -1.25,
+        width: 1,
+        depth: 1.5,
+        height: 1,
+        rotationY: 0,
+      },
     ],
     labels: [
       {
