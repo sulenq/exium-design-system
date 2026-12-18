@@ -3028,6 +3028,25 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               </Box>
             )}
 
+          {!isMoveBuildingMode &&
+            !isHammerMode &&
+            editableStructure &&
+            activeTool === "label" &&
+            !showLabels && (
+              <Box
+                bg={"orange.solid"}
+                color={"white"}
+                px={2.5}
+                py={1}
+                rounded={"md"}
+                pointerEvents={"none"}
+              >
+                <P fontSize={"xs"} fontWeight={"medium"}>
+                  {t["floorplan.label_hidden_hint"]()}
+                </P>
+              </Box>
+            )}
+
           {isStructureTool && (
             <Box
               bg={"bg.panel"}

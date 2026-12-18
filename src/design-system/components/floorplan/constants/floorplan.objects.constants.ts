@@ -3,17 +3,13 @@
 import { buildAparObject } from "@/design-system/components/floorplan/models/objects/apar.object";
 import { buildAssemblyPointObject } from "@/design-system/components/floorplan/models/objects/assembly-point.object";
 import { chairObject } from "@/design-system/components/floorplan/models/objects/chair.object";
+import { diningTableObject } from "@/design-system/components/floorplan/models/objects/dining-table.object";
 import { buildEmergencyExitObject } from "@/design-system/components/floorplan/models/objects/emergency-exit.object";
 import { buildFireAlarmObject } from "@/design-system/components/floorplan/models/objects/fire-alarm.object";
 import { buildHydrantObject } from "@/design-system/components/floorplan/models/objects/hydrant.object";
 import { buildP3kObject } from "@/design-system/components/floorplan/models/objects/p3k.object";
 import { buildSmokeDetectorObject } from "@/design-system/components/floorplan/models/objects/smoke-detector.object";
 import { buildSprinklerObject } from "@/design-system/components/floorplan/models/objects/sprinkler.object";
-import { table1SeatObject } from "@/design-system/components/floorplan/models/objects/table-1-seat.object";
-import { table2SeatObject } from "@/design-system/components/floorplan/models/objects/table-2-seat.object";
-import { table4SeatObject } from "@/design-system/components/floorplan/models/objects/table-4-seat.object";
-import { table6SeatObject } from "@/design-system/components/floorplan/models/objects/table-6-seat.object";
-import { table8SeatObject } from "@/design-system/components/floorplan/models/objects/table-8-seat.object";
 import type {
   FloorplanObjectBuilder,
   FloorplanObjectTemplate,
@@ -37,11 +33,7 @@ export const FLOORPLAN_OBJECT_GROUPS: Record<
 
 export const FLOORPLAN_OBJECTS: Record<string, ObjectSsotEntry> = {
   chair: chairObject,
-  "table-1-seat": table1SeatObject,
-  "table-2-seat": table2SeatObject,
-  "table-4-seat": table4SeatObject,
-  "table-6-seat": table6SeatObject,
-  "table-8-seat": table8SeatObject,
+  "dining-table": diningTableObject,
   apar: {
     label: "APAR",
     category: "fire_safety",

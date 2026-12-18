@@ -135,6 +135,7 @@ export function buildPlacedObjectGroup(params: {
     isSelected,
     isGhost,
     isDark,
+    meta: object.meta,
   };
 
   let visual: THREE.Object3D;
