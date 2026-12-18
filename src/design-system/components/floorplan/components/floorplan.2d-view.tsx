@@ -79,7 +79,12 @@ import {
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
 import { P } from "@/design-system/components/typography/p/p";
+import {
+  NEUTRAL_OCCUPIED_HEX,
+  getThemePrimaryHex,
+} from "@/design-system/components/floorplan/models/objects/_object-helpers";
 import { useColorMode } from "@/design-system/hooks/use-color-mode";
+import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
 import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -178,6 +183,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
 
   // Hooks
   const { colorMode } = useColorMode();
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
   const isDark = colorMode === "dark";
   const {
     eyedropperBlockTemplate,
@@ -557,6 +563,11 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   };
 
   const getObjectColor = (obj: PlacedFloorplanObject) => {
+    if (obj.type === "dining-table") {
+      return obj.occupied
+        ? NEUTRAL_OCCUPIED_HEX
+        : (colorPalette && getThemePrimaryHex());
+    }
     if (obj.status && obj.status !== "normal") {
       return STATUS_COLORS_HEX[obj.status];
     }

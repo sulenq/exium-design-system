@@ -198,6 +198,7 @@ export type FloorplanObjectBuildProps = {
   isSelected: boolean;
   isGhost: boolean;
   isDark: boolean;
+  occupied?: boolean;
   meta?: Record<string, unknown>;
 };
 
@@ -244,6 +245,7 @@ export type PlacedFloorplanObject = {
   z: number;
   rotationY?: number;
   status?: FloorplanObjectStatus;
+  occupied?: boolean;
   attachedTo?: ObjectAttachment;
   unattached?: boolean;
   meta?: Record<string, unknown>;

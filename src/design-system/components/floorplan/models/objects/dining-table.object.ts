@@ -100,9 +100,12 @@ export function buildDiningTableObject(
   props: FloorplanObjectBuildProps,
 ): THREE.Group {
   const g = new THREE.Group();
-  const { darkMatte, themePrimary: wood } = createStandardObjectPalette(
-    props.statusColor,
-  );
+  const {
+    darkMatte,
+    themePrimary,
+    neutralOccupied,
+  } = createStandardObjectPalette(props.statusColor);
+  const wood = props.occupied ? neutralOccupied : themePrimary;
   const { shape, width, depth, seating } = resolveDiningTableMeta(props.meta);
 
   if (shape === "ellipse") {

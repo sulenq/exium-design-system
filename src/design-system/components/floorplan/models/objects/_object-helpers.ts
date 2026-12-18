@@ -23,9 +23,16 @@ const THEME_PALETTE_HEX: Record<string, number> = {
   rose: 0xe11d48,
 };
 
+export const NEUTRAL_OCCUPIED_COLOR = 0x94a3b8;
+export const NEUTRAL_OCCUPIED_HEX = "#94A3B8";
+
 export function getThemePrimaryColor(): number {
   const palette = useThemeStore.getState().theme.colorPalette;
   return THEME_PALETTE_HEX[palette] ?? 0x2563eb;
+}
+
+export function getThemePrimaryHex(): string {
+  return `#${getThemePrimaryColor().toString(16).padStart(6, "0")}`;
 }
 
 export function createStandardObjectPalette(statusColor: number) {
@@ -69,6 +76,10 @@ export function createStandardObjectPalette(statusColor: number) {
     }),
     themePrimary: new THREE.MeshStandardMaterial({
       color: getThemePrimaryColor(),
+      roughness: 0.72,
+    }),
+    neutralOccupied: new THREE.MeshStandardMaterial({
+      color: NEUTRAL_OCCUPIED_COLOR,
       roughness: 0.72,
     }),
   };
