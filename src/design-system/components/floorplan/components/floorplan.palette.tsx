@@ -2,6 +2,8 @@
 
 import { Button } from "@/design-system/components/button/button/button";
 import { StateNoData } from "@/design-system/components/feedback/state-no-data/state.no-data";
+import { Box } from "@/design-system/components/layout/box/box";
+import { Tooltip } from "@/design-system/components/overlay/tooltip/tooltip";
 import {
   LegendShapeMark,
   StructureLegendMark,
@@ -39,6 +41,7 @@ export const FloorplanPalette = () => {
     setPaletteTab: setTab,
     editableObjects,
     editableStructure,
+    showLabels,
   } = useFloorplanContext();
 
   // Stores
@@ -224,8 +227,8 @@ export const FloorplanPalette = () => {
                 filteredStructureTools.map((entry) => {
                   const isActive =
                     activeTool === entry.key && !activePlacementType;
-
-                  return (
+                  const isDisabled = entry.key === "label" && !showLabels;
+                  const btn = (
                     <Button
                       key={entry.key}
                       size={"sm"}
@@ -233,7 +236,10 @@ export const FloorplanPalette = () => {
                       justifyContent={"flex-start"}
                       px={2}
                       gap={1.5}
+                      w={"full"}
+                      disabled={isDisabled}
                       onClick={() => {
+                        if (isDisabled) return;
                         setIsHammerMode(false);
                         setIsEyedropperMode(false);
                         clearEyedropperTemplates();
@@ -246,6 +252,19 @@ export const FloorplanPalette = () => {
                       {entry.getLabel()}
                     </Button>
                   );
+
+                  if (isDisabled) {
+                    return (
+                      <Tooltip
+                        key={entry.key}
+                        content={t["floorplan.label_hidden_hint"]()}
+                      >
+                        <Box w={"full"}>{btn}</Box>
+                      </Tooltip>
+                    );
+                  }
+
+                  return btn;
                 })}
             </VStack>
           </VScrollContainer>
