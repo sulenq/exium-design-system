@@ -2,6 +2,7 @@
 
 import { DEFAULT_STAIR_WIDTH } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import type {
+  EyedropperStairTemplate,
   FloorPlanData,
   FloorStair2D,
   FloorStairShape,
@@ -13,6 +14,52 @@ function snapHalf(val: number): number {
 
 function roundCoord(val: number): number {
   return Math.round(val * 1000) / 1000;
+}
+
+/** Captures reusable geometry and dimensions from an existing stair for eyedropper copy. */
+export function createEyedropperStairTemplate(
+  stair: FloorStair2D,
+): EyedropperStairTemplate {
+  const origin = stair.points?.[0] ?? { x: stair.x1, z: stair.z1 };
+  return {
+    shape: stair.shape ?? "stair",
+    width: stair.width,
+    dx: stair.x2 - stair.x1,
+    dz: stair.z2 - stair.z1,
+    pointOffsets: stair.points?.map((p) => ({
+      dx: p.x - origin.x,
+      dz: p.z - origin.z,
+    })),
+    elevationSpan: stair.elevationEnd - stair.elevationStart,
+  };
+}
+
+/** Instantiates a new stair from an eyedropper template at the target floor position. */
+export function createStairFromTemplate(
+  tpl: EyedropperStairTemplate,
+  x: number,
+  z: number,
+  elevationStart: number,
+  disableSnap = false,
+): FloorStair2D {
+  const sx = disableSnap ? roundCoord(x) : snapHalf(x);
+  const sz = disableSnap ? roundCoord(z) : snapHalf(z);
+  const points = tpl.pointOffsets?.map((off) => ({
+    x: roundCoord(sx + off.dx),
+    z: roundCoord(sz + off.dz),
+  }));
+  return {
+    id: `stair-${crypto.randomUUID().slice(0, 8)}`,
+    shape: tpl.shape,
+    x1: sx,
+    z1: sz,
+    x2: roundCoord(sx + tpl.dx),
+    z2: roundCoord(sz + tpl.dz),
+    points,
+    width: tpl.width,
+    elevationStart,
+    elevationEnd: elevationStart + tpl.elevationSpan,
+  };
 }
 
 export function createDefaultStair(

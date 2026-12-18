@@ -11,6 +11,7 @@ import {
 import { FLOORPLAN_STRUCTURES } from "@/design-system/components/floorplan/constants/floorplan.structures.constants";
 import type {
   DecorativeBlockKind,
+  EyedropperStairTemplate,
   FloorDecorativeBlock2D,
   FloorPlanData,
   FloorRoomLabel2D,
@@ -26,7 +27,10 @@ import type {
   WallSnapMatch,
   WallSnapOptions,
 } from "@/design-system/components/floorplan/types/floorplan.type";
-import { createDefaultStair } from "@/design-system/components/floorplan/utils/floorplan.stair-3d.utils";
+import {
+  createDefaultStair,
+  createStairFromTemplate,
+} from "@/design-system/components/floorplan/utils/floorplan.stair-3d.utils";
 import { t } from "@/shared/libs/i18n";
 
 export function getStructureToolHint(
@@ -508,15 +512,25 @@ export function appendStairToFloor(
   x: number,
   z: number,
   disableSnap = false,
+  stairTemplate?: EyedropperStairTemplate | null,
 ): { nextFloor: FloorPlanData; stair: FloorStair2D } {
-  const stair = createDefaultStair(
-    shape,
-    x,
-    z,
-    floor.elevationY,
-    floor.elevationY + 3.0,
-    disableSnap,
-  );
+  const stair =
+    stairTemplate && stairTemplate.shape === shape
+      ? createStairFromTemplate(
+          stairTemplate,
+          x,
+          z,
+          floor.elevationY,
+          disableSnap,
+        )
+      : createDefaultStair(
+          shape,
+          x,
+          z,
+          floor.elevationY,
+          floor.elevationY + 3.0,
+          disableSnap,
+        );
   return {
     stair,
     nextFloor: {

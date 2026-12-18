@@ -575,6 +575,24 @@ export type FloorplanCompassProps = {
   onNorthAngleChange?: (nextDeg: number) => void;
 };
 
+export type EyedropperObjectTemplate = {
+  type: string;
+  rotationY: number;
+  elevationOffset: number;
+  label?: string;
+  status?: FloorplanObjectStatus;
+  meta?: Record<string, unknown>;
+};
+
+export type EyedropperStairTemplate = {
+  shape: FloorStairShape;
+  width: number;
+  dx: number;
+  dz: number;
+  pointOffsets?: Array<{ dx: number; dz: number }>;
+  elevationSpan: number;
+};
+
 export type FloorplanContextValue = {
   title: string;
   floors: FloorPlanData[];
@@ -620,6 +638,11 @@ export type FloorplanContextValue = {
   ) => void;
   eyedropperOpeningWidth: number | null;
   setEyedropperOpeningWidth: (w: number | null) => void;
+  eyedropperObjectTemplate: EyedropperObjectTemplate | null;
+  setEyedropperObjectTemplate: (tpl: EyedropperObjectTemplate | null) => void;
+  eyedropperStairTemplate: EyedropperStairTemplate | null;
+  setEyedropperStairTemplate: (tpl: EyedropperStairTemplate | null) => void;
+  clearEyedropperTemplates: () => void;
   handleBulldozeFloorOnly: () => void;
   isMoveBuildingMode: boolean;
   setIsMoveBuildingMode: (next: boolean) => void;
@@ -685,6 +708,9 @@ export type FloorplanActionsContextValue = Pick<
   | "setIsEyedropperMode"
   | "setEyedropperBlockTemplate"
   | "setEyedropperOpeningWidth"
+  | "setEyedropperObjectTemplate"
+  | "setEyedropperStairTemplate"
+  | "clearEyedropperTemplates"
   | "setIsMoveBuildingMode"
   | "setShowLabels"
   | "setSelectedStructure"
