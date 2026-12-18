@@ -11,13 +11,11 @@ export function buildHydrantObject(
   props: FloorplanObjectBuildProps,
 ): THREE.Group {
   const g = new THREE.Group();
-  const { redBody, statusAccent } =
-    createStandardObjectPalette(props.statusColor);
-
-  const box = new THREE.Mesh(
-    new THREE.BoxGeometry(0.66, 0.85, 0.28),
-    redBody,
+  const { redBody, statusAccent } = createStandardObjectPalette(
+    props.statusColor,
   );
+
+  const box = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.85, 0.28), redBody);
   box.position.y = 0.425;
   box.castShadow = true;
 
