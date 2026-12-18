@@ -1,4 +1,4 @@
-// src/design-system/components/floorplan/components/floorplan-3d-structure-toolbar.tsx
+// src/design-system/components/floorplan/components/floorplan.structure-panel.tsx
 
 import { IconButton } from "@/design-system/components/button/button/button";
 import { HeaderCloseButton } from "@/design-system/components/button/close-button/close-button";
@@ -11,7 +11,7 @@ import {
 import { FLOORPLAN_STRUCTURES } from "@/design-system/components/floorplan/constants/floorplan.structures.constants";
 import type {
   FloorRoomLabel2D,
-  FloorplanStructureToolbarProps,
+  FloorplanStructurePanelProps,
   StructureToolKey,
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import {
@@ -36,8 +36,8 @@ import { t } from "@/shared/libs/i18n";
 import { ArrowClockwiseIcon, TrashIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 
-export const FloorplanStructureToolbar = (
-  props: FloorplanStructureToolbarProps,
+export const FloorplanStructurePanel = (
+  props: FloorplanStructurePanelProps,
 ) => {
   // Props
   const {

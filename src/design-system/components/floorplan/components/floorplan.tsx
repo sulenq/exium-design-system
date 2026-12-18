@@ -2,7 +2,7 @@
 
 import { Floorplan2DView } from "@/design-system/components/floorplan/components/floorplan.2d-view";
 import { Floorplan3DView } from "@/design-system/components/floorplan/components/floorplan.3d-view";
-import { FloorplanObjectToolbar } from "@/design-system/components/floorplan/components/floorplan.object-toolbar";
+import { FloorplanObjectPanel } from "@/design-system/components/floorplan/components/floorplan.object-panel";
 import { FloorplanPalette } from "@/design-system/components/floorplan/components/floorplan.palette";
 import { FloorplanPrintSheet } from "@/design-system/components/floorplan/components/floorplan.print-sheet";
 import { FloorplanTopBar } from "@/design-system/components/floorplan/components/floorplan.top-bar";
@@ -194,7 +194,7 @@ const FloorplanContent = (props: { height: string | number }) => {
             !floorplanContext.activePlacementType &&
             !floorplanContext.isMoveBuildingMode && (
               <Box pos={"absolute"} top={3} right={3} zIndex={15}>
-                <FloorplanObjectToolbar
+                <FloorplanObjectPanel
                   object={floorplanContext.selectedObject}
                   template={floorplanContext.selectedTemplate}
                   floorElevationY={floorplanContext.activeFloor.elevationY}

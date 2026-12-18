@@ -1,4 +1,4 @@
-// src/design-system/components/floorplan/components/floorplan-object-toolbar.tsx
+// src/design-system/components/floorplan/components/floorplan.object-panel.tsx
 
 import { IconButton } from "@/design-system/components/button/button/button";
 import { HeaderCloseButton } from "@/design-system/components/button/close-button/close-button";
@@ -6,7 +6,7 @@ import { resolveDiningTableMeta } from "@/design-system/components/floorplan/mod
 import { FLOORPLAN_OBJECTS } from "@/design-system/components/floorplan/constants/floorplan.objects.constants";
 import type {
   DiningTableShape,
-  FloorplanObjectToolbarProps,
+  FloorplanObjectPanelProps,
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Field } from "@/design-system/components/input/field/field";
@@ -28,7 +28,7 @@ import {
   TrashIcon,
 } from "@phosphor-icons/react";
 
-export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
+export const FloorplanObjectPanel = (props: FloorplanObjectPanelProps) => {
   // Props
   const {
     object,
@@ -102,7 +102,8 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
               <IconButton
                 aria-label={t["floorplan.object_specs"]()}
                 layerStyle={"glassGhost"}
-                size={"xs"}
+                size={"2xs"}
+                rounded={"full"}
                 tooltip={t["floorplan.object_specs"]()}
               >
                 <AppIcon icon={InfoIcon} />
