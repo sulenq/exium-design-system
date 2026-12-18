@@ -532,14 +532,6 @@ const SAMPLE_FLOORS: FloorPlanData[] = [
         z2: -9,
       },
       {
-        id: "fence-9e27284d",
-        kind: "fence",
-        x1: -1,
-        z1: 8,
-        x2: 7,
-        z2: 8,
-      },
-      {
         id: "wall-70a7802e",
         kind: "wall",
         x1: -5,
@@ -586,14 +578,6 @@ const SAMPLE_FLOORS: FloorPlanData[] = [
         z1: 8,
         x2: -2.5,
         z2: 10,
-      },
-      {
-        id: "glass-wall-e7ff1022",
-        kind: "glass-wall",
-        x1: -2.5,
-        z1: 10,
-        x2: -1,
-        z2: 8,
       },
       {
         id: "wall-289c1c7e",
@@ -699,6 +683,22 @@ const SAMPLE_FLOORS: FloorPlanData[] = [
           },
         ],
       },
+      {
+        id: "glass-wall-1a0d658f",
+        kind: "glass-wall",
+        x1: -2.5,
+        z1: 10,
+        x2: -0.5,
+        z2: 8,
+      },
+      {
+        id: "fence-ef93e860",
+        kind: "fence",
+        x1: -0.5,
+        z1: 8,
+        x2: 7,
+        z2: 8,
+      },
     ],
     stairs: [
       {
@@ -769,6 +769,23 @@ const SAMPLE_FLOORS: FloorPlanData[] = [
           },
         ],
       },
+      {
+        id: "floor-766a7322",
+        points: [
+          {
+            x: -2.5,
+            z: 10,
+          },
+          {
+            x: -0.5,
+            z: 8,
+          },
+          {
+            x: -1,
+            z: 8,
+          },
+        ],
+      },
     ],
     blocks: [
       {
@@ -816,8 +833,8 @@ const SAMPLE_FLOORS: FloorPlanData[] = [
       {
         id: "lbl-0eb02f50",
         text: "Folkafe Customer Area",
-        x: 0,
-        z: -0.5,
+        x: -0.5,
+        z: -1.25,
       },
       {
         id: "lbl-22dbd3e4",
@@ -1087,6 +1104,23 @@ const SAMPLE_FLOORS: FloorPlanData[] = [
           {
             x: -7,
             z: 8,
+          },
+        ],
+      },
+      {
+        id: "floor-ebddad5d",
+        points: [
+          {
+            x: -2.5,
+            z: 10,
+          },
+          {
+            x: -0.5,
+            z: 8.25,
+          },
+          {
+            x: -1,
+            z: 8.25,
           },
         ],
       },
