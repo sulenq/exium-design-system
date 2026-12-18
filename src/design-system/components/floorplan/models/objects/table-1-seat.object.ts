@@ -4,14 +4,14 @@ import * as THREE from "three";
 
 export function buildTable1SeatObject(props: FloorplanObjectBuildProps): THREE.Group {
   const g = new THREE.Group();
-  const { darkMatte, brushedMetal, themePrimary: wood } = createStandardObjectPalette(props.statusColor);
+  const { darkMatte, themePrimary: wood } = createStandardObjectPalette(props.statusColor);
 
   const top = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.055, 32), wood);
   top.position.y = 0.72;
   top.castShadow = true;
   top.receiveShadow = true;
 
-  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.065, 0.68, 16), brushedMetal);
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.065, 0.68, 16), darkMatte);
   stem.position.y = 0.36;
 
   const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.045, 24), darkMatte);
@@ -25,6 +25,7 @@ export const table1SeatObject: ObjectSsotEntry = {
   label: "Meja 1 Seat",
   category: "dining",
   mountSurface: "floor",
+  showDirectionArrow: false,
   shape: "circle",
   color: "#9A6238",
   defaultSize: { width: 0.72, height: 0.74, depth: 0.72 },

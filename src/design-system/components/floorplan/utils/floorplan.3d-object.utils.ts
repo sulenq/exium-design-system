@@ -72,7 +72,7 @@ export function getObjectIndicatorTransform(params: {
   elevationY: number;
   rotationY?: number;
   footprint?: { w: number; d: number } | null;
-  template?: Pick<FloorplanObjectTemplate, "defaultSize">;
+  template?: Pick<FloorplanObjectTemplate, "defaultSize" | "showDirectionArrow">;
   showArrow?: boolean;
 }): {
   x: number;
@@ -90,7 +90,7 @@ export function getObjectIndicatorTransform(params: {
     rotationY = 0,
     footprint,
     template,
-    showArrow = true,
+    showArrow,
   } = params;
   return {
     x,
@@ -99,7 +99,7 @@ export function getObjectIndicatorTransform(params: {
     rotY: rotationY,
     w: footprint?.w ?? (template?.defaultSize?.width ?? 0.6) + 0.16,
     d: footprint?.d ?? (template?.defaultSize?.depth ?? 0.6) + 0.16,
-    showArrow,
+    showArrow: showArrow ?? template?.showDirectionArrow ?? true,
   };
 }
 

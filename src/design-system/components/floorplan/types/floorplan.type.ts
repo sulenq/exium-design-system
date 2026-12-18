@@ -195,6 +195,8 @@ export type FloorplanObjectTemplate = {
   mountSurface: ObjectMountSurface;
   faceAxis?: ObjectFaceAxis;
   mountHeight?: number;
+  /** Whether the 3D floor indicator displays a front direction arrow (defaults to true). */
+  showDirectionArrow?: boolean;
   shape: ObjectLegendShape;
   icon?: ReactNode;
   color?: string;
