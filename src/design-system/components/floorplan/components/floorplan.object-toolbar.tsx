@@ -253,28 +253,7 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
                     }}
                   />
                 </Field>
-                <Field label={t["floorplan.seat_right"]()} w={"full"}>
-                  <NumberInput
-                    floatingLabel={true}
-                    size={"xs"}
-                    w={"full"}
-                    min={0}
-                    max={10}
-                    step={1}
-                    value={String(tableMeta.seating.right)}
-                    onValueChange={(d) => {
-                      const val = Number(d.value);
-                      if (Number.isFinite(val) && val >= 0) {
-                        updateTableMeta({
-                          seating: { right: Math.floor(val) },
-                        });
-                      }
-                    }}
-                  />
-                </Field>
-              </HStack>
 
-              <HStack gap={1} w={"full"}>
                 <Field label={t["floorplan.seat_bottom"]()} w={"full"}>
                   <NumberInput
                     floatingLabel={true}
@@ -294,6 +273,29 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
                     }}
                   />
                 </Field>
+              </HStack>
+
+              <HStack gap={1} w={"full"}>
+                <Field label={t["floorplan.seat_right"]()} w={"full"}>
+                  <NumberInput
+                    floatingLabel={true}
+                    size={"xs"}
+                    w={"full"}
+                    min={0}
+                    max={10}
+                    step={1}
+                    value={String(tableMeta.seating.right)}
+                    onValueChange={(d) => {
+                      const val = Number(d.value);
+                      if (Number.isFinite(val) && val >= 0) {
+                        updateTableMeta({
+                          seating: { right: Math.floor(val) },
+                        });
+                      }
+                    }}
+                  />
+                </Field>
+
                 <Field label={t["floorplan.seat_left"]()} w={"full"}>
                   <NumberInput
                     floatingLabel={true}
