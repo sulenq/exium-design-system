@@ -1500,7 +1500,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
   {
     id: "obj-1797551896002-2ybh",
     floorId: "fl-79f4f485",
-    type: "APAR",
+    type: "apar",
     label: "APAR",
     x: 6.25,
     y: 4.5,

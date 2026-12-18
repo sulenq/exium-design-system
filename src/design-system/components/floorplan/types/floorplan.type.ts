@@ -559,14 +559,13 @@ export type StructureLegendSpec = {
 };
 
 export type StructureSsotEntry = {
-  key: StructureToolKey;
   getLabel: () => string;
   icon: import("react").ComponentType;
   interaction: "draw" | "draw-polygon" | "place-wall" | "place-floor";
   legend: StructureLegendSpec;
 };
 
-export type ObjectSsotEntry = FloorplanObjectTemplate & {
+export type ObjectSsotEntry = Omit<FloorplanObjectTemplate, "type"> & {
   buildModel: FloorplanObjectBuilder;
 };
 

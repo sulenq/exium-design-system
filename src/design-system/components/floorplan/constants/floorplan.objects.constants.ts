@@ -1,13 +1,19 @@
-// src/design-system/components/floorplan/registries/object-ssot.registry.ts
+// src/design-system/components/floorplan/constants/floorplan.objects.constants.ts
 
 import { buildAparObject } from "@/design-system/components/floorplan/models/objects/apar.object";
 import { buildAssemblyPointObject } from "@/design-system/components/floorplan/models/objects/assembly-point.object";
+import { chairObject } from "@/design-system/components/floorplan/models/objects/chair.object";
 import { buildEmergencyExitObject } from "@/design-system/components/floorplan/models/objects/emergency-exit.object";
 import { buildFireAlarmObject } from "@/design-system/components/floorplan/models/objects/fire-alarm.object";
 import { buildHydrantObject } from "@/design-system/components/floorplan/models/objects/hydrant.object";
 import { buildP3kObject } from "@/design-system/components/floorplan/models/objects/p3k.object";
 import { buildSmokeDetectorObject } from "@/design-system/components/floorplan/models/objects/smoke-detector.object";
 import { buildSprinklerObject } from "@/design-system/components/floorplan/models/objects/sprinkler.object";
+import { table1SeatObject } from "@/design-system/components/floorplan/models/objects/table-1-seat.object";
+import { table2SeatObject } from "@/design-system/components/floorplan/models/objects/table-2-seat.object";
+import { table4SeatObject } from "@/design-system/components/floorplan/models/objects/table-4-seat.object";
+import { table6SeatObject } from "@/design-system/components/floorplan/models/objects/table-6-seat.object";
+import { table8SeatObject } from "@/design-system/components/floorplan/models/objects/table-8-seat.object";
 import type {
   FloorplanObjectBuilder,
   FloorplanObjectTemplate,
@@ -16,21 +22,27 @@ import type {
 
 /**
  * Single Source of Truth (SSOT) for all placeable floorplan objects.
- * Keyed by unique object `type` so metadata, 2D legend (shape & color),
+ * Keyed by unique lowercase object `type` so metadata, 2D legend (shape & color),
  * surface mounting rules, and 3D model builder stay synchronized in one place.
  */
 export const FLOORPLAN_OBJECT_GROUPS: Record<
   string,
   { id: string; label: string }
 > = {
+  dining: { id: "dining", label: "Furnitur & Dining" },
   fire_safety: { id: "fire_safety", label: "Keselamatan Kebakaran" },
   evacuation: { id: "evacuation", label: "Evakuasi" },
   medical: { id: "medical", label: "Medis" },
 };
 
 export const FLOORPLAN_OBJECTS: Record<string, ObjectSsotEntry> = {
-  APAR: {
-    type: "APAR",
+  chair: chairObject,
+  "table-1-seat": table1SeatObject,
+  "table-2-seat": table2SeatObject,
+  "table-4-seat": table4SeatObject,
+  "table-6-seat": table6SeatObject,
+  "table-8-seat": table8SeatObject,
+  apar: {
     label: "APAR",
     category: "fire_safety",
     mountSurface: "floor_or_wall",
@@ -41,8 +53,7 @@ export const FLOORPLAN_OBJECTS: Record<string, ObjectSsotEntry> = {
     defaultSize: { width: 0.44, height: 0.85, depth: 0.44 },
     buildModel: buildAparObject,
   },
-  HYDRANT: {
-    type: "HYDRANT",
+  hydrant: {
     label: "Hydrant Box",
     category: "fire_safety",
     mountSurface: "wall",
@@ -53,8 +64,7 @@ export const FLOORPLAN_OBJECTS: Record<string, ObjectSsotEntry> = {
     defaultSize: { width: 0.72, height: 0.85, depth: 0.34 },
     buildModel: buildHydrantObject,
   },
-  SMOKE_DETECTOR: {
-    type: "SMOKE_DETECTOR",
+  "smoke-detector": {
     label: "Smoke Detector",
     category: "fire_safety",
     mountSurface: "ceiling",
@@ -64,8 +74,7 @@ export const FLOORPLAN_OBJECTS: Record<string, ObjectSsotEntry> = {
     defaultSize: { width: 0.6, height: 0.24, depth: 0.6 },
     buildModel: buildSmokeDetectorObject,
   },
-  SPRINKLER: {
-    type: "SPRINKLER",
+  sprinkler: {
     label: "Sprinkler",
     category: "fire_safety",
     mountSurface: "ceiling",
@@ -75,8 +84,7 @@ export const FLOORPLAN_OBJECTS: Record<string, ObjectSsotEntry> = {
     defaultSize: { width: 0.4, height: 0.3, depth: 0.4 },
     buildModel: buildSprinklerObject,
   },
-  FIRE_ALARM: {
-    type: "FIRE_ALARM",
+  "fire-alarm": {
     label: "Fire Alarm",
     category: "fire_safety",
     mountSurface: "wall",
@@ -86,8 +94,7 @@ export const FLOORPLAN_OBJECTS: Record<string, ObjectSsotEntry> = {
     defaultSize: { width: 0.36, height: 0.75, depth: 0.2 },
     buildModel: buildFireAlarmObject,
   },
-  EMERGENCY_EXIT: {
-    type: "EMERGENCY_EXIT",
+  "emergency-exit": {
     label: "Pintu Darurat",
     category: "evacuation",
     mountSurface: "wall",
@@ -98,8 +105,7 @@ export const FLOORPLAN_OBJECTS: Record<string, ObjectSsotEntry> = {
     defaultSize: { width: 0.88, height: 0.34, depth: 0.16 },
     buildModel: buildEmergencyExitObject,
   },
-  P3K: {
-    type: "P3K",
+  p3k: {
     label: "Kotak P3K",
     category: "medical",
     mountSurface: "floor_or_wall",
@@ -110,8 +116,7 @@ export const FLOORPLAN_OBJECTS: Record<string, ObjectSsotEntry> = {
     defaultSize: { width: 0.58, height: 0.78, depth: 0.26 },
     buildModel: buildP3kObject,
   },
-  ASSEMBLY_POINT: {
-    type: "ASSEMBLY_POINT",
+  "assembly-point": {
     label: "Titik Kumpul",
     category: "evacuation",
     mountSurface: "floor",
@@ -124,14 +129,17 @@ export const FLOORPLAN_OBJECTS: Record<string, ObjectSsotEntry> = {
 };
 
 export const DEFAULT_FLOORPLAN_OBJECT_CATALOG: FloorplanObjectTemplate[] =
-  Object.values(FLOORPLAN_OBJECTS).map(
-    ({ buildModel: _buildModel, ...template }) => template,
+  Object.entries(FLOORPLAN_OBJECTS).map(
+    ([type, { buildModel: _buildModel, ...template }]) => ({
+      type,
+      ...template,
+    }),
   );
 
 export const FLOORPLAN_OBJECT_BUILDERS: Record<string, FloorplanObjectBuilder> =
   Object.fromEntries(
-    Object.values(FLOORPLAN_OBJECTS).map((entry) => [
-      entry.type,
+    Object.entries(FLOORPLAN_OBJECTS).map(([type, entry]) => [
+      type,
       entry.buildModel,
     ]),
   );
