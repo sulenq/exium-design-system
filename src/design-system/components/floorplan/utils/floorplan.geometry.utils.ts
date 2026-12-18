@@ -391,7 +391,6 @@ export function resolveObjectSurfacePlacement(params: {
     template,
     gridSnapStep = DEFAULT_GRID_SNAP_STEP,
     disableSnap = false,
-    stairwellHoles = [],
   } = params;
 
   const step = disableSnap ? 0 : gridSnapStep;
@@ -469,12 +468,8 @@ export function resolveObjectSurfacePlacement(params: {
     };
   }
 
-  const inHole = stairwellHoles.some((h) =>
-    isPointInsideStairFootprint(clamped.x, clamped.z, h),
-  );
-
   return {
-    valid: valid && !inHole,
+    valid,
     x: clamped.x,
     y: floor.elevationY,
     z: clamped.z,
