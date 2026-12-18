@@ -178,55 +178,61 @@ export const FloorplanObjectPanel = (props: FloorplanObjectPanelProps) => {
                 </Field>
               )}
 
-              <SelectInput
-                modalKey={`dining-table-shape-${object.id}`}
-                size={"xs"}
-                w={"full"}
-                value={tableMeta.shape}
-                options={[
-                  {
-                    value: "floating",
-                    label: "Melayang",
-                  },
-                  {
-                    value: "rectangle",
-                    label: t["floorplan.table_shape_box"](),
-                  },
-                  {
-                    value: "ellipse",
-                    label: t["floorplan.table_shape_ellipse"](),
-                  },
-                ]}
-                onValueChange={(value) => {
-                  if (value) {
-                    const nextShape = value as DiningTableShape;
-                    updateTableMeta(
-                      nextShape === "floating"
-                        ? { shape: nextShape, depth: 0.5 }
-                        : { shape: nextShape },
-                    );
-                  }
-                }}
-              />
+              <Field label={"Tipe Meja"} w={"full"}>
+                <SelectInput
+                  modalKey={`dining-table-shape-${object.id}`}
+                  floatingLabel={true}
+                  size={"xs"}
+                  w={"full"}
+                  value={tableMeta.shape}
+                  options={[
+                    {
+                      value: "floating",
+                      label: "Melayang",
+                    },
+                    {
+                      value: "rectangle",
+                      label: t["floorplan.table_shape_box"](),
+                    },
+                    {
+                      value: "ellipse",
+                      label: t["floorplan.table_shape_ellipse"](),
+                    },
+                  ]}
+                  onValueChange={(value) => {
+                    if (value) {
+                      const nextShape = value as DiningTableShape;
+                      updateTableMeta(
+                        nextShape === "floating"
+                          ? { shape: nextShape, depth: 0.5 }
+                          : { shape: nextShape },
+                      );
+                    }
+                  }}
+                />
+              </Field>
 
-              <SelectInput
-                modalKey={`dining-table-chair-${object.id}`}
-                size={"xs"}
-                w={"full"}
-                value={tableMeta.chairVariant ?? "dining"}
-                options={[
-                  { value: "dining", label: "Kursi Standar" },
-                  { value: "stool", label: "Stool" },
-                  { value: "armchair", label: "Armchair" },
-                ]}
-                onValueChange={(value) => {
-                  if (value) {
-                    updateTableMeta({
-                      chairVariant: value as DiningChairVariant,
-                    });
-                  }
-                }}
-              />
+              <Field label={"Tipe Kursi"} w={"full"}>
+                <SelectInput
+                  modalKey={`dining-table-chair-${object.id}`}
+                  floatingLabel={true}
+                  size={"xs"}
+                  w={"full"}
+                  value={tableMeta.chairVariant ?? "dining"}
+                  options={[
+                    { value: "dining", label: "Kursi Standar" },
+                    { value: "stool", label: "Stool" },
+                    { value: "armchair", label: "Armchair" },
+                  ]}
+                  onValueChange={(value) => {
+                    if (value) {
+                      updateTableMeta({
+                        chairVariant: value as DiningChairVariant,
+                      });
+                    }
+                  }}
+                />
+              </Field>
 
               <HStack gap={1} w={"full"}>
                 <Field label={t["floorplan.dim_width"]()} w={"full"}>
