@@ -340,7 +340,17 @@ export default function SelectInput(props: SelectProps) {
               rounded={radii.component}
               cursor={"pointer"}
               minW={0}
-              px={3}
+              pl={
+                size === "xs"
+                  ? 2
+                  : size === "sm"
+                    ? 2.5
+                    : size === "lg"
+                      ? 4
+                      : size === "xl"
+                        ? 4.5
+                        : 3
+              }
               pr={clearable && hasValue && !disabled ? "52px" : "36px"}
               {...CLICKY_STYLE_PROPS}
               {...(restProps as ChakraSelect.TriggerProps)}
