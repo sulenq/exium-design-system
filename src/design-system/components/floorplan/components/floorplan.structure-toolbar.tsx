@@ -121,7 +121,6 @@ export const FloorplanStructureToolbar = (
                   w={"full"}
                   floatingLabel={true}
                   min={0.1}
-                  max={5}
                   step={0.1}
                   value={String(
                     selectedOpening.opening.width ??
@@ -151,7 +150,6 @@ export const FloorplanStructureToolbar = (
                   size={"sm"}
                   w={"full"}
                   min={0.1}
-                  max={20}
                   step={0.1}
                   value={String(selectedBlock.width)}
                   onValueChange={(d) => {
@@ -169,7 +167,6 @@ export const FloorplanStructureToolbar = (
                   size={"sm"}
                   w={"full"}
                   min={0.1}
-                  max={20}
                   step={0.1}
                   value={String(selectedBlock.depth)}
                   onValueChange={(d) => {
@@ -187,7 +184,6 @@ export const FloorplanStructureToolbar = (
                   size={"sm"}
                   w={"full"}
                   min={0.1}
-                  max={10}
                   step={0.1}
                   value={String(
                     selectedBlock.height ?? STANDARD_DECORATIVE_BLOCK_HEIGHT,
@@ -207,7 +203,6 @@ export const FloorplanStructureToolbar = (
                   size={"sm"}
                   w={"full"}
                   min={0}
-                  max={10}
                   step={0.1}
                   value={String(selectedBlock.elevation ?? 0)}
                   onValueChange={(d) => {
@@ -231,7 +226,6 @@ export const FloorplanStructureToolbar = (
                     size={"sm"}
                     w={"full"}
                     min={1}
-                    max={20}
                     step={0.1}
                     value={String(dims.length)}
                     onValueChange={(d) => {
@@ -256,7 +250,6 @@ export const FloorplanStructureToolbar = (
                       size={"sm"}
                       w={"full"}
                       min={1}
-                      max={20}
                       step={0.1}
                       value={String(dims.lengthX)}
                       onValueChange={(d) => {
@@ -276,7 +269,6 @@ export const FloorplanStructureToolbar = (
                       size={"sm"}
                       w={"full"}
                       min={1}
-                      max={20}
                       step={0.1}
                       value={String(dims.lengthY)}
                       onValueChange={(d) => {
@@ -298,7 +290,6 @@ export const FloorplanStructureToolbar = (
                   size={"sm"}
                   w={"full"}
                   min={0.4}
-                  max={5}
                   step={0.1}
                   value={String(
                     Number(

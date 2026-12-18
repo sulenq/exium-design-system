@@ -307,7 +307,6 @@ export const FloorplanTopBar = () => {
                     size={"xs"}
                     w={"72px"}
                     min={4}
-                    max={100}
                     step={1}
                     value={String(lotSize.width)}
                     onValueChange={(d) =>
@@ -326,7 +325,6 @@ export const FloorplanTopBar = () => {
                     size={"xs"}
                     w={"72px"}
                     min={4}
-                    max={100}
                     step={1}
                     value={String(lotSize.depth)}
                     onValueChange={(d) =>
