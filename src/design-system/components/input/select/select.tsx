@@ -333,7 +333,21 @@ export default function SelectInput(props: SelectProps) {
           data-floated={resolvedValue ? "true" : undefined}
         >
           {isFloatingField && floatingLabel && (
-            <FloatingLabel label={floatingLabel} optional={isOptional} />
+            <FloatingLabel
+              label={floatingLabel}
+              optional={isOptional}
+              left={
+                size === "xs"
+                  ? "8px"
+                  : size === "sm"
+                    ? "10px"
+                    : size === "lg"
+                      ? "16px"
+                      : size === "xl"
+                        ? "18px"
+                        : "12px"
+              }
+            />
           )}
           <ChakraSelect.Control rounded={radii.component} _hover={_hover}>
             <ChakraSelect.Trigger

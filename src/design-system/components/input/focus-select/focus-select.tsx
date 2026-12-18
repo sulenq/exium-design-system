@@ -280,7 +280,21 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
         }}
       >
         {isFloatingField && floatingLabel && (
-          <FloatingLabel label={floatingLabel} optional={isOptional} />
+          <FloatingLabel
+            label={floatingLabel}
+            optional={isOptional}
+            left={
+              size === "xs"
+                ? "8px"
+                : size === "sm"
+                  ? "10px"
+                  : size === "lg"
+                    ? "16px"
+                    : size === "xl"
+                      ? "18px"
+                      : "12px"
+            }
+          />
         )}
 
         <HStack flex={1} minW={0} gap={2} align={"center"}>
