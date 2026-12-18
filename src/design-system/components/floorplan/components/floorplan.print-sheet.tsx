@@ -31,7 +31,6 @@ import type {
   FloorplanPrintSheetProps,
   PrintLabelCalloutItem,
 } from "@/design-system/components/floorplan/types/floorplan.type";
-import { clusterObjects2D } from "@/design-system/components/floorplan/utils/floorplan.geometry.utils";
 import { decomposeStairParts } from "@/design-system/components/floorplan/utils/floorplan.stair-3d.utils";
 import { t } from "@/shared/libs/i18n";
 import { isEmptyArray } from "@/shared/utils/data/array";
@@ -134,7 +133,6 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
     >
       {floors.map((floor, idx) => {
         const floorObjs = objects.filter((o) => o.floorId === floor.id);
-        const clusters = clusterObjects2D(floorObjs);
         const pad = 2;
         const viewW = floor.width + pad * 2;
         const viewH = floor.depth + pad * 2;
@@ -413,75 +411,66 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                     </g>
                   ))}
 
-                  {clusters.map((c) => (
-                    <g key={c.id}>
-                      {c.objects.map((obj, oIdx) => {
-                        const tpl = templateMap.get(obj.type);
-                        const color =
-                          obj.status && obj.status !== "normal"
-                            ? STATUS_COLORS_HEX[obj.status]
-                            : (tpl?.color ?? "#3B82F6");
-                        const stepZ = 0.42;
-                        const offsetZ =
-                          c.objects.length > 1
-                            ? -((oIdx - (c.objects.length - 1) / 2) * stepZ)
-                            : 0;
-                        const r = 0.4;
-                        const shape = tpl?.shape ?? "circle";
-                        return (
-                          <g
-                            key={obj.id}
-                            transform={`translate(${c.x}, ${c.z + offsetZ})`}
-                          >
-                            {shape === "square" && (
-                              <rect
-                                x={-r}
-                                y={-r}
-                                width={r * 2}
-                                height={r * 2}
-                                rx={0.08}
-                                fill={color}
-                                stroke={"#FFFFFF"}
-                                strokeWidth={0.1}
-                              />
-                            )}
-                            {shape === "triangle" && (
-                              <polygon
-                                points={`0,${-r * 1.1} ${r * 1.05},${r * 0.9} ${-r * 1.05},${r * 0.9}`}
-                                fill={color}
-                                stroke={"#FFFFFF"}
-                                strokeWidth={0.1}
-                              />
-                            )}
-                            {shape === "diamond" && (
-                              <polygon
-                                points={`0,${-r * 1.15} ${r * 1.15},0 0,${r * 1.15} ${-r * 1.15},0`}
-                                fill={color}
-                                stroke={"#FFFFFF"}
-                                strokeWidth={0.1}
-                              />
-                            )}
-                            {shape === "hexagon" && (
-                              <polygon
-                                points={`0,${-r} ${(r * 0.87).toFixed(2)},${(-r * 0.5).toFixed(2)} ${(r * 0.87).toFixed(2)},${(r * 0.5).toFixed(2)} 0,${r} ${(-r * 0.87).toFixed(2)},${(r * 0.5).toFixed(2)} ${(-r * 0.87).toFixed(2)},${(-r * 0.5).toFixed(2)}`}
-                                fill={color}
-                                stroke={"#FFFFFF"}
-                                strokeWidth={0.1}
-                              />
-                            )}
-                            {shape === "circle" && (
-                              <circle
-                                r={r}
-                                fill={color}
-                                stroke={"#FFFFFF"}
-                                strokeWidth={0.1}
-                              />
-                            )}
-                          </g>
-                        );
-                      })}
-                    </g>
-                  ))}
+                  {floorObjs.map((obj) => {
+                    const tpl = templateMap.get(obj.type);
+                    const color =
+                      obj.status && obj.status !== "normal"
+                        ? STATUS_COLORS_HEX[obj.status]
+                        : (tpl?.color ?? "#3B82F6");
+                    const r = 0.4;
+                    const shape = tpl?.shape ?? "circle";
+                    return (
+                      <g
+                        key={obj.id}
+                        transform={`translate(${obj.x}, ${obj.z})`}
+                      >
+                        {shape === "square" && (
+                          <rect
+                            x={-r}
+                            y={-r}
+                            width={r * 2}
+                            height={r * 2}
+                            rx={0.08}
+                            fill={color}
+                            stroke={"#FFFFFF"}
+                            strokeWidth={0.1}
+                          />
+                        )}
+                        {shape === "triangle" && (
+                          <polygon
+                            points={`0,${-r * 1.1} ${r * 1.05},${r * 0.9} ${-r * 1.05},${r * 0.9}`}
+                            fill={color}
+                            stroke={"#FFFFFF"}
+                            strokeWidth={0.1}
+                          />
+                        )}
+                        {shape === "diamond" && (
+                          <polygon
+                            points={`0,${-r * 1.15} ${r * 1.15},0 0,${r * 1.15} ${-r * 1.15},0`}
+                            fill={color}
+                            stroke={"#FFFFFF"}
+                            strokeWidth={0.1}
+                          />
+                        )}
+                        {shape === "hexagon" && (
+                          <polygon
+                            points={`0,${-r} ${(r * 0.87).toFixed(2)},${(-r * 0.5).toFixed(2)} ${(r * 0.87).toFixed(2)},${(r * 0.5).toFixed(2)} 0,${r} ${(-r * 0.87).toFixed(2)},${(r * 0.5).toFixed(2)} ${(-r * 0.87).toFixed(2)},${(-r * 0.5).toFixed(2)}`}
+                            fill={color}
+                            stroke={"#FFFFFF"}
+                            strokeWidth={0.1}
+                          />
+                        )}
+                        {shape === "circle" && (
+                          <circle
+                            r={r}
+                            fill={color}
+                            stroke={"#FFFFFF"}
+                            strokeWidth={0.1}
+                          />
+                        )}
+                      </g>
+                    );
+                  })}
                 </svg>
 
                 <Box
