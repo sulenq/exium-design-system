@@ -433,7 +433,7 @@ export type FloorplanPaletteProps = {
   onTabChange?: (tab: "objects" | "structure") => void;
 };
 
-export type FloorplanObjectToolbarProps = {
+export type FloorplanObjectPanelProps = {
   object: PlacedFloorplanObject;
   template?: FloorplanObjectTemplate;
   floorElevationY?: number;
@@ -526,7 +526,7 @@ export type SelectedStructureItem =
   | { kind: "block"; id: string }
   | { kind: "label"; id: string };
 
-export type FloorplanStructureToolbarProps = {
+export type FloorplanStructurePanelProps = {
   selectedSegment?: FloorStructureSegment2D | null;
   selectedOpening?: { opening: WallOpening2D; segmentId: string } | null;
   selectedStair?: FloorStair2D | null;

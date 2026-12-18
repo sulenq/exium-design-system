@@ -3,7 +3,7 @@
 import { IconButton } from "@/design-system/components/button/button/button";
 import { FloorplanCompass } from "@/design-system/components/floorplan/components/floorplan.compass";
 import { FloorplanLegend } from "@/design-system/components/floorplan/components/floorplan.legend";
-import { FloorplanStructureToolbar } from "@/design-system/components/floorplan/components/floorplan.structure-toolbar";
+import { FloorplanStructurePanel } from "@/design-system/components/floorplan/components/floorplan.structure-panel";
 import {
   DEFAULT_DOOR_WIDTH,
   DEFAULT_GRID_SNAP_STEP,
@@ -2668,7 +2668,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           editableStructure &&
           selectedStructureId && (
             <Box pointerEvents={"auto"}>
-              <FloorplanStructureToolbar
+              <FloorplanStructurePanel
                 selectedSegment={selectedSegment}
                 selectedOpening={selectedOpening}
                 selectedStair={selectedStair}

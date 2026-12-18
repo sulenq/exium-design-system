@@ -1,7 +1,7 @@
 // src/design-system/components/floorplan/components/floorplan-3d-view.tsx
 
 import { IconButton } from "@/design-system/components/button/button/button";
-import { FloorplanStructureToolbar } from "@/design-system/components/floorplan/components/floorplan.structure-toolbar";
+import { FloorplanStructurePanel } from "@/design-system/components/floorplan/components/floorplan.structure-panel";
 import { FloorplanCompass } from "@/design-system/components/floorplan/components/floorplan.compass";
 import { useFloorplanContext } from "@/design-system/components/floorplan/contexts/floorplan.context";
 import { FLOORPLAN_OBJECTS } from "@/design-system/components/floorplan/constants/floorplan.objects.constants";
@@ -3074,7 +3074,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             selectedStructure &&
             activeFloor && (
               <Box pointerEvents={"auto"}>
-                <FloorplanStructureToolbar
+                <FloorplanStructurePanel
                   selectedSegment={selectedSegment}
                   selectedOpening={selectedOpening}
                   selectedStair={selectedStair}
