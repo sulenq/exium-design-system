@@ -9,6 +9,25 @@
       content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https: ws: wss: data:; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self';"
     />
     <title>Exium Design System</title>
+    <script>
+      try {
+        var theme = localStorage.getItem("theme");
+        var isDark =
+          theme === "dark" ||
+          (theme === "system" &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches);
+        var root = document.documentElement;
+        if (isDark) {
+          root.classList.add("dark");
+          root.style.colorScheme = "dark";
+          root.style.backgroundColor = "#1b1b1b";
+        } else {
+          root.classList.remove("dark");
+          root.style.colorScheme = "light";
+          root.style.backgroundColor = "#f7f7f7";
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
