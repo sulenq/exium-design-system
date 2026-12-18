@@ -8,6 +8,7 @@ import { Field } from "@/design-system/components/input/field/field";
 import { Fieldset } from "@/design-system/components/input/fieldset/fieldset";
 import { Input } from "@/design-system/components/input/input/input";
 import { SearchInput } from "@/design-system/components/input/search-input/search-input";
+import { Circle } from "@/design-system/components/layout/box/box";
 import { Container } from "@/design-system/components/layout/container/container";
 import {
   HStack,
@@ -26,9 +27,8 @@ import type {
   SettingsAuthLogItem,
   SettingsProfileFormValues,
 } from "@/features/settings/types/settings.type";
-import { isEmptyArray } from "@/shared/utils/data/array";
 import { t } from "@/shared/libs/i18n";
-import { Box } from "@/design-system/components/layout/box/box";
+import { isEmptyArray } from "@/shared/utils/data/array";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   ActivityIcon,
@@ -262,7 +262,7 @@ const AuthLogSection = () => {
           />
         </VStack>
 
-        <Separator borderColor={"bg.canvas"} />
+        <Separator />
 
         {isEmptyArray(filteredLogs) && (
           <P fontSize={"sm"} color={"fg.muted"} textAlign={"center"} p={4}>
@@ -278,7 +278,7 @@ const AuthLogSection = () => {
               return (
                 <HStack
                   key={log.id}
-                  align={"center"}
+                  align={["start", null, "center"]}
                   gap={4}
                   p={4}
                   justify={"space-between"}
@@ -286,34 +286,32 @@ const AuthLogSection = () => {
                   borderColor={"border.subtle"}
                   w={"full"}
                 >
-                  <Box
-                    p={1.5}
-                    rounded={"full"}
-                    bg={isSignin ? "bg.success" : "bg.error"}
-                    flexShrink={0}
-                  >
+                  <Circle flexShrink={0} p={1.5} bg={"bg.subtle"}>
                     <AppIcon
                       icon={isSignin ? ArrowDownIcon : ArrowUpIcon}
                       color={isSignin ? "fg.success" : "fg.error"}
                     />
-                  </Box>
+                  </Circle>
 
-                  <VStack flex={1} gap={0.5}>
-                    <P fontWeight={"medium"}>{log.createdAt}</P>
-                    <P fontSize={"sm"} color={"fg.subtle"}>
-                      {log.ip}
+                  <HStack flex={1} flexDir={["column", null, "row"]} gap={2}>
+                    <VStack flex={1} gap={0.5}>
+                      <P fontWeight={"medium"}>{log.createdAt}</P>
+
+                      <P fontSize={"sm"} color={"fg.subtle"}>
+                        {log.ip}
+                      </P>
+                    </VStack>
+
+                    <P
+                      fontSize={"sm"}
+                      color={"fg.subtle"}
+                      textAlign={["start", null, "end"]}
+                      lineClamp={2}
+                      maxW={"220px"}
+                    >
+                      {log.userAgent}
                     </P>
-                  </VStack>
-
-                  <P
-                    fontSize={"sm"}
-                    color={"fg.subtle"}
-                    textAlign={"right"}
-                    lineClamp={2}
-                    maxW={"220px"}
-                  >
-                    {log.userAgent}
-                  </P>
+                  </HStack>
                 </HStack>
               );
             })}
@@ -381,7 +379,7 @@ const ActivityLogSection = () => {
           />
         </VStack>
 
-        <Separator borderColor={"bg.canvas"} />
+        <Separator />
 
         {isEmptyArray(filteredLogs) && (
           <P fontSize={"sm"} color={"fg.muted"} textAlign={"center"} p={4}>
@@ -394,7 +392,7 @@ const ActivityLogSection = () => {
             {filteredLogs.map((log, index) => (
               <HStack
                 key={log.id}
-                align={"center"}
+                align={["start", null, "center"]}
                 gap={4}
                 p={4}
                 justify={"space-between"}
@@ -402,25 +400,27 @@ const ActivityLogSection = () => {
                 borderColor={"border.subtle"}
                 w={"full"}
               >
-                <Box p={1.5} rounded={"full"} bg={"bg.subtle"} flexShrink={0}>
+                <Circle flexShrink={0} p={1.5} bg={"bg.subtle"}>
                   <AppIcon icon={ActivityIcon} color={"fg.muted"} />
-                </Box>
+                </Circle>
 
-                <VStack flex={1} gap={0.5}>
-                  <P fontWeight={"medium"}>{log.action}</P>
-                  <P fontSize={"sm"} color={"fg.subtle"}>
-                    {log.description}
+                <HStack flex={1} flexDir={["column", null, "row"]} gap={2}>
+                  <VStack flex={1} gap={0.5}>
+                    <P fontWeight={"medium"}>{log.action}</P>
+                    <P fontSize={"sm"} color={"fg.subtle"}>
+                      {log.description}
+                    </P>
+                  </VStack>
+
+                  <P
+                    fontSize={"xs"}
+                    color={"fg.subtle"}
+                    textAlign={["start", null, "end"]}
+                    flexShrink={0}
+                  >
+                    {log.createdAt}
                   </P>
-                </VStack>
-
-                <P
-                  fontSize={"xs"}
-                  color={"fg.subtle"}
-                  textAlign={"right"}
-                  flexShrink={0}
-                >
-                  {log.createdAt}
-                </P>
+                </HStack>
               </HStack>
             ))}
           </VStack>
