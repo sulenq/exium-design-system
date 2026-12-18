@@ -566,7 +566,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     if (obj.type === "dining-table") {
       return obj.occupied
         ? NEUTRAL_OCCUPIED_HEX
-        : (colorPalette && getThemePrimaryHex());
+        : colorPalette && getThemePrimaryHex();
     }
     if (obj.status && obj.status !== "normal") {
       return STATUS_COLORS_HEX[obj.status];
@@ -2610,26 +2610,6 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
             </P>
           </Box>
         )}
-
-        {!isMoveBuildingMode &&
-          !isHammerMode &&
-          !isEyedropperMode &&
-          editableStructure &&
-          activeTool === "label" &&
-          !showLabels && (
-            <Box
-              bg={"orange.solid"}
-              color={"white"}
-              rounded={"md"}
-              px={2.5}
-              py={1}
-              pointerEvents={"none"}
-            >
-              <P fontSize={"xs"} fontWeight={"medium"}>
-                {t["floorplan.label_hidden_hint"]()}
-              </P>
-            </Box>
-          )}
 
         {!isMoveBuildingMode &&
           !isHammerMode &&
