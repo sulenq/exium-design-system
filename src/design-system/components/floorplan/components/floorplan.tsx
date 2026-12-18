@@ -201,6 +201,7 @@ const FloorplanContent = (props: { height: string | number }) => {
                   onElevationChange={
                     floorplanContext.handleUpdateObjectElevation
                   }
+                  onLabelChange={floorplanContext.handleUpdateObjectLabel}
                   onMetaChange={floorplanContext.handleUpdateObjectMeta}
                   onRotate={floorplanContext.handleRotateObject}
                   onDuplicate={floorplanContext.handleDuplicateObject}

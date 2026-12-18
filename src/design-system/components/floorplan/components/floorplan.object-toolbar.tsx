@@ -10,6 +10,7 @@ import type {
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Field } from "@/design-system/components/input/field/field";
+import { Input } from "@/design-system/components/input/input/input";
 import { NumberInput } from "@/design-system/components/input/number-input/number-input";
 import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
 import {
@@ -34,6 +35,7 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
     template,
     floorElevationY = 0,
     onElevationChange,
+    onLabelChange,
     onMetaChange,
     onRotate,
     onDuplicate,
@@ -182,6 +184,18 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
                   }
                 }}
               />
+
+              {onLabelChange && (
+                <Field label={t["floorplan.label_name"]()} w={"full"}>
+                  <Input
+                    floatingLabel={true}
+                    size={"xs"}
+                    w={"full"}
+                    value={object.label ?? ""}
+                    onChange={(e) => onLabelChange(object.id, e.target.value)}
+                  />
+                </Field>
+              )}
 
               <HStack gap={1} w={"full"}>
                 <Field label={t["floorplan.dim_width"]()} w={"full"}>
