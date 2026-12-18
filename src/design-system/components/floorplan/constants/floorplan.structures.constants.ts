@@ -196,6 +196,5 @@ export const FLOORPLAN_STRUCTURES: Record<
   },
 };
 
-export const FLOORPLAN_STRUCTURE_LIST: StructureSsotEntry[] = Object.values(
-  FLOORPLAN_STRUCTURES,
-);
+export const FLOORPLAN_STRUCTURE_LIST: StructureSsotEntry[] =
+  Object.values(FLOORPLAN_STRUCTURES);
