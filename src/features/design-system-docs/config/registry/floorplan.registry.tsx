@@ -1525,9 +1525,9 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     floorId: "fl-79f4f485",
     type: "dining-table",
     label: "Meja Makan",
-    x: 3.5,
+    x: 4.25,
     y: 3,
-    z: -2.5,
+    z: -2.75,
     rotationY: -1.5707963267948966,
     status: "normal",
     meta: {
@@ -1548,9 +1548,9 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     floorId: "fl-79f4f485",
     type: "dining-table",
     label: "Meja Makan",
-    x: 3.5,
+    x: 4.25,
     y: 3,
-    z: -4.25,
+    z: -4.5,
     rotationY: -4.71238898038469,
     status: "normal",
     meta: {
