@@ -22,12 +22,11 @@ import type {
 export const FLOORPLAN_OBJECT_GROUPS: Record<
   string,
   { id: string; label: string }
-> =
-  {
-    fire_safety: { id: "fire_safety", label: "Keselamatan Kebakaran" },
-    evacuation: { id: "evacuation", label: "Evakuasi" },
-    medical: { id: "medical", label: "Medis" },
-  };
+> = {
+  fire_safety: { id: "fire_safety", label: "Keselamatan Kebakaran" },
+  evacuation: { id: "evacuation", label: "Evakuasi" },
+  medical: { id: "medical", label: "Medis" },
+};
 
 export const FLOORPLAN_OBJECTS: Record<string, ObjectSsotEntry> = {
   APAR: {
