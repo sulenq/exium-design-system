@@ -2,7 +2,7 @@
 
 import { IconButton } from "@/design-system/components/button/button/button";
 import { HeaderCloseButton } from "@/design-system/components/button/close-button/close-button";
-import { OBJECT_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/floorplan.object-ssot.registry";
+import { FLOORPLAN_OBJECTS } from "@/design-system/components/floorplan/constants/floorplan.objects.constants";
 import type { FloorplanObjectToolbarProps } from "@/design-system/components/floorplan/types/floorplan.type";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Field } from "@/design-system/components/input/field/field";
@@ -75,7 +75,7 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
     >
       <HStack align={"center"} justify={"space-between"} gap={4} p={2}>
         <P fontSize={"xs"} fontWeight={"semibold"} lineClamp={1} pl={1}>
-          {OBJECT_SSOT_REGISTRY[object.type]?.label ||
+          {FLOORPLAN_OBJECTS[object.type]?.label ||
             template?.label ||
             object.label ||
             object.type}

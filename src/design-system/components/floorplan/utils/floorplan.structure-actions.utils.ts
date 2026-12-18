@@ -8,7 +8,7 @@ import {
   STANDARD_WALL_THICKNESS,
   STRUCTURE_GRID_SNAP_STEP,
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
-import { STRUCTURE_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/floorplan.structure-ssot.registry";
+import { FLOORPLAN_STRUCTURES } from "@/design-system/components/floorplan/constants/floorplan.structures.constants";
 import type {
   DecorativeBlockKind,
   FloorDecorativeBlock2D,
@@ -34,7 +34,7 @@ export function getStructureToolHint(
   view: "2d" | "3d",
 ): string {
   if (tool === "select") return t["floorplan.draw_hint_2d"]();
-  const entry = STRUCTURE_SSOT_REGISTRY[tool];
+  const entry = FLOORPLAN_STRUCTURES[tool];
   if (entry.interaction === "draw-polygon") {
     return t["floorplan.draw_polygon_hint"]();
   }
@@ -308,9 +308,7 @@ function snapPointToWallSegment(
 
   const openingWidth = options?.openingWidth;
   const hasWidthBounds =
-    openingWidth !== undefined &&
-    openingWidth > 0 &&
-    len >= openingWidth + 0.3;
+    openingWidth !== undefined && openingWidth > 0 && len >= openingWidth + 0.3;
   const margin = hasWidthBounds
     ? openingWidth / 2 + 0.15
     : Math.min(len / 2, Math.max(0.1 * len, 0.05));

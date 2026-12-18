@@ -24,7 +24,7 @@ import {
  * Keyed by structure tool key (`wall`, `wall-box`, `fence`, `door`, `window`, `stair`, `stair-l`, `stair-u`).
  * Edit labels, interaction types, and 2D/Print legend colors & shapes here.
  */
-export const STRUCTURE_SSOT_REGISTRY: Record<
+export const FLOORPLAN_STRUCTURES: Record<
   StructureToolKey,
   StructureSsotEntry
 > = {
@@ -196,6 +196,6 @@ export const STRUCTURE_SSOT_REGISTRY: Record<
   },
 };
 
-export const STRUCTURE_SSOT_LIST: StructureSsotEntry[] = Object.values(
-  STRUCTURE_SSOT_REGISTRY,
+export const FLOORPLAN_STRUCTURE_LIST: StructureSsotEntry[] = Object.values(
+  FLOORPLAN_STRUCTURES,
 );

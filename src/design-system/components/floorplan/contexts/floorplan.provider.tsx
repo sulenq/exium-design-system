@@ -8,7 +8,7 @@ import {
   FloorplanActionsContext,
   FloorplanContext,
 } from "@/design-system/components/floorplan/contexts/floorplan.context";
-import { DEFAULT_FLOORPLAN_OBJECT_CATALOG } from "@/design-system/components/floorplan/registries/floorplan.object-ssot.registry";
+import { DEFAULT_FLOORPLAN_OBJECT_CATALOG } from "@/design-system/components/floorplan/constants/floorplan.objects.constants";
 import type {
   FloorDecorativeBlock2D,
   FloorPlanData,

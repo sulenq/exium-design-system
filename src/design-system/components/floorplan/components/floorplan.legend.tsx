@@ -13,7 +13,7 @@ import type {
   StructureLegendSpec,
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import { STRUCTURE_2D_COLORS } from "@/design-system/components/floorplan/constants/floorplan.structure-colors.constants";
-import { STRUCTURE_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/floorplan.structure-ssot.registry";
+import { FLOORPLAN_STRUCTURES } from "@/design-system/components/floorplan/constants/floorplan.structures.constants";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { isEmptyArray } from "@/shared/utils/data/array";
 import { t } from "@/shared/libs/i18n";
@@ -28,27 +28,27 @@ export function getFloorplan2DStructureLegendItems(): Array<{
   return [
     {
       key: "wall",
-      label: STRUCTURE_SSOT_REGISTRY.wall.getLabel(),
+      label: FLOORPLAN_STRUCTURES.wall.getLabel(),
       legend: { shape: "line", color: "#0F172A" },
     },
     {
       key: "glass-wall",
-      label: STRUCTURE_SSOT_REGISTRY["glass-wall"].getLabel(),
-      legend: STRUCTURE_SSOT_REGISTRY["glass-wall"].legend,
+      label: FLOORPLAN_STRUCTURES["glass-wall"].getLabel(),
+      legend: FLOORPLAN_STRUCTURES["glass-wall"].legend,
     },
     {
       key: "fence",
-      label: STRUCTURE_SSOT_REGISTRY.fence.getLabel(),
+      label: FLOORPLAN_STRUCTURES.fence.getLabel(),
       legend: { shape: "dashed-line", color: "#64748B" },
     },
     {
       key: "door",
-      label: STRUCTURE_SSOT_REGISTRY.door.getLabel(),
+      label: FLOORPLAN_STRUCTURES.door.getLabel(),
       legend: { shape: "door", color: "#0F172A", fill: "#FB923C" },
     },
     {
       key: "window",
-      label: STRUCTURE_SSOT_REGISTRY.window.getLabel(),
+      label: FLOORPLAN_STRUCTURES.window.getLabel(),
       legend: { shape: "window", color: "#0F172A", fill: "#38BDF8" },
     },
     {

@@ -4,7 +4,7 @@ import {
   STANDARD_FLOOR_OBJECT_HEIGHT,
   STATUS_COLORS_HEX,
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
-import { OBJECT_BUILDER_REGISTRY } from "@/design-system/components/floorplan/registries/floorplan.object-ssot.registry";
+import { FLOORPLAN_OBJECT_BUILDERS } from "@/design-system/components/floorplan/constants/floorplan.objects.constants";
 import type {
   FloorplanObjectBuildProps,
   FloorplanObjectTemplate,
@@ -104,7 +104,7 @@ export function buildPlacedObjectGroup(params: {
   if (template.renderObject3D) {
     visual = template.renderObject3D(object, template, buildProps);
   } else {
-    const builder = OBJECT_BUILDER_REGISTRY[template.type];
+    const builder = FLOORPLAN_OBJECT_BUILDERS[template.type];
     visual = builder
       ? builder(buildProps)
       : buildFallbackBox(template, statusColor);

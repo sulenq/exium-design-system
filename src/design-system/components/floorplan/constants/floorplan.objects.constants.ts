@@ -19,14 +19,17 @@ import type {
  * Keyed by unique object `type` so metadata, 2D legend (shape & color),
  * surface mounting rules, and 3D model builder stay synchronized in one place.
  */
-export const OBJECT_GROUPS_SSOT: Record<string, { id: string; label: string }> =
+export const FLOORPLAN_OBJECT_GROUPS: Record<
+  string,
+  { id: string; label: string }
+> =
   {
     fire_safety: { id: "fire_safety", label: "Keselamatan Kebakaran" },
     evacuation: { id: "evacuation", label: "Evakuasi" },
     medical: { id: "medical", label: "Medis" },
   };
 
-export const OBJECT_SSOT_REGISTRY: Record<string, ObjectSsotEntry> = {
+export const FLOORPLAN_OBJECTS: Record<string, ObjectSsotEntry> = {
   APAR: {
     type: "APAR",
     label: "APAR",
@@ -122,13 +125,13 @@ export const OBJECT_SSOT_REGISTRY: Record<string, ObjectSsotEntry> = {
 };
 
 export const DEFAULT_FLOORPLAN_OBJECT_CATALOG: FloorplanObjectTemplate[] =
-  Object.values(OBJECT_SSOT_REGISTRY).map(
+  Object.values(FLOORPLAN_OBJECTS).map(
     ({ buildModel: _buildModel, ...template }) => template,
   );
 
-export const OBJECT_BUILDER_REGISTRY: Record<string, FloorplanObjectBuilder> =
+export const FLOORPLAN_OBJECT_BUILDERS: Record<string, FloorplanObjectBuilder> =
   Object.fromEntries(
-    Object.values(OBJECT_SSOT_REGISTRY).map((entry) => [
+    Object.values(FLOORPLAN_OBJECTS).map((entry) => [
       entry.type,
       entry.buildModel,
     ]),
