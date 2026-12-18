@@ -12,7 +12,7 @@ import * as THREE from "three";
 
 const MIN_TABLE_SIZE = 0.5;
 const CHAIR_CLEARANCE_OFFSET = 0.18;
-const MIN_CHAIR_SPACING = 0.56;
+const MIN_CHAIR_SPACING = 0.75;
 
 export const DEFAULT_DINING_TABLE_META: DiningTableMeta = {
   shape: "rectangle",
@@ -131,70 +131,43 @@ export function buildDiningTableObject(
     foot.position.y = 0.0225;
 
     g.add(top, stem, foot);
+  } else {
+    // Rectangle
+    const top = new THREE.Mesh(
+      new THREE.BoxGeometry(width, 0.055, depth),
+      wood,
+    );
+    top.position.y = 0.72;
+    top.castShadow = true;
+    top.receiveShadow = true;
 
-    const quadrants: Array<{ count: number; centerAngle: number }> = [
-      { count: seating.top, centerAngle: -Math.PI / 2 },
-      { count: seating.right, centerAngle: 0 },
-      { count: seating.bottom, centerAngle: Math.PI / 2 },
-      { count: seating.left, centerAngle: Math.PI },
-    ];
-    const totalChairs =
-      seating.top + seating.right + seating.bottom + seating.left;
-    const minOrbit =
-      totalChairs > 1 ? (totalChairs * MIN_CHAIR_SPACING) / (2 * Math.PI) : 0;
-    const orbitRx = Math.max(rx + CHAIR_CLEARANCE_OFFSET, minOrbit);
-    const orbitRz = Math.max(rz + CHAIR_CLEARANCE_OFFSET, minOrbit);
-    const sectorSpan = Math.PI / 2;
-
-    for (const q of quadrants) {
-      if (q.count <= 0) continue;
-      for (let i = 0; i < q.count; i++) {
-        const offsetFrac = q.count === 1 ? 0 : (i + 0.5) / q.count - 0.5;
-        const angle = q.centerAngle + offsetFrac * (sectorSpan * 0.85);
-        const cx = Math.cos(angle) * orbitRx;
-        const cz = Math.sin(angle) * orbitRz;
-        const chair = buildChairObject(props);
-        chair.position.set(cx, 0, cz);
-        chair.rotation.y = Math.atan2(-cx, -cz);
-        g.add(chair);
+    const legX = Math.max(0.14, width / 2 - 0.11);
+    const legZ = Math.max(0.14, depth / 2 - 0.11);
+    const legGeo = new THREE.CylinderGeometry(0.035, 0.04, 0.69, 12);
+    for (const x of [-legX, legX]) {
+      for (const z of [-legZ, legZ]) {
+        const leg = new THREE.Mesh(legGeo, darkMatte);
+        leg.position.set(x, 0.345, z);
+        g.add(leg);
       }
     }
 
-    return g;
-  }
-
-  // Rectangle & Square
-  const top = new THREE.Mesh(new THREE.BoxGeometry(width, 0.055, depth), wood);
-  top.position.y = 0.72;
-  top.castShadow = true;
-  top.receiveShadow = true;
-
-  const legX = Math.max(0.14, width / 2 - 0.11);
-  const legZ = Math.max(0.14, depth / 2 - 0.11);
-  const legGeo = new THREE.CylinderGeometry(0.035, 0.04, 0.69, 12);
-  for (const x of [-legX, legX]) {
-    for (const z of [-legZ, legZ]) {
-      const leg = new THREE.Mesh(legGeo, darkMatte);
-      leg.position.set(x, 0.345, z);
-      g.add(leg);
+    const sideBarGeo = new THREE.BoxGeometry(0.045, 0.045, legZ * 2);
+    for (const x of [-legX, legX]) {
+      const sideBar = new THREE.Mesh(sideBarGeo, darkMatte);
+      sideBar.position.set(x, 0.22, 0);
+      g.add(sideBar);
     }
+
+    const support = new THREE.Mesh(
+      new THREE.BoxGeometry(legX * 2, 0.045, 0.045),
+      darkMatte,
+    );
+    support.position.y = 0.22;
+    g.add(top, support);
   }
 
-  const sideBarGeo = new THREE.BoxGeometry(0.045, 0.045, legZ * 2);
-  for (const x of [-legX, legX]) {
-    const sideBar = new THREE.Mesh(sideBarGeo, darkMatte);
-    sideBar.position.set(x, 0.22, 0);
-    g.add(sideBar);
-  }
-
-  const support = new THREE.Mesh(
-    new THREE.BoxGeometry(legX * 2, 0.045, 0.045),
-    darkMatte,
-  );
-  support.position.y = 0.22;
-  g.add(top, support);
-
-  // Seating around 4 sides
+  // Seating around 4 sides (shared by rectangle & ellipse)
   placeSideChairs(
     g,
     props,
