@@ -29,9 +29,7 @@ import {
   computeBuildingBounds,
 } from "@/design-system/components/floorplan/utils/floorplan.building.utils";
 import {
-  clusterObjects2D,
   findNearestEndpoint,
-  getSpiderfyOffsets,
   snapPointToGrid,
   validateOpeningPlacement,
 } from "@/design-system/components/floorplan/utils/floorplan.geometry.utils";
@@ -257,9 +255,6 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     z: number;
     angleDeg: number;
   } | null>(null);
-  const [expandedClusterId, setExpandedClusterId] = useState<string | null>(
-    null,
-  );
   const [hiddenTypes, setHiddenTypes] = useState<Record<string, boolean>>({});
   const selectedStructureId = selectedStructure;
   const setSelectedStructureId = (item: SelectedStructureItem | null) =>
@@ -385,11 +380,6 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
             : o,
         ),
     [objects, hiddenTypes, dragPreview],
-  );
-
-  const clusters = useMemo(
-    () => clusterObjects2D(visibleObjects),
-    [visibleObjects],
   );
 
   // Opening hover preview when door/window tool is active
@@ -789,16 +779,23 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       angleDeg: number;
     } | null => {
       if (editableObjects || includeFloorTiles) {
-        const hoveredCluster = clusters.find(
-          (c) => Math.hypot(raw.x - c.x, raw.z - c.z) <= 0.65,
-        );
-        if (hoveredCluster) {
+        let nearestObj: PlacedFloorplanObject | null = null;
+        let bestDist = 0.65;
+        for (const obj of visibleObjects) {
+          const dist = Math.hypot(raw.x - obj.x, raw.z - obj.z);
+          if (dist <= bestDist) {
+            bestDist = dist;
+            nearestObj = obj;
+          }
+        }
+        if (nearestObj) {
+          const tpl = templateMap.get(nearestObj.type);
           return {
-            x: hoveredCluster.x,
-            z: hoveredCluster.z,
-            w: 0.96,
-            d: 0.96,
-            angleDeg: 0,
+            x: nearestObj.x,
+            z: nearestObj.z,
+            w: (tpl?.defaultSize?.width ?? 0.8) + 0.16,
+            d: (tpl?.defaultSize?.depth ?? 0.8) + 0.16,
+            angleDeg: ((nearestObj.rotationY ?? 0) * 180) / Math.PI,
           };
         }
       }
@@ -1123,10 +1120,15 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
 
     if (isEyedropperMode) {
       if (editableObjects) {
-        const clickedCluster = clusters.find(
-          (c) => Math.hypot(raw.x - c.x, raw.z - c.z) <= 0.65,
-        );
-        const pickedObj = clickedCluster?.objects[0];
+        let pickedObj: PlacedFloorplanObject | null = null;
+        let bestDist = 0.65;
+        for (const obj of visibleObjects) {
+          const dist = Math.hypot(raw.x - obj.x, raw.z - obj.z);
+          if (dist <= bestDist) {
+            bestDist = dist;
+            pickedObj = obj;
+          }
+        }
         if (pickedObj) {
           setEyedropperBlockTemplate(null);
           setActivePlacementType(pickedObj.type);
@@ -1323,7 +1325,6 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
 
     // 4. Select mode: clear selections on empty click
     setSelectedStructureId(null);
-    setExpandedClusterId(null);
     onSelectObject(null);
   };
 
@@ -1356,7 +1357,6 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           setDraftStart(null);
           setPolygonDraft([]);
           setSelectedStructureId(null);
-          setExpandedClusterId(null);
         }
         if (e.key === "Enter" && isPolygonTool && polygonDraft.length >= 3) {
           commitPolygonDraft();
@@ -2493,141 +2493,58 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                       : "auto",
               }}
             >
-              {clusters.map((cluster) => {
-                const isMulti = cluster.objects.length > 1;
-                const isExpanded = expandedClusterId === cluster.id;
-
-                if (isMulti && isExpanded) {
-                  const offsets = getSpiderfyOffsets(cluster.objects.length);
-                  const topFirst = [...cluster.objects].reverse();
-                  return (
-                    <g key={cluster.id}>
-                      <circle
-                        cx={cluster.x}
-                        cy={cluster.z}
-                        r={0.16}
-                        fill={"#475569"}
-                      />
-                      {topFirst.map((obj, idx) => {
-                        const off = offsets[idx];
-                        const ox = cluster.x + off.dx;
-                        const oz = cluster.z + off.dz;
-                        const tpl = templateMap.get(obj.type);
-                        const isSel = obj.id === selectedObjectId;
-                        return (
-                          <g key={obj.id}>
-                            <line
-                              x1={cluster.x}
-                              y1={cluster.z}
-                              x2={ox}
-                              y2={oz}
-                              stroke={"#94A3B8"}
-                              strokeWidth={0.06}
-                            />
-                            <g
-                              transform={`translate(${ox}, ${oz})`}
-                              style={{
-                                cursor: isHammerMode ? "crosshair" : "pointer",
-                              }}
-                              onClick={(ev) => {
-                                if (isHammerMode) {
-                                  ev.stopPropagation();
-                                  onDeleteObject?.(obj.id);
-                                  return;
-                                }
-                                if (editableStructure) return;
-                                ev.stopPropagation();
-                                onSelectObject(obj.id);
-                              }}
-                            >
-                              {isSel && (
-                                <circle
-                                  r={0.62}
-                                  fill={"none"}
-                                  stroke={"#22C55E"}
-                                  strokeWidth={0.12}
-                                />
-                              )}
-                              {renderSvgShape(
-                                tpl?.shape ?? "circle",
-                                getObjectColor(obj),
-                                0.38,
-                              )}
-                              <title>
-                                {obj.label || tpl?.label || obj.type}
-                              </title>
-                            </g>
-                          </g>
-                        );
-                      })}
-                    </g>
-                  );
-                }
-
+              {visibleObjects.map((obj) => {
+                const tpl = templateMap.get(obj.type);
+                const isSel = obj.id === selectedObjectId;
                 return (
-                  <g key={cluster.id}>
-                    {cluster.objects.map((obj, idx) => {
-                      const tpl = templateMap.get(obj.type);
-                      const isSel = obj.id === selectedObjectId;
-                      const stepZ = 0.42;
-                      const offsetZ = isMulti
-                        ? -((idx - (cluster.objects.length - 1) / 2) * stepZ)
-                        : 0;
-                      return (
-                        <g
-                          key={obj.id}
-                          transform={`translate(${cluster.x}, ${cluster.z + offsetZ})`}
-                          style={{
-                            cursor: isHammerMode
-                              ? "crosshair"
-                              : editableObjects && isSel
-                                ? "grab"
-                                : "pointer",
-                          }}
-                          onPointerDown={(ev) => {
-                            if (
-                              !editableObjects ||
-                              activePlacementType ||
-                              !isSel ||
-                              ev.button !== 0
-                            )
-                              return;
-                            ev.stopPropagation();
-                            panDragRef.current = null;
-                            draggingObjectRef.current = obj.id;
-                            setDraggingObjectId(obj.id);
-                          }}
-                          onClick={(ev) => {
-                            if (isHammerMode) {
-                              ev.stopPropagation();
-                              onDeleteObject?.(obj.id);
-                              return;
-                            }
-                            if (editableStructure) return;
-                            ev.stopPropagation();
-                            if (isMulti && !isExpanded) {
-                              setExpandedClusterId(cluster.id);
-                            }
-                            onSelectObject(obj.id);
-                          }}
-                        >
-                          {isSel && (
-                            <circle
-                              r={0.62}
-                              fill={"none"}
-                              stroke={"#22C55E"}
-                              strokeWidth={0.12}
-                            />
-                          )}
-                          {renderSvgShape(
-                            tpl?.shape ?? "circle",
-                            getObjectColor(obj),
-                            0.42,
-                          )}
-                          <title>{obj.label || tpl?.label || obj.type}</title>
-                        </g>
-                      );
-                    })}
+                  <g
+                    key={obj.id}
+                    transform={`translate(${obj.x}, ${obj.z})`}
+                    style={{
+                      cursor: isHammerMode
+                        ? "crosshair"
+                        : editableObjects && isSel
+                          ? "grab"
+                          : "pointer",
+                    }}
+                    onPointerDown={(ev) => {
+                      if (
+                        !editableObjects ||
+                        activePlacementType ||
+                        !isSel ||
+                        ev.button !== 0
+                      )
+                        return;
+                      ev.stopPropagation();
+                      panDragRef.current = null;
+                      draggingObjectRef.current = obj.id;
+                      setDraggingObjectId(obj.id);
+                    }}
+                    onClick={(ev) => {
+                      if (isHammerMode) {
+                        ev.stopPropagation();
+                        onDeleteObject?.(obj.id);
+                        return;
+                      }
+                      if (editableStructure) return;
+                      ev.stopPropagation();
+                      onSelectObject(obj.id);
+                    }}
+                  >
+                    {isSel && (
+                      <circle
+                        r={0.62}
+                        fill={"none"}
+                        stroke={"#22C55E"}
+                        strokeWidth={0.12}
+                      />
+                    )}
+                    {renderSvgShape(
+                      tpl?.shape ?? "circle",
+                      getObjectColor(obj),
+                      0.42,
+                    )}
+                    <title>{obj.label || tpl?.label || obj.type}</title>
                   </g>
                 );
               })}
