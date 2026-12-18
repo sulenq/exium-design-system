@@ -8,7 +8,7 @@ import {
   DEFAULT_WINDOW_WIDTH,
   STANDARD_DECORATIVE_BLOCK_HEIGHT,
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
-import { STRUCTURE_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/floorplan.structure-ssot.registry";
+import { FLOORPLAN_STRUCTURES } from "@/design-system/components/floorplan/constants/floorplan.structures.constants";
 import type {
   FloorRoomLabel2D,
   FloorplanStructureToolbarProps,
@@ -78,7 +78,7 @@ export const FloorplanStructureToolbar = (
       selectedOpening?.opening.kind ??
       selectedSegment?.kind ??
       "wall");
-  const label = STRUCTURE_SSOT_REGISTRY[ssotKey].getLabel();
+  const label = FLOORPLAN_STRUCTURES[ssotKey].getLabel();
   const hasFormFields = Boolean(
     (selectedLabel && onUpdateLabel) ||
     (selectedOpening && onUpdateOpening) ||

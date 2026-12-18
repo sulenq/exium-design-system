@@ -1,6 +1,6 @@
 // src/design-system/components/floorplan/utils/floorplan-building.utils.test.ts
 
-import { STRUCTURE_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/floorplan.structure-ssot.registry";
+import { FLOORPLAN_STRUCTURES } from "@/design-system/components/floorplan/constants/floorplan.structures.constants";
 import type { FloorPlanData } from "@/design-system/components/floorplan/types/floorplan.type";
 import { normalizeFloorsData } from "@/design-system/components/floorplan/utils/floorplan.building.utils";
 import {
@@ -127,7 +127,7 @@ describe("floorplan SSOT key normalization and helpers", () => {
     expect(toolToBlockKind("floor")).toBeNull();
 
     const hint3d = getStructureToolHint("block-ramp", "3d");
-    expect(hint3d).toContain(STRUCTURE_SSOT_REGISTRY["block-ramp"].getLabel());
+    expect(hint3d).toContain(FLOORPLAN_STRUCTURES["block-ramp"].getLabel());
   });
 });
 

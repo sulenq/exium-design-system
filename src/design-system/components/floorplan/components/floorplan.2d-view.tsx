@@ -14,7 +14,7 @@ import {
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import { STRUCTURE_2D_COLORS } from "@/design-system/components/floorplan/constants/floorplan.structure-colors.constants";
 import { useFloorplanContext } from "@/design-system/components/floorplan/contexts/floorplan.context";
-import { OBJECT_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/floorplan.object-ssot.registry";
+import { FLOORPLAN_OBJECTS } from "@/design-system/components/floorplan/constants/floorplan.objects.constants";
 import type {
   FloorDecorativeBlock2D,
   FloorRoomLabel2D,
@@ -2738,7 +2738,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                 {activePlacementType
                   ? t["floorplan.placement_hint_2d"]({
                       label:
-                        OBJECT_SSOT_REGISTRY[activePlacementType]?.label ??
+                        FLOORPLAN_OBJECTS[activePlacementType]?.label ??
                         templateMap.get(activePlacementType)?.label ??
                         activePlacementType,
                     })

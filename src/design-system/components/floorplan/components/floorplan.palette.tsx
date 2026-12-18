@@ -7,8 +7,8 @@ import {
   StructureLegendMark,
 } from "@/design-system/components/floorplan/components/floorplan.legend";
 import { useFloorplanContext } from "@/design-system/components/floorplan/contexts/floorplan.context";
-import { OBJECT_GROUPS_SSOT } from "@/design-system/components/floorplan/registries/floorplan.object-ssot.registry";
-import { STRUCTURE_SSOT_LIST } from "@/design-system/components/floorplan/registries/floorplan.structure-ssot.registry";
+import { FLOORPLAN_OBJECT_GROUPS } from "@/design-system/components/floorplan/constants/floorplan.objects.constants";
+import { FLOORPLAN_STRUCTURE_LIST } from "@/design-system/components/floorplan/constants/floorplan.structures.constants";
 import { SearchInput } from "@/design-system/components/input/search-input/search-input";
 import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
 import {
@@ -60,8 +60,8 @@ export const FloorplanPalette = () => {
 
   const filteredStructureTools = useMemo(() => {
     const q = structureQuery.trim().toLowerCase();
-    if (!q) return STRUCTURE_SSOT_LIST;
-    return STRUCTURE_SSOT_LIST.filter(
+    if (!q) return FLOORPLAN_STRUCTURE_LIST;
+    return FLOORPLAN_STRUCTURE_LIST.filter(
       (entry) =>
         entry.getLabel().toLowerCase().includes(q) ||
         entry.key.toLowerCase().includes(q),
@@ -158,7 +158,7 @@ export const FloorplanPalette = () => {
                       px={2}
                       pt={1}
                     >
-                      {OBJECT_GROUPS_SSOT[category]?.label ?? category}
+                      {FLOORPLAN_OBJECT_GROUPS[category]?.label ?? category}
                     </P>
 
                     {items.map((tpl) => {

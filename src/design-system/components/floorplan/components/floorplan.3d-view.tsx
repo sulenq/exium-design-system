@@ -4,7 +4,7 @@ import { IconButton } from "@/design-system/components/button/button/button";
 import { FloorplanStructureToolbar } from "@/design-system/components/floorplan/components/floorplan.structure-toolbar";
 import { FloorplanCompass } from "@/design-system/components/floorplan/components/floorplan.compass";
 import { useFloorplanContext } from "@/design-system/components/floorplan/contexts/floorplan.context";
-import { OBJECT_SSOT_REGISTRY } from "@/design-system/components/floorplan/registries/floorplan.object-ssot.registry";
+import { FLOORPLAN_OBJECTS } from "@/design-system/components/floorplan/constants/floorplan.objects.constants";
 import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
 import {
   DEFAULT_DOOR_WIDTH,
@@ -3025,7 +3025,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
                 <P fontSize={"xs"} fontWeight={"medium"}>
                   {t["floorplan.placement_hint"]({
                     label:
-                      OBJECT_SSOT_REGISTRY[activePlacementType]?.label ??
+                      FLOORPLAN_OBJECTS[activePlacementType]?.label ??
                       templateMap.get(activePlacementType)?.label ??
                       activePlacementType,
                   })}
