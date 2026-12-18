@@ -178,7 +178,7 @@ export const FloorplanObjectPanel = (props: FloorplanObjectPanelProps) => {
                 </Field>
               )}
 
-              <Field label={"Tipe Meja"} w={"full"}>
+              <Field label={t["floorplan.table_shape_label"]()} w={"full"}>
                 <SelectInput
                   modalKey={`dining-table-shape-${object.id}`}
                   floatingLabel={true}
@@ -188,7 +188,7 @@ export const FloorplanObjectPanel = (props: FloorplanObjectPanelProps) => {
                   options={[
                     {
                       value: "floating",
-                      label: "Melayang",
+                      label: t["floorplan.table_shape_floating"](),
                     },
                     {
                       value: "rectangle",
@@ -212,7 +212,7 @@ export const FloorplanObjectPanel = (props: FloorplanObjectPanelProps) => {
                 />
               </Field>
 
-              <Field label={"Tipe Kursi"} w={"full"}>
+              <Field label={t["floorplan.chair_variant_label"]()} w={"full"}>
                 <SelectInput
                   modalKey={`dining-table-chair-${object.id}`}
                   floatingLabel={true}
@@ -220,9 +220,18 @@ export const FloorplanObjectPanel = (props: FloorplanObjectPanelProps) => {
                   w={"full"}
                   value={tableMeta.chairVariant ?? "dining"}
                   options={[
-                    { value: "dining", label: "Kursi Standar" },
-                    { value: "stool", label: "Stool" },
-                    { value: "armchair", label: "Armchair" },
+                    {
+                      value: "dining",
+                      label: t["floorplan.chair_variant_standard"](),
+                    },
+                    {
+                      value: "stool",
+                      label: t["floorplan.chair_variant_stool"](),
+                    },
+                    {
+                      value: "armchair",
+                      label: t["floorplan.chair_variant_armchair"](),
+                    },
                   ]}
                   onValueChange={(value) => {
                     if (value) {
