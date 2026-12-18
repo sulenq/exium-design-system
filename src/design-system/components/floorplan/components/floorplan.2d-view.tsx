@@ -295,6 +295,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     startPanZ: number;
     moved: boolean;
   } | null>(null);
+  const suppressNextClickRef = useRef(false);
   const rotateDragRef = useRef<{
     startClientX: number;
     startClientY: number;
@@ -587,15 +588,9 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       };
       return;
     }
+    suppressNextClickRef.current = false;
     const isMiddle = e.button === 1;
-    if (
-      !isMiddle &&
-      (e.button !== 0 ||
-        isHammerMode ||
-        isEyedropperMode ||
-        isStructureTool ||
-        activePlacementType)
-    ) {
+    if (!isMiddle && e.button !== 0) {
       return;
     }
     if (isMiddle) e.preventDefault();
@@ -739,8 +734,12 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         const dxPx = e.clientX - drag.startClientX;
         const dyPx = e.clientY - drag.startClientY;
         if (Math.hypot(dxPx, dyPx) > 3) {
+          if (!drag.moved) {
+            svg.setPointerCapture(e.pointerId);
+          }
           drag.moved = true;
         }
+        if (!drag.moved) return;
         const ppm = Math.min(rect.width / viewW, rect.height / viewH) || 1;
         const dvx = -dxPx / ppm;
         const dvz = -dyPx / ppm;
@@ -1018,6 +1017,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       const wasPan = panDragRef.current.moved;
       panDragRef.current = null;
       if (wasPan) {
+        suppressNextClickRef.current = true;
         dirtyCameraRef.current = false;
         onCameraStateChangeRef.current?.(latestCameraRef.current);
         return;
@@ -1475,6 +1475,18 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         }}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
+        onPointerCancel={() => {
+          panDragRef.current = null;
+          rotateDragRef.current = null;
+          suppressNextClickRef.current = false;
+        }}
+        onClickCapture={(e) => {
+          if (suppressNextClickRef.current) {
+            suppressNextClickRef.current = false;
+            e.stopPropagation();
+            e.preventDefault();
+          }
+        }}
         onClick={handleSvgClick}
         onMouseDown={(e) => {
           if (e.button === 1) e.preventDefault();
@@ -2573,7 +2585,12 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                                 : "pointer",
                           }}
                           onPointerDown={(ev) => {
-                            if (!editableObjects || !isSel || ev.button !== 0)
+                            if (
+                              !editableObjects ||
+                              activePlacementType ||
+                              !isSel ||
+                              ev.button !== 0
+                            )
                               return;
                             ev.stopPropagation();
                             panDragRef.current = null;
