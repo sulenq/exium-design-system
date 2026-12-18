@@ -53,6 +53,7 @@ import {
   getEffectiveFloorPolygons,
 } from "@/design-system/components/floorplan/utils/floorplan.polygon.utils";
 import {
+  createEyedropperStairTemplate,
   getStairIndicatorTransform,
   translateStair,
 } from "@/design-system/components/floorplan/utils/floorplan.stair-3d.utils";
@@ -195,6 +196,11 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     setEyedropperBlockTemplate,
     eyedropperOpeningWidth,
     setEyedropperOpeningWidth,
+    eyedropperObjectTemplate,
+    setEyedropperObjectTemplate,
+    eyedropperStairTemplate,
+    setEyedropperStairTemplate,
+    clearEyedropperTemplates,
   } = useFloorplanContext();
   const { colorMode } = useColorMode();
   const isDark = colorMode === "dark";
@@ -353,11 +359,16 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     isEyedropperMode,
     eyedropperBlockTemplate,
     eyedropperOpeningWidth,
+    eyedropperObjectTemplate,
+    eyedropperStairTemplate,
     setIsEyedropperMode,
     setActiveTool,
     setActivePlacementType,
     setEyedropperBlockTemplate,
     setEyedropperOpeningWidth,
+    setEyedropperObjectTemplate,
+    setEyedropperStairTemplate,
+    clearEyedropperTemplates,
     isMoveBuildingMode,
     onMoveBuilding,
     allFloors,
@@ -410,11 +421,16 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       isEyedropperMode,
       eyedropperBlockTemplate,
       eyedropperOpeningWidth,
+      eyedropperObjectTemplate,
+      eyedropperStairTemplate,
       setIsEyedropperMode,
       setActiveTool,
       setActivePlacementType,
       setEyedropperBlockTemplate,
       setEyedropperOpeningWidth,
+      setEyedropperObjectTemplate,
+      setEyedropperStairTemplate,
+      clearEyedropperTemplates,
       isMoveBuildingMode,
       onMoveBuilding,
       allFloors,
@@ -1765,6 +1781,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
                 : cur.activeTool === "window"
                   ? DEFAULT_WINDOW_WIDTH
                   : undefined),
+            stairTemplate: cur.eyedropperStairTemplate,
             snapEnabled: cur.isSnapEnabled,
           });
           clearGroupChildren(ghostRoot);
@@ -1804,12 +1821,25 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           ),
         });
 
-        const validChanged = lastGhostSnap?.valid !== snap.valid;
-        lastGhostSnap = snap;
+        const copiedObj =
+          cur.eyedropperObjectTemplate?.type === tpl.type
+            ? cur.eyedropperObjectTemplate
+            : null;
+        const effectiveSnap: SnapSurfaceResult = copiedObj
+          ? {
+              ...snap,
+              y: cur.activeFloor.elevationY + copiedObj.elevationOffset,
+              rotationY: copiedObj.rotationY,
+            }
+          : snap;
 
+        const validChanged = lastGhostSnap?.valid !== effectiveSnap.valid;
+        lastGhostSnap = effectiveSnap;
+
+        const ghostKey = `${tpl.type}:${copiedObj?.status ?? "normal"}:${Boolean(copiedObj)}`;
         if (
           ghostRoot.children.length === 0 ||
-          lastGhostType !== tpl.type ||
+          lastGhostType !== ghostKey ||
           validChanged
         ) {
           while (ghostRoot.children.length > 0) {
@@ -1820,33 +1850,40 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               id: "__ghost__",
               floorId: cur.activeFloor.id,
               type: tpl.type,
-              x: snap.x,
-              y: snap.y,
-              z: snap.z,
-              rotationY: snap.rotationY,
+              label: copiedObj?.label,
+              x: effectiveSnap.x,
+              y: effectiveSnap.y,
+              z: effectiveSnap.z,
+              rotationY: effectiveSnap.rotationY,
+              status: copiedObj?.status ?? "normal",
+              meta: copiedObj?.meta,
             },
             template: tpl,
             isSelected: false,
             isGhost: true,
-            isGhostValid: snap.valid,
+            isGhostValid: effectiveSnap.valid,
             isDark: cur.isDark,
           });
           ghostRoot.add(ghostGrp);
-          lastGhostType = tpl.type;
+          lastGhostType = ghostKey;
         }
 
         const activeGhost = ghostRoot.children[0];
         if (activeGhost) {
-          activeGhost.position.set(snap.x, snap.y, snap.z);
-          activeGhost.rotation.y = snap.rotationY;
+          activeGhost.position.set(
+            effectiveSnap.x,
+            effectiveSnap.y,
+            effectiveSnap.z,
+          );
+          activeGhost.rotation.y = effectiveSnap.rotationY;
         }
         updateFloorDragIndicator(
           dragIndicator,
           getObjectIndicatorTransform({
-            x: snap.x,
-            z: snap.z,
+            x: effectiveSnap.x,
+            z: effectiveSnap.z,
             elevationY: cur.activeFloor.elevationY,
-            rotationY: snap.rotationY,
+            rotationY: effectiveSnap.rotationY,
             footprint: activeGhost?.userData?.footprint as
               | { w: number; d: number }
               | undefined,
@@ -2094,7 +2131,18 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             const objId = objHits[0].object.userData.objectId as string;
             const found = cur.objects.find((o) => o.id === objId);
             if (found) {
-              cur.setEyedropperBlockTemplate(null);
+              cur.clearEyedropperTemplates();
+              cur.setEyedropperObjectTemplate({
+                type: found.type,
+                rotationY: found.rotationY ?? 0,
+                elevationOffset: Math.max(
+                  0,
+                  Number((found.y - cur.activeFloor.elevationY).toFixed(2)),
+                ),
+                label: found.label,
+                status: found.status,
+                meta: found.meta,
+              });
               cur.setActivePlacementType(found.type);
               cur.setIsEyedropperMode(false);
             }
@@ -2113,6 +2161,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               (b) => b.id === hit.id,
             );
             if (blk) {
+              cur.clearEyedropperTemplates();
               cur.setEyedropperBlockTemplate({
                 kind: blk.kind,
                 width: blk.width,
@@ -2128,7 +2177,10 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             const st = (cur.activeFloor.stairs ?? []).find(
               (s) => s.id === hit.id,
             );
-            cur.setEyedropperBlockTemplate(null);
+            cur.clearEyedropperTemplates();
+            if (st) {
+              cur.setEyedropperStairTemplate(createEyedropperStairTemplate(st));
+            }
             cur.setActiveTool(st?.shape ?? "stair");
             cur.setIsEyedropperMode(false);
           } else if (hit.kind === "opening") {
@@ -2136,7 +2188,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               (s) => s.id === hit.parentId,
             );
             const op = seg?.openings?.find((o) => o.id === hit.id);
-            cur.setEyedropperBlockTemplate(null);
+            cur.clearEyedropperTemplates();
             if (op) {
               cur.setEyedropperOpeningWidth(op.width);
               cur.setActiveTool(op.kind);
@@ -2144,11 +2196,11 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             cur.setIsEyedropperMode(false);
           } else if (hit.kind === "segment") {
             const seg = cur.activeFloor.segments.find((s) => s.id === hit.id);
-            cur.setEyedropperBlockTemplate(null);
+            cur.clearEyedropperTemplates();
             if (seg) cur.setActiveTool(seg.kind);
             cur.setIsEyedropperMode(false);
           } else if (hit.kind === "label") {
-            cur.setEyedropperBlockTemplate(null);
+            cur.clearEyedropperTemplates();
             cur.setActiveTool("label");
             cur.setIsEyedropperMode(false);
           }
@@ -2378,6 +2430,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               pt.x,
               pt.z,
               !cur.isSnapEnabled,
+              cur.eyedropperStairTemplate,
             );
             cur.onFloorChange(nextFloor);
           }

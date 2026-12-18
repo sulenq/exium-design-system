@@ -10,6 +10,8 @@ import {
 } from "@/design-system/components/floorplan/contexts/floorplan.context";
 import { DEFAULT_FLOORPLAN_OBJECT_CATALOG } from "@/design-system/components/floorplan/constants/floorplan.objects.constants";
 import type {
+  EyedropperObjectTemplate,
+  EyedropperStairTemplate,
   FloorDecorativeBlock2D,
   FloorPlanData,
   Floorplan2DCameraState,
@@ -114,6 +116,16 @@ export const FloorplanContextProvider = (
   const [eyedropperOpeningWidth, setEyedropperOpeningWidth] = useState<
     number | null
   >(null);
+  const [eyedropperObjectTemplate, setEyedropperObjectTemplate] =
+    useState<EyedropperObjectTemplate | null>(null);
+  const [eyedropperStairTemplate, setEyedropperStairTemplate] =
+    useState<EyedropperStairTemplate | null>(null);
+  const clearEyedropperTemplates = () => {
+    setEyedropperBlockTemplate(null);
+    setEyedropperOpeningWidth(null);
+    setEyedropperObjectTemplate(null);
+    setEyedropperStairTemplate(null);
+  };
   const [isMoveBuildingMode, setIsMoveBuildingMode] = useState(false);
   const [selectedStructure, setSelectedStructureState] =
     useState<SelectedStructureItem | null>(null);
@@ -336,17 +348,22 @@ export const FloorplanContextProvider = (
   ) => {
     if (!activeFloor) return;
     const tpl = templateMap.get(type);
+    const copied =
+      eyedropperObjectTemplate?.type === type ? eyedropperObjectTemplate : null;
     const nextObj: PlacedFloorplanObject = {
       id: `obj-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       floorId: activeFloor.id,
       type,
-      label: tpl?.label ?? type,
+      label: copied?.label ?? tpl?.label ?? type,
       x: snap.x,
-      y: snap.y,
+      y: copied
+        ? activeFloor.elevationY + copied.elevationOffset
+        : snap.y,
       z: snap.z,
-      rotationY: snap.rotationY,
+      rotationY: copied ? copied.rotationY : snap.rotationY,
       attachedTo: snap.attachedTo,
-      status: "normal",
+      status: copied?.status ?? "normal",
+      meta: copied?.meta,
     };
     commitObjects([...objects, nextObj]);
   };
@@ -748,6 +765,9 @@ export const FloorplanContextProvider = (
       setIsEyedropperMode,
       setEyedropperBlockTemplate,
       setEyedropperOpeningWidth,
+      setEyedropperObjectTemplate,
+      setEyedropperStairTemplate,
+      clearEyedropperTemplates,
       setIsMoveBuildingMode: handleSetIsMoveBuildingMode,
       setShowLabels,
       setSelectedStructure,
@@ -843,6 +863,11 @@ export const FloorplanContextProvider = (
     setEyedropperBlockTemplate,
     eyedropperOpeningWidth,
     setEyedropperOpeningWidth,
+    eyedropperObjectTemplate,
+    setEyedropperObjectTemplate,
+    eyedropperStairTemplate,
+    setEyedropperStairTemplate,
+    clearEyedropperTemplates,
     handleBulldozeFloorOnly: () => {
       if (!activeFloor) return;
       setUndoStack((prev) => [...prev.slice(-19), { floors, objects }]);

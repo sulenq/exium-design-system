@@ -42,6 +42,8 @@ import {
 } from "@/design-system/components/floorplan/utils/floorplan.polygon.utils";
 import {
   createDefaultStair,
+  createEyedropperStairTemplate,
+  createStairFromTemplate,
   decomposeStairParts,
   getStairIndicatorTransform,
   translateStair,
@@ -181,6 +183,10 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     setEyedropperBlockTemplate,
     eyedropperOpeningWidth,
     setEyedropperOpeningWidth,
+    setEyedropperObjectTemplate,
+    eyedropperStairTemplate,
+    setEyedropperStairTemplate,
+    clearEyedropperTemplates,
   } = useFloorplanContext();
 
   // States
@@ -438,6 +444,15 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     const snapped = isSnapEnabled
       ? snapPointToGrid(hoverPt.x, hoverPt.z, STRUCTURE_GRID_SNAP_STEP)
       : { x: hoverPt.x, z: hoverPt.z };
+    if (eyedropperStairTemplate && eyedropperStairTemplate.shape === shape) {
+      return createStairFromTemplate(
+        eyedropperStairTemplate,
+        snapped.x,
+        snapped.z,
+        floor.elevationY,
+        !isSnapEnabled,
+      );
+    }
     return createDefaultStair(
       shape,
       snapped.x,
@@ -446,7 +461,14 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       floor.elevationY + 3.0,
       !isSnapEnabled,
     );
-  }, [editableStructure, activeTool, hoverPt, floor.elevationY, isSnapEnabled]);
+  }, [
+    editableStructure,
+    activeTool,
+    hoverPt,
+    floor.elevationY,
+    isSnapEnabled,
+    eyedropperStairTemplate,
+  ]);
 
   const selectedSegment = useMemo(() => {
     if (selectedStructureId?.kind !== "segment") return null;
@@ -1130,7 +1152,18 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           }
         }
         if (pickedObj) {
-          setEyedropperBlockTemplate(null);
+          clearEyedropperTemplates();
+          setEyedropperObjectTemplate({
+            type: pickedObj.type,
+            rotationY: pickedObj.rotationY ?? 0,
+            elevationOffset: Math.max(
+              0,
+              Number((pickedObj.y - floor.elevationY).toFixed(2)),
+            ),
+            label: pickedObj.label,
+            status: pickedObj.status,
+            meta: pickedObj.meta,
+          });
           setActivePlacementType(pickedObj.type);
           setIsEyedropperMode(false);
           return;
@@ -1142,6 +1175,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         if (hit.kind === "block") {
           const blk = (floor.blocks ?? []).find((b) => b.id === hit.id);
           if (blk) {
+            clearEyedropperTemplates();
             setEyedropperBlockTemplate({
               kind: blk.kind,
               width: blk.width,
@@ -1155,13 +1189,16 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           }
         } else if (hit.kind === "stair") {
           const st = (floor.stairs ?? []).find((s) => s.id === hit.id);
-          setEyedropperBlockTemplate(null);
+          clearEyedropperTemplates();
+          if (st) {
+            setEyedropperStairTemplate(createEyedropperStairTemplate(st));
+          }
           setActiveTool(st?.shape ?? "stair");
           setIsEyedropperMode(false);
         } else if (hit.kind === "opening") {
           const seg = floor.segments.find((s) => s.id === hit.parentId);
           const op = seg?.openings?.find((o) => o.id === hit.id);
-          setEyedropperBlockTemplate(null);
+          clearEyedropperTemplates();
           if (op) {
             setEyedropperOpeningWidth(op.width);
             setActiveTool(op.kind);
@@ -1169,11 +1206,11 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           setIsEyedropperMode(false);
         } else if (hit.kind === "segment") {
           const seg = floor.segments.find((s) => s.id === hit.id);
-          setEyedropperBlockTemplate(null);
+          clearEyedropperTemplates();
           if (seg) setActiveTool(seg.kind);
           setIsEyedropperMode(false);
         } else if (hit.kind === "label") {
-          setEyedropperBlockTemplate(null);
+          clearEyedropperTemplates();
           setActiveTool("label");
           setIsEyedropperMode(false);
         }
@@ -1283,6 +1320,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         snapped.x,
         snapped.z,
         !isSnapEnabled,
+        eyedropperStairTemplate,
       );
       onFloorChange(nextFloor);
       setStairDraftPoints([]);

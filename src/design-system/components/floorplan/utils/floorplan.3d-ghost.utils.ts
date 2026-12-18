@@ -11,6 +11,7 @@ import {
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
 import { validateOpeningPlacement } from "@/design-system/components/floorplan/utils/floorplan.geometry.utils";
 import type {
+  EyedropperStairTemplate,
   FloorDecorativeBlock2D,
   FloorPlanData,
   FloorRoomLabel2D,
@@ -29,6 +30,7 @@ import {
 } from "@/design-system/components/floorplan/utils/floorplan.3d-label.utils";
 import {
   createDefaultStair,
+  createStairFromTemplate,
   getStairIndicatorTransform,
 } from "@/design-system/components/floorplan/utils/floorplan.stair-3d.utils";
 import {
@@ -334,6 +336,7 @@ export function buildStructureHoverGhostGroup(params: {
     >
   > | null;
   openingWidth?: number;
+  stairTemplate?: EyedropperStairTemplate | null;
   snapEnabled?: boolean;
 }): {
   group: THREE.Group;
@@ -358,6 +361,7 @@ export function buildStructureHoverGhostGroup(params: {
     isDark,
     blockTemplate,
     openingWidth,
+    stairTemplate,
     snapEnabled = true,
   } = params;
   const elev = floor.elevationY;
@@ -418,14 +422,12 @@ export function buildStructureHoverGhostGroup(params: {
 
   const shape = toolToStairShape(tool);
   if (shape) {
-    const previewStair = createDefaultStair(
-      shape,
-      snapEnabled ? x : rawX,
-      snapEnabled ? z : rawZ,
-      elev,
-      elev + 3.0,
-      !snapEnabled,
-    );
+    const sx = snapEnabled ? x : rawX;
+    const sz = snapEnabled ? z : rawZ;
+    const previewStair =
+      stairTemplate && stairTemplate.shape === shape
+        ? createStairFromTemplate(stairTemplate, sx, sz, elev, !snapEnabled)
+        : createDefaultStair(shape, sx, sz, elev, elev + 3.0, !snapEnabled);
     return buildStairDragGhostGroup(previewStair, isDark);
   }
 
