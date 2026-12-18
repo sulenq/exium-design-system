@@ -17,14 +17,25 @@
           (theme === "system" &&
             window.matchMedia("(prefers-color-scheme: dark)").matches);
         var root = document.documentElement;
+        var primaryHex = "#808080";
+        var rawConfig = localStorage.getItem("theme-config");
+        if (rawConfig) {
+          var parsed = JSON.parse(rawConfig);
+          if (parsed && parsed.state && parsed.state.theme && parsed.state.theme.primaryColorHex) {
+            primaryHex = parsed.state.theme.primaryColorHex;
+          }
+        }
+        root.style.setProperty("--theme-primary-hex", primaryHex);
         if (isDark) {
           root.classList.add("dark");
           root.style.colorScheme = "dark";
-          root.style.backgroundColor = "#1b1b1b";
+          root.style.backgroundColor =
+            "color-mix(in oklch, #1b1b1b, var(--theme-primary-hex, #808080) 1.5%)";
         } else {
           root.classList.remove("dark");
           root.style.colorScheme = "light";
-          root.style.backgroundColor = "#f7f7f7";
+          root.style.backgroundColor =
+            "color-mix(in oklch, #f7f7f7, var(--theme-primary-hex, #808080) 1.5%)";
         }
       } catch (e) {}
     </script>
