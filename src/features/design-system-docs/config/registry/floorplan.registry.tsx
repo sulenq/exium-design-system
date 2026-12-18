@@ -491,9 +491,9 @@ const SAMPLE_FLOORS: FloorPlanData[] = [
       {
         id: "blk-f52df34f",
         kind: "block-cube",
-        x: 6.75,
+        x: 6.5,
         z: -1.25,
-        width: 1,
+        width: 0.8,
         depth: 1.5,
         height: 1,
         rotationY: 0,
