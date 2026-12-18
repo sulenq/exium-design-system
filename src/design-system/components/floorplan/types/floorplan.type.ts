@@ -593,6 +593,10 @@ export type EyedropperStairTemplate = {
   elevationSpan: number;
 };
 
+export type EyedropperPickTarget =
+  | { kind: "object"; object: PlacedFloorplanObject }
+  | { kind: "structure"; item: SelectedStructureItem };
+
 export type FloorplanContextValue = {
   title: string;
   floors: FloorPlanData[];
@@ -643,6 +647,7 @@ export type FloorplanContextValue = {
   eyedropperStairTemplate: EyedropperStairTemplate | null;
   setEyedropperStairTemplate: (tpl: EyedropperStairTemplate | null) => void;
   clearEyedropperTemplates: () => void;
+  pickEyedropperTarget: (target: EyedropperPickTarget) => void;
   handleBulldozeFloorOnly: () => void;
   isMoveBuildingMode: boolean;
   setIsMoveBuildingMode: (next: boolean) => void;
@@ -711,6 +716,7 @@ export type FloorplanActionsContextValue = Pick<
   | "setEyedropperObjectTemplate"
   | "setEyedropperStairTemplate"
   | "clearEyedropperTemplates"
+  | "pickEyedropperTarget"
   | "setIsMoveBuildingMode"
   | "setShowLabels"
   | "setSelectedStructure"

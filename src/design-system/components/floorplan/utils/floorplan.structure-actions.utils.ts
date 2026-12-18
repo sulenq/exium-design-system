@@ -20,6 +20,7 @@ import type {
   FloorStructureSegment2D,
   Floorplan2DTool,
   FloorplanPoint2D,
+  PlacedFloorplanObject,
   SelectedStructureItem,
   StructureSegmentKind,
   WallOpening2D,
@@ -167,6 +168,45 @@ export function appendBlockToFloor(
   };
 }
 
+/** Snaps (when step > 0) and clamps a room label position inside floor bounds. */
+export function snapLabelPosition(
+  rawX: number,
+  rawZ: number,
+  floorWidth: number,
+  floorDepth: number,
+  step = STRUCTURE_GRID_SNAP_STEP,
+): { x: number; z: number } {
+  const hw = floorWidth / 2;
+  const hd = floorDepth / 2;
+  const qx =
+    step > 0 ? Math.round(rawX / step) * step : Number(rawX.toFixed(3));
+  const qz =
+    step > 0 ? Math.round(rawZ / step) * step : Number(rawZ.toFixed(3));
+  return {
+    x: Math.max(-hw, Math.min(hw, qx)),
+    z: Math.max(-hd, Math.min(hd, qz)),
+  };
+}
+
+/** Finds the closest 2D placed object within `maxRadius` meters of `(rawX, rawZ)`. */
+export function findNearestObject2D(
+  objects: PlacedFloorplanObject[],
+  rawX: number,
+  rawZ: number,
+  maxRadius = 0.65,
+): PlacedFloorplanObject | null {
+  let nearest: PlacedFloorplanObject | null = null;
+  let bestDist = maxRadius;
+  for (const obj of objects) {
+    const dist = Math.hypot(rawX - obj.x, rawZ - obj.z);
+    if (dist <= bestDist) {
+      bestDist = dist;
+      nearest = obj;
+    }
+  }
+  return nearest;
+}
+
 export function appendLabelToFloor(
   floor: FloorPlanData,
   rawX: number,
@@ -174,16 +214,13 @@ export function appendLabelToFloor(
   defaultPrefix = "Area",
   disableSnap = false,
 ): { nextFloor: FloorPlanData; label: FloorRoomLabel2D } {
-  const hw = floor.width / 2;
-  const hd = floor.depth / 2;
-  const qx = disableSnap
-    ? Number(rawX.toFixed(3))
-    : Math.round(rawX / STRUCTURE_GRID_SNAP_STEP) * STRUCTURE_GRID_SNAP_STEP;
-  const qz = disableSnap
-    ? Number(rawZ.toFixed(3))
-    : Math.round(rawZ / STRUCTURE_GRID_SNAP_STEP) * STRUCTURE_GRID_SNAP_STEP;
-  const sx = Math.max(-hw, Math.min(hw, qx));
-  const sz = Math.max(-hd, Math.min(hd, qz));
+  const { x: sx, z: sz } = snapLabelPosition(
+    rawX,
+    rawZ,
+    floor.width,
+    floor.depth,
+    disableSnap ? 0 : STRUCTURE_GRID_SNAP_STEP,
+  );
   const label: FloorRoomLabel2D = {
     id: `lbl-${crypto.randomUUID().slice(0, 8)}`,
     text: `${defaultPrefix} ${(floor.labels?.length ?? 0) + 1}`,

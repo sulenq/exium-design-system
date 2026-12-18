@@ -11,6 +11,7 @@ import {
 import { DEFAULT_FLOORPLAN_OBJECT_CATALOG } from "@/design-system/components/floorplan/constants/floorplan.objects.constants";
 import type {
   EyedropperObjectTemplate,
+  EyedropperPickTarget,
   EyedropperStairTemplate,
   FloorDecorativeBlock2D,
   FloorPlanData,
@@ -38,6 +39,7 @@ import {
   resolveObjectSurfacePlacement,
   resolvePreservedObjectMove,
 } from "@/design-system/components/floorplan/utils/floorplan.geometry.utils";
+import { createEyedropperStairTemplate } from "@/design-system/components/floorplan/utils/floorplan.stair-3d.utils";
 import {
   deleteStructureFromFloor,
   isTextEditingTarget,
@@ -322,6 +324,69 @@ export const FloorplanContextProvider = (
       f.id === nextFloor.id ? nextFloor : f,
     );
     commitFloors(nextFloors, true);
+  };
+
+  const pickEyedropperTarget = (target: EyedropperPickTarget) => {
+    if (!activeFloor) return;
+    if (target.kind === "object") {
+      const obj = target.object;
+      clearEyedropperTemplates();
+      setEyedropperObjectTemplate({
+        type: obj.type,
+        rotationY: obj.rotationY ?? 0,
+        elevationOffset: Math.max(
+          0,
+          Number((obj.y - activeFloor.elevationY).toFixed(2)),
+        ),
+        label: obj.label,
+        status: obj.status,
+        meta: obj.meta,
+      });
+      handleSetActivePlacementType(obj.type);
+      setIsEyedropperMode(false);
+      return;
+    }
+
+    const { item } = target;
+    if (item.kind === "block") {
+      const blk = (activeFloor.blocks ?? []).find((b) => b.id === item.id);
+      if (!blk) return;
+      clearEyedropperTemplates();
+      setEyedropperBlockTemplate({
+        kind: blk.kind,
+        width: blk.width,
+        depth: blk.depth,
+        height: blk.height,
+        elevation: blk.elevation,
+        rotationY: blk.rotationY,
+      });
+      handleSetActiveTool(blk.kind);
+      setIsEyedropperMode(false);
+    } else if (item.kind === "stair") {
+      const st = (activeFloor.stairs ?? []).find((s) => s.id === item.id);
+      clearEyedropperTemplates();
+      if (st) setEyedropperStairTemplate(createEyedropperStairTemplate(st));
+      handleSetActiveTool(st?.shape ?? "stair");
+      setIsEyedropperMode(false);
+    } else if (item.kind === "opening") {
+      const seg = activeFloor.segments.find((s) => s.id === item.parentId);
+      const op = seg?.openings?.find((o) => o.id === item.id);
+      clearEyedropperTemplates();
+      if (op) {
+        setEyedropperOpeningWidth(op.width);
+        handleSetActiveTool(op.kind);
+      }
+      setIsEyedropperMode(false);
+    } else if (item.kind === "segment") {
+      const seg = activeFloor.segments.find((s) => s.id === item.id);
+      clearEyedropperTemplates();
+      if (seg) handleSetActiveTool(seg.kind);
+      setIsEyedropperMode(false);
+    } else if (item.kind === "label") {
+      clearEyedropperTemplates();
+      handleSetActiveTool("label");
+      setIsEyedropperMode(false);
+    }
   };
 
   const undo = () => {
@@ -768,6 +833,7 @@ export const FloorplanContextProvider = (
       setEyedropperObjectTemplate,
       setEyedropperStairTemplate,
       clearEyedropperTemplates,
+      pickEyedropperTarget,
       setIsMoveBuildingMode: handleSetIsMoveBuildingMode,
       setShowLabels,
       setSelectedStructure,
@@ -868,6 +934,7 @@ export const FloorplanContextProvider = (
     eyedropperStairTemplate,
     setEyedropperStairTemplate,
     clearEyedropperTemplates,
+    pickEyedropperTarget,
     handleBulldozeFloorOnly: () => {
       if (!activeFloor) return;
       setUndoStack((prev) => [...prev.slice(-19), { floors, objects }]);

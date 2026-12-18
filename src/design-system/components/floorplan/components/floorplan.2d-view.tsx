@@ -42,7 +42,6 @@ import {
 } from "@/design-system/components/floorplan/utils/floorplan.polygon.utils";
 import {
   createDefaultStair,
-  createEyedropperStairTemplate,
   createStairFromTemplate,
   decomposeStairParts,
   getStairIndicatorTransform,
@@ -56,6 +55,7 @@ import {
   appendStairToFloor,
   appendWallPolygonToFloor,
   deleteStructureFromFloor,
+  findNearestObject2D,
   findStructureAtPoint,
   getBlockIndicatorTransform,
   getLabelIndicatorTransform,
@@ -66,6 +66,7 @@ import {
   moveOpeningOnFloor,
   resolveWallSnap,
   snapBlockToLotAndGrid,
+  snapLabelPosition,
   toolToBlockKind,
   toolToStairShape,
 } from "@/design-system/components/floorplan/utils/floorplan.structure-actions.utils";
@@ -176,17 +177,10 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   const { colorMode } = useColorMode();
   const isDark = colorMode === "dark";
   const {
-    setIsEyedropperMode,
-    setActiveTool,
-    setActivePlacementType,
     eyedropperBlockTemplate,
-    setEyedropperBlockTemplate,
     eyedropperOpeningWidth,
-    setEyedropperOpeningWidth,
-    setEyedropperObjectTemplate,
     eyedropperStairTemplate,
-    setEyedropperStairTemplate,
-    clearEyedropperTemplates,
+    pickEyedropperTarget,
   } = useFloorplanContext();
 
   // States
@@ -651,27 +645,12 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       const drag = draggingLabelRef.current;
       const dx = raw.x - drag.startX;
       const dz = raw.z - drag.startZ;
-      const hw = floor.width / 2;
-      const hd = floor.depth / 2;
-      const sx = Math.max(
-        -hw,
-        Math.min(
-          hw,
-          isSnapEnabled
-            ? Math.round((drag.label.x + dx) / STRUCTURE_GRID_SNAP_STEP) *
-                STRUCTURE_GRID_SNAP_STEP
-            : Number((drag.label.x + dx).toFixed(3)),
-        ),
-      );
-      const sz = Math.max(
-        -hd,
-        Math.min(
-          hd,
-          isSnapEnabled
-            ? Math.round((drag.label.z + dz) / STRUCTURE_GRID_SNAP_STEP) *
-                STRUCTURE_GRID_SNAP_STEP
-            : Number((drag.label.z + dz).toFixed(3)),
-        ),
+      const { x: sx, z: sz } = snapLabelPosition(
+        drag.label.x + dx,
+        drag.label.z + dz,
+        floor.width,
+        floor.depth,
+        isSnapEnabled ? STRUCTURE_GRID_SNAP_STEP : 0,
       );
       setLabelDragPreview({
         ...drag.label,
@@ -801,15 +780,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       angleDeg: number;
     } | null => {
       if (editableObjects || includeFloorTiles) {
-        let nearestObj: PlacedFloorplanObject | null = null;
-        let bestDist = 0.65;
-        for (const obj of visibleObjects) {
-          const dist = Math.hypot(raw.x - obj.x, raw.z - obj.z);
-          if (dist <= bestDist) {
-            bestDist = dist;
-            nearestObj = obj;
-          }
-        }
+        const nearestObj = findNearestObject2D(visibleObjects, raw.x, raw.z);
         if (nearestObj) {
           const tpl = templateMap.get(nearestObj.type);
           return {
@@ -1142,78 +1113,16 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
 
     if (isEyedropperMode) {
       if (editableObjects) {
-        let pickedObj: PlacedFloorplanObject | null = null;
-        let bestDist = 0.65;
-        for (const obj of visibleObjects) {
-          const dist = Math.hypot(raw.x - obj.x, raw.z - obj.z);
-          if (dist <= bestDist) {
-            bestDist = dist;
-            pickedObj = obj;
-          }
-        }
+        const pickedObj = findNearestObject2D(visibleObjects, raw.x, raw.z);
         if (pickedObj) {
-          clearEyedropperTemplates();
-          setEyedropperObjectTemplate({
-            type: pickedObj.type,
-            rotationY: pickedObj.rotationY ?? 0,
-            elevationOffset: Math.max(
-              0,
-              Number((pickedObj.y - floor.elevationY).toFixed(2)),
-            ),
-            label: pickedObj.label,
-            status: pickedObj.status,
-            meta: pickedObj.meta,
-          });
-          setActivePlacementType(pickedObj.type);
-          setIsEyedropperMode(false);
+          pickEyedropperTarget({ kind: "object", object: pickedObj });
           return;
         }
       }
       if (!editableStructure) return;
       const hit = findStructureAtPoint(floor, raw.x, raw.z);
       if (hit) {
-        if (hit.kind === "block") {
-          const blk = (floor.blocks ?? []).find((b) => b.id === hit.id);
-          if (blk) {
-            clearEyedropperTemplates();
-            setEyedropperBlockTemplate({
-              kind: blk.kind,
-              width: blk.width,
-              depth: blk.depth,
-              height: blk.height,
-              elevation: blk.elevation,
-              rotationY: blk.rotationY,
-            });
-            setActiveTool(blk.kind);
-            setIsEyedropperMode(false);
-          }
-        } else if (hit.kind === "stair") {
-          const st = (floor.stairs ?? []).find((s) => s.id === hit.id);
-          clearEyedropperTemplates();
-          if (st) {
-            setEyedropperStairTemplate(createEyedropperStairTemplate(st));
-          }
-          setActiveTool(st?.shape ?? "stair");
-          setIsEyedropperMode(false);
-        } else if (hit.kind === "opening") {
-          const seg = floor.segments.find((s) => s.id === hit.parentId);
-          const op = seg?.openings?.find((o) => o.id === hit.id);
-          clearEyedropperTemplates();
-          if (op) {
-            setEyedropperOpeningWidth(op.width);
-            setActiveTool(op.kind);
-          }
-          setIsEyedropperMode(false);
-        } else if (hit.kind === "segment") {
-          const seg = floor.segments.find((s) => s.id === hit.id);
-          clearEyedropperTemplates();
-          if (seg) setActiveTool(seg.kind);
-          setIsEyedropperMode(false);
-        } else if (hit.kind === "label") {
-          clearEyedropperTemplates();
-          setActiveTool("label");
-          setIsEyedropperMode(false);
-        }
+        pickEyedropperTarget({ kind: "structure", item: hit });
       }
       return;
     }
