@@ -1340,6 +1340,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     status: "normal",
     meta: {
       shape: "ellipse",
+      chairVariant: "armchair",
       width: 1,
       depth: 1,
       seating: {
@@ -1363,6 +1364,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     status: "normal",
     meta: {
       shape: "ellipse",
+      chairVariant: "armchair",
       width: 1,
       depth: 1,
       seating: {
@@ -1386,6 +1388,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     status: "normal",
     meta: {
       shape: "ellipse",
+      chairVariant: "armchair",
       width: 1,
       depth: 1,
       seating: {
@@ -1409,6 +1412,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     status: "normal",
     meta: {
       shape: "ellipse",
+      chairVariant: "armchair",
       width: 1,
       depth: 1,
       seating: {
@@ -1432,6 +1436,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     status: "normal",
     meta: {
       shape: "ellipse",
+      chairVariant: "armchair",
       width: 3,
       depth: 1.5,
       seating: {
@@ -1455,6 +1460,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     status: "normal",
     meta: {
       shape: "ellipse",
+      chairVariant: "armchair",
       width: 3,
       depth: 1.5,
       seating: {
@@ -1478,6 +1484,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     status: "normal",
     meta: {
       shape: "ellipse",
+      chairVariant: "armchair",
       width: 1,
       depth: 1,
       seating: {
@@ -1501,6 +1508,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     status: "normal",
     meta: {
       shape: "ellipse",
+      chairVariant: "armchair",
       width: 1,
       depth: 1,
       seating: {
@@ -1524,6 +1532,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     status: "normal",
     meta: {
       shape: "ellipse",
+      chairVariant: "armchair",
       width: 1,
       depth: 1,
       seating: {
@@ -1547,6 +1556,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     status: "normal",
     meta: {
       shape: "ellipse",
+      chairVariant: "armchair",
       width: 1,
       depth: 1,
       seating: {
@@ -1570,6 +1580,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     status: "normal",
     meta: {
       shape: "ellipse",
+      chairVariant: "armchair",
       width: 1,
       depth: 1,
       seating: {
@@ -1593,6 +1604,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     status: "normal",
     meta: {
       shape: "ellipse",
+      chairVariant: "armchair",
       width: 1,
       depth: 1,
       seating: {
@@ -1616,6 +1628,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     status: "normal",
     meta: {
       shape: "ellipse",
+      chairVariant: "armchair",
       width: 1,
       depth: 1,
       seating: {
@@ -1638,6 +1651,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     status: "normal",
     meta: {
       shape: "ellipse",
+      chairVariant: "armchair",
       width: 1,
       depth: 1,
       seating: {
@@ -1660,6 +1674,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     status: "normal",
     meta: {
       shape: "ellipse",
+      chairVariant: "armchair",
       width: 1,
       depth: 1,
       seating: {
@@ -1682,6 +1697,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     status: "normal",
     meta: {
       shape: "ellipse",
+      chairVariant: "armchair",
       width: 1,
       depth: 1,
       seating: {
@@ -1704,6 +1720,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     status: "normal",
     meta: {
       shape: "ellipse",
+      chairVariant: "armchair",
       width: 1,
       depth: 1,
       seating: {
@@ -1726,6 +1743,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     status: "normal",
     meta: {
       shape: "rectangle",
+      chairVariant: "armchair",
       width: 1,
       depth: 1,
       seating: {
@@ -1749,6 +1767,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     status: "normal",
     meta: {
       shape: "rectangle",
+      chairVariant: "armchair",
       width: 1,
       depth: 1,
       seating: {
@@ -1772,6 +1791,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     status: "normal",
     meta: {
       shape: "rectangle",
+      chairVariant: "armchair",
       width: 1,
       depth: 1,
       seating: {
@@ -1795,6 +1815,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     status: "normal",
     meta: {
       shape: "ellipse",
+      chairVariant: "armchair",
       width: 1,
       depth: 1,
       seating: {
@@ -1818,6 +1839,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     status: "normal",
     meta: {
       shape: "ellipse",
+      chairVariant: "armchair",
       width: 1,
       depth: 1,
       seating: {
@@ -1841,6 +1863,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     status: "normal",
     meta: {
       shape: "ellipse",
+      chairVariant: "armchair",
       width: 1,
       depth: 1,
       seating: {
@@ -1864,6 +1887,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     status: "normal",
     meta: {
       shape: "ellipse",
+      chairVariant: "armchair",
       width: 1,
       depth: 1,
       seating: {
@@ -1887,6 +1911,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     status: "normal",
     meta: {
       shape: "floating",
+      chairVariant: "stool",
       width: 1.5,
       depth: 0.5,
       seating: {
@@ -1910,6 +1935,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     status: "normal",
     meta: {
       shape: "floating",
+      chairVariant: "stool",
       width: 1.5,
       depth: 0.5,
       seating: {
@@ -1933,6 +1959,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     status: "normal",
     meta: {
       shape: "floating",
+      chairVariant: "stool",
       width: 1.5,
       depth: 0.5,
       seating: {
@@ -1956,6 +1983,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     status: "normal",
     meta: {
       shape: "floating",
+      chairVariant: "stool",
       width: 1.5,
       depth: 0.5,
       seating: {
@@ -1978,6 +2006,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     status: "normal",
     meta: {
       shape: "floating",
+      chairVariant: "stool",
       width: 1.5,
       depth: 0.5,
       seating: {
