@@ -2913,6 +2913,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     focusRequest,
     templateMap,
     isDark,
+    colorPalette,
     selectedStructure?.id,
     selectedStructure?.kind,
     isMoveBuildingMode,

@@ -135,6 +135,7 @@ export function buildPlacedObjectGroup(params: {
     isSelected,
     isGhost,
     isDark,
+    occupied: object.occupied,
     meta: object.meta,
   };
 
