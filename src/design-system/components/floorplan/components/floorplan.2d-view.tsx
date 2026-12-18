@@ -6,6 +6,7 @@ import { FloorplanLegend } from "@/design-system/components/floorplan/components
 import { FloorplanStructureToolbar } from "@/design-system/components/floorplan/components/floorplan.structure-toolbar";
 import {
   DEFAULT_DOOR_WIDTH,
+  DEFAULT_GRID_SNAP_STEP,
   DEFAULT_STAIR_WIDTH,
   DEFAULT_WINDOW_WIDTH,
   MIN_SEGMENT_LENGTH,
@@ -30,6 +31,7 @@ import {
 } from "@/design-system/components/floorplan/utils/floorplan.building.utils";
 import {
   findNearestEndpoint,
+  resolveObjectSurfacePlacement,
   snapPointToGrid,
   validateOpeningPlacement,
 } from "@/design-system/components/floorplan/utils/floorplan.geometry.utils";
@@ -145,6 +147,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     editableStructure,
     editableObjects,
     openingWidth,
+    gridSnapStep = DEFAULT_GRID_SNAP_STEP,
     isSnapEnabled = true,
     blueprintUrl,
     onSelectObject,
@@ -629,7 +632,22 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     const raw = clientToWorld(e.clientX, e.clientY);
     const activeDragId = draggingObjectRef.current ?? draggingObjectId;
     if (activeDragId && editableObjects) {
-      setDragPreview({ id: activeDragId, x: raw.x, z: raw.z });
+      const draggedObj = objects.find((o) => o.id === activeDragId);
+      const tpl = draggedObj ? templateMap.get(draggedObj.type) : undefined;
+      if (tpl) {
+        const snap = resolveObjectSurfacePlacement({
+          x: raw.x,
+          z: raw.z,
+          floor,
+          template: tpl,
+          gridSnapStep,
+          disableSnap: !isSnapEnabled,
+          stairwellHoles,
+        });
+        setDragPreview({ id: activeDragId, x: snap.x, z: snap.z });
+      } else {
+        setDragPreview({ id: activeDragId, x: raw.x, z: raw.z });
+      }
       return;
     }
 
