@@ -372,7 +372,8 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
   );
 
   const isCustomValueSelected =
-    Boolean(resolvedValue) && !options.some((opt) => opt.value === resolvedValue);
+    Boolean(resolvedValue) &&
+    !options.some((opt) => opt.value === resolvedValue);
 
   // Listbox keyboard navigation: ArrowUp/ArrowDown/Home/End move between options
   function focusOption(target: "first" | "last" | "next" | "prev") {
