@@ -16,13 +16,13 @@ const MIN_CHAIR_SPACING = 0.56;
 
 export const DEFAULT_DINING_TABLE_META: DiningTableMeta = {
   shape: "rectangle",
-  width: 1.4,
-  depth: 0.85,
+  width: 1,
+  depth: 1,
   seating: {
-    top: 2,
-    right: 0,
-    bottom: 2,
-    left: 0,
+    top: 1,
+    right: 1,
+    bottom: 1,
+    left: 1,
   },
 };
 
