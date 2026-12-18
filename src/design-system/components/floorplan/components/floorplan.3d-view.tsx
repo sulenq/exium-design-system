@@ -78,6 +78,7 @@ import {
   computeAlignmentSnap,
   getStairwellHolesForFloor,
   resolveObjectSurfacePlacement,
+  resolvePreservedObjectY,
   validateOpeningPlacement,
 } from "@/design-system/components/floorplan/utils/floorplan.geometry.utils";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
@@ -1470,7 +1471,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               excludeObjectId: draggingObj.object.id,
             });
 
-        const snap = resolveObjectSurfacePlacement({
+        const rawSnap = resolveObjectSurfacePlacement({
           x: aligned.x,
           z: aligned.z,
           floor: cur.activeFloor,
@@ -1482,6 +1483,14 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             cur.floors,
           ),
         });
+        const preservedY = resolvePreservedObjectY(
+          draggingObj.object,
+          draggingObj.template,
+          cur.activeFloor,
+          rawSnap,
+        );
+        const snap =
+          preservedY === rawSnap.y ? rawSnap : { ...rawSnap, y: preservedY };
 
         const origGrp = eng.objectGroups.get(draggingObj.object.id);
         if (origGrp) origGrp.visible = false;

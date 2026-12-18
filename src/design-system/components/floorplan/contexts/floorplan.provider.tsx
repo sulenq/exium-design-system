@@ -34,6 +34,7 @@ import {
 import {
   getStairwellHolesForFloor,
   resolveObjectSurfacePlacement,
+  resolvePreservedObjectY,
 } from "@/design-system/components/floorplan/utils/floorplan.geometry.utils";
 import {
   deleteStructureFromFloor,
@@ -375,13 +376,22 @@ export const FloorplanContextProvider = (
     snap: SnapSurfaceResult,
     pushUndo = true,
   ) => {
+    const existing = objects.find((o) => o.id === objectId);
+    const tpl = existing ? templateMap.get(existing.type) : undefined;
+    const targetFloor = existing
+      ? floors.find((f) => f.id === existing.floorId)
+      : undefined;
+    const nextY =
+      existing && tpl && targetFloor
+        ? resolvePreservedObjectY(existing, tpl, targetFloor, snap)
+        : snap.y;
     commitObjects(
       objects.map((o) =>
         o.id === objectId
           ? {
               ...o,
               x: snap.x,
-              y: snap.y,
+              y: nextY,
               z: snap.z,
               rotationY: snap.rotationY,
               attachedTo: snap.attachedTo,
