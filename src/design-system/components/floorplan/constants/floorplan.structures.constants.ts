@@ -29,7 +29,6 @@ export const FLOORPLAN_STRUCTURES: Record<
   StructureSsotEntry
 > = {
   label: {
-    key: "label",
     getLabel: () => t["floorplan.tool_label"](),
     icon: TagIcon,
     interaction: "place-floor",
@@ -40,7 +39,6 @@ export const FLOORPLAN_STRUCTURES: Record<
     },
   },
   floor: {
-    key: "floor",
     getLabel: () => t["floorplan.tool_floor"](),
     icon: PolygonIcon,
     interaction: "draw-polygon",
@@ -51,7 +49,6 @@ export const FLOORPLAN_STRUCTURES: Record<
     },
   },
   wall: {
-    key: "wall",
     getLabel: () => t["floorplan.tool_wall"](),
     icon: WallIcon,
     interaction: "draw",
@@ -62,7 +59,6 @@ export const FLOORPLAN_STRUCTURES: Record<
     },
   },
   "wall-box": {
-    key: "wall-box",
     getLabel: () => t["floorplan.tool_wall_box"](),
     icon: SquareIcon,
     interaction: "draw-polygon",
@@ -73,7 +69,6 @@ export const FLOORPLAN_STRUCTURES: Record<
     },
   },
   "glass-wall": {
-    key: "glass-wall",
     getLabel: () => t["floorplan.tool_glass_wall"](),
     icon: WallIcon,
     interaction: "draw",
@@ -84,7 +79,6 @@ export const FLOORPLAN_STRUCTURES: Record<
     },
   },
   fence: {
-    key: "fence",
     getLabel: () => t["floorplan.tool_fence"](),
     icon: WallIcon,
     interaction: "draw",
@@ -96,7 +90,6 @@ export const FLOORPLAN_STRUCTURES: Record<
     },
   },
   door: {
-    key: "door",
     getLabel: () => t["floorplan.tool_door"](),
     icon: DoorOpenIcon,
     interaction: "place-wall",
@@ -107,7 +100,6 @@ export const FLOORPLAN_STRUCTURES: Record<
     },
   },
   window: {
-    key: "window",
     getLabel: () => t["floorplan.tool_window"](),
     icon: AppWindowIcon,
     interaction: "place-wall",
@@ -118,7 +110,6 @@ export const FLOORPLAN_STRUCTURES: Record<
     },
   },
   stair: {
-    key: "stair",
     getLabel: () => t["floorplan.tool_stair_straight"](),
     icon: StairsIcon,
     interaction: "place-floor",
@@ -129,7 +120,6 @@ export const FLOORPLAN_STRUCTURES: Record<
     },
   },
   "stair-l": {
-    key: "stair-l",
     getLabel: () => t["floorplan.tool_stair_l"](),
     icon: StairsIcon,
     interaction: "place-floor",
@@ -140,7 +130,6 @@ export const FLOORPLAN_STRUCTURES: Record<
     },
   },
   "stair-u": {
-    key: "stair-u",
     getLabel: () => t["floorplan.tool_stair_u"](),
     icon: StairsIcon,
     interaction: "place-floor",
@@ -151,7 +140,6 @@ export const FLOORPLAN_STRUCTURES: Record<
     },
   },
   "block-cube": {
-    key: "block-cube",
     getLabel: () => t["floorplan.tool_block_cube"](),
     icon: CubeIcon,
     interaction: "place-floor",
@@ -162,7 +150,6 @@ export const FLOORPLAN_STRUCTURES: Record<
     },
   },
   "block-ramp": {
-    key: "block-ramp",
     getLabel: () => t["floorplan.tool_block_ramp"](),
     icon: TriangleIcon,
     interaction: "place-floor",
@@ -173,7 +160,6 @@ export const FLOORPLAN_STRUCTURES: Record<
     },
   },
   "block-cylinder": {
-    key: "block-cylinder",
     getLabel: () => t["floorplan.tool_block_cylinder"](),
     icon: CylinderIcon,
     interaction: "place-floor",
@@ -184,7 +170,6 @@ export const FLOORPLAN_STRUCTURES: Record<
     },
   },
   "block-prism": {
-    key: "block-prism",
     getLabel: () => t["floorplan.tool_block_prism"](),
     icon: TriangleIcon,
     interaction: "place-floor",
@@ -196,5 +181,10 @@ export const FLOORPLAN_STRUCTURES: Record<
   },
 };
 
-export const FLOORPLAN_STRUCTURE_LIST: StructureSsotEntry[] =
-  Object.values(FLOORPLAN_STRUCTURES);
+export const FLOORPLAN_STRUCTURE_LIST: Array<
+  StructureSsotEntry & { key: StructureToolKey }
+> = (
+  Object.entries(FLOORPLAN_STRUCTURES) as Array<
+    [StructureToolKey, StructureSsotEntry]
+  >
+).map(([key, entry]) => ({ key, ...entry }));

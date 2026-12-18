@@ -1535,6 +1535,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           y: cur.activeFloor.elevationY + 0.025,
           z: snap.z,
           rotY: snap.rotationY,
+          w: (draggingObj.template.defaultSize?.width ?? 0.6) + 0.16,
+          d: (draggingObj.template.defaultSize?.depth ?? 0.6) + 0.16,
         });
         updateAlignmentGuides([], cur.activeFloor);
         renderer.domElement.style.cursor = snap.valid
@@ -1556,13 +1558,14 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             const objId = objHits[0].object.userData.objectId as string;
             const found = cur.objects.find((o) => o.id === objId);
             if (found) {
+              const foundTpl = cur.templateMap.get(found.type);
               updateFloorDragIndicator(dragIndicator, {
                 x: found.x,
                 y: found.y + 0.025,
                 z: found.z,
                 rotY: found.rotationY ?? 0,
-                w: 0.7,
-                d: 0.7,
+                w: (foundTpl?.defaultSize?.width ?? 0.6) + 0.16,
+                d: (foundTpl?.defaultSize?.depth ?? 0.6) + 0.16,
                 showArrow: false,
               });
               requestRender();
@@ -1830,6 +1833,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           y: cur.activeFloor.elevationY + 0.025,
           z: snap.z,
           rotY: snap.rotationY,
+          w: (tpl.defaultSize?.width ?? 0.6) + 0.16,
+          d: (tpl.defaultSize?.depth ?? 0.6) + 0.16,
         });
         renderer.domElement.style.cursor = snap.valid
           ? "crosshair"
@@ -2837,11 +2842,14 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         eng.dragIndicator.visible = false;
       }
     } else if (selectedObj && activeFloor) {
+      const selectedTpl = templateMap.get(selectedObj.type);
       updateFloorDragIndicator(eng.dragIndicator, {
         x: selectedObj.x,
         y: activeFloor.elevationY + 0.025,
         z: selectedObj.z,
         rotY: selectedObj.rotationY ?? 0,
+        w: (selectedTpl?.defaultSize?.width ?? 0.6) + 0.16,
+        d: (selectedTpl?.defaultSize?.depth ?? 0.6) + 0.16,
       });
     } else if (editableStructure && selectedBlock && activeFloor) {
       updateFloorDragIndicator(

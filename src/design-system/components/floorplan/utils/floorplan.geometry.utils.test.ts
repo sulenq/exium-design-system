@@ -55,7 +55,7 @@ const SAMPLE_FLOOR: FloorPlanData = {
 };
 
 const WALL_TEMPLATE: FloorplanObjectTemplate = {
-  type: "HYDRANT",
+  type: "hydrant",
   label: "Hydrant",
   mountSurface: "wall",
   faceAxis: "+z",
@@ -64,14 +64,14 @@ const WALL_TEMPLATE: FloorplanObjectTemplate = {
 };
 
 const FLOOR_TEMPLATE: FloorplanObjectTemplate = {
-  type: "APAR",
+  type: "apar",
   label: "APAR",
   mountSurface: "floor",
   shape: "circle",
 };
 
 const CEILING_TEMPLATE: FloorplanObjectTemplate = {
-  type: "SPRINKLER",
+  type: "sprinkler",
   label: "Sprinkler",
   mountSurface: "ceiling",
   shape: "triangle",
@@ -157,9 +157,9 @@ describe("floorplan-geometry.utils", () => {
 
   it("clusters nearby 2D objects and computes alignment guides", () => {
     const objs: PlacedFloorplanObject[] = [
-      { id: "1", floorId: "fl-1", type: "APAR", x: 2, y: 0, z: 2 },
-      { id: "2", floorId: "fl-1", type: "SPRINKLER", x: 2.1, y: 2.9, z: 2.05 },
-      { id: "3", floorId: "fl-1", type: "HYDRANT", x: 6, y: 1.45, z: 2 },
+      { id: "1", floorId: "fl-1", type: "apar", x: 2, y: 0, z: 2 },
+      { id: "2", floorId: "fl-1", type: "sprinkler", x: 2.1, y: 2.9, z: 2.05 },
+      { id: "3", floorId: "fl-1", type: "hydrant", x: 6, y: 1.45, z: 2 },
     ];
     const clusters = clusterObjects2D(objs);
     expect(clusters).toHaveLength(2);

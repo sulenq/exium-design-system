@@ -41,7 +41,7 @@ const OBJECTS: PlacedFloorplanObject[] = [
   {
     id: "obj-1",
     floorId: "fl-1",
-    type: "APAR",
+    type: "apar",
     label: "APAR-01",
     x: 0,
     y: 0,
