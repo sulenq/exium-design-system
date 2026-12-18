@@ -483,6 +483,67 @@ export function resolveObjectSurfacePlacement(params: {
   };
 }
 
+/** Computes default mount elevation for an object given its current surface & attachment. */
+function getDefaultObjectMountY(
+  floor: Pick<FloorPlanData, "elevationY" | "stairs">,
+  template: Pick<FloorplanObjectTemplate, "mountSurface" | "mountHeight">,
+  mountMode: "floor" | "wall" | "ceiling",
+  attachedTo?: PlacedFloorplanObject["attachedTo"],
+): number {
+  if (mountMode === "ceiling") {
+    return floor.elevationY + STANDARD_CEILING_MOUNT_HEIGHT;
+  }
+  if (mountMode === "wall") {
+    if (attachedTo?.kind === "stair") {
+      const stair = (floor.stairs ?? []).find((s) => s.id === attachedTo.id);
+      if (stair) {
+        const stairY =
+          stair.elevationStart +
+          attachedTo.offsetRatio * (stair.elevationEnd - stair.elevationStart);
+        return Number((stairY + STANDARD_WALL_MOUNT_HEIGHT * 0.72).toFixed(2));
+      }
+    }
+    return (
+      floor.elevationY + (template.mountHeight ?? STANDARD_WALL_MOUNT_HEIGHT)
+    );
+  }
+  return floor.elevationY;
+}
+
+/**
+ * Preserves a placed object's manually edited elevation (`y`) across moves/drags
+ * while allowing unedited stair-wall or floor_or_wall transitions to track the target surface.
+ */
+export function resolvePreservedObjectY(
+  existing: Pick<PlacedFloorplanObject, "y" | "attachedTo">,
+  template: Pick<FloorplanObjectTemplate, "mountSurface" | "mountHeight">,
+  floor: Pick<FloorPlanData, "elevationY" | "stairs">,
+  snap: Pick<SnapSurfaceResult, "y" | "mountMode" | "attachedTo">,
+): number {
+  const prevMountMode: "floor" | "wall" | "ceiling" =
+    template.mountSurface === "ceiling"
+      ? "ceiling"
+      : existing.attachedTo || template.mountSurface === "wall"
+        ? "wall"
+        : "floor";
+
+  const prevDefaultY = getDefaultObjectMountY(
+    floor,
+    template,
+    prevMountMode,
+    existing.attachedTo,
+  );
+  const hasCustomElevation = Math.abs(existing.y - prevDefaultY) > 0.01;
+
+  if (snap.attachedTo?.kind === "stair" && !hasCustomElevation) {
+    return snap.y;
+  }
+  if (hasCustomElevation || prevMountMode === snap.mountMode) {
+    return existing.y;
+  }
+  return snap.y;
+}
+
 /**
  * Aligns dragged (x, z) to nearby objects on the same floor and returns visual guides.
  */

@@ -16,6 +16,7 @@ import {
   getStairwellHolesForFloor,
   isPointInsideStairFootprint,
   resolveObjectSurfacePlacement,
+  resolvePreservedObjectY,
   validateOpeningPlacement,
 } from "@/design-system/components/floorplan/utils/floorplan.geometry.utils";
 import { describe, expect, it } from "vitest";
@@ -236,5 +237,78 @@ describe("floorplan-geometry.utils", () => {
     // Outside footprint
     expect(isPointInsideStairFootprint(1, 2, uStair)).toBe(false);
     expect(isPointInsideStairFootprint(3.5, 0.5, uStair)).toBe(false);
+  });
+
+  it("preserves manually edited object elevation when moving across floor, wall, and ceiling", () => {
+    const floorSnap = resolveObjectSurfacePlacement({
+      x: 2,
+      z: 2,
+      floor: SAMPLE_FLOOR,
+      template: FLOOR_TEMPLATE,
+    });
+    expect(
+      resolvePreservedObjectY(
+        { y: 1.35 },
+        FLOOR_TEMPLATE,
+        SAMPLE_FLOOR,
+        floorSnap,
+      ),
+    ).toBe(1.35);
+
+    const wallSnap = resolveObjectSurfacePlacement({
+      x: 1,
+      z: 0.1,
+      floor: SAMPLE_FLOOR,
+      template: WALL_TEMPLATE,
+    });
+    expect(
+      resolvePreservedObjectY(
+        {
+          y: 2.1,
+          attachedTo: {
+            kind: "wall",
+            id: "w-1",
+            offsetRatio: 0.3,
+            side: 1,
+          },
+        },
+        WALL_TEMPLATE,
+        SAMPLE_FLOOR,
+        wallSnap,
+      ),
+    ).toBe(2.1);
+
+    const hybridTemplate: FloorplanObjectTemplate = {
+      type: "SIGN",
+      label: "Sign",
+      mountSurface: "floor_or_wall",
+      shape: "square",
+    };
+    // Unedited floor_or_wall transitions smoothly between wall and floor heights
+    expect(
+      resolvePreservedObjectY(
+        {
+          y: STANDARD_WALL_MOUNT_HEIGHT,
+          attachedTo: {
+            kind: "wall",
+            id: "w-1",
+            offsetRatio: 0.3,
+            side: 1,
+          },
+        },
+        hybridTemplate,
+        SAMPLE_FLOOR,
+        floorSnap,
+      ),
+    ).toBe(0);
+    // Edited floor_or_wall keeps its custom elevation even when moved
+    expect(
+      resolvePreservedObjectY(
+        { y: 0.75 },
+        hybridTemplate,
+        SAMPLE_FLOOR,
+        wallSnap,
+      ),
+    ).toBe(0.75);
   });
 });
