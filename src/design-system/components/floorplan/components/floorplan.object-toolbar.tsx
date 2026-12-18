@@ -2,11 +2,16 @@
 
 import { IconButton } from "@/design-system/components/button/button/button";
 import { HeaderCloseButton } from "@/design-system/components/button/close-button/close-button";
+import { resolveDiningTableMeta } from "@/design-system/components/floorplan/models/objects/dining-table.object";
 import { FLOORPLAN_OBJECTS } from "@/design-system/components/floorplan/constants/floorplan.objects.constants";
-import type { FloorplanObjectToolbarProps } from "@/design-system/components/floorplan/types/floorplan.type";
+import type {
+  DiningTableShape,
+  FloorplanObjectToolbarProps,
+} from "@/design-system/components/floorplan/types/floorplan.type";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Field } from "@/design-system/components/input/field/field";
 import { NumberInput } from "@/design-system/components/input/number-input/number-input";
+import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
 import {
   HStack,
   VStack,
@@ -29,6 +34,7 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
     template,
     floorElevationY = 0,
     onElevationChange,
+    onMetaChange,
     onRotate,
     onDuplicate,
     onDelete,
@@ -156,6 +162,167 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
           </Field>
         </VStack>
       )}
+
+      {object.type === "dining-table" &&
+        onMetaChange &&
+        (() => {
+          const tableMeta = resolveDiningTableMeta(object.meta);
+          const updateTableMeta = (
+            patch: Omit<Partial<typeof tableMeta>, "seating"> & {
+              seating?: Partial<typeof tableMeta.seating>;
+            },
+          ) => {
+            onMetaChange(object.id, {
+              ...tableMeta,
+              ...patch,
+              seating: {
+                ...tableMeta.seating,
+                ...(patch.seating ?? {}),
+              },
+            });
+          };
+
+          return (
+            <VStack gap={1.5} px={1}>
+              <SegmentGroupInput
+                size={"xs"}
+                w={"full"}
+                value={tableMeta.shape}
+                options={[
+                  {
+                    value: "rectangle",
+                    label: t["floorplan.table_shape_box"](),
+                  },
+                  {
+                    value: "ellipse",
+                    label: t["floorplan.table_shape_ellipse"](),
+                  },
+                ]}
+                onValueChange={(e) => {
+                  if (e.value) {
+                    updateTableMeta({ shape: e.value as DiningTableShape });
+                  }
+                }}
+              />
+
+              <HStack gap={1} w={"full"}>
+                <Field label={t["floorplan.dim_width"]()} w={"full"}>
+                  <NumberInput
+                    floatingLabel={true}
+                    size={"xs"}
+                    w={"full"}
+                    min={0.5}
+                    max={6}
+                    step={0.1}
+                    value={String(tableMeta.width)}
+                    onValueChange={(d) => {
+                      const val = Number(d.value);
+                      if (Number.isFinite(val) && val >= 0.5) {
+                        updateTableMeta({ width: val });
+                      }
+                    }}
+                  />
+                </Field>
+
+                <Field label={t["floorplan.dim_length"]()} w={"full"}>
+                  <NumberInput
+                    floatingLabel={true}
+                    size={"xs"}
+                    w={"full"}
+                    min={0.5}
+                    max={6}
+                    step={0.1}
+                    value={String(tableMeta.depth)}
+                    onValueChange={(d) => {
+                      const val = Number(d.value);
+                      if (Number.isFinite(val) && val >= 0.5) {
+                        updateTableMeta({ depth: val });
+                      }
+                    }}
+                  />
+                </Field>
+              </HStack>
+
+              <HStack gap={1} w={"full"}>
+                <Field label={t["floorplan.seat_top"]()} w={"full"}>
+                  <NumberInput
+                    floatingLabel={true}
+                    size={"xs"}
+                    w={"full"}
+                    min={0}
+                    max={10}
+                    step={1}
+                    value={String(tableMeta.seating.top)}
+                    onValueChange={(d) => {
+                      const val = Number(d.value);
+                      if (Number.isFinite(val) && val >= 0) {
+                        updateTableMeta({ seating: { top: Math.floor(val) } });
+                      }
+                    }}
+                  />
+                </Field>
+                <Field label={t["floorplan.seat_right"]()} w={"full"}>
+                  <NumberInput
+                    floatingLabel={true}
+                    size={"xs"}
+                    w={"full"}
+                    min={0}
+                    max={10}
+                    step={1}
+                    value={String(tableMeta.seating.right)}
+                    onValueChange={(d) => {
+                      const val = Number(d.value);
+                      if (Number.isFinite(val) && val >= 0) {
+                        updateTableMeta({
+                          seating: { right: Math.floor(val) },
+                        });
+                      }
+                    }}
+                  />
+                </Field>
+              </HStack>
+
+              <HStack gap={1} w={"full"}>
+                <Field label={t["floorplan.seat_bottom"]()} w={"full"}>
+                  <NumberInput
+                    floatingLabel={true}
+                    size={"xs"}
+                    w={"full"}
+                    min={0}
+                    max={10}
+                    step={1}
+                    value={String(tableMeta.seating.bottom)}
+                    onValueChange={(d) => {
+                      const val = Number(d.value);
+                      if (Number.isFinite(val) && val >= 0) {
+                        updateTableMeta({
+                          seating: { bottom: Math.floor(val) },
+                        });
+                      }
+                    }}
+                  />
+                </Field>
+                <Field label={t["floorplan.seat_left"]()} w={"full"}>
+                  <NumberInput
+                    floatingLabel={true}
+                    size={"xs"}
+                    w={"full"}
+                    min={0}
+                    max={10}
+                    step={1}
+                    value={String(tableMeta.seating.left)}
+                    onValueChange={(d) => {
+                      const val = Number(d.value);
+                      if (Number.isFinite(val) && val >= 0) {
+                        updateTableMeta({ seating: { left: Math.floor(val) } });
+                      }
+                    }}
+                  />
+                </Field>
+              </HStack>
+            </VStack>
+          );
+        })()}
 
       <HStack align={"center"} gap={1} p={1} zIndex={2}>
         <IconButton

@@ -177,11 +177,28 @@ export type FloorplanObjectSize = {
   depth: number;
 };
 
+export type DiningTableShape = "rectangle" | "ellipse";
+
+export type DiningTableSeating = {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+};
+
+export type DiningTableMeta = {
+  shape: DiningTableShape;
+  width: number;
+  depth: number;
+  seating: DiningTableSeating;
+};
+
 export type FloorplanObjectBuildProps = {
   statusColor: number;
   isSelected: boolean;
   isGhost: boolean;
   isDark: boolean;
+  meta?: Record<string, unknown>;
 };
 
 export type FloorplanObjectBuilder = (
@@ -419,6 +436,7 @@ export type FloorplanObjectToolbarProps = {
   template?: FloorplanObjectTemplate;
   floorElevationY?: number;
   onElevationChange?: (objectId: string, elevation: number) => void;
+  onMetaChange?: (objectId: string, meta: Record<string, unknown>) => void;
   onRotate: (objectId: string) => void;
   onDuplicate: (objectId: string) => void;
   onDelete: (objectId: string) => void;
@@ -693,6 +711,10 @@ export type FloorplanContextValue = {
   handleMoveObject3D: (objectId: string, snap: SnapSurfaceResult) => void;
   handleRotateObject: (objectId: string) => void;
   handleUpdateObjectElevation: (objectId: string, elevation: number) => void;
+  handleUpdateObjectMeta: (
+    objectId: string,
+    meta: Record<string, unknown>,
+  ) => void;
   handleDuplicateObject: (objectId: string) => void;
   handleDeleteObject: (objectId: string) => void;
   handleBulldozeFloor: () => void;
@@ -736,6 +758,7 @@ export type FloorplanActionsContextValue = Pick<
   | "handleMoveObject3D"
   | "handleRotateObject"
   | "handleUpdateObjectElevation"
+  | "handleUpdateObjectMeta"
   | "handleDuplicateObject"
   | "handleDeleteObject"
   | "handleBulldozeFloor"

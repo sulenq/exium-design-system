@@ -549,6 +549,15 @@ export const FloorplanContextProvider = (
     );
   };
 
+  const handleUpdateObjectMeta = (
+    objectId: string,
+    meta: Record<string, unknown>,
+  ) => {
+    commitObjects(
+      objects.map((o) => (o.id === objectId ? { ...o, meta } : o)),
+    );
+  };
+
   const handleLotSizeChange = (width: number, depth: number) => {
     const nextW = Math.max(4, width);
     const nextD = Math.max(4, depth);
@@ -851,6 +860,7 @@ export const FloorplanContextProvider = (
       handleMoveObject3D,
       handleRotateObject,
       handleUpdateObjectElevation,
+      handleUpdateObjectMeta,
       handleDuplicateObject,
       handleDeleteObject,
       handleBulldozeFloor,
@@ -978,6 +988,7 @@ export const FloorplanContextProvider = (
     handleMoveObject3D,
     handleRotateObject,
     handleUpdateObjectElevation,
+    handleUpdateObjectMeta,
     handleDuplicateObject,
     handleDeleteObject,
     handleBulldozeFloor,

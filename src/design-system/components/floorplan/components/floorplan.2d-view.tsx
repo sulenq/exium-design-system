@@ -2585,6 +2585,26 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         {!isMoveBuildingMode &&
           !isHammerMode &&
           !isEyedropperMode &&
+          editableStructure &&
+          activeTool === "label" &&
+          !showLabels && (
+            <Box
+              bg={"orange.solid"}
+              color={"white"}
+              rounded={"md"}
+              px={2.5}
+              py={1}
+              pointerEvents={"none"}
+            >
+              <P fontSize={"xs"} fontWeight={"medium"}>
+                {t["floorplan.label_hidden_hint"]()}
+              </P>
+            </Box>
+          )}
+
+        {!isMoveBuildingMode &&
+          !isHammerMode &&
+          !isEyedropperMode &&
           ((editableObjects && Boolean(activePlacementType)) ||
             isStructureTool) && (
             <Box
