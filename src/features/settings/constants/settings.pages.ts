@@ -7,15 +7,11 @@ import { ProfileSettingsPage } from "@/features/settings/pages/profile/profile.s
 import type { SettingNavKey } from "@/features/settings/types/settings-navs.type";
 import type { ComponentType } from "react";
 
-export const SETTINGS_PAGES_SSOT = {
+export const SETTINGS_PAGES_SSOT: Partial<
+  Record<SettingNavKey, ComponentType>
+> = {
   profile: ProfileSettingsPage,
   privacy: PermissionSettingsPage,
-  notification: ProfileSettingsPage,
   appearance: AppearanceSettingsPage,
   language: LanguageSettingsPage,
-  datetime: ProfileSettingsPage,
-  integration: ProfileSettingsPage,
-  advanced: ProfileSettingsPage,
-  support: ProfileSettingsPage,
-  about: ProfileSettingsPage,
-} as const satisfies Record<SettingNavKey, ComponentType>;
+};
