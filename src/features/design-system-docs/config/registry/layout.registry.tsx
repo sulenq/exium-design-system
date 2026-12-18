@@ -970,7 +970,6 @@ return <DemoTile key={label} label={label} />;
     component: Separator,
     defaultProps: {
       orientation: "horizontal",
-      size: "sm",
     },
     propsSpec: [
       {
@@ -981,18 +980,9 @@ return <DemoTile key={label} label={label} />;
         controlKind: "select",
         options: ["horizontal", "vertical"],
       },
-      {
-        name: "size",
-        type: '"xs" | "sm" | "md" | "lg"',
-        defaultValue: "sm",
-        description: "Ketebalan garis pemisah.",
-        controlKind: "select",
-        options: ["xs", "sm", "md", "lg"],
-      },
     ],
     renderPlayground: (props) => {
       const isVertical = props.orientation === "vertical";
-      const size = (props.size as "xs" | "sm" | "md" | "lg") || "sm";
 
       if (isVertical) {
         return (
@@ -1009,7 +999,7 @@ return <DemoTile key={label} label={label} />;
             <P fontSize={"sm"} fontWeight={"medium"}>
               Sisi Kiri
             </P>
-            <Separator orientation={"vertical"} size={size} h={"40px"} />
+            <Separator orientation={"vertical"} h={"40px"} />
             <P fontSize={"sm"} fontWeight={"medium"}>
               Sisi Kanan
             </P>
@@ -1030,7 +1020,7 @@ return <DemoTile key={label} label={label} />;
           <P fontSize={"sm"} fontWeight={"medium"}>
             Bagian Atas
           </P>
-          <Separator orientation={"horizontal"} size={size} w={"full"} />
+          <Separator orientation={"horizontal"} w={"full"} />
           <P fontSize={"sm"} fontWeight={"medium"}>
             Bagian Bawah
           </P>
