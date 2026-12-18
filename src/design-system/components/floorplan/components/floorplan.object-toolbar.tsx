@@ -204,7 +204,6 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
                     size={"xs"}
                     w={"full"}
                     min={0.5}
-                    max={6}
                     step={0.1}
                     value={String(tableMeta.width)}
                     onValueChange={(d) => {
@@ -222,7 +221,6 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
                     size={"xs"}
                     w={"full"}
                     min={0.5}
-                    max={6}
                     step={0.1}
                     value={String(tableMeta.depth)}
                     onValueChange={(d) => {
@@ -242,7 +240,6 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
                     size={"xs"}
                     w={"full"}
                     min={0}
-                    max={10}
                     step={1}
                     value={String(tableMeta.seating.top)}
                     onValueChange={(d) => {
@@ -260,7 +257,6 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
                     size={"xs"}
                     w={"full"}
                     min={0}
-                    max={10}
                     step={1}
                     value={String(tableMeta.seating.bottom)}
                     onValueChange={(d) => {
@@ -282,7 +278,6 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
                     size={"xs"}
                     w={"full"}
                     min={0}
-                    max={10}
                     step={1}
                     value={String(tableMeta.seating.right)}
                     onValueChange={(d) => {
@@ -302,7 +297,6 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
                     size={"xs"}
                     w={"full"}
                     min={0}
-                    max={10}
                     step={1}
                     value={String(tableMeta.seating.left)}
                     onValueChange={(d) => {
@@ -326,7 +320,6 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
               size={"sm"}
               w={"full"}
               min={0}
-              max={10}
               step={0.1}
               value={String(elevation)}
               onValueChange={(d) => {
