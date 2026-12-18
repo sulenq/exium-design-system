@@ -94,7 +94,7 @@ export const FloorplanStructureToolbar = (
       pointerEvents={"auto"}
     >
       <HStack align={"center"} justify={"space-between"} gap={4} p={2}>
-        <P fontSize={"xs"} fontWeight={"semibold"} lineClamp={1} pl={1}>
+        <P fontSize={"xs"} fontWeight={"semibold"} lineClamp={1} ml={1.5}>
           {label}
         </P>
 
@@ -117,7 +117,7 @@ export const FloorplanStructureToolbar = (
             <HStack gap={1} align={"center"}>
               <Field label={t["floorplan.dim_width"]()} w={"full"}>
                 <NumberInput
-                  size={"xs"}
+                  size={"sm"}
                   w={"full"}
                   floatingLabel={true}
                   min={0.1}
@@ -148,7 +148,7 @@ export const FloorplanStructureToolbar = (
               <Field label={t["floorplan.dim_length"]()} w={"full"}>
                 <NumberInput
                   floatingLabel={true}
-                  size={"xs"}
+                  size={"sm"}
                   w={"full"}
                   min={0.1}
                   max={20}
@@ -166,7 +166,7 @@ export const FloorplanStructureToolbar = (
               <Field label={t["floorplan.dim_width"]()} w={"full"}>
                 <NumberInput
                   floatingLabel={true}
-                  size={"xs"}
+                  size={"sm"}
                   w={"full"}
                   min={0.1}
                   max={20}
@@ -184,7 +184,7 @@ export const FloorplanStructureToolbar = (
               <Field label={t["floorplan.dim_height"]()} w={"full"}>
                 <NumberInput
                   floatingLabel={true}
-                  size={"xs"}
+                  size={"sm"}
                   w={"full"}
                   min={0.1}
                   max={10}
@@ -204,7 +204,7 @@ export const FloorplanStructureToolbar = (
               <Field label={t["floorplan.dim_elevation"]()} w={"full"}>
                 <NumberInput
                   floatingLabel={true}
-                  size={"xs"}
+                  size={"sm"}
                   w={"full"}
                   min={0}
                   max={10}
@@ -228,7 +228,7 @@ export const FloorplanStructureToolbar = (
                 <Field label={t["floorplan.dim_length"]()} w={"full"}>
                   <NumberInput
                     floatingLabel={true}
-                    size={"xs"}
+                    size={"sm"}
                     w={"full"}
                     min={1}
                     max={20}
@@ -253,7 +253,7 @@ export const FloorplanStructureToolbar = (
                   <Field label={t["floorplan.dim_length"]()} w={"full"}>
                     <NumberInput
                       floatingLabel={true}
-                      size={"xs"}
+                      size={"sm"}
                       w={"full"}
                       min={1}
                       max={20}
@@ -273,7 +273,7 @@ export const FloorplanStructureToolbar = (
                   <Field label={t["floorplan.dim_width"]()} w={"full"}>
                     <NumberInput
                       floatingLabel={true}
-                      size={"xs"}
+                      size={"sm"}
                       w={"full"}
                       min={1}
                       max={20}
@@ -295,7 +295,7 @@ export const FloorplanStructureToolbar = (
               <Field label={t["floorplan.dim_thickness"]()} w={"full"}>
                 <NumberInput
                   floatingLabel={true}
-                  size={"xs"}
+                  size={"sm"}
                   w={"full"}
                   min={0.4}
                   max={5}

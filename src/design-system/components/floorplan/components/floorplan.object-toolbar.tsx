@@ -74,7 +74,7 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
       pointerEvents={"auto"}
     >
       <HStack align={"center"} justify={"space-between"} gap={4} p={2}>
-        <P fontSize={"xs"} fontWeight={"semibold"} lineClamp={1} pl={1}>
+        <P fontSize={"xs"} fontWeight={"semibold"} lineClamp={1} ml={1.5}>
           {FLOORPLAN_OBJECTS[object.type]?.label ||
             template?.label ||
             object.label ||
@@ -140,7 +140,7 @@ export const FloorplanObjectToolbar = (props: FloorplanObjectToolbarProps) => {
           <Field label={t["floorplan.dim_elevation"]()} w={"full"}>
             <NumberInput
               floatingLabel={true}
-              size={"xs"}
+              size={"sm"}
               w={"full"}
               min={0}
               max={10}
