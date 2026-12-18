@@ -545,6 +545,97 @@ export function resolvePreservedObjectY(
 }
 
 /**
+ * Preserves a placed object's manually edited rotation (`rotationY`) across moves/drags,
+ * while allowing unrotated wall attachments to re-align when moved onto a different wall.
+ */
+export function resolvePreservedObjectRotation(
+  existing: Pick<PlacedFloorplanObject, "rotationY" | "attachedTo">,
+  template: Pick<FloorplanObjectTemplate, "mountSurface" | "faceAxis">,
+  floor: Pick<FloorPlanData, "segments">,
+  snap: Pick<SnapSurfaceResult, "rotationY" | "mountMode" | "attachedTo">,
+): number {
+  const currentRot = existing.rotationY ?? 0;
+  if (
+    snap.mountMode !== "wall" ||
+    template.mountSurface === "floor" ||
+    template.mountSurface === "ceiling"
+  ) {
+    return currentRot;
+  }
+
+  if (
+    existing.attachedTo &&
+    snap.attachedTo &&
+    existing.attachedTo.kind === snap.attachedTo.kind &&
+    existing.attachedTo.id === snap.attachedTo.id &&
+    existing.attachedTo.side === snap.attachedTo.side
+  ) {
+    return currentRot;
+  }
+
+  const faceOffset =
+    FACE_AXIS_ROTATION_OFFSET[template.faceAxis ?? "+z"] ?? 0;
+  if (!existing.attachedTo) {
+    return Math.abs(currentRot - faceOffset) > 0.01
+      ? currentRot
+      : snap.rotationY;
+  }
+
+  if (existing.attachedTo.kind === "wall") {
+    const seg = floor.segments.find((s) => s.id === existing.attachedTo?.id);
+    if (seg) {
+      const dx = seg.x2 - seg.x1;
+      const dz = seg.z2 - seg.z1;
+      const len = Math.hypot(dx, dz) || 1;
+      const nx = (-dz / len) * existing.attachedTo.side;
+      const nz = (dx / len) * existing.attachedTo.side;
+      const defaultRot = Math.atan2(nx, nz) + faceOffset;
+      const angleDiff = Math.abs(
+        Math.atan2(
+          Math.sin(currentRot - defaultRot),
+          Math.cos(currentRot - defaultRot),
+        ),
+      );
+      if (angleDiff > 0.01) {
+        return currentRot;
+      }
+    }
+  }
+
+  return snap.rotationY;
+}
+
+/**
+ * Resolves a move/drag snap result while preserving user-edited object properties
+ * (`y` elevation and `rotationY` orientation) across 2D and 3D interactions.
+ */
+export function resolvePreservedObjectMove(
+  existing: Pick<PlacedFloorplanObject, "y" | "rotationY" | "attachedTo">,
+  template: Pick<
+    FloorplanObjectTemplate,
+    "mountSurface" | "mountHeight" | "faceAxis"
+  >,
+  floor: Pick<FloorPlanData, "elevationY" | "segments" | "stairs">,
+  snap: SnapSurfaceResult,
+): SnapSurfaceResult {
+  const nextY = resolvePreservedObjectY(existing, template, floor, snap);
+  const nextRot = resolvePreservedObjectRotation(
+    existing,
+    template,
+    floor,
+    snap,
+  );
+  if (nextY === snap.y && nextRot === snap.rotationY) {
+    return snap;
+  }
+  return {
+    ...snap,
+    y: nextY,
+    rotationY: nextRot,
+  };
+}
+
+/**
  * Aligns dragged (x, z) to nearby objects on the same floor and returns visual guides.
  */
 export function computeAlignmentSnap(params: {

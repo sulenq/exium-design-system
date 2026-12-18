@@ -16,6 +16,7 @@ import {
   getStairwellHolesForFloor,
   isPointInsideStairFootprint,
   resolveObjectSurfacePlacement,
+  resolvePreservedObjectMove,
   resolvePreservedObjectY,
   validateOpeningPlacement,
 } from "@/design-system/components/floorplan/utils/floorplan.geometry.utils";
@@ -310,5 +311,47 @@ describe("floorplan-geometry.utils", () => {
         wallSnap,
       ),
     ).toBe(0.75);
+  });
+
+  it("preserves manually edited object rotation and elevation together on move", () => {
+    const floorSnap = resolveObjectSurfacePlacement({
+      x: 3,
+      z: 3,
+      floor: SAMPLE_FLOOR,
+      template: FLOOR_TEMPLATE,
+    });
+    const movedFloor = resolvePreservedObjectMove(
+      { y: 0.65, rotationY: -Math.PI / 2 },
+      FLOOR_TEMPLATE,
+      SAMPLE_FLOOR,
+      floorSnap,
+    );
+    expect(movedFloor.y).toBe(0.65);
+    expect(movedFloor.rotationY).toBeCloseTo(-Math.PI / 2, 5);
+
+    const wallSnap = resolveObjectSurfacePlacement({
+      x: 1,
+      z: 0.1,
+      floor: SAMPLE_FLOOR,
+      template: WALL_TEMPLATE,
+    });
+    const movedWall = resolvePreservedObjectMove(
+      {
+        y: 1.9,
+        rotationY: Math.PI / 4,
+        attachedTo: { kind: "wall", id: "w-other", offsetRatio: 0.5, side: 1 },
+      },
+      WALL_TEMPLATE,
+      {
+        ...SAMPLE_FLOOR,
+        segments: [
+          ...SAMPLE_FLOOR.segments,
+          { id: "w-other", kind: "wall", x1: 0, z1: -4, x2: 0, z2: 4 },
+        ],
+      },
+      wallSnap,
+    );
+    expect(movedWall.y).toBe(1.9);
+    expect(movedWall.rotationY).toBeCloseTo(Math.PI / 4, 5);
   });
 });
