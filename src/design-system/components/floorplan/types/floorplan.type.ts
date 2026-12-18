@@ -177,7 +177,9 @@ export type FloorplanObjectSize = {
   depth: number;
 };
 
-export type DiningTableShape = "rectangle" | "ellipse";
+export type DiningTableShape = "rectangle" | "ellipse" | "floating";
+
+export type DiningChairVariant = "dining" | "stool" | "armchair";
 
 export type DiningTableSeating = {
   top: number;
@@ -188,6 +190,7 @@ export type DiningTableSeating = {
 
 export type DiningTableMeta = {
   shape: DiningTableShape;
+  chairVariant?: DiningChairVariant;
   width: number;
   depth: number;
   seating: DiningTableSeating;

@@ -1,12 +1,89 @@
 import { createStandardObjectPalette } from "@/design-system/components/floorplan/models/objects/_object-helpers";
-import type { FloorplanObjectBuildProps, ObjectSsotEntry } from "@/design-system/components/floorplan/types/floorplan.type";
+import type {
+  DiningChairVariant,
+  FloorplanObjectBuildProps,
+  ObjectSsotEntry,
+} from "@/design-system/components/floorplan/types/floorplan.type";
 import * as THREE from "three";
 
-export function buildChairObject(props: FloorplanObjectBuildProps): THREE.Group {
+export function buildChairObject(
+  props: FloorplanObjectBuildProps,
+  variant: DiningChairVariant = "dining",
+): THREE.Group {
   const g = new THREE.Group();
   const { darkMatte, themePrimary: seatMat } = createStandardObjectPalette(
     props.statusColor,
   );
+
+  if (variant === "stool") {
+    const seat = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.19, 0.19, 0.06, 20),
+      seatMat,
+    );
+    seat.position.y = 0.46;
+    seat.castShadow = true;
+
+    const legGeo = new THREE.CylinderGeometry(0.016, 0.02, 0.44, 10);
+    for (const [x, z] of [
+      [-0.12, -0.12],
+      [0.12, -0.12],
+      [-0.12, 0.12],
+      [0.12, 0.12],
+    ]) {
+      const leg = new THREE.Mesh(legGeo, darkMatte);
+      leg.position.set(x, 0.22, z);
+      g.add(leg);
+    }
+
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(0.14, 0.012, 8, 20),
+      darkMatte,
+    );
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 0.16;
+
+    g.add(seat, ring);
+    return g;
+  }
+
+  if (variant === "armchair") {
+    const seat = new THREE.Mesh(
+      new THREE.BoxGeometry(0.5, 0.08, 0.48),
+      seatMat,
+    );
+    seat.position.y = 0.46;
+    seat.castShadow = true;
+
+    const back = new THREE.Mesh(
+      new THREE.BoxGeometry(0.5, 0.52, 0.075),
+      seatMat,
+    );
+    back.position.set(0, 0.74, -0.205);
+    back.castShadow = true;
+
+    const armGeo = new THREE.BoxGeometry(0.06, 0.05, 0.4);
+    const armPostGeo = new THREE.BoxGeometry(0.05, 0.18, 0.05);
+    for (const x of [-0.22, 0.22]) {
+      const arm = new THREE.Mesh(armGeo, seatMat);
+      arm.position.set(x, 0.65, -0.02);
+      arm.castShadow = true;
+      const post = new THREE.Mesh(armPostGeo, darkMatte);
+      post.position.set(x, 0.56, 0.15);
+      g.add(arm, post);
+    }
+
+    const legGeometry = new THREE.CylinderGeometry(0.02, 0.024, 0.44, 10);
+    for (const x of [-0.19, 0.19]) {
+      for (const z of [-0.18, 0.18]) {
+        const leg = new THREE.Mesh(legGeometry, darkMatte);
+        leg.position.set(x, 0.22, z);
+        g.add(leg);
+      }
+    }
+
+    g.add(seat, back);
+    return g;
+  }
 
   const seat = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.07, 0.44), seatMat);
   seat.position.y = 0.46;

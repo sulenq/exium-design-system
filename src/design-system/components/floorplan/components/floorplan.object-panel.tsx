@@ -5,6 +5,7 @@ import { HeaderCloseButton } from "@/design-system/components/button/close-butto
 import { resolveDiningTableMeta } from "@/design-system/components/floorplan/models/objects/dining-table.object";
 import { FLOORPLAN_OBJECTS } from "@/design-system/components/floorplan/constants/floorplan.objects.constants";
 import type {
+  DiningChairVariant,
   DiningTableShape,
   FloorplanObjectPanelProps,
 } from "@/design-system/components/floorplan/types/floorplan.type";
@@ -12,7 +13,7 @@ import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Field } from "@/design-system/components/input/field/field";
 import { Input } from "@/design-system/components/input/input/input";
 import { NumberInput } from "@/design-system/components/input/number-input/number-input";
-import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
+import SelectInput from "@/design-system/components/input/select/select";
 import {
   HStack,
   VStack,
@@ -165,27 +166,6 @@ export const FloorplanObjectPanel = (props: FloorplanObjectPanelProps) => {
 
           return (
             <VStack gap={1.5} px={1}>
-              <SegmentGroupInput
-                size={"xs"}
-                flexItem
-                value={tableMeta.shape}
-                options={[
-                  {
-                    value: "rectangle",
-                    label: t["floorplan.table_shape_box"](),
-                  },
-                  {
-                    value: "ellipse",
-                    label: t["floorplan.table_shape_ellipse"](),
-                  },
-                ]}
-                onValueChange={(e) => {
-                  if (e.value) {
-                    updateTableMeta({ shape: e.value as DiningTableShape });
-                  }
-                }}
-              />
-
               {onLabelChange && (
                 <Field label={t["floorplan.label_name"]()} w={"full"}>
                   <Input
@@ -198,18 +178,68 @@ export const FloorplanObjectPanel = (props: FloorplanObjectPanelProps) => {
                 </Field>
               )}
 
+              <SelectInput
+                modalKey={`dining-table-shape-${object.id}`}
+                size={"xs"}
+                w={"full"}
+                value={tableMeta.shape}
+                options={[
+                  {
+                    value: "floating",
+                    label: "Melayang",
+                  },
+                  {
+                    value: "rectangle",
+                    label: t["floorplan.table_shape_box"](),
+                  },
+                  {
+                    value: "ellipse",
+                    label: t["floorplan.table_shape_ellipse"](),
+                  },
+                ]}
+                onValueChange={(value) => {
+                  if (value) {
+                    const nextShape = value as DiningTableShape;
+                    updateTableMeta(
+                      nextShape === "floating"
+                        ? { shape: nextShape, depth: 0.5 }
+                        : { shape: nextShape },
+                    );
+                  }
+                }}
+              />
+
+              <SelectInput
+                modalKey={`dining-table-chair-${object.id}`}
+                size={"xs"}
+                w={"full"}
+                value={tableMeta.chairVariant ?? "dining"}
+                options={[
+                  { value: "dining", label: "Kursi Standar" },
+                  { value: "stool", label: "Stool" },
+                  { value: "armchair", label: "Armchair" },
+                ]}
+                onValueChange={(value) => {
+                  if (value) {
+                    updateTableMeta({
+                      chairVariant: value as DiningChairVariant,
+                    });
+                  }
+                }}
+              />
+
               <HStack gap={1} w={"full"}>
                 <Field label={t["floorplan.dim_width"]()} w={"full"}>
                   <NumberInput
                     floatingLabel={true}
                     size={"xs"}
                     w={"full"}
-                    min={0.5}
+                    min={0.1}
                     step={0.1}
                     value={String(tableMeta.width)}
                     onValueChange={(d) => {
                       const val = Number(d.value);
-                      if (Number.isFinite(val) && val >= 0.5) {
+                      if (Number.isFinite(val) && val >= 0.1) {
                         updateTableMeta({ width: val });
                       }
                     }}
@@ -221,12 +251,12 @@ export const FloorplanObjectPanel = (props: FloorplanObjectPanelProps) => {
                     floatingLabel={true}
                     size={"xs"}
                     w={"full"}
-                    min={0.5}
+                    min={0.1}
                     step={0.1}
                     value={String(tableMeta.depth)}
                     onValueChange={(d) => {
                       const val = Number(d.value);
-                      if (Number.isFinite(val) && val >= 0.5) {
+                      if (Number.isFinite(val) && val >= 0.1) {
                         updateTableMeta({ depth: val });
                       }
                     }}
