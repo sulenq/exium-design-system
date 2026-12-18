@@ -549,6 +549,12 @@ export const FloorplanContextProvider = (
     );
   };
 
+  const handleUpdateObjectLabel = (objectId: string, label: string) => {
+    commitObjects(
+      objects.map((o) => (o.id === objectId ? { ...o, label } : o)),
+    );
+  };
+
   const handleUpdateObjectMeta = (
     objectId: string,
     meta: Record<string, unknown>,
@@ -860,6 +866,7 @@ export const FloorplanContextProvider = (
       handleMoveObject3D,
       handleRotateObject,
       handleUpdateObjectElevation,
+      handleUpdateObjectLabel,
       handleUpdateObjectMeta,
       handleDuplicateObject,
       handleDeleteObject,
@@ -988,6 +995,7 @@ export const FloorplanContextProvider = (
     handleMoveObject3D,
     handleRotateObject,
     handleUpdateObjectElevation,
+    handleUpdateObjectLabel,
     handleUpdateObjectMeta,
     handleDuplicateObject,
     handleDeleteObject,

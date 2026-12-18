@@ -436,6 +436,7 @@ export type FloorplanObjectToolbarProps = {
   template?: FloorplanObjectTemplate;
   floorElevationY?: number;
   onElevationChange?: (objectId: string, elevation: number) => void;
+  onLabelChange?: (objectId: string, label: string) => void;
   onMetaChange?: (objectId: string, meta: Record<string, unknown>) => void;
   onRotate: (objectId: string) => void;
   onDuplicate: (objectId: string) => void;
@@ -711,6 +712,7 @@ export type FloorplanContextValue = {
   handleMoveObject3D: (objectId: string, snap: SnapSurfaceResult) => void;
   handleRotateObject: (objectId: string) => void;
   handleUpdateObjectElevation: (objectId: string, elevation: number) => void;
+  handleUpdateObjectLabel: (objectId: string, label: string) => void;
   handleUpdateObjectMeta: (
     objectId: string,
     meta: Record<string, unknown>,
@@ -758,6 +760,7 @@ export type FloorplanActionsContextValue = Pick<
   | "handleMoveObject3D"
   | "handleRotateObject"
   | "handleUpdateObjectElevation"
+  | "handleUpdateObjectLabel"
   | "handleUpdateObjectMeta"
   | "handleDuplicateObject"
   | "handleDeleteObject"
