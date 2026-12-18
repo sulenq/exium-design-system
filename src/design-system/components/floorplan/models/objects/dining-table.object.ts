@@ -3,6 +3,7 @@
 import { createStandardObjectPalette } from "@/design-system/components/floorplan/models/objects/_object-helpers";
 import { buildChairObject } from "@/design-system/components/floorplan/models/objects/chair.object";
 import type {
+  DiningChairVariant,
   DiningTableMeta,
   DiningTableShape,
   FloorplanObjectBuildProps,
@@ -10,7 +11,7 @@ import type {
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import * as THREE from "three";
 
-const MIN_TABLE_SIZE = 0.5;
+const MIN_TABLE_SIZE = 0.1;
 const CHAIR_CLEARANCE_OFFSET = 0.18;
 const MIN_CHAIR_SPACING = 0.75;
 
@@ -41,7 +42,11 @@ export function resolveDiningTableMeta(
 ): DiningTableMeta {
   const rawShape = rawMeta?.shape;
   const shape: DiningTableShape =
-    rawShape === "ellipse" ? "ellipse" : "rectangle";
+    rawShape === "ellipse"
+      ? "ellipse"
+      : rawShape === "floating"
+        ? "floating"
+        : "rectangle";
 
   const width = toTableDim(rawMeta?.width, DEFAULT_DINING_TABLE_META.width);
   const depth = toTableDim(rawMeta?.depth, DEFAULT_DINING_TABLE_META.depth);
@@ -51,8 +56,17 @@ export function resolveDiningTableMeta(
       ? (rawMeta.seating as Record<string, unknown>)
       : {};
 
+  const rawChairVariant = rawMeta?.chairVariant;
+  const chairVariant: DiningChairVariant =
+    rawChairVariant === "stool"
+      ? "stool"
+      : rawChairVariant === "armchair"
+        ? "armchair"
+        : "dining";
+
   return {
     shape,
+    chairVariant,
     width,
     depth,
     seating: {
@@ -81,11 +95,12 @@ function placeSideChairs(
   fixedOffset: number,
   axis: "x" | "z",
   rotY: number,
+  chairVariant: DiningChairVariant,
 ) {
   if (count <= 0) return;
   for (let i = 0; i < count; i++) {
     const t = (i - (count - 1) / 2) * MIN_CHAIR_SPACING;
-    const chair = buildChairObject(props);
+    const chair = buildChairObject(props, chairVariant);
     if (axis === "x") {
       chair.position.set(t, 0, fixedOffset);
     } else {
@@ -106,7 +121,13 @@ export function buildDiningTableObject(
     neutralOccupied,
   } = createStandardObjectPalette(props.statusColor);
   const wood = props.occupied ? neutralOccupied : themePrimary;
-  const { shape, width, depth, seating } = resolveDiningTableMeta(props.meta);
+  const {
+    shape,
+    chairVariant = "dining",
+    width,
+    depth,
+    seating,
+  } = resolveDiningTableMeta(props.meta);
 
   if (shape === "ellipse") {
     const rx = width / 2;
@@ -134,6 +155,16 @@ export function buildDiningTableObject(
     foot.position.y = 0.0225;
 
     g.add(top, stem, foot);
+  } else if (shape === "floating") {
+    // Floating wall-mounted rectangular table (no legs)
+    const top = new THREE.Mesh(
+      new THREE.BoxGeometry(width, 0.055, depth),
+      wood,
+    );
+    top.position.y = 0.72;
+    top.castShadow = true;
+    top.receiveShadow = true;
+    g.add(top);
   } else {
     // Rectangle
     const top = new THREE.Mesh(
@@ -179,6 +210,7 @@ export function buildDiningTableObject(
     -(depth / 2 + CHAIR_CLEARANCE_OFFSET),
     "x",
     0,
+    chairVariant,
   );
   placeSideChairs(
     g,
@@ -188,6 +220,7 @@ export function buildDiningTableObject(
     depth / 2 + CHAIR_CLEARANCE_OFFSET,
     "x",
     Math.PI,
+    chairVariant,
   );
   placeSideChairs(
     g,
@@ -197,6 +230,7 @@ export function buildDiningTableObject(
     -(width / 2 + CHAIR_CLEARANCE_OFFSET),
     "z",
     Math.PI / 2,
+    chairVariant,
   );
   placeSideChairs(
     g,
@@ -206,6 +240,7 @@ export function buildDiningTableObject(
     width / 2 + CHAIR_CLEARANCE_OFFSET,
     "z",
     -Math.PI / 2,
+    chairVariant,
   );
 
   return g;
