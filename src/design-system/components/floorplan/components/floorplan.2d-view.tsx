@@ -1565,13 +1565,14 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                   fill={"none"}
                   stroke={STRUCTURE_2D_COLORS.floor}
                   strokeWidth={0.14}
+                  strokeLinejoin={"round"}
                 />
                 <path
                   d={effectiveFloorPolygons
                     .map(floorPolygonToSvgPath)
                     .join(" ")}
                   fillRule={"nonzero"}
-                  fill={floor.floorColor || STRUCTURE_2D_COLORS.floorFill}
+                  fill={floor.floorColor || "var(--chakra-colors-gray-400)"}
                   stroke={"none"}
                 />
               </g>
