@@ -4,7 +4,6 @@ import { IconButton } from "@/design-system/components/button/button/button";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import type { SearchInputProps } from "@/design-system/components/input/search-input/search-input.type";
 import { Input } from "@/design-system/components/input/input/input";
-import { getInputPaddingConfig } from "@/design-system/components/input/utils/input-padding.utils";
 import { useSearchParam } from "@/design-system/hooks/use-search-param";
 import { InputGroup } from "@chakra-ui/react";
 import { MagnifyingGlassIcon, XCircleIcon } from "@phosphor-icons/react";
@@ -131,9 +130,6 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
 
     const resolvedWidth = w ?? restProps.maxW ?? "280px";
     const isFullWidth = resolvedWidth === "full" || resolvedWidth === "100%";
-    const padConfig = getInputPaddingConfig(
-      typeof restProps.size === "string" ? restProps.size : undefined,
-    );
 
     return (
       <InputGroup
@@ -155,11 +151,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
               onClick={handleClear}
               me={-2}
             >
-              <AppIcon
-                icon={XCircleIcon}
-                weight={"fill"}
-                size={padConfig.iconSize}
-              />
+              <AppIcon icon={XCircleIcon} weight={"fill"} size={"md"} />
             </IconButton>
           ) : undefined
         }

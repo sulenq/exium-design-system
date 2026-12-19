@@ -64,7 +64,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
     onValueChange,
     disabled = false,
     clearable = true,
-    iconSize,
+    iconSize = "md",
     isFetching = false,
     isLoading = false,
     isError = false,
@@ -93,7 +93,6 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
   const padConfig = getInputPaddingConfig(
     typeof size === "string" ? size : undefined,
   );
-  const resolvedIconSize = iconSize ?? padConfig.iconSize;
 
   // States (Uncontrolled & Controlled support)
   const [internalValue, setInternalValue] = useState<string>(defaultValue);
@@ -306,7 +305,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
               {renderStartElement(
                 selectedOption?.startElement,
                 selectedOption?.icon,
-                resolvedIconSize,
+                iconSize,
               )}
 
               <P
@@ -351,7 +350,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
             <AppIcon
               icon={XCircleIcon}
               weight={"fill"}
-              size={resolvedIconSize}
+              size={"md"}
               cursor={"pointer"}
               color={props?.color ?? "fg.muted"}
               _hover={{ color: "fg" }}
@@ -364,7 +363,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
           ) : (
             <AppIcon
               icon={CaretUpDownIcon}
-              size={resolvedIconSize}
+              size={iconSize}
               color={props?.color ?? "fg"}
             />
           )}
