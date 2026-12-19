@@ -6,6 +6,7 @@ import {
   getFloatingPlaceholder,
 } from "@/design-system/styles/floating-label.css";
 import { FloatingLabel } from "@/design-system/components/input/floating-label/floating-label";
+import { getInputPaddingConfig } from "@/design-system/components/input/utils/input-padding.utils";
 import type { TextareaProps } from "@/design-system/components/input/textarea/textarea.type";
 import { Box } from "@/design-system/components/layout/box/box";
 import { toast } from "@/design-system/components/toast";
@@ -151,9 +152,12 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
     );
 
     if (isFloatingVariant && floatingLabel) {
+      const padConfig = getInputPaddingConfig(
+        typeof props.size === "string" ? props.size : undefined,
+      );
       const labelLeft = startElement
         ? `${(startElementWidth || 20) + 20}px`
-        : "12px";
+        : padConfig.px;
 
       return (
         <Box css={floatingLabelWrapperCss} w={"full"}>
@@ -176,7 +180,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
             label={floatingLabel}
             optional={isOptional}
             left={labelLeft}
-            right={"12px"}
+            right={padConfig.px}
           />
 
           {textareaWrapper}

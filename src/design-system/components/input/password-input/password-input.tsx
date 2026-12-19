@@ -8,6 +8,7 @@ import {
   getFloatingPlaceholder,
 } from "@/design-system/styles/floating-label.css";
 import { FloatingLabel } from "@/design-system/components/input/floating-label/floating-label";
+import { getInputPaddingConfig } from "@/design-system/components/input/utils/input-padding.utils";
 import type {
   PasswordInputProps,
   PasswordStrengthMeterProps,
@@ -220,9 +221,12 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
       </InputGroup>
     );
 
+    const padConfig = getInputPaddingConfig(
+      typeof restProps.size === "string" ? restProps.size : undefined,
+    );
     const labelLeft = startElement
       ? `${(startElementWidth || 20) + 20}px`
-      : "12px";
+      : padConfig.px;
 
     return (
       <VStack gap={2} w={restProps?.w || "full"}>
@@ -232,7 +236,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
               label={floatingLabel}
               optional={isOptional}
               left={labelLeft}
-              right={"44px"}
+              right={`${padConfig.endPaddingPx}px`}
             />
             {inputGroupElement}
           </Box>

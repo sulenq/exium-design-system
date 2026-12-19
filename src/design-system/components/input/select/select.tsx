@@ -9,6 +9,7 @@ import { t } from "@/shared/libs/i18n";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { useFieldContextValue } from "@/design-system/components/input/context/field.context";
 import { FloatingLabel } from "@/design-system/components/input/floating-label/floating-label";
+import { getInputPaddingConfig } from "@/design-system/components/input/utils/input-padding.utils";
 import { floatingLabelWrapperCss } from "@/design-system/styles/floating-label.css";
 import type {
   SelectOption,
@@ -53,7 +54,7 @@ export default function SelectInput(props: SelectProps) {
     placeholder = "",
     clearable = true,
     size = "md",
-    iconSize = "md",
+    iconSize,
     portalled = true,
     portalRef,
     suffixLabel,
@@ -76,6 +77,8 @@ export default function SelectInput(props: SelectProps) {
 
   const options = optionsProp ?? EMPTY_OPTIONS;
   const isFetchingLoading = Boolean(isFetching || isLoading);
+  const padConfig = getInputPaddingConfig(size);
+  const resolvedIconSize = iconSize ?? padConfig.iconSize;
 
   // Stores
   const colorPalette = useThemeStore((s) => s.theme.colorPalette);
@@ -241,9 +244,9 @@ export default function SelectInput(props: SelectProps) {
         </HStack>
 
         <HStack
-          gap={3}
+          gap={2}
           position={"absolute"}
-          right={3}
+          right={padConfig.space}
           top={"50%"}
           transform={"translateY(-50%)"}
           align={"center"}
@@ -254,10 +257,9 @@ export default function SelectInput(props: SelectProps) {
             <AppIcon
               icon={XCircleIcon}
               weight={"fill"}
-              size={"md"}
+              size={resolvedIconSize}
               cursor={"pointer"}
               color={props?.color ?? "fg.muted"}
-              mr={"-2px"}
               _hover={{ color: "fg" }}
               onPointerDown={(e) => {
                 e.preventDefault();
@@ -268,9 +270,8 @@ export default function SelectInput(props: SelectProps) {
           ) : (
             <AppIcon
               icon={CaretDownIcon}
-              size={iconSize}
+              size={resolvedIconSize}
               color={props?.color ?? "fg"}
-              mr={"-2px"}
             />
           )}
         </HStack>
@@ -336,17 +337,8 @@ export default function SelectInput(props: SelectProps) {
             <FloatingLabel
               label={floatingLabel}
               optional={isOptional}
-              left={
-                size === "xs"
-                  ? "8px"
-                  : size === "sm"
-                    ? "10px"
-                    : size === "lg"
-                      ? "16px"
-                      : size === "xl"
-                        ? "18px"
-                        : "12px"
-              }
+              left={padConfig.px}
+              right={`${padConfig.endPaddingPx}px`}
             />
           )}
           <ChakraSelect.Control rounded={radii.component} _hover={_hover}>
@@ -354,18 +346,8 @@ export default function SelectInput(props: SelectProps) {
               rounded={radii.component}
               cursor={"pointer"}
               minW={0}
-              pl={
-                size === "xs"
-                  ? 2
-                  : size === "sm"
-                    ? 2.5
-                    : size === "lg"
-                      ? 4
-                      : size === "xl"
-                        ? 4.5
-                        : 3
-              }
-              pr={clearable && hasValue && !disabled ? "52px" : "36px"}
+              pl={padConfig.space}
+              pr={`${padConfig.endPaddingPx}px`}
               {...CLICKY_STYLE_PROPS}
               {...(restProps as ChakraSelect.TriggerProps)}
               onPointerDown={(e) => applyClickyScale(e.currentTarget)}
