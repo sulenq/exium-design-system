@@ -2656,7 +2656,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           !isStructureTool &&
           editableStructure &&
           selectedStructureId && (
-            <Box pointerEvents={"auto"}>
+            <Box pointerEvents={"auto"} maxH={"calc(100vh - 200px)"} overflowY={"auto"}>
               <FloorplanStructurePanel
                 selectedSegment={selectedSegment}
                 selectedOpening={selectedOpening}
