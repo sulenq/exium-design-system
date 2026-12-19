@@ -1,4 +1,5 @@
 import { createStandardObjectPalette } from "@/design-system/components/floorplan/models/objects/_object-helpers";
+import { getTintedFloorplan3DPalette } from "@/design-system/components/floorplan/utils/floorplan.color.utils";
 import type {
   DiningChairVariant,
   FloorplanObjectBuildProps,
@@ -11,9 +12,12 @@ export function buildChairObject(
   variant: DiningChairVariant = "dining",
 ): THREE.Group {
   const g = new THREE.Group();
-  const { darkMatte, neutralOccupied, whiteEnamel } =
-    createStandardObjectPalette(props.statusColor);
-  const seatMat = props.isDark ? neutralOccupied : whiteEnamel;
+  const { darkMatte } = createStandardObjectPalette(props.statusColor);
+  const structurePalette = getTintedFloorplan3DPalette(props.isDark);
+  const seatMat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(structurePalette.blockTop),
+    roughness: 0.72,
+  });
 
   if (variant === "stool") {
     const seat = new THREE.Mesh(

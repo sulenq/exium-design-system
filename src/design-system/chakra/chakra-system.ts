@@ -356,17 +356,17 @@ export const chakraConfig = defineConfig({
         },
 
         maroon: {
-          50: { value: "#ffebea" },
-          100: { value: "#ffcaca" },
-          200: { value: "#ffa3a6" },
-          300: { value: "#f77880" },
-          400: { value: "#e85362" },
-          500: { value: "#d22d48" },
-          600: { value: "#b81d3b" },
-          700: { value: "#9a1c32" },
-          800: { value: "#771d29" },
-          900: { value: "#581d22" },
-          950: { value: "#40171a" },
+          50: { value: "#f9e6ea" },
+          100: { value: "#efc2cc" },
+          200: { value: "#de8ea0" },
+          300: { value: "#c2536e" },
+          400: { value: "#a12644" },
+          500: { value: "#800020" },
+          600: { value: "#6b001b" },
+          700: { value: "#550016" },
+          800: { value: "#400011" },
+          900: { value: "#2b000b" },
+          950: { value: "#1a0007" },
         },
 
         red: {
@@ -1040,49 +1040,49 @@ export const chakraConfig = defineConfig({
           contrast: {
             value: {
               base: "{colors.grey.50}",
-              _dark: "{colors.neutral.100}",
+              _dark: "{colors.grey.50}",
             },
           },
           fg: {
             value: {
               base: "{colors.grey.600}",
-              _dark: "{colors.neutral.200}",
+              _dark: "{colors.grey.200}",
             },
           },
           subtle: {
             value: {
               base: "{colors.grey.50}",
-              _dark: "{colors.neutral.950}",
+              _dark: "{colors.grey.950}",
             },
           },
           muted: {
             value: {
               base: "{colors.grey.100}",
-              _dark: "{colors.neutral.900}",
+              _dark: "{colors.grey.900}",
             },
           },
           emphasized: {
             value: {
               base: "{colors.grey.200}",
-              _dark: "{colors.neutral.800}",
+              _dark: "{colors.grey.800}",
             },
           },
           solid: {
             value: {
               base: "{colors.grey.500}",
-              _dark: "{colors.neutral.700}",
+              _dark: "{colors.grey.600}",
             },
           },
           focusRing: {
             value: {
               base: "{colors.grey.500}",
-              _dark: "{colors.neutral.700}",
+              _dark: "{colors.grey.700}",
             },
           },
           border: {
             value: {
               base: "{colors.grey.200}",
-              _dark: "{colors.neutral.800}",
+              _dark: "{colors.grey.800}",
             },
           },
         },
@@ -1091,7 +1091,7 @@ export const chakraConfig = defineConfig({
           contrast: {
             value: {
               base: "{colors.cream.50}",
-              _dark: "{colors.cream.100}",
+              _dark: "{colors.cream.50}",
             },
           },
           fg: {
