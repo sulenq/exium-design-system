@@ -6,8 +6,8 @@ import {
 } from "@/design-system/components/floorplan/utils/floorplan.color.utils";
 import * as THREE from "three";
 
-export const NEUTRAL_OCCUPIED_HEX = "#94A3B8";
-export const NEUTRAL_OCCUPIED_COLOR = 0x94a3b8;
+export const NEUTRAL_OCCUPIED_HEX = "#A3A3A3";
+export const NEUTRAL_OCCUPIED_COLOR = 0xa3a3a3;
 
 export function getThemePrimaryHex(): string {
   return getChakraPaletteHex("600");
