@@ -615,6 +615,14 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       return;
     }
     if (isMiddle) e.preventDefault();
+    if (isStructureTool && e.button === 0) {
+      const raw = clientToWorld(e.clientX, e.clientY);
+      setHoverPt(
+        activeTool === "door" || activeTool === "window"
+          ? raw
+          : snapStructurePoint(raw.x, raw.z),
+      );
+    }
     panDragRef.current = {
       startClientX: e.clientX,
       startClientY: e.clientY,

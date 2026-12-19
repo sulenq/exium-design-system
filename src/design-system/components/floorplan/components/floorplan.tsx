@@ -193,7 +193,13 @@ const FloorplanContent = (props: { height: string | number }) => {
             floorplanContext.selectedObject &&
             !floorplanContext.activePlacementType &&
             !floorplanContext.isMoveBuildingMode && (
-              <Box pos={"absolute"} top={3} right={3} zIndex={15}>
+              <Box
+                pos={"absolute"}
+                top={3}
+                right={3}
+                maxH={"calc(100% - 24px)"}
+                zIndex={15}
+              >
                 <FloorplanObjectPanel
                   object={floorplanContext.selectedObject}
                   template={floorplanContext.selectedTemplate}

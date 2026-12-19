@@ -90,6 +90,8 @@ export const FloorplanStructurePanel = (
     <VStack
       layerStyle={"glass"}
       maxW={"200px"}
+      maxH={"full"}
+      overflowY={"auto"}
       rounded={radii.container}
       pointerEvents={"auto"}
     >
