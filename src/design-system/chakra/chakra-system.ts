@@ -2282,7 +2282,7 @@ export const chakraConfig = defineConfig({
           solid: {
             value: {
               base: "{colors.discord.500}",
-              _dark: "{colors.discord.500}",
+              _dark: "{colors.discord.400}",
             },
           },
           focusRing: {
