@@ -8,6 +8,7 @@ import {
   getFloatingPlaceholder,
 } from "@/design-system/styles/floating-label.css";
 import { FloatingLabel } from "@/design-system/components/input/floating-label/floating-label";
+import { getInputPaddingConfig } from "@/design-system/components/input/utils/input-padding.utils";
 import type {
   NumberInputProps,
   SteppedNumberInputProps,
@@ -279,15 +280,17 @@ export const NumberInput = (props: NumberInputProps) => {
   );
 
   if (isFloatingVariant && floatingLabel) {
-    const sizePad =
-      restProps.size === "xs"
-        ? "8px"
-        : restProps.size === "sm"
-          ? "10px"
-          : "12px";
+    const padConfig = getInputPaddingConfig(
+      typeof size === "string" ? size : undefined,
+    );
     const labelLeft = startElement
       ? `${(startElementWidth || 20) + 20}px`
-      : sizePad;
+      : padConfig.px;
+    const labelRight = endElement
+      ? `${(endElementWidth || 0) + (stepper ? stepperConfig.peExtra : padConfig.padX)}px`
+      : stepper
+        ? `${stepperConfig.peExtra}px`
+        : padConfig.px;
 
     return (
       <Box
@@ -307,6 +310,7 @@ export const NumberInput = (props: NumberInputProps) => {
           label={floatingLabel}
           optional={isOptional}
           left={labelLeft}
+          right={labelRight}
         />
 
         {numberInputCore}

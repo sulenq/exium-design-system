@@ -76,7 +76,6 @@ export const FloorplanPalette = () => {
     <VStack
       w={"full"}
       h={"full"}
-      bg={"bg.body"}
       border={"1px solid"}
       borderColor={"border.subtle"}
       rounded={radii.container}

@@ -10,6 +10,7 @@ import type { AppIconProps } from "@/design-system/components/icon/app-icon/app-
 import { useFieldContextValue } from "@/design-system/components/input/context/field.context";
 import { Field } from "@/design-system/components/input/field/field";
 import { FloatingLabel } from "@/design-system/components/input/floating-label/floating-label";
+import { getInputPaddingConfig } from "@/design-system/components/input/utils/input-padding.utils";
 import type {
   FocusSelectInputProps,
   FocusSelectOption,
@@ -63,7 +64,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
     onValueChange,
     disabled = false,
     clearable = true,
-    iconSize = "md",
+    iconSize,
     isFetching = false,
     isLoading = false,
     isError = false,
@@ -89,6 +90,10 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
   const isFetchingLoading = Boolean(
     isFetching || isLoading || restProps.loading,
   );
+  const padConfig = getInputPaddingConfig(
+    typeof size === "string" ? size : undefined,
+  );
+  const resolvedIconSize = iconSize ?? padConfig.iconSize;
 
   // States (Uncontrolled & Controlled support)
   const [internalValue, setInternalValue] = useState<string>(defaultValue);
@@ -250,8 +255,8 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
         }
         pt={isFloatingField && floatingLabel ? "20px" : undefined}
         pb={isFloatingField && floatingLabel ? "6px" : undefined}
-        px={3}
-        pr={clearable && resolvedValue && !disabled ? "52px" : "36px"}
+        pl={padConfig.space}
+        pr={`${padConfig.endPaddingPx}px`}
         rounded={radii.component}
         border={variant === "outline" ? "1px solid" : undefined}
         borderColor={variant === "outline" ? "border" : undefined}
@@ -283,17 +288,8 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
           <FloatingLabel
             label={floatingLabel}
             optional={isOptional}
-            left={
-              size === "xs"
-                ? "8px"
-                : size === "sm"
-                  ? "10px"
-                  : size === "lg"
-                    ? "16px"
-                    : size === "xl"
-                      ? "18px"
-                      : "12px"
-            }
+            left={padConfig.px}
+            right={`${padConfig.endPaddingPx}px`}
           />
         )}
 
@@ -310,7 +306,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
               {renderStartElement(
                 selectedOption?.startElement,
                 selectedOption?.icon,
-                iconSize,
+                resolvedIconSize,
               )}
 
               <P
@@ -340,9 +336,9 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
         </HStack>
 
         <HStack
-          gap={3}
+          gap={2}
           position={"absolute"}
-          right={3}
+          right={padConfig.space}
           top={"50%"}
           transform={"translateY(-50%)"}
           align={"center"}
@@ -355,10 +351,9 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
             <AppIcon
               icon={XCircleIcon}
               weight={"fill"}
-              size={"md"}
+              size={resolvedIconSize}
               cursor={"pointer"}
               color={props?.color ?? "fg.muted"}
-              mr={"-2px"}
               _hover={{ color: "fg" }}
               onPointerDown={(e) => {
                 e.preventDefault();
@@ -369,9 +364,8 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
           ) : (
             <AppIcon
               icon={CaretUpDownIcon}
-              size={iconSize}
+              size={resolvedIconSize}
               color={props?.color ?? "fg"}
-              mr={"-2px"}
             />
           )}
         </HStack>

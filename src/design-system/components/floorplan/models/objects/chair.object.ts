@@ -11,7 +11,7 @@ export function buildChairObject(
   variant: DiningChairVariant = "dining",
 ): THREE.Group {
   const g = new THREE.Group();
-  const { darkMatte, themePrimary: seatMat } = createStandardObjectPalette(
+  const { darkMatte, neutralOccupied: seatMat } = createStandardObjectPalette(
     props.statusColor,
   );
 
