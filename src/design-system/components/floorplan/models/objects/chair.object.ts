@@ -11,9 +11,9 @@ export function buildChairObject(
   variant: DiningChairVariant = "dining",
 ): THREE.Group {
   const g = new THREE.Group();
-  const { darkMatte, neutralOccupied: seatMat } = createStandardObjectPalette(
-    props.statusColor,
-  );
+  const { darkMatte, neutralOccupied, whiteEnamel } =
+    createStandardObjectPalette(props.statusColor);
+  const seatMat = props.isDark ? neutralOccupied : whiteEnamel;
 
   if (variant === "stool") {
     const seat = new THREE.Mesh(
