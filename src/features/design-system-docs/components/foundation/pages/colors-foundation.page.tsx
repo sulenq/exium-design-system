@@ -2,7 +2,10 @@
 
 import { Box } from "@/design-system/components/layout/box/box";
 import { Center } from "@/design-system/components/layout/center/center";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { toast } from "@/design-system/components/toast";
 import { P } from "@/design-system/components/typography/p/p";
 import { COLOR_PALETTES_LIST } from "@/design-system/constants/colors";
@@ -45,22 +48,15 @@ export const ColorsFoundationPage = () => {
     <VStack gap={6} w={"full"}>
       <FoundationHeader
         title={"Colors & Palettes"}
-        description={"Authentic color palettes supported by Exium Design System with light and dark mode scales."}
+        description={
+          "Authentic color palettes supported by Exium Design System with light and dark mode scales."
+        }
       />
 
-      <VStack gap={4} w={"full"}>
+      <VStack gap={6} w={"full"}>
         {COLOR_PALETTES_LIST.map((item) => {
           return (
-            <VStack
-              key={item.palette}
-              gap={3}
-              p={4}
-              rounded={"lg"}
-              border={"1px solid"}
-              borderColor={"border.subtle"}
-              bg={"bg.body"}
-              w={"full"}
-            >
+            <VStack key={item.palette} gap={3} w={"full"}>
               <HStack
                 justify={"space-between"}
                 align={"center"}
