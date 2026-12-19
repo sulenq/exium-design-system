@@ -53,6 +53,10 @@ export const ColorsFoundationPage = () => {
         }
       />
 
+      <Box w={"200px"} h={"100px"} bg={"maroon.subtle"} />
+
+      <Box w={"200px"} h={"100px"} bg={"maroon.solid"} opacity={0.5} />
+
       <VStack gap={6} w={"full"}>
         {COLOR_PALETTES_LIST.map((item) => {
           return (
