@@ -198,7 +198,7 @@ export const chakraConfig = defineConfig({
         },
         canvasDark: {
           value:
-            "color-mix(in oklch, #141414, var(--theme-primary-hex, #808080) 1.5%)",
+            "color-mix(in oklch, #141414, var(--theme-primary-hex, #808080) 1%)",
         },
 
         canvasLightAlpha: { value: "rgba(232, 232, 232, 0.45)" },
@@ -210,7 +210,7 @@ export const chakraConfig = defineConfig({
         },
         bodyDark: {
           value:
-            "color-mix(in oklch, #1b1b1b, var(--theme-primary-hex, #808080) 1.5%)",
+            "color-mix(in oklch, #1b1b1b, var(--theme-primary-hex, #808080) 1%)",
         },
 
         bodyLightAlpha: { value: "rgba(247, 247, 247, 0.75)" },
