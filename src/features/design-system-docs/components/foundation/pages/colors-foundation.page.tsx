@@ -71,13 +71,16 @@ export const ColorsFoundationPage = () => {
                     border={"1px solid"}
                     borderColor={"border.subtle"}
                   />
+
                   <P fontWeight={"semibold"} fontSize={"sm"}>
                     {item.label}
                   </P>
+
                   <P fontSize={"xs"} color={"fg.muted"}>
                     ({item.palette})
                   </P>
                 </HStack>
+
                 <P fontSize={"xs"} color={"fg.muted"} fontFamily={"mono"}>
                   {item.primaryHex}
                 </P>
@@ -93,6 +96,7 @@ export const ColorsFoundationPage = () => {
                 {COLOR_STEPS.map((step) => {
                   const token = `colors.${item.palette}.${step}`;
                   const isCopied = copiedToken === token;
+
                   return (
                     <Box
                       key={step}
