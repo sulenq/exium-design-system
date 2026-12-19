@@ -9,9 +9,7 @@ export type InputPaddingConfig = {
   padX: number;
   /** CSS pixel string for horizontal padding (e.g. "8px", "12px"). */
   px: string;
-  /** Adaptive icon size token matching the input size. */
-  iconSize: "xs" | "sm" | "md" | "lg";
-  /** Adaptive right padding in px when a single trailing icon/addon is shown. */
+  /** Adaptive right padding in px when a trailing icon/addon is shown. */
   endPaddingPx: number;
 };
 

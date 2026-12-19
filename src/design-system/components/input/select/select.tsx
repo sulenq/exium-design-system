@@ -54,7 +54,7 @@ export default function SelectInput(props: SelectProps) {
     placeholder = "",
     clearable = true,
     size = "md",
-    iconSize,
+    iconSize = "md",
     portalled = true,
     portalRef,
     suffixLabel,
@@ -78,7 +78,6 @@ export default function SelectInput(props: SelectProps) {
   const options = optionsProp ?? EMPTY_OPTIONS;
   const isFetchingLoading = Boolean(isFetching || isLoading);
   const padConfig = getInputPaddingConfig(size);
-  const resolvedIconSize = iconSize ?? padConfig.iconSize;
 
   // Stores
   const colorPalette = useThemeStore((s) => s.theme.colorPalette);
@@ -257,7 +256,7 @@ export default function SelectInput(props: SelectProps) {
             <AppIcon
               icon={XCircleIcon}
               weight={"fill"}
-              size={resolvedIconSize}
+              size={"md"}
               cursor={"pointer"}
               color={props?.color ?? "fg.muted"}
               _hover={{ color: "fg" }}
@@ -270,7 +269,7 @@ export default function SelectInput(props: SelectProps) {
           ) : (
             <AppIcon
               icon={CaretDownIcon}
-              size={resolvedIconSize}
+              size={iconSize}
               color={props?.color ?? "fg"}
             />
           )}
