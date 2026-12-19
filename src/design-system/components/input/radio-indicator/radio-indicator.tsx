@@ -18,9 +18,7 @@ export const RadioIndicator = forwardRef<HTMLDivElement, RadioIndicatorProps>(
         ref={ref}
         size={size}
         borderWidth={checked ? "5px" : "1.5px"}
-        borderColor={
-          checked ? `${colorPalette}.solid` : "border.emphasized"
-        }
+        borderColor={checked ? `${colorPalette}.solid` : "border.emphasized"}
         bg={"bg.body"}
         transition={"all 0.15s ease-in-out"}
         flexShrink={0}
