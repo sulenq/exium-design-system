@@ -10,11 +10,11 @@ export const NEUTRAL_OCCUPIED_HEX = "#A3A3A3";
 export const NEUTRAL_OCCUPIED_COLOR = 0xa3a3a3;
 
 export function getThemePrimaryHex(): string {
-  return getChakraPaletteHex("600");
+  return getChakraPaletteHex("solid");
 }
 
 export function getThemePrimaryColor(): number {
-  return new THREE.Color(getChakraPaletteHex("600")).getHex();
+  return new THREE.Color(getChakraPaletteHex("solid")).getHex();
 }
 
 export function createStandardObjectPalette(statusColor: number) {

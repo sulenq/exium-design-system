@@ -115,11 +115,8 @@ export function buildDiningTableObject(
   props: FloorplanObjectBuildProps,
 ): THREE.Group {
   const g = new THREE.Group();
-  const {
-    darkMatte,
-    themePrimary,
-    neutralOccupied,
-  } = createStandardObjectPalette(props.statusColor);
+  const { darkMatte, themePrimary, neutralOccupied } =
+    createStandardObjectPalette(props.statusColor);
   const wood = props.occupied ? neutralOccupied : themePrimary;
   const {
     shape,
