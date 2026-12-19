@@ -35,7 +35,9 @@ export const DonutChart = (props: PieChartProps) => {
           {showTooltip && (
             <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
           )}
+
           {showLegend && <Legend content={<Chart.Legend />} />}
+
           <Pie
             isAnimationActive={false}
             data={chart.data}
