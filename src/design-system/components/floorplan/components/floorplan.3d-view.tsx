@@ -444,7 +444,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     renderer.setPixelRatio(
       isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2),
     );
-    renderer.shadowMap.enabled = !isSoftwareGl;
+    renderer.shadowMap.enabled = false;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     const width = Math.max(container.clientWidth, 320);
@@ -466,7 +466,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
 
     const keyLight = new THREE.DirectionalLight(0xffffff, 1.65);
     keyLight.position.set(22, 34, 18);
-    keyLight.castShadow = !isSoftwareGl;
+    keyLight.castShadow = false;
     keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.camera.left = -24;
     keyLight.shadow.camera.right = 24;
