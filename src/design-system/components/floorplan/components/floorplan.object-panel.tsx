@@ -79,6 +79,8 @@ export const FloorplanObjectPanel = (props: FloorplanObjectPanelProps) => {
     <VStack
       layerStyle={"glass"}
       maxW={"200px"}
+      maxH={"full"}
+      overflowY={"auto"}
       rounded={radii.container}
       pointerEvents={"auto"}
     >
