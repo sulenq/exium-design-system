@@ -1567,7 +1567,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                     .map(floorPolygonToSvgPath)
                     .join(" ")}
                   fillRule={"nonzero"}
-                  fill={floor.floorColor || "var(--chakra-colors-gray-400)"}
+                  fill={floor.floorColor || STRUCTURE_2D_COLORS.floorFill}
                   stroke={"none"}
                 />
               </g>
@@ -1914,8 +1914,8 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                         : isGlassWall
                           ? STRUCTURE_2D_COLORS.glassWall
                           : isFence
-                            ? "var(--chakra-colors-fg-subtle)"
-                            : "var(--chakra-colors-fg-muted)"
+                            ? STRUCTURE_2D_COLORS.fence
+                            : STRUCTURE_2D_COLORS.wall
                     }
                     strokeWidth={isFence ? 0.14 : 0.24}
                     strokeDasharray={isFence ? "0.28 0.2" : undefined}
