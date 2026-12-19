@@ -1070,7 +1070,7 @@ export const chakraConfig = defineConfig({
           solid: {
             value: {
               base: "{colors.grey.500}",
-              _dark: "{colors.grey.600}",
+              _dark: "{colors.grey.500}",
             },
           },
           focusRing: {
@@ -1676,7 +1676,7 @@ export const chakraConfig = defineConfig({
           solid: {
             value: {
               base: "{colors.lime.500}",
-              _dark: "{colors.lime.600}",
+              _dark: "{colors.lime.500}",
             },
           },
           focusRing: {
@@ -1727,7 +1727,7 @@ export const chakraConfig = defineConfig({
           solid: {
             value: {
               base: "{colors.olive.500}",
-              _dark: "{colors.olive.600}",
+              _dark: "{colors.olive.500}",
             },
           },
           focusRing: {
@@ -2183,7 +2183,7 @@ export const chakraConfig = defineConfig({
           solid: {
             value: {
               base: "{colors.sapphire.500}",
-              _dark: "{colors.sapphire.600}",
+              _dark: "{colors.sapphire.500}",
             },
           },
           focusRing: {
@@ -2384,7 +2384,7 @@ export const chakraConfig = defineConfig({
           solid: {
             value: {
               base: "{colors.lavender.500}",
-              _dark: "{colors.lavender.600}",
+              _dark: "{colors.lavender.500}",
             },
           },
           focusRing: {
@@ -2435,7 +2435,7 @@ export const chakraConfig = defineConfig({
           solid: {
             value: {
               base: "{colors.purple.500}",
-              _dark: "{colors.purple.600}",
+              _dark: "{colors.purple.500}",
             },
           },
           focusRing: {
@@ -2486,7 +2486,7 @@ export const chakraConfig = defineConfig({
           solid: {
             value: {
               base: "{colors.bubblegumPink.500}",
-              _dark: "{colors.bubblegumPink.600}",
+              _dark: "{colors.bubblegumPink.500}",
             },
           },
           focusRing: {
@@ -2537,7 +2537,7 @@ export const chakraConfig = defineConfig({
           solid: {
             value: {
               base: "{colors.pink.500}",
-              _dark: "{colors.pink.600}",
+              _dark: "{colors.pink.500}",
             },
           },
           focusRing: {
