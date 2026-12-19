@@ -79,11 +79,11 @@ import {
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
 import { P } from "@/design-system/components/typography/p/p";
-import { tintNeutralHex } from "@/design-system/components/floorplan/utils/floorplan.color.utils";
 import {
-  NEUTRAL_OCCUPIED_HEX,
-  getThemePrimaryHex,
-} from "@/design-system/components/floorplan/models/objects/_object-helpers";
+  resolveObjectLegendColor,
+  tintNeutralHex,
+} from "@/design-system/components/floorplan/utils/floorplan.color.utils";
+import { NEUTRAL_OCCUPIED_HEX } from "@/design-system/components/floorplan/models/objects/_object-helpers";
 import { useColorMode } from "@/design-system/hooks/use-color-mode";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
@@ -564,15 +564,19 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   };
 
   const getObjectColor = (obj: PlacedFloorplanObject) => {
-    if (obj.type === "dining-table") {
-      return obj.occupied
-        ? tintNeutralHex(NEUTRAL_OCCUPIED_HEX)
-        : colorPalette && getThemePrimaryHex();
+    if (obj.type === "dining-table" && obj.occupied) {
+      return tintNeutralHex(NEUTRAL_OCCUPIED_HEX);
     }
     if (obj.status && obj.status !== "normal") {
       return STATUS_COLORS_HEX[obj.status];
     }
-    return templateMap.get(obj.type)?.color ?? "#3B82F6";
+    return colorPalette !== undefined
+      ? resolveObjectLegendColor(
+          obj.type,
+          templateMap.get(obj.type)?.color,
+          "#3B82F6",
+        )
+      : (templateMap.get(obj.type)?.color ?? "#3B82F6");
   };
 
   // Handlers
@@ -2656,7 +2660,11 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
           !isStructureTool &&
           editableStructure &&
           selectedStructureId && (
-            <Box pointerEvents={"auto"} maxH={"calc(100vh - 200px)"} overflowY={"auto"}>
+            <Box
+              pointerEvents={"auto"}
+              maxH={"calc(100vh - 200px)"}
+              overflowY={"auto"}
+            >
               <FloorplanStructurePanel
                 selectedSegment={selectedSegment}
                 selectedOpening={selectedOpening}

@@ -97,7 +97,10 @@ export function buildChairObject(
   const seat = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.07, 0.44), seatMat);
   seat.position.y = 0.46;
 
-  const back = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.48, 0.065), seatMat);
+  const back = new THREE.Mesh(
+    new THREE.BoxGeometry(0.44, 0.48, 0.065),
+    seatMat,
+  );
   back.position.set(0, 0.73, -0.19);
 
   const legGeometry = new THREE.CylinderGeometry(0.018, 0.022, 0.44, 10);

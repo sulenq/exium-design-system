@@ -175,3 +175,18 @@ export function getFloorplanSceneBgHex(isDark: boolean): string {
     isDark ? FLOORPLAN_THEME_TINT_RATIO : FLOORPLAN_THEME_TINT_RATIO_LIGHT,
   );
 }
+
+/**
+ * Single source of truth for object marker/legend color across palette,
+ * 2D view, 2D legend, and print sheet.
+ */
+export function resolveObjectLegendColor(
+  type: string,
+  templateColor?: string,
+  fallback = "#475569",
+): string {
+  if (type === "dining-table") {
+    return getChakraPaletteHex("solid");
+  }
+  return templateColor ?? fallback;
+}

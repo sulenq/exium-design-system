@@ -12,6 +12,7 @@ import type {
   ObjectLegendShape,
   StructureLegendSpec,
 } from "@/design-system/components/floorplan/types/floorplan.type";
+import { resolveObjectLegendColor } from "@/design-system/components/floorplan/utils/floorplan.color.utils";
 import { STRUCTURE_2D_COLORS } from "@/design-system/components/floorplan/constants/floorplan.structure-colors.constants";
 import { FLOORPLAN_STRUCTURES } from "@/design-system/components/floorplan/constants/floorplan.structures.constants";
 import { useThemeStore } from "@/design-system/stores/theme-store";
@@ -84,6 +85,7 @@ export const FloorplanLegend = (props: FloorplanLegendProps) => {
 
   // Stores
   const radii = useThemeStore((s) => s.theme.radii);
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
   // States
   const [collapsed, setCollapsed] = useState(true);
@@ -128,6 +130,10 @@ export const FloorplanLegend = (props: FloorplanLegendProps) => {
           <VStack gap={1}>
             {visibleCatalog.map((tpl) => {
               const isHidden = Boolean(hiddenTypes[tpl.type]);
+              const markerColor =
+                colorPalette !== undefined
+                  ? resolveObjectLegendColor(tpl.type, tpl.color)
+                  : (tpl.color ?? "#475569");
               return (
                 <HStack
                   key={tpl.type}
@@ -139,7 +145,7 @@ export const FloorplanLegend = (props: FloorplanLegendProps) => {
                 >
                   <LegendShapeMark
                     shape={tpl.shape}
-                    color={tpl.color ?? "#475569"}
+                    color={markerColor}
                     size={12}
                   />
                   <P fontSize={"xs"} lineClamp={1} noTooltip={true}>

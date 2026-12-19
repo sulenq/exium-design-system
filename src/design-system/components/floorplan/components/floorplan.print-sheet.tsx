@@ -18,6 +18,7 @@ import {
   floorPolygonToSvgPath,
   getEffectiveFloorPolygons,
 } from "@/design-system/components/floorplan/utils/floorplan.polygon.utils";
+import { resolveObjectLegendColor } from "@/design-system/components/floorplan/utils/floorplan.color.utils";
 import { STRUCTURE_2D_COLORS } from "@/design-system/components/floorplan/constants/floorplan.structure-colors.constants";
 import {
   DEFAULT_DOOR_WIDTH,
@@ -416,7 +417,11 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                     const color =
                       obj.status && obj.status !== "normal"
                         ? STATUS_COLORS_HEX[obj.status]
-                        : (tpl?.color ?? "#3B82F6");
+                        : resolveObjectLegendColor(
+                            obj.type,
+                            tpl?.color,
+                            "#3B82F6",
+                          );
                     const r = 0.4;
                     const shape = tpl?.shape ?? "circle";
                     return (
@@ -585,7 +590,7 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                       <HStack key={tpl.type} gap={1} align={"center"} minW={0}>
                         <LegendShapeMark
                           shape={tpl.shape}
-                          color={tpl.color ?? "#475569"}
+                          color={resolveObjectLegendColor(tpl.type, tpl.color)}
                           size={9}
                         />
                         <P
