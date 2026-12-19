@@ -8,7 +8,7 @@ export const COLOR_PALETTES_LIST = [
   { palette: "caramel", label: "Caramel", primaryHex: "#D68529" },
   { palette: "brown", label: "Brown", primaryHex: "#A86C57" },
 
-  { palette: "maroon", label: "Maroon", primaryHex: "#D22D48" },
+  { palette: "maroon", label: "Maroon", primaryHex: "#800020" },
   { palette: "red", label: "Red", primaryHex: "#EB1414" },
   { palette: "salmon", label: "Salmon", primaryHex: "#ED3612" },
 
