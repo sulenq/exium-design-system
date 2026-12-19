@@ -636,17 +636,17 @@ export const chakraConfig = defineConfig({
         },
 
         powderLavender: {
-          50: { value: "#edefff" },
-          100: { value: "#c9cfff" },
-          200: { value: "#a3abfc" },
-          300: { value: "#7f84ee" },
-          400: { value: "#6161db" },
-          500: { value: "#483dc2" },
-          600: { value: "#3f34af" },
-          700: { value: "#373095" },
-          800: { value: "#2e2c76" },
-          900: { value: "#272859" },
-          950: { value: "#202245" },
+          50: { value: "#f5f2ff" },
+          100: { value: "#e8e2ff" },
+          200: { value: "#d3c7ff" },
+          300: { value: "#baa8ff" },
+          400: { value: "#a28ef8" },
+          500: { value: "#8b74ec" },
+          600: { value: "#745bd8" },
+          700: { value: "#5f47be" },
+          800: { value: "#4b3898" },
+          900: { value: "#382b72" },
+          950: { value: "#251c4e" },
         },
 
         lavender: {

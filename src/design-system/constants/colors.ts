@@ -35,7 +35,7 @@ export const COLOR_PALETTES_LIST = [
   {
     palette: "powderLavender",
     label: "Powder Lavender",
-    primaryHex: "#483DC2",
+    primaryHex: "#8B74EC",
   },
   { palette: "lavender", label: "Lavender", primaryHex: "#530FF0" },
   { palette: "purple", label: "Purple", primaryHex: "#9F20DF" },
