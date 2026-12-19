@@ -158,8 +158,7 @@ export function getTintedFloorplan3DPalette(isDark: boolean) {
     wallTop: tint(base.wallTop),
     wallBody: tint(base.wallBody),
     openingFrame: tint(base.openingFrame),
-    // Specific semantic color — intentionally untinted
-    windowGlass: base.windowGlass,
+    windowGlass: tintNeutralHex(base.windowGlass, 0.28, themeHex),
     stairwellHole: tint(base.stairwellHole),
     floor: tint(base.floor),
     stairFace: tint(base.stairFace),
