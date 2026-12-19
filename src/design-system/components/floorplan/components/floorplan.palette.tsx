@@ -19,6 +19,7 @@ import {
 } from "@/design-system/components/layout/flex-box/flex-box";
 import { VScrollContainer } from "@/design-system/components/layout/scroll-container/scroll-container";
 import { P } from "@/design-system/components/typography/p/p";
+import { resolveObjectLegendColor } from "@/design-system/components/floorplan/utils/floorplan.color.utils";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
 import { isEmptyArray } from "@/shared/utils/data/array";
@@ -46,6 +47,7 @@ export const FloorplanPalette = () => {
 
   // Stores
   const radii = useThemeStore((s) => s.theme.radii);
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
   // States
   const [query, setQuery] = useState("");
@@ -189,7 +191,11 @@ export const FloorplanPalette = () => {
                         >
                           <LegendShapeMark
                             shape={tpl.shape}
-                            color={tpl.color ?? "#475569"}
+                            color={
+                              colorPalette !== undefined
+                                ? resolveObjectLegendColor(tpl.type, tpl.color)
+                                : (tpl.color ?? "#475569")
+                            }
                             size={11}
                           />
 
