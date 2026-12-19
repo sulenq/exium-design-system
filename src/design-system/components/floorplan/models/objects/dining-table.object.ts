@@ -138,7 +138,6 @@ export function buildDiningTableObject(
     );
     top.scale.set(rx, 1, rz);
     top.position.y = 0.72;
-    top.castShadow = true;
     top.receiveShadow = true;
 
     const stem = new THREE.Mesh(
@@ -162,7 +161,6 @@ export function buildDiningTableObject(
       wood,
     );
     top.position.y = 0.72;
-    top.castShadow = true;
     top.receiveShadow = true;
     g.add(top);
   } else {
@@ -172,7 +170,6 @@ export function buildDiningTableObject(
       wood,
     );
     top.position.y = 0.72;
-    top.castShadow = true;
     top.receiveShadow = true;
 
     const legX = Math.max(0.14, width / 2 - 0.11);

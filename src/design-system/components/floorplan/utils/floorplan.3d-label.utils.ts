@@ -1,6 +1,6 @@
 // src/design-system/components/floorplan/utils/floorplan-3d-label.utils.ts
 
-import { FLOORPLAN_3D_COLORS } from "@/design-system/components/floorplan/constants/floorplan.structure-colors.constants";
+import { getTintedFloorplan3DPalette } from "@/design-system/components/floorplan/utils/floorplan.color.utils";
 import type { FloorRoomLabel2D } from "@/design-system/components/floorplan/types/floorplan.type";
 import * as THREE from "three";
 
@@ -33,7 +33,7 @@ export function buildLabelSprite(
   opts?: { opacity?: number; yOffset?: number },
 ): THREE.Sprite {
   const text = label.text.trim() || "Area";
-  const palette = isDark ? FLOORPLAN_3D_COLORS.dark : FLOORPLAN_3D_COLORS.light;
+  const palette = getTintedFloorplan3DPalette(isDark);
 
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");

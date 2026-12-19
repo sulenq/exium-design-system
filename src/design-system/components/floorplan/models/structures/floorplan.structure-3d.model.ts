@@ -14,7 +14,10 @@ import {
   STANDARD_WINDOW_SILL_HEIGHT,
   WALL_PLINTH_HEIGHT,
 } from "@/design-system/components/floorplan/constants/floorplan.constants";
-import { FLOORPLAN_3D_COLORS } from "@/design-system/components/floorplan/constants/floorplan.structure-colors.constants";
+import {
+  getTintedFloorplan3DPalette,
+  tintNeutralHex,
+} from "@/design-system/components/floorplan/utils/floorplan.color.utils";
 import type {
   FloorDecorativeBlock2D,
   FloorPlanData,
@@ -50,10 +53,10 @@ function getArchitecturalFloorTexture(
     canvas.height = size;
     const ctx = canvas.getContext("2d");
     if (ctx) {
-      ctx.fillStyle = "#f1f5f9";
+      ctx.fillStyle = "#f4f4f4";
       ctx.fillRect(0, 0, size, size);
 
-      ctx.strokeStyle = "rgba(51, 65, 85, 0.42)";
+      ctx.strokeStyle = "rgba(64, 64, 64, 0.36)";
       ctx.lineWidth = 2;
       const step = size / 4;
       for (let i = 0; i <= 4; i++) {
@@ -108,9 +111,7 @@ export function buildFloorStructureGroup(
 
   // 1. Lot raycast surface (invisible plane covering valid buildable lot)
   const slabThickness = 0.08;
-  const palette = opts.isDark
-    ? FLOORPLAN_3D_COLORS.dark
-    : FLOORPLAN_3D_COLORS.light;
+  const palette = getTintedFloorplan3DPalette(opts.isDark);
 
   const floorSurfaceMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(floor.width, floor.depth),
@@ -175,7 +176,9 @@ export function buildFloorStructureGroup(
     const gridLines = new THREE.LineSegments(
       gridGeo,
       new THREE.LineBasicMaterial({
-        color: opts.isDark ? 0x94a3b8 : 0x475569,
+        color: new THREE.Color(
+          tintNeutralHex(opts.isDark ? "#94a3b8" : "#475569"),
+        ),
         transparent: true,
         opacity: opts.isDark ? 0.35 : 0.32,
       }),
@@ -705,7 +708,7 @@ export function buildOpeningModelOnly(
   kind: "door" | "window",
   isDark: boolean,
 ): THREE.Group {
-  const palette = isDark ? FLOORPLAN_3D_COLORS.dark : FLOORPLAN_3D_COLORS.light;
+  const palette = getTintedFloorplan3DPalette(isDark);
   const frameMat = new THREE.MeshStandardMaterial({
     color: toThreeColor(palette.openingFrame),
     roughness: 0.45,
@@ -737,7 +740,7 @@ export function buildStairModelOnly(
   floorBaseY: number,
   isDark: boolean,
 ): THREE.Group {
-  const palette = isDark ? FLOORPLAN_3D_COLORS.dark : FLOORPLAN_3D_COLORS.light;
+  const palette = getTintedFloorplan3DPalette(isDark);
   const rampMat = new THREE.MeshStandardMaterial({
     color: toThreeColor(palette.wallBody),
     roughness: 0.72,
@@ -1192,7 +1195,7 @@ export function buildBlockModelOnly(
   block: FloorDecorativeBlock2D,
   isDark: boolean,
 ): THREE.Group {
-  const palette = isDark ? FLOORPLAN_3D_COLORS.dark : FLOORPLAN_3D_COLORS.light;
+  const palette = getTintedFloorplan3DPalette(isDark);
   const bodyMat = new THREE.MeshStandardMaterial({
     color: toThreeColor(palette.blockBody),
     roughness: 0.65,

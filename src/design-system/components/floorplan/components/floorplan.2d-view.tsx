@@ -79,6 +79,7 @@ import {
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
 import { P } from "@/design-system/components/typography/p/p";
+import { tintNeutralHex } from "@/design-system/components/floorplan/utils/floorplan.color.utils";
 import {
   NEUTRAL_OCCUPIED_HEX,
   getThemePrimaryHex,
@@ -565,7 +566,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
   const getObjectColor = (obj: PlacedFloorplanObject) => {
     if (obj.type === "dining-table") {
       return obj.occupied
-        ? NEUTRAL_OCCUPIED_HEX
+        ? tintNeutralHex(NEUTRAL_OCCUPIED_HEX)
         : colorPalette && getThemePrimaryHex();
     }
     if (obj.status && obj.status !== "normal") {

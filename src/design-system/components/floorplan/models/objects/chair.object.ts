@@ -21,7 +21,6 @@ export function buildChairObject(
       seatMat,
     );
     seat.position.y = 0.46;
-    seat.castShadow = true;
 
     const legGeo = new THREE.CylinderGeometry(0.016, 0.02, 0.44, 10);
     for (const [x, z] of [
@@ -52,14 +51,12 @@ export function buildChairObject(
       seatMat,
     );
     seat.position.y = 0.46;
-    seat.castShadow = true;
 
     const back = new THREE.Mesh(
       new THREE.BoxGeometry(0.5, 0.52, 0.075),
       seatMat,
     );
     back.position.set(0, 0.74, -0.205);
-    back.castShadow = true;
 
     // Armrest top bar (horizontal) + slanted front post (hollow middle, slopes forward at bottom)
     const armTopGeo = new THREE.BoxGeometry(0.06, 0.045, 0.34);
@@ -72,12 +69,10 @@ export function buildChairObject(
     for (const x of [-0.22, 0.22]) {
       const armTop = new THREE.Mesh(armTopGeo, seatMat);
       armTop.position.set(x, 0.65, -0.04);
-      armTop.castShadow = true;
 
       const post = new THREE.Mesh(armPostGeo, seatMat);
       post.position.set(x, 0.46 + dy / 2, 0.11 + dx / 2);
       post.rotation.x = -postTilt;
-      post.castShadow = true;
 
       g.add(armTop, post);
     }
@@ -97,11 +92,9 @@ export function buildChairObject(
 
   const seat = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.07, 0.44), seatMat);
   seat.position.y = 0.46;
-  seat.castShadow = true;
 
   const back = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.48, 0.065), seatMat);
   back.position.set(0, 0.73, -0.19);
-  back.castShadow = true;
 
   const legGeometry = new THREE.CylinderGeometry(0.018, 0.022, 0.44, 10);
   for (const x of [-0.17, 0.17]) {
