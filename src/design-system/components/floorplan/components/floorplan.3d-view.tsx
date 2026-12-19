@@ -3053,7 +3053,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             editableStructure &&
             selectedStructure &&
             activeFloor && (
-              <Box pointerEvents={"auto"}>
+              <Box pointerEvents={"auto"} maxH={"calc(100vh - 200px)"} overflowY={"auto"}>
                 <FloorplanStructurePanel
                   selectedSegment={selectedSegment}
                   selectedOpening={selectedOpening}

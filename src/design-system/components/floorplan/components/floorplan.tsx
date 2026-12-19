@@ -198,6 +198,9 @@ const FloorplanContent = (props: { height: string | number }) => {
                 top={3}
                 right={3}
                 maxH={"calc(100% - 24px)"}
+                display={"flex"}
+                flexDir={"column"}
+                overflowY={"auto"}
                 zIndex={15}
               >
                 <FloorplanObjectPanel
