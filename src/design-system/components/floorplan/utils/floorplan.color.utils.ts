@@ -7,8 +7,8 @@ import { useThemeStore } from "@/design-system/stores/theme-store";
  * Subtle OKLab theme tint strength for floorplan neutral surfaces.
  * Light mode needs a higher ratio because bright surfaces + lighting wash out chroma.
  */
-export const FLOORPLAN_THEME_TINT_RATIO = 0.05;
-export const FLOORPLAN_THEME_TINT_RATIO_LIGHT = 0.06;
+export const FLOORPLAN_THEME_TINT_RATIO = 0.025;
+export const FLOORPLAN_THEME_TINT_RATIO_LIGHT = 0.03;
 
 const FALLBACK_THEME_HEX = "#808080";
 
