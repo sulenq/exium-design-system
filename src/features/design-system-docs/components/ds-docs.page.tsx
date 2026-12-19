@@ -20,13 +20,14 @@ import { DsDocsSidebar } from "@/features/design-system-docs/components/ds-docs-
 import { FoundationDocs } from "@/features/design-system-docs/components/foundation/foundation-docs";
 import { HookDocs } from "@/features/design-system-docs/components/foundation/hook-docs";
 import { UtilDocs } from "@/features/design-system-docs/components/foundation/util-docs";
+import { SettingsTrigger } from "@/features/settings/components/settings";
 import { COMPONENTS_REGISTRY } from "@/features/design-system-docs/config/components-registry";
 import type { DsNavKey } from "@/features/design-system-docs/types/ds-docs-navs.type";
 import type { Locale } from "@/paraglide/runtime";
 import { locales } from "@/paraglide/runtime";
 import { getLocaleLabel } from "@/shared/libs/i18n";
 import { useLocale } from "@/shared/libs/i18n/locale-provider";
-import { ListIcon } from "@phosphor-icons/react";
+import { GearFineIcon, ListIcon } from "@phosphor-icons/react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useCallback, useMemo } from "react";
 
@@ -181,6 +182,12 @@ export const DsDocsPage = () => {
           </HStack>
 
           <HStack align={"center"} gap={2}>
+            <SettingsTrigger modalKey={"docs-header-settings"} w={"fit"}>
+              <IconButton aria-label={"Settings"}>
+                <AppIcon icon={GearFineIcon} />
+              </IconButton>
+            </SettingsTrigger>
+
             <ColorModeToggleButton />
 
             <SelectInput

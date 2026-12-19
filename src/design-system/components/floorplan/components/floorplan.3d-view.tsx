@@ -78,6 +78,7 @@ import {
   toolToBlockKind,
   toolToStairShape,
 } from "@/design-system/components/floorplan/utils/floorplan.structure-actions.utils";
+import { getFloorplanSceneBgHex } from "@/design-system/components/floorplan/utils/floorplan.color.utils";
 import {
   computeAlignmentSnap,
   getStairwellHolesForFloor,
@@ -105,7 +106,6 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 const _rayMouse = new THREE.Vector2();
 const _hitPoint = new THREE.Vector3();
@@ -187,6 +187,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
 
   // Stores & Hooks
   const colorPalette = useThemeStore((s) => s.theme.colorPalette);
+  const primaryColorHex = useThemeStore((s) => s.theme.primaryColorHex);
   const radii = useThemeStore((s) => s.theme.radii);
   const {
     eyedropperBlockTemplate,
@@ -456,19 +457,14 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const bgHex = propsRef.current.isDark ? 0x0f172a : 0xdce4ee;
+    const bgHex = getFloorplanSceneBgHex(propsRef.current.isDark);
     scene.background = null;
     scene.fog = new THREE.Fog(bgHex, 52, 130);
 
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environment = envTex;
-    pmrem.dispose();
+    const ambient = new THREE.AmbientLight(0xffffff, 2.2);
+    scene.add(ambient);
 
-    const hemi = new THREE.HemisphereLight(0xdbeafe, 0x94a3b8, 0.72);
-    scene.add(hemi);
-
-    const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.5);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.65);
     keyLight.position.set(22, 34, 18);
     keyLight.castShadow = !isSoftwareGl;
     keyLight.shadow.mapSize.set(1024, 1024);
@@ -478,9 +474,9 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     keyLight.shadow.camera.bottom = -24;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.5);
-    rimLight.position.set(-20, 14, -18);
-    scene.add(rimLight);
+    const fillLight = new THREE.DirectionalLight(0xffffff, 0.85);
+    fillLight.position.set(-18, 14, -16);
+    scene.add(fillLight);
 
     const structureRoot = new THREE.Group();
     const objectsRoot = new THREE.Group();
@@ -2550,7 +2546,6 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       el.removeEventListener("mousedown", preventMiddleScroll);
       window.removeEventListener("keydown", onKeyDown);
       controls.dispose();
-      envTex.dispose();
       renderer.dispose();
       engineRef.current = null;
     };
@@ -2560,11 +2555,11 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
   useEffect(() => {
     const eng = engineRef.current;
     if (!eng) return;
-    const bgHex = isDark ? 0x0f172a : 0xdce4ee;
+    const bgHex = getFloorplanSceneBgHex(isDark);
     eng.scene.background = null;
     eng.scene.fog = new THREE.Fog(bgHex, 52, 130);
     eng.requestRender();
-  }, [isDark]);
+  }, [isDark, primaryColorHex]);
 
   const floorCacheRef = useRef<
     Map<
@@ -2574,6 +2569,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         holesKey: string;
         isActive: boolean;
         isDark: boolean;
+        primaryColorHex: string;
         wallOpacity: number;
         showLabels: boolean;
         group: THREE.Group;
@@ -2619,6 +2615,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         entry.holesKey !== holesKey ||
         entry.isActive !== isActive ||
         entry.isDark !== isDark ||
+        entry.primaryColorHex !== primaryColorHex ||
         entry.wallOpacity !== targetOpacity ||
         entry.showLabels !== showLabels
       ) {
@@ -2651,6 +2648,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           holesKey,
           isActive,
           isDark,
+          primaryColorHex,
           wallOpacity: targetOpacity,
           showLabels,
           group: built.group,
@@ -2672,6 +2670,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     floors,
     activeFloor,
     isDark,
+    primaryColorHex,
     wallOpacity,
     editableStructure,
     editableObjects,
@@ -2930,7 +2929,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         display={"flex"}
         alignItems={"center"}
         justifyContent={"center"}
-        bg={isDark ? "an2" : "gray.300"}
+        bg={isDark ? "an2" : "bg.canvas"}
         rounded={radii.container}
         p={6}
       >
@@ -2948,7 +2947,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       w={"full"}
       h={"full"}
       overflow={"hidden"}
-      bg={isDark ? "an2" : "gray.300"}
+      bg={isDark ? "an2" : "bg.canvas"}
       rounded={radii.container}
     >
       <Box
