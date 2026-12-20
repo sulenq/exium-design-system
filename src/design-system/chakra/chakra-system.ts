@@ -101,6 +101,17 @@ export const chakraConfig = defineConfig({
     },
 
     keyframes: {
+      "panel-slide-in-right": {
+        "0%": {
+          transform: "translateX(12px)",
+          opacity: 0,
+        },
+        "100%": {
+          transform: "translateX(0)",
+          opacity: 1,
+        },
+      },
+
       "scale-up": {
         "0%": {
           transform: "scale(0.25)",
