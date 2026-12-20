@@ -461,11 +461,11 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     scene.background = null;
     scene.fog = new THREE.Fog(bgHex, 52, 130);
 
-    const ambient = new THREE.AmbientLight(0xffffff, 2.2);
+    const ambient = new THREE.AmbientLight(0xffffff, 1.35);
     scene.add(ambient);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.65);
-    keyLight.position.set(22, 34, 18);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+    keyLight.position.set(30, 26, 12);
     keyLight.castShadow = false;
     keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.camera.left = -24;
@@ -474,8 +474,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     keyLight.shadow.camera.bottom = -24;
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0xffffff, 0.85);
-    fillLight.position.set(-18, 14, -16);
+    const fillLight = new THREE.DirectionalLight(0xffffff, 0.45);
+    fillLight.position.set(-22, 10, -18);
     scene.add(fillLight);
 
     const structureRoot = new THREE.Group();
@@ -3053,7 +3053,11 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             editableStructure &&
             selectedStructure &&
             activeFloor && (
-              <Box pointerEvents={"auto"} maxH={"calc(100vh - 200px)"} overflowY={"auto"}>
+              <Box
+                pointerEvents={"auto"}
+                maxH={"calc(100vh - 200px)"}
+                overflowY={"auto"}
+              >
                 <FloorplanStructurePanel
                   selectedSegment={selectedSegment}
                   selectedOpening={selectedOpening}
