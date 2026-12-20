@@ -106,7 +106,7 @@ export const FloorplanObjectPanel = (props: FloorplanObjectPanelProps) => {
             <Popover.Trigger>
               <IconButton
                 aria-label={t["floorplan.object_specs"]()}
-                layerStyle={"glassGhost"}
+                variant={"subtle"}
                 size={"2xs"}
                 rounded={"full"}
                 tooltip={t["floorplan.object_specs"]()}
