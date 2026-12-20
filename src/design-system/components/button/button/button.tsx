@@ -307,7 +307,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
         overflow={"hidden"}
         bg={
           isSolid
-            ? `linear-gradient(35deg, {colors.colorPalette.solid}, ${tintLight("{colors.colorPalette.solid}", 20)})`
+            ? `radial-gradient(ellipse at 50% 100%, ${tintLight("{colors.colorPalette.solid}", 15)}, {colors.colorPalette.solid} 75%)`
             : undefined
         }
         rounded={radii.component}

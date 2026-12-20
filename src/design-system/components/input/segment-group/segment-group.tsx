@@ -14,7 +14,7 @@ import { forwardRef } from "react";
 const SegmentGroupRoot = forwardRef<HTMLDivElement, SegmentGroupRootProps>(
   function SegmentGroupRoot(props, ref) {
     const colorPalette = useThemeStore((s) => s.theme.colorPalette);
-  const radii = useThemeStore((s) => s.theme.radii);
+    const radii = useThemeStore((s) => s.theme.radii);
 
     return (
       <ChakraSegmentGroup.Root
