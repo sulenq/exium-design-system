@@ -107,6 +107,7 @@ export const FloorplanObjectPanel = (props: FloorplanObjectPanelProps) => {
               <IconButton
                 aria-label={t["floorplan.object_specs"]()}
                 variant={"subtle"}
+                bg={"an0"}
                 size={"2xs"}
                 rounded={"full"}
                 tooltip={t["floorplan.object_specs"]()}
