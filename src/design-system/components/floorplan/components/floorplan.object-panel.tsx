@@ -85,7 +85,6 @@ export const FloorplanObjectPanel = (props: FloorplanObjectPanelProps) => {
       overflow={"hidden"}
       rounded={radii.container}
       pointerEvents={"auto"}
-      animation={"panel-slide-in-right 225ms {easings.enter} both"}
     >
       <HStack align={"center"} justify={"space-between"} gap={4} p={2}>
         <P fontSize={"xs"} fontWeight={"semibold"} lineClamp={1} ml={1.5}>

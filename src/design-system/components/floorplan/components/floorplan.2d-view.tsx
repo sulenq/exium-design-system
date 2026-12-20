@@ -2665,6 +2665,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
               pointerEvents={"auto"}
               maxH={"calc(100vh - 200px)"}
               overflowY={"auto"}
+              overflowX={"hidden"}
             >
               <FloorplanStructurePanel
                 selectedSegment={selectedSegment}

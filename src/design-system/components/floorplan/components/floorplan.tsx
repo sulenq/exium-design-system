@@ -8,7 +8,11 @@ import { FloorplanPrintSheet } from "@/design-system/components/floorplan/compon
 import { FloorplanTopBar } from "@/design-system/components/floorplan/components/floorplan.top-bar";
 import { useFloorplanContext } from "@/design-system/components/floorplan/contexts/floorplan.context";
 import { FloorplanContextProvider } from "@/design-system/components/floorplan/contexts/floorplan.provider";
-import type { FloorplanProps } from "@/design-system/components/floorplan/types/floorplan.type";
+import type {
+  FloorplanObjectTemplate,
+  FloorplanProps,
+  PlacedFloorplanObject,
+} from "@/design-system/components/floorplan/types/floorplan.type";
 import { getStairwellHolesForFloor } from "@/design-system/components/floorplan/utils/floorplan.geometry.utils";
 import { Box } from "@/design-system/components/layout/box/box";
 import { Center } from "@/design-system/components/layout/center/center";
@@ -18,6 +22,8 @@ import {
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
 import { P } from "@/design-system/components/typography/p/p";
+import { Presence } from "@chakra-ui/react";
+import { useState } from "react";
 
 export const Floorplan = (props: FloorplanProps) => {
   const { height = "560px" } = props;
@@ -35,6 +41,27 @@ const FloorplanContent = (props: { height: string | number }) => {
   // Contexts
   const floorplanContext = useFloorplanContext();
   const { isSmContainer } = useContainerContext();
+
+  // States — keep last selected object mounted during exit animation
+  const isObjectPanelOpen = Boolean(
+    floorplanContext.editableObjects &&
+      floorplanContext.selectedObject &&
+      !floorplanContext.activePlacementType &&
+      !floorplanContext.isMoveBuildingMode,
+  );
+  const [lastPanelObject, setLastPanelObject] =
+    useState<PlacedFloorplanObject | null>(floorplanContext.selectedObject);
+  const [lastPanelTemplate, setLastPanelTemplate] = useState<
+    FloorplanObjectTemplate | undefined
+  >(floorplanContext.selectedTemplate);
+
+  if (
+    floorplanContext.selectedObject &&
+    floorplanContext.selectedObject !== lastPanelObject
+  ) {
+    setLastPanelObject(floorplanContext.selectedObject);
+    setLastPanelTemplate(floorplanContext.selectedTemplate);
+  }
   const { isFullscreen } = floorplanContext;
 
   return (
@@ -189,39 +216,44 @@ const FloorplanContent = (props: { height: string | number }) => {
           )}
 
           {/* Floating Selection Mini-Toolbar */}
-          {floorplanContext.editableObjects &&
-            floorplanContext.selectedObject &&
-            !floorplanContext.activePlacementType &&
-            !floorplanContext.isMoveBuildingMode && (
-              <Box
-                pos={"absolute"}
-                top={3}
-                right={3}
-                maxH={"calc(100% - 24px)"}
-                display={"flex"}
-                flexDir={"column"}
-                overflowY={"auto"}
-                zIndex={15}
-              >
-                <FloorplanObjectPanel
-                  object={floorplanContext.selectedObject}
-                  template={floorplanContext.selectedTemplate}
-                  floorElevationY={floorplanContext.activeFloor.elevationY}
-                  onElevationChange={
-                    floorplanContext.handleUpdateObjectElevation
-                  }
-                  onRotationChange={
-                    floorplanContext.handleUpdateObjectRotation
-                  }
-                  onLabelChange={floorplanContext.handleUpdateObjectLabel}
-                  onMetaChange={floorplanContext.handleUpdateObjectMeta}
-                  onRotate={floorplanContext.handleRotateObject}
-                  onDuplicate={floorplanContext.handleDuplicateObject}
-                  onDelete={floorplanContext.handleDeleteObject}
-                  onClose={() => floorplanContext.selectObject(null)}
-                />
-              </Box>
+          <Presence
+            present={isObjectPanelOpen}
+            unmountOnExit
+            pos={"absolute"}
+            top={3}
+            right={3}
+            maxH={"calc(100% - 24px)"}
+            display={"flex"}
+            flexDir={"column"}
+            overflowY={"auto"}
+            overflowX={"hidden"}
+            zIndex={15}
+            _open={{
+              animation: "panel-slide-in-right 225ms {easings.enter} both",
+            }}
+            _closed={{
+              animation: "panel-slide-out-right 150ms {easings.exit} both",
+              pointerEvents: "none",
+            }}
+          >
+            {lastPanelObject && (
+              <FloorplanObjectPanel
+                object={lastPanelObject}
+                template={lastPanelTemplate}
+                floorElevationY={floorplanContext.activeFloor.elevationY}
+                onElevationChange={
+                  floorplanContext.handleUpdateObjectElevation
+                }
+                onRotationChange={floorplanContext.handleUpdateObjectRotation}
+                onLabelChange={floorplanContext.handleUpdateObjectLabel}
+                onMetaChange={floorplanContext.handleUpdateObjectMeta}
+                onRotate={floorplanContext.handleRotateObject}
+                onDuplicate={floorplanContext.handleDuplicateObject}
+                onDelete={floorplanContext.handleDeleteObject}
+                onClose={() => floorplanContext.selectObject(null)}
+              />
             )}
+          </Presence>
         </Box>
       </HStack>
 
