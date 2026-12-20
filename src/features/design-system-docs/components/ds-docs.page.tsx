@@ -118,6 +118,7 @@ export const DsDocsPage = () => {
       h={"100dvh"}
       maxH={"100dvh"}
       gap={0}
+      className={"debug"}
       // bg={"bg.canvas"}
       align={"stretch"}
       overflow={"hidden"}

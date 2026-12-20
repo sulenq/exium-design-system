@@ -11,6 +11,7 @@ import {
   useEffect,
   useMemo,
   useRef,
+  useState,
 } from "react";
 
 export const OVERLAY_SEARCH_PARAM_KEY = "overlay";
@@ -48,15 +49,26 @@ export function usePopDisclosure(
 
   const navigate = useNavigate();
 
-  // Pure single source of truth from URL
+  // Local state for instant open/close; URL stays synced for deep-linking & browser back
+  const [localOverlayKey, setLocalOverlayKey] = useState<string | undefined>(
+    activeOverlayKey,
+  );
+  const [prevUrlOverlayKey, setPrevUrlOverlayKey] = useState<
+    string | undefined
+  >(activeOverlayKey);
+
+  if (prevUrlOverlayKey !== activeOverlayKey) {
+    setPrevUrlOverlayKey(activeOverlayKey);
+    setLocalOverlayKey(activeOverlayKey);
+  }
+
   const isOpen = useMemo(() => {
-    if (typeof activeOverlayKey !== "string") return false;
+    if (typeof localOverlayKey !== "string") return false;
 
     return (
-      activeOverlayKey === modalKey ||
-      activeOverlayKey.startsWith(`${modalKey}.`)
+      localOverlayKey === modalKey || localOverlayKey.startsWith(`${modalKey}.`)
     );
-  }, [modalKey, activeOverlayKey]);
+  }, [modalKey, localOverlayKey]);
 
   // Item 4: Manage body scroll/pointer cleanup safely per-instance
   const wasOpenRef = useRef(false);
@@ -86,13 +98,12 @@ export function usePopDisclosure(
   // Helper function to check if any specific key is currently active
   const isKeyOpen = useCallback(
     (checkKey: string): boolean => {
-      if (typeof activeOverlayKey !== "string") return false;
+      if (typeof localOverlayKey !== "string") return false;
       return (
-        activeOverlayKey === checkKey ||
-        activeOverlayKey.startsWith(`${checkKey}.`)
+        localOverlayKey === checkKey || localOverlayKey.startsWith(`${checkKey}.`)
       );
     },
-    [activeOverlayKey],
+    [localOverlayKey],
   );
 
   const open = useCallback(
@@ -102,6 +113,7 @@ export function usePopDisclosure(
         : modalKeyRef.current;
 
       openedByApp.add(targetKey);
+      setLocalOverlayKey(targetKey);
 
       startTransition(() => {
         navigate({
@@ -138,6 +150,20 @@ export function usePopDisclosure(
     const isTargetOpenedByApp =
       typeof targetKey === "string" && openedByApp.has(targetKey);
 
+    // Compute the next overlay key immediately for instant local close
+    let nextOverlayKey: string | undefined;
+    if (typeof targetKey === "string") {
+      if (targetKey.startsWith(`${currentKey}.`)) {
+        nextOverlayKey = undefined;
+      } else if (currentKey.includes(".")) {
+        const lastDot = currentKey.lastIndexOf(".");
+        nextOverlayKey = currentKey.substring(0, lastDot);
+      } else {
+        nextOverlayKey = undefined;
+      }
+    }
+    setLocalOverlayKey(nextOverlayKey);
+
     if (isTargetOpenedByApp) {
       if (typeof targetKey === "string") {
         openedByApp.delete(targetKey);
@@ -152,19 +178,8 @@ export function usePopDisclosure(
 
     // Otherwise (deep link, refresh, direct URL, or not opened via open()):
     // Navigate with overlay param removed (or reduced to parent key if nested)
-    let nextOverlayKey: string | undefined;
     if (typeof activeOverlayKey === "string") {
       openedByApp.delete(activeOverlayKey);
-      if (activeOverlayKey.startsWith(`${currentKey}.`)) {
-        // We are closing currentKey while active is a child, or currentKey itself is being closed
-        nextOverlayKey = undefined;
-      } else if (currentKey.includes(".")) {
-        // currentKey is a child (e.g. parent.child)
-        const lastDot = currentKey.lastIndexOf(".");
-        nextOverlayKey = currentKey.substring(0, lastDot);
-      } else {
-        nextOverlayKey = undefined;
-      }
     }
 
     void navigate({
@@ -200,7 +215,7 @@ export function usePopDisclosure(
   return {
     modalKey,
     isOpen,
-    activeKey: activeOverlayKey,
+    activeKey: localOverlayKey,
     open,
     toggle,
     close,
