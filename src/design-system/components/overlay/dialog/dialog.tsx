@@ -307,13 +307,15 @@ const DialogContent = (props: DialogContentProps) => {
             animation: clickOriginAnimation
               ? "scale-up-from-click-origin"
               : "scale-up",
-            animationDuration: clickOriginAnimation ? "slow" : "moderate",
+            animationDuration: "slow",
+            animationTimingFunction: "enter",
           }}
           _closed={{
             animation: clickOriginAnimation
               ? "scale-down-to-click-origin"
               : "scale-down",
-            animationDuration: "slow",
+            animationDuration: "moderate",
+            animationTimingFunction: "exit",
           }}
           {...restProps}
         />
