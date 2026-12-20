@@ -151,7 +151,7 @@ export const DsDocsPage = () => {
       )}
 
       {/* Main Content Area */}
-      <Container.Root withContext={true} flex={1} minW={0}>
+      <Container.Root withContext={true} flex={1} minW={0} overflowX={"hidden"}>
         {/* Header Bar */}
         <HStack
           flexShrink={0}

@@ -3010,8 +3010,10 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             editableObjects &&
             activePlacementType && (
               <Box
-                bg={`${colorPalette}.solid`}
-                color={"white"}
+                bg={"bg.panel"}
+                color={"fg"}
+                borderWidth={"1px"}
+                borderColor={"border.subtle"}
                 px={2.5}
                 py={1}
                 rounded={"md"}
@@ -3057,6 +3059,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
                 pointerEvents={"auto"}
                 maxH={"calc(100vh - 200px)"}
                 overflowY={"auto"}
+                overflowX={"hidden"}
               >
                 <FloorplanStructurePanel
                   selectedSegment={selectedSegment}

@@ -112,6 +112,17 @@ export const chakraConfig = defineConfig({
         },
       },
 
+      "panel-slide-out-right": {
+        "0%": {
+          transform: "translateX(0)",
+          opacity: 1,
+        },
+        "100%": {
+          transform: "translateX(12px)",
+          opacity: 0,
+        },
+      },
+
       "scale-up": {
         "0%": {
           transform: "scale(0.25)",
@@ -788,7 +799,7 @@ export const chakraConfig = defineConfig({
 
       easings: {
         enter: { value: "cubic-bezier(0.22, 1, 0.36, 1)" },
-        exit: { value: "cubic-bezier(0.4, 0, 1, 1)" },
+        exit: { value: "cubic-bezier(0.22, 1, 0.36, 1)" },
         standard: { value: "cubic-bezier(0.22, 1, 0.36, 1)" },
       },
 
@@ -817,16 +828,16 @@ export const chakraConfig = defineConfig({
           value: "scale-up-overshoot-from-click-origin",
         },
         "scale-up": {
-          value: "scale-up cubic-bezier(0.4, 0, 0.2, 1)",
+          value: "scale-up {easings.enter}",
         },
         "scale-up-overshoot": {
-          value: "scale-up-overshoot cubic-bezier(0.4, 0, 0.2, 1)",
+          value: "scale-up-overshoot {easings.enter}",
         },
         "scale-down-to-click-origin": {
           value: "scale-down-to-click-origin",
         },
         "scale-down": {
-          value: "scale-down cubic-bezier(0.4, 0, 0.2, 1)",
+          value: "scale-down {easings.exit}",
         },
         "shrink-x": {
           value: "shrink-x",
