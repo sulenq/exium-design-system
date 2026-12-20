@@ -235,8 +235,12 @@ export const chakraConfig = defineConfig({
             "color-mix(in oklch, #1b1b1b, var(--theme-primary-hex, #808080) 1%)",
         },
 
-        bodyLightAlpha: { value: "rgba(247, 247, 247, 0.75)" },
-        bodyDarkAlpha: { value: "rgba(27, 27, 27, 0.75)" },
+        bodyLightAlpha: {
+          value: "color-mix(in srgb, {colors.bodyLight} 75%, transparent)",
+        },
+        bodyDarkAlpha: {
+          value: "color-mix(in srgb, {colors.bodyDark} 75%, transparent)",
+        },
 
         an0: { value: "#6e737c14" },
         an1: { value: "#6e737c22" },

@@ -245,17 +245,10 @@ function buildIndicatorSquareGeo(w: number, d: number): THREE.ShapeGeometry {
   return geo;
 }
 
-function getSelectionIndicatorColor(): number {
-  return typeof document !== "undefined" &&
-    document.documentElement.classList.contains("dark")
-    ? 0xffffff
-    : 0x171717;
-}
-
 export function createFloorDragIndicator(): THREE.Group {
   const group = new THREE.Group();
   const mat = new THREE.MeshBasicMaterial({
-    color: getSelectionIndicatorColor(),
+    color: 0xffffff,
     side: THREE.DoubleSide,
     transparent: true,
     opacity: 0.9,
@@ -278,7 +271,7 @@ export function createFloorDragIndicator(): THREE.Group {
   caretMesh.position.z = 0.46;
   caretMesh.renderOrder = 999;
 
-  group.userData = { lastW: 0.92, lastD: 0.92, mat };
+  group.userData = { lastW: 0.92, lastD: 0.92 };
   group.add(squareMesh, caretMesh);
   group.visible = false;
   return group;
@@ -300,10 +293,6 @@ export function updateFloorDragIndicator(
   const d = opts.d ?? 0.92;
   const showArrow = opts.showArrow ?? true;
   indicator.visible = true;
-  const mat = indicator.userData.mat as THREE.MeshBasicMaterial | undefined;
-  if (mat) {
-    mat.color.setHex(getSelectionIndicatorColor());
-  }
   indicator.position.set(opts.x, opts.y, opts.z);
   indicator.rotation.y = opts.rotY;
 
