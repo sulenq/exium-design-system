@@ -27,7 +27,6 @@ export const buttonRecipe = defineRecipe({
         isolation: "isolate",
         bg: "colorPalette.solid",
         color: "colorPalette.contrast",
-        // boxShadow: "inset 0 1px 0 0 rgba(255, 255, 255, 0.35)",
       },
       subtle: {
         bg: "colorPalette.subtle",
