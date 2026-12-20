@@ -37,6 +37,7 @@ export const FloorplanObjectPanel = (props: FloorplanObjectPanelProps) => {
     template,
     floorElevationY = 0,
     onElevationChange,
+    onRotationChange,
     onLabelChange,
     onMetaChange,
     onRotate,
@@ -387,13 +388,35 @@ export const FloorplanObjectPanel = (props: FloorplanObjectPanelProps) => {
           </VStack>
         )}
 
+        {onRotationChange && (
+          <VStack p={1}>
+            <Field label={"Rotasi (°)"} w={"full"}>
+              <NumberInput
+                floatingLabel={true}
+                size={"sm"}
+                w={"full"}
+                step={1}
+                value={String(
+                  Math.round((((object.rotationY ?? 0) * 180) / Math.PI) % 360),
+                )}
+                onValueChange={(d) => {
+                  const val = Number(d.value);
+                  if (Number.isFinite(val)) {
+                    onRotationChange(object.id, (val * Math.PI) / 180);
+                  }
+                }}
+              />
+            </Field>
+          </VStack>
+        )}
+
         <HStack align={"center"} gap={1} p={1} zIndex={2}>
           <IconButton
             flex={1}
-            aria-label={t["floorplan.rotate_90"]()}
+            aria-label={"Putar 45°"}
             layerStyle={"glassGhost"}
             size={"xs"}
-            tooltip={t["floorplan.rotate_90"]()}
+            tooltip={"Putar 45°"}
             onClick={() => onRotate(object.id)}
           >
             <AppIcon icon={ArrowClockwiseIcon} />

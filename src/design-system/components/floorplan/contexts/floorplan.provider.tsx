@@ -407,10 +407,7 @@ export const FloorplanContextProvider = (
     commitObjects(next.objects, false);
   };
 
-  const handlePlaceObject3D = (
-    type: string,
-    snap: SnapSurfaceResult,
-  ) => {
+  const handlePlaceObject3D = (type: string, snap: SnapSurfaceResult) => {
     if (!activeFloor) return;
     const tpl = templateMap.get(type);
     const copied =
@@ -421,9 +418,7 @@ export const FloorplanContextProvider = (
       type,
       label: copied?.label ?? tpl?.label ?? type,
       x: snap.x,
-      y: copied
-        ? activeFloor.elevationY + copied.elevationOffset
-        : snap.y,
+      y: copied ? activeFloor.elevationY + copied.elevationOffset : snap.y,
       z: snap.z,
       rotationY: copied ? copied.rotationY : snap.rotationY,
       attachedTo: snap.attachedTo,
@@ -513,7 +508,7 @@ export const FloorplanContextProvider = (
     commitObjects(
       objects.map((o) =>
         o.id === objectId
-          ? { ...o, rotationY: (o.rotationY ?? 0) - Math.PI / 2 }
+          ? { ...o, rotationY: (o.rotationY ?? 0) - Math.PI / 4 }
           : o,
       ),
     );
@@ -549,6 +544,12 @@ export const FloorplanContextProvider = (
     );
   };
 
+  const handleUpdateObjectRotation = (objectId: string, rotationY: number) => {
+    commitObjects(
+      objects.map((o) => (o.id === objectId ? { ...o, rotationY } : o)),
+    );
+  };
+
   const handleUpdateObjectLabel = (objectId: string, label: string) => {
     commitObjects(
       objects.map((o) => (o.id === objectId ? { ...o, label } : o)),
@@ -559,9 +560,7 @@ export const FloorplanContextProvider = (
     objectId: string,
     meta: Record<string, unknown>,
   ) => {
-    commitObjects(
-      objects.map((o) => (o.id === objectId ? { ...o, meta } : o)),
-    );
+    commitObjects(objects.map((o) => (o.id === objectId ? { ...o, meta } : o)));
   };
 
   const handleLotSizeChange = (width: number, depth: number) => {
@@ -708,10 +707,7 @@ export const FloorplanContextProvider = (
 
   const default3DDist = useMemo(() => {
     const tanHalfV = Math.tan((20 * Math.PI) / 180);
-    return Math.max(
-      32,
-      (((lotSize.depth / 2) * 0.68 + 1.8) * 1.45) / tanHalfV,
-    );
+    return Math.max(32, (((lotSize.depth / 2) * 0.68 + 1.8) * 1.45) / tanHalfV);
   }, [lotSize.depth]);
 
   const handleCamera2DChange = (next2D: Floorplan2DCameraState) => {
@@ -788,7 +784,9 @@ export const FloorplanContextProvider = (
       panZ: next3D.target[2],
       zoom,
       rotationDeg:
-        horiz > 1e-4 ? (Math.atan2(dx, dz) * 180) / Math.PI : prev2D.rotationDeg,
+        horiz > 1e-4
+          ? (Math.atan2(dx, dz) * 180) / Math.PI
+          : prev2D.rotationDeg,
     }));
   };
 
@@ -866,6 +864,7 @@ export const FloorplanContextProvider = (
       handleMoveObject3D,
       handleRotateObject,
       handleUpdateObjectElevation,
+      handleUpdateObjectRotation,
       handleUpdateObjectLabel,
       handleUpdateObjectMeta,
       handleDuplicateObject,
@@ -995,6 +994,7 @@ export const FloorplanContextProvider = (
     handleMoveObject3D,
     handleRotateObject,
     handleUpdateObjectElevation,
+    handleUpdateObjectRotation,
     handleUpdateObjectLabel,
     handleUpdateObjectMeta,
     handleDuplicateObject,
@@ -1017,4 +1017,3 @@ export const FloorplanContextProvider = (
     </FloorplanActionsContext.Provider>
   );
 };
-
