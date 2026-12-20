@@ -242,10 +242,27 @@ const DialogContent = (props: DialogContentProps) => {
 
   useEffect(() => {
     let currentAnimation: Animation | null = null;
+    let prevPositionerOverflow = "";
+    let lockedPositioner: HTMLElement | null = null;
+
+    const unlockPositioner = () => {
+      if (lockedPositioner) {
+        lockedPositioner.style.overflow = prevPositionerOverflow;
+        lockedPositioner = null;
+      }
+    };
 
     registerFullscreenAnimator(modalKey, (next) => {
       const el = contentRef.current;
       if (!el) return;
+
+      // Temporarily clip positioner during scale(1.04) toggle without breaking scrollBehavior="outside"
+      const positioner = el.parentElement;
+      if (positioner && !lockedPositioner) {
+        prevPositionerOverflow = positioner.style.overflow;
+        positioner.style.overflow = "hidden";
+        lockedPositioner = positioner;
+      }
 
       currentAnimation = el.animate(
         next
@@ -275,11 +292,13 @@ const DialogContent = (props: DialogContentProps) => {
       currentAnimation.onfinish = () => {
         currentAnimation?.cancel();
         currentAnimation = null;
+        unlockPositioner();
       };
     });
 
     return () => {
       currentAnimation?.cancel();
+      unlockPositioner();
       unregisterFullscreenAnimator(modalKey);
     };
   }, [modalKey]);

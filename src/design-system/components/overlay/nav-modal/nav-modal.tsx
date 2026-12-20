@@ -130,7 +130,15 @@ const NavModalRoot = (props: NavModalRootProps) => {
       back,
       isSmallViewport,
     }),
-    [modalKey, resolvedActiveKey, setActiveKey, open, close, back, isSmallViewport],
+    [
+      modalKey,
+      resolvedActiveKey,
+      setActiveKey,
+      open,
+      close,
+      back,
+      isSmallViewport,
+    ],
   );
 
   return (
@@ -166,12 +174,12 @@ const NavModalContent = (props: NavModalContentProps) => {
     <Modal.Content
       display={"flex"}
       flexDir={"column"}
-      overflow={"hidden"}
+      overflow={"clip"}
       h={!isSmallViewport ? "600px" : "full"}
       {...restProps}
     >
       <Modal.Body display={"flex"} flexDir={"column"} overflow={"hidden"} p={0}>
-        <HStack flex={1} h={"full"} overflow={"hidden"}>
+        <HStack flex={1} h={"full"} overflow={"clip"}>
           {children}
         </HStack>
       </Modal.Body>
