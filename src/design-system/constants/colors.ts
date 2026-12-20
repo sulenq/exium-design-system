@@ -30,7 +30,7 @@ export const COLOR_PALETTES_LIST = [
   { palette: "blue", label: "Blue", primaryHex: "#1471EB" },
   { palette: "sapphire", label: "Sapphire", primaryHex: "#1C44E3" },
   { palette: "indigo", label: "Indigo", primaryHex: "#3947C6" },
-  { palette: "discord", label: "Ultramarine", primaryHex: "#1224ED" },
+  { palette: "ultramarine", label: "Ultramarine", primaryHex: "#3046DC" },
 
   {
     palette: "powderLavender",

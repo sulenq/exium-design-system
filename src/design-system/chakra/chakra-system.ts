@@ -621,18 +621,18 @@ export const chakraConfig = defineConfig({
           950: { value: "#1c2445" },
         },
 
-        discord: {
-          50: { value: "#e9f0ff" },
-          100: { value: "#bed2ff" },
-          200: { value: "#8db0ff" },
-          300: { value: "#5987ff" },
-          400: { value: "#2b5bff" },
-          500: { value: "#1224ed" },
-          600: { value: "#0f1bd7" },
-          700: { value: "#0c21b6" },
-          800: { value: "#0c258f" },
-          900: { value: "#10266b" },
-          950: { value: "#112252" },
+        ultramarine: {
+          50: { value: "#eef1ff" },
+          100: { value: "#d6ddff" },
+          200: { value: "#adbaff" },
+          300: { value: "#7e92ff" },
+          400: { value: "#5268f5" },
+          500: { value: "#3046dc" },
+          600: { value: "#2336bc" },
+          700: { value: "#1c2b96" },
+          800: { value: "#182475" },
+          900: { value: "#141d5a" },
+          950: { value: "#0d123b" },
         },
 
         powderLavender: {
@@ -2248,53 +2248,53 @@ export const chakraConfig = defineConfig({
           },
         },
 
-        discord: {
+        ultramarine: {
           contrast: {
             value: {
-              base: "{colors.discord.50}",
-              _dark: "{colors.discord.100}",
+              base: "{colors.ultramarine.50}",
+              _dark: "{colors.ultramarine.100}",
             },
           },
           fg: {
             value: {
-              base: "{colors.discord.500}",
-              _dark: "{colors.discord.300}",
+              base: "{colors.ultramarine.500}",
+              _dark: "{colors.ultramarine.300}",
             },
           },
           subtle: {
             value: {
-              base: "{colors.discord.50}",
-              _dark: "{colors.discord.950}",
+              base: "{colors.ultramarine.50}",
+              _dark: "{colors.ultramarine.950}",
             },
           },
           muted: {
             value: {
-              base: "{colors.discord.100}",
-              _dark: "{colors.discord.900}",
+              base: "{colors.ultramarine.100}",
+              _dark: "{colors.ultramarine.900}",
             },
           },
           emphasized: {
             value: {
-              base: "{colors.discord.200}",
-              _dark: "{colors.discord.800}",
+              base: "{colors.ultramarine.200}",
+              _dark: "{colors.ultramarine.800}",
             },
           },
           solid: {
             value: {
-              base: "{colors.discord.500}",
-              _dark: "{colors.discord.400}",
+              base: "{colors.ultramarine.500}",
+              _dark: "{colors.ultramarine.500}",
             },
           },
           focusRing: {
             value: {
-              base: "{colors.discord.500}",
-              _dark: "{colors.discord.700}",
+              base: "{colors.ultramarine.500}",
+              _dark: "{colors.ultramarine.700}",
             },
           },
           border: {
             value: {
-              base: "{colors.discord.500}",
-              _dark: "{colors.discord.300}",
+              base: "{colors.ultramarine.500}",
+              _dark: "{colors.ultramarine.300}",
             },
           },
         },
