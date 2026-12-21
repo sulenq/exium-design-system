@@ -3,6 +3,7 @@
 "use client";
 
 import { Button } from "@/design-system/components/button/button/button";
+import { StateNoData } from "@/design-system/components/feedback/state-no-data/state.no-data";
 import { Switch } from "@/design-system/components/input/switch/switch";
 import { Box } from "@/design-system/components/layout/box/box";
 import { Container } from "@/design-system/components/layout/container/container";
@@ -729,6 +730,24 @@ const LocationTester = (props: {
 
         <Modal.Body>
           <VStack gap={3} w={"full"}>
+            {!coords && (
+              <StateNoData
+                title={"Belum ada data lokasi"}
+                description={
+                  "Tekan tombol deteksi di bawah untuk mengambil lokasi dan alamat saat ini."
+                }
+              />
+            )}
+
+            {!coords && (
+              <StateNoData
+                title={"Belum ada data lokasi"}
+                description={
+                  "Tekan tombol deteksi di bawah untuk mengambil lokasi dan alamat saat ini."
+                }
+              />
+            )}
+
             {coords && (
               <VStack
                 p={3}
@@ -772,17 +791,19 @@ const LocationTester = (props: {
                 </VStack>
               </VStack>
             )}
-
-            <Button
-              primary={true}
-              w={"full"}
-              loading={isLoading}
-              onClick={handleDetectLocation}
-            >
-              {t["settings.permission.location.detect_button"]()}
-            </Button>
           </VStack>
         </Modal.Body>
+
+        <Modal.Footer>
+          <Button
+            primary={true}
+            w={"full"}
+            loading={isLoading}
+            onClick={handleDetectLocation}
+          >
+            {t["settings.permission.location.detect_button"]()}
+          </Button>
+        </Modal.Footer>
       </Modal.Content>
     </Modal.Root>
   );
