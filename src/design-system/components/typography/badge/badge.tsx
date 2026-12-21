@@ -13,8 +13,8 @@ const STATUS_PALETTE: Record<BadgeStatus, string> = {
   warning: "orange",
   danger: "red",
   info: "blue",
-  neutral: "gray",
-  locked: "gray",
+  neutral: "neutral",
+  locked: "neutral",
 };
 
 const STATUS_ICON: Partial<Record<BadgeStatus, LucideIcon>> = {

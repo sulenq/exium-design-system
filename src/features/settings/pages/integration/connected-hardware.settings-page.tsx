@@ -68,7 +68,7 @@ export function ConnectedHardwareSettingsPage() {
                   <HStack align={"center"} gap={2}>
                     <P fontWeight={"medium"}>{device.name}</P>
 
-                    <Badge colorPalette={"gray"} variant={"subtle"}>
+                    <Badge colorPalette={"neutral"} variant={"subtle"}>
                       {device.connection}
                     </Badge>
                   </HStack>

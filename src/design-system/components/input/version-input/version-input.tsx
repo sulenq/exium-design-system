@@ -307,7 +307,7 @@ export const VersionInput = memo(
                 <Badge
                   size={"xs"}
                   fontSize={"2xs"}
-                  colorPalette={"gray"}
+                  colorPalette={"neutral"}
                   color={"fg.subtle"}
                 >
                   {t["common.optional"]()}

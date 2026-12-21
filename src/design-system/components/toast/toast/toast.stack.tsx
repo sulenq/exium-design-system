@@ -262,7 +262,7 @@ export const ToastStack = <TItem,>({
         <Box pos={"relative"} h={0} w={"full"} pointerEvents={"none"}>
           <Badge
             variant={"solid"}
-            colorPalette={"gray"}
+            colorPalette={"neutral"}
             pos={"absolute"}
             right={2}
             bottom={"calc(100% - 10px)"}

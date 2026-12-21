@@ -34,7 +34,7 @@ export const UserRoleBadge = (props: UserRoleBadgeProps) => {
 
   return (
     <Badge
-      colorPalette={config?.colorPalette ?? "gray"}
+      colorPalette={config?.colorPalette ?? "neutral"}
       variant={variant}
       {...restProps}
     >

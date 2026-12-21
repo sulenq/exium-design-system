@@ -371,7 +371,7 @@ export const resolveInboxUI = (item: InboxItem): InboxResolvedUI => {
         actionUrl: fallbackUrl,
         actionLabel: item.actionLabel ?? "Buka",
         icon: BellIcon,
-        colorPalette: "gray",
+        colorPalette: "neutral",
       };
     }
   }

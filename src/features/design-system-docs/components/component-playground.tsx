@@ -336,7 +336,7 @@ export const ComponentPlayground = ({ spec }: { spec: ComponentDocSpec }) => {
                           </Badge>
                         ) : (
                           <Badge
-                            colorPalette={"gray"}
+                            colorPalette={"neutral"}
                             variant={"subtle"}
                             size={"xs"}
                           >

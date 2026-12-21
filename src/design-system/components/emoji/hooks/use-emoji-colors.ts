@@ -3,7 +3,7 @@
 import { resolveSemanticColor } from "@/design-system/chakra/utils/chakra-system-resolver";
 import { useColorMode } from "@/design-system/hooks/use-color-mode";
 
-export const useEmojiColors = (colorPalette = "gray") => {
+export const useEmojiColors = (colorPalette = "neutral") => {
   // Hooks
   const { colorMode } = useColorMode();
 

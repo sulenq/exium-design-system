@@ -22,7 +22,7 @@ export const Logo = (props: LogoProps) => {
     typeof boxSize === "number" ? `${boxSize}px` : boxSize;
   const resolvedColor = useMemo(() => {
     if (color) return resolveSemanticColor(color, colorMode) || color;
-    if (colorPalette === "gray") {
+    if (colorPalette === "neutral") {
       return colorMode === "dark" ? "#fff" : "#1b1b1b";
     }
     return (

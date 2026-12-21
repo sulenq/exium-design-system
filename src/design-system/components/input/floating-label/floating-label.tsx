@@ -39,7 +39,7 @@ export const FloatingLabel = (props: FloatingLabelProps) => {
           <Badge
             size={"xs"}
             fontSize={"2xs"}
-            colorPalette={"gray"}
+            colorPalette={"neutral"}
             color={"fg.subtle"}
           >
             {t["common.optional"]()}

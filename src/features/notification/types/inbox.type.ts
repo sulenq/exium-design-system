@@ -15,7 +15,7 @@ export type InboxResolvedUI = {
   actionUrl?: string;
   actionLabel?: string;
   icon: ComponentType;
-  colorPalette: "blue" | "green" | "orange" | "red" | "purple" | "gray";
+  colorPalette: "blue" | "green" | "orange" | "red" | "purple" | "neutral";
 };
 
 export type InboxCode =

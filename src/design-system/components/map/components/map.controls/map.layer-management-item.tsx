@@ -248,7 +248,7 @@ const MapLayerManagementItemComponent = <
           <Box>
             {layer.appearance?.categoryLabel && (
               <Badge
-                colorPalette={isEnabled ? colorPalette : "gray"}
+                colorPalette={isEnabled ? colorPalette : "neutral"}
                 variant={"subtle"}
                 opacity={isEnabled ? 1 : 0.5}
               >

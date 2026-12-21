@@ -124,7 +124,7 @@ export const ElevationFoundationPage = () => {
                       <P fontSize={"xs"} fontWeight={"bold"} color={"#1a202c"}>
                         {"Light Preview"}
                       </P>
-                      <Badge size={"xs"} variant={"outline"} colorPalette={"gray"}>
+                      <Badge size={"xs"} variant={"outline"} colorPalette={"neutral"}>
                         {"base"}
                       </Badge>
                     </HStack>
@@ -213,7 +213,7 @@ export const ElevationFoundationPage = () => {
                   <Box as={"td"} p={3} verticalAlign={"top"}>
                     <HStack gap={1} wrap={"wrap"}>
                       {item.components.map((comp) => (
-                        <Badge key={comp} size={"xs"} variant={"outline"} colorPalette={"gray"}>
+                        <Badge key={comp} size={"xs"} variant={"outline"} colorPalette={"neutral"}>
                           {comp}
                         </Badge>
                       ))}
