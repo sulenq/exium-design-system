@@ -5,7 +5,7 @@ import { AdvancedSettingsPage } from "@/features/settings/pages/advanced/advance
 import { AppearanceSettingsPage } from "@/features/settings/pages/appearance/appearance.settings-page";
 import { DatetimeSettingsPage } from "@/features/settings/pages/datetime/datetime.settings-page";
 import { ApiWebhookSettingsPage } from "@/features/settings/pages/integration/api-webhook.settings-page";
-import { ConnectedDeviceSettingsPage } from "@/features/settings/pages/integration/connected-device.settings-page";
+import { ActiveSessionSettingsPage } from "@/features/settings/pages/integration/active-session.settings-page";
 import { ConnectedHardwareSettingsPage } from "@/features/settings/pages/integration/connected-hardware.settings-page";
 import { LanguageSettingsPage } from "@/features/settings/pages/language/language.settings-page";
 import { NotificationSettingsPage } from "@/features/settings/pages/notification/notification.settings-page";
@@ -22,7 +22,7 @@ export const SETTINGS_PAGES_SSOT = {
   appearance: AppearanceSettingsPage,
   language: LanguageSettingsPage,
   datetime: DatetimeSettingsPage,
-  connected_device: ConnectedDeviceSettingsPage,
+  connected_device: ActiveSessionSettingsPage,
   connected_hardware: ConnectedHardwareSettingsPage,
   api_webhook: ApiWebhookSettingsPage,
   advanced: AdvancedSettingsPage,
