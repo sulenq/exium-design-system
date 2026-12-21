@@ -1076,31 +1076,31 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       e.stopPropagation();
       const rect = svg.getBoundingClientRect();
       const factor = e.deltaY < 0 ? 1.12 : 0.89;
-      setPanZoom((prev) => {
-        const nextZoom = Math.max(
-          0.5,
-          Math.min(4, Number((prev.zoom * factor).toFixed(2))),
-        );
-        const { baseViewW: bw, baseViewH: bh } = baseViewRef.current;
-        const oldW = bw / prev.zoom;
-        const oldH = bh / prev.zoom;
-        const oldPpm = Math.min(rect.width / oldW, rect.height / oldH) || 1;
-        const dxPx = e.clientX - (rect.left + rect.width / 2);
-        const dyPx = e.clientY - (rect.top + rect.height / 2);
-        const scaleRatio = 1 - prev.zoom / nextZoom;
-        const sx = (dxPx / oldPpm) * scaleRatio;
-        const sy = (dyPx / oldPpm) * scaleRatio;
-        const rad = (-prev.rotationDeg * Math.PI) / 180;
-        const next = {
-          ...prev,
-          zoom: nextZoom,
-          panX: prev.panX + sx * Math.cos(rad) - sy * Math.sin(rad),
-          panZ: prev.panZ + sx * Math.sin(rad) + sy * Math.cos(rad),
-        };
-        dirtyCameraRef.current = false;
-        onCameraStateChangeRef.current?.(next);
-        return next;
-      });
+      const prev = latestCameraRef.current;
+      const nextZoom = Math.max(
+        0.5,
+        Math.min(4, Number((prev.zoom * factor).toFixed(2))),
+      );
+      const { baseViewW: bw, baseViewH: bh } = baseViewRef.current;
+      const oldW = bw / prev.zoom;
+      const oldH = bh / prev.zoom;
+      const oldPpm = Math.min(rect.width / oldW, rect.height / oldH) || 1;
+      const dxPx = e.clientX - (rect.left + rect.width / 2);
+      const dyPx = e.clientY - (rect.top + rect.height / 2);
+      const scaleRatio = 1 - prev.zoom / nextZoom;
+      const sx = (dxPx / oldPpm) * scaleRatio;
+      const sy = (dyPx / oldPpm) * scaleRatio;
+      const rad = (-prev.rotationDeg * Math.PI) / 180;
+      const next = {
+        ...prev,
+        zoom: nextZoom,
+        panX: prev.panX + sx * Math.cos(rad) - sy * Math.sin(rad),
+        panZ: prev.panZ + sx * Math.sin(rad) + sy * Math.cos(rad),
+      };
+      latestCameraRef.current = next;
+      dirtyCameraRef.current = false;
+      setPanZoom(next);
+      onCameraStateChangeRef.current?.(next);
     };
     svg.addEventListener("wheel", onNativeWheel, { passive: false });
     return () => svg.removeEventListener("wheel", onNativeWheel);
