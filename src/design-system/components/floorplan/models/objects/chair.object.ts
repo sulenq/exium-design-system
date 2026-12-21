@@ -117,14 +117,15 @@ export function buildChairObject(
 
   if (variant === "sofa" || variant === "sofa-arm") {
     const hasArms = variant === "sofa-arm";
-    const sofaDepth = 0.72;
+    // Match depth & back alignment with other chair variants so grid/wall snapping lines up consistently
+    const sofaDepth = 0.5;
     const legH = 0.14;
     const baseH = 0.16;
     const cushionH = 0.12;
     const seatTopY = legH + baseH + cushionH;
-    const backD = 0.16;
+    const backD = 0.12;
     const backH = 0.42;
-    const armW = 0.14;
+    const armW = 0.12;
     const armH = 0.34;
     const innerW = hasArms
       ? Math.max(MIN_CHAIR_WIDTH, width - armW * 2)
