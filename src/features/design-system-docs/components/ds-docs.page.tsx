@@ -133,6 +133,7 @@ export const DsDocsPage = memo(function DsDocsPage() {
       overflow={"clip"}
     >
       <ThemeAmbienceOverlay />
+
       {!isSmallViewport && (
         <DsDocsSidebar
           activeNavKey={activeNavKey}
@@ -193,12 +194,12 @@ export const DsDocsPage = memo(function DsDocsPage() {
 
           <HStack align={"center"} gap={2}>
             <SettingsTrigger modalKey={"docs-header-settings"} w={"fit"}>
-              <IconButton aria-label={"Settings"}>
+              <IconButton aria-label={"Settings"} size={"sm"}>
                 <AppIcon icon={GearFineIcon} />
               </IconButton>
             </SettingsTrigger>
 
-            <ColorModeToggleButton />
+            <ColorModeToggleButton size={"sm"} />
 
             <SelectInput
               modalKey={"docs-locale-select"}
