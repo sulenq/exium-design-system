@@ -18,7 +18,7 @@ import type {
   DsNavKey,
 } from "@/features/design-system-docs/types/ds-docs-navs.type";
 import type { NavItem } from "@/shared/types/nav.type";
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import { create } from "zustand";
 
 const useDsDocsSidebarSearchStore = create<{
@@ -33,7 +33,9 @@ import { minimalScrollbarCss } from "@/design-system/styles/scrollbar.css";
 
 const DEFAULT_SIDEBAR_EXPANDED = true;
 
-export const DsDocsSidebar = (props: DsDocsSidebarProps) => {
+export const DsDocsSidebar = memo(function DsDocsSidebar(
+  props: DsDocsSidebarProps,
+) {
   // Props
   const { activeNavKey, onSelectNav, isMobileDrawer = false } = props;
 
@@ -127,7 +129,7 @@ export const DsDocsSidebar = (props: DsDocsSidebarProps) => {
       </Sidebar.Body>
     </Sidebar.Root>
   );
-};
+});
 
 const DsDocsSidebarHeader = ({
   expanded,

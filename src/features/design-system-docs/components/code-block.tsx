@@ -7,9 +7,9 @@ import "prismjs/components/prism-javascript";
 import "prismjs/components/prism-jsx";
 import "prismjs/components/prism-typescript";
 import "prismjs/components/prism-tsx";
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 
-export const CodeBlock = (props: CodeBlockProps) => {
+export const CodeBlock = memo(function CodeBlock(props: CodeBlockProps) {
   // Props
   const { code, language = "tsx" } = props;
 
@@ -47,4 +47,4 @@ export const CodeBlock = (props: CodeBlockProps) => {
       </pre>
     </Box>
   );
-};
+});
