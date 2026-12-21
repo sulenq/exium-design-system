@@ -2372,7 +2372,86 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
               </g>
             )}
 
-            {/* Room / Area Labels */}
+            {/* Objects & Cluster Stacks (locked/non-interactive in Structure or Placement mode) */}
+            <g
+              opacity={
+                editableStructure && !isHammerMode && !isEyedropperMode
+                  ? 0.35
+                  : 1
+              }
+              style={{
+                pointerEvents: isEyedropperMode
+                  ? "none"
+                  : isHammerMode
+                    ? "auto"
+                    : editableStructure || activePlacementType
+                      ? "none"
+                      : "auto",
+              }}
+            >
+              {visibleObjects.map((obj) => {
+                const tpl = templateMap.get(obj.type);
+                const isSel = obj.id === selectedObjectId;
+                return (
+                  <g
+                    key={obj.id}
+                    transform={`translate(${obj.x}, ${obj.z})`}
+                    style={{
+                      cursor: isHammerMode
+                        ? "crosshair"
+                        : editableObjects && isSel
+                          ? "grab"
+                          : "pointer",
+                    }}
+                    onPointerDown={(ev) => {
+                      if (
+                        !editableObjects ||
+                        activePlacementType ||
+                        !isSel ||
+                        ev.button !== 0
+                      )
+                        return;
+                      ev.stopPropagation();
+                      panDragRef.current = null;
+                      const raw = clientToWorld(ev.clientX, ev.clientY);
+                      draggingObjectRef.current = {
+                        id: obj.id,
+                        offsetX: obj.x - raw.x,
+                        offsetZ: obj.z - raw.z,
+                      };
+                      setDraggingObjectId(obj.id);
+                    }}
+                    onClick={(ev) => {
+                      if (isHammerMode) {
+                        ev.stopPropagation();
+                        onDeleteObject?.(obj.id);
+                        return;
+                      }
+                      if (editableStructure) return;
+                      ev.stopPropagation();
+                      onSelectObject(obj.id);
+                    }}
+                  >
+                    {isSel && (
+                      <circle
+                        r={0.62}
+                        fill={"none"}
+                        stroke={"#22C55E"}
+                        strokeWidth={0.12}
+                      />
+                    )}
+                    {renderSvgShape(
+                      tpl?.shape ?? "circle",
+                      getObjectColor(obj),
+                      0.42,
+                    )}
+                    <title>{obj.label || tpl?.label || obj.type}</title>
+                  </g>
+                );
+              })}
+            </g>
+
+            {/* Room / Area Labels (rendered last so they always stay on top) */}
             {showLabels &&
               (floor.labels ?? []).map((lbl) => {
                 const isBeingDragged = labelDragPreview?.id === lbl.id;
@@ -2472,85 +2551,6 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                   </g>
                 );
               })}
-
-            {/* Objects & Cluster Stacks (locked/non-interactive in Structure or Placement mode) */}
-            <g
-              opacity={
-                editableStructure && !isHammerMode && !isEyedropperMode
-                  ? 0.35
-                  : 1
-              }
-              style={{
-                pointerEvents: isEyedropperMode
-                  ? "none"
-                  : isHammerMode
-                    ? "auto"
-                    : editableStructure || activePlacementType
-                      ? "none"
-                      : "auto",
-              }}
-            >
-              {visibleObjects.map((obj) => {
-                const tpl = templateMap.get(obj.type);
-                const isSel = obj.id === selectedObjectId;
-                return (
-                  <g
-                    key={obj.id}
-                    transform={`translate(${obj.x}, ${obj.z})`}
-                    style={{
-                      cursor: isHammerMode
-                        ? "crosshair"
-                        : editableObjects && isSel
-                          ? "grab"
-                          : "pointer",
-                    }}
-                    onPointerDown={(ev) => {
-                      if (
-                        !editableObjects ||
-                        activePlacementType ||
-                        !isSel ||
-                        ev.button !== 0
-                      )
-                        return;
-                      ev.stopPropagation();
-                      panDragRef.current = null;
-                      const raw = clientToWorld(ev.clientX, ev.clientY);
-                      draggingObjectRef.current = {
-                        id: obj.id,
-                        offsetX: obj.x - raw.x,
-                        offsetZ: obj.z - raw.z,
-                      };
-                      setDraggingObjectId(obj.id);
-                    }}
-                    onClick={(ev) => {
-                      if (isHammerMode) {
-                        ev.stopPropagation();
-                        onDeleteObject?.(obj.id);
-                        return;
-                      }
-                      if (editableStructure) return;
-                      ev.stopPropagation();
-                      onSelectObject(obj.id);
-                    }}
-                  >
-                    {isSel && (
-                      <circle
-                        r={0.62}
-                        fill={"none"}
-                        stroke={"#22C55E"}
-                        strokeWidth={0.12}
-                      />
-                    )}
-                    {renderSvgShape(
-                      tpl?.shape ?? "circle",
-                      getObjectColor(obj),
-                      0.42,
-                    )}
-                    <title>{obj.label || tpl?.label || obj.type}</title>
-                  </g>
-                );
-              })}
-            </g>
           </g>
 
           {/* Hammer / Eyedropper mode green hover indicator underneath target */}
