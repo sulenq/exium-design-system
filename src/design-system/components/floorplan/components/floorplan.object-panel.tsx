@@ -2,6 +2,10 @@
 
 import { IconButton } from "@/design-system/components/button/button/button";
 import { HeaderCloseButton } from "@/design-system/components/button/close-button/close-button";
+import {
+  getDefaultChairWidth,
+  resolveChairMeta,
+} from "@/design-system/components/floorplan/models/objects/chair.object";
 import { resolveDiningTableMeta } from "@/design-system/components/floorplan/models/objects/dining-table.object";
 import { FLOORPLAN_OBJECTS } from "@/design-system/components/floorplan/constants/floorplan.objects.constants";
 import type {
@@ -77,6 +81,29 @@ export const FloorplanObjectPanel = (props: FloorplanObjectPanelProps) => {
     surfaceLabelMap[template?.mountSurface ?? "floor"] ?? surfaceLabelMap.floor
   )();
 
+  const chairVariantOptions = [
+    {
+      value: "dining",
+      label: t["floorplan.chair_variant_standard"](),
+    },
+    {
+      value: "stool",
+      label: t["floorplan.chair_variant_stool"](),
+    },
+    {
+      value: "armchair",
+      label: t["floorplan.chair_variant_armchair"](),
+    },
+    {
+      value: "sofa",
+      label: t["floorplan.chair_variant_sofa"](),
+    },
+    {
+      value: "sofa-arm",
+      label: t["floorplan.chair_variant_sofa_arm"](),
+    },
+  ];
+
   return (
     <VStack
       layerStyle={"glass"}
@@ -106,11 +133,11 @@ export const FloorplanObjectPanel = (props: FloorplanObjectPanelProps) => {
             <Popover.Trigger>
               <IconButton
                 aria-label={t["floorplan.object_specs"]()}
+                tooltip={t["floorplan.object_specs"]()}
+                size={"2xs"}
                 variant={"subtle"}
                 bg={"an0"}
-                size={"2xs"}
                 rounded={"full"}
-                tooltip={t["floorplan.object_specs"]()}
               >
                 <AppIcon icon={InfoIcon} />
               </IconButton>
@@ -225,20 +252,7 @@ export const FloorplanObjectPanel = (props: FloorplanObjectPanelProps) => {
                     size={"xs"}
                     w={"full"}
                     value={tableMeta.chairVariant ?? "dining"}
-                    options={[
-                      {
-                        value: "dining",
-                        label: t["floorplan.chair_variant_standard"](),
-                      },
-                      {
-                        value: "stool",
-                        label: t["floorplan.chair_variant_stool"](),
-                      },
-                      {
-                        value: "armchair",
-                        label: t["floorplan.chair_variant_armchair"](),
-                      },
-                    ]}
+                    options={chairVariantOptions}
                     onValueChange={(value) => {
                       if (value) {
                         updateTableMeta({
@@ -364,6 +378,71 @@ export const FloorplanObjectPanel = (props: FloorplanObjectPanelProps) => {
                     />
                   </Field>
                 </HStack>
+              </VStack>
+            );
+          })()}
+
+        {object.type === "chair" &&
+          onMetaChange &&
+          (() => {
+            const chairMeta = resolveChairMeta(object.meta);
+            const updateChairMeta = (patch: Partial<typeof chairMeta>) => {
+              onMetaChange(object.id, {
+                ...chairMeta,
+                ...patch,
+              });
+            };
+
+            return (
+              <VStack gap={1.5} px={1}>
+                {onLabelChange && (
+                  <Field label={t["floorplan.label_name"]()} w={"full"}>
+                    <Input
+                      floatingLabel={true}
+                      size={"xs"}
+                      w={"full"}
+                      value={object.label ?? ""}
+                      onChange={(e) => onLabelChange(object.id, e.target.value)}
+                    />
+                  </Field>
+                )}
+
+                <Field label={t["floorplan.chair_variant_label"]()} w={"full"}>
+                  <SelectInput
+                    modalKey={`chair-variant-${object.id}`}
+                    floatingLabel={true}
+                    size={"xs"}
+                    w={"full"}
+                    value={chairMeta.variant}
+                    options={chairVariantOptions}
+                    onValueChange={(value) => {
+                      if (value) {
+                        const nextVariant = value as DiningChairVariant;
+                        updateChairMeta({
+                          variant: nextVariant,
+                          width: getDefaultChairWidth(nextVariant),
+                        });
+                      }
+                    }}
+                  />
+                </Field>
+
+                <Field label={t["floorplan.dim_width"]()} w={"full"}>
+                  <NumberInput
+                    floatingLabel={true}
+                    size={"xs"}
+                    w={"full"}
+                    min={0.3}
+                    step={0.1}
+                    value={String(chairMeta.width)}
+                    onValueChange={(d) => {
+                      const val = Number(d.value);
+                      if (Number.isFinite(val) && val >= 0.3) {
+                        updateChairMeta({ width: val });
+                      }
+                    }}
+                  />
+                </Field>
               </VStack>
             );
           })()}

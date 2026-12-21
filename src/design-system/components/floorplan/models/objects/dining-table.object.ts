@@ -62,7 +62,11 @@ export function resolveDiningTableMeta(
       ? "stool"
       : rawChairVariant === "armchair"
         ? "armchair"
-        : "dining";
+        : rawChairVariant === "sofa"
+          ? "sofa"
+          : rawChairVariant === "sofa-arm"
+            ? "sofa-arm"
+            : "dining";
 
   return {
     shape,

@@ -592,6 +592,8 @@
     "chair_variant_standard": "Standard",
     "chair_variant_stool": "Stool",
     "chair_variant_armchair": "Armchair",
+    "chair_variant_sofa": "Sofa (No Armrest)",
+    "chair_variant_sofa_arm": "Sofa (With Armrest)",
     "seat_top": "Top",
     "seat_right": "Right",
     "seat_bottom": "Bottom",
