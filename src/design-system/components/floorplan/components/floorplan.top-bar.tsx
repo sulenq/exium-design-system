@@ -248,13 +248,16 @@ export const FloorplanTopBar = () => {
           {onSelectPointer && (
             <IconButton
               size={"xs"}
-              variant={isPointerActive ? "solid" : "ghost"}
+              variant={isPointerActive ? "subtle" : "ghost"}
               primary={isPointerActive}
               aria-label={t["floorplan.tool_select"]()}
               tooltip={t["floorplan.tool_select"]()}
               onClick={onSelectPointer}
             >
-              <AppIcon icon={CursorIcon} />
+              <AppIcon
+                icon={CursorIcon}
+                weight={isPointerActive ? "fill" : undefined}
+              />
             </IconButton>
           )}
 
@@ -342,20 +345,23 @@ export const FloorplanTopBar = () => {
           {/* Move entire building within lot */}
           <IconButton
             size={"xs"}
-            variant={isMoveBuildingMode ? "solid" : "ghost"}
+            variant={isMoveBuildingMode ? "subtle" : "ghost"}
             primary={isMoveBuildingMode}
             aria-pressed={isMoveBuildingMode}
             aria-label={t["floorplan.move_building"]()}
             tooltip={t["floorplan.move_building"]()}
             onClick={() => onToggleMoveBuilding(!isMoveBuildingMode)}
           >
-            <AppIcon icon={ArrowsOutCardinalIcon} />
+            <AppIcon
+              icon={ArrowsOutCardinalIcon}
+              weight={isMoveBuildingMode ? "fill" : undefined}
+            />
           </IconButton>
 
           {/* Toggle grid & midpoint snap vs free placement */}
           <IconButton
             size={"xs"}
-            variant={isSnapEnabled ? "solid" : "ghost"}
+            variant={isSnapEnabled ? "subtle" : "ghost"}
             primary={isSnapEnabled}
             aria-pressed={isSnapEnabled}
             aria-label={
@@ -370,12 +376,15 @@ export const FloorplanTopBar = () => {
             }
             onClick={() => setIsSnapEnabled(!isSnapEnabled)}
           >
-            <AppIcon icon={MagnetIcon} />
+            <AppIcon
+              icon={MagnetIcon}
+              weight={isSnapEnabled ? "fill" : undefined}
+            />
           </IconButton>
 
           <IconButton
             size={"xs"}
-            variant={isEyedropperMode ? "solid" : "ghost"}
+            variant={isEyedropperMode ? "subtle" : "ghost"}
             primary={isEyedropperMode}
             aria-pressed={isEyedropperMode}
             aria-label={"Eyedropper"}
@@ -384,19 +393,25 @@ export const FloorplanTopBar = () => {
             }
             onClick={() => onToggleEyedropper(!isEyedropperMode)}
           >
-            <AppIcon icon={EyedropperIcon} />
+            <AppIcon
+              icon={EyedropperIcon}
+              weight={isEyedropperMode ? "fill" : undefined}
+            />
           </IconButton>
 
           <IconButton
             size={"xs"}
-            variant={isHammerMode ? "solid" : "ghost"}
+            variant={isHammerMode ? "subtle" : "ghost"}
             colorPalette={isHammerMode ? "red" : undefined}
             aria-pressed={isHammerMode}
             aria-label={t["floorplan.hammer"]()}
             tooltip={t["floorplan.hammer_hint"]()}
             onClick={() => onToggleHammer?.(!isHammerMode)}
           >
-            <AppIcon icon={HammerIcon} />
+            <AppIcon
+              icon={HammerIcon}
+              weight={isHammerMode ? "fill" : undefined}
+            />
           </IconButton>
 
           {/* Bulldoze floor only */}
@@ -436,25 +451,28 @@ export const FloorplanTopBar = () => {
         <Tooltip content={t["floorplan.search_rooms_tooltip"]()}>
           <IconButton
             size={"xs"}
-            variant={labelSearchModal.isOpen ? "solid" : "ghost"}
+            variant={labelSearchModal.isOpen ? "subtle" : "ghost"}
             primary={labelSearchModal.isOpen}
             aria-label={t["floorplan.search_rooms_tooltip"]()}
             onClick={() => labelSearchModal.open()}
           >
-            <AppIcon icon={MagnifyingGlassIcon} />
+            <AppIcon
+              icon={MagnifyingGlassIcon}
+              weight={labelSearchModal.isOpen ? "fill" : undefined}
+            />
           </IconButton>
         </Tooltip>
 
         <IconButton
           size={"xs"}
-          variant={showLabels ? "solid" : "ghost"}
+          variant={showLabels ? "subtle" : "ghost"}
           primary={showLabels}
           aria-pressed={showLabels}
           aria-label={t["floorplan.toggle_labels"]()}
           tooltip={t["floorplan.toggle_labels"]()}
           onClick={() => setShowLabels(!showLabels)}
         >
-          <AppIcon icon={TagIcon} />
+          <AppIcon icon={TagIcon} weight={showLabels ? "fill" : undefined} />
         </IconButton>
 
         <Modal.Root
@@ -526,18 +544,18 @@ export const FloorplanTopBar = () => {
         {hasAnyEditPermission && (
           <IconButton
             size={"xs"}
-            variant={isViewOnly ? "solid" : "ghost"}
+            variant={isViewOnly ? "subtle" : "ghost"}
             primary={isViewOnly}
             tooltip={t["floorplan.view_only"]()}
             onClick={() => onToggleViewOnly(!isViewOnly)}
           >
-            <AppIcon icon={EyeIcon} />
+            <AppIcon icon={EyeIcon} weight={isViewOnly ? "fill" : undefined} />
           </IconButton>
         )}
 
         <IconButton
           size={"xs"}
-          variant={isFullscreen ? "solid" : "ghost"}
+          variant={isFullscreen ? "subtle" : "ghost"}
           primary={isFullscreen}
           aria-pressed={isFullscreen}
           aria-label={
@@ -552,7 +570,10 @@ export const FloorplanTopBar = () => {
           }
           onClick={toggleFullscreen}
         >
-          <AppIcon icon={isFullscreen ? CornersInIcon : CornersOutIcon} />
+          <AppIcon
+            icon={isFullscreen ? CornersInIcon : CornersOutIcon}
+            weight={isFullscreen ? "fill" : undefined}
+          />
         </IconButton>
 
         <IconButton
