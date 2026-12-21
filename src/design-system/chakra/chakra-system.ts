@@ -829,9 +829,9 @@ export const chakraConfig = defineConfig({
       shadows: {},
 
       easings: {
-        enter: { value: "cubic-bezier(0.22, 1, 0.36, 1)" },
-        exit: { value: "cubic-bezier(0.22, 1, 0.36, 1)" },
-        standard: { value: "cubic-bezier(0.22, 1, 0.36, 1)" },
+        enter: { value: "ease-out" },
+        exit: { value: "ease-in" },
+        standard: { value: "ease" },
       },
 
       opacity: {},
