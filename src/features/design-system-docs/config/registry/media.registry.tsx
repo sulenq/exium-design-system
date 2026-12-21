@@ -1,3 +1,6 @@
+import { CodeScanner } from "@/design-system/components/media/code-scanner/code-scanner";
+import type { QrScanResult } from "@/design-system/components/media/code-scanner/code-scanner.type";
+import { P } from "@/design-system/components/typography/p/p";
 import { Logo } from "@/design-system/components/branding/logo/logo";
 import { Field } from "@/design-system/components/input/field/field";
 import { VStack } from "@/design-system/components/layout/flex-box/flex-box";
@@ -603,4 +606,126 @@ export const MEDIA_DOCS: Record<string, ComponentDocSpec> = {
       />
     ),
   },
+
+  code_scanner: {
+    key: "code_scanner",
+    title: "CodeScanner",
+    category: "Media",
+    description:
+      "Scan QR code dari kamera. Mode `single` berhenti setelah berhasil; `continuous` langsung siap scan berikutnya. `validate` menentukan success atau rejected beserta pesannya. Getar dan nada berbeda untuk tiap hasil, cooldown mengabaikan QR yang sama selama jeda `cooldownMs`, dan tersedia fallback ketik manual. Butuh HTTPS dan izin kamera.",
+    importPath:
+      'import { CodeScanner } from "@/design-system/components/media/code-scanner/code-scanner";',
+    component: CodeScanner,
+    defaultProps: { mode: "continuous" },
+    propsSpec: [
+      {
+        name: "onScan",
+        type: "(r: { value, format, scannedAt }) => void",
+        required: true,
+        description:
+          "Scan yang diterima, dengan timestamp untuk rule scan beruntun.",
+      },
+      {
+        name: "onReject",
+        type: "(r, message) => void",
+        description: "Scan yang ditolak `validate`.",
+      },
+      {
+        name: "mode",
+        type: '"single" | "continuous"',
+        defaultValue: "single",
+        description: "Berhenti atau lanjut setelah scan berhasil.",
+        controlKind: "select",
+        options: ["single", "continuous"],
+      },
+      {
+        name: "validate",
+        type: "(value) => { ok } | Promise<{ ok }>",
+        description: "Tentukan success atau rejected dan pesannya.",
+      },
+      {
+        name: "cooldownMs",
+        type: "number",
+        defaultValue: 1500,
+        description: "Abaikan nilai yang sama selama durasi ini.",
+      },
+      {
+        name: "formats",
+        type: "string[]",
+        defaultValue: '["qr_code"]',
+        description: "Format BarcodeDetector.",
+      },
+      {
+        name: "torch",
+        type: "boolean",
+        defaultValue: true,
+        description: "Tombol senter bila perangkat mendukung.",
+      },
+      {
+        name: "manualEntry",
+        type: "{ label, placeholder?, pattern? }",
+        description: "Fallback ketik manual.",
+      },
+      {
+        name: "facingMode / paused",
+        type: '"environment" | "user" / boolean',
+        description: "Kamera dan jeda decoding.",
+      },
+      {
+        name: "haptic / sound",
+        type: "boolean",
+        defaultValue: true,
+        description: "Umpan balik getar dan nada.",
+      },
+      {
+        name: "overlay",
+        type: "ReactNode",
+        description: "Slot di atas kamera, misalnya penghitung.",
+      },
+    ],
+    a11y: {
+      role: "region",
+      notes:
+        'Hasil dibacakan lewat `role="status"`. Tombol senter memakai `aria-pressed`. Saat izin ditolak, tampil langkah membuka izin dan input manual tetap bisa dipakai.',
+    },
+    renderPlayground: (props) =>
+      (() => {
+        const CodeScannerDemo = (props: { mode: "single" | "continuous" }) => {
+          // Props
+          const { mode } = props;
+
+          // States
+          const [scans, setScans] = useState<QrScanResult[]>([]);
+
+          return (
+            <VStack w={"full"} maxW={"360px"} gap={3} align={"stretch"}>
+              <CodeScanner
+                key={mode}
+                mode={mode}
+                validate={(value) =>
+                  value.trim().length >= 3
+                    ? { ok: true }
+                    : { ok: false, message: "Kode terlalu pendek" }
+                }
+                onScan={(result) =>
+                  setScans((current) => [result, ...current].slice(0, 5))
+                }
+              />
+              {scans.map((scan) => (
+                <P
+                  key={scan.scannedAt}
+                  fontSize={"sm"}
+                >{`${scan.value} · ${scan.format}`}</P>
+              ))}
+            </VStack>
+          );
+        };
+        return (
+          <CodeScannerDemo
+            mode={(props.mode as "single" | "continuous") || "continuous"}
+          />
+        );
+      })(),
+  },
+
 };

@@ -1,3 +1,6 @@
+import { HierarchyExpandAllTrigger, HierarchyView } from "@/design-system/components/disclosure/hierarchy-view/hierarchy-view";
+import type { TreeNodeData } from "@/design-system/components/disclosure/hierarchy-view/hierarchy-view.type";
+import { useState } from "react";
 import { Button } from "@/design-system/components/button/button/button";
 import { Accordion } from "@/design-system/components/disclosure/accordion/accordion";
 import { Carousel } from "@/design-system/components/disclosure/carousel/carousel";
@@ -5,7 +8,7 @@ import { Collapsible } from "@/design-system/components/disclosure/collapsible/c
 import { Steps } from "@/design-system/components/disclosure/steps/steps";
 import { Tabs } from "@/design-system/components/disclosure/tabs/tabs";
 import { Box } from "@/design-system/components/layout/box/box";
-import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
+import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { Image } from "@/design-system/components/media/image/image";
 import { P } from "@/design-system/components/typography/p/p";
 import { Span } from "@/design-system/components/typography/span/span";
@@ -443,5 +446,160 @@ export const DISCLOSURE_DOCS: Record<string, ComponentDocSpec> = {
         </Carousel.Root>
       );
     },
+  },
+
+  hierarchy_view: {
+    key: "hierarchy_view",
+    title: "HierarchyView",
+    category: "Disclosure",
+    description:
+      'Pohon data dalam dua orientasi. `vertical` untuk struktur bertingkat (kategori dan sub-kategori). `horizontal` untuk silsilah atau hierarki relasi: node utama di kiri, setiap generasi satu kolom ke kanan, bisa di-collapse per node, dan induk yang tidak tercatat tampil sebagai node "Tidak diketahui".',
+    importPath:
+      'import { HierarchyExpandAllTrigger, HierarchyView } from "@/design-system/components/disclosure/hierarchy-view/hierarchy-view";',
+    component: HierarchyView,
+    defaultProps: { orientation: "horizontal" },
+    propsSpec: [
+      {
+        name: "data",
+        type: "TreeNodeData[]",
+        required: true,
+        description:
+          "`{ id, label, description?, icon?, unknown?, children? }`.",
+      },
+      {
+        name: "label",
+        type: "string",
+        required: true,
+        description: "Nama aksesibel pohon.",
+      },
+      {
+        name: "orientation",
+        type: '"vertical" | "horizontal"',
+        defaultValue: "vertical",
+        description: "Pohon biasa atau silsilah.",
+        controlKind: "select",
+        options: ["vertical", "horizontal"],
+      },
+      {
+        name: "expandDepth",
+        type: "number",
+        defaultValue: 3,
+        description: "Horizontal: generasi yang terbuka di awal.",
+      },
+      {
+        name: "defaultExpandedIds",
+        type: "string[]",
+        description: "Vertical: cabang yang terbuka di awal.",
+      },
+      {
+        name: "selectedId / onSelect",
+        type: "string | null / (node) => void",
+        description: "Node yang dipilih.",
+      },
+      {
+        name: "renderNode",
+        type: "(node) => ReactNode",
+        description: "Ganti isi node.",
+      },
+    ],
+    a11y: {
+      role: "tree",
+      keyboardNav: [
+        {
+          key: "ArrowRight",
+          action: "Horizontal: buka node, lalu pindah ke generasi berikutnya.",
+        },
+        {
+          key: "ArrowLeft",
+          action: "Horizontal: kembali ke generasi sebelumnya.",
+        },
+        { key: "ArrowUp / ArrowDown", action: "Pindah antar saudara." },
+        { key: "Home", action: "Kembali ke node utama." },
+        { key: "Enter / Space", action: "Pilih node." },
+      ],
+    },
+    renderPlayground: (props) =>
+      (() => {
+        const DEMO_PEDIGREE: TreeNodeData[] = [
+          {
+            id: "melati",
+            label: "Melati",
+            description: "Betina · PO · 2023",
+            children: [
+              {
+                id: "bima",
+                label: "Bima",
+                description: "Pejantan · 2018",
+                children: [
+                  { id: "arjuna", label: "Arjuna", description: "2014" },
+                  { id: "bima-dam", label: "", unknown: true },
+                ],
+              },
+              {
+                id: "sari",
+                label: "Sari",
+                description: "Induk · 2019",
+                children: [
+                  { id: "gatot", label: "Gatot", description: "2015" },
+                  {
+                    id: "dewi",
+                    label: "Dewi",
+                    description: "2015",
+                    children: [{ id: "kencana", label: "Kencana" }],
+                  },
+                ],
+              },
+            ],
+          },
+        ];
+        const HierarchyViewDemo = (props: {
+          orientation: "vertical" | "horizontal";
+        }) => {
+          // Props
+          const { orientation } = props;
+
+          // States
+          const [selected, setSelected] = useState<string | null>(null);
+          const [expandedIds, setExpandedIds] = useState<string[]>([
+            "melati",
+            "bima",
+            "sari",
+          ]);
+
+          return (
+            <VStack w={"full"} gap={2} align={"stretch"}>
+              <HierarchyExpandAllTrigger
+                data={DEMO_PEDIGREE}
+                expandedIds={expandedIds}
+                onExpandedIdsChange={setExpandedIds}
+              >
+                <Button variant={"outline"} size={"sm"}>
+                  {"Toggle Expand All"}
+                </Button>
+              </HierarchyExpandAllTrigger>
+
+              <HierarchyView
+                key={orientation}
+                orientation={orientation}
+                label={"Silsilah Melati"}
+                data={DEMO_PEDIGREE}
+                expandedIds={expandedIds}
+                onExpandedIdsChange={setExpandedIds}
+                selectedId={selected}
+                onSelect={(node) => setSelected(node.id)}
+              />
+              <P
+                fontSize={"xs"}
+                color={"fg.muted"}
+              >{`Dipilih: ${selected ?? "-"}`}</P>
+            </VStack>
+          );
+        };
+        return (
+          <HierarchyViewDemo
+            orientation={(props.orientation as "horizontal") || "horizontal"}
+          />
+        );
+      })(),
   },
 };

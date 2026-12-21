@@ -1,3 +1,4 @@
+import { CurrencySelect } from "@/design-system/components/input/currency-select/currency-select";
 import { Button } from "@/design-system/components/button/button/button";
 import { Field } from "@/design-system/components/input/field/field";
 import { Fieldset } from "@/design-system/components/input/fieldset/fieldset";
@@ -36,6 +37,27 @@ import { Textarea } from "@/design-system/components/input/textarea/textarea";
 import { UnitInput } from "@/design-system/components/input/unit-input/unit-input";
 import type { UnitQuantity } from "@/design-system/constants/types/units.type";
 import { COLOR_PALETTE_OPTIONS } from "@/design-system/constants/colors";
+
+
+const CurrencySelectDemo = (demoProps: { clearable: boolean }) => {
+  // States
+  const [value, setValue] = useState<string>("IDR");
+
+  return (
+    <VStack w={"full"} maxW={"360px"} gap={2} align={"stretch"}>
+      <Field label={"Mata Uang"}>
+        <CurrencySelect
+          value={value}
+          onValueChange={setValue}
+          clearable={demoProps.clearable}
+        />
+      </Field>
+      <P fontSize={"xs"} color={"fg.muted"}>
+        {`Dipilih: ${value || "-"}`}
+      </P>
+    </VStack>
+  );
+};
 
 export const INPUTS_DOCS: Record<string, ComponentDocSpec> = {
   fieldset: {
@@ -2072,6 +2094,35 @@ export const INPUTS_DOCS: Record<string, ComponentDocSpec> = {
         disabled={Boolean(props.disabled)}
         size={(props.size as "sm" | "md" | "lg") || "md"}
       />
+    ),
+  },
+
+  currency_input: {
+    key: "currency_input",
+    title: "CurrencySelect",
+    category: "Inputs",
+    description:
+      "Pemilih mata uang dunia (ISO 4217) berbasis FocusSelectInput dengan sumber data SSOT `WORLD_CURRENCIES_SSOT`.",
+    importPath:
+      'import { CurrencySelect } from "@/design-system/components/input/currency-select/currency-select";',
+    component: CurrencySelect,
+    defaultProps: { clearable: true },
+    propsSpec: [
+      {
+        name: "value / onValueChange",
+        type: "string",
+        description: "Kode mata uang ISO 4217 terpilih (mis. IDR, USD, EUR).",
+      },
+      {
+        name: "clearable",
+        type: "boolean",
+        defaultValue: true,
+        description: "Tampilkan tombol hapus pilihan.",
+        controlKind: "boolean",
+      },
+    ],
+    renderPlayground: (props) => (
+      <CurrencySelectDemo clearable={props.clearable !== false} />
     ),
   },
 };
