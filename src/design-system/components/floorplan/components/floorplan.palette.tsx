@@ -199,7 +199,7 @@ export const FloorplanPalette = () => {
                             size={11}
                           />
 
-                          <P fontSize={"xs"} lineClamp={1} noTooltip={true}>
+                          <P lineClamp={1} noTooltip={true}>
                             {tpl.label}
                           </P>
                         </Button>
