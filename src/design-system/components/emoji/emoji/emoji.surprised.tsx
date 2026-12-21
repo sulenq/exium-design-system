@@ -6,7 +6,7 @@ import type { EmojiProps } from "@/design-system/components/emoji/emoji/emoji.ty
 
 export const EmojiSurprised = (props: EmojiProps) => {
   // Props
-  const { colorPalette = "gray", boxSize = 24, ...restProps } = props;
+  const { colorPalette = "neutral", boxSize = 24, ...restProps } = props;
 
   // Hooks
   const { subtle, muted, emphasized, solid } = useEmojiColors(colorPalette);

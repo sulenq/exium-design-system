@@ -181,7 +181,7 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
               { value: "Administrator", td: "Administrator" },
               {
                 value: "Nonaktif",
-                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+                td: <Badge colorPalette={"neutral"}>Nonaktif</Badge>,
               },
             ],
           },
@@ -229,7 +229,7 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
               { value: "Surveyor", td: "Surveyor" },
               {
                 value: "Nonaktif",
-                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+                td: <Badge colorPalette={"neutral"}>Nonaktif</Badge>,
               },
             ],
           },
@@ -277,7 +277,7 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
               { value: "Petugas Ukur", td: "Petugas Ukur" },
               {
                 value: "Nonaktif",
-                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+                td: <Badge colorPalette={"neutral"}>Nonaktif</Badge>,
               },
             ],
           },
@@ -317,7 +317,7 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
               { value: "Verifikator", td: "Verifikator" },
               {
                 value: "Nonaktif",
-                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+                td: <Badge colorPalette={"neutral"}>Nonaktif</Badge>,
               },
             ],
           },
@@ -365,7 +365,7 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
               { value: "Validator", td: "Validator" },
               {
                 value: "Nonaktif",
-                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+                td: <Badge colorPalette={"neutral"}>Nonaktif</Badge>,
               },
             ],
           },
@@ -409,7 +409,7 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
               { value: "Administrator", td: "Administrator" },
               {
                 value: "Nonaktif",
-                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+                td: <Badge colorPalette={"neutral"}>Nonaktif</Badge>,
               },
             ],
           },
@@ -453,7 +453,7 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
               { value: "Surveyor", td: "Surveyor" },
               {
                 value: "Nonaktif",
-                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+                td: <Badge colorPalette={"neutral"}>Nonaktif</Badge>,
               },
             ],
           },
@@ -501,7 +501,7 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
               { value: "Petugas Ukur", td: "Petugas Ukur" },
               {
                 value: "Nonaktif",
-                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+                td: <Badge colorPalette={"neutral"}>Nonaktif</Badge>,
               },
             ],
           },
@@ -545,7 +545,7 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
               { value: "Verifikator", td: "Verifikator" },
               {
                 value: "Nonaktif",
-                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+                td: <Badge colorPalette={"neutral"}>Nonaktif</Badge>,
               },
             ],
           },
@@ -593,7 +593,7 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
               { value: "Validator", td: "Validator" },
               {
                 value: "Nonaktif",
-                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+                td: <Badge colorPalette={"neutral"}>Nonaktif</Badge>,
               },
             ],
           },
@@ -641,7 +641,7 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
               { value: "Administrator", td: "Administrator" },
               {
                 value: "Nonaktif",
-                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+                td: <Badge colorPalette={"neutral"}>Nonaktif</Badge>,
               },
             ],
           },
@@ -685,7 +685,7 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
               { value: "Surveyor", td: "Surveyor" },
               {
                 value: "Nonaktif",
-                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+                td: <Badge colorPalette={"neutral"}>Nonaktif</Badge>,
               },
             ],
           },
@@ -733,7 +733,7 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
               { value: "Petugas Ukur", td: "Petugas Ukur" },
               {
                 value: "Nonaktif",
-                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+                td: <Badge colorPalette={"neutral"}>Nonaktif</Badge>,
               },
             ],
           },
@@ -777,7 +777,7 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
               { value: "Verifikator", td: "Verifikator" },
               {
                 value: "Nonaktif",
-                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+                td: <Badge colorPalette={"neutral"}>Nonaktif</Badge>,
               },
             ],
           },
@@ -825,7 +825,7 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
               { value: "Validator", td: "Validator" },
               {
                 value: "Nonaktif",
-                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+                td: <Badge colorPalette={"neutral"}>Nonaktif</Badge>,
               },
             ],
           },
@@ -869,7 +869,7 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
               { value: "Administrator", td: "Administrator" },
               {
                 value: "Nonaktif",
-                td: <Badge colorPalette={"gray"}>Nonaktif</Badge>,
+                td: <Badge colorPalette={"neutral"}>Nonaktif</Badge>,
               },
             ],
           },

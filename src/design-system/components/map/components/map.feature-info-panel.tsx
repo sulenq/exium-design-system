@@ -58,7 +58,7 @@ export const MapFeatureInfoPanel = () => {
   const isOpen = Boolean(selectedFeature || isLoading);
   const displayFeature = selectedFeature ?? cachedFeature;
   const appearance = displayFeature?.appearance;
-  const colorPalette = appearance?.colorPalette ?? "gray";
+  const colorPalette = appearance?.colorPalette ?? "neutral";
   const LayerIcon = appearance?.icon ?? Layers2Icon;
   const categoryLabel = appearance?.categoryLabel ?? t["map.layer"]();
 

@@ -132,7 +132,7 @@ export const Field = forwardRef<HTMLDivElement, FieldProps>(
             </P>
 
             {optional && (
-              <Badge fontSize={"2xs"} colorPalette={"gray"} color={"fg.subtle"}>
+              <Badge fontSize={"2xs"} colorPalette={"neutral"} color={"fg.subtle"}>
                 {t["common.optional"]()}
               </Badge>
             )}

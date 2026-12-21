@@ -45,7 +45,7 @@ export function ApiWebhookSettingsPage() {
               </P>
             </VStack>
 
-            <Badge colorPalette={"gray"} variant={"subtle"}>
+            <Badge colorPalette={"neutral"} variant={"subtle"}>
               {"Belum Dikonfigurasi"}
             </Badge>
           </HStack>
@@ -60,7 +60,7 @@ export function ApiWebhookSettingsPage() {
               </P>
             </VStack>
 
-            <Badge colorPalette={"gray"} variant={"subtle"}>
+            <Badge colorPalette={"neutral"} variant={"subtle"}>
               {"Tidak Aktif"}
             </Badge>
           </HStack>

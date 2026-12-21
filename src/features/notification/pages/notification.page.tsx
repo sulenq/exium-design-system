@@ -153,7 +153,7 @@ const NotificationTabs = memo((props: NotificationTabsProps) => {
           <AppIcon icon={BellIcon} />
           {"Notifikasi"}
           {totalNotifications > 0 && (
-            <Badge colorPalette={"gray"} ml={1}>
+            <Badge colorPalette={"neutral"} ml={1}>
               {String(totalNotifications)}
             </Badge>
           )}

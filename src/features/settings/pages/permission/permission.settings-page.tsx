@@ -647,6 +647,8 @@ const LocationTester = (props: {
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(
     null,
   );
+  const [address, setAddress] = useState<string | null>(null);
+  const [addressError, setAddressError] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   // Handlers
@@ -656,14 +658,37 @@ const LocationTester = (props: {
       return;
     }
     setIsLoading(true);
+    setAddress(null);
+    setAddressError(false);
+
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setCoords({
-          lat: pos.coords.latitude,
-          lng: pos.coords.longitude,
-        });
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        setCoords({ lat, lng });
         onStatusChange("granted");
-        setIsLoading(false);
+
+        void (async () => {
+          try {
+            const response = await fetch(
+              `https://nominatim.openstreetmap.org/reverse?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&format=json&addressdetails=1`,
+            );
+            if (!response.ok) {
+              throw new Error("Reverse geocoding failed");
+            }
+            const data = (await response.json()) as {
+              display_name?: string;
+            };
+            setAddress(data.display_name ?? null);
+            if (!data.display_name) {
+              setAddressError(true);
+            }
+          } catch {
+            setAddressError(true);
+          } finally {
+            setIsLoading(false);
+          }
+        })();
       },
       () => {
         onStatusChange("denied");
@@ -709,19 +734,42 @@ const LocationTester = (props: {
                 p={3}
                 bg={"bg.subtle"}
                 rounded={radii.component}
-                gap={1}
+                gap={2}
                 w={"full"}
               >
-                <P fontSize={"sm"} fontWeight={"medium"}>
-                  {t["settings.permission.location.latitude"]({
-                    value: coords.lat.toFixed(6),
-                  })}
-                </P>
-                <P fontSize={"sm"} fontWeight={"medium"}>
-                  {t["settings.permission.location.longitude"]({
-                    value: coords.lng.toFixed(6),
-                  })}
-                </P>
+                {address && (
+                  <VStack gap={0.5} w={"full"}>
+                    <P fontSize={"xs"} color={"fg.subtle"}>
+                      {"Alamat"}
+                    </P>
+                    <P fontSize={"sm"} fontWeight={"medium"}>
+                      {address}
+                    </P>
+                  </VStack>
+                )}
+
+                {!address && addressError && (
+                  <P fontSize={"xs"} color={"fg.subtle"}>
+                    {"Gagal memuat alamat dari Nominatim."}
+                  </P>
+                )}
+
+                {(address || addressError) && (
+                  <Separator borderColor={"border.subtle"} />
+                )}
+
+                <VStack gap={0.5} w={"full"}>
+                  <P fontSize={"sm"} fontWeight={"medium"}>
+                    {t["settings.permission.location.latitude"]({
+                      value: coords.lat.toFixed(6),
+                    })}
+                  </P>
+                  <P fontSize={"sm"} fontWeight={"medium"}>
+                    {t["settings.permission.location.longitude"]({
+                      value: coords.lng.toFixed(6),
+                    })}
+                  </P>
+                </VStack>
               </VStack>
             )}
 
