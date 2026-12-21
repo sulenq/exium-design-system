@@ -32,6 +32,7 @@ import {
   buildStructureHoverGhostGroup,
   clearGroupChildren,
   createFloorDragIndicator,
+  disposeObject3D,
   raycastStructureFromMeshes,
   raycastWallPointFromMeshes,
   setStructureItemVisible,
@@ -2537,6 +2538,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     };
 
     requestRender();
+    const floorCache = floorCacheRef.current;
 
     return () => {
       if (dirtyCamera3D) saveCameraState();
@@ -2553,6 +2555,18 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       el.removeEventListener("dblclick", onDoubleClick);
       el.removeEventListener("mousedown", preventMiddleScroll);
       window.removeEventListener("keydown", onKeyDown);
+      clearGroupChildren(ghostRoot);
+      clearGroupChildren(guidesRoot);
+      clearGroupChildren(objectsRoot);
+      disposeObject3D(dragIndicator);
+      scene.remove(dragIndicator);
+      for (const entry of floorCache.values()) {
+        disposeObject3D(entry.group);
+      }
+      floorCache.clear();
+      while (structureRoot.children.length > 0) {
+        structureRoot.remove(structureRoot.children[0]);
+      }
       controls.dispose();
       renderer.dispose();
       engineRef.current = null;
@@ -2603,6 +2617,13 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       ? floors.filter((fl) => fl.level <= activeFloor.level)
       : [];
     const cache = floorCacheRef.current;
+    const validFloorIds = new Set(floors.map((fl) => fl.id));
+    for (const [id, entry] of cache.entries()) {
+      if (!validFloorIds.has(id)) {
+        disposeObject3D(entry.group);
+        cache.delete(id);
+      }
+    }
 
     for (const fl of visibleFloors) {
       const isActive = fl.id === activeFloor?.id;
@@ -2650,6 +2671,9 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               obj.castShadow = false;
             }
           });
+        }
+        if (cached) {
+          disposeObject3D(cached.group);
         }
         entry = {
           fl,
