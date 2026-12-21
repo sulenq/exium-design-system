@@ -317,6 +317,18 @@
       "title": "Integrasi",
       "description": "Kelola layanan terhubung dan integrasi pihak ketiga."
     },
+    "connected_device": {
+      "title": "Perangkat Login",
+      "description": "Kelola sesi login aktif di berbagai perangkat."
+    },
+    "connected_hardware": {
+      "title": "Perangkat Keras",
+      "description": "Kelola printer, scanner RFID/barcode, dan perangkat Bluetooth/kabel."
+    },
+    "api_webhook": {
+      "title": "API & Webhook",
+      "description": "Kelola API eksternal, webhook, dan sinkronisasi cloud pihak ketiga."
+    },
     "advanced": {
       "title": "Lanjutan",
       "description": "Pengaturan sistem tingkat lanjut dan opsi pengembang."

@@ -1,4 +1,4 @@
-// src/features/settings/pages/integration/integration.settings-page.tsx
+// src/features/settings/pages/integration/api-webhook.settings-page.tsx
 
 "use client";
 
@@ -13,10 +13,9 @@ import { Badge } from "@/design-system/components/typography/badge/badge";
 import { P } from "@/design-system/components/typography/p/p";
 import { useState } from "react";
 
-export function IntegrationSettingsPage() {
+export function ApiWebhookSettingsPage() {
   // States
   const [autoSync, setAutoSync] = useState(true);
-  const [printerEnabled, setPrinterEnabled] = useState(false);
 
   return (
     <Container.Root gap={4} w={"full"}>
@@ -40,25 +39,9 @@ export function IntegrationSettingsPage() {
 
           <HStack justify={"space-between"} align={"center"} gap={4} w={"full"}>
             <VStack gap={0.5}>
-              <P fontWeight={"medium"}>{"Printer Struk / Label Lokal"}</P>
+              <P fontWeight={"medium"}>{"Webhook Event"}</P>
               <P fontSize={"sm"} color={"fg.subtle"}>
-                {"Hubungkan printer thermal Bluetooth/USB untuk cetak struk atau label identifikasi."}
-              </P>
-            </VStack>
-
-            <Switch
-              checked={printerEnabled}
-              onCheckedChange={(e) => setPrinterEnabled(e.checked)}
-            />
-          </HStack>
-
-          <Separator borderColor={"border.subtle"} />
-
-          <HStack justify={"space-between"} align={"center"} gap={4} w={"full"}>
-            <VStack gap={0.5}>
-              <P fontWeight={"medium"}>{"API & Webhook Eksternal"}</P>
-              <P fontSize={"sm"} color={"fg.subtle"}>
-                {"Integrasi dengan payment gateway, HRIS, timbangan digital, atau sensor IoT."}
+                {"Kirim notifikasi real-time ke sistem eksternal (payment gateway, HRIS, atau IoT)."}
               </P>
             </VStack>
 
@@ -66,8 +49,24 @@ export function IntegrationSettingsPage() {
               {"Belum Dikonfigurasi"}
             </Badge>
           </HStack>
+
+          <Separator borderColor={"border.subtle"} />
+
+          <HStack justify={"space-between"} align={"center"} gap={4} w={"full"}>
+            <VStack gap={0.5}>
+              <P fontWeight={"medium"}>{"REST API Key"}</P>
+              <P fontSize={"sm"} color={"fg.subtle"}>
+                {"Akses integrasi terprogram untuk aplikasi pihak ketiga."}
+              </P>
+            </VStack>
+
+            <Badge colorPalette={"gray"} variant={"subtle"}>
+              {"Tidak Aktif"}
+            </Badge>
+          </HStack>
         </VStack>
       </Container.Body>
     </Container.Root>
   );
 }
+

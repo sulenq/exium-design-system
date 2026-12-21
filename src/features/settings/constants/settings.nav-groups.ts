@@ -16,7 +16,17 @@ export const SETTINGS_NAV_GROUPS_LIST: NavGroup<SettingNavKey>[] = [
 
   {
     titleKey: "settings.group.system.title",
-    items: [{ key: "integration" }, { key: "advanced" }],
+    items: [
+      {
+        key: "integration",
+        children: [
+          { key: "connected_device" },
+          { key: "connected_hardware" },
+          { key: "api_webhook" },
+        ],
+      },
+      { key: "advanced" },
+    ],
   },
 
   {

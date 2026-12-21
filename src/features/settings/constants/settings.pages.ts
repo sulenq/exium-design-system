@@ -4,7 +4,9 @@ import { AboutSettingsPage } from "@/features/settings/pages/about/about.setting
 import { AdvancedSettingsPage } from "@/features/settings/pages/advanced/advanced.settings-page";
 import { AppearanceSettingsPage } from "@/features/settings/pages/appearance/appearance.settings-page";
 import { DatetimeSettingsPage } from "@/features/settings/pages/datetime/datetime.settings-page";
-import { IntegrationSettingsPage } from "@/features/settings/pages/integration/integration.settings-page";
+import { ApiWebhookSettingsPage } from "@/features/settings/pages/integration/api-webhook.settings-page";
+import { ConnectedDeviceSettingsPage } from "@/features/settings/pages/integration/connected-device.settings-page";
+import { ConnectedHardwareSettingsPage } from "@/features/settings/pages/integration/connected-hardware.settings-page";
 import { LanguageSettingsPage } from "@/features/settings/pages/language/language.settings-page";
 import { NotificationSettingsPage } from "@/features/settings/pages/notification/notification.settings-page";
 import { PermissionSettingsPage } from "@/features/settings/pages/permission/permission.settings-page";
@@ -20,8 +22,10 @@ export const SETTINGS_PAGES_SSOT = {
   appearance: AppearanceSettingsPage,
   language: LanguageSettingsPage,
   datetime: DatetimeSettingsPage,
-  integration: IntegrationSettingsPage,
+  connected_device: ConnectedDeviceSettingsPage,
+  connected_hardware: ConnectedHardwareSettingsPage,
+  api_webhook: ApiWebhookSettingsPage,
   advanced: AdvancedSettingsPage,
   support: SupportSettingsPage,
   about: AboutSettingsPage,
-} as const satisfies Record<SettingNavKey, ComponentType>;
+} as const satisfies Partial<Record<SettingNavKey, ComponentType>>;
