@@ -311,6 +311,20 @@ export const chakraConfig = defineConfig({
           950: { value: "#161718" },
         },
 
+        charcoal: {
+          50: { value: "#ebebeb" },
+          100: { value: "#d6d6d6" },
+          200: { value: "#b3b3b3" },
+          300: { value: "#8a8a8a" },
+          400: { value: "#5e5e5e" },
+          500: { value: "#333333" },
+          600: { value: "#292929" },
+          700: { value: "#212121" },
+          800: { value: "#191919" },
+          900: { value: "#121212" },
+          950: { value: "#0a0a0a" },
+        },
+
         darkAlpha: {
           50: { value: "#1212120a" },
           100: { value: "#1212120f" },
@@ -1127,6 +1141,57 @@ export const chakraConfig = defineConfig({
             value: {
               base: "{colors.grey.600}",
               _dark: "{colors.grey.200}",
+            },
+          },
+        },
+
+        charcoal: {
+          contrast: {
+            value: {
+              base: "{colors.charcoal.50}",
+              _dark: "{colors.charcoal.50}",
+            },
+          },
+          fg: {
+            value: {
+              base: "{colors.charcoal.500}",
+              _dark: "{colors.charcoal.200}",
+            },
+          },
+          subtle: {
+            value: {
+              base: "{colors.charcoal.50}",
+              _dark: "{colors.charcoal.950}",
+            },
+          },
+          muted: {
+            value: {
+              base: "{colors.charcoal.100}",
+              _dark: "{colors.charcoal.900}",
+            },
+          },
+          emphasized: {
+            value: {
+              base: "{colors.charcoal.200}",
+              _dark: "{colors.charcoal.800}",
+            },
+          },
+          solid: {
+            value: {
+              base: "{colors.charcoal.500}",
+              _dark: "{colors.charcoal.500}",
+            },
+          },
+          focusRing: {
+            value: {
+              base: "{colors.charcoal.500}",
+              _dark: "{colors.charcoal.400}",
+            },
+          },
+          border: {
+            value: {
+              base: "{colors.charcoal.500}",
+              _dark: "{colors.charcoal.200}",
             },
           },
         },
