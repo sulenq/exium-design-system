@@ -17,7 +17,7 @@ import "@fontsource-variable/figtree";
 import "@fontsource-variable/nunito-sans";
 import "@fontsource-variable/outfit";
 import "@fontsource-variable/plus-jakarta-sans";
-import "@fontsource-variable/wix-madefor-text";
+import "@fontsource-variable/figtree";
 import "@fontsource/sorts-mill-goudy";
 import "@fontsource/ubuntu";
 import { QueryClientProvider } from "@tanstack/react-query";
