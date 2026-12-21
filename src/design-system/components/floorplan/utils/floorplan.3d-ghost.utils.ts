@@ -80,9 +80,39 @@ export function applyGhostMaterial(
   });
 }
 
+export function disposeObject3D(root: THREE.Object3D): void {
+  const geometries = new Set<THREE.BufferGeometry>();
+  const materials = new Set<THREE.Material>();
+
+  root.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    if (mesh.geometry && typeof mesh.geometry.dispose === "function") {
+      geometries.add(mesh.geometry);
+    }
+    if (mesh.material) {
+      if (Array.isArray(mesh.material)) {
+        for (const m of mesh.material) {
+          materials.add(m);
+        }
+      } else {
+        materials.add(mesh.material);
+      }
+    }
+  });
+
+  for (const geo of geometries) {
+    geo.dispose();
+  }
+  for (const mat of materials) {
+    mat.dispose();
+  }
+}
+
 export function clearGroupChildren(group: THREE.Group): void {
   while (group.children.length > 0) {
-    group.remove(group.children[0]);
+    const child = group.children[0];
+    group.remove(child);
+    disposeObject3D(child);
   }
 }
 
