@@ -30,7 +30,7 @@ export const BRANDING_DOCS: Record<string, ComponentDocSpec> = {
         type: "string",
         defaultValue: "blue",
         description: "Warna logo.",
-        controlKind: "select",
+        controlKind: "color",
         options: COLOR_PALETTE_OPTIONS,
       },
     ],

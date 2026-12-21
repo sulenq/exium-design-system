@@ -246,7 +246,8 @@ export const ComponentPlayground = ({ spec }: { spec: ComponentDocSpec }) => {
                       </Switch>
                     )}
 
-                    {prop.name === "colorPalette" ? (
+                    {prop.name === "colorPalette" ||
+                    prop.controlKind === "color" ? (
                       <ColorPaletteSelect
                         value={String(propsState[prop.name] ?? "")}
                         onValueChange={(val) =>
