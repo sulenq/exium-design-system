@@ -10,6 +10,7 @@ import { MapLayerManagementPanel } from "@/design-system/components/map/componen
 import { MapDrawControls } from "@/design-system/components/map/components/map.draw-controls";
 import { MapFeatureInfoPanel } from "@/design-system/components/map/components/map.feature-info-panel";
 import type { GenericMapLayer } from "@/design-system/components/map/types/map.layer-management.type";
+import type { MapLayerConfig } from "@/design-system/components/map/types/map.type";
 import { useMapFeatureInfoStore } from "@/design-system/components/map/stores/map.feature-info.store";
 import { useMapDrawStore } from "@/design-system/components/map/stores/map.draw.store";
 import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-docs-spec.type";
@@ -134,7 +135,7 @@ export const MAP_DOCS: Record<string, ComponentDocSpec> = {
     generateCode: () => `<MapDrawControls />`,
     renderPlayground: () =>
       (() => {
-        const EMPTY_LAYERS: GenericMapLayer[] = [];
+        const EMPTY_LAYERS: MapLayerConfig[] = [];
 
         const MapDrawDemo = () => {
           // Stores
