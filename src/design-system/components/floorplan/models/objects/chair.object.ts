@@ -162,10 +162,28 @@ export function buildChairObject(
     const cushion = new THREE.Mesh(cushionGeo, seatMat);
     cushion.position.set(0, legH + baseH + cushionH / 2, backD / 2);
 
-    const back = new THREE.Mesh(
-      new THREE.BoxGeometry(innerW, backH, backD),
-      seatMat,
-    );
+    const bhd = backD / 2;
+    const bhh = backH / 2;
+    const br = Math.min(0.055, backD * 0.65, backH * 0.25);
+
+    // Side profile (shape +X maps to -Z after rotateY(+PI/2), so -bhd is the front edge +Z)
+    const backShape = new THREE.Shape();
+    backShape.moveTo(bhd, -bhh); // back bottom (sharp)
+    backShape.lineTo(bhd, bhh); // back top (sharp)
+    backShape.lineTo(-bhd + br, bhh); // top edge forward to curve start
+    backShape.quadraticCurveTo(-bhd, bhh, -bhd, bhh - br); // rounded front-top
+    backShape.lineTo(-bhd, -bhh); // front bottom (sharp)
+    backShape.closePath();
+
+    const backGeo = new THREE.ExtrudeGeometry(backShape, {
+      depth: innerW,
+      bevelEnabled: false,
+      curveSegments: 10,
+    });
+    backGeo.translate(0, 0, -innerW / 2);
+    backGeo.rotateY(Math.PI / 2);
+
+    const back = new THREE.Mesh(backGeo, seatMat);
     back.position.set(
       0,
       seatTopY - cushionH + backH / 2,
