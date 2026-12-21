@@ -12,8 +12,12 @@ export const SettingsTrigger = (props: PopModalTriggerProps) => {
   const { children, modalKey, ...restProps } = props;
 
   // Hooks
-  const { activeSettingNavKey } = useSearch({
+  const activeSettingNavKey = useSearch({
     strict: false,
+    select: (s) =>
+      (s as Record<string, unknown> | undefined)?.activeSettingNavKey as
+        | SettingNavKey
+        | undefined,
   });
   const navigate = useNavigate();
 

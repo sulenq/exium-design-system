@@ -6,7 +6,6 @@ import type {
 } from "@/design-system/components/overlay/modal/modal.type";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
-  startTransition,
   useCallback,
   useEffect,
   useMemo,
@@ -37,14 +36,26 @@ export function usePopDisclosure(
     clearSearchKeysRef.current = clearSearchKeys;
   }, [modalKey, depth, clearSearchKeys]);
 
-  // Select only overlay (with activeModalKey fallback for legacy links)
+  // Select only overlay matching this modalKey (with activeModalKey fallback for legacy links)
+  // so unrelated overlays never trigger re-renders in other usePopDisclosure consumers.
   const activeOverlayKey = useSearch({
     strict: false,
     select: (s) => {
       const state = s as Record<string, unknown> | undefined;
-      return (state?.overlay ?? state?.activeModalKey) as string | undefined;
+      const key = (state?.overlay ?? state?.activeModalKey) as
+        | string
+        | undefined;
+      if (typeof key !== "string") return undefined;
+      return key === modalKey || key.startsWith(`${modalKey}.`)
+        ? key
+        : undefined;
     },
   });
+
+  const activeOverlayKeyRef = useRef(activeOverlayKey);
+  useEffect(() => {
+    activeOverlayKeyRef.current = activeOverlayKey;
+  }, [activeOverlayKey]);
 
   const navigate = useNavigate();
 
@@ -103,19 +114,17 @@ export function usePopDisclosure(
 
       openedByApp.add(targetKey);
 
-      startTransition(() => {
-        navigate({
-          to: ".",
-          resetScroll: false,
-          search: (old) => {
-            const next = { ...old, [OVERLAY_SEARCH_PARAM_KEY]: targetKey };
-            delete (next as Record<string, unknown>).activeModalKey;
-            for (const key of clearSearchKeysRef.current ?? []) {
-              delete (next as Record<string, unknown>)[key];
-            }
-            return next;
-          },
-        });
+      void navigate({
+        to: ".",
+        resetScroll: false,
+        search: (old) => {
+          const next = { ...old, [OVERLAY_SEARCH_PARAM_KEY]: targetKey };
+          delete (next as Record<string, unknown>).activeModalKey;
+          for (const key of clearSearchKeysRef.current ?? []) {
+            delete (next as Record<string, unknown>)[key];
+          }
+          return next;
+        },
       });
     },
     [navigate],
@@ -134,7 +143,7 @@ export function usePopDisclosure(
 
     // Check if every key being closed is tracked in openedByApp
     // If activeOverlayKey matches currentKey or is a child of currentKey
-    const targetKey = activeOverlayKey;
+    const targetKey = activeOverlayKeyRef.current;
     const isTargetOpenedByApp =
       typeof targetKey === "string" && openedByApp.has(targetKey);
 
@@ -153,9 +162,9 @@ export function usePopDisclosure(
     // Otherwise (deep link, refresh, direct URL, or not opened via open()):
     // Navigate with overlay param removed (or reduced to parent key if nested)
     let nextOverlayKey: string | undefined;
-    if (typeof activeOverlayKey === "string") {
-      openedByApp.delete(activeOverlayKey);
-      if (activeOverlayKey.startsWith(`${currentKey}.`)) {
+    if (typeof targetKey === "string") {
+      openedByApp.delete(targetKey);
+      if (targetKey.startsWith(`${currentKey}.`)) {
         // We are closing currentKey while active is a child, or currentKey itself is being closed
         nextOverlayKey = undefined;
       } else if (currentKey.includes(".")) {
@@ -187,7 +196,7 @@ export function usePopDisclosure(
     }).finally(() => {
       keysCurrentlyClosing.delete(currentKey);
     });
-  }, [activeOverlayKey, navigate]);
+  }, [navigate]);
 
   const toggle = useCallback(() => {
     if (isOpen) {

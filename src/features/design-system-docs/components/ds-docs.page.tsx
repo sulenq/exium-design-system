@@ -29,18 +29,21 @@ import { getLocaleLabel } from "@/shared/libs/i18n";
 import { useLocale } from "@/shared/libs/i18n/locale-provider";
 import { GearFineIcon, ListIcon } from "@phosphor-icons/react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { useCallback, useMemo } from "react";
+import { memo, useCallback, useMemo } from "react";
 
-export const DsDocsPage = () => {
+export const DsDocsPage = memo(function DsDocsPage() {
   // Hooks
   const isSmallViewport = useIsSmallViewport();
-  const search = useSearch({ from: "/design-system/ui" });
+  const componentParam = useSearch({
+    from: "/design-system/ui",
+    select: (s) => (s as { component?: string } | undefined)?.component,
+  });
   const navigate = useNavigate({ from: "/design-system/ui" });
   const mobileDrawer = usePopDisclosure({ modalKey: "ds-docs-mobile-nav" });
   const { locale, setLocale } = useLocale();
 
   // Derived Values
-  const activeNavKey: DsNavKey = (search.component as DsNavKey) || "overview";
+  const activeNavKey: DsNavKey = (componentParam as DsNavKey) || "overview";
   const currentSpec = Object.values(COMPONENTS_REGISTRY).find(
     (group) => activeNavKey in group,
   )?.[activeNavKey];
@@ -76,6 +79,8 @@ export const DsDocsPage = () => {
   );
 
   // Callbacks
+  const mobileDrawerIsOpen = mobileDrawer.isOpen;
+  const closeMobileDrawer = mobileDrawer.close;
   const handleSelectNav = useCallback(
     (key: DsNavKey) => {
       // Ignore category container clicks so they only expand/collapse
@@ -85,8 +90,8 @@ export const DsDocsPage = () => {
 
       // If already active, dismiss mobile drawer if open, otherwise do nothing
       if (key === activeNavKey) {
-        if (isSmallViewport && mobileDrawer.isOpen) {
-          mobileDrawer.close();
+        if (isSmallViewport && mobileDrawerIsOpen) {
+          closeMobileDrawer();
         }
         return;
       }
@@ -99,7 +104,7 @@ export const DsDocsPage = () => {
           } else {
             nextSearch.component = key;
           }
-          if (isSmallViewport && mobileDrawer.isOpen) {
+          if (isSmallViewport && mobileDrawerIsOpen) {
             delete nextSearch.overlay;
             delete nextSearch.activeModalKey;
           }
@@ -107,7 +112,13 @@ export const DsDocsPage = () => {
         },
       });
     },
-    [activeNavKey, isSmallViewport, mobileDrawer, navigate],
+    [
+      activeNavKey,
+      closeMobileDrawer,
+      isSmallViewport,
+      mobileDrawerIsOpen,
+      navigate,
+    ],
   );
 
   return (
@@ -228,4 +239,4 @@ export const DsDocsPage = () => {
       </Container.Root>
     </HStack>
   );
-};
+});

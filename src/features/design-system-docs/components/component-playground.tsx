@@ -29,10 +29,14 @@ import {
   CaretUpIcon,
   CopyIcon,
 } from "@phosphor-icons/react";
-import { useState } from "react";
+import { memo, useState } from "react";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 
-export const ComponentPlayground = ({ spec }: { spec: ComponentDocSpec }) => {
+export const ComponentPlayground = memo(function ComponentPlayground({
+  spec,
+}: {
+  spec: ComponentDocSpec;
+}) {
   // Stores
   const radii = useThemeStore((s) => s.theme.radii);
 
@@ -592,7 +596,7 @@ export const ComponentPlayground = ({ spec }: { spec: ComponentDocSpec }) => {
       </Tabs.Root>
     </VStack>
   );
-};
+});
 
 const SpecPlayground = (props: {
   render: NonNullable<ComponentDocSpec["renderPlayground"]>;
