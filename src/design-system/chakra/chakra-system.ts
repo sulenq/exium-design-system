@@ -311,20 +311,6 @@ export const chakraConfig = defineConfig({
           950: { value: "#1c1e20" },
         },
 
-        charcoal: {
-          50: { value: "#ebebeb" },
-          100: { value: "#d6d6d6" },
-          200: { value: "#b3b3b3" },
-          300: { value: "#8a8a8a" },
-          400: { value: "#5e5e5e" },
-          500: { value: "#333333" },
-          600: { value: "#2e2e2e" },
-          700: { value: "#292929" },
-          800: { value: "#242424" },
-          900: { value: "#1f1f1f" },
-          950: { value: "#1b1b1b" },
-        },
-
         darkAlpha: {
           50: { value: "#1212120a" },
           100: { value: "#1212120f" },
@@ -521,20 +507,6 @@ export const chakraConfig = defineConfig({
           950: { value: "#1d2314" },
         },
 
-        pine: {
-          50: { value: "#e8f1ef" },
-          100: { value: "#cce0dc" },
-          200: { value: "#9fc4bd" },
-          300: { value: "#6fa59b" },
-          400: { value: "#427f74" },
-          500: { value: "#1f4942" },
-          600: { value: "#21453f" },
-          700: { value: "#1e3c37" },
-          800: { value: "#1c322e" },
-          900: { value: "#1b2826" },
-          950: { value: "#1a2220" },
-        },
-
         green: {
           50: { value: "#dcf9e0" },
           100: { value: "#c1f5ca" },
@@ -689,20 +661,6 @@ export const chakraConfig = defineConfig({
           950: { value: "#14172b" },
         },
 
-        powderLavender: {
-          50: { value: "#f5f2ff" },
-          100: { value: "#e8e2ff" },
-          200: { value: "#d3c7ff" },
-          300: { value: "#baa8ff" },
-          400: { value: "#a28ef8" },
-          500: { value: "#8b74ec" },
-          600: { value: "#745bd8" },
-          700: { value: "#5f47be" },
-          800: { value: "#453589" },
-          900: { value: "#2f2655" },
-          950: { value: "#201c34" },
-        },
-
         lavender: {
           50: { value: "#edefff" },
           100: { value: "#cbd0ff" },
@@ -715,6 +673,20 @@ export const chakraConfig = defineConfig({
           800: { value: "#2f1d81" },
           900: { value: "#241f50" },
           950: { value: "#1d1d35" },
+        },
+
+        powderLavender: {
+          50: { value: "#f5f2ff" },
+          100: { value: "#e8e2ff" },
+          200: { value: "#d3c7ff" },
+          300: { value: "#baa8ff" },
+          400: { value: "#a28ef8" },
+          500: { value: "#8b74ec" },
+          600: { value: "#745bd8" },
+          700: { value: "#5f47be" },
+          800: { value: "#453589" },
+          900: { value: "#2f2655" },
+          950: { value: "#201c34" },
         },
 
         purple: {
@@ -757,6 +729,34 @@ export const chakraConfig = defineConfig({
           800: { value: "#741341" },
           900: { value: "#47192c" },
           950: { value: "#2e1720" },
+        },
+
+        pine: {
+          50: { value: "#e8f1ef" },
+          100: { value: "#cce0dc" },
+          200: { value: "#9fc4bd" },
+          300: { value: "#6fa59b" },
+          400: { value: "#427f74" },
+          500: { value: "#1f4942" },
+          600: { value: "#21453f" },
+          700: { value: "#1e3c37" },
+          800: { value: "#1c322e" },
+          900: { value: "#1b2826" },
+          950: { value: "#1a2220" },
+        },
+
+        charcoal: {
+          50: { value: "#ebebeb" },
+          100: { value: "#d6d6d6" },
+          200: { value: "#b3b3b3" },
+          300: { value: "#8a8a8a" },
+          400: { value: "#5e5e5e" },
+          500: { value: "#333333" },
+          600: { value: "#2e2e2e" },
+          700: { value: "#292929" },
+          800: { value: "#242424" },
+          900: { value: "#1f1f1f" },
+          950: { value: "#1b1b1b" },
         },
       },
 
