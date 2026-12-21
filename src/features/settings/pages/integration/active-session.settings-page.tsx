@@ -43,7 +43,7 @@ const INITIAL_SESSIONS: ConnectedSessionItem[] = [
   },
 ];
 
-export function ConnectedDeviceSettingsPage() {
+export function ActiveSessionSettingsPage() {
   // States
   const [sessions, setSessions] =
     useState<ConnectedSessionItem[]>(INITIAL_SESSIONS);
@@ -107,7 +107,7 @@ export function ConnectedDeviceSettingsPage() {
       </Container.Body>
 
       {otherCount > 0 && (
-        <HStack justify={"end"} w={"full"}>
+        <HStack justify={"end"} w={"full"} px={4}>
           <Button colorPalette={"red"} onClick={handleLogoutAllOthers}>
             {t["settings.connected_device.logout_all_button"]({
               count: String(otherCount),
