@@ -167,6 +167,7 @@ export const HNavs = <TNavKey extends string>(props: HNavsProps<TNavKey>) => {
           <NavButton
             key={node.key}
             colorPalette={isActive ? colorPalette : undefined}
+            bg={isActive ? "bg.subtle" : undefined}
             size={"sm"}
             h={"auto"}
             p={2}
