@@ -137,10 +137,29 @@ export function buildChairObject(
     );
     base.position.set(0, legH + baseH / 2, 0);
 
-    const cushion = new THREE.Mesh(
-      new THREE.BoxGeometry(innerW, cushionH, sofaDepth - backD),
-      seatMat,
-    );
+    const cushionD = sofaDepth - backD;
+    const chd = cushionD / 2;
+    const chh = cushionH / 2;
+    const cr = Math.min(0.055, cushionH * 0.65, cushionD * 0.25);
+
+    // Side profile (shape +X maps to -Z after rotateY(+PI/2), so -chd is the front edge +Z)
+    const cushionShape = new THREE.Shape();
+    cushionShape.moveTo(chd, -chh); // back bottom (sharp)
+    cushionShape.lineTo(chd, chh); // back top (sharp, flush with backrest)
+    cushionShape.lineTo(-chd + cr, chh); // top edge forward to curve start
+    cushionShape.quadraticCurveTo(-chd, chh, -chd, chh - cr); // rounded front-top (knee/thigh curve)
+    cushionShape.lineTo(-chd, -chh); // front bottom (sharp, flush on base)
+    cushionShape.closePath();
+
+    const cushionGeo = new THREE.ExtrudeGeometry(cushionShape, {
+      depth: innerW,
+      bevelEnabled: false,
+      curveSegments: 10,
+    });
+    cushionGeo.translate(0, 0, -innerW / 2);
+    cushionGeo.rotateY(Math.PI / 2);
+
+    const cushion = new THREE.Mesh(cushionGeo, seatMat);
     cushion.position.set(0, legH + baseH + cushionH / 2, backD / 2);
 
     const back = new THREE.Mesh(
@@ -356,7 +375,11 @@ export function buildChairObject(
     );
     for (const side of [-1, 1]) {
       const sideRail = new THREE.Mesh(sideRailGeo, darkMatte);
-      sideRail.position.set(side * (postX - 0.005), railY, (frontZ + backCurveZ + 0.03) / 2);
+      sideRail.position.set(
+        side * (postX - 0.005),
+        railY,
+        (frontZ + backCurveZ + 0.03) / 2,
+      );
       g.add(sideRail);
     }
     g.add(frontRail, backRail);
