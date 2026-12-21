@@ -767,20 +767,19 @@ export const chakraConfig = defineConfig({
 
       fonts: {
         heading: {
-          value: "'Plus Jakarta Sans Variable', sans-serif",
+          value: "'Figtree Variable', sans-serif",
         },
         body: {
-          value: "'Plus Jakarta Sans Variable', sans-serif",
+          value: "'Figtree Variable', sans-serif",
         },
         number: {
-          value: "'Plus Jakarta Sans Variable', sans-serif",
+          value: "'Figtree Variable', sans-serif",
         },
 
         jakarta: { value: "'Plus Jakarta Sans Variable', sans-serif" },
         figtree: { value: "'Figtree Variable', sans-serif" },
         ubuntu: { value: "'Ubuntu', sans-serif" },
         outfit: { value: "'Outfit Variable', sans-serif" },
-        wix: { value: "'Wix Madefor Text Variable', sans-serif" },
         sortsMillGoudy: { value: "'Sorts Mill Goudy', serif" },
       },
       fontSizes: {

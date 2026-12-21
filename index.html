@@ -21,7 +21,12 @@
         var rawConfig = localStorage.getItem("theme-config");
         if (rawConfig) {
           var parsed = JSON.parse(rawConfig);
-          if (parsed && parsed.state && parsed.state.theme && parsed.state.theme.primaryColorHex) {
+          if (
+            parsed &&
+            parsed.state &&
+            parsed.state.theme &&
+            parsed.state.theme.primaryColorHex
+          ) {
             primaryHex = parsed.state.theme.primaryColorHex;
           }
         }
