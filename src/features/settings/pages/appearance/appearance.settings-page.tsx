@@ -297,10 +297,13 @@ const ThemePaletteSection = () => {
                         }}
                       >
                         {isSelected && (
-                          <RadioIndicator
-                            checked={true}
-                            bg={"transparent"}
+                          <Box
+                            boxSize={"18px"}
+                            rounded={"full"}
+                            borderWidth={"5px"}
                             borderColor={"white"}
+                            bg={"transparent"}
+                            flexShrink={0}
                           />
                         )}
                       </Center>

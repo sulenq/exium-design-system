@@ -507,6 +507,20 @@ export const chakraConfig = defineConfig({
           950: { value: "#202b0c" },
         },
 
+        pine: {
+          50: { value: "#e8f1ef" },
+          100: { value: "#cce0dc" },
+          200: { value: "#9fc4bd" },
+          300: { value: "#6fa59b" },
+          400: { value: "#427f74" },
+          500: { value: "#1f4942" },
+          600: { value: "#1a3d37" },
+          700: { value: "#14312c" },
+          800: { value: "#0f2421" },
+          900: { value: "#0a1917" },
+          950: { value: "#06100e" },
+        },
+
         green: {
           50: { value: "#dcf9e0" },
           100: { value: "#c1f5ca" },
@@ -1774,6 +1788,57 @@ export const chakraConfig = defineConfig({
           },
         },
 
+        pine: {
+          contrast: {
+            value: {
+              base: "{colors.pine.50}",
+              _dark: "{colors.pine.50}",
+            },
+          },
+          fg: {
+            value: {
+              base: "{colors.pine.500}",
+              _dark: "{colors.pine.400}",
+            },
+          },
+          subtle: {
+            value: {
+              base: "{colors.pine.50}",
+              _dark: "{colors.pine.950}",
+            },
+          },
+          muted: {
+            value: {
+              base: "{colors.pine.100}",
+              _dark: "{colors.pine.900}",
+            },
+          },
+          emphasized: {
+            value: {
+              base: "{colors.pine.200}",
+              _dark: "{colors.pine.800}",
+            },
+          },
+          solid: {
+            value: {
+              base: "{colors.pine.500}",
+              _dark: "{colors.pine.500}",
+            },
+          },
+          focusRing: {
+            value: {
+              base: "{colors.pine.500}",
+              _dark: "{colors.pine.400}",
+            },
+          },
+          border: {
+            value: {
+              base: "{colors.pine.500}",
+              _dark: "{colors.pine.200}",
+            },
+          },
+        },
+
         green: {
           contrast: {
             value: {
@@ -1885,8 +1950,8 @@ export const chakraConfig = defineConfig({
           },
           fg: {
             value: {
-              base: "{colors.teal.600} !important",
-              _dark: "{colors.teal.300} !important",
+              base: "{colors.teal.500} !important",
+              _dark: "{colors.teal.400} !important",
             },
           },
           subtle: {
