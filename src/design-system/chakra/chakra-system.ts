@@ -1160,13 +1160,13 @@ export const chakraConfig = defineConfig({
           subtle: {
             value: {
               base: "{colors.charcoal.50}",
-              _dark: "{colors.charcoal.950}",
+              _dark: "{colors.charcoal.700}",
             },
           },
           muted: {
             value: {
               base: "{colors.charcoal.100}",
-              _dark: "{colors.charcoal.900}",
+              _dark: "{colors.charcoal.600}",
             },
           },
           emphasized: {
@@ -2714,6 +2714,7 @@ export const chakraConfig = defineConfig({
         },
       },
       gradients: {},
+
       shadows: {
         xs: {
           value: {
@@ -2758,8 +2759,10 @@ export const chakraConfig = defineConfig({
           },
         },
       },
+
       radii: {},
       borders: {},
+
       spacing: {
         "2xs": { value: "4px" },
         xs: { value: "8px" },
@@ -2778,9 +2781,11 @@ export const chakraConfig = defineConfig({
         modalControlsW: { value: "70px" },
         feedbackMinH: { value: "240px" },
       },
+
       zIndex: {
         modal: { value: 1400 },
       },
+
       blurs: {
         none: { value: "0" },
         sm: { value: "4px" },
