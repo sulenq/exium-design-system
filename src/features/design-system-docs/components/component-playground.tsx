@@ -102,8 +102,6 @@ export const ComponentPlayground = ({ spec }: { spec: ComponentDocSpec }) => {
           <Heading fontSize={"2xl"} fontWeight={"bold"}>
             {spec.title}
           </Heading>
-
-          <Badge variant={"subtle"}>{spec.category}</Badge>
         </HStack>
 
         <P color={"fg.muted"}>{spec.description}</P>

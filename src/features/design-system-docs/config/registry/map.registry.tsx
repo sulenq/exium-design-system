@@ -134,9 +134,13 @@ export const MAP_DOCS: Record<string, ComponentDocSpec> = {
     generateCode: () => `<MapDrawControls />`,
     renderPlayground: () =>
       (() => {
+        const EMPTY_LAYERS: GenericMapLayer[] = [];
+
         const MapDrawDemo = () => {
           // Stores
-          const { isDrawing, start, cancel } = useMapDrawStore();
+          const isDrawing = useMapDrawStore((s) => s.isDrawing);
+          const start = useMapDrawStore((s) => s.start);
+          const cancel = useMapDrawStore((s) => s.cancel);
 
           return (
             <VStack w={"full"} gap={2} align={"stretch"}>
@@ -153,34 +157,18 @@ export const MAP_DOCS: Record<string, ComponentDocSpec> = {
                   {"Reset Polygon"}
                 </Button>
               </HStack>
-              {(() => {
-                const MapFrame = (props: {
-                  children?: ReactNode;
-                  h?: string;
-                }) => {
-                  // Props
-                  const { children, h = "420px" } = props;
 
-                  return (
-                    <Box
-                      pos={"relative"}
-                      w={"full"}
-                      h={h}
-                      overflow={"hidden"}
-                      rounded={"md"}
-                      border={"1px solid"}
-                      borderColor={"border.subtle"}
-                    >
-                      {children}
-                    </Box>
-                  );
-                };
-                return (
-                  <MapFrame h={"420px"}>
-                    <Map layers={[]} />
-                  </MapFrame>
-                );
-              })()}
+              <Box
+                pos={"relative"}
+                w={"full"}
+                h={"420px"}
+                overflow={"hidden"}
+                rounded={"md"}
+                border={"1px solid"}
+                borderColor={"border.subtle"}
+              >
+                <Map layers={EMPTY_LAYERS} />
+              </Box>
             </VStack>
           );
         };
