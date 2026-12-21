@@ -102,7 +102,7 @@ export function buildChairObject(
   const { darkMatte } = createStandardObjectPalette(props.statusColor);
   const structurePalette = getTintedFloorplan3DPalette(props.isDark);
   const seatMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(structurePalette.blockTop),
+    color: new THREE.Color(structurePalette.wallTop),
     roughness: 0.72,
   });
 
