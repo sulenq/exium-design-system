@@ -2060,7 +2060,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
     floorId: "fl-79f4f485",
     type: "chair",
     label: "Kursi",
-    x: 2.25,
+    x: 2.5,
     y: 3,
     z: 4.5,
     rotationY: -6.283185307179586,
@@ -2069,6 +2069,7 @@ const SAMPLE_OBJECTS: PlacedFloorplanObject[] = [
       variant: "sofa",
       width: 6,
     },
+    unattached: false,
   },
 ];
 
