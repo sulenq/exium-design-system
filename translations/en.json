@@ -317,6 +317,18 @@
       "title": "Integrations",
       "description": "Manage connected services and third-party integrations."
     },
+    "connected_device": {
+      "title": "Connected Devices",
+      "description": "Manage active login sessions across devices."
+    },
+    "connected_hardware": {
+      "title": "Connected Hardware",
+      "description": "Manage printers, RFID/barcode scanners, and wired/Bluetooth devices."
+    },
+    "api_webhook": {
+      "title": "API & Webhook",
+      "description": "Manage external APIs, webhooks, and third-party cloud sync."
+    },
     "advanced": {
       "title": "Advanced",
       "description": "Advanced system settings and developer options."

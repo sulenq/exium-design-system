@@ -4,6 +4,8 @@ import type { NavItem } from "@/shared/types/nav.type";
 import {
   BellIcon,
   ClockIcon,
+  CpuIcon,
+  DevicesIcon,
   QuestionIcon,
   InfoIcon,
   TranslateIcon,
@@ -12,6 +14,7 @@ import {
   PlugIcon,
   SlidersHorizontalIcon,
   UserCircleIcon,
+  WebhooksLogoIcon,
 } from "@phosphor-icons/react";
 
 export const SETTINGS_NAVS_SSOT = {
@@ -49,6 +52,21 @@ export const SETTINGS_NAVS_SSOT = {
     icon: PlugIcon,
     titleKey: "settings.integration.title",
     descriptionKey: "settings.integration.description",
+  },
+  connected_device: {
+    icon: DevicesIcon,
+    titleKey: "settings.connected_device.title",
+    descriptionKey: "settings.connected_device.description",
+  },
+  connected_hardware: {
+    icon: CpuIcon,
+    titleKey: "settings.connected_hardware.title",
+    descriptionKey: "settings.connected_hardware.description",
+  },
+  api_webhook: {
+    icon: WebhooksLogoIcon,
+    titleKey: "settings.api_webhook.title",
+    descriptionKey: "settings.api_webhook.description",
   },
   advanced: {
     icon: SlidersHorizontalIcon,
