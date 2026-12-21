@@ -248,7 +248,7 @@ function buildIndicatorSquareGeo(w: number, d: number): THREE.ShapeGeometry {
 export function createFloorDragIndicator(): THREE.Group {
   const group = new THREE.Group();
   const mat = new THREE.MeshBasicMaterial({
-    color: 0xffffff,
+    color: 0x10b981,
     side: THREE.DoubleSide,
     transparent: true,
     opacity: 0.9,
