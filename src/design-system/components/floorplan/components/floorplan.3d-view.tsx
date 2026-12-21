@@ -613,6 +613,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       object: PlacedFloorplanObject;
       template: FloorplanObjectTemplate;
       lastSnap: SnapSurfaceResult;
+      grabOffsetX: number;
+      grabOffsetZ: number;
     } | null = null;
     let lastGhostSnap: SnapSurfaceResult | null = null;
     let lastGhostType: string | null = null;
@@ -967,8 +969,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
               draggingStair = {
                 stair: hitStair,
                 movedStair: hitStair,
-                startX: pt.x,
-                startZ: pt.z,
+                startX: pt.rawX,
+                startZ: pt.rawZ,
                 lastDx: 0,
                 lastDz: 0,
               };
@@ -1041,9 +1043,12 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           controls.enabled = false;
           renderer.domElement.style.cursor = "grabbing";
           cur.onSelectObject(foundObj.id);
+          const floorHit = raycastFloorPlane(cur.activeFloor.elevationY);
           draggingObj = {
             object: foundObj,
             template: tpl,
+            grabOffsetX: floorHit ? foundObj.x - floorHit.x : 0,
+            grabOffsetZ: floorHit ? foundObj.z - floorHit.z : 0,
             lastSnap: {
               valid: true,
               x: foundObj.x,
@@ -1233,8 +1238,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         const pt = raycastFloorPt(e);
         const cur = propsRef.current;
         if (pt && cur.activeFloor) {
-          const dx = pt.x - draggingStair.startX;
-          const dz = pt.z - draggingStair.startZ;
+          const dx = pt.rawX - draggingStair.startX;
+          const dz = pt.rawZ - draggingStair.startZ;
           if (dx !== draggingStair.lastDx || dz !== draggingStair.lastDz) {
             draggingStair.lastDx = dx;
             draggingStair.lastDz = dz;
@@ -1438,15 +1443,18 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         const hit = raycastFloorPlane(cur.activeFloor.elevationY);
         if (!hit) return;
 
+        const targetX = hit.x + draggingObj.grabOffsetX;
+        const targetZ = hit.z + draggingObj.grabOffsetZ;
+
         const floorObjs = cur.objects.filter(
           (o) => o.floorId === cur.activeFloor.id,
         );
         const disableObjSnap = !cur.isSnapEnabled || e.altKey;
         const aligned = disableObjSnap
-          ? { x: hit.x, z: hit.z }
+          ? { x: targetX, z: targetZ }
           : computeAlignmentSnap({
-              x: hit.x,
-              z: hit.z,
+              x: targetX,
+              z: targetZ,
               floorObjects: floorObjs,
               excludeObjectId: draggingObj.object.id,
             });

@@ -225,7 +225,11 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     x: number;
     z: number;
   } | null>(null);
-  const draggingObjectRef = useRef<string | null>(null);
+  const draggingObjectRef = useRef<{
+    id: string;
+    offsetX: number;
+    offsetZ: number;
+  } | null>(null);
   const draggingStairRef = useRef<{
     stair: FloorStair2D;
     startX: number;
@@ -654,14 +658,17 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
     }
 
     const raw = clientToWorld(e.clientX, e.clientY);
-    const activeDragId = draggingObjectRef.current ?? draggingObjectId;
+    const activeDrag = draggingObjectRef.current;
+    const activeDragId = activeDrag?.id ?? draggingObjectId;
     if (activeDragId && editableObjects) {
+      const targetX = raw.x + (activeDrag?.offsetX ?? 0);
+      const targetZ = raw.z + (activeDrag?.offsetZ ?? 0);
       const draggedObj = objects.find((o) => o.id === activeDragId);
       const tpl = draggedObj ? templateMap.get(draggedObj.type) : undefined;
       if (tpl) {
         const snap = resolveObjectSurfacePlacement({
-          x: raw.x,
-          z: raw.z,
+          x: targetX,
+          z: targetZ,
           floor,
           template: tpl,
           gridSnapStep,
@@ -670,7 +677,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         });
         setDragPreview({ id: activeDragId, x: snap.x, z: snap.z });
       } else {
-        setDragPreview({ id: activeDragId, x: raw.x, z: raw.z });
+        setDragPreview({ id: activeDragId, x: targetX, z: targetZ });
       }
       return;
     }
@@ -2507,7 +2514,12 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                         return;
                       ev.stopPropagation();
                       panDragRef.current = null;
-                      draggingObjectRef.current = obj.id;
+                      const raw = clientToWorld(ev.clientX, ev.clientY);
+                      draggingObjectRef.current = {
+                        id: obj.id,
+                        offsetX: obj.x - raw.x,
+                        offsetZ: obj.z - raw.z,
+                      };
                       setDraggingObjectId(obj.id);
                     }}
                     onClick={(ev) => {
