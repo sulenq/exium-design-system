@@ -2125,7 +2125,7 @@ export const FLOORPLAN_DOCS: Record<string, ComponentDocSpec> = {
             readOnly={false}
             canEditStructure={props.canEditStructure !== false}
             canEditObjects={props.canEditObjects !== false}
-            height={"600px"}
+            height={"540px"}
           />
         </Box>
       );
@@ -2168,7 +2168,7 @@ export const FLOORPLAN_DOCS: Record<string, ComponentDocSpec> = {
             defaultObjects={SAMPLE_OBJECTS}
             defaultViewMode={props.defaultViewMode === "3d" ? "3d" : "2d"}
             readOnly={true}
-            height={"600px"}
+            height={"540px"}
           />
         </Box>
       );
