@@ -436,32 +436,34 @@ const CameraTester = (props: {
                 }}
               />
             </Box>
-
-            {!isActive && (
-              <Button
-                primary={true}
-                w={"full"}
-                loading={isLoading}
-                onClick={() => {
-                  void startCameraStream();
-                }}
-              >
-                {t["settings.permission.camera.start_button"]()}
-              </Button>
-            )}
-
-            {isActive && (
-              <Button
-                variant={"outline"}
-                colorPalette={"red"}
-                w={"full"}
-                onClick={stopCameraStream}
-              >
-                {t["settings.permission.camera.stop_button"]()}
-              </Button>
-            )}
           </VStack>
         </Modal.Body>
+
+        <Modal.Footer>
+          {!isActive && (
+            <Button
+              primary={true}
+              w={"full"}
+              loading={isLoading}
+              onClick={() => {
+                void startCameraStream();
+              }}
+            >
+              {t["settings.permission.camera.start_button"]()}
+            </Button>
+          )}
+
+          {isActive && (
+            <Button
+              variant={"outline"}
+              colorPalette={"red"}
+              w={"full"}
+              onClick={stopCameraStream}
+            >
+              {t["settings.permission.camera.stop_button"]()}
+            </Button>
+          )}
+        </Modal.Footer>
       </Modal.Content>
     </Modal.Root>
   );
@@ -599,31 +601,33 @@ const MicTester = (props: {
                 />
               </Box>
             </VStack>
-
-            {!isActive && (
-              <Button
-                primary={true}
-                w={"full"}
-                onClick={() => {
-                  void startMicTest();
-                }}
-              >
-                {t["settings.permission.mic.start_button"]()}
-              </Button>
-            )}
-
-            {isActive && (
-              <Button
-                variant={"outline"}
-                colorPalette={"red"}
-                w={"full"}
-                onClick={stopMicTest}
-              >
-                {t["settings.permission.mic.stop_button"]()}
-              </Button>
-            )}
           </VStack>
         </Modal.Body>
+
+        <Modal.Footer>
+          {!isActive && (
+            <Button
+              primary={true}
+              w={"full"}
+              onClick={() => {
+                void startMicTest();
+              }}
+            >
+              {t["settings.permission.mic.start_button"]()}
+            </Button>
+          )}
+
+          {isActive && (
+            <Button
+              variant={"outline"}
+              colorPalette={"red"}
+              w={"full"}
+              onClick={stopMicTest}
+            >
+              {t["settings.permission.mic.stop_button"]()}
+            </Button>
+          )}
+        </Modal.Footer>
       </Modal.Content>
     </Modal.Root>
   );
@@ -730,15 +734,6 @@ const LocationTester = (props: {
 
         <Modal.Body>
           <VStack gap={3} w={"full"}>
-            {!coords && (
-              <StateNoData
-                title={"Belum ada data lokasi"}
-                description={
-                  "Tekan tombol deteksi di bawah untuk mengambil lokasi dan alamat saat ini."
-                }
-              />
-            )}
-
             {!coords && (
               <StateNoData
                 title={"Belum ada data lokasi"}

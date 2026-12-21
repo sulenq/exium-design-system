@@ -2,15 +2,15 @@
 
 "use client";
 
-import type { FeedbackStateProps } from "@/design-system/components/feedback/feedback-state/feedback-state.type";
 import FeedbackState from "@/design-system/components/feedback/feedback-state/feedback-state";
+import type { FeedbackStateProps } from "@/design-system/components/feedback/feedback-state/feedback-state.type";
 import { t } from "@/shared/libs/i18n";
-import { TrayIcon } from "@phosphor-icons/react";
+import { EmptyIcon } from "@phosphor-icons/react";
 
 export const StateNoData = (props: FeedbackStateProps) => {
   // Props
   const {
-    icon = TrayIcon,
+    icon = EmptyIcon,
     title = t["common.no_data"](),
     description,
     children,
