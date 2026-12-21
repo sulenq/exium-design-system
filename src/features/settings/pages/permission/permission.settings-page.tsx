@@ -57,7 +57,7 @@ export const PermissionSettingsPage = (props: PermissionSettingsPageProps) => {
     }
     if (!navigator.mediaDevices?.getUserMedia) {
       setCameraState("denied");
-      toast.error("Perangkat/browser ini tidak mendukung akses kamera.");
+      toast.error(t["settings.permission.camera_unsupported_toast"]());
       return;
     }
     setIsCameraLoading(true);
@@ -65,12 +65,10 @@ export const PermissionSettingsPage = (props: PermissionSettingsPageProps) => {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true });
       stream.getTracks().forEach((track) => track.stop());
       setCameraState("granted");
-      toast.success("Izin kamera diaktifkan.");
+      toast.success(t["settings.permission.camera_enabled_toast"]());
     } catch {
       setCameraState("denied");
-      toast.error(
-        "Izin kamera ditolak. Periksa izin situs pada browser Anda (pada Firefox, izin default hanya sementara).",
-      );
+      toast.error(t["settings.permission.camera_denied_toast"]());
     } finally {
       setIsCameraLoading(false);
     }
@@ -83,7 +81,7 @@ export const PermissionSettingsPage = (props: PermissionSettingsPageProps) => {
     }
     if (!navigator.mediaDevices?.getUserMedia) {
       setMicState("denied");
-      toast.error("Perangkat/browser ini tidak mendukung akses mikrofon.");
+      toast.error(t["settings.permission.mic_unsupported_toast"]());
       return;
     }
     setIsMicLoading(true);
@@ -91,12 +89,10 @@ export const PermissionSettingsPage = (props: PermissionSettingsPageProps) => {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       stream.getTracks().forEach((track) => track.stop());
       setMicState("granted");
-      toast.success("Izin mikrofon diaktifkan.");
+      toast.success(t["settings.permission.mic_enabled_toast"]());
     } catch {
       setMicState("denied");
-      toast.error(
-        "Izin mikrofon ditolak. Periksa izin situs pada browser Anda (pada Firefox, izin default hanya sementara).",
-      );
+      toast.error(t["settings.permission.mic_denied_toast"]());
     } finally {
       setIsMicLoading(false);
     }
@@ -109,7 +105,7 @@ export const PermissionSettingsPage = (props: PermissionSettingsPageProps) => {
     }
     if (!("geolocation" in navigator)) {
       setLocationState("denied");
-      toast.error("Perangkat/browser ini tidak mendukung akses lokasi.");
+      toast.error(t["settings.permission.location_unsupported_toast"]());
       return;
     }
     setIsLocationLoading(true);
@@ -117,20 +113,16 @@ export const PermissionSettingsPage = (props: PermissionSettingsPageProps) => {
       () => {
         setIsLocationLoading(false);
         setLocationState("granted");
-        toast.success("Izin lokasi diaktifkan.");
+        toast.success(t["settings.permission.location_enabled_toast"]());
       },
       (err) => {
         setIsLocationLoading(false);
         setLocationState("denied");
         if (err.code === err.PERMISSION_DENIED) {
-          toast.error(
-            "Izin lokasi ditolak. Pada Firefox, izin default hanya 'Allow Once' — aktifkan ulang lewat ikon izin di address bar.",
-          );
+          toast.error(t["settings.permission.location_denied_toast"]());
           return;
         }
-        toast.error(
-          "Gagal mendapatkan lokasi. Pastikan GPS atau layanan lokasi perangkat aktif.",
-        );
+        toast.error(t["settings.permission.location_failed_toast"]());
       },
       { timeout: 10000 },
     );
@@ -736,10 +728,10 @@ const LocationTester = (props: {
           <VStack gap={3} w={"full"}>
             {!coords && (
               <StateNoData
-                title={"Belum ada data lokasi"}
-                description={
-                  "Tekan tombol deteksi di bawah untuk mengambil lokasi dan alamat saat ini."
-                }
+                title={t["settings.permission.location_empty_title"]()}
+                description={t[
+                  "settings.permission.location_empty_description"
+                ]()}
               />
             )}
 
@@ -754,7 +746,7 @@ const LocationTester = (props: {
                 {address && (
                   <VStack gap={0.5} w={"full"}>
                     <P fontSize={"xs"} color={"fg.subtle"}>
-                      {"Alamat"}
+                      {t["settings.permission.location_address_label"]()}
                     </P>
                     <P fontSize={"sm"} fontWeight={"medium"}>
                       {address}
@@ -764,7 +756,7 @@ const LocationTester = (props: {
 
                 {!address && addressError && (
                   <P fontSize={"xs"} color={"fg.subtle"}>
-                    {"Gagal memuat alamat dari Nominatim."}
+                    {t["settings.permission.location_address_error"]()}
                   </P>
                 )}
 

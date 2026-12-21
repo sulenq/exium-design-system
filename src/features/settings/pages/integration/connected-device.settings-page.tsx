@@ -13,6 +13,7 @@ import { toast } from "@/design-system/components/toast";
 import { Badge } from "@/design-system/components/typography/badge/badge";
 import { P } from "@/design-system/components/typography/p/p";
 import type { ConnectedSessionItem } from "@/features/settings/types/integration-settings.type";
+import { t } from "@/shared/libs/i18n";
 import { Fragment, useState } from "react";
 
 const INITIAL_SESSIONS: ConnectedSessionItem[] = [
@@ -49,12 +50,12 @@ export function ConnectedDeviceSettingsPage() {
 
   const handleLogoutDevice = (id: string, name: string) => {
     setSessions((prev) => prev.filter((item) => item.id !== id));
-    toast.success(`Sesi pada ${name} berhasil dikeluarkan.`);
+    toast.success(t["settings.connected_device.logout_success"]({ name }));
   };
 
   const handleLogoutAllOthers = () => {
     setSessions((prev) => prev.filter((item) => item.isCurrent));
-    toast.success("Semua perangkat lain berhasil dikeluarkan.");
+    toast.success(t["settings.connected_device.logout_all_success"]());
   };
 
   const otherCount = sessions.filter((s) => !s.isCurrent).length;
@@ -79,7 +80,7 @@ export function ConnectedDeviceSettingsPage() {
 
                     {session.isCurrent && (
                       <Badge colorPalette={"green"} variant={"subtle"}>
-                        {"Perangkat Ini"}
+                        {t["settings.connected_device.current_badge"]()}
                       </Badge>
                     )}
                   </HStack>
@@ -91,13 +92,12 @@ export function ConnectedDeviceSettingsPage() {
 
                 {!session.isCurrent && (
                   <Button
-                    variant={"outline"}
                     colorPalette={"red"}
                     onClick={() =>
                       handleLogoutDevice(session.id, session.deviceName)
                     }
                   >
-                    {"Keluar"}
+                    {t["settings.connected_device.logout_button"]()}
                   </Button>
                 )}
               </HStack>
@@ -108,12 +108,10 @@ export function ConnectedDeviceSettingsPage() {
 
       {otherCount > 0 && (
         <HStack justify={"end"} w={"full"}>
-          <Button
-            variant={"outline"}
-            colorPalette={"red"}
-            onClick={handleLogoutAllOthers}
-          >
-            {`Keluar Semua Perangkat Lain (${otherCount})`}
+          <Button colorPalette={"red"} onClick={handleLogoutAllOthers}>
+            {t["settings.connected_device.logout_all_button"]({
+              count: String(otherCount),
+            })}
           </Button>
         </HStack>
       )}

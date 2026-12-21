@@ -12,6 +12,7 @@ import {
 import { Separator } from "@/design-system/components/layout/separator/separator";
 import { toast } from "@/design-system/components/toast";
 import { P } from "@/design-system/components/typography/p/p";
+import { t } from "@/shared/libs/i18n";
 import { useState } from "react";
 
 export function AdvancedSettingsPage() {
@@ -19,7 +20,7 @@ export function AdvancedSettingsPage() {
   const [offlineMode, setOfflineMode] = useState(true);
 
   const handleClearCache = () => {
-    toast.success("Cache lokal berhasil dibersihkan.");
+    toast.success(t["settings.advanced.clear_cache_success"]());
   };
 
   return (
@@ -28,9 +29,11 @@ export function AdvancedSettingsPage() {
         <VStack gap={4} w={"full"}>
           <HStack justify={"space-between"} align={"center"} gap={4} w={"full"}>
             <VStack gap={0.5}>
-              <P fontWeight={"medium"}>{"Mode Offline"}</P>
+              <P fontWeight={"medium"}>
+                {t["settings.advanced.offline_mode_title"]()}
+              </P>
               <P fontSize={"sm"} color={"fg.subtle"}>
-                {"Izinkan aplikasi tetap berjalan saat koneksi internet terputus di lapangan atau outlet."}
+                {t["settings.advanced.offline_mode_description"]()}
               </P>
             </VStack>
 
@@ -44,14 +47,16 @@ export function AdvancedSettingsPage() {
 
           <HStack justify={"space-between"} align={"center"} gap={4} w={"full"}>
             <VStack gap={0.5}>
-              <P fontWeight={"medium"}>{"Bersihkan Cache Lokal"}</P>
+              <P fontWeight={"medium"}>
+                {t["settings.advanced.clear_cache_title"]()}
+              </P>
               <P fontSize={"sm"} color={"fg.subtle"}>
-                {"Hapus data sementara di browser untuk menyegarkan tampilan dan katalog terbaru."}
+                {t["settings.advanced.clear_cache_description"]()}
               </P>
             </VStack>
 
             <Button variant={"outline"} onClick={handleClearCache}>
-              {"Bersihkan"}
+              {t["settings.advanced.clear_cache_button"]()}
             </Button>
           </HStack>
         </VStack>

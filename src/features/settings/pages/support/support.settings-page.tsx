@@ -11,10 +11,11 @@ import {
 import { Separator } from "@/design-system/components/layout/separator/separator";
 import { toast } from "@/design-system/components/toast";
 import { P } from "@/design-system/components/typography/p/p";
+import { t } from "@/shared/libs/i18n";
 
 export function SupportSettingsPage() {
   const handleReportIssue = () => {
-    toast.info("Form laporan kendala siap dihubungkan ke kanal dukungan.");
+    toast.info(t["settings.support.report_issue_toast"]());
   };
 
   return (
@@ -23,14 +24,16 @@ export function SupportSettingsPage() {
         <VStack gap={4} w={"full"}>
           <HStack justify={"space-between"} align={"center"} gap={4} w={"full"}>
             <VStack gap={0.5}>
-              <P fontWeight={"medium"}>{"Pusat Bantuan & Panduan"}</P>
+              <P fontWeight={"medium"}>
+                {t["settings.support.help_center_title"]()}
+              </P>
               <P fontSize={"sm"} color={"fg.subtle"}>
-                {"Pelajari panduan operasional harian, alur transaksi, dan manajemen pengguna."}
+                {t["settings.support.help_center_description"]()}
               </P>
             </VStack>
 
             <Button variant={"outline"} onClick={handleReportIssue}>
-              {"Buka Panduan"}
+              {t["settings.support.help_center_button"]()}
             </Button>
           </HStack>
 
@@ -38,14 +41,16 @@ export function SupportSettingsPage() {
 
           <HStack justify={"space-between"} align={"center"} gap={4} w={"full"}>
             <VStack gap={0.5}>
-              <P fontWeight={"medium"}>{"Laporkan Kendala"}</P>
+              <P fontWeight={"medium"}>
+                {t["settings.support.report_issue_title"]()}
+              </P>
               <P fontSize={"sm"} color={"fg.subtle"}>
-                {"Kirim laporan bug atau permintaan fitur langsung ke tim teknis."}
+                {t["settings.support.report_issue_description"]()}
               </P>
             </VStack>
 
             <Button variant={"outline"} onClick={handleReportIssue}>
-              {"Kirim Laporan"}
+              {t["settings.support.report_issue_button"]()}
             </Button>
           </HStack>
         </VStack>

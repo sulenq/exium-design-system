@@ -267,11 +267,33 @@
         "error_toast": "Gagal mengambil koordinat lokasi.",
         "latitude": "Lintang: {value}",
         "longitude": "Bujur: {value}"
-      }
+      },
+      "camera_unsupported_toast": "Perangkat/browser ini tidak mendukung akses kamera.",
+      "camera_enabled_toast": "Izin kamera diaktifkan.",
+      "camera_denied_toast": "Izin kamera ditolak. Periksa izin situs pada browser Anda (pada Firefox, izin default hanya sementara).",
+      "mic_unsupported_toast": "Perangkat/browser ini tidak mendukung akses mikrofon.",
+      "mic_enabled_toast": "Izin mikrofon diaktifkan.",
+      "mic_denied_toast": "Izin mikrofon ditolak. Periksa izin situs pada browser Anda (pada Firefox, izin default hanya sementara).",
+      "location_unsupported_toast": "Perangkat/browser ini tidak mendukung akses lokasi.",
+      "location_enabled_toast": "Izin lokasi diaktifkan.",
+      "location_denied_toast": "Izin lokasi ditolak. Pada Firefox, izin default hanya 'Allow Once' — aktifkan ulang lewat ikon izin di address bar.",
+      "location_failed_toast": "Gagal mendapatkan lokasi. Pastikan GPS atau layanan lokasi perangkat aktif.",
+      "location_empty_title": "Belum ada data lokasi",
+      "location_empty_description": "Tekan tombol deteksi di bawah untuk mengambil lokasi dan alamat saat ini.",
+      "location_address_label": "Alamat",
+      "location_address_error": "Gagal memuat alamat dari Nominatim."
     },
     "notification": {
       "title": "Notifikasi",
-      "description": "Atur bagaimana dan kapan Anda menerima notifikasi."
+      "description": "Atur bagaimana dan kapan Anda menerima notifikasi.",
+      "in_app_title": "Notifikasi Dalam Aplikasi",
+      "in_app_description": "Tampilkan banner dan lencana untuk pesanan, jadwal, atau persetujuan baru.",
+      "sound_title": "Suara Peringatan",
+      "sound_description": "Putar nada singkat saat ada transaksi masuk, pengingat pakan, atau permintaan baru.",
+      "email_summary_title": "Ringkasan Email Harian",
+      "email_summary_description": "Kirim rekap operasional harian (penjualan, absensi, atau status stok/ternak) ke email.",
+      "priority_title": "Peringatan Prioritas",
+      "priority_description": "Tandai kondisi kritis seperti stok menipis, anomali kesehatan, atau approval mendesak."
     },
     "appearance": {
       "title": "Tampilan",
@@ -318,28 +340,67 @@
       "description": "Kelola layanan terhubung dan integrasi pihak ketiga."
     },
     "connected_device": {
-      "title": "Perangkat Login",
-      "description": "Kelola sesi login aktif di berbagai perangkat."
+      "title": "Sesi Aktif (Login)",
+      "description": "Kelola sesi login aktif di berbagai perangkat.",
+      "current_badge": "Perangkat Ini",
+      "logout_button": "Keluar",
+      "logout_all_button": "Keluar Semua Perangkat Lain ({count})",
+      "logout_success": "Sesi pada {name} berhasil dikeluarkan.",
+      "logout_all_success": "Semua perangkat lain berhasil dikeluarkan.",
+      "last_active_now": "Aktif sekarang",
+      "last_active_minutes": "{count} menit lalu",
+      "last_active_hours": "{count} jam lalu"
     },
     "connected_hardware": {
       "title": "Perangkat Keras",
-      "description": "Kelola printer, scanner RFID/barcode, dan perangkat Bluetooth/kabel."
+      "description": "Kelola printer, scanner RFID/barcode, dan perangkat Bluetooth/kabel.",
+      "status_connected": "Terhubung",
+      "status_disconnected": "Terputus",
+      "test_button": "Tes",
+      "test_success": "Tes {name} terkirim.",
+      "connect_button": "Hubungkan",
+      "disconnect_button": "Putuskan"
     },
     "api_webhook": {
       "title": "API & Webhook",
-      "description": "Kelola API eksternal, webhook, dan sinkronisasi cloud pihak ketiga."
+      "description": "Kelola API eksternal, webhook, dan sinkronisasi cloud pihak ketiga.",
+      "auto_sync_title": "Sinkronisasi Cloud Otomatis",
+      "auto_sync_description": "Sinkronkan transaksi, data ternak, atau absensi saat perangkat kembali online.",
+      "webhook_title": "Webhook Event",
+      "webhook_description": "Kirim notifikasi real-time ke sistem eksternal (payment gateway, HRIS, atau IoT).",
+      "webhook_status_unconfigured": "Belum Dikonfigurasi",
+      "api_key_title": "REST API Key",
+      "api_key_description": "Akses integrasi terprogram untuk aplikasi pihak ketiga.",
+      "api_key_status_inactive": "Tidak Aktif"
     },
     "advanced": {
       "title": "Lanjutan",
-      "description": "Pengaturan sistem tingkat lanjut dan opsi pengembang."
+      "description": "Pengaturan sistem tingkat lanjut dan opsi pengembang.",
+      "offline_mode_title": "Mode Offline",
+      "offline_mode_description": "Izinkan aplikasi tetap berjalan saat koneksi internet terputus di lapangan atau outlet.",
+      "clear_cache_title": "Bersihkan Cache Lokal",
+      "clear_cache_description": "Hapus data sementara di browser untuk menyegarkan tampilan dan katalog terbaru.",
+      "clear_cache_button": "Bersihkan",
+      "clear_cache_success": "Cache lokal berhasil dibersihkan."
     },
     "support": {
       "title": "Dukungan",
-      "description": "Dapatkan bantuan, laporkan masalah, atau hubungi dukungan."
+      "description": "Dapatkan bantuan, laporkan masalah, atau hubungi dukungan.",
+      "help_center_title": "Pusat Bantuan & Panduan",
+      "help_center_description": "Pelajari panduan operasional harian, alur transaksi, dan manajemen pengguna.",
+      "help_center_button": "Buka Panduan",
+      "report_issue_title": "Laporkan Kendala",
+      "report_issue_description": "Kirim laporan bug atau permintaan fitur langsung ke tim teknis.",
+      "report_issue_button": "Kirim Laporan",
+      "report_issue_toast": "Form laporan kendala siap dihubungkan ke kanal dukungan."
     },
     "about": {
       "title": "Tentang",
-      "description": "Informasi tentang aplikasi dan detail versi."
+      "description": "Informasi tentang aplikasi dan detail versi.",
+      "app_name": "Nama Aplikasi",
+      "version": "Versi",
+      "system_status": "Status Sistem",
+      "status_normal": "Berjalan Normal"
     }
   },
   "duration": {
