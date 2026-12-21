@@ -267,11 +267,33 @@
         "error_toast": "Failed to retrieve location coordinates.",
         "latitude": "Latitude: {value}",
         "longitude": "Longitude: {value}"
-      }
+      },
+      "camera_unsupported_toast": "This device/browser does not support camera access.",
+      "camera_enabled_toast": "Camera permission enabled.",
+      "camera_denied_toast": "Camera permission denied. Check site permissions in your browser (in Firefox, default permissions are temporary).",
+      "mic_unsupported_toast": "This device/browser does not support microphone access.",
+      "mic_enabled_toast": "Microphone permission enabled.",
+      "mic_denied_toast": "Microphone permission denied. Check site permissions in your browser (in Firefox, default permissions are temporary).",
+      "location_unsupported_toast": "This device/browser does not support location access.",
+      "location_enabled_toast": "Location permission enabled.",
+      "location_denied_toast": "Location permission denied. In Firefox, the default is 'Allow Once' — re-enable via the permission icon in the address bar.",
+      "location_failed_toast": "Failed to retrieve location. Make sure GPS or device location services are enabled.",
+      "location_empty_title": "No location data yet",
+      "location_empty_description": "Press the detect button below to retrieve your current location and address.",
+      "location_address_label": "Address",
+      "location_address_error": "Failed to load address from Nominatim."
     },
     "notification": {
       "title": "Notifications",
-      "description": "Configure how and when you receive notifications."
+      "description": "Configure how and when you receive notifications.",
+      "in_app_title": "In-App Notifications",
+      "in_app_description": "Show banners and badges for new orders, schedules, or approvals.",
+      "sound_title": "Alert Sound",
+      "sound_description": "Play a short chime when new transactions, feed reminders, or requests arrive.",
+      "email_summary_title": "Daily Email Summary",
+      "email_summary_description": "Send daily operational recaps (sales, attendance, or stock/livestock status) by email.",
+      "priority_title": "Priority Alerts",
+      "priority_description": "Highlight critical conditions such as low stock, health anomalies, or urgent approvals."
     },
     "appearance": {
       "title": "Appearance",
@@ -318,28 +340,67 @@
       "description": "Manage connected services and third-party integrations."
     },
     "connected_device": {
-      "title": "Connected Devices",
-      "description": "Manage active login sessions across devices."
+      "title": "Active Session (Signed in)",
+      "description": "Manage active login sessions across devices.",
+      "current_badge": "This Device",
+      "logout_button": "Sign Out",
+      "logout_all_button": "Sign Out All Other Devices ({count})",
+      "logout_success": "Session on {name} signed out successfully.",
+      "logout_all_success": "All other devices signed out successfully.",
+      "last_active_now": "Active now",
+      "last_active_minutes": "{count} min ago",
+      "last_active_hours": "{count} hr ago"
     },
     "connected_hardware": {
       "title": "Connected Hardware",
-      "description": "Manage printers, RFID/barcode scanners, and wired/Bluetooth devices."
+      "description": "Manage printers, RFID/barcode scanners, and wired/Bluetooth devices.",
+      "status_connected": "Connected",
+      "status_disconnected": "Disconnected",
+      "test_button": "Test",
+      "test_success": "Test sent to {name}.",
+      "connect_button": "Connect",
+      "disconnect_button": "Disconnect"
     },
     "api_webhook": {
       "title": "API & Webhook",
-      "description": "Manage external APIs, webhooks, and third-party cloud sync."
+      "description": "Manage external APIs, webhooks, and third-party cloud sync.",
+      "auto_sync_title": "Automatic Cloud Sync",
+      "auto_sync_description": "Sync transactions, livestock data, or attendance when the device comes back online.",
+      "webhook_title": "Webhook Events",
+      "webhook_description": "Send real-time notifications to external systems (payment gateway, HRIS, or IoT).",
+      "webhook_status_unconfigured": "Not Configured",
+      "api_key_title": "REST API Key",
+      "api_key_description": "Programmatic integration access for third-party applications.",
+      "api_key_status_inactive": "Inactive"
     },
     "advanced": {
       "title": "Advanced",
-      "description": "Advanced system settings and developer options."
+      "description": "Advanced system settings and developer options.",
+      "offline_mode_title": "Offline Mode",
+      "offline_mode_description": "Allow the app to keep running when the internet connection drops in the field or outlet.",
+      "clear_cache_title": "Clear Local Cache",
+      "clear_cache_description": "Remove temporary browser data to refresh the latest UI and catalog.",
+      "clear_cache_button": "Clear",
+      "clear_cache_success": "Local cache cleared successfully."
     },
     "support": {
       "title": "Support",
-      "description": "Get help, report issues, or contact support."
+      "description": "Get help, report issues, or contact support.",
+      "help_center_title": "Help Center & Guides",
+      "help_center_description": "Learn daily operational guides, transaction flows, and user management.",
+      "help_center_button": "Open Guide",
+      "report_issue_title": "Report an Issue",
+      "report_issue_description": "Send a bug report or feature request directly to the technical team.",
+      "report_issue_button": "Send Report",
+      "report_issue_toast": "Issue report form is ready to connect to a support channel."
     },
     "about": {
       "title": "About",
-      "description": "Information about the application and version details."
+      "description": "Information about the application and version details.",
+      "app_name": "Application Name",
+      "version": "Version",
+      "system_status": "System Status",
+      "status_normal": "Operating Normally"
     }
   },
   "duration": {

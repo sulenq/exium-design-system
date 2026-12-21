@@ -10,6 +10,7 @@ import {
 } from "@/design-system/components/layout/flex-box/flex-box";
 import { Separator } from "@/design-system/components/layout/separator/separator";
 import { P } from "@/design-system/components/typography/p/p";
+import { t } from "@/shared/libs/i18n";
 import { useState } from "react";
 
 export function NotificationSettingsPage() {
@@ -25,9 +26,11 @@ export function NotificationSettingsPage() {
         <VStack gap={4} w={"full"}>
           <HStack justify={"space-between"} align={"center"} gap={4} w={"full"}>
             <VStack gap={0.5}>
-              <P fontWeight={"medium"}>{"Notifikasi Dalam Aplikasi"}</P>
+              <P fontWeight={"medium"}>
+                {t["settings.notification.in_app_title"]()}
+              </P>
               <P fontSize={"sm"} color={"fg.subtle"}>
-                {"Tampilkan banner dan lencana untuk pesanan, jadwal, atau persetujuan baru."}
+                {t["settings.notification.in_app_description"]()}
               </P>
             </VStack>
 
@@ -41,9 +44,11 @@ export function NotificationSettingsPage() {
 
           <HStack justify={"space-between"} align={"center"} gap={4} w={"full"}>
             <VStack gap={0.5}>
-              <P fontWeight={"medium"}>{"Suara Peringatan"}</P>
+              <P fontWeight={"medium"}>
+                {t["settings.notification.sound_title"]()}
+              </P>
               <P fontSize={"sm"} color={"fg.subtle"}>
-                {"Putar nada singkat saat ada transaksi masuk, pengingat pakan, atau permintaan baru."}
+                {t["settings.notification.sound_description"]()}
               </P>
             </VStack>
 
@@ -57,9 +62,11 @@ export function NotificationSettingsPage() {
 
           <HStack justify={"space-between"} align={"center"} gap={4} w={"full"}>
             <VStack gap={0.5}>
-              <P fontWeight={"medium"}>{"Ringkasan Email Harian"}</P>
+              <P fontWeight={"medium"}>
+                {t["settings.notification.email_summary_title"]()}
+              </P>
               <P fontSize={"sm"} color={"fg.subtle"}>
-                {"Kirim rekap operasional harian (penjualan, absensi, atau status stok/ternak) ke email."}
+                {t["settings.notification.email_summary_description"]()}
               </P>
             </VStack>
 
@@ -73,9 +80,11 @@ export function NotificationSettingsPage() {
 
           <HStack justify={"space-between"} align={"center"} gap={4} w={"full"}>
             <VStack gap={0.5}>
-              <P fontWeight={"medium"}>{"Peringatan Prioritas"}</P>
+              <P fontWeight={"medium"}>
+                {t["settings.notification.priority_title"]()}
+              </P>
               <P fontSize={"sm"} color={"fg.subtle"}>
-                {"Tandai kondisi kritis seperti stok menipis, anomali kesehatan, atau approval mendesak."}
+                {t["settings.notification.priority_description"]()}
               </P>
             </VStack>
 

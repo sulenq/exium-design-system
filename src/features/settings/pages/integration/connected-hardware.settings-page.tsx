@@ -13,6 +13,7 @@ import { toast } from "@/design-system/components/toast";
 import { Badge } from "@/design-system/components/typography/badge/badge";
 import { P } from "@/design-system/components/typography/p/p";
 import type { HardwareDeviceItem } from "@/features/settings/types/integration-settings.type";
+import { t } from "@/shared/libs/i18n";
 import { Fragment, useState } from "react";
 
 const INITIAL_HARDWARE: HardwareDeviceItem[] = [
@@ -74,7 +75,7 @@ export function ConnectedHardwareSettingsPage() {
                   </HStack>
 
                   <P fontSize={"sm"} color={"fg.subtle"}>
-                    {`${device.category} · ${device.connected ? "Terhubung" : "Terputus"}`}
+                    {`${device.category} · ${device.connected ? t["settings.connected_hardware.status_connected"]() : t["settings.connected_hardware.status_disconnected"]()}`}
                   </P>
                 </VStack>
 
@@ -82,9 +83,15 @@ export function ConnectedHardwareSettingsPage() {
                   {device.connected && (
                     <Button
                       variant={"outline"}
-                      onClick={() => toast.success(`Tes ${device.name} terkirim.`)}
+                      onClick={() =>
+                        toast.success(
+                          t["settings.connected_hardware.test_success"]({
+                            name: device.name,
+                          }),
+                        )
+                      }
                     >
-                      {"Tes"}
+                      {t["settings.connected_hardware.test_button"]()}
                     </Button>
                   )}
 
@@ -93,7 +100,9 @@ export function ConnectedHardwareSettingsPage() {
                     primary={!device.connected}
                     onClick={() => toggleConnection(device.id)}
                   >
-                    {device.connected ? "Putuskan" : "Hubungkan"}
+                    {device.connected
+                      ? t["settings.connected_hardware.disconnect_button"]()
+                      : t["settings.connected_hardware.connect_button"]()}
                   </Button>
                 </HStack>
               </HStack>

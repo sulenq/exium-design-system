@@ -11,6 +11,7 @@ import {
 import { Separator } from "@/design-system/components/layout/separator/separator";
 import { Badge } from "@/design-system/components/typography/badge/badge";
 import { P } from "@/design-system/components/typography/p/p";
+import { t } from "@/shared/libs/i18n";
 import { useState } from "react";
 
 export function ApiWebhookSettingsPage() {
@@ -23,9 +24,11 @@ export function ApiWebhookSettingsPage() {
         <VStack gap={4} w={"full"}>
           <HStack justify={"space-between"} align={"center"} gap={4} w={"full"}>
             <VStack gap={0.5}>
-              <P fontWeight={"medium"}>{"Sinkronisasi Cloud Otomatis"}</P>
+              <P fontWeight={"medium"}>
+                {t["settings.api_webhook.auto_sync_title"]()}
+              </P>
               <P fontSize={"sm"} color={"fg.subtle"}>
-                {"Sinkronkan transaksi, data ternak, atau absensi saat perangkat kembali online."}
+                {t["settings.api_webhook.auto_sync_description"]()}
               </P>
             </VStack>
 
@@ -39,14 +42,16 @@ export function ApiWebhookSettingsPage() {
 
           <HStack justify={"space-between"} align={"center"} gap={4} w={"full"}>
             <VStack gap={0.5}>
-              <P fontWeight={"medium"}>{"Webhook Event"}</P>
+              <P fontWeight={"medium"}>
+                {t["settings.api_webhook.webhook_title"]()}
+              </P>
               <P fontSize={"sm"} color={"fg.subtle"}>
-                {"Kirim notifikasi real-time ke sistem eksternal (payment gateway, HRIS, atau IoT)."}
+                {t["settings.api_webhook.webhook_description"]()}
               </P>
             </VStack>
 
             <Badge colorPalette={"neutral"} variant={"subtle"}>
-              {"Belum Dikonfigurasi"}
+              {t["settings.api_webhook.webhook_status_unconfigured"]()}
             </Badge>
           </HStack>
 
@@ -54,14 +59,16 @@ export function ApiWebhookSettingsPage() {
 
           <HStack justify={"space-between"} align={"center"} gap={4} w={"full"}>
             <VStack gap={0.5}>
-              <P fontWeight={"medium"}>{"REST API Key"}</P>
+              <P fontWeight={"medium"}>
+                {t["settings.api_webhook.api_key_title"]()}
+              </P>
               <P fontSize={"sm"} color={"fg.subtle"}>
-                {"Akses integrasi terprogram untuk aplikasi pihak ketiga."}
+                {t["settings.api_webhook.api_key_description"]()}
               </P>
             </VStack>
 
             <Badge colorPalette={"neutral"} variant={"subtle"}>
-              {"Tidak Aktif"}
+              {t["settings.api_webhook.api_key_status_inactive"]()}
             </Badge>
           </HStack>
         </VStack>
