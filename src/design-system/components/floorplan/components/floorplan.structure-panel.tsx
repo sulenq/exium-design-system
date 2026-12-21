@@ -95,7 +95,7 @@ export const FloorplanStructurePanel = (
       overflow={"hidden"}
       rounded={radii.container}
       pointerEvents={"auto"}
-      animation={"panel-slide-in-right 225ms {easings.enter} both"}
+      animation={"panel-slide-in-right 225ms ease both"}
     >
       <HStack align={"center"} justify={"space-between"} gap={4} p={2}>
         <P fontSize={"xs"} fontWeight={"semibold"} lineClamp={1} ml={1.5}>

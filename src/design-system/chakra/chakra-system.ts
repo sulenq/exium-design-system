@@ -859,16 +859,16 @@ export const chakraConfig = defineConfig({
           value: "scale-up-overshoot-from-click-origin",
         },
         "scale-up": {
-          value: "scale-up {easings.enter}",
+          value: "scale-up",
         },
         "scale-up-overshoot": {
-          value: "scale-up-overshoot {easings.enter}",
+          value: "scale-up-overshoot",
         },
         "scale-down-to-click-origin": {
           value: "scale-down-to-click-origin",
         },
         "scale-down": {
-          value: "scale-down {easings.exit}",
+          value: "scale-down",
         },
         "shrink-x": {
           value: "shrink-x",
