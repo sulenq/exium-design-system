@@ -592,6 +592,8 @@
     "chair_variant_standard": "Standar",
     "chair_variant_stool": "Bangku Bulat",
     "chair_variant_armchair": "Kursi Berlengan",
+    "chair_variant_sofa": "Sofa Tanpa Lengan",
+    "chair_variant_sofa_arm": "Sofa Berlengan",
     "seat_top": "Atas",
     "seat_right": "Kanan",
     "seat_bottom": "Bawah",

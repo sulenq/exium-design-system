@@ -25,7 +25,7 @@ export function createStandardObjectPalette(statusColor: number) {
       metalness: 0.25,
     }),
     darkMatte: new THREE.MeshStandardMaterial({
-      color: new THREE.Color(tintNeutralHex("#000000")),
+      color: new THREE.Color(tintNeutralHex("#494949ff")),
       roughness: 0.7,
       metalness: 0.1,
     }),
