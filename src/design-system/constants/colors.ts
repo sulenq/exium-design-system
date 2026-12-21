@@ -19,6 +19,7 @@ export const COLOR_PALETTES_LIST = [
 
   { palette: "lime", label: "Lime", primaryHex: "#C3DB24" },
   { palette: "olive", label: "Olive", primaryHex: "#96C23D" },
+  { palette: "pine", label: "Pine", primaryHex: "#1F4942" },
   { palette: "green", label: "Green", primaryHex: "#26D968" },
   { palette: "jade", label: "Jade", primaryHex: "#1FE0A6" },
   { palette: "teal", label: "Teal", primaryHex: "#19E6D1" },
