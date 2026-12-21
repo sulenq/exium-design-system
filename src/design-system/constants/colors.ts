@@ -3,7 +3,6 @@
 export const COLOR_PALETTES_LIST = [
   { palette: "neutral", label: "Neutral", primaryHex: "#808080" },
   { palette: "grey", label: "Grey", primaryHex: "#707D8F" },
-  { palette: "charcoal", label: "Charcoal", primaryHex: "#333333" },
 
   { palette: "cream", label: "Cream", primaryHex: "#BD9042" },
   { palette: "caramel", label: "Caramel", primaryHex: "#D68529" },
@@ -20,7 +19,6 @@ export const COLOR_PALETTES_LIST = [
 
   { palette: "lime", label: "Lime", primaryHex: "#C3DB24" },
   { palette: "olive", label: "Olive", primaryHex: "#96C23D" },
-  { palette: "pine", label: "Pine", primaryHex: "#1F4942" },
   { palette: "green", label: "Green", primaryHex: "#26D968" },
   { palette: "jade", label: "Jade", primaryHex: "#1FE0A6" },
   { palette: "teal", label: "Teal", primaryHex: "#19E6D1" },
@@ -34,16 +32,19 @@ export const COLOR_PALETTES_LIST = [
   { palette: "indigo", label: "Indigo", primaryHex: "#3947C6" },
   { palette: "ultramarine", label: "Ultramarine", primaryHex: "#3046DC" },
 
+  { palette: "lavender", label: "Lavender", primaryHex: "#530FF0" },
   {
     palette: "powderLavender",
     label: "Powder Lavender",
     primaryHex: "#8B74EC",
   },
-  { palette: "lavender", label: "Lavender", primaryHex: "#530FF0" },
   { palette: "purple", label: "Purple", primaryHex: "#9F20DF" },
 
   { palette: "bubblegumPink", label: "Bubblegum Pink", primaryHex: "#F20DAD" },
   { palette: "pink", label: "Pink", primaryHex: "#E81780" },
+
+  { palette: "pine", label: "Pine", primaryHex: "#1F4942" },
+  { palette: "charcoal", label: "Charcoal", primaryHex: "#333333" },
 ];
 
 export const COLOR_PALETTE_OPTIONS = COLOR_PALETTES_LIST.map((c) => c.palette);
