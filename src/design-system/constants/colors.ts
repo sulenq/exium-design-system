@@ -3,6 +3,7 @@
 export const COLOR_PALETTES_LIST = [
   { palette: "neutral", label: "Neutral", primaryHex: "#808080" },
   { palette: "grey", label: "Grey", primaryHex: "#707D8F" },
+  { palette: "charcoal", label: "Charcoal", primaryHex: "#333333" },
 
   { palette: "cream", label: "Cream", primaryHex: "#BD9042" },
   { palette: "caramel", label: "Caramel", primaryHex: "#D68529" },
