@@ -26,14 +26,14 @@ export const RadioIndicator = forwardRef<HTMLDivElement, RadioIndicatorProps>(
             ? `linear-gradient(135deg, ${tintLight(`{colors.${colorPalette}.solid}`, 20)}, {colors.${colorPalette}.solid})`
             : "bg.body"
         }
-        transition={"all 0.15s {easings.standard}"}
+        transition={"all 0.15s ease"}
         flexShrink={0}
         {...restProps}
       >
         <Circle
           bg={"bg.body"}
           size={checked ? "8px" : "full"}
-          transition={"all 0.15s {easings.standard}"}
+          transition={"all 0.15s ease"}
         />
       </Circle>
     );

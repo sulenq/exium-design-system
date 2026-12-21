@@ -229,10 +229,10 @@ const FloorplanContent = (props: { height: string | number }) => {
             overflowX={"hidden"}
             zIndex={15}
             _open={{
-              animation: "panel-slide-in-right 225ms {easings.enter} both",
+              animation: "panel-slide-in-right 225ms ease both",
             }}
             _closed={{
-              animation: "panel-slide-out-right 150ms {easings.exit} both",
+              animation: "panel-slide-out-right 150ms ease both",
               pointerEvents: "none",
             }}
           >
