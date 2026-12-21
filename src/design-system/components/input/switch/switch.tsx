@@ -12,7 +12,7 @@ import type {
 import { Circle } from "@/design-system/components/layout/box/box";
 import { Tooltip } from "@/design-system/components/overlay/tooltip/tooltip";
 import { useThemeStore } from "@/design-system/stores/theme-store";
-import { Switch as ChakraSwitch } from "@chakra-ui/react";
+import { Spinner, Switch as ChakraSwitch } from "@chakra-ui/react";
 import {
   createContext,
   forwardRef,
@@ -29,6 +29,7 @@ const SWITCH_SIZES = {
     thumbHoldingW: "18px",
     checkedMl: "12px",
     checkedHoldingMl: "6px",
+    spinnerSize: "8px",
   },
   sm: {
     controlW: "32px",
@@ -37,6 +38,7 @@ const SWITCH_SIZES = {
     thumbHoldingW: "20px",
     checkedMl: "14px",
     checkedHoldingMl: "8px",
+    spinnerSize: "10px",
   },
   md: {
     controlW: "38px",
@@ -45,6 +47,7 @@ const SWITCH_SIZES = {
     thumbHoldingW: "24px",
     checkedMl: "16px",
     checkedHoldingMl: "10px",
+    spinnerSize: "12px",
   },
   lg: {
     controlW: "46px",
@@ -53,11 +56,13 @@ const SWITCH_SIZES = {
     thumbHoldingW: "28px",
     checkedMl: "20px",
     checkedHoldingMl: "14px",
+    spinnerSize: "14px",
   },
 } as const;
 
 const SwitchContext = createContext<SwitchContextValue>({
   isHolding: false,
+  loading: false,
   sizeKey: "md",
 });
 
@@ -69,6 +74,7 @@ export const SwitchRoot = forwardRef<HTMLInputElement, SwitchRootProps>(
       size = "md",
       tooltip,
       disabled,
+      loading = false,
       onPointerDown,
       ...restProps
     } = props;
@@ -80,6 +86,7 @@ export const SwitchRoot = forwardRef<HTMLInputElement, SwitchRootProps>(
     const [isHolding, setIsHolding] = useState(false);
 
     // Derived Values
+    const isDisabled = Boolean(disabled || loading);
     const sizeKey = (
       typeof size === "string" && size in SWITCH_SIZES ? size : "md"
     ) as SwitchSizeKey;
@@ -102,15 +109,16 @@ export const SwitchRoot = forwardRef<HTMLInputElement, SwitchRootProps>(
     }, [isHolding]);
 
     const rootNode = (
-      <SwitchContext.Provider value={{ isHolding, sizeKey }}>
+      <SwitchContext.Provider value={{ isHolding, loading, sizeKey }}>
         <ChakraSwitch.Root
           size={size}
           colorPalette={colorPalette}
-          disabled={disabled}
+          disabled={isDisabled}
+          aria-busy={loading || undefined}
           transition={"200ms"}
-          _hover={{ bg: "bg.subtle" }}
+          _hover={isDisabled ? undefined : { bg: "bg.subtle" }}
           onPointerDown={(e) => {
-            if (!disabled && e.button === 0) {
+            if (!isDisabled && e.button === 0) {
               setIsHolding(true);
             }
             onPointerDown?.(e);
@@ -136,14 +144,14 @@ export const SwitchControl = (props: SwitchControlProps) => {
   const { thumbProps, ...restProps } = props;
 
   // Contexts
-  const { isHolding, sizeKey } = useContext(SwitchContext);
+  const { isHolding, loading, sizeKey } = useContext(SwitchContext);
 
   // Derived Values
   const sizeSpec = SWITCH_SIZES[sizeKey];
 
   return (
     <ChakraSwitch.Control
-      cursor={"pointer"}
+      cursor={loading ? "not-allowed" : "pointer"}
       display={"flex"}
       alignItems={"center"}
       justifyContent={"flex-start"}
@@ -156,6 +164,9 @@ export const SwitchControl = (props: SwitchControlProps) => {
       {...restProps}
     >
       <Circle
+        display={"flex"}
+        alignItems={"center"}
+        justifyContent={"center"}
         transition={
           isHolding
             ? "margin-left 180ms cubic-bezier(0.22, 1, 0.36, 1), width 180ms cubic-bezier(0.22, 1, 0.36, 1)"
@@ -171,7 +182,15 @@ export const SwitchControl = (props: SwitchControlProps) => {
           },
         }}
         {...thumbProps}
-      />
+      >
+        {loading && (
+          <Spinner
+            boxSize={sizeSpec.spinnerSize}
+            borderWidth={"1.5px"}
+            color={"fg.muted"}
+          />
+        )}
+      </Circle>
     </ChakraSwitch.Control>
   );
 };

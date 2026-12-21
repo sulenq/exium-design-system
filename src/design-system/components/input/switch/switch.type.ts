@@ -7,11 +7,13 @@ export type SwitchSizeKey = "xs" | "sm" | "md" | "lg";
 
 export type SwitchContextValue = {
   isHolding: boolean;
+  loading: boolean;
   sizeKey: SwitchSizeKey;
 };
 
 export type SwitchRootProps = ChakraSwitch.RootProps & {
   tooltip?: ReactNode;
+  loading?: boolean;
 };
 
 export type SwitchControlProps = ChakraSwitch.ControlProps & {

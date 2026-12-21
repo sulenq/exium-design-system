@@ -108,9 +108,12 @@ export const SettingsActivePageBody = (props: StackProps) => {
   const activeSettingNavKey = activeKey as SettingNavKey | null;
 
   // Derived Values
-  const ActiveSettingPageContent = activeSettingNavKey
-    ? SETTINGS_PAGES_SSOT[activeSettingNavKey]
-    : null;
+  const ActiveSettingPageContent =
+    activeSettingNavKey && activeSettingNavKey in SETTINGS_PAGES_SSOT
+      ? SETTINGS_PAGES_SSOT[
+          activeSettingNavKey as keyof typeof SETTINGS_PAGES_SSOT
+        ]
+      : null;
 
   return (
     <VScrollContainer

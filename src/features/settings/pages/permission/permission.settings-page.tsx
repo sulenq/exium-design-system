@@ -28,7 +28,7 @@ import { useEffect, useRef, useState } from "react";
 const BADGE_COLOR: Record<SettingsPermissionState, string> = {
   granted: "green",
   denied: "red",
-  prompt: "gray",
+  prompt: "neutral",
 };
 
 export const PermissionSettingsPage = (props: PermissionSettingsPageProps) => {
@@ -44,6 +44,9 @@ export const PermissionSettingsPage = (props: PermissionSettingsPageProps) => {
   const [micState, setMicState] = useState<SettingsPermissionState>("prompt");
   const [locationState, setLocationState] =
     useState<SettingsPermissionState>("prompt");
+  const [isCameraLoading, setIsCameraLoading] = useState(false);
+  const [isMicLoading, setIsMicLoading] = useState(false);
+  const [isLocationLoading, setIsLocationLoading] = useState(false);
 
   // Handlers
   const handleToggleCamera = async (checked: boolean) => {
@@ -51,12 +54,24 @@ export const PermissionSettingsPage = (props: PermissionSettingsPageProps) => {
       setCameraState("prompt");
       return;
     }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setCameraState("denied");
+      toast.error("Perangkat/browser ini tidak mendukung akses kamera.");
+      return;
+    }
+    setIsCameraLoading(true);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: true });
       stream.getTracks().forEach((track) => track.stop());
       setCameraState("granted");
+      toast.success("Izin kamera diaktifkan.");
     } catch {
       setCameraState("denied");
+      toast.error(
+        "Izin kamera ditolak. Periksa izin situs pada browser Anda (pada Firefox, izin default hanya sementara).",
+      );
+    } finally {
+      setIsCameraLoading(false);
     }
   };
 
@@ -65,12 +80,24 @@ export const PermissionSettingsPage = (props: PermissionSettingsPageProps) => {
       setMicState("prompt");
       return;
     }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setMicState("denied");
+      toast.error("Perangkat/browser ini tidak mendukung akses mikrofon.");
+      return;
+    }
+    setIsMicLoading(true);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       stream.getTracks().forEach((track) => track.stop());
       setMicState("granted");
+      toast.success("Izin mikrofon diaktifkan.");
     } catch {
       setMicState("denied");
+      toast.error(
+        "Izin mikrofon ditolak. Periksa izin situs pada browser Anda (pada Firefox, izin default hanya sementara).",
+      );
+    } finally {
+      setIsMicLoading(false);
     }
   };
 
@@ -81,11 +108,30 @@ export const PermissionSettingsPage = (props: PermissionSettingsPageProps) => {
     }
     if (!("geolocation" in navigator)) {
       setLocationState("denied");
+      toast.error("Perangkat/browser ini tidak mendukung akses lokasi.");
       return;
     }
+    setIsLocationLoading(true);
     navigator.geolocation.getCurrentPosition(
-      () => setLocationState("granted"),
-      () => setLocationState("denied"),
+      () => {
+        setIsLocationLoading(false);
+        setLocationState("granted");
+        toast.success("Izin lokasi diaktifkan.");
+      },
+      (err) => {
+        setIsLocationLoading(false);
+        setLocationState("denied");
+        if (err.code === err.PERMISSION_DENIED) {
+          toast.error(
+            "Izin lokasi ditolak. Pada Firefox, izin default hanya 'Allow Once' — aktifkan ulang lewat ikon izin di address bar.",
+          );
+          return;
+        }
+        toast.error(
+          "Gagal mendapatkan lokasi. Pastikan GPS atau layanan lokasi perangkat aktif.",
+        );
+      },
+      { timeout: 10000 },
     );
   };
 
@@ -99,170 +145,174 @@ export const PermissionSettingsPage = (props: PermissionSettingsPageProps) => {
   return (
     <Container.Root gap={4} w={"full"} {...restProps}>
       <Container.Body p={0}>
-          <Switch.Root
-            w={"full"}
-            justifyContent={"space-between"}
-            gap={4}
-            p={4}
-            cursor={"pointer"}
-            checked={cameraState === "granted"}
-            onCheckedChange={(e) => {
-              void handleToggleCamera(e.checked);
-            }}
-          >
-            <VStack gap={1}>
-              <HStack gap={2} align={"center"}>
-                <P fontWeight={"medium"}>
-                  {t["settings.permission.camera.title"]()}
-                </P>
-                <Badge colorPalette={BADGE_COLOR[cameraState]} variant={"subtle"}>
-                  {badgeLabel[cameraState]}
-                </Badge>
-              </HStack>
-              <P fontSize={"sm"} color={"fg.subtle"}>
-                {t["settings.permission.camera.description"]()}
-              </P>
-            </VStack>
-
-            <Switch.Control />
-          </Switch.Root>
-
-          <Separator borderColor={"bg.canvas"} />
-
-          <HStack
-            justify={"space-between"}
-            align={"center"}
-            gap={4}
-            p={4}
-            w={"full"}
-          >
-            <VStack gap={1}>
+        <Switch.Root
+          w={"full"}
+          justifyContent={"space-between"}
+          gap={4}
+          p={4}
+          cursor={"pointer"}
+          loading={isCameraLoading}
+          checked={cameraState === "granted"}
+          onCheckedChange={(e) => {
+            void handleToggleCamera(e.checked);
+          }}
+        >
+          <VStack gap={1}>
+            <HStack gap={2} align={"center"}>
               <P fontWeight={"medium"}>
-                {t["settings.permission.camera.test_title"]()}
+                {t["settings.permission.camera.title"]()}
               </P>
-              <P fontSize={"sm"} color={"fg.subtle"}>
-                {t["settings.permission.camera.test_description"]()}
-              </P>
-            </VStack>
 
-            <CameraTester
-              parentModalKey={modalKey}
-              status={cameraState}
-              onStatusChange={setCameraState}
-            />
-          </HStack>
-        </Container.Body>
+              <Badge colorPalette={BADGE_COLOR[cameraState]} variant={"subtle"}>
+                {badgeLabel[cameraState]}
+              </Badge>
+            </HStack>
+            <P fontSize={"sm"} color={"fg.subtle"}>
+              {t["settings.permission.camera.description"]()}
+            </P>
+          </VStack>
+
+          <Switch.Control />
+        </Switch.Root>
+
+        <Separator borderColor={"bg.canvas"} />
+
+        <HStack
+          justify={"space-between"}
+          align={"center"}
+          gap={4}
+          p={4}
+          w={"full"}
+        >
+          <VStack gap={1}>
+            <P fontWeight={"medium"}>
+              {t["settings.permission.camera.test_title"]()}
+            </P>
+            <P fontSize={"sm"} color={"fg.subtle"}>
+              {t["settings.permission.camera.test_description"]()}
+            </P>
+          </VStack>
+
+          <CameraTester
+            parentModalKey={modalKey}
+            status={cameraState}
+            onStatusChange={setCameraState}
+          />
+        </HStack>
+      </Container.Body>
 
       <Container.Body p={0}>
-          <Switch.Root
-            w={"full"}
-            justifyContent={"space-between"}
-            gap={4}
-            p={4}
-            cursor={"pointer"}
-            checked={micState === "granted"}
-            onCheckedChange={(e) => {
-              void handleToggleMic(e.checked);
-            }}
-          >
-            <VStack gap={1}>
-              <HStack gap={2} align={"center"}>
-                <P fontWeight={"medium"}>
-                  {t["settings.permission.mic.title"]()}
-                </P>
-                <Badge colorPalette={BADGE_COLOR[micState]} variant={"subtle"}>
-                  {badgeLabel[micState]}
-                </Badge>
-              </HStack>
-              <P fontSize={"sm"} color={"fg.subtle"}>
-                {t["settings.permission.mic.description"]()}
-              </P>
-            </VStack>
-
-            <Switch.Control />
-          </Switch.Root>
-
-          <Separator borderColor={"bg.canvas"} />
-
-          <HStack
-            justify={"space-between"}
-            align={"center"}
-            gap={4}
-            p={4}
-            w={"full"}
-          >
-            <VStack gap={1}>
+        <Switch.Root
+          w={"full"}
+          justifyContent={"space-between"}
+          gap={4}
+          p={4}
+          cursor={"pointer"}
+          loading={isMicLoading}
+          checked={micState === "granted"}
+          onCheckedChange={(e) => {
+            void handleToggleMic(e.checked);
+          }}
+        >
+          <VStack gap={1}>
+            <HStack gap={2} align={"center"}>
               <P fontWeight={"medium"}>
-                {t["settings.permission.mic.test_title"]()}
+                {t["settings.permission.mic.title"]()}
               </P>
-              <P fontSize={"sm"} color={"fg.subtle"}>
-                {t["settings.permission.mic.test_description"]()}
-              </P>
-            </VStack>
+              <Badge colorPalette={BADGE_COLOR[micState]} variant={"subtle"}>
+                {badgeLabel[micState]}
+              </Badge>
+            </HStack>
+            <P fontSize={"sm"} color={"fg.subtle"}>
+              {t["settings.permission.mic.description"]()}
+            </P>
+          </VStack>
 
-            <MicTester
-              parentModalKey={modalKey}
-              status={micState}
-              onStatusChange={setMicState}
-            />
-          </HStack>
-        </Container.Body>
+          <Switch.Control />
+        </Switch.Root>
+
+        <Separator borderColor={"bg.canvas"} />
+
+        <HStack
+          justify={"space-between"}
+          align={"center"}
+          gap={4}
+          p={4}
+          w={"full"}
+        >
+          <VStack gap={1}>
+            <P fontWeight={"medium"}>
+              {t["settings.permission.mic.test_title"]()}
+            </P>
+            <P fontSize={"sm"} color={"fg.subtle"}>
+              {t["settings.permission.mic.test_description"]()}
+            </P>
+          </VStack>
+
+          <MicTester
+            parentModalKey={modalKey}
+            status={micState}
+            onStatusChange={setMicState}
+          />
+        </HStack>
+      </Container.Body>
 
       <Container.Body p={0}>
-          <Switch.Root
-            w={"full"}
-            justifyContent={"space-between"}
-            gap={4}
-            p={4}
-            cursor={"pointer"}
-            checked={locationState === "granted"}
-            onCheckedChange={(e) => handleToggleLocation(e.checked)}
-          >
-            <VStack gap={1}>
-              <HStack gap={2} align={"center"}>
-                <P fontWeight={"medium"}>
-                  {t["settings.permission.location.title"]()}
-                </P>
-                <Badge
-                  colorPalette={BADGE_COLOR[locationState]}
-                  variant={"subtle"}
-                >
-                  {badgeLabel[locationState]}
-                </Badge>
-              </HStack>
-              <P fontSize={"sm"} color={"fg.subtle"}>
-                {t["settings.permission.location.description"]()}
-              </P>
-            </VStack>
-
-            <Switch.Control />
-          </Switch.Root>
-
-          <Separator borderColor={"bg.canvas"} />
-
-          <HStack
-            justify={"space-between"}
-            align={"center"}
-            gap={4}
-            p={4}
-            w={"full"}
-          >
-            <VStack gap={1}>
+        <Switch.Root
+          w={"full"}
+          justifyContent={"space-between"}
+          gap={4}
+          p={4}
+          cursor={"pointer"}
+          loading={isLocationLoading}
+          checked={locationState === "granted"}
+          onCheckedChange={(e) => handleToggleLocation(e.checked)}
+        >
+          <VStack gap={1}>
+            <HStack gap={2} align={"center"}>
               <P fontWeight={"medium"}>
-                {t["settings.permission.location.test_title"]()}
+                {t["settings.permission.location.title"]()}
               </P>
-              <P fontSize={"sm"} color={"fg.subtle"}>
-                {t["settings.permission.location.test_description"]()}
-              </P>
-            </VStack>
+              <Badge
+                colorPalette={BADGE_COLOR[locationState]}
+                variant={"subtle"}
+              >
+                {badgeLabel[locationState]}
+              </Badge>
+            </HStack>
+            <P fontSize={"sm"} color={"fg.subtle"}>
+              {t["settings.permission.location.description"]()}
+            </P>
+          </VStack>
 
-            <LocationTester
-              parentModalKey={modalKey}
-              status={locationState}
-              onStatusChange={setLocationState}
-            />
-          </HStack>
-        </Container.Body>
+          <Switch.Control />
+        </Switch.Root>
+
+        <Separator borderColor={"bg.canvas"} />
+
+        <HStack
+          justify={"space-between"}
+          align={"center"}
+          gap={4}
+          p={4}
+          w={"full"}
+        >
+          <VStack gap={1}>
+            <P fontWeight={"medium"}>
+              {t["settings.permission.location.test_title"]()}
+            </P>
+            <P fontSize={"sm"} color={"fg.subtle"}>
+              {t["settings.permission.location.test_description"]()}
+            </P>
+          </VStack>
+
+          <LocationTester
+            parentModalKey={modalKey}
+            status={locationState}
+            onStatusChange={setLocationState}
+          />
+        </HStack>
+      </Container.Body>
 
       <P fontSize={"xs"} color={"fg.subtle"} px={1}>
         {t["settings.local_storage_hint"]()}
@@ -356,7 +406,9 @@ const CameraTester = (props: {
 
       <Modal.Content>
         <Modal.Header>
-          <Modal.Title>{t["settings.permission.camera.modal_title"]()}</Modal.Title>
+          <Modal.Title>
+            {t["settings.permission.camera.modal_title"]()}
+          </Modal.Title>
           <Modal.CloseButton />
         </Modal.Header>
 
@@ -513,7 +565,9 @@ const MicTester = (props: {
 
       <Modal.Content>
         <Modal.Header>
-          <Modal.Title>{t["settings.permission.mic.modal_title"]()}</Modal.Title>
+          <Modal.Title>
+            {t["settings.permission.mic.modal_title"]()}
+          </Modal.Title>
           <Modal.CloseButton />
         </Modal.Header>
 
