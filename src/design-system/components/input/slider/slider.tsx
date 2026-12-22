@@ -45,7 +45,7 @@ export const Slider = forwardRef<HTMLDivElement, SliderProps>(
 
     // Stores
     const colorPalette = useThemeStore((s) => s.theme.colorPalette);
-  const radii = useThemeStore((s) => s.theme.radii);
+    const radii = useThemeStore((s) => s.theme.radii);
 
     // Contexts
     const fieldContext = useFieldContext();
