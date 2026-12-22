@@ -19,7 +19,10 @@ import {
   type CatalogMapLayer,
   type MapLayerConfig,
 } from "@/design-system/components/map/types/map.type";
-import { BaseMap, MapShell } from "@/design-system/components/map/components/map";
+import {
+  BaseMap,
+  MapShell,
+} from "@/design-system/components/map/components/map";
 import { NavLink } from "@/design-system/components/navigation/link/link";
 import { NavButton } from "@/design-system/components/navigation/nav/nav.button";
 import { Sidebar } from "@/design-system/components/navigation/sidebar/sidebar";
@@ -139,6 +142,7 @@ const GisAppSidebar = () => {
       expandable={true}
       sidebarKey={SIDE_BAR_KEY}
       defaultExpanded={DEFAULT_SIDEBAR_EXPANDED}
+      bg={"bg.body"}
       borderColor={"border.subtle"}
     >
       <SidebarHeader />
