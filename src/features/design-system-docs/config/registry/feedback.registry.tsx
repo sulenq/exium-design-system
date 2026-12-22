@@ -682,8 +682,8 @@ export const FEEDBACK_DOCS: Record<string, ComponentDocSpec> = {
     ),
   },
 
-  empty_state: {
-    key: "empty_state",
+  state_no_data: {
+    key: "state_no_data",
     title: "Empty State (No Data)",
     category: "Feedback",
     description:

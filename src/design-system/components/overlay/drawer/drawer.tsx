@@ -21,6 +21,7 @@ import { useThemeStore } from "@/design-system/stores/theme-store";
 import { useFirstMountEffect } from "@/shared/hooks/use-first-mount-effect";
 import { back } from "@/shared/utils/client/navigation";
 import { Drawer as ChakraDrawer } from "@chakra-ui/react";
+import { CornersInIcon, CornersOutIcon } from "@phosphor-icons/react";
 import {
   createContext,
   useContext,
