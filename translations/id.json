@@ -712,6 +712,7 @@
       "totp_label": "Kode Google Authenticator (6 Digit)",
       "verify_totp": "Verifikasi Kode Authenticator",
       "totp_verified_info": "Kode Authenticator berhasil divalidasi. Buat kata sandi baru yang kuat untuk akun Anda."
-    }
+    },
+    "not_signed_in": "Belum masuk"
   }
 }

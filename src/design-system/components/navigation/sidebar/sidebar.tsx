@@ -95,7 +95,6 @@ export const SidebarRoot = (props: SidebarRootProps) => {
         w={`${currentWidth}px`}
         h={"full"}
         transition={"width 150ms ease"}
-        {...restProps}
       >
         <VStack
           overflowY={"auto"}
@@ -106,6 +105,7 @@ export const SidebarRoot = (props: SidebarRootProps) => {
           borderColor={restProps.borderColor ?? "border.subtle"}
           align={"start"}
           gap={0}
+          {...restProps}
         >
           {children}
         </VStack>

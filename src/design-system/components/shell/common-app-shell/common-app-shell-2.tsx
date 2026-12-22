@@ -118,12 +118,11 @@ const CommonAppSidebar = () => {
       sidebarKey={SIDEBAR_KEY}
       collapsedWidth={56}
       borderRight={"none"}
+      gap={2}
     >
       <AppSidebarHeader />
 
       <AppSidebarBody />
-
-      <Sidebar.Separator />
 
       <AppSidebarFooter />
     </Sidebar.Root>
@@ -170,7 +169,7 @@ const AppSidebarBody = () => {
   const activeKey = getNavKeyFromPathname(navs, currentPathname);
 
   return (
-    <Sidebar.Body justify={"center"}>
+    <Sidebar.Body>
       <VNavs
         groups={navGroups}
         navs={navs}
@@ -194,6 +193,7 @@ const AppSidebarBody = () => {
 
 const AppSidebarFooter = () => {
   // Stores
+  const radii = useThemeRadii();
   const colorPalette = useThemeStore((s) => s.theme.colorPalette);
   const expanded = useSidebarStore((s) => s.expandedByKey[SIDEBAR_KEY]);
 
@@ -219,7 +219,7 @@ const AppSidebarFooter = () => {
   const activeKey = getNavKeyFromPathname(navs, pathname);
 
   return (
-    <Sidebar.Footer>
+    <Sidebar.Footer p={2} bg={"bg.body"} rounded={radii.container}>
       <VNavs
         groups={otherNavGroups}
         navs={navs}
@@ -246,7 +246,6 @@ const AppSidebarFooter = () => {
           variant={"ghost"}
           w={expanded ? "full" : undefined}
           h={"40px"}
-          pl={"6px"}
           _hover={{
             bg: "bg.subtle",
           }}
@@ -256,6 +255,7 @@ const AppSidebarFooter = () => {
             size={"2xs"}
             colorPalette={colorPalette}
             flexShrink={0}
+            m={"auto"}
           />
 
           {expanded && (
