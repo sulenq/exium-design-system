@@ -500,6 +500,10 @@ export const DS_NAVS_SSOT = {
     icon: AppWindowIcon,
     title: "CommonAppShell",
   },
+  common_app_shell_2: {
+    icon: AppWindowIcon,
+    title: "CommonAppShell2",
+  },
   context_panel: {
     icon: ColumnsIcon,
     title: "ContextPanel",
