@@ -46,6 +46,6 @@ export type ContextPanelHeaderProps = StackProps & {
   withCloseButton?: boolean;
 };
 
-export type ContextPanelBodyProps = BoxProps;
+export type ContextPanelBodyProps = StackProps;
 
-export type ContextPanelFooterProps = BoxProps;
+export type ContextPanelFooterProps = StackProps;

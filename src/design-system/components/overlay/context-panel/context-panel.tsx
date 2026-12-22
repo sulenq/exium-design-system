@@ -4,7 +4,10 @@
 
 import { HeaderCloseButton } from "@/design-system/components/button/close-button/close-button";
 import { Box } from "@/design-system/components/layout/box/box";
-import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import type {
   ContextPanelActionsValue,
   ContextPanelBodyProps,
@@ -293,9 +296,16 @@ const ContextPanelBody = forwardRef<HTMLDivElement, ContextPanelBodyProps>(
     const { children, ...restProps } = props;
 
     return (
-      <Box ref={ref} flex={1} minH={0} overflowY={"auto"} p={4} {...restProps}>
+      <VStack
+        ref={ref}
+        flex={1}
+        overflowY={"auto"}
+        minH={0}
+        p={4}
+        {...restProps}
+      >
         {children}
-      </Box>
+      </VStack>
     );
   },
 );
@@ -303,29 +313,19 @@ const ContextPanelBody = forwardRef<HTMLDivElement, ContextPanelBodyProps>(
 const ContextPanelFooter = forwardRef<HTMLDivElement, ContextPanelFooterProps>(
   function ContextPanelFooter(props, ref) {
     // Props
-    const {
-      children,
-      bg = "bg.body",
-      borderColor = "border.subtle",
-      ...restProps
-    } = props;
+    const { children, ...restProps } = props;
 
     return (
-      <Box
+      <HStack
         ref={ref}
-        pos={"sticky"}
-        bottom={0}
-        zIndex={1}
-        flexShrink={0}
-        bg={bg}
+        justifyContent={"stretch"}
+        p={4}
         borderTop={"1px solid"}
-        borderColor={borderColor}
-        px={4}
-        py={3}
+        borderColor={"border.subtle"}
         {...restProps}
       >
         {children}
-      </Box>
+      </HStack>
     );
   },
 );
