@@ -180,7 +180,11 @@ export const SidebarSeparator = (props: SidebarSeparatorProps) => {
   // Props
   const { mx = 2, ...restProps } = props;
 
-  return <Separator mx={mx} flexShrink={0} {...restProps} />;
+  return (
+    <Center w={"full"} px={mx}>
+      <Separator flexShrink={0} {...restProps} />
+    </Center>
+  );
 };
 
 export const SidebarToggleButton = (props: SidebarToggleButtonProps) => {
