@@ -117,7 +117,6 @@ export const DS_NAV_GROUPS_LIST: NavGroup<DsNavKey>[] = [
           { key: "offline_alert" },
           { key: "progress" },
           { key: "skeleton" },
-          { key: "empty_state" },
           { key: "toast" },
           { key: "top_bar_loader" },
         ],
