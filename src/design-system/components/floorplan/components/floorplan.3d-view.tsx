@@ -79,6 +79,7 @@ import {
   toolToBlockKind,
   toolToStairShape,
 } from "@/design-system/components/floorplan/utils/floorplan.structure-actions.utils";
+import { updateLabelSpritesPixelScale } from "@/design-system/components/floorplan/utils/floorplan.3d-label.utils";
 import { getFloorplanSceneBgHex } from "@/design-system/components/floorplan/utils/floorplan.color.utils";
 import {
   computeAlignmentSnap,
@@ -554,6 +555,11 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         renderQueued = false;
         if (disposed) return;
         controls.update();
+        updateLabelSpritesPixelScale(
+          scene,
+          Math.max(container.clientHeight, 260),
+          camera.fov,
+        );
         renderer.render(scene, camera);
       });
     };

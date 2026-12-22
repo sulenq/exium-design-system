@@ -101,6 +101,8 @@ export function buildLabelSprite(
   });
 
   const sprite = new THREE.Sprite(material);
+  const cssWidth = canvas.width / dpr;
+  const cssHeight = canvas.height / dpr;
   const worldH = 0.044;
   const worldW = (canvas.width / canvas.height) * worldH;
   sprite.scale.set(worldW, worldH, 1);
@@ -110,6 +112,28 @@ export function buildLabelSprite(
     label.z,
   );
   sprite.renderOrder = 25;
-  sprite.userData = { labelId: label.id };
+  sprite.userData = { labelId: label.id, cssWidth, cssHeight };
   return sprite;
+}
+
+/**
+ * Scales label sprites (`sizeAttenuation: false`) so they always render at their
+ * exact CSS pixel dimensions regardless of viewport height or fullscreen state.
+ */
+export function updateLabelSpritesPixelScale(
+  root: THREE.Object3D,
+  viewportHeight: number,
+  fovDeg = 40,
+) {
+  if (viewportHeight <= 0) return;
+  const factor = (2 * Math.tan((fovDeg * Math.PI) / 360)) / viewportHeight;
+  root.traverse((obj) => {
+    if (!(obj instanceof THREE.Sprite)) return;
+    const { cssWidth, cssHeight } = obj.userData as {
+      cssWidth?: number;
+      cssHeight?: number;
+    };
+    if (!cssWidth || !cssHeight) return;
+    obj.scale.set(cssWidth * factor, cssHeight * factor, 1);
+  });
 }
