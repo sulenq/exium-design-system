@@ -56,7 +56,7 @@ export const SettingsTrigger = (props: PopModalTriggerProps) => {
 
 const SettingsView = () => {
   // Hooks
-  const isContentReady = useDelayedRender(true, 225);
+  const isContentReady = useDelayedRender(true, 100);
 
   return (
     <>
