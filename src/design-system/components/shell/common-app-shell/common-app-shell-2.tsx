@@ -24,7 +24,10 @@ import { P } from "@/design-system/components/typography/p/p";
 import { APP_CONFIG } from "@/design-system/constants/_meta";
 import { useIsSmallViewport } from "@/design-system/hooks/use-is-small-viewport";
 import { useSidebarStore } from "@/design-system/stores/sidebar-store";
-import { useThemeStore } from "@/design-system/stores/theme-store";
+import {
+  useThemeRadii,
+  useThemeStore,
+} from "@/design-system/stores/theme-store";
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 import { UserProfilePopoverTrigger } from "@/features/auth/components/ui/user-profile-popover";
 import {
@@ -94,6 +97,7 @@ export const CommonAppShell2 = (props: CommonAppShellProps) => {
       overflow={"hidden"}
       bg={"bg.canvas"}
       border={"none"}
+      p={2}
       {...restProps}
     >
       {!isSmallViewport && <CommonAppSidebar />}
@@ -117,6 +121,7 @@ const CommonAppSidebar = () => {
       expandable={true}
       sidebarKey={SIDEBAR_KEY}
       defaultExpanded={DEFAULT_SIDEBAR_EXPANDED}
+      collapsedWidth={56}
       borderRight={"none"}
     >
       <AppSidebarHeader />
@@ -146,15 +151,16 @@ const AppSidebarHeader = () => {
         <HStack align={"center"} gap={3}>
           <Logo flexShrink={0} boxSize={18} ml={1.5} />
 
-          <P
-            lineClamp={1}
-            w={expanded ? "" : 0}
-            fontWeight={"semibold"}
-            color={`${colorPalette}.fg`}
-            lineHeight={1.2}
-          >
-            {APP_CONFIG.title}
-          </P>
+          {expanded && (
+            <P
+              lineClamp={1}
+              fontWeight={"semibold"}
+              color={`${colorPalette}.fg`}
+              lineHeight={1.2}
+            >
+              {APP_CONFIG.title}
+            </P>
+          )}
         </HStack>
       </NavLink>
 
@@ -175,6 +181,7 @@ const AppSidebarHeader = () => {
 
 const AppSidebarBody = () => {
   // Stores
+  const radii = useThemeRadii();
   const expanded = useSidebarStore(
     (s) => s.expandedByKey[SIDEBAR_KEY] ?? DEFAULT_SIDEBAR_EXPANDED,
   );
@@ -192,7 +199,7 @@ const AppSidebarBody = () => {
   const activeKey = getNavKeyFromPathname(navs, currentPathname);
 
   return (
-    <Sidebar.Body>
+    <Sidebar.Body bg={"bg.body"} rounded={radii.container}>
       <VNavs
         flex={1}
         groups={navGroups}
@@ -207,7 +214,7 @@ const AppSidebarBody = () => {
             resetScroll: false,
           });
         }}
-        p={3}
+        p={2}
       />
     </Sidebar.Body>
   );
