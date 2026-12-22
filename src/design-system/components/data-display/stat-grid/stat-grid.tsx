@@ -10,7 +10,10 @@ import type {
   StatGridValueProps,
 } from "@/design-system/components/data-display/stat-grid/stat-grid.type";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { SimpleGrid } from "@/design-system/components/layout/grid/grid";
 import { P } from "@/design-system/components/typography/p/p";
 import { Span } from "@/design-system/components/typography/span/span";
@@ -49,7 +52,7 @@ const StatGridItem = (props: StatGridItemProps) => {
     <VStack
       align={"start"}
       overflow={"clip"}
-      position={"relative"}
+      pos={"relative"}
       gap={2}
       h={"full"}
       p={4}
@@ -115,7 +118,8 @@ const StatGridValue = (props: StatGridValueProps) => {
   } = props;
 
   return (
-    <P lineClamp={1}
+    <P
+      lineClamp={1}
       fontSize={"2xl"}
       fontWeight={"semibold"}
       color={color}

@@ -91,7 +91,17 @@ export const ConfirmationTrigger = (props: ConfirmationTriggerProps) => {
       >
         <Modal.Trigger>{children}</Modal.Trigger>
 
-        <Modal.Content>
+        <Modal.Content pos={"relative"}>
+          <Box
+            pos={"absolute"}
+            top={0}
+            insetX={0}
+            h={"200px"}
+            pointerEvents={"none"}
+            zIndex={0}
+            backgroundImage={`radial-gradient(ellipse 85% 80% at 50% 0%, color-mix(in srgb, var(--chakra-colors-${resolvedColorPalette}-solid) 14%, transparent) 0%, transparent 100%)`}
+          />
+
           <Modal.CloseButton zIndex={2} />
 
           <Modal.Body pt={8} pb={6}>
@@ -246,7 +256,7 @@ const SlideToConfirm = (props: SlideToConfirmProps) => {
   return (
     <HStack
       ref={mergedTrackRef}
-      position={"relative"}
+      pos={"relative"}
       w={"full"}
       h={"fit"}
       p={2}
@@ -279,7 +289,7 @@ const SlideToConfirm = (props: SlideToConfirmProps) => {
       </AbsoluteCenter>
 
       <Box
-        position={"relative"}
+        pos={"relative"}
         zIndex={1}
         display={"flex"}
         alignItems={"center"}
@@ -319,7 +329,7 @@ const SlideToConfirm = (props: SlideToConfirmProps) => {
         </AbsoluteCenter>
 
         <Box
-          position={"relative"}
+          pos={"relative"}
           zIndex={2}
           display={"flex"}
           alignItems={"center"}
@@ -345,10 +355,6 @@ const SlideToConfirm = (props: SlideToConfirmProps) => {
     </HStack>
   );
 };
-
-// -------------------------------------------------------------------------------------
-// Imperative confirm() helper
-// -------------------------------------------------------------------------------------
 
 let confirmCounter = 0;
 

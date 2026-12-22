@@ -23,7 +23,7 @@ export const ImageFallback = (props: AspectRatioProps) => {
     <Center
       bg={"bg.subtle"}
       color={"fg.subtle"}
-      position={"absolute"}
+      pos={"absolute"}
       inset={"0"}
       {...props}
     >
@@ -83,9 +83,9 @@ const ImageImpl = (props: ImageProps) => {
 
   return (
     <AspectRatio {...aspectRatioProps} ratio={aspectRatio} overflow={"clip"}>
-      <Box position={"relative"} w={"100%"} h={"100%"}>
+      <Box pos={"relative"} w={"100%"} h={"100%"}>
         {withSkeleton && status === "loading" && (
-          <Skeleton position={"absolute"} inset={0} />
+          <Skeleton pos={"absolute"} inset={0} />
         )}
 
         <ChakraImage

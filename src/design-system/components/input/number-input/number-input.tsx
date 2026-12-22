@@ -164,11 +164,11 @@ export const NumberInput = (props: NumberInputProps) => {
         {...inputProps}
         ref={mergeRefs(hiddenInputRef, inputProps?.ref)}
       />
-      <Box position={"relative"} w={"full"}>
+      <Box pos={"relative"} w={"full"}>
         {startElement && (
           <Box
             ref={startElementRef}
-            position={"absolute"}
+            pos={"absolute"}
             left={"12px"}
             top={"50%"}
             transform={"translateY(-50%)"}
@@ -204,7 +204,7 @@ export const NumberInput = (props: NumberInputProps) => {
         {endElement && (
           <Box
             ref={endElementRef}
-            position={"absolute"}
+            pos={"absolute"}
             right={
               endElementPlacement === "after-stepper"
                 ? "0px"
@@ -231,7 +231,7 @@ export const NumberInput = (props: NumberInputProps) => {
           border={"none !important"}
           borderStartWidth={"0 !important"}
           divideY={"0 !important"}
-          position={"absolute"}
+          pos={"absolute"}
           top={`${stepperConfig.inset}px`}
           bottom={`${stepperConfig.inset}px`}
           insetEnd={
@@ -294,7 +294,7 @@ export const NumberInput = (props: NumberInputProps) => {
 
     return (
       <Box
-        position={"relative"}
+        pos={"relative"}
         w={restProps.w || "full"}
         css={floatingLabelWrapperCss}
         data-manual-float={"true"}

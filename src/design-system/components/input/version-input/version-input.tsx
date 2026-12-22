@@ -63,266 +63,268 @@ const fieldsToVersionString = (
 
 // VersionInput
 export const VersionInput = memo(
-  forwardRef<HTMLInputElement, VersionInputProps>(function VersionInput(
-    props,
-    ref,
-  ) {
-    // Props
-    const {
-      name,
-      label: propLabel,
-      value: controlledValue,
-      defaultValue = "1.0.0",
-      onChange,
-      onValueChange,
-      onBlur,
-      disabled: propDisabled = false,
-      readOnly = false,
-      withPrefix = true,
-      min = 0,
-      max = 999,
-      floatingLabel: floatingLabelProp = true,
-      ...restProps
-    } = props;
+  forwardRef<HTMLInputElement, VersionInputProps>(
+    function VersionInput(props, ref) {
+      // Props
+      const {
+        name,
+        label: propLabel,
+        value: controlledValue,
+        defaultValue = "1.0.0",
+        onChange,
+        onValueChange,
+        onBlur,
+        disabled: propDisabled = false,
+        readOnly = false,
+        withPrefix = true,
+        min = 0,
+        max = 999,
+        floatingLabel: floatingLabelProp = true,
+        ...restProps
+      } = props;
 
-    // Stores
-    const radii = useThemeStore((s) => s.theme.radii);
+      // Stores
+      const radii = useThemeStore((s) => s.theme.radii);
 
-    // Contexts
-    const chakraFieldContext = useFieldContext();
-    const fieldContext = useFieldContextValue();
-    const isFloatingVariant =
-      floatingLabelProp && fieldContext?.variant === "floating";
-    const floatingLabel =
-      propLabel ?? (isFloatingVariant ? fieldContext?.label : undefined);
-    const isOptional = fieldContext?.optional;
-    const isFieldInvalid = chakraFieldContext?.invalid;
-    const disabled = propDisabled || chakraFieldContext?.disabled;
+      // Contexts
+      const chakraFieldContext = useFieldContext();
+      const fieldContext = useFieldContextValue();
+      const isFloatingVariant =
+        floatingLabelProp && fieldContext?.variant === "floating";
+      const floatingLabel =
+        propLabel ?? (isFloatingVariant ? fieldContext?.label : undefined);
+      const isOptional = fieldContext?.optional;
+      const isFieldInvalid = chakraFieldContext?.invalid;
+      const disabled = propDisabled || chakraFieldContext?.disabled;
 
-    // States
-    const isControlled = controlledValue !== undefined;
-    const [internalValue, setInternalValue] = useState<string>(
-      () => defaultValue ?? "1.0.0",
-    );
+      // States
+      const isControlled = controlledValue !== undefined;
+      const [internalValue, setInternalValue] = useState<string>(
+        () => defaultValue ?? "1.0.0",
+      );
 
-    const resolvedValue = isControlled ? (controlledValue ?? "") : internalValue;
+      const resolvedValue = isControlled
+        ? (controlledValue ?? "")
+        : internalValue;
 
-    const [fields, setFields] = useState<VersionFieldValues>(() =>
-      parseVersionToFields(resolvedValue),
-    );
+      const [fields, setFields] = useState<VersionFieldValues>(() =>
+        parseVersionToFields(resolvedValue),
+      );
 
-    // Refs
-    const fieldsRef = useRef<VersionFieldValues>(fields);
-    fieldsRef.current = fields;
+      // Refs
+      const fieldsRef = useRef<VersionFieldValues>(fields);
+      fieldsRef.current = fields;
 
-    const prevActiveValueRef = useRef<string>(resolvedValue);
-    if (prevActiveValueRef.current !== resolvedValue) {
-      prevActiveValueRef.current = resolvedValue;
-      const parsed = parseVersionToFields(resolvedValue);
-      fieldsRef.current = parsed;
-      setFields(parsed);
-    }
+      const prevActiveValueRef = useRef<string>(resolvedValue);
+      if (prevActiveValueRef.current !== resolvedValue) {
+        prevActiveValueRef.current = resolvedValue;
+        const parsed = parseVersionToFields(resolvedValue);
+        fieldsRef.current = parsed;
+        setFields(parsed);
+      }
 
-    const fieldRefs = useRef<
-      Record<VersionFieldKey, RefObject<HTMLInputElement | null>>
-    >({
-      major: { current: null },
-      minor: { current: null },
-      patch: { current: null },
-    });
+      const fieldRefs = useRef<
+        Record<VersionFieldKey, RefObject<HTMLInputElement | null>>
+      >({
+        major: { current: null },
+        minor: { current: null },
+        patch: { current: null },
+      });
 
-    // Handlers
-    const emitChange = useCallback(
-      (nextFields: VersionFieldValues) => {
-        const formatted = fieldsToVersionString(nextFields, withPrefix);
-        if (!isControlled) {
-          setInternalValue(formatted);
-        }
-        onValueChange?.(formatted);
-
-        if (onChange) {
-          if (typeof onChange === "function") {
-            (onChange as (val: string) => void)(formatted);
+      // Handlers
+      const emitChange = useCallback(
+        (nextFields: VersionFieldValues) => {
+          const formatted = fieldsToVersionString(nextFields, withPrefix);
+          if (!isControlled) {
+            setInternalValue(formatted);
           }
-        }
-      },
-      [isControlled, onValueChange, onChange, withPrefix],
-    );
+          onValueChange?.(formatted);
 
-    const handleFieldChange = useCallback(
-      (fieldKey: VersionFieldKey, rawValue: string) => {
-        const nextFields = { ...fieldsRef.current, [fieldKey]: rawValue };
-        fieldsRef.current = nextFields;
-        setFields(nextFields);
-        emitChange(nextFields);
-      },
-      [emitChange],
-    );
+          if (onChange) {
+            if (typeof onChange === "function") {
+              (onChange as (val: string) => void)(formatted);
+            }
+          }
+        },
+        [isControlled, onValueChange, onChange, withPrefix],
+      );
 
-    const handleAutoAdvance = useCallback((fromField: VersionFieldKey) => {
-      const currentIdx = FIELD_ORDER.indexOf(fromField);
-      const currentValue = fieldsRef.current[fromField];
+      const handleFieldChange = useCallback(
+        (fieldKey: VersionFieldKey, rawValue: string) => {
+          const nextFields = { ...fieldsRef.current, [fieldKey]: rawValue };
+          fieldsRef.current = nextFields;
+          setFields(nextFields);
+          emitChange(nextFields);
+        },
+        [emitChange],
+      );
 
-      if (currentValue === "") {
-        if (currentIdx > 0) {
-          const prevField = FIELD_ORDER[currentIdx - 1];
-          fieldRefs.current[prevField]?.current?.focus();
-        }
-        return;
-      }
-
-      const nextIdx = currentIdx + 1;
-      if (nextIdx < FIELD_ORDER.length) {
-        const nextField = FIELD_ORDER[nextIdx];
-        fieldRefs.current[nextField]?.current?.focus();
-      }
-    }, []);
-
-    const handleArrowNavigate = useCallback(
-      (fromField: VersionFieldKey, direction: "left" | "right") => {
+      const handleAutoAdvance = useCallback((fromField: VersionFieldKey) => {
         const currentIdx = FIELD_ORDER.indexOf(fromField);
-        if (direction === "right" && currentIdx < FIELD_ORDER.length - 1) {
-          const nextField = FIELD_ORDER[currentIdx + 1];
-          fieldRefs.current[nextField]?.current?.focus();
-          fieldRefs.current[nextField]?.current?.select();
-        } else if (direction === "left" && currentIdx > 0) {
-          const prevField = FIELD_ORDER[currentIdx - 1];
-          fieldRefs.current[prevField]?.current?.focus();
-          fieldRefs.current[prevField]?.current?.select();
+        const currentValue = fieldsRef.current[fromField];
+
+        if (currentValue === "") {
+          if (currentIdx > 0) {
+            const prevField = FIELD_ORDER[currentIdx - 1];
+            fieldRefs.current[prevField]?.current?.focus();
+          }
+          return;
         }
-      },
-      [],
-    );
 
-    const handleStep = useCallback(
-      (fieldKey: VersionFieldKey, direction: "up" | "down") => {
-        const currentNum = parseInt(fieldsRef.current[fieldKey], 10) || 0;
-        const nextNum =
-          direction === "up"
-            ? Math.min(max, currentNum + 1)
-            : Math.max(min, currentNum - 1);
-        handleFieldChange(fieldKey, String(nextNum));
-      },
-      [handleFieldChange, max, min],
-    );
+        const nextIdx = currentIdx + 1;
+        if (nextIdx < FIELD_ORDER.length) {
+          const nextField = FIELD_ORDER[nextIdx];
+          fieldRefs.current[nextField]?.current?.focus();
+        }
+      }, []);
 
-    const handleContainerClick = (e: MouseEvent<HTMLDivElement>) => {
-      const target = e.target as HTMLElement;
-      if (target.tagName === "INPUT") return;
-      fieldRefs.current.major?.current?.focus();
-    };
+      const handleArrowNavigate = useCallback(
+        (fromField: VersionFieldKey, direction: "left" | "right") => {
+          const currentIdx = FIELD_ORDER.indexOf(fromField);
+          if (direction === "right" && currentIdx < FIELD_ORDER.length - 1) {
+            const nextField = FIELD_ORDER[currentIdx + 1];
+            fieldRefs.current[nextField]?.current?.focus();
+            fieldRefs.current[nextField]?.current?.select();
+          } else if (direction === "left" && currentIdx > 0) {
+            const prevField = FIELD_ORDER[currentIdx - 1];
+            fieldRefs.current[prevField]?.current?.focus();
+            fieldRefs.current[prevField]?.current?.select();
+          }
+        },
+        [],
+      );
 
-    const handleFieldBlur = (e: FocusEvent<HTMLInputElement>) => {
-      onBlur?.(e);
-    };
+      const handleStep = useCallback(
+        (fieldKey: VersionFieldKey, direction: "up" | "down") => {
+          const currentNum = parseInt(fieldsRef.current[fieldKey], 10) || 0;
+          const nextNum =
+            direction === "up"
+              ? Math.min(max, currentNum + 1)
+              : Math.max(min, currentNum - 1);
+          handleFieldChange(fieldKey, String(nextNum));
+        },
+        [handleFieldChange, max, min],
+      );
 
-    const committedString = fieldsToVersionString(fields, withPrefix);
+      const handleContainerClick = (e: MouseEvent<HTMLDivElement>) => {
+        const target = e.target as HTMLElement;
+        if (target.tagName === "INPUT") return;
+        fieldRefs.current.major?.current?.focus();
+      };
 
-    const inputCore = (
-      <HStack
-        align={"center"}
-        gap={1}
-        border={"1px solid"}
-        borderColor={isFieldInvalid ? "border.error" : "border.muted"}
-        rounded={radii.component}
-        opacity={disabled ? 0.5 : 1}
-        pointerEvents={disabled ? "none" : undefined}
-        transition={"200ms"}
-        px={3}
-        h={isFloatingVariant && floatingLabel ? "48px" : 10}
-        pt={isFloatingVariant && floatingLabel ? "20px" : "0px"}
-        pb={isFloatingVariant && floatingLabel ? "4px" : "0px"}
-        w={"full"}
-        onClick={handleContainerClick}
-        {...restProps}
-      >
-        {/* Hidden input for RHF form registration */}
-        <input
-          ref={ref}
-          type={"hidden"}
-          name={name}
-          value={committedString}
-          disabled={disabled}
-        />
+      const handleFieldBlur = (e: FocusEvent<HTMLInputElement>) => {
+        onBlur?.(e);
+      };
 
-        {withPrefix && (
-          <P
-            color={"fg.muted"}
-            fontWeight={"medium"}
-            userSelect={"none"}
-            lineHeight={1}
-            mr={1}
-          >
-            {"v"}
-          </P>
-        )}
+      const committedString = fieldsToVersionString(fields, withPrefix);
 
-        <HStack align={"center"} gap={1}>
-          {FIELD_ORDER.map((fieldKey, idx) => (
-            <Fragment key={fieldKey}>
-              <VersionSegmentInput
-                fieldKey={fieldKey}
-                value={fields[fieldKey]}
-                disabled={disabled}
-                readOnly={readOnly}
-                inputRef={fieldRefs.current[fieldKey]}
-                onValueChange={handleFieldChange}
-                onAutoAdvance={handleAutoAdvance}
-                onArrowNavigate={handleArrowNavigate}
-                onStep={handleStep}
-                onBlur={handleFieldBlur}
-              />
+      const inputCore = (
+        <HStack
+          align={"center"}
+          gap={1}
+          border={"1px solid"}
+          borderColor={isFieldInvalid ? "border.error" : "border.muted"}
+          rounded={radii.component}
+          opacity={disabled ? 0.5 : 1}
+          pointerEvents={disabled ? "none" : undefined}
+          transition={"200ms"}
+          px={3}
+          h={isFloatingVariant && floatingLabel ? "48px" : 10}
+          pt={isFloatingVariant && floatingLabel ? "20px" : "0px"}
+          pb={isFloatingVariant && floatingLabel ? "4px" : "0px"}
+          w={"full"}
+          onClick={handleContainerClick}
+          {...restProps}
+        >
+          {/* Hidden input for RHF form registration */}
+          <input
+            ref={ref}
+            type={"hidden"}
+            name={name}
+            value={committedString}
+            disabled={disabled}
+          />
 
-              {idx < FIELD_ORDER.length - 1 && (
-                <P color={"fg.muted"} lineHeight={1} userSelect={"none"}>
-                  {"."}
-                </P>
-              )}
-            </Fragment>
-          ))}
+          {withPrefix && (
+            <P
+              color={"fg.muted"}
+              fontWeight={"medium"}
+              userSelect={"none"}
+              lineHeight={1}
+              mr={1}
+            >
+              {"v"}
+            </P>
+          )}
+
+          <HStack align={"center"} gap={1}>
+            {FIELD_ORDER.map((fieldKey, idx) => (
+              <Fragment key={fieldKey}>
+                <VersionSegmentInput
+                  fieldKey={fieldKey}
+                  value={fields[fieldKey]}
+                  disabled={disabled}
+                  readOnly={readOnly}
+                  inputRef={fieldRefs.current[fieldKey]}
+                  onValueChange={handleFieldChange}
+                  onAutoAdvance={handleAutoAdvance}
+                  onArrowNavigate={handleArrowNavigate}
+                  onStep={handleStep}
+                  onBlur={handleFieldBlur}
+                />
+
+                {idx < FIELD_ORDER.length - 1 && (
+                  <P color={"fg.muted"} lineHeight={1} userSelect={"none"}>
+                    {"."}
+                  </P>
+                )}
+              </Fragment>
+            ))}
+          </HStack>
         </HStack>
-      </HStack>
-    );
+      );
 
-    if (isFloatingVariant && floatingLabel) {
-      return (
-        <Box position={"relative"} w={"full"}>
-          <Box
-            position={"absolute"}
-            left={"12px"}
-            top={"7px"}
-            zIndex={1}
-            pointerEvents={"none"}
-          >
-            <HStack align={"center"} gap={2}>
-              <P lineClamp={1}
-                fontSize={"xs"}
-                fontWeight={"medium"}
-                color={"fg.subtle"}
-              >
-                {floatingLabel}
-              </P>
-
-              {isOptional && (
-                <Badge
-                  size={"xs"}
-                  fontSize={"2xs"}
-                  colorPalette={"neutral"}
+      if (isFloatingVariant && floatingLabel) {
+        return (
+          <Box pos={"relative"} w={"full"}>
+            <Box
+              pos={"absolute"}
+              left={"12px"}
+              top={"7px"}
+              zIndex={1}
+              pointerEvents={"none"}
+            >
+              <HStack align={"center"} gap={2}>
+                <P
+                  lineClamp={1}
+                  fontSize={"xs"}
+                  fontWeight={"medium"}
                   color={"fg.subtle"}
                 >
-                  {t["common.optional"]()}
-                </Badge>
-              )}
-            </HStack>
+                  {floatingLabel}
+                </P>
+
+                {isOptional && (
+                  <Badge
+                    size={"xs"}
+                    fontSize={"2xs"}
+                    colorPalette={"neutral"}
+                    color={"fg.subtle"}
+                  >
+                    {t["common.optional"]()}
+                  </Badge>
+                )}
+              </HStack>
+            </Box>
+
+            {inputCore}
           </Box>
+        );
+      }
 
-          {inputCore}
-        </Box>
-      );
-    }
-
-    return inputCore;
-  }),
+      return inputCore;
+    },
+  ),
 );
 
 // Segment Input

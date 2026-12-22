@@ -798,7 +798,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
           )}
 
           <HStack
-            position={"relative"}
+            pos={"relative"}
             gap={4}
             w={"fit"}
             mx={"auto"}

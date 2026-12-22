@@ -137,7 +137,7 @@ export const QrCode = (props: QrCodeProps) => {
       <Box
         role={"img"}
         aria-label={resolvedLabel}
-        position={"relative"}
+        pos={"relative"}
         overflow={"hidden"}
         color={resolvedColor}
         p={isCircleVariant ? 0 : 3}
@@ -262,12 +262,7 @@ export const QrCode = (props: QrCodeProps) => {
         </svg>
 
         {hasOverlay && (
-          <Center
-            position={"absolute"}
-            inset={0}
-            pointerEvents={"none"}
-            zIndex={2}
-          >
+          <Center pos={"absolute"} inset={0} pointerEvents={"none"} zIndex={2}>
             <Box
               bg={"bg.body"}
               p={2}

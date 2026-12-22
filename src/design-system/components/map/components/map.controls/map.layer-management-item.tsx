@@ -6,7 +6,10 @@ import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Slider } from "@/design-system/components/input/slider/slider";
 import { Switch } from "@/design-system/components/input/switch/switch";
 import { Box } from "@/design-system/components/layout/box/box";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import type {
   GenericMapLayer,
   MapLayerManagementItemProps,
@@ -28,7 +31,12 @@ import {
   draggable,
   dropTargetForElements,
 } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
-import { CrosshairIcon as FocusIcon, DotsSixVerticalIcon as GripVerticalIcon, SelectionIcon as SquareDashedIcon, SwatchesIcon as SwatchBookIcon } from "@phosphor-icons/react";
+import {
+  CrosshairIcon as FocusIcon,
+  DotsSixVerticalIcon as GripVerticalIcon,
+  SelectionIcon as SquareDashedIcon,
+  SwatchesIcon as SwatchBookIcon,
+} from "@phosphor-icons/react";
 import React, { memo, useEffect, useRef, useState } from "react";
 import { t } from "@/shared/libs/i18n";
 
@@ -157,17 +165,17 @@ const MapLayerManagementItemComponent = <
   const colorPalette = layer.appearance?.colorPalette ?? "blue";
 
   return (
-    <VStack align={"stretch"} w={"full"} position={"relative"} {...restProps}>
+    <VStack align={"stretch"} w={"full"} pos={"relative"} {...restProps}>
       <VStack
         ref={itemRef}
         gap={1}
-        position={"relative"}
+        pos={"relative"}
         opacity={isDragging ? 0.4 : 1}
         transition={"opacity 0.15s ease"}
       >
         {closestEdge === "top" && (
           <Box
-            position={"absolute"}
+            pos={"absolute"}
             top={"-8px"}
             left={0}
             right={0}
@@ -180,7 +188,7 @@ const MapLayerManagementItemComponent = <
         )}
         {closestEdge === "bottom" && (
           <Box
-            position={"absolute"}
+            pos={"absolute"}
             bottom={"-8px"}
             left={0}
             right={0}
@@ -239,12 +247,7 @@ const MapLayerManagementItemComponent = <
           </HStack>
         </Switch.Root>
 
-        <HStack
-          align={"center"}
-          justify={"space-between"}
-          gap={4}
-          pl={"28px"}
-        >
+        <HStack align={"center"} justify={"space-between"} gap={4} pl={"28px"}>
           <Box>
             {layer.appearance?.categoryLabel && (
               <Badge
@@ -374,7 +377,7 @@ const MapLayerManagementItemComponent = <
       )}
     </VStack>
   );
-}
+};
 
 export const MapLayerManagementItem = memo(MapLayerManagementItemComponent) as <
   T extends GenericMapLayer = GenericMapLayer,

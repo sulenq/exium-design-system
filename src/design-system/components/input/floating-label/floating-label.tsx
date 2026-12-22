@@ -14,7 +14,7 @@ export const FloatingLabel = (props: FloatingLabelProps) => {
   return (
     <Box
       data-part={"floating-label"}
-      position={"absolute"}
+      pos={"absolute"}
       left={left}
       right={right}
       zIndex={1}

@@ -341,7 +341,7 @@ export const BaseMap = ({ styleUrl, children }: BaseMapProps) => {
 
   return (
     <Box
-      position={"relative"}
+      pos={"relative"}
       width={"100%"}
       height={"100%"}
       bg={"#151515"}

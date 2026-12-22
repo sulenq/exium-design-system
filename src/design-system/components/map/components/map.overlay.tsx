@@ -21,7 +21,7 @@ export const MapOverlay = (props: MapOverlayProps) => {
 
   return (
     <Box
-      position={"absolute"}
+      pos={"absolute"}
       top={0}
       left={0}
       w={"full"}
@@ -32,7 +32,7 @@ export const MapOverlay = (props: MapOverlayProps) => {
     >
       {/* Top Header Bar (Search on Left, Layer Select on Right) */}
       <HStack
-        position={"absolute"}
+        pos={"absolute"}
         top={4}
         left={0}
         right={0}
@@ -55,7 +55,7 @@ export const MapOverlay = (props: MapOverlayProps) => {
 
       {/* Floating: Feature Info Panel (Top-Right under actions) */}
       <Box
-        position={"absolute"}
+        pos={"absolute"}
         top={"60px"}
         right={4}
         pointerEvents={"none"}
@@ -69,7 +69,7 @@ export const MapOverlay = (props: MapOverlayProps) => {
 
       {/* Bottom Controls Bar */}
       <Box
-        position={"absolute"}
+        pos={"absolute"}
         bottom={0}
         left={0}
         right={0}

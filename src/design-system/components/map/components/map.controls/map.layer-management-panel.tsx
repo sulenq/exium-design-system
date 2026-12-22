@@ -170,7 +170,7 @@ const MapLayerManagementPanelComponent = <
               content={tooltipContent}
               positioning={{ placement: "bottom" }}
             >
-              <Box position={"relative"}>
+              <Box pos={"relative"}>
                 <IconButton
                   size={"sm"}
                   variant={"ghost"}

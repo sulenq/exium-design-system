@@ -132,11 +132,11 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
     );
 
     const textareaWrapper = (
-      <Box position={"relative"} w={"full"}>
+      <Box pos={"relative"} w={"full"}>
         {startElement && (
           <Box
             ref={startElementRef}
-            position={"absolute"}
+            pos={"absolute"}
             left={"12px"}
             top={isFloatingVariant ? "28px" : "12px"}
             zIndex={2}
@@ -163,7 +163,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         <Box css={floatingLabelWrapperCss} w={"full"}>
           <Box
             data-part={"floating-textarea-gradient"}
-            position={"absolute"}
+            pos={"absolute"}
             top={"1px"}
             left={"1px"}
             right={"1px"}
