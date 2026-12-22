@@ -1096,6 +1096,8 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
         zoom: nextZoom,
         panX: prev.panX + sx * Math.cos(rad) - sy * Math.sin(rad),
         panZ: prev.panZ + sx * Math.sin(rad) + sy * Math.cos(rad),
+        viewportWidth: rect.width,
+        viewportHeight: rect.height,
       };
       latestCameraRef.current = next;
       dirtyCameraRef.current = false;

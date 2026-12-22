@@ -724,10 +724,27 @@ export const FloorplanContextProvider = (
     setCamera3D((prev3D) => {
       const baseDist = prev3D?.defaultDist ?? default3DDist;
       const maxDist = Math.max(96, baseDist * 2.8);
-      const nextDist = Math.max(
-        5,
-        Math.min(maxDist, baseDist / Math.max(next2D.zoom, 0.25)),
-      );
+      const tanHalfV = Math.tan((20 * Math.PI) / 180);
+      const vw = next2D.viewportWidth;
+      const vh = next2D.viewportHeight;
+      let nextDist: number;
+      if (vw && vh && vw > 0 && vh > 0) {
+        const baseViewW = lotSize.width + 5;
+        const baseViewH = lotSize.depth + 5;
+        const ppm2D = Math.min(
+          (vw * next2D.zoom) / baseViewW,
+          (vh * next2D.zoom) / baseViewH,
+        );
+        nextDist = Math.max(
+          5,
+          Math.min(maxDist, vh / (2 * Math.max(ppm2D, 0.1) * tanHalfV)),
+        );
+      } else {
+        nextDist = Math.max(
+          5,
+          Math.min(maxDist, baseDist / Math.max(next2D.zoom, 0.25)),
+        );
+      }
       let sinPhi = 0.774;
       let cosPhi = 0.633;
       let targetY = (activeFloor?.elevationY ?? 0) + 0.8;
@@ -757,6 +774,8 @@ export const FloorplanContextProvider = (
         elevationY: elevY,
         defaultDist: baseDist,
         isCameraMoved: true,
+        viewportWidth: vw,
+        viewportHeight: vh,
       };
     });
   };
@@ -772,13 +791,19 @@ export const FloorplanContextProvider = (
     const dz = next3D.position[2] - next3D.target[2];
     const dist = Math.hypot(dx, dy, dz) || next3D.defaultDist;
     const horiz = Math.hypot(dx, dz);
-    const zoom = Math.max(
-      0.25,
-      Math.min(
-        8,
-        Number((next3D.defaultDist / Math.max(dist, 0.5)).toFixed(2)),
-      ),
-    );
+    const tanHalfV = Math.tan((20 * Math.PI) / 180);
+    const vw = next3D.viewportWidth;
+    const vh = next3D.viewportHeight;
+    let rawZoom: number;
+    if (vw && vh && vw > 0 && vh > 0) {
+      const ppm3D = vh / (2 * Math.max(dist, 0.5) * tanHalfV);
+      const baseViewW = lotSize.width + 5;
+      const baseViewH = lotSize.depth + 5;
+      rawZoom = ppm3D * Math.max(baseViewW / vw, baseViewH / vh);
+    } else {
+      rawZoom = next3D.defaultDist / Math.max(dist, 0.5);
+    }
+    const zoom = Math.max(0.25, Math.min(8, Number(rawZoom.toFixed(2))));
     setCamera2D((prev2D) => ({
       panX: next3D.target[0],
       panZ: next3D.target[2],
@@ -787,6 +812,8 @@ export const FloorplanContextProvider = (
         horiz > 1e-4
           ? (Math.atan2(dx, dz) * 180) / Math.PI
           : prev2D.rotationDeg,
+      viewportWidth: vw ?? prev2D.viewportWidth,
+      viewportHeight: vh ?? prev2D.viewportHeight,
     }));
   };
 
