@@ -2,8 +2,8 @@
 
 "use client";
 
-import type { StateNoResultProps } from "@/design-system/components/feedback/feedback-state/feedback-state.type";
-import FeedbackState from "@/design-system/components/feedback/feedback-state/feedback-state";
+import type { StateNoResultProps } from "@/design-system/components/feedback/empty-state/empty-state.type";
+import EmptyState from "@/design-system/components/feedback/empty-state/empty-state";
 import { P } from "@/design-system/components/typography/p/p";
 import { t } from "@/shared/libs/i18n";
 import { IconMoodPuzzled } from "@tabler/icons-react";
@@ -19,7 +19,7 @@ export const StateNoResult = (props: StateNoResultProps) => {
   } = props;
 
   return (
-    <FeedbackState icon={icon} title={title} {...restProps}>
+    <EmptyState icon={icon} title={title} {...restProps}>
       <P
         textAlign={"center"}
         fontWeight={"semibold"}
@@ -30,6 +30,6 @@ export const StateNoResult = (props: StateNoResultProps) => {
       </P>
 
       {children}
-    </FeedbackState>
+    </EmptyState>
   );
 };

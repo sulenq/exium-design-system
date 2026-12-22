@@ -4,12 +4,15 @@ import {
   Button,
   IconButton,
 } from "@/design-system/components/button/button/button";
-import FeedbackState from "@/design-system/components/feedback/feedback-state/feedback-state";
+import EmptyState from "@/design-system/components/feedback/empty-state/empty-state";
 import { Loader } from "@/design-system/components/feedback/loader/loader";
 import { StateNoResult } from "@/design-system/components/feedback/state-no-result/state.no-result";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { SearchInput } from "@/design-system/components/input/search-input/search-input";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { useMapInstanceStore } from "@/design-system/components/map/stores/map.instance.store";
 import type { MapSearchResultItem } from "@/design-system/components/map/types/map.search.type";
 import { MapOverlayContainer } from "@/design-system/components/map/components/map.overlay";
@@ -21,7 +24,11 @@ import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
 import { isEmptyArray } from "@/shared/utils/data/array";
 import { Box, Presence } from "@chakra-ui/react";
-import { ClockIcon as Clock, MapPinIcon as MapPin, XIcon as X } from "@phosphor-icons/react";
+import {
+  ClockIcon as Clock,
+  MapPinIcon as MapPin,
+  XIcon as X,
+} from "@phosphor-icons/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const SEARCH_QUERY_KEY = "map-search";
@@ -281,7 +288,7 @@ export const MapSearch = () => {
             <VStack>
               {isEmptyArray(recentSearches) ? (
                 <Box p={4}>
-                  <FeedbackState
+                  <EmptyState
                     title={t["common.type_to_find"]()}
                     description={t[
                       "common.search_results_and_recent_appear_here"

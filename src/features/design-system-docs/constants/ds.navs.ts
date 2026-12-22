@@ -49,7 +49,6 @@ import {
   LayoutIcon,
   LinkIcon,
   ListBulletsIcon,
-  ListChecksIcon,
   ListIcon,
   ListPlusIcon,
   LockIcon,
@@ -322,9 +321,9 @@ export const DS_NAVS_SSOT = {
     icon: BellIcon,
     title: "Toast Notification",
   },
-  state_display: {
+  empty_state: {
     icon: QuestionIcon,
-    title: "State Feedback (No Data)",
+    title: "Empty State (No Data)",
   },
   emoji: {
     icon: SmileyIcon,
@@ -448,10 +447,6 @@ export const DS_NAVS_SSOT = {
   top_bar_loader: {
     icon: SpinnerIcon,
     title: "TopBarLoader",
-  },
-  feedback_state: {
-    icon: ListChecksIcon,
-    title: "FeedbackState",
   },
   offline_alert: {
     icon: WifiSlashIcon,

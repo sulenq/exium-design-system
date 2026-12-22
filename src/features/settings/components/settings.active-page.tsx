@@ -1,7 +1,7 @@
 // src/features/settings/components/settings.active-page.tsx
 
 import { IconButton } from "@/design-system/components/button/button/button";
-import FeedbackState from "@/design-system/components/feedback/feedback-state/feedback-state";
+import EmptyState from "@/design-system/components/feedback/empty-state/empty-state";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import {
   HStack,
@@ -87,18 +87,6 @@ export const SettingsActivePageHeader = (props: StackProps) => {
   );
 };
 
-export const ActiveSettingsPageContentIndex = () => {
-  return (
-    <FeedbackState
-      title={t["settings.index.title"]()}
-      description={t["settings.index.description"]()}
-      pb={"headerH"}
-      m={"auto"}
-      transform={"translateY(-24px)"}
-    />
-  );
-};
-
 export const SettingsActivePageBody = (props: StackProps) => {
   // Props
   const { ...restProps } = props;
@@ -129,5 +117,17 @@ export const SettingsActivePageBody = (props: StackProps) => {
         {!ActiveSettingPageContent && <ActiveSettingsPageContentIndex />}
       </VStack>
     </VScrollContainer>
+  );
+};
+
+export const ActiveSettingsPageContentIndex = () => {
+  return (
+    <EmptyState
+      title={t["settings.index.title"]()}
+      description={t["settings.index.description"]()}
+      pb={"headerH"}
+      m={"auto"}
+      transform={"translateY(-24px)"}
+    />
   );
 };

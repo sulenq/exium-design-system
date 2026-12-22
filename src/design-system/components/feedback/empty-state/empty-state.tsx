@@ -1,11 +1,11 @@
-// src/design-system/components/feedback/feedback-state/feedback-state.tsx
+// src/design-system/components/feedback/empty-state/empty-state.tsx
 
-import type { FeedbackStateProps } from "@/design-system/components/feedback/feedback-state/feedback-state.type";
+import type { EmptyStateProps } from "@/design-system/components/feedback/empty-state/empty-state.type";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { VStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { P } from "@/design-system/components/typography/p/p";
 
-const FeedbackState = (props: FeedbackStateProps) => {
+const EmptyState = (props: EmptyStateProps) => {
   // Props
   const { icon, iconProps, title, description, children, ...restProps } = props;
 
@@ -57,4 +57,4 @@ const FeedbackState = (props: FeedbackStateProps) => {
   );
 };
 
-export default FeedbackState;
+export default EmptyState;

@@ -2,7 +2,7 @@
 
 import { Button } from "@/design-system/components/button/button/button";
 import { ButtonGroup } from "@/design-system/components/button/button-group/button-group";
-import FeedbackState from "@/design-system/components/feedback/feedback-state/feedback-state";
+import EmptyState from "@/design-system/components/feedback/empty-state/empty-state";
 import { PageContainer } from "@/design-system/components/layout/page-container/page-container";
 import { NavLink } from "@/design-system/components/navigation/link/link";
 import { useThemeStore } from "@/design-system/stores/theme-store";
@@ -16,7 +16,7 @@ export const NotFoundPage = () => {
 
   return (
     <PageContainer>
-      <FeedbackState
+      <EmptyState
         icon={IconMoodPuzzled}
         title={t["error_page.not_found.title"]()}
         description={t["error_page.not_found.description"]()}
@@ -37,7 +37,7 @@ export const NotFoundPage = () => {
             </Button>
           </NavLink>
         </ButtonGroup>
-      </FeedbackState>
+      </EmptyState>
     </PageContainer>
   );
 };
