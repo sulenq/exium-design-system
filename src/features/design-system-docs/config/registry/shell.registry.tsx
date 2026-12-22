@@ -11,6 +11,8 @@ import {
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
 import { VScrollContainer } from "@/design-system/components/layout/scroll-container/scroll-container";
+import { ImageViewer } from "@/design-system/components/media/image-viewer/image-viewer";
+import { Image } from "@/design-system/components/media/image/image";
 import { ContextPanel } from "@/design-system/components/overlay/context-panel/context-panel";
 import type { ContextPanelMode } from "@/design-system/components/overlay/context-panel/context-panel.type";
 import { AppNavTitle } from "@/design-system/components/shell/app-nav-title/app-nav-title";
@@ -36,10 +38,11 @@ const ContextPanelDemo = (props: Record<string, unknown>) => {
       </ContextPanel.Header>
 
       <ContextPanel.Body>
-        <P fontSize={"sm"} color={"fg.muted"}>
-          {
-            "Konten bebas ditentukan oleh consumer. Klik Trigger lain untuk mengganti isi tanpa menutup panel."
-          }
+        <P>
+          Lorem ipsum dolor sit amet consectetur adipisicing elit. Reprehenderit
+          quam expedita excepturi commodi, quod esse itaque repellendus quisquam
+          quo ex, autem modi illum fugiat perferendis, eum id. Adipisci, non
+          asperiores.
         </P>
       </ContextPanel.Body>
 
@@ -57,12 +60,30 @@ const ContextPanelDemo = (props: Record<string, unknown>) => {
         <Heading size={"sm"}>{"Panel B"}</Heading>
       </ContextPanel.Header>
 
-      <ContextPanel.Body>
-        <P fontSize={"sm"} color={"fg.muted"}>
-          {
-            "Konten kedua menggantikan Panel A secara langsung (last call wins)."
-          }
+      <ContextPanel.Body gap={4}>
+        <P>
+          Lorem ipsum dolor sit amet consectetur adipisicing elit. Reprehenderit
+          quam expedita excepturi commodi, quod esse itaque repellendus quisquam
+          quo ex, autem modi illum fugiat perferendis, eum id. Adipisci, non
+          asperiores.
         </P>
+
+        <VStack gap={2}>
+          {Array.from({ length: 5 }).map((_, index) => (
+            <ImageViewer
+              modalKey={`docs-image-viewer-${index}`}
+              src={`https://picsum.photos/seed/exium-viewer-${index}/1200/800`}
+              alt={"Contoh Gambar"}
+              key={index}
+            >
+              <Image
+                objectFit={"cover"}
+                src={`https://picsum.photos/seed/exium-viewer-${index}/400/260`}
+                alt={"Contoh Gambar"}
+              />
+            </ImageViewer>
+          ))}
+        </VStack>
       </ContextPanel.Body>
     </>
   );
@@ -80,18 +101,8 @@ const ContextPanelDemo = (props: Record<string, unknown>) => {
     >
       <ContextPanel.Root mode={mode} width={width} closeOnEsc={closeOnEsc}>
         <VStack flex={1} minW={0} overflowY={"auto"}>
-          <HStack wrap={"wrap"} gap={2} p={4}>
-            <ContextPanel.Trigger content={firstContent}>
-              <Button variant={"outline"}>{"Buka Panel A"}</Button>
-            </ContextPanel.Trigger>
-
-            <ContextPanel.Trigger content={secondContent}>
-              <Button variant={"outline"}>{"Buka Panel B"}</Button>
-            </ContextPanel.Trigger>
-          </HStack>
-
           <VScrollContainer>
-            <VStack gap={1} overflowY={"auto"} minH={"2000px"} p={4}>
+            <VStack gap={1} overflowY={"auto"} minH={"600px"} p={4}>
               <Heading size={"sm"}>{"Area Utama Shell"}</Heading>
 
               <P fontSize={"sm"} color={"fg.muted"}>
@@ -99,6 +110,27 @@ const ContextPanelDemo = (props: Record<string, unknown>) => {
                   "Pada mode push, konten utama bergeser dan tetap bisa diklik tanpa scrim."
                 }
               </P>
+
+              <P my={4}>
+                Lorem ipsum dolor sit amet, consectetur adipisicing elit.
+                Nostrum facilis tempora sequi architecto. Eum, cumque maxime
+                distinctio nesciunt sapiente, aspernatur incidunt atque
+                doloribus repudiandae illo, ipsam voluptates similique voluptas
+                optio? Lorem ipsum dolor sit amet consectetur adipisicing elit.
+                Nostrum, numquam atque. Assumenda perferendis vitae nisi dolorum
+                magnam neque! Soluta corrupti nemo vel dignissimos blanditiis
+                eum distinctio repudiandae amet voluptate velit.
+              </P>
+
+              <HStack>
+                <ContextPanel.Trigger content={firstContent}>
+                  <Button variant={"outline"}>{"Buka Detail A"}</Button>
+                </ContextPanel.Trigger>
+
+                <ContextPanel.Trigger content={secondContent}>
+                  <Button variant={"outline"}>{"Buka Detail B"}</Button>
+                </ContextPanel.Trigger>
+              </HStack>
             </VStack>
           </VScrollContainer>
         </VStack>

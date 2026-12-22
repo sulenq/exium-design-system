@@ -4,10 +4,8 @@
 
 import { HeaderCloseButton } from "@/design-system/components/button/close-button/close-button";
 import { Box } from "@/design-system/components/layout/box/box";
-import {
-  HStack,
-  VStack,
-} from "@/design-system/components/layout/flex-box/flex-box";
+import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
+import { VScrollContainer } from "@/design-system/components/layout/scroll-container/scroll-container";
 import type {
   ContextPanelActionsValue,
   ContextPanelBodyProps,
@@ -296,16 +294,16 @@ const ContextPanelBody = forwardRef<HTMLDivElement, ContextPanelBodyProps>(
     const { children, ...restProps } = props;
 
     return (
-      <VStack
+      <VScrollContainer
         ref={ref}
         flex={1}
-        overflowY={"auto"}
         minH={0}
         p={4}
+        transition={"none"}
         {...restProps}
       >
         {children}
-      </VStack>
+      </VScrollContainer>
     );
   },
 );
