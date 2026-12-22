@@ -17,6 +17,7 @@ import type {
   ContextPanelStateValue,
   ContextPanelTriggerProps,
 } from "@/design-system/components/overlay/context-panel/context-panel.type";
+import { HeaderContainer } from "@/design-system/components/shell/header-container/header-container";
 import {
   cloneElement,
   createContext,
@@ -106,9 +107,15 @@ const ContextPanelRoot = (props: ContextPanelRootProps) => {
     if (!isOpen || !closeOnEsc) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setIsOpen(false);
-      }
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+
+      // Ignore Escape when another overlay/dialog/menu/popover is open above the panel.
+      const hasOpenOverlay = document.querySelector(
+        '[data-scope="dialog"][data-state="open"], [data-scope="drawer"][data-state="open"], [data-scope="menu"][data-state="open"], [data-scope="popover"][data-state="open"], [role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]',
+      );
+      if (hasOpenOverlay) return;
+
+      setIsOpen(false);
     };
 
     window.addEventListener("keydown", handleKeyDown);
@@ -268,22 +275,11 @@ const ContextPanelHeader = forwardRef<HTMLDivElement, ContextPanelHeaderProps>(
     const { children, withCloseButton = true, ...restProps } = props;
 
     return (
-      <HStack
-        ref={ref}
-        align={"center"}
-        gap={4}
-        pos={"sticky"}
-        top={0}
-        zIndex={1}
-        flexShrink={0}
-        h={"headerH"}
-        px={4}
-        {...restProps}
-      >
+      <HeaderContainer ref={ref} {...restProps}>
         {children}
 
         {withCloseButton && <ContextPanelCloseButton />}
-      </HStack>
+      </HeaderContainer>
     );
   },
 );
