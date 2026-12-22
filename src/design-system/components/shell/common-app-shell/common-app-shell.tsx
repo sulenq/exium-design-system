@@ -46,16 +46,8 @@ import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { UserIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo } from "react";
 
-// -------------------------------------------------------------------------------------
-// Constants
-// -------------------------------------------------------------------------------------
-
 const DEFAULT_SIDEBAR_EXPANDED = false;
 const SIDEBAR_KEY = "common-app";
-
-// -------------------------------------------------------------------------------------
-// CommonAppShell — identical to GisAppShell but without map / splitter
-// -------------------------------------------------------------------------------------
 
 export const CommonAppShell = (props: CommonAppShellProps) => {
   // Props
@@ -114,10 +106,6 @@ export const CommonAppShell = (props: CommonAppShellProps) => {
     </AppPageContainer>
   );
 };
-
-// -------------------------------------------------------------------------------------
-// Sidebar — identical to GisAppSidebar
-// -------------------------------------------------------------------------------------
 
 const CommonAppSidebar = () => {
   return (
@@ -190,22 +178,16 @@ const SidebarBody = () => {
   );
 
   // Hooks
-  const pathname = useLocation().pathname;
+  const currentPathname = useLocation().pathname;
   const navigate = useNavigate();
 
   // Derived Values
-  const userData = getUserSession();
-  const role = pathname.startsWith("/internal")
-    ? "internal"
-    : pathname.startsWith("/mitra")
-      ? "mitra"
-      : (userData?.role ?? "mitra");
-  const navs = (role === "internal"
-    ? INTERNAL_APP_NAVS_SSOT
-    : APP_NAVS_SSOT) as unknown as Record<AdminAppNavKey | AppNavKey, NavItem>;
-  const navGroups =
-    role === "internal" ? INTERNAL_APP_NAV_GROUPS_LIST : APP_NAV_GROUPS_LIST;
-  const activeKey = getNavKeyFromPathname(navs, pathname);
+  const navs = APP_NAVS_SSOT as unknown as Record<
+    AdminAppNavKey | AppNavKey,
+    NavItem
+  >;
+  const navGroups = APP_NAV_GROUPS_LIST;
+  const activeKey = getNavKeyFromPathname(navs, currentPathname);
 
   return (
     <Sidebar.Body>
