@@ -8,7 +8,7 @@ export const APP_NAV_GROUPS_LIST: NavGroup<AppNavKey>[] = [
     items: [
       { key: "docs" },
       { key: "theme" },
-      { key: "components", children: [{ key: "demo" }, { key: "demo" }] },
+      { key: "components", children: [{ key: "demo" }, { key: "explore" }] },
     ],
   },
 ];
