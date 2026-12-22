@@ -16,66 +16,113 @@ import { GisAppShell } from "@/design-system/components/shell/gis-app-shell/gis-
 import { HeaderContainer } from "@/design-system/components/shell/header-container/header-container";
 import { Heading } from "@/design-system/components/typography/heading/heading";
 import { P } from "@/design-system/components/typography/p/p";
-import { ContextPanel } from "@/features/panel/components/ContextPanel";
-import { usePanel } from "@/features/panel/use-panel";
+import {
+  ContextPanel,
+  useContextPanel,
+} from "@/design-system/components/overlay/context-panel/context-panel";
+import type { ContextPanelMode } from "@/design-system/components/overlay/context-panel/context-panel.type";
 import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-docs-spec.type";
 import { BellIcon } from "@phosphor-icons/react";
+import { IconX } from "@tabler/icons-react";
 
-const ContextPanelDemo = () => {
+const ContextPanelHeaderCloseButton = () => {
   // Hooks
-  const { active, isOpen, open, close } = usePanel();
+  const { close } = useContextPanel();
 
-  // Derived Values
-  const activeLabel = active
-    ? `Aktif: ${active.kind} #${active.id}`
-    : "Tidak ada panel aktif";
+  return (
+    <IconButton
+      variant={"ghost"}
+      rounded={"full"}
+      aria-label={"Close"}
+      onClick={close}
+    >
+      <AppIcon icon={IconX} />
+    </IconButton>
+  );
+};
+
+const ContextPanelDemo = (props: Record<string, unknown>) => {
+  // Props
+  const mode = (props.mode as ContextPanelMode) || "push";
+  const width = (props.width as string) || "360px";
+  const closeOnEsc =
+    props.closeOnEsc === undefined ? true : Boolean(props.closeOnEsc);
+
+  const firstContent = (
+    <>
+      <ContextPanel.Header>
+        <HStack justify={"space-between"} align={"center"}>
+          <Heading size={"sm"}>{"Panel A"}</Heading>
+          <ContextPanelHeaderCloseButton />
+        </HStack>
+      </ContextPanel.Header>
+      <ContextPanel.Body>
+        <P fontSize={"sm"} color={"fg.muted"}>
+          {
+            "Konten bebas ditentukan oleh consumer. Klik Trigger lain untuk mengganti isi tanpa menutup panel."
+          }
+        </P>
+      </ContextPanel.Body>
+      <ContextPanel.Footer>
+        <Button w={"full"} primary={true}>
+          {"Aksi Utama"}
+        </Button>
+      </ContextPanel.Footer>
+    </>
+  );
+
+  const secondContent = (
+    <>
+      <ContextPanel.Header>
+        <HStack justify={"space-between"} align={"center"}>
+          <Heading size={"sm"}>{"Panel B"}</Heading>
+          <ContextPanelHeaderCloseButton />
+        </HStack>
+      </ContextPanel.Header>
+      <ContextPanel.Body>
+        <P fontSize={"sm"} color={"fg.muted"}>
+          {
+            "Konten kedua menggantikan Panel A secara langsung (last call wins)."
+          }
+        </P>
+      </ContextPanel.Body>
+    </>
+  );
 
   return (
     <HStack
+      pos={"relative"}
       w={"full"}
-      h={"460px"}
+      h={"420px"}
       border={"1px solid"}
       borderColor={"border.subtle"}
       rounded={"md"}
       overflow={"hidden"}
       bg={"bg.canvas"}
     >
-      <VStack flex={1} minW={0} p={6} gap={4}>
-        <VStack gap={1}>
-          <Heading size={"sm"}>{"Area Utama"}</Heading>
-          <P fontSize={"sm"} color={"fg.muted"}>
-            {
-              "Pada layar lebar, panel mendorong konten utama ke kiri tanpa scrim sehingga area ini tetap bisa diklik."
-            }
-          </P>
+      <ContextPanel.Root mode={mode} width={width} closeOnEsc={closeOnEsc}>
+        <VStack flex={1} minW={0} p={6} gap={4}>
+          <VStack gap={1}>
+            <Heading size={"sm"}>{"Area Utama"}</Heading>
+            <P fontSize={"sm"} color={"fg.muted"}>
+              {
+                "Pada mode push, konten utama bergeser dan tetap bisa diklik tanpa scrim."
+              }
+            </P>
+          </VStack>
+
+          <HStack gap={2} flexWrap={"wrap"}>
+            <ContextPanel.Trigger content={firstContent}>
+              <Button variant={"outline"}>{"Buka Panel A"}</Button>
+            </ContextPanel.Trigger>
+            <ContextPanel.Trigger content={secondContent}>
+              <Button variant={"outline"}>{"Buka Panel B"}</Button>
+            </ContextPanel.Trigger>
+          </HStack>
         </VStack>
 
-        <HStack gap={2} flexWrap={"wrap"}>
-          <Button
-            variant={"outline"}
-            onClick={() => open({ kind: "table", id: "12" })}
-          >
-            {"Buka Meja #12"}
-          </Button>
-          <Button
-            variant={"outline"}
-            onClick={() => open({ kind: "order", id: "42" })}
-          >
-            {"Buka Pesanan #42"}
-          </Button>
-          {isOpen && (
-            <Button variant={"ghost"} colorPalette={"red"} onClick={close}>
-              {"Tutup Panel"}
-            </Button>
-          )}
-        </HStack>
-
-        <P fontSize={"xs"} color={"fg.subtle"}>
-          {activeLabel}
-        </P>
-      </VStack>
-
-      <ContextPanel />
+        <ContextPanel.Content aria-label={"Demo context panel"} />
+      </ContextPanel.Root>
     </HStack>
   );
 };
@@ -125,29 +172,58 @@ export const SHELL_DOCS: Record<string, ComponentDocSpec> = {
     title: "ContextPanel",
     category: "Shell",
     description:
-      "Panel konteks reusable (push drawer, last-call-wins) yang di-mount sekali di shell. State aktif disimpan di URL search params (`panel` & `panelId`) dengan proteksi dirty form dan permission.",
+      "Side panel modular generik (push/overlay) tanpa coupling produk. `ContextPanel.Root` hanya berupa provider tanpa wrapper DOM, sehingga bisa dipasang langsung di dalam `HStack` shell mana pun.",
     importPath:
-      'import { ContextPanel } from "@/features/panel/components/ContextPanel";\nimport { usePanel } from "@/features/panel/use-panel";',
-    component: ContextPanel,
-    defaultProps: {},
+      'import { ContextPanel, useContextPanel } from "@/design-system/components/overlay/context-panel/context-panel";',
+    component: ContextPanel.Root,
+    defaultProps: {
+      mode: "push",
+      width: "360px",
+      closeOnEsc: true,
+    },
     propsSpec: [
       {
-        name: "panel",
-        type: '"table" | "order"',
-        description: "Query param jenis panel aktif (URL SSOT).",
+        name: "mode",
+        type: '"push" | "overlay"',
+        defaultValue: "push",
+        description: "Mode layout panel: dorong konten atau mengambang tanpa scrim.",
+        controlKind: "select",
+        options: ["push", "overlay"],
       },
       {
-        name: "panelId",
+        name: "width",
         type: "string",
-        description: "Query param ID entitas yang ditampilkan panel.",
+        defaultValue: "420px",
+        description: "Lebar panel.",
+        controlKind: "text",
+      },
+      {
+        name: "closeOnEsc",
+        type: "boolean",
+        defaultValue: true,
+        description: "Tutup panel saat tombol Escape ditekan.",
+        controlKind: "boolean",
       },
     ],
-    generateCode: () => `const { open, close } = usePanel();
-
-<Button onClick={() => open({ kind: "table", id: "12" })}>
-  {"Buka Meja #12"}
-</Button>`,
-    renderPlayground: () => <ContextPanelDemo />,
+    generateCode: (props) => `<HStack h={"full"} overflow={"hidden"}>
+  <ContextPanel.Root mode={"${String(props.mode || "push")}"} width={"${String(props.width || "420px")}"}>
+    <Box flex={1} minW={0}>
+      <ContextPanel.Trigger
+        content={
+          <>
+            <ContextPanel.Header>{"Header"}</ContextPanel.Header>
+            <ContextPanel.Body>{"Content"}</ContextPanel.Body>
+            <ContextPanel.Footer>{"Footer"}</ContextPanel.Footer>
+          </>
+        }
+      >
+        <Button>{"Open"}</Button>
+      </ContextPanel.Trigger>
+    </Box>
+    <ContextPanel.Content aria-label={"Context panel"} />
+  </ContextPanel.Root>
+</HStack>`,
+    renderPlayground: (props) => <ContextPanelDemo {...props} />,
   },
 
   gis_app_shell: {

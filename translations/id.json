@@ -713,39 +713,5 @@
       "verify_totp": "Verifikasi Kode Authenticator",
       "totp_verified_info": "Kode Authenticator berhasil divalidasi. Buat kata sandi baru yang kuat untuk akun Anda."
     }
-  },
-  "panel": {
-    "close_label": "Tutup panel",
-    "no_access_title": "Akses ditolak",
-    "no_access_description": "Anda tidak memiliki izin untuk membuka panel ini.",
-    "dirty_dialog": {
-      "title": "Perubahan belum disimpan",
-      "description": "Anda memiliki perubahan yang belum disimpan. Yakin ingin membuang perubahan tersebut?",
-      "discard_button": "Buang perubahan",
-      "continue_button": "Lanjutkan mengedit"
-    },
-    "table": {
-      "title": "Meja #{id}",
-      "status_label": "Status",
-      "capacity_label": "Kapasitas",
-      "note_label": "Catatan",
-      "note_placeholder": "Tambahkan catatan meja...",
-      "save_button": "Simpan catatan",
-      "saved_toast": "Catatan meja #{id} disimpan.",
-      "guests_suffix": "{count} kursi",
-      "loading": "Memuat detail meja..."
-    },
-    "order": {
-      "title": "Pesanan #{id}",
-      "status_label": "Status",
-      "table_label": "Meja",
-      "total_label": "Total",
-      "items_label": "Daftar item",
-      "note_label": "Catatan pesanan",
-      "note_placeholder": "Tambahkan catatan pesanan...",
-      "save_button": "Simpan perubahan",
-      "saved_toast": "Catatan pesanan #{id} disimpan.",
-      "loading": "Memuat detail pesanan..."
-    }
   }
 }
