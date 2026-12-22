@@ -37,7 +37,11 @@ export const VideoViewer = (props: VideoViewerProps) => {
       close={onClose}
       size={"full"}
     >
-      {children && <Dialog.Trigger asChild>{children}</Dialog.Trigger>}
+      {children && (
+        <Dialog.Trigger asChild cursor={"pointer"}>
+          {children}
+        </Dialog.Trigger>
+      )}
 
       <Dialog.Content
         bg={"transparent"}
@@ -47,7 +51,7 @@ export const VideoViewer = (props: VideoViewerProps) => {
         h={"full"}
         overflow={"hidden"}
         pos={"relative"}
-        onClick={onClose}
+        // onClick={onClose}
       >
         <CloseButton
           pos={"fixed"}

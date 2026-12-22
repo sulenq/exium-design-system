@@ -196,12 +196,12 @@ export const DS_NAV_GROUPS_LIST: NavGroup<DsNavKey>[] = [
         children: [
           { key: "avatar" },
           { key: "camera_capture" },
+          { key: "code_scanner" },
           { key: "image" },
           { key: "image_viewer" },
-          { key: "video_viewer" },
           { key: "video_player" },
+          { key: "video_viewer" },
           { key: "qr_code" },
-          { key: "code_scanner" },
         ],
       },
       {
