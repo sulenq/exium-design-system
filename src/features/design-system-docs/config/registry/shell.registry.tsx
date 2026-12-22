@@ -17,6 +17,7 @@ import { ContextPanel } from "@/design-system/components/overlay/context-panel/c
 import type { ContextPanelMode } from "@/design-system/components/overlay/context-panel/context-panel.type";
 import { AppNavTitle } from "@/design-system/components/shell/app-nav-title/app-nav-title";
 import { CommonAppShell } from "@/design-system/components/shell/common-app-shell/common-app-shell";
+import { CommonAppShell2 } from "@/design-system/components/shell/common-app-shell/common-app-shell-2";
 import { GisAppShell } from "@/design-system/components/shell/gis-app-shell/gis-app-shell";
 import { HeaderContainer } from "@/design-system/components/shell/header-container/header-container";
 import { Heading } from "@/design-system/components/typography/heading/heading";
@@ -172,11 +173,44 @@ export const SHELL_DOCS: Record<string, ComponentDocSpec> = {
         w={"full"}
         h={"520px"}
         overflow={"hidden"}
-        border={"1px solid"}
-        borderColor={"border.subtle"}
-        rounded={"md"}
       >
         <CommonAppShell h={"full"} minH={0} />
+      </Box>
+    ),
+  },
+
+  common_app_shell_2: {
+    key: "common_app_shell",
+    title: "CommonAppShell",
+    category: "Shell",
+    description:
+      "App shell generik. Desktop: sidebar dengan brand, navigasi, dan slot footer. Mobile (< 720 px): header dengan brand dan slot kanan, konten scroll, dan Snackbar dari `navItems` yang sama.",
+    importPath:
+      'import { CommonAppShell } from "@/design-system/components/shell/common-app-shell/common-app-shell";',
+    component: CommonAppShell,
+    defaultProps: {},
+    propsSpec: [
+      {
+        name: "children",
+        type: "ReactNode",
+        description: "Isi halaman. Default `Outlet` dari router.",
+      },
+      {
+        name: "...StackProps",
+        type: "StackProps",
+        description: "Diteruskan ke container halaman.",
+      },
+    ],
+    generateCode: () => `<CommonAppShell h={"full"} minH={0} />`,
+    renderPlayground: () => (
+      <Box
+        pos={"relative"}
+        transform={"translateZ(0)"}
+        w={"full"}
+        h={"520px"}
+        overflow={"hidden"}
+      >
+        <CommonAppShell2 h={"full"} minH={0} />
       </Box>
     ),
   },

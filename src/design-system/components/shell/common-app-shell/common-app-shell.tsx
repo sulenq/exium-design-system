@@ -92,6 +92,8 @@ export const CommonAppShell = (props: CommonAppShellProps) => {
       flexDir={isSmallViewport ? "column" : "row"}
       pos={"relative"}
       overflow={"hidden"}
+      border={"1px solid"}
+      borderColor={"border.subtle"}
       {...restProps}
     >
       {!isSmallViewport && <CommonAppSidebar />}
@@ -111,24 +113,24 @@ export const CommonAppShell = (props: CommonAppShellProps) => {
 
 const CommonAppSidebar = () => {
   return (
-    <Sidebar
+    <Sidebar.Root
       expandable={true}
       sidebarKey={SIDEBAR_KEY}
       defaultExpanded={DEFAULT_SIDEBAR_EXPANDED}
-      borderColor={"border.subtle"}
+      borderRight={"none"}
     >
-      <SidebarHeader />
+      <AppSidebarHeader />
 
-      <SidebarBody />
+      <AppSidebarBody />
 
       <Sidebar.Separator />
 
-      <SidebarFooter />
-    </Sidebar>
+      <AppSidebarFooter />
+    </Sidebar.Root>
   );
 };
 
-const SidebarHeader = () => {
+const AppSidebarHeader = () => {
   // Stores
   const colorPalette = useThemeStore((s) => s.theme.colorPalette);
   const expanded = useSidebarStore(
@@ -171,7 +173,7 @@ const SidebarHeader = () => {
   );
 };
 
-const SidebarBody = () => {
+const AppSidebarBody = () => {
   // Stores
   const expanded = useSidebarStore(
     (s) => s.expandedByKey[SIDEBAR_KEY] ?? DEFAULT_SIDEBAR_EXPANDED,
@@ -211,7 +213,7 @@ const SidebarBody = () => {
   );
 };
 
-const SidebarFooter = () => {
+const AppSidebarFooter = () => {
   // Stores
   const colorPalette = useThemeStore((s) => s.theme.colorPalette);
   const expanded = useSidebarStore(
