@@ -8,6 +8,7 @@ import {
   HStack,
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
+import { VScrollContainer } from "@/design-system/components/layout/scroll-container/scroll-container";
 import { Separator } from "@/design-system/components/layout/separator/separator";
 import type {
   SidebarBodyProps,
@@ -145,16 +146,9 @@ export const SidebarBody = (props: SidebarBodyProps) => {
   const { children, ...restProps } = props;
 
   return (
-    <VStack
-      flex={1}
-      align={"start"}
-      overflowY={"auto"}
-      w={"full"}
-      minH={0}
-      {...restProps}
-    >
+    <VScrollContainer flex={1} align={"start"} minH={0} {...restProps}>
       {children}
-    </VStack>
+    </VScrollContainer>
   );
 };
 

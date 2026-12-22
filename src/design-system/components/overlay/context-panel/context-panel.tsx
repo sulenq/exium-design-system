@@ -240,7 +240,13 @@ const ContextPanelContent = forwardRef<
       borderColor={borderColor}
       {...restProps}
     >
-      <Box w={"full"} maxW={maxW} h={"full"} display={"flex"} flexDir={"column"}>
+      <Box
+        w={"full"}
+        maxW={maxW}
+        h={"full"}
+        display={"flex"}
+        flexDir={"column"}
+      >
         {content}
       </Box>
     </Box>
@@ -295,7 +301,6 @@ const ContextPanelBody = forwardRef<HTMLDivElement, ContextPanelBodyProps>(
         ref={ref}
         flex={1}
         minH={0}
-        p={4}
         transition={"none"}
         {...restProps}
       >
