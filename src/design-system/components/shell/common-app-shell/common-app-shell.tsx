@@ -117,7 +117,6 @@ const CommonAppSidebar = () => {
       expandable={true}
       sidebarKey={SIDEBAR_KEY}
       defaultExpanded={DEFAULT_SIDEBAR_EXPANDED}
-      borderRight={"none"}
     >
       <AppSidebarHeader />
 
