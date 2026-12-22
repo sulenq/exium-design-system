@@ -13,6 +13,18 @@ export const APP_NAV_GROUPS_LIST: NavGroup<AppNavKey>[] = [
   },
 ];
 
+export const APP_NAV_GROUPS_LIST2: NavGroup<AppNavKey>[] = [
+  {
+    items: [
+      { key: "docs" },
+      { key: "theme" },
+      { key: "components" },
+      { key: "demo" },
+      { key: "explore" },
+    ],
+  },
+];
+
 export const APP_OTHER_NAV_GROUPS_LIST: NavGroup<AppNavKey>[] = [
   {
     items: [{ key: "explore" }],

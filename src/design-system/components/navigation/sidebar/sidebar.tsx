@@ -66,7 +66,7 @@ export const SidebarRoot = (props: SidebarRootProps) => {
       ? controlledExpanded
       : expandable
         ? storedExpanded
-        : true;
+        : defaultExpanded;
   const currentWidth = isExpanded ? expandedWidth : collapsedWidth;
 
   // Handlers

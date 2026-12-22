@@ -5,33 +5,31 @@
 import { Logo } from "@/design-system/components/branding/logo/logo";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Box } from "@/design-system/components/layout/box/box";
-import {
-  HStack,
-  VStack,
-} from "@/design-system/components/layout/flex-box/flex-box";
+import { Center } from "@/design-system/components/layout/center/center";
+import { VStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { AppPageContainer } from "@/design-system/components/layout/page-container/page-container";
-import { ThemeAmbienceOverlay } from "@/design-system/components/shell/theme-ambience-overlay/theme-ambience-overlay";
 import { Avatar } from "@/design-system/components/media/avatar/avatar";
+import { HNavs } from "@/design-system/components/navigation/h-navs/h-navs";
 import { NavLink } from "@/design-system/components/navigation/link/link";
 import { NavButton } from "@/design-system/components/navigation/nav/nav.button";
 import { Sidebar } from "@/design-system/components/navigation/sidebar/sidebar";
-import { HNavs } from "@/design-system/components/navigation/h-navs/h-navs";
-import { VNavs } from "@/design-system/components/navigation/v-navs/v-navs";
 import { SnackbarContainer } from "@/design-system/components/navigation/snackbar/snackbar";
 import { getNavKeyFromPathname } from "@/design-system/components/navigation/utils/navs.utils";
+import { VNavs } from "@/design-system/components/navigation/v-navs/v-navs";
 import type { CommonAppShellProps } from "@/design-system/components/shell/common-app-shell/common-app-shell.type";
+import { ThemeAmbienceOverlay } from "@/design-system/components/shell/theme-ambience-overlay/theme-ambience-overlay";
 import { P } from "@/design-system/components/typography/p/p";
-import { APP_CONFIG } from "@/design-system/constants/_meta";
 import { useIsSmallViewport } from "@/design-system/hooks/use-is-small-viewport";
 import { useSidebarStore } from "@/design-system/stores/sidebar-store";
 import {
   useThemeRadii,
   useThemeStore,
 } from "@/design-system/stores/theme-store";
-import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 import { UserProfilePopoverTrigger } from "@/features/auth/components/ui/user-profile-popover";
+import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 import {
   APP_NAV_GROUPS_LIST,
+  APP_NAV_GROUPS_LIST2,
   APP_OTHER_NAV_GROUPS_LIST,
   INTERNAL_APP_NAV_GROUPS_LIST,
   INTERNAL_APP_OTHER_NAV_GROUPS_LIST,
@@ -43,14 +41,13 @@ import {
 import { t } from "@/shared/libs/i18n";
 import type { AdminAppNavKey, AppNavKey } from "@/shared/types/app-navs.type";
 import type { NavGroup, NavItem, NavNode } from "@/shared/types/nav.type";
-import { getUserSession } from "@/shared/utils/user/user-session.utils";
 import { recordRecentNav } from "@/shared/utils/navigation/recent-nav.utils";
-import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
+import { getUserSession } from "@/shared/utils/user/user-session.utils";
 import { UserIcon } from "@phosphor-icons/react";
+import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
 
-const DEFAULT_SIDEBAR_EXPANDED = false;
-const SIDEBAR_KEY = "common-app";
+const SIDEBAR_KEY = "common-app2";
 
 export const CommonAppShell2 = (props: CommonAppShellProps) => {
   // Props
@@ -118,9 +115,7 @@ export const CommonAppShell2 = (props: CommonAppShellProps) => {
 const CommonAppSidebar = () => {
   return (
     <Sidebar.Root
-      expandable={true}
       sidebarKey={SIDEBAR_KEY}
-      defaultExpanded={DEFAULT_SIDEBAR_EXPANDED}
       collapsedWidth={56}
       borderRight={"none"}
     >
@@ -137,44 +132,22 @@ const CommonAppSidebar = () => {
 
 const AppSidebarHeader = () => {
   // Stores
-  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
-  const expanded = useSidebarStore(
-    (s) => s.expandedByKey[SIDEBAR_KEY] ?? DEFAULT_SIDEBAR_EXPANDED,
-  );
+  const radii = useThemeRadii();
 
   // Derived Values
   const logoPath = "/";
 
   return (
-    <Sidebar.Header>
+    <Sidebar.Header
+      bg={"blue.solid"}
+      rounded={radii.container}
+      justify={"center"}
+    >
       <NavLink to={logoPath}>
-        <HStack align={"center"} gap={3}>
-          <Logo flexShrink={0} boxSize={18} ml={1.5} />
-
-          {expanded && (
-            <P
-              lineClamp={1}
-              fontWeight={"semibold"}
-              color={`${colorPalette}.fg`}
-              lineHeight={1.2}
-            >
-              {APP_CONFIG.title}
-            </P>
-          )}
-        </HStack>
+        <Center>
+          <Logo flexShrink={0} boxSize={20} color={"white"} />
+        </Center>
       </NavLink>
-
-      <P
-        lineClamp={1}
-        w={expanded ? "" : 0}
-        mr={1}
-        fontSize={"sm"}
-        transition={"200ms"}
-        color={"fg.subtle"}
-        lineHeight={1}
-      >
-        v{APP_CONFIG.version}
-      </P>
     </Sidebar.Header>
   );
 };
@@ -182,9 +155,7 @@ const AppSidebarHeader = () => {
 const AppSidebarBody = () => {
   // Stores
   const radii = useThemeRadii();
-  const expanded = useSidebarStore(
-    (s) => s.expandedByKey[SIDEBAR_KEY] ?? DEFAULT_SIDEBAR_EXPANDED,
-  );
+  const expanded = useSidebarStore((s) => s.expandedByKey[SIDEBAR_KEY]);
 
   // Hooks
   const currentPathname = useLocation().pathname;
@@ -195,13 +166,12 @@ const AppSidebarBody = () => {
     AdminAppNavKey | AppNavKey,
     NavItem
   >;
-  const navGroups = APP_NAV_GROUPS_LIST;
+  const navGroups = APP_NAV_GROUPS_LIST2;
   const activeKey = getNavKeyFromPathname(navs, currentPathname);
 
   return (
-    <Sidebar.Body bg={"bg.body"} rounded={radii.container}>
+    <Sidebar.Body justify={"center"}>
       <VNavs
-        flex={1}
         groups={navGroups}
         navs={navs}
         activeKey={activeKey}
@@ -215,6 +185,8 @@ const AppSidebarBody = () => {
           });
         }}
         p={2}
+        bg={"bg.body"}
+        rounded={radii.container}
       />
     </Sidebar.Body>
   );
@@ -223,9 +195,7 @@ const AppSidebarBody = () => {
 const AppSidebarFooter = () => {
   // Stores
   const colorPalette = useThemeStore((s) => s.theme.colorPalette);
-  const expanded = useSidebarStore(
-    (s) => s.expandedByKey[SIDEBAR_KEY] ?? DEFAULT_SIDEBAR_EXPANDED,
-  );
+  const expanded = useSidebarStore((s) => s.expandedByKey[SIDEBAR_KEY]);
 
   // Hooks
   const pathname = useLocation().pathname;
@@ -300,10 +270,6 @@ const AppSidebarFooter = () => {
     </Sidebar.Footer>
   );
 };
-
-// -------------------------------------------------------------------------------------
-// Mobile bottom nav — identical to GIS MobileBottomNav
-// -------------------------------------------------------------------------------------
 
 const MobileBottomNav = () => {
   // Hooks
