@@ -1,6 +1,5 @@
 // src/design-system/components/navigation/sidebar/sidebar.type.ts
 
-import type { BoxProps } from "@/design-system/components/layout/box/box.type";
 import type { StackProps } from "@/design-system/components/layout/flex-box/flex-box.type";
 import type { SeparatorProps } from "@/design-system/components/layout/separator/separator.type";
 import type { ReactNode } from "react";
@@ -12,7 +11,7 @@ export type SidebarContextValue = {
   toggleExpanded: () => void;
 };
 
-type BaseSidebarRootProps = Omit<BoxProps, "children"> & {
+type BaseSidebarRootProps = Omit<StackProps, "children"> & {
   children?: ReactNode;
   collapsedWidth?: number;
   expandedWidth?: number;

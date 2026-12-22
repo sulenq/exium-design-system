@@ -712,6 +712,7 @@
       "totp_label": "Google Authenticator Code (6 Digits)",
       "verify_totp": "Verify Authenticator Code",
       "totp_verified_info": "Authenticator code validated. Create a strong new password for your account."
-    }
+    },
+    "not_signed_in": "Not signed in"
   }
 }
