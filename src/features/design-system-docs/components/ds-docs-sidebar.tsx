@@ -30,6 +30,7 @@ const useDsDocsSidebarSearchStore = create<{
 }));
 import { VScrollContainer } from "@/design-system/components/layout/scroll-container/scroll-container";
 import { minimalScrollbarCss } from "@/design-system/styles/scrollbar.css";
+import { APP_CONFIG } from "@/design-system/constants/_meta";
 
 const DEFAULT_SIDEBAR_EXPANDED = true;
 
@@ -154,7 +155,7 @@ const DsDocsSidebarHeader = ({
           color={`${colorPalette}.fg`}
           mb={"3px"}
         >
-          exium
+          {APP_CONFIG.title}
         </P>
       </HStack>
 

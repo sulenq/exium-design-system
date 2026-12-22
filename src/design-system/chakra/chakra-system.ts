@@ -1138,8 +1138,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.grey.600}",
-              _dark: "{colors.grey.200}",
+              base: "{colors.grey.100}",
+              _dark: "{colors.grey.900}",
             },
           },
         },
@@ -1189,8 +1189,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.charcoal.500}",
-              _dark: "{colors.charcoal.200}",
+              base: "{colors.charcoal.100}",
+              _dark: "{colors.charcoal.900}",
             },
           },
         },
@@ -1240,8 +1240,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.cream.600}",
-              _dark: "{colors.cream.200}",
+              base: "{colors.cream.100}",
+              _dark: "{colors.cream.900}",
             },
           },
         },
@@ -1291,8 +1291,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.caramel.500}",
-              _dark: "{colors.caramel.200}",
+              base: "{colors.caramel.100}",
+              _dark: "{colors.caramel.900}",
             },
           },
         },
@@ -1339,8 +1339,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.mocha.200}",
-              _dark: "{colors.mocha.800}",
+              base: "{colors.mocha.100}",
+              _dark: "{colors.mocha.900}",
             },
           },
         },
@@ -1387,8 +1387,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.brown.500}",
-              _dark: "{colors.brown.200}",
+              base: "{colors.brown.100}",
+              _dark: "{colors.brown.900}",
             },
           },
         },
@@ -1438,8 +1438,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.maroon.500}",
-              _dark: "{colors.maroon.300}",
+              base: "{colors.maroon.100}",
+              _dark: "{colors.maroon.900}",
             },
           },
         },
@@ -1489,8 +1489,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.red.600} !important",
-              _dark: "{colors.red.300} !important",
+              base: "{colors.red.100} !important",
+              _dark: "{colors.red.900} !important",
             },
           },
         },
@@ -1540,8 +1540,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.salmon.500}",
-              _dark: "{colors.salmon.200}",
+              base: "{colors.salmon.100}",
+              _dark: "{colors.salmon.900}",
             },
           },
         },
@@ -1591,8 +1591,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.pastelOrange.600}",
-              _dark: "{colors.pastelOrange.400}",
+              base: "{colors.pastelOrange.100}",
+              _dark: "{colors.pastelOrange.900}",
             },
           },
         },
@@ -1642,8 +1642,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.orange.700} !important",
-              _dark: "{colors.orange.400} !important",
+              base: "{colors.orange.100} !important",
+              _dark: "{colors.orange.900} !important",
             },
           },
         },
@@ -1693,8 +1693,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.gold.600}",
-              _dark: "{colors.gold.500}",
+              base: "{colors.gold.100}",
+              _dark: "{colors.gold.900}",
             },
           },
         },
@@ -1744,8 +1744,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.yellow.600} !important",
-              _dark: "{colors.yellow.500} !important",
+              base: "{colors.yellow.100} !important",
+              _dark: "{colors.yellow.900} !important",
             },
           },
         },
@@ -1795,8 +1795,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.lime.700}",
-              _dark: "{colors.lime.300}",
+              base: "{colors.lime.100}",
+              _dark: "{colors.lime.900}",
             },
           },
         },
@@ -1846,8 +1846,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.olive.700}",
-              _dark: "{colors.olive.300}",
+              base: "{colors.olive.100}",
+              _dark: "{colors.olive.900}",
             },
           },
         },
@@ -1897,8 +1897,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.pine.500}",
-              _dark: "{colors.pine.200}",
+              base: "{colors.pine.100}",
+              _dark: "{colors.pine.900}",
             },
           },
         },
@@ -1948,8 +1948,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.green.800} !important",
-              _dark: "{colors.green.300} !important",
+              base: "{colors.green.100} !important",
+              _dark: "{colors.green.900} !important",
             },
           },
         },
@@ -1999,8 +1999,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.jade.600}",
-              _dark: "{colors.jade.300}",
+              base: "{colors.jade.100}",
+              _dark: "{colors.jade.900}",
             },
           },
         },
@@ -2050,8 +2050,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.teal.600} !important",
-              _dark: "{colors.teal.300} !important",
+              base: "{colors.teal.100} !important",
+              _dark: "{colors.teal.900} !important",
             },
           },
         },
@@ -2101,8 +2101,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.tealBlue.600}",
-              _dark: "{colors.tealBlue.400}",
+              base: "{colors.tealBlue.100}",
+              _dark: "{colors.tealBlue.900}",
             },
           },
         },
@@ -2152,8 +2152,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.cyan.600} !important",
-              _dark: "{colors.cyan.400} !important",
+              base: "{colors.cyan.100} !important",
+              _dark: "{colors.cyan.900} !important",
             },
           },
         },
@@ -2200,8 +2200,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.sky.500}",
-              _dark: "{colors.sky.400}",
+              base: "{colors.sky.100}",
+              _dark: "{colors.sky.900}",
             },
           },
         },
@@ -2251,8 +2251,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.powderBlue.500}",
-              _dark: "{colors.powderBlue.400}",
+              base: "{colors.powderBlue.100}",
+              _dark: "{colors.powderBlue.900}",
             },
           },
         },
@@ -2302,8 +2302,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.blue.600} !important",
-              _dark: "{colors.blue.400} !important",
+              base: "{colors.blue.100} !important",
+              _dark: "{colors.blue.900} !important",
             },
           },
         },
@@ -2353,8 +2353,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.sapphire.500}",
-              _dark: "{colors.sapphire.300}",
+              base: "{colors.sapphire.100}",
+              _dark: "{colors.sapphire.900}",
             },
           },
         },
@@ -2401,8 +2401,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.indigo.500}",
-              _dark: "{colors.indigo.300}",
+              base: "{colors.indigo.100}",
+              _dark: "{colors.indigo.900}",
             },
           },
         },
@@ -2452,8 +2452,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.ultramarine.500}",
-              _dark: "{colors.ultramarine.300}",
+              base: "{colors.ultramarine.100}",
+              _dark: "{colors.ultramarine.900}",
             },
           },
         },
@@ -2503,8 +2503,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.powderLavender.600}",
-              _dark: "{colors.powderLavender.400}",
+              base: "{colors.powderLavender.100}",
+              _dark: "{colors.powderLavender.900}",
             },
           },
         },
@@ -2554,8 +2554,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.lavender.500}",
-              _dark: "{colors.lavender.300}",
+              base: "{colors.lavender.100}",
+              _dark: "{colors.lavender.900}",
             },
           },
         },
@@ -2605,8 +2605,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.purple.500}",
-              _dark: "{colors.purple.400}",
+              base: "{colors.purple.100}",
+              _dark: "{colors.purple.900}",
             },
           },
         },
@@ -2656,8 +2656,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.bubblegumPink.500}",
-              _dark: "{colors.bubblegumPink.400}",
+              base: "{colors.bubblegumPink.100}",
+              _dark: "{colors.bubblegumPink.900}",
             },
           },
         },
@@ -2707,8 +2707,8 @@ export const chakraConfig = defineConfig({
           },
           border: {
             value: {
-              base: "{colors.pink.500} !important",
-              _dark: "{colors.pink.400} !important",
+              base: "{colors.pink.100} !important",
+              _dark: "{colors.pink.900} !important",
             },
           },
         },
