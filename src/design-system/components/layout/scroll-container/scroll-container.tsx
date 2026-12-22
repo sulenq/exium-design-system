@@ -102,7 +102,7 @@ export const VScrollContainer = forwardRef<
     <VStack
       role={"group"}
       flex={1}
-      position={"relative"}
+      pos={"relative"}
       overflow={"hidden"}
       w={restProps.w ?? "full"}
       maxW={restProps.maxW}
@@ -113,7 +113,7 @@ export const VScrollContainer = forwardRef<
       {showScrollButtons && showUp && (
         <ScrollButton
           direction={"up"}
-          position={"absolute"}
+          pos={"absolute"}
           top={2}
           left={"50%"}
           transform={"translateX(-50%)"}
@@ -125,7 +125,7 @@ export const VScrollContainer = forwardRef<
       {showScrollButtons && showDown && (
         <ScrollButton
           direction={"down"}
-          position={"absolute"}
+          pos={"absolute"}
           bottom={2}
           left={"50%"}
           transform={"translateX(-50%)"}
@@ -282,7 +282,7 @@ export const HScrollContainer = forwardRef<
 
   return (
     <Box
-      position={"relative"}
+      pos={"relative"}
       w={restProps.w ?? "full"}
       maxW={restProps.maxW}
       role={"group"}
@@ -290,7 +290,7 @@ export const HScrollContainer = forwardRef<
       {showScrollButtons && showLeft && (
         <ScrollButton
           direction={"left"}
-          position={"absolute"}
+          pos={"absolute"}
           left={2}
           top={"50%"}
           transform={"translateY(-50%)"}
@@ -302,7 +302,7 @@ export const HScrollContainer = forwardRef<
       {showScrollButtons && showRight && (
         <ScrollButton
           direction={"right"}
-          position={"absolute"}
+          pos={"absolute"}
           right={2}
           top={"50%"}
           transform={"translateY(-50%)"}

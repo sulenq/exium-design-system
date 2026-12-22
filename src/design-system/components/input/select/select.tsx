@@ -244,7 +244,7 @@ export default function SelectInput(props: SelectProps) {
 
         <HStack
           gap={2}
-          position={"absolute"}
+          pos={"absolute"}
           right={padConfig.space}
           top={"50%"}
           transform={"translateY(-50%)"}
@@ -322,7 +322,7 @@ export default function SelectInput(props: SelectProps) {
         }
       >
         <Box
-          position={"relative"}
+          pos={"relative"}
           w={"full"}
           css={
             isFloatingField && floatingLabel
@@ -425,9 +425,7 @@ export default function SelectInput(props: SelectProps) {
                     </HStack>
                   )}
 
-                  <ChakraSelect.ItemIndicator
-                    color={`${colorPalette}.fg`}
-                  />
+                  <ChakraSelect.ItemIndicator color={`${colorPalette}.fg`} />
                 </ChakraSelect.Item>
               ))
             )}

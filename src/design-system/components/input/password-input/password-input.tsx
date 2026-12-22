@@ -298,7 +298,7 @@ const VisibilityTrigger = forwardRef<HTMLButtonElement, ButtonProps>(
         variant={"filledIcon"}
         aspectRatio={"square"}
         mr={-2}
-        position={"relative"}
+        pos={"relative"}
         zIndex={10}
         aria-label={t["common.toggle_password_visibility"]()}
         {...props}

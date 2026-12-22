@@ -5,7 +5,10 @@ import {
   CloseButton,
   HeaderCloseButton,
 } from "@/design-system/components/button/close-button/close-button";
-import { ColorModeToggleButton, ColorModeToggleTrigger } from "@/design-system/components/button/color-mode/color-mode";
+import {
+  ColorModeToggleButton,
+  ColorModeToggleTrigger,
+} from "@/design-system/components/button/color-mode/color-mode";
 import { Clipboard } from "@/design-system/components/data-display/clipboard/clipboard";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Box } from "@/design-system/components/layout/box/box";
@@ -446,10 +449,10 @@ export const BUTTONS_DOCS: Record<string, ComponentDocSpec> = {
         description: "Menerima seluruh props IconButton.",
       },
     ],
-    generateCode: () => `<HeaderContainer position={"relative"} justify={"flex-end"}>
+    generateCode: () => `<HeaderContainer pos={"relative"} justify={"flex-end"}>
   <Heading
     size={"sm"}
-    position={"absolute"}
+    pos={"absolute"}
     left={"50%"}
     transform={"translateX(-50%)"}
   >
@@ -466,10 +469,10 @@ export const BUTTONS_DOCS: Record<string, ComponentDocSpec> = {
         rounded={"md"}
         bg={"bg.panel"}
       >
-        <HeaderContainer position={"relative"} justify={"flex-end"}>
+        <HeaderContainer pos={"relative"} justify={"flex-end"}>
           <Heading
             size={"sm"}
-            position={"absolute"}
+            pos={"absolute"}
             left={"50%"}
             transform={"translateX(-50%)"}
           >

@@ -53,7 +53,7 @@ export const MapCoordinates = () => {
 
   return (
     <Box
-      position={"absolute"}
+      pos={"absolute"}
       right={2}
       top={"56%"}
       transform={"translateY(-50%) rotate(90deg)"}

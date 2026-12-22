@@ -402,7 +402,7 @@ const FocusAlertContent = (props: FocusAlertContentProps) => {
 
   return (
     <Modal.Content
-      position={"relative"}
+      pos={"relative"}
       overflow={"hidden"}
       _open={{
         animation: "scale-up-overshoot",
@@ -410,7 +410,7 @@ const FocusAlertContent = (props: FocusAlertContentProps) => {
       }}
     >
       <Box
-        position={"absolute"}
+        pos={"absolute"}
         top={0}
         insetX={0}
         h={"200px"}
@@ -419,7 +419,7 @@ const FocusAlertContent = (props: FocusAlertContentProps) => {
         backgroundImage={`radial-gradient(ellipse 85% 80% at 50% 0%, color-mix(in srgb, var(--chakra-colors-${resolvedColorPalette}-solid) 14%, transparent) 0%, transparent 100%)`}
       />
 
-      <Modal.Body pt={6} pb={4} position={"relative"} zIndex={1}>
+      <Modal.Body pt={6} pb={4} pos={"relative"} zIndex={1}>
         <FocusAlertView
           variant={variant}
           colorPalette={resolvedColorPalette}

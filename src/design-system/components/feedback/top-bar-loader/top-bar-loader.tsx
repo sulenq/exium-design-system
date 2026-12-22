@@ -71,7 +71,7 @@ export const TopBarLoader = (props: TopBarLoaderProps) => {
     <Portal>
       <Box
         ref={containerRef}
-        position={"fixed"}
+        pos={"fixed"}
         top={0}
         left={0}
         right={0}
@@ -85,14 +85,14 @@ export const TopBarLoader = (props: TopBarLoaderProps) => {
       >
         <Box
           ref={barRef}
-          position={"relative"}
+          pos={"relative"}
           h={"full"}
           w={"0%"}
           bg={`${colorPalette}.solid`}
         >
           {/* Smooth elongated glow trailing leftwards from right edge */}
           <Box
-            position={"absolute"}
+            pos={"absolute"}
             right={0}
             top={"-4px"}
             bottom={"-4px"}
@@ -104,7 +104,7 @@ export const TopBarLoader = (props: TopBarLoaderProps) => {
           />
           {/* Subtle concentrated core glow at the leading edge */}
           <Box
-            position={"absolute"}
+            pos={"absolute"}
             right={0}
             top={"-2px"}
             bottom={"-2px"}

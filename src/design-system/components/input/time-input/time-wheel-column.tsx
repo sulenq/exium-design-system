@@ -197,15 +197,10 @@ export const TimeWheelColumn = (props: TimeWheelColumnProps) => {
   };
 
   return (
-    <Box
-      position={"relative"}
-      flex={1}
-      minW={"64px"}
-      h={`${WHEEL_HEIGHT_PX}px`}
-    >
+    <Box pos={"relative"} flex={1} minW={"64px"} h={`${WHEEL_HEIGHT_PX}px`}>
       {/* Selection band behind the centered option */}
       <Box
-        position={"absolute"}
+        pos={"absolute"}
         left={0}
         right={0}
         top={`${EDGE_PADDING_PX}px`}
@@ -224,7 +219,7 @@ export const TimeWheelColumn = (props: TimeWheelColumnProps) => {
         aria-valuemax={options[lastIndex]}
         aria-valuenow={value}
         aria-valuetext={padTimeUnit(value)}
-        position={"relative"}
+        pos={"relative"}
         h={"full"}
         overflowY={"auto"}
         py={`${EDGE_PADDING_PX}px`}

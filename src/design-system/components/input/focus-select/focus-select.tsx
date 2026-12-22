@@ -236,7 +236,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
     return (
       <chakra.button
         type={"button"}
-        position={"relative"}
+        pos={"relative"}
         display={"flex"}
         alignItems={"center"}
         justifyContent={"space-between"}
@@ -336,7 +336,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
 
         <HStack
           gap={2}
-          position={"absolute"}
+          pos={"absolute"}
           right={padConfig.space}
           top={"50%"}
           transform={"translateY(-50%)"}

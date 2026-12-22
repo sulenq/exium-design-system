@@ -107,7 +107,7 @@ export const ColorsFoundationPage = () => {
                       flex={1}
                       h={"full"}
                       bg={`${item.palette}.${step}`}
-                      position={"relative"}
+                      pos={"relative"}
                       cursor={"pointer"}
                       title={`${token} — Klik untuk salin`}
                       transition={"transform 0.15s ease"}
@@ -118,7 +118,7 @@ export const ColorsFoundationPage = () => {
                       onClick={() => handleCopy(token)}
                     >
                       <Center
-                        position={"absolute"}
+                        pos={"absolute"}
                         inset={0}
                         opacity={0}
                         _hover={{ opacity: 1 }}

@@ -116,7 +116,7 @@ export const ColorModeToggleTrigger = (
       {transition &&
         createPortal(
           <Box
-            position={"fixed"}
+            pos={"fixed"}
             left={`${transition.x}px`}
             top={`${transition.y}px`}
             w={`${transition.radius * 2}px`}

@@ -227,7 +227,7 @@ export const MapSearch = () => {
       gap={2}
       w={isOpened ? "300px" : "36px"}
       pointerEvents={"none"}
-      position={"relative"}
+      pos={"relative"}
     >
       {/* Search Input Container */}
       <Tooltip
@@ -270,7 +270,7 @@ export const MapSearch = () => {
         animationDuration={"moderate"}
       >
         <VStack
-          position={"absolute"}
+          pos={"absolute"}
           top={"100%"}
           left={0}
           right={0}
