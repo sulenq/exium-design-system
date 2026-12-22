@@ -570,10 +570,7 @@ export const FloorplanTopBar = () => {
           }
           onClick={toggleFullscreen}
         >
-          <AppIcon
-            icon={isFullscreen ? CornersInIcon : CornersOutIcon}
-            weight={isFullscreen ? "fill" : undefined}
-          />
+          <AppIcon icon={isFullscreen ? CornersInIcon : CornersOutIcon} />
         </IconButton>
 
         <IconButton
