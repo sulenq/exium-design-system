@@ -1,0 +1,321 @@
+// src/design-system/components/overlay/context-panel/context-panel.tsx
+
+"use client";
+
+import { Box } from "@/design-system/components/layout/box/box";
+import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
+import type {
+  ContextPanelActionsValue,
+  ContextPanelBodyProps,
+  ContextPanelContentProps,
+  ContextPanelFooterProps,
+  ContextPanelHeaderProps,
+  ContextPanelHookValue,
+  ContextPanelRootProps,
+  ContextPanelStateValue,
+  ContextPanelTriggerProps,
+} from "@/design-system/components/overlay/context-panel/context-panel.type";
+import {
+  cloneElement,
+  createContext,
+  forwardRef,
+  isValidElement,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactElement,
+  type ReactNode,
+} from "react";
+
+const ContextPanelStateContext = createContext<ContextPanelStateValue | null>(
+  null,
+);
+const ContextPanelActionsContext =
+  createContext<ContextPanelActionsValue | null>(null);
+
+function useContextPanelState(): ContextPanelStateValue {
+  const ctx = useContext(ContextPanelStateContext);
+  if (!ctx) {
+    throw new Error("ContextPanel parts must be used within ContextPanel.Root");
+  }
+  return ctx;
+}
+
+function useContextPanelActions(): ContextPanelActionsValue {
+  const ctx = useContext(ContextPanelActionsContext);
+  if (!ctx) {
+    throw new Error("ContextPanel parts must be used within ContextPanel.Root");
+  }
+  return ctx;
+}
+
+export function useContextPanel(): ContextPanelHookValue {
+  // Contexts
+  const { isOpen } = useContextPanelState();
+  const { open, close, toggle } = useContextPanelActions();
+
+  return {
+    isOpen,
+    open,
+    close,
+    toggle,
+  };
+}
+
+const ContextPanelRoot = (props: ContextPanelRootProps) => {
+  // Props
+  const { children, width = "420px", mode = "push", closeOnEsc = true } = props;
+
+  // States
+  const [isOpen, setIsOpen] = useState(false);
+  // Keep last rendered content across close animations so the panel never flashes empty.
+  const [content, setContent] = useState<ReactNode | null>(null);
+  const isOpenRef = useRef(isOpen);
+
+  useEffect(() => {
+    isOpenRef.current = isOpen;
+  }, [isOpen]);
+
+  // Handlers
+  const open = useCallback((nextContent: ReactNode) => {
+    setContent(nextContent);
+    setIsOpen(true);
+  }, []);
+
+  const close = useCallback(() => {
+    setIsOpen(false);
+  }, []);
+
+  const toggle = useCallback((nextContent: ReactNode) => {
+    if (isOpenRef.current) {
+      setIsOpen(false);
+      return;
+    }
+    setContent(nextContent);
+    setIsOpen(true);
+  }, []);
+
+  // Effects — attach Escape listener only while open
+  useEffect(() => {
+    if (!isOpen || !closeOnEsc) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen, closeOnEsc]);
+
+  // Derived Values
+  const stateValue = useMemo<ContextPanelStateValue>(
+    () => ({ isOpen, content, width, mode }),
+    [isOpen, content, width, mode],
+  );
+
+  const actionsValue = useMemo<ContextPanelActionsValue>(
+    () => ({ open, close, toggle }),
+    [open, close, toggle],
+  );
+
+  return (
+    <ContextPanelActionsContext.Provider value={actionsValue}>
+      <ContextPanelStateContext.Provider value={stateValue}>
+        {children}
+      </ContextPanelStateContext.Provider>
+    </ContextPanelActionsContext.Provider>
+  );
+};
+
+const ContextPanelTrigger = (props: ContextPanelTriggerProps) => {
+  // Props
+  const { content, children } = props;
+
+  // Contexts — subscribe only to stable actions so Triggers do not re-render on state changes
+  const { open } = useContextPanelActions();
+
+  if (!isValidElement(children)) {
+    return null;
+  }
+
+  const child = children as ReactElement<{
+    onClick?: (event: MouseEvent<HTMLElement>) => void;
+  }>;
+
+  return cloneElement(child, {
+    onClick: (event: MouseEvent<HTMLElement>) => {
+      child.props.onClick?.(event);
+      if (!event.defaultPrevented) {
+        open(content);
+      }
+    },
+  });
+};
+
+const ContextPanelContent = forwardRef<
+  HTMLDivElement,
+  ContextPanelContentProps
+>(function ContextPanelContent(props, ref) {
+  // Props
+  const {
+    "aria-label": ariaLabel = "Context panel",
+    bg = "bg.body",
+    borderColor = "border.subtle",
+    ...restProps
+  } = props;
+
+  // Contexts
+  const { isOpen, content, width, mode } = useContextPanelState();
+
+  // Derived Values
+  const isOverlay = mode === "overlay";
+
+  if (isOverlay) {
+    return (
+      <Box
+        ref={ref}
+        as={"aside"}
+        aria-label={ariaLabel}
+        aria-hidden={!isOpen}
+        inert={!isOpen || undefined}
+        pos={"absolute"}
+        top={0}
+        right={0}
+        bottom={0}
+        zIndex={10}
+        w={width}
+        maxW={"100%"}
+        h={"full"}
+        display={"flex"}
+        flexDir={"column"}
+        overflow={"hidden"}
+        bg={bg}
+        borderLeft={"1px solid"}
+        borderColor={borderColor}
+        shadow={"md"}
+        pointerEvents={isOpen ? "auto" : "none"}
+        opacity={isOpen ? 1 : 0}
+        transform={isOpen ? "translateX(0)" : "translateX(100%)"}
+        transition={"transform 180ms ease, opacity 180ms ease"}
+        {...restProps}
+      >
+        {content}
+      </Box>
+    );
+  }
+
+  return (
+    <Box
+      ref={ref}
+      as={"aside"}
+      aria-label={ariaLabel}
+      aria-hidden={!isOpen}
+      inert={!isOpen || undefined}
+      flexShrink={0}
+      w={isOpen ? width : "0px"}
+      h={"full"}
+      overflow={"hidden"}
+      pointerEvents={isOpen ? "auto" : "none"}
+      transition={"width 180ms ease"}
+      bg={bg}
+      borderLeft={isOpen ? "1px solid" : "0px solid"}
+      borderColor={borderColor}
+      {...restProps}
+    >
+      <Box w={width} h={"full"} display={"flex"} flexDir={"column"}>
+        {content}
+      </Box>
+    </Box>
+  );
+});
+
+const ContextPanelHeader = forwardRef<HTMLDivElement, ContextPanelHeaderProps>(
+  function ContextPanelHeader(props, ref) {
+    // Props
+    const {
+      children,
+      bg = "bg.body",
+      borderColor = "border.subtle",
+      ...restProps
+    } = props;
+
+    return (
+      <HStack
+        ref={ref}
+        align={"center"}
+        pos={"sticky"}
+        top={0}
+        zIndex={1}
+        flexShrink={0}
+        h={"headerH"}
+        bg={bg}
+        borderBottom={"1px solid"}
+        borderColor={borderColor}
+        px={4}
+        {...restProps}
+      >
+        {children}
+      </HStack>
+    );
+  },
+);
+
+const ContextPanelBody = forwardRef<HTMLDivElement, ContextPanelBodyProps>(
+  function ContextPanelBody(props, ref) {
+    // Props
+    const { children, ...restProps } = props;
+
+    return (
+      <Box ref={ref} flex={1} minH={0} overflowY={"auto"} p={4} {...restProps}>
+        {children}
+      </Box>
+    );
+  },
+);
+
+const ContextPanelFooter = forwardRef<HTMLDivElement, ContextPanelFooterProps>(
+  function ContextPanelFooter(props, ref) {
+    // Props
+    const {
+      children,
+      bg = "bg.body",
+      borderColor = "border.subtle",
+      ...restProps
+    } = props;
+
+    return (
+      <Box
+        ref={ref}
+        pos={"sticky"}
+        bottom={0}
+        zIndex={1}
+        flexShrink={0}
+        bg={bg}
+        borderTop={"1px solid"}
+        borderColor={borderColor}
+        px={4}
+        py={3}
+        {...restProps}
+      >
+        {children}
+      </Box>
+    );
+  },
+);
+
+export const ContextPanel = {
+  Root: ContextPanelRoot,
+  Content: ContextPanelContent,
+  Trigger: ContextPanelTrigger,
+  Header: ContextPanelHeader,
+  Body: ContextPanelBody,
+  Footer: ContextPanelFooter,
+};
