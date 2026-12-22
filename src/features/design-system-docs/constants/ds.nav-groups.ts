@@ -237,6 +237,7 @@ export const DS_NAV_GROUPS_LIST: NavGroup<DsNavKey>[] = [
         children: [
           { key: "app_nav_title" },
           { key: "common_app_shell" },
+          { key: "context_panel" },
           { key: "gis_app_shell" },
           { key: "header_container" },
         ],

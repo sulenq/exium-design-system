@@ -505,6 +505,10 @@ export const DS_NAVS_SSOT = {
     icon: AppWindowIcon,
     title: "CommonAppShell",
   },
+  context_panel: {
+    icon: ColumnsIcon,
+    title: "ContextPanel",
+  },
   gis_app_shell: {
     icon: MapTrifoldIcon,
     title: "GisAppShell",

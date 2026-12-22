@@ -713,5 +713,39 @@
       "verify_totp": "Verify Authenticator Code",
       "totp_verified_info": "Authenticator code validated. Create a strong new password for your account."
     }
+  },
+  "panel": {
+    "close_label": "Close panel",
+    "no_access_title": "Access denied",
+    "no_access_description": "You do not have permission to open this panel.",
+    "dirty_dialog": {
+      "title": "Unsaved changes",
+      "description": "You have unsaved changes. Are you sure you want to discard them?",
+      "discard_button": "Discard changes",
+      "continue_button": "Keep editing"
+    },
+    "table": {
+      "title": "Table #{id}",
+      "status_label": "Status",
+      "capacity_label": "Capacity",
+      "note_label": "Notes",
+      "note_placeholder": "Add table notes...",
+      "save_button": "Save notes",
+      "saved_toast": "Table #{id} notes saved.",
+      "guests_suffix": "{count} seats",
+      "loading": "Loading table details..."
+    },
+    "order": {
+      "title": "Order #{id}",
+      "status_label": "Status",
+      "table_label": "Table",
+      "total_label": "Total",
+      "items_label": "Items",
+      "note_label": "Order notes",
+      "note_placeholder": "Add order notes...",
+      "save_button": "Save changes",
+      "saved_toast": "Order #{id} notes saved.",
+      "loading": "Loading order details..."
+    }
   }
 }

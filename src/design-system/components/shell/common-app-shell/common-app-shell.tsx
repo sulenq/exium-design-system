@@ -27,6 +27,7 @@ import { useSidebarStore } from "@/design-system/stores/sidebar-store";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 import { UserProfilePopoverTrigger } from "@/features/auth/components/ui/user-profile-popover";
+import { ContextPanel } from "@/features/panel/components/ContextPanel";
 import {
   APP_NAV_GROUPS_LIST,
   APP_OTHER_NAV_GROUPS_LIST,
@@ -107,6 +108,8 @@ export const CommonAppShell = (props: CommonAppShellProps) => {
       <Box as={"main"} flex={1} minW={0} overflowY={"auto"}>
         {content}
       </Box>
+
+      <ContextPanel />
 
       {isSmallViewport && <MobileBottomNav />}
 

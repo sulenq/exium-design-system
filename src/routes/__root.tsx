@@ -12,7 +12,7 @@ import { OfflineAlert } from "@/design-system/components/utilities/offline-alert
 import { APP_CONFIG } from "@/design-system/constants/_meta";
 import { LocaleProvider } from "@/shared/libs/i18n/locale-provider";
 import { queryClient } from "@/shared/libs/tanstack-query/query.client";
-import type { globalSearchParamsSchema } from "@/shared/schemas/root.search-params-schema";
+import { globalSearchParamsSchema } from "@/shared/schemas/root.search-params-schema";
 import type { z } from "zod";
 import "@fontsource-variable/figtree";
 import "@fontsource-variable/nunito-sans";
@@ -27,8 +27,12 @@ import { HeadContent, Outlet, createRootRoute } from "@tanstack/react-router";
 export const Route = createRootRoute({
   validateSearch: (
     search: Record<string, unknown>,
-  ): z.infer<typeof globalSearchParamsSchema> =>
-    search as z.infer<typeof globalSearchParamsSchema>,
+  ): z.infer<typeof globalSearchParamsSchema> => {
+    const parsed = globalSearchParamsSchema.safeParse(search);
+    return parsed.success
+      ? parsed.data
+      : (search as z.infer<typeof globalSearchParamsSchema>);
+  },
   component: RootComponent,
   notFoundComponent: NotFoundPage,
   head: () => ({

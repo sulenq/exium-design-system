@@ -1,15 +1,84 @@
 // src/features/design-system-docs/config/registry/shell.registry.tsx
 
-import { IconButton } from "@/design-system/components/button/button/button";
+import {
+  Button,
+  IconButton,
+} from "@/design-system/components/button/button/button";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Box } from "@/design-system/components/layout/box/box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { AppNavTitle } from "@/design-system/components/shell/app-nav-title/app-nav-title";
 import { CommonAppShell } from "@/design-system/components/shell/common-app-shell/common-app-shell";
 import { GisAppShell } from "@/design-system/components/shell/gis-app-shell/gis-app-shell";
 import { HeaderContainer } from "@/design-system/components/shell/header-container/header-container";
 import { Heading } from "@/design-system/components/typography/heading/heading";
+import { P } from "@/design-system/components/typography/p/p";
+import { ContextPanel } from "@/features/panel/components/ContextPanel";
+import { usePanel } from "@/features/panel/use-panel";
 import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-docs-spec.type";
 import { BellIcon } from "@phosphor-icons/react";
+
+const ContextPanelDemo = () => {
+  // Hooks
+  const { active, isOpen, open, close } = usePanel();
+
+  // Derived Values
+  const activeLabel = active
+    ? `Aktif: ${active.kind} #${active.id}`
+    : "Tidak ada panel aktif";
+
+  return (
+    <HStack
+      w={"full"}
+      h={"460px"}
+      border={"1px solid"}
+      borderColor={"border.subtle"}
+      rounded={"md"}
+      overflow={"hidden"}
+      bg={"bg.canvas"}
+    >
+      <VStack flex={1} minW={0} p={6} gap={4}>
+        <VStack gap={1}>
+          <Heading size={"sm"}>{"Area Utama"}</Heading>
+          <P fontSize={"sm"} color={"fg.muted"}>
+            {
+              "Pada layar lebar, panel mendorong konten utama ke kiri tanpa scrim sehingga area ini tetap bisa diklik."
+            }
+          </P>
+        </VStack>
+
+        <HStack gap={2} flexWrap={"wrap"}>
+          <Button
+            variant={"outline"}
+            onClick={() => open({ kind: "table", id: "12" })}
+          >
+            {"Buka Meja #12"}
+          </Button>
+          <Button
+            variant={"outline"}
+            onClick={() => open({ kind: "order", id: "42" })}
+          >
+            {"Buka Pesanan #42"}
+          </Button>
+          {isOpen && (
+            <Button variant={"ghost"} colorPalette={"red"} onClick={close}>
+              {"Tutup Panel"}
+            </Button>
+          )}
+        </HStack>
+
+        <P fontSize={"xs"} color={"fg.subtle"}>
+          {activeLabel}
+        </P>
+      </VStack>
+
+      <ContextPanel />
+    </HStack>
+  );
+};
 
 export const SHELL_DOCS: Record<string, ComponentDocSpec> = {
   common_app_shell: {
@@ -49,6 +118,36 @@ export const SHELL_DOCS: Record<string, ComponentDocSpec> = {
         <CommonAppShell h={"full"} minH={0} />
       </Box>
     ),
+  },
+
+  context_panel: {
+    key: "context_panel",
+    title: "ContextPanel",
+    category: "Shell",
+    description:
+      "Panel konteks reusable (push drawer, last-call-wins) yang di-mount sekali di shell. State aktif disimpan di URL search params (`panel` & `panelId`) dengan proteksi dirty form dan permission.",
+    importPath:
+      'import { ContextPanel } from "@/features/panel/components/ContextPanel";\nimport { usePanel } from "@/features/panel/use-panel";',
+    component: ContextPanel,
+    defaultProps: {},
+    propsSpec: [
+      {
+        name: "panel",
+        type: '"table" | "order"',
+        description: "Query param jenis panel aktif (URL SSOT).",
+      },
+      {
+        name: "panelId",
+        type: "string",
+        description: "Query param ID entitas yang ditampilkan panel.",
+      },
+    ],
+    generateCode: () => `const { open, close } = usePanel();
+
+<Button onClick={() => open({ kind: "table", id: "12" })}>
+  {"Buka Meja #12"}
+</Button>`,
+    renderPlayground: () => <ContextPanelDemo />,
   },
 
   gis_app_shell: {
