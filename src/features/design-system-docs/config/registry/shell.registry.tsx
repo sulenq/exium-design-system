@@ -16,30 +16,10 @@ import { GisAppShell } from "@/design-system/components/shell/gis-app-shell/gis-
 import { HeaderContainer } from "@/design-system/components/shell/header-container/header-container";
 import { Heading } from "@/design-system/components/typography/heading/heading";
 import { P } from "@/design-system/components/typography/p/p";
-import {
-  ContextPanel,
-  useContextPanel,
-} from "@/design-system/components/overlay/context-panel/context-panel";
+import { ContextPanel } from "@/design-system/components/overlay/context-panel/context-panel";
 import type { ContextPanelMode } from "@/design-system/components/overlay/context-panel/context-panel.type";
 import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-docs-spec.type";
 import { BellIcon } from "@phosphor-icons/react";
-import { IconX } from "@tabler/icons-react";
-
-const ContextPanelHeaderCloseButton = () => {
-  // Hooks
-  const { close } = useContextPanel();
-
-  return (
-    <IconButton
-      variant={"ghost"}
-      rounded={"full"}
-      aria-label={"Close"}
-      onClick={close}
-    >
-      <AppIcon icon={IconX} />
-    </IconButton>
-  );
-};
 
 const ContextPanelDemo = (props: Record<string, unknown>) => {
   // Props
@@ -51,11 +31,9 @@ const ContextPanelDemo = (props: Record<string, unknown>) => {
   const firstContent = (
     <>
       <ContextPanel.Header>
-        <HStack justify={"space-between"} align={"center"}>
-          <Heading size={"sm"}>{"Panel A"}</Heading>
-          <ContextPanelHeaderCloseButton />
-        </HStack>
+        <Heading size={"sm"}>{"Panel A"}</Heading>
       </ContextPanel.Header>
+
       <ContextPanel.Body>
         <P fontSize={"sm"} color={"fg.muted"}>
           {
@@ -63,6 +41,7 @@ const ContextPanelDemo = (props: Record<string, unknown>) => {
           }
         </P>
       </ContextPanel.Body>
+
       <ContextPanel.Footer>
         <Button w={"full"} primary={true}>
           {"Aksi Utama"}
@@ -74,11 +53,9 @@ const ContextPanelDemo = (props: Record<string, unknown>) => {
   const secondContent = (
     <>
       <ContextPanel.Header>
-        <HStack justify={"space-between"} align={"center"}>
-          <Heading size={"sm"}>{"Panel B"}</Heading>
-          <ContextPanelHeaderCloseButton />
-        </HStack>
+        <Heading size={"sm"}>{"Panel B"}</Heading>
       </ContextPanel.Header>
+
       <ContextPanel.Body>
         <P fontSize={"sm"} color={"fg.muted"}>
           {
@@ -98,12 +75,12 @@ const ContextPanelDemo = (props: Record<string, unknown>) => {
       borderColor={"border.subtle"}
       rounded={"md"}
       overflow={"hidden"}
-      bg={"bg.canvas"}
+      bg={"bg.subtle"}
     >
       <ContextPanel.Root mode={mode} width={width} closeOnEsc={closeOnEsc}>
         <VStack flex={1} minW={0} p={6} gap={4}>
           <VStack gap={1}>
-            <Heading size={"sm"}>{"Area Utama"}</Heading>
+            <Heading size={"sm"}>{"Area Utama Shell"}</Heading>
             <P fontSize={"sm"} color={"fg.muted"}>
               {
                 "Pada mode push, konten utama bergeser dan tetap bisa diklik tanpa scrim."
@@ -115,6 +92,7 @@ const ContextPanelDemo = (props: Record<string, unknown>) => {
             <ContextPanel.Trigger content={firstContent}>
               <Button variant={"outline"}>{"Buka Panel A"}</Button>
             </ContextPanel.Trigger>
+
             <ContextPanel.Trigger content={secondContent}>
               <Button variant={"outline"}>{"Buka Panel B"}</Button>
             </ContextPanel.Trigger>
@@ -186,7 +164,8 @@ export const SHELL_DOCS: Record<string, ComponentDocSpec> = {
         name: "mode",
         type: '"push" | "overlay"',
         defaultValue: "push",
-        description: "Mode layout panel: dorong konten atau mengambang tanpa scrim.",
+        description:
+          "Mode layout panel: dorong konten atau mengambang tanpa scrim.",
         controlKind: "select",
         options: ["push", "overlay"],
       },

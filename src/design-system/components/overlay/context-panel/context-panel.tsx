@@ -2,6 +2,7 @@
 
 "use client";
 
+import { HeaderCloseButton } from "@/design-system/components/button/close-button/close-button";
 import { Box } from "@/design-system/components/layout/box/box";
 import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
 import type {
@@ -237,32 +238,50 @@ const ContextPanelContent = forwardRef<
   );
 });
 
+const ContextPanelCloseButton = (
+  props: Parameters<typeof HeaderCloseButton>[0],
+) => {
+  // Props
+  const { onClick, ml = "auto", ...restProps } = props;
+
+  // Contexts
+  const { close } = useContextPanelActions();
+
+  return (
+    <HeaderCloseButton
+      ml={ml}
+      onClick={(event) => {
+        onClick?.(event);
+        if (!event.defaultPrevented) {
+          close();
+        }
+      }}
+      {...restProps}
+    />
+  );
+};
+
 const ContextPanelHeader = forwardRef<HTMLDivElement, ContextPanelHeaderProps>(
   function ContextPanelHeader(props, ref) {
     // Props
-    const {
-      children,
-      bg = "bg.body",
-      borderColor = "border.subtle",
-      ...restProps
-    } = props;
+    const { children, withCloseButton = true, ...restProps } = props;
 
     return (
       <HStack
         ref={ref}
         align={"center"}
+        gap={4}
         pos={"sticky"}
         top={0}
         zIndex={1}
         flexShrink={0}
         h={"headerH"}
-        bg={bg}
-        borderBottom={"1px solid"}
-        borderColor={borderColor}
         px={4}
         {...restProps}
       >
         {children}
+
+        {withCloseButton && <ContextPanelCloseButton />}
       </HStack>
     );
   },
@@ -315,6 +334,7 @@ export const ContextPanel = {
   Root: ContextPanelRoot,
   Content: ContextPanelContent,
   Trigger: ContextPanelTrigger,
+  CloseButton: ContextPanelCloseButton,
   Header: ContextPanelHeader,
   Body: ContextPanelBody,
   Footer: ContextPanelFooter,
