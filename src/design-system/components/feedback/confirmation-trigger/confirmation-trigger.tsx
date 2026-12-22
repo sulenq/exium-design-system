@@ -329,9 +329,9 @@ const SlideToConfirm = (props: SlideToConfirmProps) => {
           h={"40px"}
           rounded={radii.component}
           bg={"bg.body"}
-          outline={"1px solid"}
-          outlineColor={"bg.body"}
-          shadow={"md"}
+          // outline={"2px solid"}
+          // outlineColor={"bg.body"}
+          shadow={"0 0 0 2px {colors.bg.body}"}
           color={`${colorPalette}.fg`}
           cursor={isDragging ? "grabbing" : "grab"}
           onPointerDown={handlePointerDown}
