@@ -775,7 +775,7 @@ export const FloorplanContextProvider = (
     const zoom = Math.max(
       0.25,
       Math.min(
-        4,
+        8,
         Number((next3D.defaultDist / Math.max(dist, 0.5)).toFixed(2)),
       ),
     );

@@ -1078,8 +1078,8 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       const factor = e.deltaY < 0 ? 1.12 : 0.89;
       const prev = latestCameraRef.current;
       const nextZoom = Math.max(
-        0.5,
-        Math.min(4, Number((prev.zoom * factor).toFixed(2))),
+        0.25,
+        Math.min(8, Number((prev.zoom * factor).toFixed(2))),
       );
       const { baseViewW: bw, baseViewH: bh } = baseViewRef.current;
       const oldW = bw / prev.zoom;
@@ -1410,9 +1410,9 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
             pinchRef.current.rotationDeg = nextRotationDeg;
             if (pinchRef.current.dist > 0) {
               const nextZoom = Math.max(
-                0.35,
+                0.25,
                 Math.min(
-                  4.5,
+                  8,
                   pinchRef.current.zoom * (dist / pinchRef.current.dist),
                 ),
               );
@@ -2576,8 +2576,8 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
       {/* Top-Left Compass & Reset Pan/Zoom */}
       <HStack
         pos={"absolute"}
-        top={3}
-        left={3}
+        top={2}
+        left={2}
         zIndex={10}
         gap={1}
         align={"center"}

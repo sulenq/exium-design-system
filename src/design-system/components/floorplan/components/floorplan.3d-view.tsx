@@ -501,11 +501,15 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     const savedCam = propsRef.current.initialCameraState;
     if (savedCam) {
       const elevDelta = initY - savedCam.elevationY;
-      camera.position.set(
-        savedCam.position[0],
-        savedCam.position[1] + elevDelta,
-        savedCam.position[2],
-      );
+      const zoomScale =
+        savedCam.defaultDist > 1e-4 ? initPose.dist / savedCam.defaultDist : 1;
+      const targetX = savedCam.target[0];
+      const targetY = savedCam.target[1] + elevDelta;
+      const targetZ = savedCam.target[2];
+      const dx = (savedCam.position[0] - savedCam.target[0]) * zoomScale;
+      const dy = (savedCam.position[1] - savedCam.target[1]) * zoomScale;
+      const dz = (savedCam.position[2] - savedCam.target[2]) * zoomScale;
+      camera.position.set(targetX + dx, targetY + dy, targetZ + dz);
     } else {
       camera.position.set(0, initY + initPose.yOffset, initPose.zOffset);
     }
@@ -566,20 +570,45 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       : 0;
     let lastCameraMoved = Boolean(savedCam?.isCameraMoved);
     let dirtyCamera3D = false;
+    let currentDefaultDist = initPose.dist;
+    let saveCameraTimer: number | null = null;
+    const clearSaveCameraTimer = () => {
+      if (saveCameraTimer !== null) {
+        window.clearTimeout(saveCameraTimer);
+        saveCameraTimer = null;
+      }
+    };
     const saveCameraState = () => {
+      clearSaveCameraTimer();
       dirtyCamera3D = false;
       const cur = propsRef.current;
       if (!lastCameraMoved) {
         cur.onCameraStateChange?.(null);
         return;
       }
+      const fl = cur.activeFloor;
+      const currentPose = computeDefaultCameraOffsets(
+        fl?.width ?? 16,
+        fl?.depth ?? 12,
+        camera.aspect,
+      );
+      currentDefaultDist = currentPose.dist;
       cur.onCameraStateChange?.({
         position: [camera.position.x, camera.position.y, camera.position.z],
         target: [controls.target.x, controls.target.y, controls.target.z],
-        elevationY: cur.activeFloor?.elevationY ?? 0,
-        defaultDist: initPose.dist,
+        elevationY: fl?.elevationY ?? 0,
+        defaultDist: currentPose.dist,
         isCameraMoved: true,
       });
+    };
+    const scheduleSaveCameraState = () => {
+      clearSaveCameraTimer();
+      saveCameraTimer = window.setTimeout(() => {
+        saveCameraTimer = null;
+        if (!disposed && dirtyCamera3D) {
+          saveCameraState();
+        }
+      }, 120);
     };
     const markCameraMoved = () => {
       dirtyCamera3D = true;
@@ -590,6 +619,12 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     };
     const handleControlsChange = () => {
       requestRender();
+      if (lastCameraMoved) {
+        // OrbitControls wheel damping keeps moving camera.position after `end` fires,
+        // so mark dirty and debounce-save until damping settles.
+        dirtyCamera3D = true;
+        scheduleSaveCameraState();
+      }
       const azDeg = Math.round(
         (Math.atan2(
           camera.position.x - controls.target.x,
@@ -2468,8 +2503,40 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       const w = Math.max(container.clientWidth, 280);
       const h = Math.max(container.clientHeight, 260);
       camera.aspect = w / h;
+      const fl = propsRef.current.activeFloor;
+      const y = fl?.elevationY ?? 0;
+      const nextPose = computeDefaultCameraOffsets(
+        fl?.width ?? 16,
+        fl?.depth ?? 12,
+        camera.aspect,
+      );
+      controls.maxDistance = nextPose.maxDistance;
+      camera.far = Math.max(220, nextPose.maxDistance * 3);
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      if (!lastCameraMoved) {
+        currentDefaultDist = nextPose.dist;
+        controls.target.set(0, y + 0.8, 0);
+        camera.position.set(0, y + nextPose.yOffset, nextPose.zOffset);
+        controls.update();
+      } else {
+        const ratio =
+          currentDefaultDist > 1e-4 ? nextPose.dist / currentDefaultDist : 1;
+        currentDefaultDist = nextPose.dist;
+        if (Math.abs(ratio - 1) > 1e-3) {
+          const offset = camera.position.clone().sub(controls.target);
+          const nextDist = Math.max(
+            controls.minDistance,
+            Math.min(nextPose.maxDistance, offset.length() * ratio),
+          );
+          if (offset.lengthSq() > 1e-6) {
+            offset.setLength(nextDist);
+            camera.position.copy(controls.target).add(offset);
+            controls.update();
+          }
+        }
+        saveCameraState();
+      }
       requestRender();
     });
     resizeObserver.observe(container);
@@ -2510,6 +2577,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       controls.target.set(0, y + 0.8, 0);
       camera.position.set(0, y + pose.yOffset, pose.zOffset);
       controls.update();
+      clearSaveCameraTimer();
+      currentDefaultDist = pose.dist;
       lastCameraMoved = false;
       dirtyCamera3D = false;
       setIsCameraMoved(false);
@@ -2541,7 +2610,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     const floorCache = floorCacheRef.current;
 
     return () => {
-      if (dirtyCamera3D) saveCameraState();
+      clearSaveCameraTimer();
+      if (dirtyCamera3D || lastCameraMoved) saveCameraState();
       disposed = true;
       cancelAnimationFrame(frameId);
       resizeObserver.disconnect();
