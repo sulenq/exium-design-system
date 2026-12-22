@@ -13,27 +13,27 @@ export const APP_NAVS_SSOT = {
   docs: {
     icon: BookOpenIcon,
     title: "Documentation",
-    pathname: ".",
+    pathname: "",
   },
   components: {
     icon: StackIcon,
     title: "Components",
-    pathname: ".",
+    pathname: "",
   },
   demo: {
     icon: SparkleIcon,
     title: "Demo Showcase",
-    pathname: ".",
+    pathname: "",
   },
   theme: {
     icon: PaletteIcon,
     title: "Theme & Tokens",
-    pathname: ".",
+    pathname: "",
   },
   explore: {
     icon: CompassIcon,
     title: "Explore",
-    pathname: ".",
+    pathname: "",
   },
 } as const satisfies Record<string, NavItem>;
 
@@ -42,16 +42,16 @@ export const INTERNAL_APP_NAVS_SSOT = {
   docs: {
     icon: BookOpenIcon,
     title: "Documentation",
-    pathname: ".",
+    pathname: "",
   },
   components: {
     icon: StackIcon,
     title: "Components",
-    pathname: ".",
+    pathname: "",
   },
   demo: {
     icon: SparkleIcon,
     title: "Demo Showcase",
-    pathname: ".",
+    pathname: "",
   },
 } as const satisfies Record<string, NavItem>;

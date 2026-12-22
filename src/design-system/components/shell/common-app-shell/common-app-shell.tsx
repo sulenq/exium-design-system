@@ -198,8 +198,10 @@ const SidebarBody = () => {
         activeKey={activeKey}
         expanded={expanded}
         onNavClick={(key) => {
+          const to = navs[key].pathname;
+          if (!to || to === ".") return;
           navigate({
-            to: navs[key].pathname,
+            to,
             resetScroll: false,
           });
         }}
@@ -250,8 +252,10 @@ const SidebarFooter = () => {
           },
         }}
         onNavClick={(key) => {
+          const to = navs[key].pathname;
+          if (!to || to === ".") return;
           navigate({
-            to: navs[key].pathname,
+            to,
             resetScroll: false,
           });
         }}
