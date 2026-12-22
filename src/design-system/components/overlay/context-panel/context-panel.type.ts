@@ -42,7 +42,9 @@ export type ContextPanelContentProps = BoxProps & {
   "aria-label"?: string;
 };
 
-export type ContextPanelHeaderProps = StackProps;
+export type ContextPanelHeaderProps = StackProps & {
+  withCloseButton?: boolean;
+};
 
 export type ContextPanelBodyProps = BoxProps;
 
