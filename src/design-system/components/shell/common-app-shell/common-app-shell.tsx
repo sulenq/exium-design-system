@@ -119,8 +119,6 @@ const CommonAppSidebar = () => {
     >
       <SidebarHeader />
 
-      <Sidebar.Separator />
-
       <SidebarBody />
 
       <Sidebar.Separator />
