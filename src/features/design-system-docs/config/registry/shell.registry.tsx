@@ -10,14 +10,15 @@ import {
   HStack,
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
+import { VScrollContainer } from "@/design-system/components/layout/scroll-container/scroll-container";
+import { ContextPanel } from "@/design-system/components/overlay/context-panel/context-panel";
+import type { ContextPanelMode } from "@/design-system/components/overlay/context-panel/context-panel.type";
 import { AppNavTitle } from "@/design-system/components/shell/app-nav-title/app-nav-title";
 import { CommonAppShell } from "@/design-system/components/shell/common-app-shell/common-app-shell";
 import { GisAppShell } from "@/design-system/components/shell/gis-app-shell/gis-app-shell";
 import { HeaderContainer } from "@/design-system/components/shell/header-container/header-container";
 import { Heading } from "@/design-system/components/typography/heading/heading";
 import { P } from "@/design-system/components/typography/p/p";
-import { ContextPanel } from "@/design-system/components/overlay/context-panel/context-panel";
-import type { ContextPanelMode } from "@/design-system/components/overlay/context-panel/context-panel.type";
 import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-docs-spec.type";
 import { BellIcon } from "@phosphor-icons/react";
 
@@ -78,17 +79,8 @@ const ContextPanelDemo = (props: Record<string, unknown>) => {
       bg={"bg.subtle"}
     >
       <ContextPanel.Root mode={mode} width={width} closeOnEsc={closeOnEsc}>
-        <VStack flex={1} minW={0} p={6} gap={4}>
-          <VStack gap={1}>
-            <Heading size={"sm"}>{"Area Utama Shell"}</Heading>
-            <P fontSize={"sm"} color={"fg.muted"}>
-              {
-                "Pada mode push, konten utama bergeser dan tetap bisa diklik tanpa scrim."
-              }
-            </P>
-          </VStack>
-
-          <HStack gap={2} flexWrap={"wrap"}>
+        <VStack flex={1} minW={0} overflowY={"auto"}>
+          <HStack wrap={"wrap"} gap={2} p={4}>
             <ContextPanel.Trigger content={firstContent}>
               <Button variant={"outline"}>{"Buka Panel A"}</Button>
             </ContextPanel.Trigger>
@@ -97,6 +89,18 @@ const ContextPanelDemo = (props: Record<string, unknown>) => {
               <Button variant={"outline"}>{"Buka Panel B"}</Button>
             </ContextPanel.Trigger>
           </HStack>
+
+          <VScrollContainer>
+            <VStack gap={1} overflowY={"auto"} minH={"2000px"} p={4}>
+              <Heading size={"sm"}>{"Area Utama Shell"}</Heading>
+
+              <P fontSize={"sm"} color={"fg.muted"}>
+                {
+                  "Pada mode push, konten utama bergeser dan tetap bisa diklik tanpa scrim."
+                }
+              </P>
+            </VStack>
+          </VScrollContainer>
         </VStack>
 
         <ContextPanel.Content aria-label={"Demo context panel"} />
