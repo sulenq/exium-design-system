@@ -172,7 +172,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
     setPrevIsAncestorActive(false);
   }
 
-  // Rail mode, no children → icon-only button
+  // Rail no children
   if (!expanded && !hasChildren) {
     return (
       <Tooltip
@@ -206,7 +206,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
     );
   }
 
-  // Rail mode + has children → icon-only trigger + Chakra Menu popup
+  // Rail with children
   if (!expanded && hasChildren) {
     return (
       <Menu.Root
@@ -295,7 +295,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
     );
   }
 
-  // Expanded, no children → icon + label button
+  // Expanded no children
   if (!hasChildren) {
     return (
       <Box pos={"relative"} w={"full"}>
@@ -341,7 +341,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
     );
   }
 
-  // Expanded + children → Collapsible, children container with vertical line
+  // Expanded with children
   return (
     <Collapsible.Root
       opened={opened}
@@ -489,7 +489,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
             </Box>
           )}
 
-          <VStack align={"start"} w={"full"} pl={"2px"}>
+          <VStack align={"start"} gap={1} w={"full"} pl={"2px"}>
             {node.children!.map((child, index) => (
               <VNavNode
                 key={child.key}
