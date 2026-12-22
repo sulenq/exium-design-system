@@ -295,7 +295,7 @@ const SlideToConfirm = (props: SlideToConfirmProps) => {
         alignItems={"center"}
         justifyContent={"flex-end"}
         w={`${offsetX + 40}px`}
-        h={"fit"}
+        h={"40px"}
         // p={1}
         rounded={radii.component}
         // bg={`linear-gradient(to right, {colors.${colorPalette}.solid}, ${tintLight(`${colorPalette}.solid`, 15)})`}
@@ -335,13 +335,10 @@ const SlideToConfirm = (props: SlideToConfirmProps) => {
           alignItems={"center"}
           justifyContent={"center"}
           aspectRatio={1}
-          w={"40px"}
-          h={"40px"}
+          w={"42px"}
+          h={"42px"}
           rounded={radii.component}
           bg={"bg.body"}
-          // outline={"2px solid"}
-          // outlineColor={"bg.body"}
-          shadow={"0 0 0 2px {colors.bg.body}"}
           color={`${colorPalette}.fg`}
           cursor={isDragging ? "grabbing" : "grab"}
           onPointerDown={handlePointerDown}
