@@ -18,6 +18,8 @@ import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-p
 import { Modal } from "@/design-system/components/overlay/modal/modal";
 import { Heading } from "@/design-system/components/typography/heading/heading";
 import { P } from "@/design-system/components/typography/p/p";
+import { useBounceDrag } from "@/design-system/hooks/use-bounce-drag";
+import { useMergedRefs } from "@/design-system/hooks/use-merge-refs";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
 import { tintLight } from "@/shared/utils/style/color";
@@ -159,8 +161,28 @@ const SlideToConfirm = (props: SlideToConfirmProps) => {
   // Stores
   const radii = useThemeStore((s) => s.theme.radii);
 
+  // Hooks
+  const {
+    ref: bounceRef,
+    isHolding,
+    handlePointerDown: handleBouncePointerDown,
+    handlePointerUp: handleBouncePointerUp,
+  } = useBounceDrag<HTMLDivElement>({
+    directions: {
+      left: true,
+      right: true,
+      up: false,
+      down: false,
+    },
+    maxOffset: 4,
+    damping: 0.04,
+  });
+
   // Refs
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const mergedTrackRef = useMergedRefs<HTMLDivElement>({
+    refs: [trackRef, bounceRef],
+  });
   const startXRef = useRef<number>(0);
   const maxOffsetRef = useRef<number>(0);
 
@@ -179,6 +201,7 @@ const SlideToConfirm = (props: SlideToConfirmProps) => {
 
   // Handlers
   const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    handleBouncePointerDown(e);
     const track = trackRef.current;
     if (!track) return;
     setTrackWidth(track.clientWidth);
@@ -206,6 +229,7 @@ const SlideToConfirm = (props: SlideToConfirmProps) => {
   };
 
   const handlePointerEnd = () => {
+    handleBouncePointerUp();
     if (!isDragging) return;
     setIsDragging(false);
     const threshold = maxOffsetRef.current * 0.85;
@@ -221,7 +245,7 @@ const SlideToConfirm = (props: SlideToConfirmProps) => {
 
   return (
     <HStack
-      ref={trackRef}
+      ref={mergedTrackRef}
       position={"relative"}
       w={"full"}
       h={"fit"}
@@ -231,6 +255,17 @@ const SlideToConfirm = (props: SlideToConfirmProps) => {
       overflow={"hidden"}
       userSelect={"none"}
       touchAction={"none"}
+      transform={
+        "translate(var(--bounce-x, 0px), var(--bounce-y, 0px)) scaleX(var(--bounce-scale-x, 1)) scaleY(var(--bounce-scale-y, 1))"
+      }
+      transition={
+        isHolding
+          ? "transform 80ms ease-out"
+          : "transform 400ms cubic-bezier(0.34, 1.56, 0.64, 1)"
+      }
+      onPointerDown={handleBouncePointerDown}
+      onPointerUp={handleBouncePointerUp}
+      onPointerCancel={handleBouncePointerUp}
     >
       <AbsoluteCenter w={"full"} px={12} zIndex={0} pointerEvents={"none"}>
         <P
