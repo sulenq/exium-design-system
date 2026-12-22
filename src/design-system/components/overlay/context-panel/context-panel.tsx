@@ -71,7 +71,7 @@ export function useContextPanel(): ContextPanelHookValue {
 
 const ContextPanelRoot = (props: ContextPanelRootProps) => {
   // Props
-  const { children, width = "420px", mode = "push", closeOnEsc = true } = props;
+  const { children, maxW = "420px", mode = "push", closeOnEsc = true } = props;
 
   // States
   const [isOpen, setIsOpen] = useState(false);
@@ -126,8 +126,8 @@ const ContextPanelRoot = (props: ContextPanelRootProps) => {
 
   // Derived Values
   const stateValue = useMemo<ContextPanelStateValue>(
-    () => ({ isOpen, content, width, mode }),
-    [isOpen, content, width, mode],
+    () => ({ isOpen, content, maxW, mode }),
+    [isOpen, content, maxW, mode],
   );
 
   const actionsValue = useMemo<ContextPanelActionsValue>(
@@ -182,7 +182,7 @@ const ContextPanelContent = forwardRef<
   } = props;
 
   // Contexts
-  const { isOpen, content, width, mode } = useContextPanelState();
+  const { isOpen, content, maxW, mode } = useContextPanelState();
 
   // Derived Values
   const isOverlay = mode === "overlay";
@@ -200,8 +200,8 @@ const ContextPanelContent = forwardRef<
         right={0}
         bottom={0}
         zIndex={10}
-        w={width}
-        maxW={"100%"}
+        w={"full"}
+        maxW={maxW}
         h={"full"}
         display={"flex"}
         flexDir={"column"}
@@ -229,17 +229,18 @@ const ContextPanelContent = forwardRef<
       aria-hidden={!isOpen}
       inert={!isOpen || undefined}
       flexShrink={0}
-      w={isOpen ? width : "0px"}
+      w={isOpen ? "full" : "0px"}
+      maxW={isOpen ? maxW : "0px"}
       h={"full"}
       overflow={"hidden"}
       pointerEvents={isOpen ? "auto" : "none"}
-      transition={"width 180ms ease"}
+      transition={"max-width 180ms ease, width 180ms ease"}
       bg={bg}
       borderLeft={isOpen ? "1px solid" : "0px solid"}
       borderColor={borderColor}
       {...restProps}
     >
-      <Box w={width} h={"full"} display={"flex"} flexDir={"column"}>
+      <Box w={"full"} maxW={maxW} h={"full"} display={"flex"} flexDir={"column"}>
         {content}
       </Box>
     </Box>

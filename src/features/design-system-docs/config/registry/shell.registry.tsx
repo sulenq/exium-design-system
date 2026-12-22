@@ -27,7 +27,7 @@ import { BellIcon } from "@phosphor-icons/react";
 const ContextPanelDemo = (props: Record<string, unknown>) => {
   // Props
   const mode = (props.mode as ContextPanelMode) || "push";
-  const width = (props.width as string) || "360px";
+  const maxW = (props.maxW as string) || "360px";
   const closeOnEsc =
     props.closeOnEsc === undefined ? true : Boolean(props.closeOnEsc);
 
@@ -99,7 +99,7 @@ const ContextPanelDemo = (props: Record<string, unknown>) => {
       overflow={"hidden"}
       bg={"bg.subtle"}
     >
-      <ContextPanel.Root mode={mode} width={width} closeOnEsc={closeOnEsc}>
+      <ContextPanel.Root mode={mode} maxW={maxW} closeOnEsc={closeOnEsc}>
         <VStack flex={1} minW={0} overflowY={"auto"}>
           <VScrollContainer>
             <VStack gap={1} overflowY={"auto"} minH={"600px"} p={4}>
@@ -122,7 +122,7 @@ const ContextPanelDemo = (props: Record<string, unknown>) => {
                 eum distinctio repudiandae amet voluptate velit.
               </P>
 
-              <HStack>
+              <HStack gap={2}>
                 <ContextPanel.Trigger content={firstContent}>
                   <Button variant={"outline"}>{"Buka Detail A"}</Button>
                 </ContextPanel.Trigger>
@@ -192,7 +192,7 @@ export const SHELL_DOCS: Record<string, ComponentDocSpec> = {
     component: ContextPanel.Root,
     defaultProps: {
       mode: "push",
-      width: "360px",
+      maxW: "360px",
       closeOnEsc: true,
     },
     propsSpec: [
@@ -206,7 +206,7 @@ export const SHELL_DOCS: Record<string, ComponentDocSpec> = {
         options: ["push", "overlay"],
       },
       {
-        name: "width",
+        name: "maxW",
         type: "string",
         defaultValue: "420px",
         description: "Lebar panel.",
@@ -221,7 +221,7 @@ export const SHELL_DOCS: Record<string, ComponentDocSpec> = {
       },
     ],
     generateCode: (props) => `<HStack h={"full"} overflow={"hidden"}>
-  <ContextPanel.Root mode={"${String(props.mode || "push")}"} width={"${String(props.width || "420px")}"}>
+  <ContextPanel.Root mode={"${String(props.mode || "push")}"} maxW={"${String(props.maxW || "420px")}"}>
     <Box flex={1} minW={0}>
       <ContextPanel.Trigger
         content={

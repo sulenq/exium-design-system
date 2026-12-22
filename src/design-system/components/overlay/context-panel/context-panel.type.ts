@@ -9,7 +9,7 @@ export type ContextPanelMode = "push" | "overlay";
 export type ContextPanelStateValue = {
   isOpen: boolean;
   content: ReactNode | null;
-  width: string;
+  maxW: string;
   mode: ContextPanelMode;
 };
 
@@ -28,7 +28,7 @@ export type ContextPanelHookValue = {
 
 export type ContextPanelRootProps = {
   children: ReactNode;
-  width?: string;
+  maxW?: string;
   mode?: ContextPanelMode;
   closeOnEsc?: boolean;
 };
