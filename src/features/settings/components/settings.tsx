@@ -1,5 +1,7 @@
 // src/features/settings/components/settings.tsx
 
+import { Box } from "@/design-system/components/layout/box/box";
+import { useDelayedRender } from "@/design-system/hooks/use-delayed-render";
 import type { PopModalTriggerProps } from "@/design-system/components/overlay/modal/modal.type";
 import { NavModal } from "@/design-system/components/overlay/nav-modal/nav-modal";
 import { SettingsActivePage } from "@/features/settings/components/settings.active-page";
@@ -53,14 +55,31 @@ export const SettingsTrigger = (props: PopModalTriggerProps) => {
 };
 
 const SettingsView = () => {
+  // Hooks
+  const isContentReady = useDelayedRender(true, 225);
+
   return (
     <>
       <NavModal.Sidebar>
-        <SettingsSidebar />
+        <Box
+          w={"full"}
+          h={"full"}
+          opacity={isContentReady ? 1 : 0}
+          transition={"opacity 150ms ease"}
+        >
+          {isContentReady && <SettingsSidebar />}
+        </Box>
       </NavModal.Sidebar>
 
       <NavModal.Page>
-        <SettingsActivePage />
+        <Box
+          w={"full"}
+          h={"full"}
+          opacity={isContentReady ? 1 : 0}
+          transition={"opacity 150ms ease"}
+        >
+          {isContentReady && <SettingsActivePage />}
+        </Box>
       </NavModal.Page>
     </>
   );
