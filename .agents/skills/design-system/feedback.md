@@ -12,18 +12,21 @@ Located in `@/design-system/components/feedback/`.
 ## 1. Progress (`progress.tsx`)
 
 ### Components:
+
 - `Progress.Root`: Root container for linear progress.
 - `Progress.Track` & `Progress.Range`: Track and filled indicator bar.
 - `Progress.Label` & `Progress.ValueText`: Header label and formatted percentage.
 - `ProgressCircle.Root`, `ProgressCircle.Track`, `ProgressCircle.Range`, `ProgressCircle.ValueText`: Circular SVG progress rings.
 
 ### Key Props:
+
 - `value: number` (0 to 100) or `value={null}` for indeterminate animation.
 - `colorPalette?: string` (e.g. `"blue"`, `"green"`, `"red"`).
 - `size?: "xs" | "sm" | "md" | "lg"`.
 - `animated?: boolean` / `striped?: boolean`.
 
 ### Example:
+
 ```tsx
 import { Progress, ProgressCircle } from "@/design-system/components/feedback/ui/progress";
 
@@ -49,17 +52,24 @@ import { Progress, ProgressCircle } from "@/design-system/components/feedback/ui
 Used for content loading states.
 
 ### 🔴 Critical Rules:
+
 - **`isLoading`**: Render `Skeleton` full width and fixed height (e.g. `h={"250px"}`).
 - **`isFetching`**: Keep table/data visible + subtle loading indicator. Never replace the table with skeleton on refetch.
 
 ### Components:
+
 - `Skeleton`: Standard box skeleton with shimmer.
 - `SkeletonCircle`: Circular skeleton for avatars.
 - `SkeletonText`: Multi-line text skeleton (`noOfLines={3}`, `gap={2}`).
 
 ### Example:
+
 ```tsx
-import { Skeleton, SkeletonCircle, SkeletonText } from "@/design-system/components/feedback/ui/skeleton";
+import {
+  Skeleton,
+  SkeletonCircle,
+  SkeletonText,
+} from "@/design-system/components/feedback/ui/skeleton";
 
 <VStack gap={"md"} align={"stretch"} w={"full"}>
   <HStack gap={"md"}>
@@ -67,7 +77,7 @@ import { Skeleton, SkeletonCircle, SkeletonText } from "@/design-system/componen
     <SkeletonText noOfLines={2} gap={2} flex={1} />
   </HStack>
   <Skeleton h={"200px"} rounded={"md"} />
-</VStack>
+</VStack>;
 ```
 
 ---
@@ -75,9 +85,11 @@ import { Skeleton, SkeletonCircle, SkeletonText } from "@/design-system/componen
 ## 3. Confirmation Trigger & Utility
 
 ### A. `ConfirmationTrigger` (`confirmation-trigger.tsx`)
+
 Compound trigger component that opens a standard confirmation modal.
 
 #### Key Props (`ConfirmationTriggerProps`):
+
 - `modalKey: string` (Required, unique key)
 - `title?: string` (Default: `t["action.confirm"]()`)
 - `description?: string` / `desc?: string`
@@ -90,6 +102,7 @@ Compound trigger component that opens a standard confirmation modal.
 - `onCancel?: () => void`
 
 #### Example:
+
 ```tsx
 import { ConfirmationTrigger } from "@/design-system/components/feedback/ui/confirmation-trigger";
 import { Button } from "@/design-system/components/button/ui/button";
@@ -105,10 +118,11 @@ import { Button } from "@/design-system/components/button/ui/button";
   <Button variant={"subtle"} colorPalette={"red"}>
     {"Hapus Akun"}
   </Button>
-</ConfirmationTrigger>
+</ConfirmationTrigger>;
 ```
 
 ### B. `confirmDialog()` (`confirm-dialog.tsx`)
+
 Imperative confirmation utility for table batch actions or custom event handlers.
 
 ```tsx
@@ -132,6 +146,7 @@ confirmDialog("bulk-delete-confirmation", {
 Inline banner for warning, error, info, or success notices.
 
 ### Example:
+
 ```tsx
 import { Alert } from "@/design-system/components/feedback/ui/alert";
 
@@ -139,7 +154,7 @@ import { Alert } from "@/design-system/components/feedback/ui/alert";
   status={"warning"}
   title={"Batas Kuota"}
   description={"Sisa kuota pengunduhan data Anda tinggal 2 bidang."}
-/>
+/>;
 ```
 
 ---
@@ -155,9 +170,10 @@ import { Alert } from "@/design-system/components/feedback/ui/alert";
 ## 6. Empty & Feedback States
 
 Located in `@/design-system/components/feedback/ui/`:
+
 - `StateNoData` (`state.no-data.tsx`): Empty dataset state with custom icon, title, description, and action button.
 - `StateNoResult` (`state.no-result.tsx`): Search/filter with no matches.
 - `StateRetry` (`state.retry.tsx`): Failed request with a retry button.
 - `StateAccessDenied` (`state.access-denied.tsx`): 403 unauthorized state.
 - `StateWelcome` (`state.welcome.tsx`): Onboarding welcome card.
-- `FeedbackState` (`feedback-state.tsx`): Composable generic state illustration.
+- `EmptyState` (`feedback-state.tsx`): Composable generic state illustration.

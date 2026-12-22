@@ -1,5 +1,5 @@
 import { Button } from "@/design-system/components/button/button/button";
-import FeedbackState from "@/design-system/components/feedback/feedback-state/feedback-state";
+import EmptyState from "@/design-system/components/feedback/empty-state/empty-state";
 import {
   CheckIndicator,
   DotIndicator,
@@ -156,15 +156,15 @@ export const FEEDBACK_DOCS: Record<string, ComponentDocSpec> = {
     ),
   },
 
-  feedback_state: {
-    key: "feedback_state",
-    title: "FeedbackState",
+  empty_state: {
+    key: "empty_state",
+    title: "EmptyState",
     category: "Feedback",
     description:
       "Kerangka dasar untuk state kosong, error, dan hasil tidak ditemukan: ikon, judul, deskripsi, dan aksi. StateNoData, StateNoResult, dan StateRetry dibangun di atasnya.",
     importPath:
-      'import FeedbackState from "@/design-system/components/feedback/feedback-state/feedback-state";',
-    component: FeedbackState,
+      'import EmptyState from "@/design-system/components/feedback/empty-state/empty-state";',
+    component: EmptyState,
     defaultProps: {
       title: "Sedang offline",
       description: "Data akan dikirim otomatis saat koneksi kembali.",
@@ -203,22 +203,22 @@ export const FEEDBACK_DOCS: Record<string, ComponentDocSpec> = {
       const title = String(props.title ?? "");
       const desc = String(props.description ?? "");
       if (props.withAction) {
-        return `<FeedbackState
+        return `<EmptyState
   icon={WifiSlashIcon}
   title={"${title}"}
   description={"${desc}"}
 >
   <Button variant={"outline"}>{"Coba lagi"}</Button>
-</FeedbackState>`;
+</EmptyState>`;
       }
-      return `<FeedbackState
+      return `<EmptyState
   icon={WifiSlashIcon}
   title={"${title}"}
   description={"${desc}"}
 />`;
     },
     renderPlayground: (props) => (
-      <FeedbackState
+      <EmptyState
         icon={WifiSlashIcon}
         title={String(props.title ?? "")}
         description={String(props.description ?? "")}
@@ -226,7 +226,7 @@ export const FEEDBACK_DOCS: Record<string, ComponentDocSpec> = {
         {Boolean(props.withAction) && (
           <Button variant={"outline"}>{"Coba lagi"}</Button>
         )}
-      </FeedbackState>
+      </EmptyState>
     ),
   },
 
@@ -682,9 +682,9 @@ export const FEEDBACK_DOCS: Record<string, ComponentDocSpec> = {
     ),
   },
 
-  state_display: {
-    key: "state_display",
-    title: "State Feedback (No Data)",
+  empty_state: {
+    key: "empty_state",
+    title: "Empty State (No Data)",
     category: "Feedback",
     description:
       "Komponen ilustratif untuk halaman data kosong atau kondisi belum ada data.",
@@ -753,27 +753,30 @@ export const FEEDBACK_DOCS: Record<string, ComponentDocSpec> = {
   title={"${String(props.title || "Konfirmasi")}"}
   description={"${String(props.description || "Apakah Anda yakin?")}"}
 />`,
-    renderPlayground: (props) => (() => {
-const FocusAlertPlaygroundDemo = (props: Record<string, unknown>) => {
-  const { modalKey, open } = usePopDisclosure({ modalKey: "docs-focus-alert-demo" });
-  return (
-    <VStack gap={3}>
-      <Button variant={"outline"} onClick={() => open()}>
-        Buka Focus Alert
-      </Button>
+    renderPlayground: (props) =>
+      (() => {
+        const FocusAlertPlaygroundDemo = (props: Record<string, unknown>) => {
+          const { modalKey, open } = usePopDisclosure({
+            modalKey: "docs-focus-alert-demo",
+          });
+          return (
+            <VStack gap={3}>
+              <Button variant={"outline"} onClick={() => open()}>
+                Buka Focus Alert
+              </Button>
 
-      <FocusAlertItem
-        modalKey={modalKey}
-        variant={(props.variant as "neutral") || "neutral"}
-        title={"Perhatian Penting"}
-        description={
-          "Tindakan ini memerlukan perhatian khusus dan konfirmasi pengguna."
-        }
-      />
-    </VStack>
-  );
-};
-return <FocusAlertPlaygroundDemo {...props}  />;
-})(),
+              <FocusAlertItem
+                modalKey={modalKey}
+                variant={(props.variant as "neutral") || "neutral"}
+                title={"Perhatian Penting"}
+                description={
+                  "Tindakan ini memerlukan perhatian khusus dan konfirmasi pengguna."
+                }
+              />
+            </VStack>
+          );
+        };
+        return <FocusAlertPlaygroundDemo {...props} />;
+      })(),
   },
 };

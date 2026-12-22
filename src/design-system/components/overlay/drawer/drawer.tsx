@@ -21,7 +21,6 @@ import { useThemeStore } from "@/design-system/stores/theme-store";
 import { useFirstMountEffect } from "@/shared/hooks/use-first-mount-effect";
 import { back } from "@/shared/utils/client/navigation";
 import { Drawer as ChakraDrawer } from "@chakra-ui/react";
-import { IconSquare, IconSquares } from "@tabler/icons-react";
 import {
   createContext,
   useContext,
@@ -439,11 +438,7 @@ const DrawerFullscreenButton = (props: IconButtonProps) => {
       }}
       {...props}
     >
-      <AppIcon
-        icon={fullscreen ? IconSquares : IconSquare}
-        transform={"scaleX(-1)"}
-        boxSize={3.5}
-      />
+      <AppIcon icon={fullscreen ? CornersInIcon : CornersOutIcon} />
     </IconButton>
   );
 };

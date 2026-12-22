@@ -2,12 +2,12 @@
 
 "use client";
 
-import FeedbackState from "@/design-system/components/feedback/feedback-state/feedback-state";
-import type { FeedbackStateProps } from "@/design-system/components/feedback/feedback-state/feedback-state.type";
+import EmptyState from "@/design-system/components/feedback/empty-state/empty-state";
+import type { EmptyStateProps } from "@/design-system/components/feedback/empty-state/empty-state.type";
 import { t } from "@/shared/libs/i18n";
 import { EmptyIcon } from "@phosphor-icons/react";
 
-export const StateNoData = (props: FeedbackStateProps) => {
+export const StateNoData = (props: EmptyStateProps) => {
   // Props
   const {
     icon = EmptyIcon,
@@ -18,13 +18,13 @@ export const StateNoData = (props: FeedbackStateProps) => {
   } = props;
 
   return (
-    <FeedbackState
+    <EmptyState
       icon={icon}
       title={title}
       description={description}
       {...restProps}
     >
       {children}
-    </FeedbackState>
+    </EmptyState>
   );
 };

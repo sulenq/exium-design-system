@@ -45,9 +45,9 @@ const FloorplanContent = (props: { height: string | number }) => {
   // States — keep last selected object mounted during exit animation
   const isObjectPanelOpen = Boolean(
     floorplanContext.editableObjects &&
-      floorplanContext.selectedObject &&
-      !floorplanContext.activePlacementType &&
-      !floorplanContext.isMoveBuildingMode,
+    floorplanContext.selectedObject &&
+    !floorplanContext.activePlacementType &&
+    !floorplanContext.isMoveBuildingMode,
   );
   const [lastPanelObject, setLastPanelObject] =
     useState<PlacedFloorplanObject | null>(floorplanContext.selectedObject);
@@ -241,9 +241,7 @@ const FloorplanContent = (props: { height: string | number }) => {
                 object={lastPanelObject}
                 template={lastPanelTemplate}
                 floorElevationY={floorplanContext.activeFloor.elevationY}
-                onElevationChange={
-                  floorplanContext.handleUpdateObjectElevation
-                }
+                onElevationChange={floorplanContext.handleUpdateObjectElevation}
                 onRotationChange={floorplanContext.handleUpdateObjectRotation}
                 onLabelChange={floorplanContext.handleUpdateObjectLabel}
                 onMetaChange={floorplanContext.handleUpdateObjectMeta}

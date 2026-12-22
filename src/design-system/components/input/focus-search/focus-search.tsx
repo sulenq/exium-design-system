@@ -1,6 +1,6 @@
 // src/design-system/components/input/focus-search/focus-search.tsx
 
-import FeedbackState from "@/design-system/components/feedback/feedback-state/feedback-state";
+import EmptyState from "@/design-system/components/feedback/empty-state/empty-state";
 import { StateNoResult } from "@/design-system/components/feedback/state-no-result/state.no-result";
 
 import type {
@@ -223,7 +223,7 @@ const FocusSearchBody = () => {
         {!hasQuery && (
           <>
             {isEmptyArray(recentResults) && (
-              <FeedbackState
+              <EmptyState
                 title={t["settings.search.empty.title"]()}
                 description={t["settings.search.empty.description"]()}
               />

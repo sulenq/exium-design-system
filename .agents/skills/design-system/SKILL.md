@@ -8,6 +8,7 @@ description: "Master index and core decision protocol for Exium Design System co
 ## 🔴 PROTOKOL WAJIB AI SEBELUM MEMBUAT FITUR / REFACTOR:
 
 Ketika pengguna meminta membuat fitur baru, halaman, form, modal, atau refactor:
+
 1. **DILARANG membuat komponen mentah / native HTML / langsung import dari Chakra UI** (misalnya `<input type="number">`, `<dialog>`, `<table>`, `<svg>`, atau styling ad-hoc).
 2. **WAJIB menghafal dan memetakan kebutuhan ke 20 domain Exium Design System**:
    - Mau bikin form input angka? ➡️ Wajib `NumberInput` (`input.md`).
@@ -42,7 +43,7 @@ Ketika pengguna meminta membuat fitur baru, halaman, form, modal, atau refactor:
 5. [Disclosure (`disclosure.md`)](./disclosure.md) — `Tabs`, `Accordion`, `Steps`, `Collapsible`, `Carousel`, `Breadcrumb`.
 6. [Emoji (`emoji.md`)](./emoji.md) — Custom SVG expressive face illustrations (19 variants: `happy`, `thumbUp`, `cool`, `thinking`, etc.).
 7. [Error Boundary (`error-boundary.md`)](./error-boundary.md) — `NotFoundPage`.
-8. [Feedback (`feedback.md`)](./feedback.md) — `Progress`, `Skeleton` (`isLoading` vs `isFetching`), `ConfirmationTrigger`, `confirmDialog()`, `Alert`, `Loader`, `TopBarLoader`, `Indicator`, `FeedbackState` / empty states.
+8. [Feedback (`feedback.md`)](./feedback.md) — `Progress`, `Skeleton` (`isLoading` vs `isFetching`), `ConfirmationTrigger`, `confirmDialog()`, `Alert`, `Loader`, `TopBarLoader`, `Indicator`, `EmptyState` / empty states.
 9. [Focus Alert (`focus-alert.md`)](./focus-alert.md) — Center-popped modal alerts with overshoot animation (`FocusAlertItem`, `FocusAlertTrigger`, `focusAlert()`, `FocusAlerter`).
 10. [Icon (`icon.md`)](./icon.md) — `AppIcon` (Lucide primary, Tabler fallback), `Icon`.
 11. [Input (`input.md`)](./input.md) — `Input`, `NumberInput`, `PasswordInput`, `SearchInput`, `FocusSearch`, `FocusSelect`, `Select`, `Switch`, `Checkbox`, `RadioInput`, `RadioCardInput`, `RadioIndicator`, `Textarea`, `Slider`, `PinInput`, `Field`, `Fieldset`, `FileInput`, `DateInput`, `DatePicker`, `ChakraDatePicker`, `SegmentGroup`, `SegmentGroupInput`, `ToggleTip`.

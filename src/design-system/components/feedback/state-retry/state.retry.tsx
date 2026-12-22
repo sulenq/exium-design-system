@@ -3,8 +3,8 @@
 "use client";
 
 import { Button } from "@/design-system/components/button/button/button";
-import type { StateRetryProps } from "@/design-system/components/feedback/feedback-state/feedback-state.type";
-import FeedbackState from "@/design-system/components/feedback/feedback-state/feedback-state";
+import type { StateRetryProps } from "@/design-system/components/feedback/empty-state/empty-state.type";
+import EmptyState from "@/design-system/components/feedback/empty-state/empty-state";
 import { VStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
@@ -25,7 +25,7 @@ export const StateRetry = (props: StateRetryProps) => {
   const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
   return (
-    <FeedbackState
+    <EmptyState
       icon={icon}
       title={title}
       description={description}
@@ -45,6 +45,6 @@ export const StateRetry = (props: StateRetryProps) => {
 
         {children}
       </VStack>
-    </FeedbackState>
+    </EmptyState>
   );
 };
