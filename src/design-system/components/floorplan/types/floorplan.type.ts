@@ -300,6 +300,8 @@ export type Floorplan2DCameraState = {
   panZ: number;
   zoom: number;
   rotationDeg: number;
+  viewportWidth?: number;
+  viewportHeight?: number;
 };
 
 export type Floorplan3DCameraState = {
@@ -308,6 +310,8 @@ export type Floorplan3DCameraState = {
   elevationY: number;
   defaultDist: number;
   isCameraMoved: boolean;
+  viewportWidth?: number;
+  viewportHeight?: number;
 };
 
 export type FloorplanProps = {

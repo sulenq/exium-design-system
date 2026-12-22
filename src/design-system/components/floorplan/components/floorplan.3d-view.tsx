@@ -133,10 +133,9 @@ function computeDefaultCameraOffsets(
 ): { dist: number; yOffset: number; zOffset: number; maxDistance: number } {
   const fovHalfRad = (20 * Math.PI) / 180;
   const tanHalfV = Math.tan(fovHalfRad);
-  const tanHalfH = tanHalfV * Math.max(0.2, aspect);
-  const pad = 2.5;
-  const distForW = (lotWidth / 2 + pad) / tanHalfH;
-  const distForD = ((lotDepth / 2 + pad) * 0.68 + 1.8) / tanHalfV;
+  const tanHalfH = tanHalfV * Math.max(0.5, aspect);
+  const distForW = ((lotWidth / 2) * 1.45) / tanHalfH;
+  const distForD = (((lotDepth / 2) * 0.68 + 1.8) * 1.45) / tanHalfV;
   const dist = Math.max(32, distForW, distForD);
   return {
     dist,
@@ -600,6 +599,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         elevationY: fl?.elevationY ?? 0,
         defaultDist: currentPose.dist,
         isCameraMoved: true,
+        viewportWidth: Math.max(container.clientWidth, 280),
+        viewportHeight: Math.max(container.clientHeight, 260),
       });
     };
     const scheduleSaveCameraState = () => {
