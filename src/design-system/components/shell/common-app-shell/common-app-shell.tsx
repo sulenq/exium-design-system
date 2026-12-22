@@ -107,6 +107,8 @@ export const CommonAppShell = (props: CommonAppShellProps) => {
   );
 };
 
+// -------------------------------------------------------------------------------------
+
 const CommonAppSidebar = () => {
   return (
     <Sidebar

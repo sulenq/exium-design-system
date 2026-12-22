@@ -257,38 +257,43 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
             <Menu.ItemGroupLabel
               px={3}
               py={1.5}
+              mb={1}
               fontSize={"xs"}
               fontWeight={"semibold"}
-              color={"fg.muted"}
-              textTransform={"uppercase"}
+              color={"fg.subtle"}
               letterSpacing={"wider"}
             >
               {navTitle}
             </Menu.ItemGroupLabel>
 
-            {node.children!.map((child) => {
-              const childNav = navs[child.key];
-              const isChildActive = activeKey === child.key;
+            <VStack gap={1}>
+              {node.children!.map((child) => {
+                const childNav = navs[child.key];
+                const isChildActive = activeKey === child.key;
 
-              return (
-                <Menu.Item
-                  key={child.key}
-                  value={child.key}
-                  onClick={() => onNavClick?.(child.key)}
-                  color={isChildActive ? `${colorPalette}.fg` : undefined}
-                >
-                  {childNav.icon && (
-                    <AppIcon
-                      icon={childNav.icon}
-                      color={isChildActive ? `${colorPalette}.fg` : "fg.muted"}
-                    />
-                  )}
+                return (
+                  <Menu.Item
+                    key={child.key}
+                    value={child.key}
+                    onClick={() => onNavClick?.(child.key)}
+                    color={isChildActive ? `${colorPalette}.fg` : undefined}
+                    bg={isChildActive ? "bg.subtle" : ""}
+                  >
+                    {childNav.icon && (
+                      <AppIcon
+                        icon={childNav.icon}
+                        color={
+                          isChildActive ? `${colorPalette}.fg` : "fg.muted"
+                        }
+                      />
+                    )}
 
-                  {childNav.title ||
-                    (childNav.titleKey ? t[childNav.titleKey]() : "")}
-                </Menu.Item>
-              );
-            })}
+                    {childNav.title ||
+                      (childNav.titleKey ? t[childNav.titleKey]() : "")}
+                  </Menu.Item>
+                );
+              })}
+            </VStack>
           </Menu.ItemGroup>
         </Menu.Content>
       </Menu.Root>
