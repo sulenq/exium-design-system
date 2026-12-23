@@ -130,7 +130,7 @@ export const SidebarHeader = (props: SidebarHeaderProps) => {
     <HStack
       align={"center"}
       justify={"space-between"}
-      h={"headerH"}
+      minH={"headerH"}
       p={4}
       w={"full"}
       flexShrink={0}

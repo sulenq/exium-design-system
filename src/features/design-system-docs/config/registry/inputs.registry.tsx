@@ -38,7 +38,6 @@ import { UnitInput } from "@/design-system/components/input/unit-input/unit-inpu
 import type { UnitQuantity } from "@/design-system/constants/types/units.type";
 import { COLOR_PALETTE_OPTIONS } from "@/design-system/constants/colors";
 
-
 const CurrencySelectDemo = (demoProps: { clearable: boolean }) => {
   // States
   const [value, setValue] = useState<string>("IDR");
@@ -460,7 +459,9 @@ export const INPUTS_DOCS: Record<string, ComponentDocSpec> = {
 </FocusSearchTrigger>`,
     renderPlayground: () =>
       (() => {
-        const FOCUS_SEARCH_DEMO_INDEX: SearchIndex = Object.entries(DS_NAVS_SSOT)
+        const FOCUS_SEARCH_DEMO_INDEX: SearchIndex = Object.entries(
+          DS_NAVS_SSOT,
+        )
           .filter(([key]) => !key.startsWith("cat_"))
           .map(([id, item]) => ({
             id,

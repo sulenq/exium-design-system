@@ -4,6 +4,7 @@
 
 import { Logo } from "@/design-system/components/branding/logo/logo";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
+import { FocusSearchTrigger } from "@/design-system/components/input/focus-search/focus-search";
 import { Box } from "@/design-system/components/layout/box/box";
 import { Center } from "@/design-system/components/layout/center/center";
 import { VStack } from "@/design-system/components/layout/flex-box/flex-box";
@@ -25,6 +26,7 @@ import {
   useThemeRadii,
   useThemeStore,
 } from "@/design-system/stores/theme-store";
+import type { SearchIndex } from "@/design-system/types/search.type";
 import { UserProfilePopoverTrigger } from "@/features/auth/components/ui/user-profile-popover";
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 import {
@@ -43,7 +45,7 @@ import type { AdminAppNavKey, AppNavKey } from "@/shared/types/app-navs.type";
 import type { NavGroup, NavItem, NavNode } from "@/shared/types/nav.type";
 import { recordRecentNav } from "@/shared/utils/navigation/recent-nav.utils";
 import { getUserSession } from "@/shared/utils/user/user-session.utils";
-import { UserIcon } from "@phosphor-icons/react";
+import { MagnifyingGlassIcon, UserIcon } from "@phosphor-icons/react";
 import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
 
@@ -98,12 +100,8 @@ export const CommonAppShell2 = (props: CommonAppShellProps) => {
     >
       {!isSmallViewport && <CommonAppSidebar />}
 
-      <Box as={"main"} flex={1} minW={0} overflowY={"auto"}>
+      <Box as={"main"} flex={1} minW={0} overflowY={"auto"} px={2}>
         {content}
-        Lorem ipsum, dolor sit amet consectetur adipisicing elit. Quae rerum
-        dolorum dignissimos vitae. Optio commodi vero dolores vitae ipsam
-        perferendis repellat quia, ex, accusamus, tempora voluptates harum.
-        Similique, magni dolorum.
       </Box>
 
       {isSmallViewport && <MobileBottomNav />}
@@ -119,10 +117,12 @@ const CommonAppSidebar = () => {
   return (
     <Sidebar.Root
       sidebarKey={SIDEBAR_KEY}
-      collapsedWidth={56 + 16}
+      expandable
+      collapsedWidth={56 + 8}
       borderRight={"none"}
       gap={2}
       p={2}
+      pr={0}
     >
       <AppSidebarHeader />
 
@@ -140,17 +140,38 @@ const AppSidebarHeader = () => {
   // Derived Values
   const logoPath = "/";
 
+  const searchIndex: SearchIndex = Object.entries(APP_NAVS_SSOT)
+    .filter(([key]) => !key.startsWith("cat_"))
+    .map(([id, item]) => ({
+      id,
+      title: item.title,
+      description: `Komponen & navigasi ${item.title}`,
+      keywords: [id, item.title.toLowerCase()],
+    }));
+
   return (
-    <Sidebar.Header
-      bg={"blue.solid"}
-      rounded={radii.container}
-      justify={"center"}
-    >
-      <NavLink to={logoPath}>
-        <Center>
-          <Logo flexShrink={0} boxSize={20} color={"white"} />
+    <Sidebar.Header p={0}>
+      <VStack gap={2} w={"full"}>
+        <NavLink to={logoPath}>
+          <Center h={"56px"} p={4} bg={"blue.solid"} rounded={radii.container}>
+            <Logo flexShrink={0} boxSize={20} color={"white"} />
+          </Center>
+        </NavLink>
+
+        <Center w={"full"} p={2} bg={"bg.body"} rounded={radii.container}>
+          <FocusSearchTrigger
+            modalKey={"appNavsSearch"}
+            queryKey={"app_navs_search"}
+            searchIndex={searchIndex}
+          >
+            <NavButton w={"full"}>
+              <AppIcon icon={MagnifyingGlassIcon} />
+
+              {t["action.search"]()}
+            </NavButton>
+          </FocusSearchTrigger>
         </Center>
-      </NavLink>
+      </VStack>
     </Sidebar.Header>
   );
 };
@@ -173,7 +194,7 @@ const AppSidebarBody = () => {
   const activeKey = getNavKeyFromPathname(navs, currentPathname);
 
   return (
-    <Sidebar.Body>
+    <Sidebar.Body p={2} bg={"bg.body"} rounded={radii.container}>
       <VNavs
         groups={navGroups}
         navs={navs}
@@ -187,9 +208,6 @@ const AppSidebarBody = () => {
             resetScroll: false,
           });
         }}
-        p={2}
-        bg={"bg.body"}
-        rounded={radii.container}
       />
     </Sidebar.Body>
   );
@@ -259,15 +277,12 @@ const AppSidebarFooter = () => {
             size={"2xs"}
             colorPalette={colorPalette}
             flexShrink={0}
-            m={"auto"}
           />
 
           {expanded && (
-            <VStack>
-              <P fontWeight={"medium"} lineClamp={1}>
-                {displayName || t["app.navs.profile"]()}
-              </P>
-            </VStack>
+            <P fontWeight={"medium"} lineClamp={1}>
+              {displayName || t["app.navs.profile"]()}
+            </P>
           )}
         </NavButton>
       </UserProfilePopoverTrigger>
