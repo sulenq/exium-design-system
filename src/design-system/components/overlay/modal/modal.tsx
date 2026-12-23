@@ -188,7 +188,7 @@ const ModalContent = (props: ModalContentProps) => {
   const { isSmallViewport } = useModalContext();
 
   if (isSmallViewport) {
-    return <Drawer.Content {...props} />;
+    return <Drawer.Content pb={6} {...props} />;
   }
 
   return <Dialog.Content {...props} />;
