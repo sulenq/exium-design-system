@@ -10,6 +10,8 @@ export type NavItem = {
   descriptionKey?: ParameterlessTranslationKey;
   keywords?: string[];
   pathname?: string;
+  permission?: string;
+  actions?: string[];
 };
 
 export type NavNode<TNavKey extends string = string> = {

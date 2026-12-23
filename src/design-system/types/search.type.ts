@@ -7,6 +7,7 @@ export type SearchIndexItem<T = Record<string, unknown>> = {
   title: string;
   description?: string;
   keywords?: string[];
+  permission?: string;
   data?: T;
 };
 

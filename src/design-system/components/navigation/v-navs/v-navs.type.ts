@@ -11,6 +11,7 @@ export type VNavsProps<TNavKey extends string = string> = StackProps & {
   activeKey?: TNavKey;
   expanded?: boolean;
   expandAll?: boolean;
+  hasPermission?: (permission?: string) => boolean;
   onNavClick?: (key: TNavKey) => void;
   navNodeProps?:
     | NavButtonProps
@@ -24,6 +25,7 @@ export type VNavNodeProps<TNavKey extends string> = {
   activePathKeys: Set<TNavKey>;
   expanded: boolean;
   expandAll?: boolean;
+  hasPermission?: (permission?: string) => boolean;
   onNavClick?: (key: TNavKey) => void;
   depth?: number;
   isLastChild?: boolean;

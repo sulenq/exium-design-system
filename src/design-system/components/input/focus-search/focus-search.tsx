@@ -32,6 +32,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type KeyboardEvent,
@@ -54,7 +55,14 @@ const useFocusTriggerContext = () => {
 
 export const FocusSearchTrigger = <T,>(props: FocusSearchTriggerProps<T>) => {
   // Props
-  const { children, modalKey, queryKey, searchIndex, onResultSelect } = props;
+  const {
+    children,
+    modalKey,
+    queryKey,
+    searchIndex,
+    hasPermission,
+    onResultSelect,
+  } = props;
 
   // Hooks
   const { isOpen, open, close } = usePopDisclosure({
@@ -67,6 +75,7 @@ export const FocusSearchTrigger = <T,>(props: FocusSearchTriggerProps<T>) => {
         modalKey,
         queryKey,
         searchIndex: searchIndex as SearchIndex,
+        hasPermission,
         onResultSelect: onResultSelect as
           | ((result: SearchIndexItem) => void)
           | undefined,
@@ -154,14 +163,20 @@ const FocusSearchResultItem = (
 };
 
 const FocusSearchBody = () => {
-  const { queryKey, searchIndex, onResultSelect } = useFocusTriggerContext();
+  const { queryKey, searchIndex, hasPermission, onResultSelect } =
+    useFocusTriggerContext();
   const { queryValue } = useSearchParam(queryKey);
   const [query, setQuery] = useState<string>(queryValue ?? "");
+
+  const visibleSearchIndex = useMemo(() => {
+    if (!hasPermission) return searchIndex;
+    return searchIndex.filter((item) => hasPermission(item.permission));
+  }, [searchIndex, hasPermission]);
 
   const { results, recentResults, addRecent, clearAllRecent } = useSearchInput(
     queryKey,
     query,
-    searchIndex,
+    visibleSearchIndex,
   );
 
   const hasQuery = !!query.trim();
