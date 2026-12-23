@@ -31,4 +31,6 @@ export type HNavModeProps = {
 
 export type HNavMenuNodeProps = {
   node: NavNode<string>;
+  parentModalKey: string;
+  onLeafSelect: () => void;
 };
