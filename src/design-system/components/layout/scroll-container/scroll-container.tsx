@@ -100,11 +100,15 @@ export const VScrollContainer = forwardRef<
 
   return (
     <VStack
-      flex={1}
       role={"group"}
+      flex={restProps.flex ?? 1}
       pos={"relative"}
       overflow={"hidden"}
-      w={"full"}
+      w={restProps.w ?? "full"}
+      maxW={restProps.maxW}
+      minH={0}
+      h={restProps.h ?? "full"}
+      maxH={restProps.maxH}
     >
       {showScrollButtons && showUp && (
         <ScrollButton
