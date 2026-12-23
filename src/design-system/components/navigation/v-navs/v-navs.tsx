@@ -421,11 +421,10 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
 
       <Collapsible.Content>
         <VStack
-          align={"start"}
+          align={"stretch"}
           gap={1}
           w={"full"}
-          pl={"16px"}
-          ml={"18px"}
+          pl={"34px"}
         >
           {node.children!.map((child, index) => {
             const isLast = index === node.children!.length - 1;
