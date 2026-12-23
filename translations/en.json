@@ -55,7 +55,10 @@
     "increase": "Increase",
     "decrease": "Decrease",
     "locked": "Locked",
-    "more": "More"
+    "more": "More",
+    "search_placeholder": "Search...",
+    "search_empty_title": "Start searching",
+    "search_empty_description": "Search results and recent items will appear here."
   },
   "action": {
     "actions": "Actions",
