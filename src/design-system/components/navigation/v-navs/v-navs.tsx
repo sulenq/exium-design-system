@@ -189,6 +189,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
         variant={"ghost"}
         justifyContent={"center"}
         w={"40px"}
+        maxW={"40px"}
         tooltip={navTitle}
         tooltipProps={{
           positioning: {
@@ -230,6 +231,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
             variant={"ghost"}
             justifyContent={"center"}
             w={"40px"}
+            maxW={"40px"}
             tooltip={navTitle}
             tooltipProps={{
               ids: { trigger: railTriggerId },
