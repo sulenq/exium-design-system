@@ -292,7 +292,15 @@ const AppSidebarFooter = () => {
     >
       <VStack gap={1} w={"full"}>
         <SettingsTrigger modalKey={"settings"}>
-          <NavButton w={isExpanded ? "full" : undefined} h={"40px"}>
+          <NavButton
+            w={isExpanded ? "full" : undefined}
+            h={"40px"}
+            tooltip={!isExpanded ? t["app.navs.settings"]() : undefined}
+            tooltipProps={{
+              positioning: { placement: "right" },
+              openDelay: 0,
+            }}
+          >
             <AppIcon icon={GearFineIcon} />
 
             {isExpanded && t["app.navs.settings"]()}
@@ -304,6 +312,15 @@ const AppSidebarFooter = () => {
             aria-label={displayName || t["app.navs.profile"]()}
             w={isExpanded ? "full" : undefined}
             h={"40px"}
+            tooltip={
+              !isExpanded
+                ? displayName || t["app.navs.profile"]()
+                : undefined
+            }
+            tooltipProps={{
+              positioning: { placement: "right" },
+              openDelay: 0,
+            }}
           >
             <Avatar
               name={displayName || "User"}
