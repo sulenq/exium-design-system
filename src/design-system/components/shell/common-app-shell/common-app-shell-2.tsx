@@ -219,6 +219,7 @@ const AppSidebarBody = () => {
   return (
     <Sidebar.Body showTopBorderOnScroll={false}>
       <VStack
+        gap={1}
         overflowY={"auto"}
         w={"full"}
         px={2}
