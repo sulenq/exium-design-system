@@ -51,6 +51,7 @@ import { useEffect, useMemo } from "react";
 
 const SIDEBAR_KEY = "common-app2";
 const CONTAINER_BG = "bg.bodyAlpha";
+const CONTAINER_LAYER_STYLE = "";
 
 export const CommonAppShell2 = (props: CommonAppShellProps) => {
   // Props
@@ -165,7 +166,13 @@ const AppSidebarHeader = () => {
           </Center>
         </NavLink>
 
-        <Center w={"full"} p={2} bg={CONTAINER_BG} rounded={radii.container}>
+        <Center
+          w={"full"}
+          p={2}
+          layerStyle={CONTAINER_LAYER_STYLE}
+          bg={CONTAINER_BG}
+          rounded={radii.container}
+        >
           <FocusSearchTrigger
             modalKey={"appNavsSearch"}
             queryKey={"app_navs_search"}
@@ -211,6 +218,7 @@ const AppSidebarBody = () => {
       showTopBorderOnScroll={false}
       px={2}
       py={3}
+      layerStyle={CONTAINER_LAYER_STYLE}
       bg={CONTAINER_BG}
       rounded={radii.container}
     >
@@ -243,7 +251,12 @@ const AppSidebarFooter = () => {
   const displayName = userData?.name ?? "";
 
   return (
-    <Sidebar.Footer p={2} bg={CONTAINER_BG} rounded={radii.container}>
+    <Sidebar.Footer
+      p={2}
+      layerStyle={CONTAINER_LAYER_STYLE}
+      bg={CONTAINER_BG}
+      rounded={radii.container}
+    >
       <UserProfilePopoverTrigger>
         <NavButton
           aria-label={displayName || t["app.navs.profile"]()}

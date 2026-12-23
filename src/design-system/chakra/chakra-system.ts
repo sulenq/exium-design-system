@@ -2808,8 +2808,8 @@ export const chakraConfig = defineConfig({
           bg: "bg.bodyAlpha",
           border: "1px solid",
           borderColor: "#9b9b9b1a !important",
-          backdropFilter: "blur(5px) saturate(180%)",
-          WebkitBackdropFilter: "blur(5px) saturate(180%)",
+          backdropFilter: "blur(5px) saturate(120%)",
+          WebkitBackdropFilter: "blur(5px) saturate(120%)",
           color: "fg",
           boxShadow: {
             base: "inset 0 1px 0 0 rgba(255, 255, 255, 0.95)",
