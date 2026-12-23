@@ -210,7 +210,9 @@ export const SHELL_DOCS: Record<string, ComponentDocSpec> = {
         h={"520px"}
         overflow={"hidden"}
       >
-        <CommonAppShell2 h={"full"} minH={0} />
+        <CommonAppShell2 h={"full"} minH={0}>
+          Konten utama disini
+        </CommonAppShell2>
       </Box>
     ),
   },
