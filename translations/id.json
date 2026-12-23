@@ -55,7 +55,10 @@
     "increase": "Tambah",
     "decrease": "Kurangi",
     "locked": "Terkunci",
-    "more": "Lainnya"
+    "more": "Lainnya",
+    "search_placeholder": "Cari...",
+    "search_empty_title": "Mulai mencari",
+    "search_empty_description": "Hasil pencarian dan riwayat akan muncul di sini."
   },
   "action": {
     "actions": "Aksi",

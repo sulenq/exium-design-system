@@ -211,7 +211,7 @@ const FocusSearchBody = () => {
       <HStack px={2}>
         <SearchInput
           ref={inputRef}
-          placeholder={t["settings.search.placeholder"]()}
+          placeholder={t["common.search_placeholder"]()}
           onValueChange={handleValueChange}
           w={"full"}
           autoFocus={true}
@@ -224,8 +224,8 @@ const FocusSearchBody = () => {
           <>
             {isEmptyArray(recentResults) && (
               <EmptyState
-                title={t["settings.search.empty.title"]()}
-                description={t["settings.search.empty.description"]()}
+                title={t["common.search_empty_title"]()}
+                description={t["common.search_empty_description"]()}
               />
             )}
 
