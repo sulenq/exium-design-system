@@ -12,7 +12,8 @@ import type {
   HNavModeProps,
 } from "@/design-system/components/navigation/h-navs/h-navs.type";
 import { NavButton } from "@/design-system/components/navigation/nav/nav.button";
-import { Menu } from "@/design-system/components/overlay/menu/menu";
+import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
+import { Modal } from "@/design-system/components/overlay/modal/modal";
 import { P } from "@/design-system/components/typography/p/p";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
@@ -25,14 +26,19 @@ export const HNavGroup = (props: HNavModeProps) => {
   // Stores
   const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
+  // Hooks
+  const modalKey = `h-nav-${node.key}`;
+  const disclosure = usePopDisclosure({ modalKey });
+
   return (
-    <Menu.Root
-      positioning={{
-        placement: "top-start",
-        gutter: 8,
-      }}
+    <Modal.Root
+      modalKey={disclosure.modalKey}
+      opened={disclosure.isOpen}
+      open={disclosure.open}
+      close={disclosure.close}
+      size={"xs"}
     >
-      <Menu.Trigger asChild>
+      <Modal.Trigger>
         <NavButton
           colorPalette={isHighlighted ? colorPalette : undefined}
           size={"sm"}
@@ -74,36 +80,34 @@ export const HNavGroup = (props: HNavModeProps) => {
             </P>
           </VStack>
         </NavButton>
-      </Menu.Trigger>
+      </Modal.Trigger>
 
-      <Menu.Content minW={"200px"}>
-        <Menu.ItemGroup>
-          <Menu.ItemGroupLabel
-            px={3}
-            py={1.5}
-            fontSize={"xs"}
-            fontWeight={"semibold"}
-            color={"fg.muted"}
-            textTransform={"uppercase"}
-            letterSpacing={"wider"}
-          >
-            {label}
-          </Menu.ItemGroupLabel>
+      <Modal.Content>
+        <Modal.Header>
+          <Modal.Title>{label}</Modal.Title>
+          <Modal.CloseButton />
+        </Modal.Header>
 
-          <VStack gap={1}>
+        <Modal.Body p={2}>
+          <VStack gap={1} w={"full"}>
             {node.children!.map((child) => (
-              <HNavMenuNode key={child.key} node={child} />
+              <HNavMenuNode
+                key={child.key}
+                node={child}
+                parentModalKey={disclosure.modalKey}
+                onLeafSelect={disclosure.close}
+              />
             ))}
           </VStack>
-        </Menu.ItemGroup>
-      </Menu.Content>
-    </Menu.Root>
+        </Modal.Body>
+      </Modal.Content>
+    </Modal.Root>
   );
 };
 
 const HNavMenuNode = (props: HNavMenuNodeProps) => {
   // Props
-  const { node } = props;
+  const { node, parentModalKey, onLeafSelect } = props;
 
   // Contexts
   const { navs, activeKey, activePathKeys, showChildrenNodeIcon, onNavClick } =
@@ -111,6 +115,10 @@ const HNavMenuNode = (props: HNavMenuNodeProps) => {
 
   // Stores
   const colorPalette = useThemeStore((s) => s.theme.colorPalette);
+
+  // Hooks
+  const childModalKey = `${parentModalKey}.${node.key}`;
+  const disclosure = usePopDisclosure({ modalKey: childModalKey });
 
   // Derived Values
   const nav = navs[node.key];
@@ -124,51 +132,83 @@ const HNavMenuNode = (props: HNavMenuNodeProps) => {
 
   if (hasChildren) {
     return (
-      <Menu.Root
-        positioning={{
-          placement: "right-start",
-          gutter: 8,
-        }}
+      <Modal.Root
+        modalKey={disclosure.modalKey}
+        opened={disclosure.isOpen}
+        open={disclosure.open}
+        close={disclosure.close}
+        size={"xs"}
       >
-        <Menu.TriggerItem
-          color={isHighlighted ? `${colorPalette}.fg` : undefined}
-          bg={isChildActive ? "bg.subtle" : ""}
-        >
-          {nav.icon && showChildrenNodeIcon && (
+        <Modal.Trigger>
+          <NavButton
+            variant={"ghost"}
+            w={"full"}
+            h={"44px"}
+            px={3}
+            color={isHighlighted ? `${colorPalette}.fg` : undefined}
+            bg={isChildActive ? "bg.subtle" : undefined}
+          >
+            {nav.icon && showChildrenNodeIcon && (
+              <AppIcon
+                icon={nav.icon}
+                weight={isHighlighted ? ACTIVE_ICON_WEIGHT : ICON_WEIGHT}
+                color={isHighlighted ? `${colorPalette}.fg` : "fg.muted"}
+              />
+            )}
+
+            <P
+              fontWeight={isHighlighted ? "semibold" : "medium"}
+              color={isHighlighted ? `${colorPalette}.fg` : undefined}
+              lineClamp={1}
+              noTooltip={true}
+            >
+              {childLabel}
+            </P>
+
             <AppIcon
-              icon={nav.icon}
-              weight={isHighlighted ? ACTIVE_ICON_WEIGHT : ICON_WEIGHT}
+              icon={ChevronRightIcon}
+              size={"sm"}
+              ml={"auto"}
               color={isHighlighted ? `${colorPalette}.fg` : "fg.muted"}
             />
-          )}
+          </NavButton>
+        </Modal.Trigger>
 
-          {childLabel}
+        <Modal.Content>
+          <Modal.Header>
+            <Modal.Title>{childLabel}</Modal.Title>
+            <Modal.CloseButton />
+          </Modal.Header>
 
-          <AppIcon
-            icon={ChevronRightIcon}
-            size={"sm"}
-            ml={"auto"}
-            color={isHighlighted ? `${colorPalette}.fg` : "fg.muted"}
-          />
-        </Menu.TriggerItem>
-
-        <Menu.Content minW={"180px"}>
-          <VStack gap={1}>
-            {node.children!.map((nestedChild) => (
-              <HNavMenuNode key={nestedChild.key} node={nestedChild} />
-            ))}
-          </VStack>
-        </Menu.Content>
-      </Menu.Root>
+          <Modal.Body p={2}>
+            <VStack gap={1} w={"full"}>
+              {node.children!.map((nestedChild) => (
+                <HNavMenuNode
+                  key={nestedChild.key}
+                  node={nestedChild}
+                  parentModalKey={disclosure.modalKey}
+                  onLeafSelect={onLeafSelect}
+                />
+              ))}
+            </VStack>
+          </Modal.Body>
+        </Modal.Content>
+      </Modal.Root>
     );
   }
 
   return (
-    <Menu.Item
-      value={node.key}
-      onClick={() => onNavClick?.(node.key)}
+    <NavButton
+      variant={"ghost"}
+      w={"full"}
+      h={"44px"}
+      px={3}
       color={isChildActive ? `${colorPalette}.fg` : undefined}
-      bg={isChildActive ? "bg.subtle" : ""}
+      bg={isChildActive ? "bg.subtle" : undefined}
+      onClick={() => {
+        onNavClick?.(node.key);
+        onLeafSelect();
+      }}
     >
       {nav.icon && showChildrenNodeIcon && (
         <AppIcon
@@ -178,7 +218,14 @@ const HNavMenuNode = (props: HNavMenuNodeProps) => {
         />
       )}
 
-      {childLabel}
-    </Menu.Item>
+      <P
+        fontWeight={isChildActive ? "semibold" : "medium"}
+        color={isChildActive ? `${colorPalette}.fg` : undefined}
+        lineClamp={1}
+        noTooltip={true}
+      >
+        {childLabel}
+      </P>
+    </NavButton>
   );
 };
