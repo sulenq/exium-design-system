@@ -19,21 +19,37 @@ export type VNavsProps<TNavKey extends string = string> = StackProps & {
   showChildrenNodeIcon?: boolean;
 };
 
-export type VNavNodeProps<TNavKey extends string> = {
-  node: NavNode<TNavKey>;
-  navs: Record<TNavKey, NavItem>;
-  activeKey?: TNavKey;
-  activePathKeys: Set<TNavKey>;
+export type VNavsContextValue = {
+  navs: Record<string, NavItem>;
+  activeKey?: string;
+  activePathKeys: Set<string>;
   expanded: boolean;
-  expandAll?: boolean;
-  hasPermission?: (permission?: string) => boolean;
-  onNavClick?: (key: TNavKey) => void;
-  depth?: number;
-  isLastChild?: boolean;
+  expandAll: boolean;
+  showChildrenNodeIcon: boolean;
+  onNavClick?: (key: string) => void;
   navNodeProps?:
     | NavButtonProps
-    | ((node: NavNode<TNavKey>, nav: NavItem) => NavButtonProps);
-  showChildrenNodeIcon?: boolean;
+    | ((node: NavNode<string>, nav: NavItem) => NavButtonProps);
+};
+
+export type VNavNodeProps = {
+  node: NavNode<string>;
+  depth?: number;
+};
+
+export type VNavModeProps = {
+  node: NavNode<string>;
+  nav: NavItem;
+  navTitle: string;
+  isActive: boolean;
+  isAncestorActive: boolean;
+  isSubNav: boolean;
+  depth: number;
+  resolvedNavNodeProps: NavButtonProps;
+};
+
+export type RailMenuNodeProps = {
+  node: NavNode<string>;
 };
 
 export type VNavIconProps = AppIconProps & {

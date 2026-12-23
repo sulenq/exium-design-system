@@ -9,5 +9,26 @@ export type HNavsProps<TNavKey extends string = string> = StackProps & {
   items?: NavNode<TNavKey>[];
   activeKey?: TNavKey | null;
   hasPermission?: (permission?: string) => boolean;
+  showChildrenNodeIcon?: boolean;
   onNavClick?: (key: TNavKey) => void;
+};
+
+export type HNavsContextValue = {
+  navs: Record<string, NavItem>;
+  activeKey?: string | null;
+  activePathKeys: Set<string>;
+  showChildrenNodeIcon: boolean;
+  onNavClick?: (key: string) => void;
+};
+
+export type HNavModeProps = {
+  node: NavNode<string>;
+  nav: NavItem;
+  label: string;
+  isActive: boolean;
+  isHighlighted: boolean;
+};
+
+export type HNavMenuNodeProps = {
+  node: NavNode<string>;
 };

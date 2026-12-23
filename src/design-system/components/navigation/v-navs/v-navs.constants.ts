@@ -1,0 +1,5 @@
+// src/design-system/components/navigation/v-navs/v-navs.constants.ts
+
+export const ICON_WEIGHT = "regular" as const;
+export const ACTIVE_ICON_WEIGHT = "fill" as const;
+
