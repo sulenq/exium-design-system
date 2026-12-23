@@ -222,8 +222,7 @@ const AppSidebarBody = () => {
         gap={1}
         overflowY={"auto"}
         w={"full"}
-        px={2}
-        py={3}
+        p={2}
         layerStyle={CONTAINER_LAYER_STYLE}
         bg={CONTAINER_BG}
         rounded={radii.container}
