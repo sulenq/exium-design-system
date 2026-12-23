@@ -164,13 +164,24 @@ const AppSidebarHeader = () => {
           </Center>
         </NavLink>
 
-        <Center w={"full"} p={2} bg={"bg.body"} rounded={radii.container}>
+        <Center
+          w={"full"}
+          p={2}
+          //  bg={"bg.body"}
+          rounded={radii.container}
+        >
           <FocusSearchTrigger
             modalKey={"appNavsSearch"}
             queryKey={"app_navs_search"}
             searchIndex={searchIndex}
           >
-            <NavButton w={"full"}>
+            <NavButton
+              w={"full"}
+              tooltipProps={{
+                positioning: { placement: "right" },
+                openDelay: 0,
+              }}
+            >
               <AppIcon icon={MagnifyingGlassIcon} />
 
               {t["action.search"]()}
@@ -200,7 +211,11 @@ const AppSidebarBody = () => {
   const activeKey = getNavKeyFromPathname(navs, currentPathname);
 
   return (
-    <Sidebar.Body p={2} bg={"bg.body"} rounded={radii.container}>
+    <Sidebar.Body
+      p={2}
+      // bg={"bg.body"}
+      rounded={radii.container}
+    >
       <VNavs
         groups={navGroups}
         navs={navs}
