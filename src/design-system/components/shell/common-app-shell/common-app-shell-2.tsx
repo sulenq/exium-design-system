@@ -357,7 +357,7 @@ const MobileBottomNav = () => {
               });
             }
           }}
-          px={2}
+          pl={2}
         />
       </Box>
 
@@ -368,7 +368,7 @@ const MobileBottomNav = () => {
           size={"sm"}
           h={"auto"}
           p={2}
-          mr={3}
+          mx={2}
           flexShrink={0}
         >
           <VStack align={"center"} justify={"center"} gap={1} minW={"50px"}>

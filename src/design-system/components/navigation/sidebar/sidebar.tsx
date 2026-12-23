@@ -93,7 +93,7 @@ export const SidebarRoot = (props: SidebarRootProps) => {
         flexShrink={0}
         pos={"relative"}
         zIndex={10}
-        w={`${currentWidth}px`}
+        w={restProps.w ?? `${currentWidth}px`}
         h={"full"}
         transition={"width 200ms ease"}
       >

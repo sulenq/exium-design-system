@@ -3,7 +3,10 @@
 import { Button } from "@/design-system/components/button/button/button";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Box } from "@/design-system/components/layout/box/box";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import type {
   SnackbarContainerProps,
   SnackbarItem,
@@ -25,7 +28,12 @@ const MAX_INLINE_ITEMS = 5;
  */
 export const SnackbarContainer = (props: SnackbarContainerProps) => {
   // Props
-  const { safeArea = true, hideOnKeyboard = true, children, ...restProps } = props;
+  const {
+    safeArea = true,
+    hideOnKeyboard = true,
+    children,
+    ...restProps
+  } = props;
 
   // Hooks
   const isKeyboardOpen = useVirtualKeyboardOpen();
@@ -58,7 +66,9 @@ export const Snackbar = (props: SnackbarProps) => {
 
   // Derived Values
   const hasOverflow = items.length > MAX_INLINE_ITEMS;
-  const inlineItems = hasOverflow ? items.slice(0, MAX_INLINE_ITEMS - 1) : items;
+  const inlineItems = hasOverflow
+    ? items.slice(0, MAX_INLINE_ITEMS - 1)
+    : items;
   const overflowItems = hasOverflow ? items.slice(MAX_INLINE_ITEMS - 1) : [];
   const isOverflowActive = overflowItems.some((item) => item.key === activeKey);
 

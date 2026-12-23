@@ -25,123 +25,6 @@ import { P } from "@/design-system/components/typography/p/p";
 import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-docs-spec.type";
 import { BellIcon } from "@phosphor-icons/react";
 
-const ContextPanelDemo = (props: Record<string, unknown>) => {
-  // Props
-  const mode = (props.mode as ContextPanelMode) || "push";
-  const maxW = (props.maxW as string) || "360px";
-  const closeOnEsc =
-    props.closeOnEsc === undefined ? true : Boolean(props.closeOnEsc);
-
-  const firstContent = (
-    <>
-      <ContextPanel.Header>
-        <Heading size={"sm"}>{"Panel A"}</Heading>
-      </ContextPanel.Header>
-
-      <ContextPanel.Body>
-        <P>
-          Lorem ipsum dolor sit amet consectetur adipisicing elit. Reprehenderit
-          quam expedita excepturi commodi, quod esse itaque repellendus quisquam
-          quo ex, autem modi illum fugiat perferendis, eum id. Adipisci, non
-          asperiores.
-        </P>
-      </ContextPanel.Body>
-
-      <ContextPanel.Footer>
-        <Button w={"full"} primary={true}>
-          {"Aksi Utama"}
-        </Button>
-      </ContextPanel.Footer>
-    </>
-  );
-
-  const secondContent = (
-    <>
-      <ContextPanel.Header>
-        <Heading size={"sm"}>{"Panel B"}</Heading>
-      </ContextPanel.Header>
-
-      <ContextPanel.Body gap={4}>
-        <P>
-          Lorem ipsum dolor sit amet consectetur adipisicing elit. Reprehenderit
-          quam expedita excepturi commodi, quod esse itaque repellendus quisquam
-          quo ex, autem modi illum fugiat perferendis, eum id. Adipisci, non
-          asperiores.
-        </P>
-
-        <VStack gap={2}>
-          {Array.from({ length: 5 }).map((_, index) => (
-            <ImageViewer
-              modalKey={`docs-image-viewer-${index}`}
-              src={`https://picsum.photos/seed/exium-viewer-${index}/1200/800`}
-              alt={"Contoh Gambar"}
-              key={index}
-            >
-              <Image
-                objectFit={"cover"}
-                src={`https://picsum.photos/seed/exium-viewer-${index}/400/260`}
-                alt={"Contoh Gambar"}
-              />
-            </ImageViewer>
-          ))}
-        </VStack>
-      </ContextPanel.Body>
-    </>
-  );
-
-  return (
-    <HStack
-      pos={"relative"}
-      w={"full"}
-      h={"420px"}
-      border={"1px solid"}
-      borderColor={"border.subtle"}
-      rounded={"md"}
-      overflow={"hidden"}
-      bg={"bg.subtle"}
-    >
-      <ContextPanel.Root mode={mode} maxW={maxW} closeOnEsc={closeOnEsc}>
-        <VStack flex={1} minW={0} overflowY={"auto"}>
-          <VScrollContainer>
-            <VStack gap={1} overflowY={"auto"} minH={"600px"} p={4}>
-              <Heading size={"sm"}>{"Area Utama Shell"}</Heading>
-
-              <P fontSize={"sm"} color={"fg.muted"}>
-                {
-                  "Pada mode push, konten utama bergeser dan tetap bisa diklik tanpa scrim."
-                }
-              </P>
-
-              <P my={4}>
-                Lorem ipsum dolor sit amet, consectetur adipisicing elit.
-                Nostrum facilis tempora sequi architecto. Eum, cumque maxime
-                distinctio nesciunt sapiente, aspernatur incidunt atque
-                doloribus repudiandae illo, ipsam voluptates similique voluptas
-                optio? Lorem ipsum dolor sit amet consectetur adipisicing elit.
-                Nostrum, numquam atque. Assumenda perferendis vitae nisi dolorum
-                magnam neque! Soluta corrupti nemo vel dignissimos blanditiis
-                eum distinctio repudiandae amet voluptate velit.
-              </P>
-
-              <HStack gap={2}>
-                <ContextPanel.Trigger content={firstContent}>
-                  <Button variant={"outline"}>{"Buka Detail A"}</Button>
-                </ContextPanel.Trigger>
-
-                <ContextPanel.Trigger content={secondContent}>
-                  <Button variant={"outline"}>{"Buka Detail B"}</Button>
-                </ContextPanel.Trigger>
-              </HStack>
-            </VStack>
-          </VScrollContainer>
-        </VStack>
-
-        <ContextPanel.Content aria-label={"Demo context panel"} />
-      </ContextPanel.Root>
-    </HStack>
-  );
-};
-
 export const SHELL_DOCS: Record<string, ComponentDocSpec> = {
   common_app_shell: {
     key: "common_app_shell",
@@ -211,7 +94,7 @@ export const SHELL_DOCS: Record<string, ComponentDocSpec> = {
         overflow={"hidden"}
       >
         <CommonAppShell2 h={"full"} minH={0}>
-          Konten utama disini
+          <CommonShellAppContentDemo />
         </CommonAppShell2>
       </Box>
     ),
@@ -410,4 +293,125 @@ export const SHELL_DOCS: Record<string, ComponentDocSpec> = {
       </Box>
     ),
   },
+};
+
+const ContextPanelDemo = (props: Record<string, unknown>) => {
+  // Props
+  const mode = (props.mode as ContextPanelMode) || "push";
+  const maxW = (props.maxW as string) || "360px";
+  const closeOnEsc =
+    props.closeOnEsc === undefined ? true : Boolean(props.closeOnEsc);
+
+  const firstContent = (
+    <>
+      <ContextPanel.Header>
+        <Heading size={"sm"}>{"Panel A"}</Heading>
+      </ContextPanel.Header>
+
+      <ContextPanel.Body>
+        <P>
+          Lorem ipsum dolor sit amet consectetur adipisicing elit. Reprehenderit
+          quam expedita excepturi commodi, quod esse itaque repellendus quisquam
+          quo ex, autem modi illum fugiat perferendis, eum id. Adipisci, non
+          asperiores.
+        </P>
+      </ContextPanel.Body>
+
+      <ContextPanel.Footer>
+        <Button w={"full"} primary={true}>
+          {"Aksi Utama"}
+        </Button>
+      </ContextPanel.Footer>
+    </>
+  );
+
+  const secondContent = (
+    <>
+      <ContextPanel.Header>
+        <Heading size={"sm"}>{"Panel B"}</Heading>
+      </ContextPanel.Header>
+
+      <ContextPanel.Body gap={4}>
+        <P>
+          Lorem ipsum dolor sit amet consectetur adipisicing elit. Reprehenderit
+          quam expedita excepturi commodi, quod esse itaque repellendus quisquam
+          quo ex, autem modi illum fugiat perferendis, eum id. Adipisci, non
+          asperiores.
+        </P>
+
+        <VStack gap={2}>
+          {Array.from({ length: 5 }).map((_, index) => (
+            <ImageViewer
+              modalKey={`docs-image-viewer-${index}`}
+              src={`https://picsum.photos/seed/exium-viewer-${index}/1200/800`}
+              alt={"Contoh Gambar"}
+              key={index}
+            >
+              <Image
+                objectFit={"cover"}
+                src={`https://picsum.photos/seed/exium-viewer-${index}/400/260`}
+                alt={"Contoh Gambar"}
+              />
+            </ImageViewer>
+          ))}
+        </VStack>
+      </ContextPanel.Body>
+    </>
+  );
+
+  return (
+    <HStack
+      pos={"relative"}
+      w={"full"}
+      h={"420px"}
+      border={"1px solid"}
+      borderColor={"border.subtle"}
+      rounded={"md"}
+      overflow={"hidden"}
+      bg={"bg.subtle"}
+    >
+      <ContextPanel.Root mode={mode} maxW={maxW} closeOnEsc={closeOnEsc}>
+        <VStack flex={1} minW={0} overflowY={"auto"}>
+          <VScrollContainer>
+            <VStack gap={1} overflowY={"auto"} minH={"600px"} p={4}>
+              <Heading size={"sm"}>{"Area Utama Shell"}</Heading>
+
+              <P fontSize={"sm"} color={"fg.muted"}>
+                {
+                  "Pada mode push, konten utama bergeser dan tetap bisa diklik tanpa scrim."
+                }
+              </P>
+
+              <P my={4}>
+                Lorem ipsum dolor sit amet, consectetur adipisicing elit.
+                Nostrum facilis tempora sequi architecto. Eum, cumque maxime
+                distinctio nesciunt sapiente, aspernatur incidunt atque
+                doloribus repudiandae illo, ipsam voluptates similique voluptas
+                optio? Lorem ipsum dolor sit amet consectetur adipisicing elit.
+                Nostrum, numquam atque. Assumenda perferendis vitae nisi dolorum
+                magnam neque! Soluta corrupti nemo vel dignissimos blanditiis
+                eum distinctio repudiandae amet voluptate velit.
+              </P>
+
+              <HStack gap={2}>
+                <ContextPanel.Trigger content={firstContent}>
+                  <Button variant={"outline"}>{"Buka Detail A"}</Button>
+                </ContextPanel.Trigger>
+
+                <ContextPanel.Trigger content={secondContent}>
+                  <Button variant={"outline"}>{"Buka Detail B"}</Button>
+                </ContextPanel.Trigger>
+              </HStack>
+            </VStack>
+          </VScrollContainer>
+        </VStack>
+
+        <ContextPanel.Content aria-label={"Demo context panel"} />
+      </ContextPanel.Root>
+    </HStack>
+  );
+};
+
+const CommonShellAppContentDemo = () => {
+  return <VStack>tes</VStack>;
 };
