@@ -311,8 +311,6 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
     );
   }
 
-  console.log(!isSubNav || showChildrenNodeIcon);
-
   // Expanded no children
   if (!hasChildren) {
     return (
