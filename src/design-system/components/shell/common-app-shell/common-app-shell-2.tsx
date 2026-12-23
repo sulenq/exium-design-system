@@ -30,10 +30,7 @@ import {
 import type { SearchIndex } from "@/design-system/types/search.type";
 import { UserProfilePopoverTrigger } from "@/features/auth/components/ui/user-profile-popover";
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
-import {
-  APP_NAV_GROUPS_LIST,
-  APP_OTHER_NAV_GROUPS_LIST,
-} from "@/shared/constants/app.nav-groups";
+import { APP_NAV_GROUPS_LIST } from "@/shared/constants/app.nav-groups";
 import { APP_NAVS_SSOT } from "@/shared/constants/app.navs";
 import { t } from "@/shared/libs/i18n";
 import type { AppNavKey } from "@/shared/types/app-navs.type";
@@ -275,14 +272,10 @@ const MobileBottomNav = () => {
   // Derived Values
   const navs = APP_NAVS_SSOT as unknown as Record<AppNavKey, NavItem>;
   const mainGroups = APP_NAV_GROUPS_LIST as unknown as NavGroup<AppNavKey>[];
-  const otherGroups =
-    APP_OTHER_NAV_GROUPS_LIST as unknown as NavGroup<AppNavKey>[];
 
   const allNavNodes = useMemo<NavNode<AppNavKey>[]>(() => {
-    const mainNodes = mainGroups.flatMap((g) => g.items);
-    const otherNodes = otherGroups.flatMap((g) => g.items);
-    return [...mainNodes, ...otherNodes];
-  }, [mainGroups, otherGroups]);
+    return mainGroups.flatMap((g) => g.items);
+  }, [mainGroups]);
 
   const activeKey = getNavKeyFromPathname(navs, pathname);
 

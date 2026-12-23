@@ -42,10 +42,7 @@ import { useSplitterStore } from "@/design-system/stores/splitter-store";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 import { UserProfilePopoverTrigger } from "@/features/auth/components/ui/user-profile-popover";
-import {
-  APP_NAV_GROUPS_LIST,
-  APP_OTHER_NAV_GROUPS_LIST,
-} from "@/shared/constants/app.nav-groups";
+import { APP_NAV_GROUPS_LIST } from "@/shared/constants/app.nav-groups";
 import { APP_NAVS_SSOT } from "@/shared/constants/app.navs";
 import { t } from "@/shared/libs/i18n";
 import type { AppNavKey } from "@/shared/types/app-navs.type";
@@ -238,13 +235,12 @@ const SidebarFooter = () => {
   const userData = getUserSession();
   const displayName = userData?.name ?? "";
   const navs = APP_NAVS_SSOT as unknown as Record<AppNavKey, NavItem>;
-  const otherNavGroups: NavGroup<AppNavKey>[] = APP_OTHER_NAV_GROUPS_LIST;
   const activeKey = getNavKeyFromPathname(navs, pathname);
 
   return (
     <Sidebar.Footer>
       <VNavs
-        groups={otherNavGroups}
+        groups={[]}
         navs={navs}
         activeKey={activeKey}
         expanded={expanded}
@@ -558,14 +554,10 @@ const MobileBottomNav = () => {
   // Derived Values
   const navs = APP_NAVS_SSOT as unknown as Record<AppNavKey, NavItem>;
   const mainGroups = APP_NAV_GROUPS_LIST as unknown as NavGroup<AppNavKey>[];
-  const otherGroups =
-    APP_OTHER_NAV_GROUPS_LIST as unknown as NavGroup<AppNavKey>[];
 
   const allNavNodes = useMemo<NavNode<AppNavKey>[]>(() => {
-    const mainNodes = mainGroups.flatMap((g) => g.items);
-    const otherNodes = otherGroups.flatMap((g) => g.items);
-    return [...mainNodes, ...otherNodes];
-  }, [mainGroups, otherGroups]);
+    return mainGroups.flatMap((g) => g.items);
+  }, [mainGroups]);
 
   const activeKey = getNavKeyFromPathname(navs, pathname);
 
