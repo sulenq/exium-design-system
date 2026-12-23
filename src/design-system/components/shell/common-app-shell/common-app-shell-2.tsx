@@ -33,15 +33,10 @@ import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 import {
   APP_NAV_GROUPS_LIST,
   APP_OTHER_NAV_GROUPS_LIST,
-  INTERNAL_APP_NAV_GROUPS_LIST,
-  INTERNAL_APP_OTHER_NAV_GROUPS_LIST,
 } from "@/shared/constants/app.nav-groups";
-import {
-  APP_NAVS_SSOT,
-  INTERNAL_APP_NAVS_SSOT,
-} from "@/shared/constants/app.navs";
+import { APP_NAVS_SSOT } from "@/shared/constants/app.navs";
 import { t } from "@/shared/libs/i18n";
-import type { AdminAppNavKey, AppNavKey } from "@/shared/types/app-navs.type";
+import type { AppNavKey } from "@/shared/types/app-navs.type";
 import type { NavGroup, NavItem, NavNode } from "@/shared/types/nav.type";
 import { recordRecentNav } from "@/shared/utils/navigation/recent-nav.utils";
 import { getUserSession } from "@/shared/utils/user/user-session.utils";
@@ -68,15 +63,7 @@ export const CommonAppShell2 = (props: CommonAppShellProps) => {
 
   // Effects — record recent nav
   useEffect(() => {
-    const userData = getUserSession();
-    const role = pathname.startsWith("/internal")
-      ? "internal"
-      : pathname.startsWith("/mitra")
-        ? "mitra"
-        : (userData?.role ?? "mitra");
-    const navs = (
-      role === "internal" ? INTERNAL_APP_NAVS_SSOT : APP_NAVS_SSOT
-    ) as Record<string, NavItem>;
+    const navs = APP_NAVS_SSOT as Record<string, NavItem>;
     const navKey = getNavKeyFromPathname(navs, pathname);
     const navItem = navKey ? navs[navKey] : undefined;
     if (navItem?.pathname && navItem?.titleKey) {
@@ -206,10 +193,7 @@ const AppSidebarBody = () => {
   const navigate = useNavigate();
 
   // Derived Values
-  const navs = APP_NAVS_SSOT as unknown as Record<
-    AdminAppNavKey | AppNavKey,
-    NavItem
-  >;
+  const navs = APP_NAVS_SSOT as unknown as Record<AppNavKey, NavItem>;
   const navGroups = APP_NAV_GROUPS_LIST;
   const activeKey = getNavKeyFromPathname(navs, currentPathname);
 
@@ -291,25 +275,12 @@ const MobileBottomNav = () => {
   const navigate = useNavigate();
 
   // Derived Values
-  const userData = getUserSession();
-  const role = pathname.startsWith("/internal")
-    ? "internal"
-    : pathname.startsWith("/mitra")
-      ? "mitra"
-      : (userData?.role ?? "mitra");
-  const navs = (role === "internal"
-    ? INTERNAL_APP_NAVS_SSOT
-    : APP_NAVS_SSOT) as unknown as Record<AdminAppNavKey | AppNavKey, NavItem>;
-  const mainGroups = (role === "internal"
-    ? INTERNAL_APP_NAV_GROUPS_LIST
-    : APP_NAV_GROUPS_LIST) as unknown as NavGroup<AdminAppNavKey | AppNavKey>[];
-  const otherGroups = (role === "internal"
-    ? INTERNAL_APP_OTHER_NAV_GROUPS_LIST
-    : APP_OTHER_NAV_GROUPS_LIST) as unknown as NavGroup<
-    AdminAppNavKey | AppNavKey
-  >[];
+  const navs = APP_NAVS_SSOT as unknown as Record<AppNavKey, NavItem>;
+  const mainGroups = APP_NAV_GROUPS_LIST as unknown as NavGroup<AppNavKey>[];
+  const otherGroups =
+    APP_OTHER_NAV_GROUPS_LIST as unknown as NavGroup<AppNavKey>[];
 
-  const allNavNodes = useMemo<NavNode<AdminAppNavKey | AppNavKey>[]>(() => {
+  const allNavNodes = useMemo<NavNode<AppNavKey>[]>(() => {
     const mainNodes = mainGroups.flatMap((g) => g.items);
     const otherNodes = otherGroups.flatMap((g) => g.items);
     return [...mainNodes, ...otherNodes];
@@ -320,7 +291,7 @@ const MobileBottomNav = () => {
   return (
     <SnackbarContainer pointerEvents={"auto"}>
       <Box flex={1} minW={0} overflow={"hidden"}>
-        <HNavs<AdminAppNavKey | AppNavKey>
+        <HNavs<AppNavKey>
           navs={navs}
           items={allNavNodes}
           activeKey={activeKey}

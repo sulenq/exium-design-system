@@ -17,8 +17,6 @@ import {
   ReceiptIcon,
   ShieldCheckIcon,
   ShoppingCartIcon,
-  SparkleIcon,
-  StackIcon,
   StorefrontIcon,
   TableIcon,
   UserGearIcon,
@@ -174,21 +172,4 @@ export const APP_NAVS_SSOT = {
   },
 } as const satisfies Record<string, NavItem>;
 
-// Admin / Internal Navigation
-export const INTERNAL_APP_NAVS_SSOT = {
-  docs: {
-    icon: BookOpenIcon,
-    title: "Documentation",
-    pathname: ".",
-  },
-  components: {
-    icon: StackIcon,
-    title: "Components",
-    pathname: ".",
-  },
-  demo: {
-    icon: SparkleIcon,
-    title: "Demo Showcase",
-    pathname: ".",
-  },
-} as const satisfies Record<string, NavItem>;
+// Admin / Internal Navigation removed — use APP_NAVS_SSOT directly
