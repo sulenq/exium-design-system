@@ -45,7 +45,6 @@ import type { NavGroup } from "@/shared/types/nav.type";
 
 export const APP_NAV_GROUPS_LIST: NavGroup<AppNavKey>[] = [
   {
-    title: "Main",
     items: [
       {
         key: "dashboard",
@@ -87,4 +86,3 @@ export const APP_NAV_GROUPS_LIST: NavGroup<AppNavKey>[] = [
     ],
   },
 ];
-
