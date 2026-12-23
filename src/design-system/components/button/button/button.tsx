@@ -22,7 +22,7 @@ import {
   IconButton as ChakraIconButton,
   Span,
 } from "@chakra-ui/react";
-import { Children, forwardRef, useMemo, useRef, useState } from "react";
+import { Children, forwardRef, useId, useMemo, useRef, useState } from "react";
 
 const DISABLED_TOOLTIP_GROUP_CSS = {
   ".chakra-group > & > button[data-first]": {
@@ -59,6 +59,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       minW = 0,
       maxW = "full",
       tooltip,
+      tooltipProps,
       onPointerDown,
       onPointerUp,
       onPointerCancel,
@@ -72,6 +73,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const textSpanRef = useRef<HTMLSpanElement>(null);
 
     // Hooks
+    const autoTriggerId = useId();
+    const resolvedTriggerId = restProps.id ?? autoTriggerId;
     const {
       ref: bounceRef,
       isHolding,
@@ -227,6 +230,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           onPointerCancel?.(e);
         }}
         {...restProps}
+        id={resolvedTriggerId}
       >
         {formattedChildren}
       </ChakraButton>
@@ -237,7 +241,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
     if (resolvedTooltip) {
       return (
-        <Tooltip content={resolvedTooltip} w={maxW}>
+        <Tooltip
+          ids={{ trigger: resolvedTriggerId }}
+          content={resolvedTooltip}
+          w={maxW}
+          {...tooltipProps}
+        >
           {restProps.disabled ? (
             <Span
               display={"inline-block"}
@@ -269,6 +278,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
       bouncy = false,
       colorPalette,
       tooltip,
+      tooltipProps,
       onPointerDown,
       onPointerUp,
       onPointerCancel,
@@ -276,6 +286,8 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
     } = props;
 
     // Hooks
+    const autoIconTriggerId = useId();
+    const iconTriggerId = restProps.id ?? autoIconTriggerId;
     const {
       ref: bounceRef,
       isHolding,
@@ -343,12 +355,17 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
           onPointerCancel?.(e);
         }}
         {...restProps}
+        id={iconTriggerId}
       />
     );
 
     if (tooltip) {
       return (
-        <Tooltip content={tooltip}>
+        <Tooltip
+          ids={{ trigger: iconTriggerId }}
+          content={tooltip}
+          {...tooltipProps}
+        >
           {restProps.disabled ? (
             <Span
               display={"inline-block"}

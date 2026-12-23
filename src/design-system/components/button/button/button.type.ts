@@ -1,5 +1,6 @@
 // src/design-system/components/button/button/button.type.ts
 
+import type { TooltipProps } from "@/design-system/components/overlay/tooltip/tooltip.type";
 import type {
   ButtonProps as ChakraButtonProps,
   IconButtonProps as ChakraIconButtonProps,
@@ -19,6 +20,7 @@ export type ButtonProps = Omit<ChakraButtonProps, "variant"> & {
   clicky?: boolean;
   bouncy?: boolean;
   tooltip?: ReactNode;
+  tooltipProps?: Omit<TooltipProps, "children" | "content">;
 };
 
 export type IconButtonProps = ChakraIconButtonProps &
