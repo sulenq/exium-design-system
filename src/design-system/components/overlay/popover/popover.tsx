@@ -78,7 +78,7 @@ const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
             shadow={"sm"}
             _open={{
               animation: "scale-up",
-              animationDuration: "slow",
+              animationDuration: "moderate",
             }}
             _closed={{
               animation: "scale-down",
