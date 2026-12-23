@@ -50,6 +50,7 @@ import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
 
 const SIDEBAR_KEY = "common-app2";
+const CONTAINER_BG = "an0";
 
 export const CommonAppShell2 = (props: CommonAppShellProps) => {
   // Props
@@ -164,7 +165,7 @@ const AppSidebarHeader = () => {
           </Center>
         </NavLink>
 
-        <Center w={"full"} p={2} bg={"bg.body"} rounded={radii.container}>
+        <Center w={"full"} p={2} bg={CONTAINER_BG} rounded={radii.container}>
           <FocusSearchTrigger
             modalKey={"appNavsSearch"}
             queryKey={"app_navs_search"}
@@ -206,7 +207,7 @@ const AppSidebarBody = () => {
   const activeKey = getNavKeyFromPathname(navs, currentPathname);
 
   return (
-    <Sidebar.Body px={2} py={3} bg={"bg.body"} rounded={radii.container}>
+    <Sidebar.Body px={2} py={3} bg={CONTAINER_BG} rounded={radii.container}>
       <VNavs
         groups={navGroups}
         navs={navs}
@@ -253,7 +254,7 @@ const AppSidebarFooter = () => {
   const activeKey = getNavKeyFromPathname(navs, pathname);
 
   return (
-    <Sidebar.Footer p={2} bg={"bg.body"} rounded={radii.container}>
+    <Sidebar.Footer p={2} bg={CONTAINER_BG} rounded={radii.container}>
       <VNavs
         groups={otherNavGroups}
         navs={navs}
