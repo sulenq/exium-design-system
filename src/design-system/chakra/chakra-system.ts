@@ -216,7 +216,7 @@ export const chakraConfig = defineConfig({
       colors: {
         canvasLight: {
           value:
-            "color-mix(in oklch, #e8e8e8, var(--theme-primary-hex, #808080) 1.5%)",
+            "color-mix(in oklch, #ededed, var(--theme-primary-hex, #808080) 1.5%)",
         },
         canvasDark: {
           value:
