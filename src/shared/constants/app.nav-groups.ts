@@ -88,4 +88,3 @@ export const APP_NAV_GROUPS_LIST: NavGroup<AppNavKey>[] = [
   },
 ];
 
-export const APP_OTHER_NAV_GROUPS_LIST: NavGroup<AppNavKey>[] = [];
