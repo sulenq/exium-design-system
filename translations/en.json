@@ -2,7 +2,8 @@
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "app": {
     "navs": {
-      "profile": "Profile"
+      "profile": "Profile",
+      "settings": "Settings"
     }
   },
   "common": {
