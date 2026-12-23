@@ -96,6 +96,26 @@ const MenuItem = (props: MenuItemProps) => {
   );
 };
 
+const MenuTriggerItem = (props: ChakraMenu.TriggerItemProps) => {
+  // Stores
+  const radii = useThemeStore((s) => s.theme.radii);
+
+  return (
+    <ChakraMenu.TriggerItem
+      h={"40px"}
+      rounded={radii.component}
+      fontSize={"md"}
+      cursor={"pointer"}
+      userSelect={"none"}
+      transition={"200ms"}
+      _hover={{
+        bg: "bg.subtle",
+      }}
+      {...props}
+    />
+  );
+};
+
 const MenuItemGroup = (props: ChakraMenu.ItemGroupProps) => {
   return <ChakraMenu.ItemGroup {...props} />;
 };
@@ -107,6 +127,7 @@ const MenuItemGroupLabel = (props: ChakraMenu.ItemGroupLabelProps) => {
 export const Menu = {
   Root: MenuRoot,
   Trigger: MenuTrigger,
+  TriggerItem: MenuTriggerItem,
   ContextTrigger: MenuContextTrigger,
   Content: MenuContent,
   Item: MenuItem,

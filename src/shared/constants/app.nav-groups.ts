@@ -48,7 +48,19 @@ export const APP_NAV_GROUPS_LIST: NavGroup<AppNavKey>[] = [
     items: [
       {
         key: "dashboard",
-        children: [{ key: "dashboard_business" }, { key: "dashboard_outlet" }],
+        children: [
+          {
+            key: "dashboard_business",
+            children: [
+              { key: "order_create" },
+              { key: "tables_bill" },
+              { key: "kitchen" },
+              { key: "order_history" },
+              { key: "shift" },
+            ],
+          },
+          { key: "dashboard_outlet" },
+        ],
       },
       {
         key: "operational",
