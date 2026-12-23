@@ -16,6 +16,7 @@ export type VNavsProps<TNavKey extends string = string> = StackProps & {
   navNodeProps?:
     | NavButtonProps
     | ((node: NavNode<TNavKey>, nav: NavItem) => NavButtonProps);
+  showChildrenNodeIcon?: boolean;
 };
 
 export type VNavNodeProps<TNavKey extends string> = {
@@ -32,6 +33,7 @@ export type VNavNodeProps<TNavKey extends string> = {
   navNodeProps?:
     | NavButtonProps
     | ((node: NavNode<TNavKey>, nav: NavItem) => NavButtonProps);
+  showChildrenNodeIcon?: boolean;
 };
 
 export type VNavIconProps = AppIconProps & {

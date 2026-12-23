@@ -4,6 +4,7 @@ import type { NavItem } from "@/shared/types/nav.type";
 import {
   BookOpenIcon,
   ChartBarIcon,
+  ChartDonutIcon,
   ChartLineIcon,
   ClockIcon,
   CookingPotIcon,
@@ -25,6 +26,12 @@ import {
 
 export const APP_NAVS_SSOT = {
   // Dashboard
+  dashboard: {
+    icon: ChartDonutIcon,
+    title: "Dashboard",
+    pathname: "",
+    permission: "dashboard.view",
+  },
   dashboard_business: {
     icon: ChartLineIcon,
     title: "Bisnis",
@@ -37,7 +44,7 @@ export const APP_NAVS_SSOT = {
     pathname: "",
     permission: "outletDashboard.view",
   },
-  dashboard_shift: {
+  staff_shift: {
     icon: ClockIcon,
     title: "Shift",
     pathname: "",
