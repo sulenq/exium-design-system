@@ -94,7 +94,7 @@ export const CommonAppShell2 = (props: CommonAppShellProps) => {
     >
       {!isSmallViewport && <CommonAppSidebar />}
 
-      <Box as={"main"} flex={1} minW={0} overflowY={"auto"} px={2}>
+      <Box as={"main"} flex={1} minW={0} overflowY={"auto"} px={4}>
         {content}
       </Box>
 
@@ -113,11 +113,10 @@ const CommonAppSidebar = () => {
       sidebarKey={SIDEBAR_KEY}
       expandable
       showExpandToggleButton={false}
-      collapsedWidth={56 + 8}
+      collapsedWidth={56 + 32}
       borderRight={"none"}
       gap={2}
-      p={2}
-      pr={0}
+      p={4}
     >
       <AppSidebarHeader />
 
@@ -313,9 +312,7 @@ const AppSidebarFooter = () => {
             w={isExpanded ? "full" : undefined}
             h={"40px"}
             tooltip={
-              !isExpanded
-                ? displayName || t["app.navs.profile"]()
-                : undefined
+              !isExpanded ? displayName || t["app.navs.profile"]() : undefined
             }
             tooltipProps={{
               positioning: { placement: "right" },

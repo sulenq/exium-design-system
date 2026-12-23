@@ -90,7 +90,7 @@ export const SHELL_DOCS: Record<string, ComponentDocSpec> = {
         pos={"relative"}
         transform={"translateZ(0)"}
         w={"full"}
-        h={"520px"}
+        h={"720px"}
         overflow={"hidden"}
       >
         <CommonAppShell2 h={"full"} minH={0}>
@@ -413,5 +413,11 @@ const ContextPanelDemo = (props: Record<string, unknown>) => {
 };
 
 const CommonShellAppContentDemo = () => {
-  return <VStack>tes</VStack>;
+  return (
+    <VStack py={4}>
+      <HStack align={"center"} h={"headerH"}>
+        <Heading fontSize={"5xl"}>Order</Heading>
+      </HStack>
+    </VStack>
+  );
 };
