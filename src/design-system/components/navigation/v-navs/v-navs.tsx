@@ -196,6 +196,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
           variant={"ghost"}
           justifyContent={"center"}
           w={"40px"}
+          lineClamp={0}
           bg={isActive ? "bg.subtle" : undefined}
           color={isActive ? `${colorPalette}.fg` : undefined}
           _hover={{
@@ -239,6 +240,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
               variant={"ghost"}
               justifyContent={"center"}
               w={"40px"}
+              lineClamp={0}
               color={
                 isActive || isAncestorActive ? `${colorPalette}.fg` : undefined
               }
@@ -324,6 +326,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
             variant={"ghost"}
             w={"full"}
             h={"40px"}
+            lineClamp={0}
             bg={isActive ? "bg.subtle" : "transparent"}
             rounded={isSmallViewport ? 0 : radii.component}
             color={isActive ? `${colorPalette}.fg` : undefined}
@@ -380,6 +383,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
             variant={"ghost"}
             w={"full"}
             h={"40px"}
+            lineClamp={0}
             rounded={isSmallViewport ? 0 : radii.component}
             bg={"transparent"}
             color={
