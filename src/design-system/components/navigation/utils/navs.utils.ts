@@ -13,7 +13,7 @@ export function filterNavNodesByPermission<TNavKey extends string>(
   for (const node of nodes) {
     const nav = navs[node.key];
     if (!nav) continue;
-    if (!hasPermission(nav.permission)) continue;
+    if (nav.permission && !hasPermission(nav.permission)) continue;
 
     if (node.children && node.children.length > 0) {
       const filteredChildren = filterNavNodesByPermission(
