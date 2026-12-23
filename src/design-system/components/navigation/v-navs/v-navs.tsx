@@ -26,8 +26,12 @@ import { P } from "@/design-system/components/typography/p/p";
 import { useIsSmallViewport } from "@/design-system/hooks/use-is-small-viewport";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
-import { CaretDownIcon as ChevronDownIcon } from "@phosphor-icons/react";
+import {
+  CaretDownIcon as ChevronDownIcon,
+  CaretRightIcon as ChevronRightIcon,
+} from "@phosphor-icons/react";
 import { Center } from "@/design-system/components/layout/center/center";
+import type { NavItem, NavNode } from "@/shared/types/nav.type";
 
 export const VNavs = <TNavKey extends string>(props: VNavsProps<TNavKey>) => {
   // Props
@@ -277,33 +281,17 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
             </Menu.ItemGroupLabel>
 
             <VStack gap={1}>
-              {node.children!.map((child) => {
-                const childNav = navs[child.key];
-                const isChildActive = activeKey === child.key;
-
-                return (
-                  <Menu.Item
-                    key={child.key}
-                    value={child.key}
-                    onClick={() => onNavClick?.(child.key)}
-                    color={isChildActive ? `${colorPalette}.fg` : undefined}
-                    bg={isChildActive ? "bg.subtle" : ""}
-                  >
-                    {childNav.icon && showChildrenNodeIcon && (
-                      <AppIcon
-                        icon={childNav.icon}
-                        color={
-                          isChildActive ? `${colorPalette}.fg` : "fg.muted"
-                        }
-                        weight={"fill"}
-                      />
-                    )}
-
-                    {childNav.title ||
-                      (childNav.titleKey ? t[childNav.titleKey]() : "")}
-                  </Menu.Item>
-                );
-              })}
+              {node.children!.map((child) => (
+                <RailMenuNode
+                  key={child.key}
+                  node={child}
+                  navs={navs}
+                  activeKey={activeKey}
+                  activePathKeys={activePathKeys}
+                  showChildrenNodeIcon={showChildrenNodeIcon}
+                  onNavClick={onNavClick}
+                />
+              ))}
             </VStack>
           </Menu.ItemGroup>
         </Menu.Content>
@@ -398,12 +386,14 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
           }}
           {...resolvedNavNodeProps}
         >
-          <NavIcon
-            nav={nav}
-            color={
-              isActive || isAncestorActive ? `${colorPalette}.fg` : "fg.muted"
-            }
-          />
+          {(!isSubNav || showChildrenNodeIcon) && (
+            <NavIcon
+              nav={nav}
+              color={
+                isActive || isAncestorActive ? `${colorPalette}.fg` : "fg.muted"
+              }
+            />
+          )}
 
           <P
             fontWeight={isActive || isAncestorActive ? "semibold" : "medium"}
@@ -431,98 +421,201 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
 
       <Collapsible.Content>
         <VStack
-          pos={"relative"}
-          pl={"14px"}
-          py={0}
-          ml={`calc(18px * ${depth + 1})`}
+          align={"start"}
+          gap={1}
+          w={"full"}
+          pl={"16px"}
+          ml={"18px"}
         >
-          {/* Base continuous hierarchy tree SVG */}
-          <Box
-            as={"svg"}
-            pos={"absolute"}
-            left={"-1px"}
-            top={0}
-            w={"15px"}
-            h={`${node.children!.length * 40}px`}
-            overflow={"visible"}
-            pointerEvents={"none"}
-            color={"border"}
-            zIndex={1}
-          >
-            {/* Single continuous vertical spine that stops exactly where the last child branch begins */}
-            <line
-              x1={"0"}
-              y1={"0"}
-              x2={"0"}
-              y2={`${(node.children!.length - 1) * 40 + 12}`}
-              stroke={"currentColor"}
-              strokeWidth={"1.5"}
-            />
+          {node.children!.map((child, index) => {
+            const isLast = index === node.children!.length - 1;
+            const isRowOnActivePath =
+              activeChildIndex !== -1 && index <= activeChildIndex;
+            const isRowActiveCurve =
+              activeChildIndex !== -1 && index === activeChildIndex;
+            const spineColor =
+              isRowOnActivePath && !isRowActiveCurve
+                ? `${colorPalette}.fg`
+                : "border";
+            const topColor = isRowOnActivePath ? `${colorPalette}.fg` : "border";
 
-            {/* Exact smooth branch curves for each child */}
-            {node.children!.map((_, index) => (
-              <path
-                key={index}
-                d={`M 0 ${index * 40 + 12} Q 0 ${index * 40 + 20} 8 ${
-                  index * 40 + 20
-                } H 15`}
-                fill={"none"}
-                stroke={"currentColor"}
-                strokeWidth={"1.5"}
-                strokeLinecap={"round"}
-              />
-            ))}
-          </Box>
+            return (
+              <Box key={child.key} pos={"relative"} w={"full"}>
+                {/* Upper vertical connector bridging gap={1} (4px) into this row's branch */}
+                <Box
+                  pos={"absolute"}
+                  left={"-16px"}
+                  top={index === 0 ? "0px" : "-4px"}
+                  w={"1.5px"}
+                  h={index === 0 ? "12px" : "16px"}
+                  bg={topColor}
+                  pointerEvents={"none"}
+                  zIndex={isRowOnActivePath ? 2 : 1}
+                />
 
-          {/* Active continuous path from top with curve into active sub-nav */}
-          {activeChildIndex !== -1 && (
-            <Box
-              as={"svg"}
-              pos={"absolute"}
-              left={"-1px"}
-              top={0}
-              w={"15px"}
-              h={`${activeChildIndex * 40 + 20}px`}
-              overflow={"visible"}
-              pointerEvents={"none"}
-              color={`${colorPalette}.fg`}
-              zIndex={2}
-            >
-              <path
-                d={`M 0 0 V ${activeChildIndex * 40 + 12} Q 0 ${
-                  activeChildIndex * 40 + 20
-                } 8 ${activeChildIndex * 40 + 20} H 15`}
-                fill={"none"}
-                stroke={"currentColor"}
-                strokeWidth={"1.5"}
-                strokeLinecap={"round"}
-                style={{
-                  transition: "d 200ms cubic-bezier(0.4, 0, 0.2, 1)",
-                }}
-              />
-            </Box>
-          )}
+                {/* Lower vertical spine stretching automatically across nested expanded children */}
+                {!isLast && (
+                  <Box
+                    pos={"absolute"}
+                    left={"-16px"}
+                    top={"12px"}
+                    bottom={"-4px"}
+                    w={"1.5px"}
+                    bg={spineColor}
+                    pointerEvents={"none"}
+                    zIndex={isRowOnActivePath && !isRowActiveCurve ? 2 : 1}
+                  />
+                )}
 
-          <VStack align={"start"} gap={1} w={"full"} pl={"2px"}>
-            {node.children!.map((child, index) => (
-              <VNavNode
-                key={child.key}
-                node={child}
-                navs={navs}
-                activeKey={activeKey}
-                activePathKeys={activePathKeys}
-                expanded={expanded}
-                onNavClick={onNavClick}
-                depth={depth + 1}
-                isLastChild={index === node.children!.length - 1}
-                showChildrenNodeIcon={showChildrenNodeIcon}
-                navNodeProps={navNodeProps}
-              />
-            ))}
-          </VStack>
+                {/* Curved L-branch aligned to the vertical center (20px) of the 40px NavButton */}
+                <Box
+                  as={"svg"}
+                  pos={"absolute"}
+                  left={"-16px"}
+                  top={"12px"}
+                  w={"15px"}
+                  h={"9px"}
+                  overflow={"visible"}
+                  pointerEvents={"none"}
+                  color={topColor}
+                  zIndex={isRowActiveCurve ? 2 : 1}
+                >
+                  <path
+                    d={"M 0.75 0 Q 0.75 8 8 8 H 15"}
+                    fill={"none"}
+                    stroke={"currentColor"}
+                    strokeWidth={"1.5"}
+                    strokeLinecap={"round"}
+                  />
+                </Box>
+
+                <VNavNode
+                  node={child}
+                  navs={navs}
+                  activeKey={activeKey}
+                  activePathKeys={activePathKeys}
+                  expanded={expanded}
+                  onNavClick={onNavClick}
+                  depth={depth + 1}
+                  isLastChild={isLast}
+                  showChildrenNodeIcon={showChildrenNodeIcon}
+                  navNodeProps={navNodeProps}
+                />
+              </Box>
+            );
+          })}
         </VStack>
       </Collapsible.Content>
     </Collapsible.Root>
+  );
+};
+
+const RailMenuNode = <TNavKey extends string>(props: {
+  node: NavNode<TNavKey>;
+  navs: Record<TNavKey, NavItem>;
+  activeKey?: TNavKey;
+  activePathKeys: Set<TNavKey>;
+  showChildrenNodeIcon?: boolean;
+  onNavClick?: (key: TNavKey) => void;
+}) => {
+  // Props
+  const {
+    node,
+    navs,
+    activeKey,
+    activePathKeys,
+    showChildrenNodeIcon,
+    onNavClick,
+  } = props;
+
+  // Stores
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
+
+  // Derived Values
+  const nav = navs[node.key];
+  const label = nav?.title || (nav?.titleKey ? t[nav.titleKey]() : "");
+  const isChildActive = activeKey === node.key;
+  const isAncestorActive = activePathKeys.has(node.key) && !isChildActive;
+  const hasChildren = !!node.children?.length;
+
+  if (!nav) return null;
+
+  if (hasChildren) {
+    return (
+      <Menu.Root
+        positioning={{
+          placement: "right-start",
+          gutter: 8,
+        }}
+      >
+        <Menu.TriggerItem
+          color={
+            isChildActive || isAncestorActive ? `${colorPalette}.fg` : undefined
+          }
+          bg={isChildActive ? "bg.subtle" : ""}
+        >
+          {nav.icon && showChildrenNodeIcon && (
+            <AppIcon
+              icon={nav.icon}
+              color={
+                isChildActive || isAncestorActive
+                  ? `${colorPalette}.fg`
+                  : "fg.muted"
+              }
+              weight={"fill"}
+            />
+          )}
+
+          {label}
+
+          <AppIcon
+            icon={ChevronRightIcon}
+            size={"sm"}
+            ml={"auto"}
+            color={
+              isChildActive || isAncestorActive
+                ? `${colorPalette}.fg`
+                : "fg.muted"
+            }
+          />
+        </Menu.TriggerItem>
+
+        <Menu.Content minW={"180px"}>
+          <VStack gap={1}>
+            {node.children!.map((nestedChild) => (
+              <RailMenuNode
+                key={nestedChild.key}
+                node={nestedChild}
+                navs={navs}
+                activeKey={activeKey}
+                activePathKeys={activePathKeys}
+                showChildrenNodeIcon={showChildrenNodeIcon}
+                onNavClick={onNavClick}
+              />
+            ))}
+          </VStack>
+        </Menu.Content>
+      </Menu.Root>
+    );
+  }
+
+  return (
+    <Menu.Item
+      value={node.key}
+      onClick={() => onNavClick?.(node.key)}
+      color={isChildActive ? `${colorPalette}.fg` : undefined}
+      bg={isChildActive ? "bg.subtle" : ""}
+    >
+      {nav.icon && showChildrenNodeIcon && (
+        <AppIcon
+          icon={nav.icon}
+          color={isChildActive ? `${colorPalette}.fg` : "fg.muted"}
+          weight={"fill"}
+        />
+      )}
+
+      {label}
+    </Menu.Item>
   );
 };
 
