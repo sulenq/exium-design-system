@@ -146,7 +146,13 @@ export const SidebarBody = (props: SidebarBodyProps) => {
   const { children, ...restProps } = props;
 
   return (
-    <VScrollContainer flex={1} align={"start"} minH={0} {...restProps}>
+    <VScrollContainer
+      flex={1}
+      align={"start"}
+      minH={0}
+      transition={"none"}
+      {...restProps}
+    >
       {children}
     </VScrollContainer>
   );

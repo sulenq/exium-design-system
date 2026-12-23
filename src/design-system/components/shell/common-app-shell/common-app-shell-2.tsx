@@ -23,6 +23,7 @@ import { P } from "@/design-system/components/typography/p/p";
 import { useIsSmallViewport } from "@/design-system/hooks/use-is-small-viewport";
 import { useSidebarStore } from "@/design-system/stores/sidebar-store";
 import {
+  useThemeColorPalette,
   useThemeRadii,
   useThemeStore,
 } from "@/design-system/stores/theme-store";
@@ -135,6 +136,7 @@ const CommonAppSidebar = () => {
 const AppSidebarHeader = () => {
   // Stores
   const radii = useThemeRadii();
+  const themeColorPalette = useThemeColorPalette();
 
   // Derived Values
   const logoPath = "/";
@@ -152,7 +154,12 @@ const AppSidebarHeader = () => {
     <Sidebar.Header p={0}>
       <VStack gap={2} w={"full"}>
         <NavLink to={logoPath}>
-          <Center h={"56px"} p={4} bg={"blue.solid"} rounded={radii.container}>
+          <Center
+            h={"56px"}
+            p={4}
+            bg={`${themeColorPalette}.solid`}
+            rounded={radii.container}
+          >
             <Logo flexShrink={0} boxSize={20} color={"white"} />
           </Center>
         </NavLink>
