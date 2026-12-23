@@ -4,15 +4,15 @@ import { Logo } from "@/design-system/components/branding/logo/logo";
 import { Button } from "@/design-system/components/button/button/button";
 import type { StateWelcomeProps } from "@/design-system/components/feedback/state-welcome/state.welcome.type";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { AppContentContainer } from "@/design-system/components/layout/page-container/page-container";
 import { Separator } from "@/design-system/components/layout/separator/separator";
 import { Heading } from "@/design-system/components/typography/heading/heading";
 import { P } from "@/design-system/components/typography/p/p";
-import {
-  APP_NAVS_SSOT,
-  INTERNAL_APP_NAVS_SSOT,
-} from "@/shared/constants/app.navs";
+import { APP_NAVS_SSOT } from "@/shared/constants/app.navs";
 import { t } from "@/shared/libs/i18n";
 import type { NavItem } from "@/shared/types/nav.type";
 import type { RecentNavItem } from "@/shared/types/recent-nav.type";
@@ -24,11 +24,8 @@ import { useMemo } from "react";
 
 const NO_FALLBACK_NAV_KEYS: string[] = [];
 
-const getDisplayNavItems = (isMitra: boolean, fallbackNavKeys: string[]) => {
-  const navs = (isMitra ? APP_NAVS_SSOT : INTERNAL_APP_NAVS_SSOT) as Record<
-    string,
-    NavItem
-  >;
+const getDisplayNavItems = (_isMitra: boolean, fallbackNavKeys: string[]) => {
+  const navs = APP_NAVS_SSOT as Record<string, NavItem>;
   const history = getRecentNavs();
 
   const fromHistory = history
@@ -86,7 +83,12 @@ export const StateWelcome = (props: StateWelcomeProps) => {
   const navigate = useNavigate();
 
   // Props
-  const { title, subtitle, fallbackNavKeys = NO_FALLBACK_NAV_KEYS, ...restProps } = props;
+  const {
+    title,
+    subtitle,
+    fallbackNavKeys = NO_FALLBACK_NAV_KEYS,
+    ...restProps
+  } = props;
 
   // Derived Values
   const user = useMemo(() => getUserSession(), []);
