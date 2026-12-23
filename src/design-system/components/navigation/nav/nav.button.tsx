@@ -18,6 +18,7 @@ export const NavButton = forwardRef<HTMLButtonElement, NavButtonProps>(
         textAlign={"start"}
         gap={3}
         px={2}
+        transition={"none"}
         {...restProps}
       >
         {children}
