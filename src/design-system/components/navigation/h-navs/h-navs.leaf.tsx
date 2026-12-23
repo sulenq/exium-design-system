@@ -36,13 +36,7 @@ export const HNavLeaf = (props: HNavModeProps) => {
       justifyContent={"center"}
       onClick={() => onNavClick?.(node.key)}
     >
-      <VStack
-        gap={1}
-        align={"center"}
-        justify={"center"}
-        w={"full"}
-        minW={0}
-      >
+      <VStack gap={1} align={"center"} justify={"center"} w={"full"} minW={0}>
         {nav.icon && (
           <AppIcon
             icon={nav.icon}
@@ -68,4 +62,3 @@ export const HNavLeaf = (props: HNavModeProps) => {
     </NavButton>
   );
 };
-

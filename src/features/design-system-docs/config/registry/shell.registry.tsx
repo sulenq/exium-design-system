@@ -64,7 +64,7 @@ export const SHELL_DOCS: Record<string, ComponentDocSpec> = {
 
   common_app_shell_2: {
     key: "common_app_shell",
-    title: "CommonAppShell",
+    title: "CommonAppShell2",
     category: "Shell",
     description:
       "App shell generik. Desktop: sidebar dengan brand, navigasi, dan slot footer. Mobile (< 720 px): header dengan brand dan slot kanan, konten scroll, dan Snackbar dari `navItems` yang sama.",
