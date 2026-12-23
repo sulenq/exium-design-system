@@ -880,7 +880,6 @@ export const chakraConfig = defineConfig({
 
     semanticTokens: {
       colors: {
-        // Foreground text tokens tuned for WCAG 2.2 AA (>= 4.5:1 on bg.body and bg.canvas).
         fg: {
           muted: {
             value: {
@@ -925,6 +924,9 @@ export const chakraConfig = defineConfig({
               base: "{colors.neutral.100} !important",
               _dark: "{colors.bodyDark} !important",
             },
+          },
+          commonAppSidebar2: {
+            value: { base: "{colors.bg.subtle}", _dark: "{colors.an0}" },
           },
           subtle: {
             value: {

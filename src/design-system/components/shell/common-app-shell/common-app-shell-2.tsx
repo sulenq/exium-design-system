@@ -50,7 +50,8 @@ import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
 
 const SIDEBAR_KEY = "common-app2";
-const CONTAINER_BG = "an0";
+// const CONTAINER_BG = "bg.commonAppSidebar2";
+const CONTAINER_BG = "transparent";
 
 export const CommonAppShell2 = (props: CommonAppShellProps) => {
   // Props
@@ -207,7 +208,13 @@ const AppSidebarBody = () => {
   const activeKey = getNavKeyFromPathname(navs, currentPathname);
 
   return (
-    <Sidebar.Body px={2} py={3} bg={CONTAINER_BG} rounded={radii.container}>
+    <Sidebar.Body
+      showTopBorderOnScroll={false}
+      px={2}
+      py={3}
+      bg={CONTAINER_BG}
+      rounded={radii.container}
+    >
       <VNavs
         groups={navGroups}
         navs={navs}
@@ -232,49 +239,12 @@ const AppSidebarFooter = () => {
   const colorPalette = useThemeStore((s) => s.theme.colorPalette);
   const expanded = useSidebarStore((s) => s.expandedByKey[SIDEBAR_KEY]);
 
-  // Hooks
-  const pathname = useLocation().pathname;
-  const navigate = useNavigate();
-
   // Derived Values
   const userData = getUserSession();
   const displayName = userData?.name ?? "";
-  const role = pathname.startsWith("/internal")
-    ? "internal"
-    : pathname.startsWith("/mitra")
-      ? "mitra"
-      : (userData?.role ?? "mitra");
-  const navs = (role === "internal"
-    ? INTERNAL_APP_NAVS_SSOT
-    : APP_NAVS_SSOT) as unknown as Record<AdminAppNavKey | AppNavKey, NavItem>;
-  const otherNavGroups: NavGroup<AdminAppNavKey | AppNavKey>[] =
-    role === "internal"
-      ? INTERNAL_APP_OTHER_NAV_GROUPS_LIST
-      : APP_OTHER_NAV_GROUPS_LIST;
-  const activeKey = getNavKeyFromPathname(navs, pathname);
 
   return (
     <Sidebar.Footer p={2} bg={CONTAINER_BG} rounded={radii.container}>
-      <VNavs
-        groups={otherNavGroups}
-        navs={navs}
-        activeKey={activeKey}
-        expanded={expanded}
-        navNodeProps={{
-          _hover: {
-            bg: "bg.subtle",
-          },
-        }}
-        onNavClick={(key) => {
-          const to = navs[key].pathname;
-          if (!to || to === ".") return;
-          navigate({
-            to,
-            resetScroll: false,
-          });
-        }}
-      />
-
       <UserProfilePopoverTrigger>
         <NavButton
           aria-label={displayName || t["app.navs.profile"]()}

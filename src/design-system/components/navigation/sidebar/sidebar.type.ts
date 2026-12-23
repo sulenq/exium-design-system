@@ -1,6 +1,7 @@
 // src/design-system/components/navigation/sidebar/sidebar.type.ts
 
 import type { StackProps } from "@/design-system/components/layout/flex-box/flex-box.type";
+import type { VScrollContainerProps } from "@/design-system/components/layout/scroll-container/scroll-container.type";
 import type { SeparatorProps } from "@/design-system/components/layout/separator/separator.type";
 import type { ReactNode } from "react";
 
@@ -36,7 +37,7 @@ export type SidebarRootProps =
 
 export type SidebarHeaderProps = StackProps;
 
-export type SidebarBodyProps = StackProps;
+export type SidebarBodyProps = VScrollContainerProps;
 
 export type SidebarFooterProps = StackProps;
 
