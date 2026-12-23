@@ -183,6 +183,8 @@ const AppSidebarHeader = () => {
           >
             <AppIcon
               icon={isExpanded ? CaretDoubleLeftIcon : CaretDoubleRightIcon}
+              size={"sm"}
+              ml={"3px"}
             />
 
             {isExpanded ? t["action.collapse"]() : t["action.expand"]()}
