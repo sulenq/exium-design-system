@@ -40,6 +40,7 @@ export const VNavs = <TNavKey extends string>(props: VNavsProps<TNavKey>) => {
     hasPermission,
     onNavClick,
     navNodeProps,
+    showChildrenNodeIcon = true,
     ...restProps
   } = props;
 
@@ -113,6 +114,7 @@ export const VNavs = <TNavKey extends string>(props: VNavsProps<TNavKey>) => {
                     expandAll={expandAll}
                     onNavClick={onNavClick}
                     navNodeProps={navNodeProps}
+                    showChildrenNodeIcon={showChildrenNodeIcon}
                   />
                 ))}
               </VStack>
@@ -137,6 +139,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
     depth = 0,
     isLastChild: _isLastChild = false,
     navNodeProps,
+    showChildrenNodeIcon,
   } = props;
 
   // Stores
@@ -286,12 +289,13 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
                     color={isChildActive ? `${colorPalette}.fg` : undefined}
                     bg={isChildActive ? "bg.subtle" : ""}
                   >
-                    {childNav.icon && (
+                    {childNav.icon && showChildrenNodeIcon && (
                       <AppIcon
                         icon={childNav.icon}
                         color={
                           isChildActive ? `${colorPalette}.fg` : "fg.muted"
                         }
+                        weight={"fill"}
                       />
                     )}
 
@@ -306,6 +310,8 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
       </Menu.Root>
     );
   }
+
+  console.log(!isSubNav || showChildrenNodeIcon);
 
   // Expanded no children
   if (!hasChildren) {
@@ -332,7 +338,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
           {...resolvedNavNodeProps}
           onClick={() => onNavClick?.(node.key)}
         >
-          {!isSubNav && (
+          {(!isSubNav || showChildrenNodeIcon) && (
             <NavIcon
               nav={nav}
               color={isActive ? `${colorPalette}.fg` : "fg.muted"}
