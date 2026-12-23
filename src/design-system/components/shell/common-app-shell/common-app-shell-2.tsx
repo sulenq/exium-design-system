@@ -140,14 +140,26 @@ const AppSidebarHeader = () => {
     <Sidebar.Header p={0}>
       <VStack gap={2} w={"full"}>
         <NavLink to={logoPath}>
-          <Center
+          <NavButton
+            justifyContent={"center"}
+            w={"full"}
             h={"56px"}
             p={4}
             bg={`${themeColorPalette}.solid`}
             rounded={radii.container}
           >
             <Logo flexShrink={0} boxSize={20} color={"white"} />
-          </Center>
+
+            {/* {isExpanded && (
+              <P
+                color={`${themeColorPalette}.contrast`}
+                fontSize={"lg"}
+                fontWeight={"semibold"}
+              >
+                {APP_CONFIG.title}
+              </P>
+            )} */}
+          </NavButton>
         </NavLink>
 
         <Center
@@ -205,7 +217,7 @@ const AppSidebarBody = () => {
   return (
     <Sidebar.Body showTopBorderOnScroll={false}>
       <VStack
-        gap={1}
+        overflowY={"auto"}
         w={"full"}
         px={2}
         py={3}
@@ -301,6 +313,8 @@ const AppSidebarFooter = () => {
     </Sidebar.Footer>
   );
 };
+
+// -------------------------------------------------------------------------------------
 
 const MobileBottomNav = () => {
   // Hooks

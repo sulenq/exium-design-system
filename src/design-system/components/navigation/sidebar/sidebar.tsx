@@ -101,7 +101,6 @@ export const SidebarRoot = (props: SidebarRootProps) => {
           overflowY={"auto"}
           overflowX={"clip"}
           h={"full"}
-          // bg={"bg.body"}
           borderRight={restProps.borderRight ?? "1px solid"}
           borderColor={restProps.borderColor ?? "border.subtle"}
           align={"start"}
@@ -147,13 +146,7 @@ export const SidebarBody = (props: SidebarBodyProps) => {
   const { children, ...restProps } = props;
 
   return (
-    <VScrollContainer
-      flex={1}
-      align={"start"}
-      minH={0}
-      transition={"none"}
-      {...restProps}
-    >
+    <VScrollContainer align={"start"} transition={"none"} {...restProps}>
       {children}
     </VScrollContainer>
   );
