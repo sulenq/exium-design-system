@@ -1,6 +1,50 @@
 // src/design-system/components/navigation/utils/navs.utils.ts
 
-import type { NavItem, NavNode } from "@/shared/types/nav.type";
+import type { NavGroup, NavItem, NavNode } from "@/shared/types/nav.type";
+
+export function filterNavNodesByPermission<TNavKey extends string>(
+  nodes: NavNode<TNavKey>[],
+  navs: Record<TNavKey, NavItem>,
+  hasPermission?: (permission?: string) => boolean,
+): NavNode<TNavKey>[] {
+  if (!hasPermission) return nodes;
+
+  const result: NavNode<TNavKey>[] = [];
+  for (const node of nodes) {
+    const nav = navs[node.key];
+    if (!nav) continue;
+    if (!hasPermission(nav.permission)) continue;
+
+    if (node.children && node.children.length > 0) {
+      const filteredChildren = filterNavNodesByPermission(
+        node.children,
+        navs,
+        hasPermission,
+      );
+      if (filteredChildren.length === 0) continue;
+      result.push({ ...node, children: filteredChildren });
+      continue;
+    }
+
+    result.push(node);
+  }
+  return result;
+}
+
+export function filterNavGroupsByPermission<TNavKey extends string>(
+  groups: NavGroup<TNavKey>[],
+  navs: Record<TNavKey, NavItem>,
+  hasPermission?: (permission?: string) => boolean,
+): NavGroup<TNavKey>[] {
+  if (!hasPermission) return groups;
+
+  return groups
+    .map((group) => ({
+      ...group,
+      items: filterNavNodesByPermission(group.items, navs, hasPermission),
+    }))
+    .filter((group) => group.items.length > 0);
+}
 
 export function findActivePath<TNavKey extends string>(
   nodes: NavNode<TNavKey>[],

@@ -16,7 +16,10 @@ import type {
   VNavsProps,
 } from "@/design-system/components/navigation/v-navs/v-navs.type";
 import { NavButton } from "@/design-system/components/navigation/nav/nav.button";
-import { findActivePath } from "@/design-system/components/navigation/utils/navs.utils";
+import {
+  filterNavGroupsByPermission,
+  findActivePath,
+} from "@/design-system/components/navigation/utils/navs.utils";
 import { Menu } from "@/design-system/components/overlay/menu/menu";
 import { Tooltip } from "@/design-system/components/overlay/tooltip/tooltip";
 import { P } from "@/design-system/components/typography/p/p";
@@ -34,6 +37,7 @@ export const VNavs = <TNavKey extends string>(props: VNavsProps<TNavKey>) => {
     activeKey,
     expanded = true,
     expandAll = false,
+    hasPermission,
     onNavClick,
     navNodeProps,
     ...restProps
@@ -42,18 +46,23 @@ export const VNavs = <TNavKey extends string>(props: VNavsProps<TNavKey>) => {
   // Hooks
   const isSmallViewport = useIsSmallViewport();
 
-  // Derived Values — jalur ancestor menuju activeKey, dihitung sekali per render.
+  // Derived Values — filter by permission, then compute ancestor path once.
+  const visibleGroups = useMemo(
+    () => filterNavGroupsByPermission(groups, navs, hasPermission),
+    [groups, navs, hasPermission],
+  );
+
   const activePathKeys = useMemo(() => {
-    for (const group of groups) {
+    for (const group of visibleGroups) {
       const path = findActivePath(group.items, activeKey);
       if (path) return new Set(path);
     }
     return new Set<TNavKey>();
-  }, [groups, activeKey]);
+  }, [visibleGroups, activeKey]);
 
   return (
     <VStack align={"start"} w={"full"} {...restProps}>
-      {groups.map((group, groupIndex) => {
+      {visibleGroups.map((group, groupIndex) => {
         const isFirstGroup = groupIndex === 0;
         const groupTitle =
           group.title || (group.titleKey ? t[group.titleKey]() : null);

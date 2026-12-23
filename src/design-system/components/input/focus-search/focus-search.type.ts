@@ -12,6 +12,7 @@ export type FocusSearchTriggerProps<T> = {
   modalKey: string;
   queryKey: string;
   searchIndex: SearchIndex<T>;
+  hasPermission?: (permission?: string) => boolean;
   onResultSelect?: (result: SearchIndexItem<T>) => void;
 };
 
@@ -27,6 +28,7 @@ export type FocusTriggerContextValue = {
   modalKey: string;
   queryKey: string;
   searchIndex: SearchIndex;
+  hasPermission?: (permission?: string) => boolean;
   onResultSelect?: (result: SearchIndexItem) => void;
 };
 

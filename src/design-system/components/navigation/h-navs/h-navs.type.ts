@@ -8,5 +8,6 @@ export type HNavsProps<TNavKey extends string = string> = StackProps & {
   navKeys?: TNavKey[];
   items?: NavNode<TNavKey>[];
   activeKey?: TNavKey | null;
+  hasPermission?: (permission?: string) => boolean;
   onNavClick?: (key: TNavKey) => void;
 };

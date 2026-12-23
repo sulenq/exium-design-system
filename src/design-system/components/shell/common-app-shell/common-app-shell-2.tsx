@@ -31,7 +31,6 @@ import { UserProfilePopoverTrigger } from "@/features/auth/components/ui/user-pr
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 import {
   APP_NAV_GROUPS_LIST,
-  APP_NAV_GROUPS_LIST2,
   APP_OTHER_NAV_GROUPS_LIST,
   INTERNAL_APP_NAV_GROUPS_LIST,
   INTERNAL_APP_OTHER_NAV_GROUPS_LIST,
@@ -190,7 +189,7 @@ const AppSidebarBody = () => {
     AdminAppNavKey | AppNavKey,
     NavItem
   >;
-  const navGroups = APP_NAV_GROUPS_LIST2;
+  const navGroups = APP_NAV_GROUPS_LIST;
   const activeKey = getNavKeyFromPathname(navs, currentPathname);
 
   return (

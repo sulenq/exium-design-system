@@ -5,7 +5,10 @@ import { VStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { HScrollContainer } from "@/design-system/components/layout/scroll-container/scroll-container";
 import type { HNavsProps } from "@/design-system/components/navigation/h-navs/h-navs.type";
 import { NavButton } from "@/design-system/components/navigation/nav/nav.button";
-import { findActivePath } from "@/design-system/components/navigation/utils/navs.utils";
+import {
+  filterNavNodesByPermission,
+  findActivePath,
+} from "@/design-system/components/navigation/utils/navs.utils";
 import { Menu } from "@/design-system/components/overlay/menu/menu";
 import { P } from "@/design-system/components/typography/p/p";
 import { useThemeStore } from "@/design-system/stores/theme-store";
@@ -15,19 +18,29 @@ import { useMemo } from "react";
 
 export const HNavs = <TNavKey extends string>(props: HNavsProps<TNavKey>) => {
   // Props
-  const { navs, navKeys, items, activeKey, onNavClick, ...restProps } = props;
+  const {
+    navs,
+    navKeys,
+    items,
+    activeKey,
+    hasPermission,
+    onNavClick,
+    ...restProps
+  } = props;
 
   // Stores
   const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
   // Derived Values - Build normalized nodes array
   const nodes = useMemo<NavNode<TNavKey>[]>(() => {
-    if (items && items.length > 0) return items;
-    if (navKeys && navKeys.length > 0) {
-      return navKeys.map((key) => ({ key }));
-    }
-    return [];
-  }, [items, navKeys]);
+    const raw =
+      items && items.length > 0
+        ? items
+        : navKeys && navKeys.length > 0
+          ? navKeys.map((key) => ({ key }))
+          : [];
+    return filterNavNodesByPermission(raw, navs, hasPermission);
+  }, [items, navKeys, navs, hasPermission]);
 
   const activePathKeys = useMemo(() => {
     if (!activeKey) return new Set<TNavKey>();
