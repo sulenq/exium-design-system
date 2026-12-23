@@ -37,11 +37,17 @@ import type { AppNavKey } from "@/shared/types/app-navs.type";
 import type { NavGroup, NavItem, NavNode } from "@/shared/types/nav.type";
 import { recordRecentNav } from "@/shared/utils/navigation/recent-nav.utils";
 import { getUserSession } from "@/shared/utils/user/user-session.utils";
-import { MagnifyingGlassIcon, UserIcon } from "@phosphor-icons/react";
+import {
+  CaretDoubleLeftIcon,
+  CaretDoubleRightIcon,
+  MagnifyingGlassIcon,
+  UserIcon,
+} from "@phosphor-icons/react";
 import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
 
 const SIDEBAR_KEY = "common-app2";
+const DEFAULT_SIDEBAR_EXPANDED = false;
 const CONTAINER_BG = "bg.bodyAlpha";
 const CONTAINER_LAYER_STYLE = "";
 
@@ -104,6 +110,7 @@ const CommonAppSidebar = () => {
     <Sidebar.Root
       sidebarKey={SIDEBAR_KEY}
       expandable
+      showExpandToggleButton={false}
       collapsedWidth={56 + 8}
       borderRight={"none"}
       gap={2}
@@ -123,18 +130,11 @@ const AppSidebarHeader = () => {
   // Stores
   const radii = useThemeRadii();
   const themeColorPalette = useThemeColorPalette();
+  const toggleExpanded = useSidebarStore((s) => s.toggleExpanded);
+  const isExpanded = useSidebarStore((s) => s.expandedByKey[SIDEBAR_KEY]);
 
   // Derived Values
   const logoPath = "/";
-
-  const searchIndex: SearchIndex = Object.entries(APP_NAVS_SSOT)
-    .filter(([key]) => !key.startsWith("cat_"))
-    .map(([id, item]) => ({
-      id,
-      title: item.title,
-      description: `Komponen & navigasi ${item.title}`,
-      keywords: [id, item.title.toLowerCase()],
-    }));
 
   return (
     <Sidebar.Header p={0}>
@@ -157,6 +157,68 @@ const AppSidebarHeader = () => {
           bg={CONTAINER_BG}
           rounded={radii.container}
         >
+          <NavButton
+            w={"full"}
+            tooltipProps={{
+              positioning: { placement: "right" },
+              openDelay: 0,
+            }}
+            onClick={() => {
+              toggleExpanded(SIDEBAR_KEY, DEFAULT_SIDEBAR_EXPANDED);
+            }}
+          >
+            <AppIcon
+              icon={isExpanded ? CaretDoubleLeftIcon : CaretDoubleRightIcon}
+            />
+
+            {isExpanded ? t["action.collapse"]() : t["action.expand"]()}
+          </NavButton>
+        </Center>
+      </VStack>
+    </Sidebar.Header>
+  );
+};
+
+const AppSidebarBody = () => {
+  // Stores
+  const radii = useThemeRadii();
+  const isExpanded = useSidebarStore((s) => s.expandedByKey[SIDEBAR_KEY]);
+
+  // Hooks
+  const currentPathname = useLocation().pathname;
+  const navigate = useNavigate();
+
+  // Derived Values
+  const navs = APP_NAVS_SSOT as unknown as Record<AppNavKey, NavItem>;
+  const navGroups = APP_NAV_GROUPS_LIST;
+  const activeKey = getNavKeyFromPathname(navs, currentPathname);
+
+  const searchIndex: SearchIndex = Object.entries(APP_NAVS_SSOT)
+    .filter(([key]) => !key.startsWith("cat_"))
+    .map(([id, item]) => ({
+      id,
+      title: item.title,
+      description: `Komponen & navigasi ${item.title}`,
+      keywords: [id, item.title.toLowerCase()],
+    }));
+
+  return (
+    <Sidebar.Body showTopBorderOnScroll={false}>
+      <VStack
+        gap={1}
+        w={"full"}
+        px={2}
+        py={3}
+        layerStyle={CONTAINER_LAYER_STYLE}
+        bg={CONTAINER_BG}
+        rounded={radii.container}
+      >
+        <Center
+          w={"full"}
+          layerStyle={CONTAINER_LAYER_STYLE}
+          bg={CONTAINER_BG}
+          rounded={radii.container}
+        >
           <FocusSearchTrigger
             modalKey={"appNavsSearch"}
             queryKey={"app_navs_search"}
@@ -175,46 +237,22 @@ const AppSidebarHeader = () => {
             </NavButton>
           </FocusSearchTrigger>
         </Center>
+
+        <VNavs
+          groups={navGroups}
+          navs={navs}
+          activeKey={activeKey}
+          expanded={isExpanded}
+          onNavClick={(key) => {
+            const to = navs[key].pathname;
+            if (!to || to === ".") return;
+            navigate({
+              to,
+              resetScroll: false,
+            });
+          }}
+        />
       </VStack>
-    </Sidebar.Header>
-  );
-};
-
-const AppSidebarBody = () => {
-  // Stores
-  const radii = useThemeRadii();
-  const expanded = useSidebarStore((s) => s.expandedByKey[SIDEBAR_KEY]);
-
-  // Hooks
-  const currentPathname = useLocation().pathname;
-  const navigate = useNavigate();
-
-  // Derived Values
-  const navs = APP_NAVS_SSOT as unknown as Record<AppNavKey, NavItem>;
-  const navGroups = APP_NAV_GROUPS_LIST;
-  const activeKey = getNavKeyFromPathname(navs, currentPathname);
-
-  return (
-    <Sidebar.Body showTopBorderOnScroll={false}>
-      <VNavs
-        groups={navGroups}
-        navs={navs}
-        activeKey={activeKey}
-        expanded={expanded}
-        onNavClick={(key) => {
-          const to = navs[key].pathname;
-          if (!to || to === ".") return;
-          navigate({
-            to,
-            resetScroll: false,
-          });
-        }}
-        px={2}
-        py={3}
-        layerStyle={CONTAINER_LAYER_STYLE}
-        bg={CONTAINER_BG}
-        rounded={radii.container}
-      />
     </Sidebar.Body>
   );
 };

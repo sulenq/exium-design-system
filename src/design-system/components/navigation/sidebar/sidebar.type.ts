@@ -19,6 +19,7 @@ type BaseSidebarRootProps = Omit<StackProps, "children"> & {
   defaultExpanded?: boolean;
   expanded?: boolean;
   onExpandedChange?: (expanded: boolean) => void;
+  showExpandToggleButton?: boolean;
 };
 
 export type ExpandableSidebarRootProps = BaseSidebarRootProps & {
@@ -43,7 +44,7 @@ export type SidebarFooterProps = StackProps;
 
 export type SidebarSeparatorProps = SeparatorProps;
 
-export type SidebarToggleButtonProps = {
+export type SidebarExpandToggleButtonProps = {
   sidebarKey?: string;
   defaultExpanded?: boolean;
   onToggle?: (expanded: boolean) => void;

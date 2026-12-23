@@ -17,7 +17,7 @@ import type {
   SidebarHeaderProps,
   SidebarRootProps,
   SidebarSeparatorProps,
-  SidebarToggleButtonProps,
+  SidebarExpandToggleButtonProps,
 } from "@/design-system/components/navigation/sidebar/sidebar.type";
 import { Tooltip } from "@/design-system/components/overlay/tooltip/tooltip";
 import { useSidebarStore } from "@/design-system/stores/sidebar-store";
@@ -48,6 +48,7 @@ export const SidebarRoot = (props: SidebarRootProps) => {
     defaultExpanded = false,
     expanded: controlledExpanded,
     onExpandedChange,
+    showExpandToggleButton = true,
     ...restProps
   } = props;
 
@@ -110,8 +111,8 @@ export const SidebarRoot = (props: SidebarRootProps) => {
           {children}
         </VStack>
 
-        {expandable && (
-          <SidebarToggleButton
+        {expandable && showExpandToggleButton && (
+          <SidebarExpandToggleButton
             sidebarKey={sidebarKey}
             defaultExpanded={defaultExpanded}
             onToggle={onExpandedChange}
@@ -187,7 +188,9 @@ export const SidebarSeparator = (props: SidebarSeparatorProps) => {
   );
 };
 
-export const SidebarToggleButton = (props: SidebarToggleButtonProps) => {
+export const SidebarExpandToggleButton = (
+  props: SidebarExpandToggleButtonProps,
+) => {
   // Props
   const {
     sidebarKey: propSidebarKey,
@@ -274,5 +277,5 @@ export const Sidebar = Object.assign(SidebarRoot, {
   Body: SidebarBody,
   Footer: SidebarFooter,
   Separator: SidebarSeparator,
-  Toggle: SidebarToggleButton,
+  Toggle: SidebarExpandToggleButton,
 });
