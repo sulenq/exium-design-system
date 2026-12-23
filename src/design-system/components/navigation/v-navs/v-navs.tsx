@@ -40,7 +40,7 @@ export const VNavs = <TNavKey extends string>(props: VNavsProps<TNavKey>) => {
     hasPermission,
     onNavClick,
     navNodeProps,
-    showChildrenNodeIcon = true,
+    showChildrenNodeIcon = false,
     ...restProps
   } = props;
 
@@ -517,6 +517,7 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
                 onNavClick={onNavClick}
                 depth={depth + 1}
                 isLastChild={index === node.children!.length - 1}
+                showChildrenNodeIcon={showChildrenNodeIcon}
                 navNodeProps={navNodeProps}
               />
             ))}
