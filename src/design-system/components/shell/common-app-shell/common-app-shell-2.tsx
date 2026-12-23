@@ -94,13 +94,16 @@ export const CommonAppShell2 = (props: CommonAppShellProps) => {
       overflow={"hidden"}
       bg={"bg.canvas"}
       border={"none"}
-      p={2}
       {...restProps}
     >
       {!isSmallViewport && <CommonAppSidebar />}
 
       <Box as={"main"} flex={1} minW={0} overflowY={"auto"}>
         {content}
+        Lorem ipsum, dolor sit amet consectetur adipisicing elit. Quae rerum
+        dolorum dignissimos vitae. Optio commodi vero dolores vitae ipsam
+        perferendis repellat quia, ex, accusamus, tempora voluptates harum.
+        Similique, magni dolorum.
       </Box>
 
       {isSmallViewport && <MobileBottomNav />}
@@ -116,9 +119,10 @@ const CommonAppSidebar = () => {
   return (
     <Sidebar.Root
       sidebarKey={SIDEBAR_KEY}
-      collapsedWidth={56}
+      collapsedWidth={56 + 16}
       borderRight={"none"}
       gap={2}
+      p={2}
     >
       <AppSidebarHeader />
 

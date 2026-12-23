@@ -457,87 +457,6 @@ const EmailResetPasswordFlow = ({
     );
   };
 
-  if (subStep === "request") {
-    return (
-      <VStack
-        as={"form"}
-        onSubmit={(e) => {
-          e.stopPropagation();
-          requestForm.handleSubmit(handleRequestSubmit)(e);
-        }}
-        gap={0}
-        align={"stretch"}
-      >
-        <Modal.Body p={4}>
-          <VStack gap={4} align={"stretch"}>
-            <Alert.Root
-              status={"info"}
-              colorPalette={"blue"}
-              variant={"subtle"}
-            >
-              <AppIcon icon={InfoIcon} />
-              <Alert.Description fontSize={"xs"}>
-                {isUserLoggedIn
-                  ? t["auth.reset_password.email_locked_info"]()
-                  : t["auth.reset_password.email_enter_info"]()}
-              </Alert.Description>
-            </Alert.Root>
-
-            <Fieldset>
-              <Field
-                label={t["auth.reset_password.email_label"]()}
-                invalid={Boolean(requestForm.formState.errors.email)}
-                errorText={requestForm.formState.errors.email?.message}
-                helperText={
-                  isUserLoggedIn ? (
-                    <HStack gap={1} align={"center"} color={"fg.muted"}>
-                      <AppIcon icon={LockIcon} size={"xs"} />
-                      <P fontSize={"xs"}>
-                        {t["auth.reset_password.email_locked_hint"]()}
-                      </P>
-                    </HStack>
-                  ) : undefined
-                }
-              >
-                <Input
-                  autoFocus={!isUserLoggedIn}
-                  startElement={
-                    <AppIcon icon={EnvelopeIcon} color={"fg.subtle"} />
-                  }
-                  placeholder={"contoh@email.com"}
-                  readOnly={isUserLoggedIn}
-                  bg={isUserLoggedIn ? "bg.subtle" : undefined}
-                  cursor={isUserLoggedIn ? "not-allowed" : undefined}
-                  tabIndex={isUserLoggedIn ? -1 : undefined}
-                  {...requestForm.register("email")}
-                />
-              </Field>
-            </Fieldset>
-          </VStack>
-        </Modal.Body>
-
-        <Modal.Footer>
-          <VStack gap={2} align={"stretch"} w={"full"}>
-            <Button
-              primary={true}
-              type={"submit"}
-              w={"full"}
-              loading={requestMutation.isPending}
-            >
-              <AppIcon icon={KeyIcon} />
-              {t["auth.reset_password.send_otp"]()}
-            </Button>
-
-            <Button onClick={onBackToMethod}>
-              <AppIcon icon={ArrowLeftIcon} />
-              {t["auth.reset_password.change_method"]()}
-            </Button>
-          </VStack>
-        </Modal.Footer>
-      </VStack>
-    );
-  }
-
   if (subStep === "otp") {
     return (
       <VStack
@@ -557,7 +476,8 @@ const EmailResetPasswordFlow = ({
               variant={"subtle"}
             >
               <AppIcon icon={InfoIcon} />
-              <Alert.Description fontSize={"xs"}>
+
+              <Alert.Description>
                 {t["auth.reset_password.otp_sent_info"]({ email })}
               </Alert.Description>
             </Alert.Root>
@@ -630,6 +550,88 @@ const EmailResetPasswordFlow = ({
     );
   }
 
+  if (subStep === "request") {
+    return (
+      <VStack
+        as={"form"}
+        onSubmit={(e) => {
+          e.stopPropagation();
+          requestForm.handleSubmit(handleRequestSubmit)(e);
+        }}
+        gap={0}
+        align={"stretch"}
+      >
+        <Modal.Body p={4}>
+          <VStack gap={4} align={"stretch"}>
+            <Alert.Root
+              status={"info"}
+              colorPalette={"blue"}
+              variant={"subtle"}
+            >
+              <AppIcon icon={InfoIcon} />
+
+              <Alert.Description>
+                {isUserLoggedIn
+                  ? t["auth.reset_password.email_locked_info"]()
+                  : t["auth.reset_password.email_enter_info"]()}
+              </Alert.Description>
+            </Alert.Root>
+
+            <Fieldset>
+              <Field
+                label={t["auth.reset_password.email_label"]()}
+                invalid={Boolean(requestForm.formState.errors.email)}
+                errorText={requestForm.formState.errors.email?.message}
+                helperText={
+                  isUserLoggedIn ? (
+                    <HStack gap={1} align={"center"} color={"fg.muted"}>
+                      <AppIcon icon={LockIcon} size={"xs"} />
+                      <P fontSize={"xs"}>
+                        {t["auth.reset_password.email_locked_hint"]()}
+                      </P>
+                    </HStack>
+                  ) : undefined
+                }
+              >
+                <Input
+                  autoFocus={!isUserLoggedIn}
+                  startElement={
+                    <AppIcon icon={EnvelopeIcon} color={"fg.subtle"} />
+                  }
+                  placeholder={"contoh@email.com"}
+                  readOnly={isUserLoggedIn}
+                  bg={isUserLoggedIn ? "bg.subtle" : undefined}
+                  cursor={isUserLoggedIn ? "not-allowed" : undefined}
+                  tabIndex={isUserLoggedIn ? -1 : undefined}
+                  {...requestForm.register("email")}
+                />
+              </Field>
+            </Fieldset>
+          </VStack>
+        </Modal.Body>
+
+        <Modal.Footer>
+          <VStack gap={2} align={"stretch"} w={"full"}>
+            <Button
+              primary={true}
+              type={"submit"}
+              w={"full"}
+              loading={requestMutation.isPending}
+            >
+              <AppIcon icon={KeyIcon} />
+              {t["auth.reset_password.send_otp"]()}
+            </Button>
+
+            <Button onClick={onBackToMethod}>
+              <AppIcon icon={ArrowLeftIcon} />
+              {t["auth.reset_password.change_method"]()}
+            </Button>
+          </VStack>
+        </Modal.Footer>
+      </VStack>
+    );
+  }
+
   return (
     <VStack
       as={"form"}
@@ -648,7 +650,8 @@ const EmailResetPasswordFlow = ({
             variant={"subtle"}
           >
             <AppIcon icon={CheckCircleIcon} />
-            <Alert.Description fontSize={"xs"}>
+
+            <Alert.Description>
               {t["auth.reset_password.otp_verified_info"]()}
             </Alert.Description>
           </Alert.Root>
@@ -819,7 +822,8 @@ const TotpResetPasswordFlow = ({
               variant={"subtle"}
             >
               <AppIcon icon={DeviceMobileIcon} />
-              <Alert.Description fontSize={"xs"}>
+
+              <Alert.Description>
                 {t["auth.reset_password.totp_info"]()}
               </Alert.Description>
             </Alert.Root>
@@ -923,7 +927,8 @@ const TotpResetPasswordFlow = ({
             variant={"subtle"}
           >
             <AppIcon icon={CheckCircleIcon} />
-            <Alert.Description fontSize={"xs"}>
+
+            <Alert.Description>
               {t["auth.reset_password.totp_verified_info"]()}
             </Alert.Description>
           </Alert.Root>
