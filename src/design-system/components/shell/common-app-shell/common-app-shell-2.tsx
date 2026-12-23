@@ -30,6 +30,7 @@ import {
 import type { SearchIndex } from "@/design-system/types/search.type";
 import { UserProfilePopoverTrigger } from "@/features/auth/components/ui/user-profile-popover";
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
+import { SettingsTrigger } from "@/features/settings/components/settings";
 import { APP_NAV_GROUPS_LIST } from "@/shared/constants/app.nav-groups";
 import { APP_NAVS_SSOT } from "@/shared/constants/app.navs";
 import { t } from "@/shared/libs/i18n";
@@ -40,6 +41,7 @@ import { getUserSession } from "@/shared/utils/user/user-session.utils";
 import {
   CaretDoubleLeftIcon,
   CaretDoubleRightIcon,
+  GearFineIcon,
   MagnifyingGlassIcon,
   UserIcon,
 } from "@phosphor-icons/react";
@@ -273,7 +275,7 @@ const AppSidebarFooter = () => {
   // Stores
   const radii = useThemeRadii();
   const colorPalette = useThemeStore((s) => s.theme.colorPalette);
-  const expanded = useSidebarStore((s) => s.expandedByKey[SIDEBAR_KEY]);
+  const isExpanded = useSidebarStore((s) => s.expandedByKey[SIDEBAR_KEY]);
 
   // Derived Values
   const userData = getUserSession();
@@ -286,30 +288,36 @@ const AppSidebarFooter = () => {
       bg={CONTAINER_BG}
       rounded={radii.container}
     >
-      <UserProfilePopoverTrigger>
-        <NavButton
-          aria-label={displayName || t["app.navs.profile"]()}
-          variant={"ghost"}
-          w={expanded ? "full" : undefined}
-          h={"40px"}
-          _hover={{
-            bg: "bg.subtle",
-          }}
-        >
-          <Avatar
-            name={displayName || "User"}
-            size={"2xs"}
-            colorPalette={colorPalette}
-            flexShrink={0}
-          />
+      <VStack gap={1} w={"full"}>
+        <SettingsTrigger modalKey={"settings"}>
+          <NavButton w={isExpanded ? "full" : undefined} h={"40px"}>
+            <AppIcon icon={GearFineIcon} />
 
-          {expanded && (
-            <P fontWeight={"medium"} lineClamp={1}>
-              {displayName || t["app.navs.profile"]()}
-            </P>
-          )}
-        </NavButton>
-      </UserProfilePopoverTrigger>
+            {isExpanded && t["app.navs.settings"]()}
+          </NavButton>
+        </SettingsTrigger>
+
+        <UserProfilePopoverTrigger>
+          <NavButton
+            aria-label={displayName || t["app.navs.profile"]()}
+            w={isExpanded ? "full" : undefined}
+            h={"40px"}
+          >
+            <Avatar
+              name={displayName || "User"}
+              size={"2xs"}
+              colorPalette={colorPalette}
+              flexShrink={0}
+            />
+
+            {isExpanded && (
+              <P fontWeight={"medium"} lineClamp={1}>
+                {displayName || t["app.navs.profile"]()}
+              </P>
+            )}
+          </NavButton>
+        </UserProfilePopoverTrigger>
+      </VStack>
     </Sidebar.Footer>
   );
 };
