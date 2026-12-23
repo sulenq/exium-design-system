@@ -184,35 +184,33 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
   // Rail no children
   if (!expanded && !hasChildren) {
     return (
-      <Tooltip
-        content={navTitle}
-        positioning={{
-          placement: "right",
+      <NavButton
+        aria-label={navTitle}
+        variant={"ghost"}
+        justifyContent={"center"}
+        w={"40px"}
+        tooltip={navTitle}
+        tooltipProps={{
+          positioning: {
+            placement: "right",
+          },
+          openDelay: 0,
         }}
-        openDelay={0}
+        bg={isActive ? "bg.subtle" : undefined}
+        color={isActive ? `${colorPalette}.fg` : undefined}
+        _hover={{
+          bg: "bg.muted",
+          ...resolvedNavNodeProps._hover,
+        }}
+        {...resolvedNavNodeProps}
+        onClick={() => onNavClick?.(node.key)}
       >
-        <NavButton
-          aria-label={navTitle}
-          variant={"ghost"}
-          justifyContent={"center"}
-          w={"40px"}
-          lineClamp={0}
-          bg={isActive ? "bg.subtle" : undefined}
-          color={isActive ? `${colorPalette}.fg` : undefined}
-          _hover={{
-            bg: "bg.muted",
-            ...resolvedNavNodeProps._hover,
-          }}
-          {...resolvedNavNodeProps}
-          onClick={() => onNavClick?.(node.key)}
-        >
-          <NavIcon
-            expanded={false}
-            nav={nav}
-            color={isActive ? `${colorPalette}.fg` : "fg.muted"}
-          />
-        </NavButton>
-      </Tooltip>
+        <NavIcon
+          expanded={false}
+          nav={nav}
+          color={isActive ? `${colorPalette}.fg` : "fg.muted"}
+        />
+      </NavButton>
     );
   }
 
@@ -226,42 +224,38 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
           gutter: 8,
         }}
       >
-        <Tooltip
-          ids={{ trigger: railTriggerId }}
-          content={navTitle}
-          positioning={{
-            placement: "right",
-          }}
-          openDelay={0}
-        >
-          <Menu.Trigger asChild>
-            <NavButton
-              aria-label={navTitle}
-              variant={"ghost"}
-              justifyContent={"center"}
-              w={"40px"}
-              lineClamp={0}
+        <Menu.Trigger asChild>
+          <NavButton
+            aria-label={navTitle}
+            variant={"ghost"}
+            justifyContent={"center"}
+            w={"40px"}
+            tooltip={navTitle}
+            tooltipProps={{
+              ids: { trigger: railTriggerId },
+              positioning: {
+                placement: "right",
+              },
+              openDelay: 0,
+            }}
+            color={
+              isActive || isAncestorActive ? `${colorPalette}.fg` : undefined
+            }
+            _hover={{
+              bg: "bg.muted",
+              ...resolvedNavNodeProps._hover,
+            }}
+            {...resolvedNavNodeProps}
+          >
+            <NavIcon
+              expanded={false}
+              nav={nav}
               color={
-                isActive || isAncestorActive ? `${colorPalette}.fg` : undefined
+                isActive || isAncestorActive ? `${colorPalette}.fg` : "fg.muted"
               }
-              _hover={{
-                bg: "bg.muted",
-                ...resolvedNavNodeProps._hover,
-              }}
-              {...resolvedNavNodeProps}
-            >
-              <NavIcon
-                expanded={false}
-                nav={nav}
-                color={
-                  isActive || isAncestorActive
-                    ? `${colorPalette}.fg`
-                    : "fg.muted"
-                }
-              />
-            </NavButton>
-          </Menu.Trigger>
-        </Tooltip>
+            />
+          </NavButton>
+        </Menu.Trigger>
 
         <Menu.Content minW={"180px"}>
           <Menu.ItemGroup>
@@ -315,45 +309,43 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
   if (!hasChildren) {
     return (
       <Box pos={"relative"} w={"full"}>
-        <Tooltip
-          content={navTitle}
-          positioning={{
-            placement: "right",
+        <NavButton
+          aria-label={navTitle}
+          variant={"ghost"}
+          w={"full"}
+          h={"40px"}
+          tooltip={navTitle}
+          tooltipProps={{
+            positioning: {
+              placement: "right",
+            },
           }}
+          bg={isActive ? "bg.subtle" : "transparent"}
+          rounded={isSmallViewport ? 0 : radii.component}
+          color={isActive ? `${colorPalette}.fg` : undefined}
+          _hover={{
+            bg: "bg.muted",
+            ...resolvedNavNodeProps._hover,
+          }}
+          {...resolvedNavNodeProps}
+          onClick={() => onNavClick?.(node.key)}
         >
-          <NavButton
-            aria-label={navTitle}
-            variant={"ghost"}
-            w={"full"}
-            h={"40px"}
-            lineClamp={0}
-            bg={isActive ? "bg.subtle" : "transparent"}
-            rounded={isSmallViewport ? 0 : radii.component}
-            color={isActive ? `${colorPalette}.fg` : undefined}
-            _hover={{
-              bg: "bg.muted",
-              ...resolvedNavNodeProps._hover,
-            }}
-            {...resolvedNavNodeProps}
-            onClick={() => onNavClick?.(node.key)}
-          >
-            {!isSubNav && (
-              <NavIcon
-                nav={nav}
-                color={isActive ? `${colorPalette}.fg` : "fg.muted"}
-              />
-            )}
+          {!isSubNav && (
+            <NavIcon
+              nav={nav}
+              color={isActive ? `${colorPalette}.fg` : "fg.muted"}
+            />
+          )}
 
-            <P
-              fontWeight={"medium"}
-              color={isActive ? `${colorPalette}.fg` : undefined}
-              lineClamp={1}
-              noTooltip={true}
-            >
-              {navTitle}
-            </P>
-          </NavButton>
-        </Tooltip>
+          <P
+            fontWeight={"medium"}
+            color={isActive ? `${colorPalette}.fg` : undefined}
+            lineClamp={1}
+            noTooltip={true}
+          >
+            {navTitle}
+          </P>
+        </NavButton>
       </Box>
     );
   }
@@ -371,66 +363,64 @@ const VNavNode = <TNavKey extends string>(props: VNavNodeProps<TNavKey>) => {
           bg: "transparent",
         }}
       >
-        <Tooltip
-          content={navTitle}
-          positioning={{
-            placement: "right",
+        <NavButton
+          aria-expanded={opened}
+          size={"md"}
+          variant={"ghost"}
+          w={"full"}
+          h={"40px"}
+          tooltip={navTitle}
+          tooltipProps={{
+            positioning: {
+              placement: "right",
+            },
           }}
+          rounded={isSmallViewport ? 0 : radii.component}
+          bg={"transparent"}
+          color={
+            isActive || isAncestorActive ? `${colorPalette}.fg` : undefined
+          }
+          _open={{
+            bg: "transparent",
+          }}
+          _expanded={{
+            bg: "transparent",
+          }}
+          _hover={{
+            bg: "bg.muted",
+            ...resolvedNavNodeProps._hover,
+          }}
+          {...resolvedNavNodeProps}
         >
-          <NavButton
-            aria-expanded={opened}
-            size={"md"}
-            variant={"ghost"}
-            w={"full"}
-            h={"40px"}
-            lineClamp={0}
-            rounded={isSmallViewport ? 0 : radii.component}
-            bg={"transparent"}
+          <NavIcon
+            nav={nav}
+            color={
+              isActive || isAncestorActive ? `${colorPalette}.fg` : "fg.muted"
+            }
+          />
+
+          <P
+            fontWeight={isActive || isAncestorActive ? "semibold" : "medium"}
             color={
               isActive || isAncestorActive ? `${colorPalette}.fg` : undefined
             }
-            _open={{
-              bg: "transparent",
-            }}
-            _expanded={{
-              bg: "transparent",
-            }}
-            _hover={{
-              bg: "bg.muted",
-              ...resolvedNavNodeProps._hover,
-            }}
-            {...resolvedNavNodeProps}
+            lineClamp={1}
+            noTooltip={true}
           >
-            <NavIcon
-              nav={nav}
-              color={
-                isActive || isAncestorActive ? `${colorPalette}.fg` : "fg.muted"
-              }
-            />
+            {navTitle}
+          </P>
 
-            <P
-              fontWeight={isActive || isAncestorActive ? "semibold" : "medium"}
-              color={
-                isActive || isAncestorActive ? `${colorPalette}.fg` : undefined
-              }
-              lineClamp={1}
-              noTooltip={true}
-            >
-              {navTitle}
-            </P>
-
-            <AppIcon
-              icon={ChevronDownIcon}
-              size={"sm"}
-              ml={"auto"}
-              color={
-                isActive || isAncestorActive ? `${colorPalette}.fg` : "fg.muted"
-              }
-              transform={opened ? "rotate(180deg)" : undefined}
-              transition={"transform 150ms ease"}
-            />
-          </NavButton>
-        </Tooltip>
+          <AppIcon
+            icon={ChevronDownIcon}
+            size={"sm"}
+            ml={"auto"}
+            color={
+              isActive || isAncestorActive ? `${colorPalette}.fg` : "fg.muted"
+            }
+            transform={opened ? "rotate(180deg)" : undefined}
+            transition={"transform 150ms ease"}
+          />
+        </NavButton>
       </Collapsible.Trigger>
 
       <Collapsible.Content>
