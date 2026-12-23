@@ -198,14 +198,7 @@ const AppSidebarBody = () => {
   const activeKey = getNavKeyFromPathname(navs, currentPathname);
 
   return (
-    <Sidebar.Body
-      showTopBorderOnScroll={false}
-      px={2}
-      py={3}
-      layerStyle={CONTAINER_LAYER_STYLE}
-      bg={CONTAINER_BG}
-      rounded={radii.container}
-    >
+    <Sidebar.Body showTopBorderOnScroll={false}>
       <VNavs
         groups={navGroups}
         navs={navs}
@@ -219,6 +212,11 @@ const AppSidebarBody = () => {
             resetScroll: false,
           });
         }}
+        px={2}
+        py={3}
+        layerStyle={CONTAINER_LAYER_STYLE}
+        bg={CONTAINER_BG}
+        rounded={radii.container}
       />
     </Sidebar.Body>
   );
