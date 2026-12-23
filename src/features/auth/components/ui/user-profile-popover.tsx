@@ -19,7 +19,6 @@ import { SignoutTrigger } from "@/features/auth/components/ui/signout-modal";
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 import { useSignoutMutation } from "@/features/auth/hooks/use-signout.mutation";
 import type { UserProfilePopoverTriggerProps } from "@/features/auth/types/user-profile-popover.type";
-import { UserRoleBadge } from "@/features/shared/components/user-role.badge";
 import { t } from "@/shared/libs/i18n";
 import {
   LockIcon,
@@ -50,7 +49,7 @@ export const UserProfilePopoverTrigger = (
   const isDarkMode = colorMode === "dark";
 
   const displayName = user?.name || t["auth.not_signed_in"]();
-  const displayEmail = user?.email ?? "";
+  const displayEmail = user?.email ?? "-";
 
   const isOpen = open && !signoutMutation.isPending;
 
@@ -77,54 +76,24 @@ export const UserProfilePopoverTrigger = (
       <Popover.Content minW={"240px"} zIndex={"dropdown"}>
         <Popover.Body p={0}>
           <VStack>
-            <VStack gap={4} align={"center"} p={4}>
+            <HStack gap={4} align={"center"} p={4}>
               <Avatar
                 name={displayName || displayEmail || "User"}
-                size={"2xl"}
+                size={"xl"}
                 colorPalette={colorPalette}
                 flexShrink={0}
               />
 
-              <VStack align={"center"} gap={2}>
-                {user?.role && (
-                  <UserRoleBadge mb={2}>{user.role}</UserRoleBadge>
-                )}
+              <VStack>
+                <P lineClamp={1} fontWeight={"semibold"}>
+                  {displayName}
+                </P>
 
-                <HStack align={"center"} justify={"center"} gap={3} w={"full"}>
-                  <P lineClamp={1} fontWeight={"semibold"} textAlign={"center"}>
-                    {displayName}
-                  </P>
-                </HStack>
-
-                {displayEmail && (
-                  <P
-                    lineClamp={1}
-                    fontSize={"sm"}
-                    color={"fg.muted"}
-                    textAlign={"center"}
-                  >
-                    {displayEmail}
-                  </P>
-                )}
-
-                {user && "department" in user && user.department && (
-                  <P fontSize={"2xs"} color={"fg.subtle"} textAlign={"center"}>
-                    {user.department}
-                  </P>
-                )}
-
-                {user && "companyName" in user && user.companyName && (
-                  <P
-                    lineClamp={1}
-                    fontSize={"2xs"}
-                    color={"fg.muted"}
-                    textAlign={"center"}
-                  >
-                    {user.companyName}
-                  </P>
-                )}
+                <P lineClamp={1} fontSize={"sm"} color={"fg.muted"}>
+                  {displayEmail}
+                </P>
               </VStack>
-            </VStack>
+            </HStack>
 
             <Separator mx={3} />
 
@@ -133,7 +102,7 @@ export const UserProfilePopoverTrigger = (
               <ColorModeToggleTrigger>
                 <Button
                   justifyContent={"space-between"}
-                  px={3}
+                  px={2}
                   size={"sm"}
                   clicky={false}
                 >
@@ -158,7 +127,7 @@ export const UserProfilePopoverTrigger = (
                 <Button
                   size={"sm"}
                   w={"full"}
-                  px={3}
+                  px={2}
                   clicky={false}
                   justifyContent={"start"}
                 >
@@ -173,7 +142,7 @@ export const UserProfilePopoverTrigger = (
                   colorPalette={"red"}
                   size={"sm"}
                   w={"full"}
-                  px={3}
+                  px={2}
                   clicky={false}
                   loading={signoutMutation.isPending}
                   justifyContent={"start"}
