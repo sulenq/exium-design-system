@@ -50,8 +50,7 @@ import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
 
 const SIDEBAR_KEY = "common-app2";
-// const CONTAINER_BG = "bg.commonAppSidebar2";
-const CONTAINER_BG = "transparent";
+const CONTAINER_BG = "bg.bodyAlpha";
 
 export const CommonAppShell2 = (props: CommonAppShellProps) => {
   // Props
