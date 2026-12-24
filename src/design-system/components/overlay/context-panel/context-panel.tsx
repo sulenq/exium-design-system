@@ -71,12 +71,19 @@ export function useContextPanel(): ContextPanelHookValue {
 
 const ContextPanelRoot = (props: ContextPanelRootProps) => {
   // Props
-  const { children, maxW = "420px", mode = "push", closeOnEsc = true } = props;
+  const {
+    children,
+    maxW = "420px",
+    variant = "push",
+    closeOnEsc = true,
+    defaultOpen = false,
+    defaultContent = null,
+  } = props;
 
   // States
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(defaultOpen);
   // Keep last rendered content across close animations so the panel never flashes empty.
-  const [content, setContent] = useState<ReactNode | null>(null);
+  const [content, setContent] = useState<ReactNode | null>(defaultContent);
   const isOpenRef = useRef(isOpen);
 
   useEffect(() => {
@@ -126,8 +133,8 @@ const ContextPanelRoot = (props: ContextPanelRootProps) => {
 
   // Derived Values
   const stateValue = useMemo<ContextPanelStateValue>(
-    () => ({ isOpen, content, maxW, mode }),
-    [isOpen, content, maxW, mode],
+    () => ({ isOpen, content, maxW, variant }),
+    [isOpen, content, maxW, variant],
   );
 
   const actionsValue = useMemo<ContextPanelActionsValue>(
@@ -174,18 +181,13 @@ const ContextPanelContent = forwardRef<
   ContextPanelContentProps
 >(function ContextPanelContent(props, ref) {
   // Props
-  const {
-    "aria-label": ariaLabel = "Context panel",
-    bg = "bg.body",
-    borderColor = "border.subtle",
-    ...restProps
-  } = props;
+  const { "aria-label": ariaLabel = "Context panel", ...restProps } = props;
 
   // Contexts
-  const { isOpen, content, maxW, mode } = useContextPanelState();
+  const { isOpen, content, maxW, variant } = useContextPanelState();
 
   // Derived Values
-  const isOverlay = mode === "overlay";
+  const isOverlay = variant === "overlay";
 
   if (isOverlay) {
     return (
@@ -206,10 +208,6 @@ const ContextPanelContent = forwardRef<
         display={"flex"}
         flexDir={"column"}
         overflow={"hidden"}
-        bg={bg}
-        borderLeft={"1px solid"}
-        borderColor={borderColor}
-        shadow={"md"}
         pointerEvents={isOpen ? "auto" : "none"}
         opacity={isOpen ? 1 : 0}
         transform={isOpen ? "translateX(0)" : "translateX(100%)"}
@@ -235,9 +233,6 @@ const ContextPanelContent = forwardRef<
       overflow={"hidden"}
       pointerEvents={isOpen ? "auto" : "none"}
       transition={"max-width 180ms ease, width 180ms ease"}
-      bg={bg}
-      borderLeft={isOpen ? "1px solid" : "0px solid"}
-      borderColor={borderColor}
       {...restProps}
     >
       <Box
@@ -302,6 +297,7 @@ const ContextPanelBody = forwardRef<HTMLDivElement, ContextPanelBodyProps>(
         flex={1}
         minH={0}
         transition={"none"}
+        p={4}
         {...restProps}
       >
         {children}

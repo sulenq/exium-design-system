@@ -13,3 +13,23 @@ export type DemoSectionHeaderProps = {
   icon: ComponentType<{ size?: string | number; className?: string }>;
   description?: string;
 };
+
+export type DemoOrderItem = {
+  id: string;
+  name: string;
+  price: number;
+  category: string;
+  isIced: boolean;
+  tint: string;
+  note?: string;
+};
+
+export type DemoCartItem = DemoOrderItem & {
+  qty: number;
+};
+
+export type DemoOrderCartContextValue = {
+  items: DemoCartItem[];
+  addItem: (item: DemoOrderItem) => void;
+  updateQty: (id: string, delta: number) => void;
+};
