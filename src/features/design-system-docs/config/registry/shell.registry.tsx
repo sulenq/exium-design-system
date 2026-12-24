@@ -632,16 +632,16 @@ const OrderDetailToggleButton = () => {
       close();
       return;
     }
-    open(<OrderDetailPanel />);
+    open(<OrderDetailPanelContent />);
   };
 
   return (
-    <Button
-      variant={isOpen ? "subtle" : "outline"}
-      colorPalette={"neutral"}
-      onClick={handleClick}
-    >
-      <AppIcon icon={ShoppingCartIcon} size={"sm"} />
+    <Button variant={"outline"} onClick={handleClick}>
+      <AppIcon
+        icon={ShoppingCartIcon}
+        size={"sm"}
+        weight={isOpen ? "fill" : "regular"}
+      />
 
       <span>{"Order detail"}</span>
 
@@ -650,7 +650,7 @@ const OrderDetailToggleButton = () => {
   );
 };
 
-const OrderDetailPanel = () => {
+const OrderDetailPanelContent = () => {
   // Contexts
   const { items, updateQty } = useOrderCart();
 
@@ -878,10 +878,9 @@ const OrderDetailPanel = () => {
           justifyContent={"space-between"}
           disabled={isEmptyArray(items)}
         >
-          Continue Payment
-          <Badge variant={"solid"} rounded={"full"} fontWeight={"semibold"}>
-            {formatIdr(345000)}
-          </Badge>
+          <P>Continue Payment</P>
+
+          <P>{formatIdr(345000)}</P>
         </Button>
       </ContextPanel.Footer>
     </VStack>
@@ -897,14 +896,10 @@ const OrderCardAddButton = (props: { item: DemoOrderItem }) => {
 
   // Contexts
   const { addItem } = useOrderCart();
-  const { isOpen, open } = useContextPanel();
 
   // Handlers
   const handleClick = () => {
     addItem(item);
-    if (!isOpen) {
-      open(<OrderDetailPanel />);
-    }
   };
 
   return (
@@ -965,7 +960,7 @@ const CommonShellAppContentDemo = () => {
     <OrderCartContext.Provider value={cartContextValue}>
       <ContextPanel.Root
         defaultOpen={true}
-        defaultContent={<OrderDetailPanel />}
+        defaultContent={<OrderDetailPanelContent />}
       >
         <HStack h={"full"}>
           <VStack gap={2} py={4} flex={1} minW={0} minH={0} overflowY={"auto"}>
@@ -977,14 +972,14 @@ const CommonShellAppContentDemo = () => {
               gap={3}
               w={"full"}
               minH={"headerH"}
-              px={4}
+              px={6}
             >
               <Heading fontSize={"3xl"}>{"Order"}</Heading>
 
               <OrderDetailToggleButton />
             </HStack>
 
-            <VStack gap={2} px={4}>
+            <VStack gap={2} px={6}>
               <HStack gap={1} flexWrap={"wrap"} align={"center"}>
                 {DEMO_ORDER_CATEGORIES.map((cat) => {
                   const isSelected = activeCategory === cat.key;
