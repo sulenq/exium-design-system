@@ -634,10 +634,7 @@ const OrderDetailPanel = () => {
 
   return (
     <VStack h={"full"} p={4} bg={"bg.body"}>
-      <ContextPanel.Header
-        borderBottom={"1px solid"}
-        borderColor={"border.subtle"}
-      >
+      <ContextPanel.Header>
         <HStack align={"center"} gap={2}>
           <Heading size={"sm"}>{"Order detail"}</Heading>
 
@@ -968,7 +965,7 @@ const CommonShellAppContentDemo = () => {
         defaultContent={<OrderDetailPanel />}
       >
         <HStack h={"full"}>
-          <VStack gap={4} py={4} flex={1} minW={0} minH={0} overflowY={"auto"}>
+          <VStack gap={2} py={4} flex={1} minW={0} minH={0} overflowY={"auto"}>
             <HStack
               flexShrink={0}
               wrap={"wrap"}
