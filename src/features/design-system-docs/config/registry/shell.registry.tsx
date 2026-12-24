@@ -670,7 +670,7 @@ const OrderDetailPanel = () => {
                 borderColor={"border.subtle"}
               >
                 <Box
-                  boxSize={"48px"}
+                  aspectRatio={1}
                   flexShrink={0}
                   bg={item.tint}
                   rounded={radii.component}
@@ -892,6 +892,9 @@ const OrderCardAddButton = (props: { item: DemoOrderItem }) => {
   // Props
   const { item } = props;
 
+  // Stores
+  const radii = useThemeRadii();
+
   // Contexts
   const { addItem } = useOrderCart();
   const { isOpen, open } = useContextPanel();
@@ -907,7 +910,7 @@ const OrderCardAddButton = (props: { item: DemoOrderItem }) => {
   return (
     <IconButton
       variant={"solid"}
-      rounded={"full"}
+      rounded={radii.component}
       aria-label={`Tambah ${item.name}`}
       onClick={handleClick}
     >
