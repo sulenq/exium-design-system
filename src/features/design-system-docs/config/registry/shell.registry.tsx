@@ -618,6 +618,38 @@ const useOrderCart = (): DemoOrderCartContextValue => {
   return ctx;
 };
 
+const OrderDetailToggleButton = () => {
+  // Contexts
+  const { items } = useOrderCart();
+  const { isOpen, open, close } = useContextPanel();
+
+  // Derived Values
+  const totalQty = items.reduce((sum, item) => sum + item.qty, 0);
+
+  // Handlers
+  const handleClick = () => {
+    if (isOpen) {
+      close();
+      return;
+    }
+    open(<OrderDetailPanel />);
+  };
+
+  return (
+    <Button
+      variant={isOpen ? "subtle" : "outline"}
+      colorPalette={"neutral"}
+      onClick={handleClick}
+    >
+      <AppIcon icon={ShoppingCartIcon} size={"sm"} />
+
+      <span>{"Order detail"}</span>
+
+      <Badge bg={"bg.body"}>{totalQty}</Badge>
+    </Button>
+  );
+};
+
 const OrderDetailPanel = () => {
   // Contexts
   const { items, updateQty } = useOrderCart();
@@ -711,7 +743,7 @@ const OrderDetailPanel = () => {
 
                   <HStack align={"center"} gap={2}>
                     <IconButton
-                      variant={"solid"}
+                      variant={"subtle"}
                       rounded={"full"}
                       boxSize={"28px"}
                       minW={"28px"}
@@ -726,12 +758,13 @@ const OrderDetailPanel = () => {
                       fontWeight={"semibold"}
                       minW={"20px"}
                       textAlign={"center"}
+                      mx={1}
                     >
                       {item.qty}
                     </P>
 
                     <IconButton
-                      variant={"solid"}
+                      variant={"subtle"}
                       rounded={"full"}
                       boxSize={"28px"}
                       minW={"28px"}
@@ -852,39 +885,6 @@ const OrderDetailPanel = () => {
         </Button>
       </ContextPanel.Footer>
     </VStack>
-  );
-};
-
-const OrderDetailToggleButton = () => {
-  // Contexts
-  const { items } = useOrderCart();
-  const { isOpen, open, close } = useContextPanel();
-
-  // Derived Values
-  const totalQty = items.reduce((sum, item) => sum + item.qty, 0);
-
-  // Handlers
-  const handleClick = () => {
-    if (isOpen) {
-      close();
-      return;
-    }
-    open(<OrderDetailPanel />);
-  };
-
-  return (
-    <Button
-      size={"sm"}
-      variant={isOpen ? "subtle" : "outline"}
-      colorPalette={"neutral"}
-      onClick={handleClick}
-    >
-      <AppIcon icon={ShoppingCartIcon} size={"sm"} />
-
-      <span>{"Order detail"}</span>
-
-      <Badge bg={"bg.body"}>{totalQty}</Badge>
-    </Button>
   );
 };
 
