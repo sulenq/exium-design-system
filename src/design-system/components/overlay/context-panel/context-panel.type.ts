@@ -4,13 +4,13 @@ import type { StackProps } from "@/design-system/components/layout/flex-box/flex
 import type { BoxProps } from "@chakra-ui/react";
 import type { ReactElement, ReactNode } from "react";
 
-export type ContextPanelMode = "push" | "overlay";
+export type ContextPanelVariant = "push" | "overlay";
 
 export type ContextPanelStateValue = {
   isOpen: boolean;
   content: ReactNode | null;
   maxW: string;
-  mode: ContextPanelMode;
+  variant: ContextPanelVariant;
 };
 
 export type ContextPanelActionsValue = {
@@ -29,8 +29,10 @@ export type ContextPanelHookValue = {
 export type ContextPanelRootProps = {
   children: ReactNode;
   maxW?: string;
-  mode?: ContextPanelMode;
+  variant?: ContextPanelVariant;
   closeOnEsc?: boolean;
+  defaultOpen?: boolean;
+  defaultContent?: ReactNode;
 };
 
 export type ContextPanelTriggerProps = {
