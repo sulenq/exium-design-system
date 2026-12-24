@@ -113,10 +113,11 @@ const CommonAppSidebar = () => {
       sidebarKey={SIDEBAR_KEY}
       expandable
       showExpandToggleButton={false}
-      collapsedWidth={56 + 32}
+      collapsedWidth={56 + 16}
       borderRight={"none"}
       gap={2}
       p={4}
+      pr={0}
     >
       <AppSidebarHeader />
 

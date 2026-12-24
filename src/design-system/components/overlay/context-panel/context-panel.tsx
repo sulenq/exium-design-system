@@ -211,7 +211,7 @@ const ContextPanelContent = forwardRef<
         pointerEvents={isOpen ? "auto" : "none"}
         opacity={isOpen ? 1 : 0}
         transform={isOpen ? "translateX(0)" : "translateX(100%)"}
-        transition={"transform 180ms ease, opacity 180ms ease"}
+        transition={"transform 180ms, opacity 180ms"}
         {...restProps}
       >
         {content}
@@ -232,7 +232,7 @@ const ContextPanelContent = forwardRef<
       h={"full"}
       overflow={"hidden"}
       pointerEvents={isOpen ? "auto" : "none"}
-      transition={"max-width 180ms ease, width 180ms ease"}
+      transition={"max-width 180ms, width 180ms"}
       {...restProps}
     >
       <Box
