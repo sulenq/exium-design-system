@@ -25,11 +25,45 @@ export type DemoOrderItem = {
 };
 
 export type DemoCartItem = DemoOrderItem & {
+  lineId: string;
   qty: number;
 };
 
+export type DemoCartMenuGroup = {
+  menuId: string;
+  name: string;
+  tint: string;
+  totalQty: number;
+  totalPrice: number;
+  lines: DemoCartItem[];
+};
+
+export type DemoDiscountKind = "percent" | "fixed";
+
+export type DemoDiscountOption = {
+  id: string;
+  name: string;
+  description: string;
+  kind: DemoDiscountKind;
+  value: number;
+};
+
+export type DemoTableOption = {
+  id: string;
+  number: string;
+  capacity: number;
+  occupied: boolean;
+  zone: string;
+};
+
+export type DemoTableViewMode = "list" | "floorplan";
+
 export type DemoOrderCartContextValue = {
   items: DemoCartItem[];
+  selectedTableId: string | null;
+  appliedDiscountIds: string[];
   addItem: (item: DemoOrderItem) => void;
-  updateQty: (id: string, delta: number) => void;
+  updateQty: (lineId: string, delta: number) => void;
+  selectTable: (tableId: string | null) => void;
+  toggleDiscount: (discountId: string) => void;
 };
