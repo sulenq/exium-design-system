@@ -1116,7 +1116,7 @@ const OrderDetailToggleButton = () => {
   };
 
   return (
-    <Button variant={"ghost"} onClick={handleClick}>
+    <Button variant={"outline"} onClick={handleClick}>
       <AppIcon
         icon={ShoppingCartIcon}
         size={"sm"}
