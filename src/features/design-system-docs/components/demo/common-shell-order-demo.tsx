@@ -1116,7 +1116,7 @@ const OrderDetailToggleButton = () => {
   };
 
   return (
-    <Button variant={"outline"} onClick={handleClick}>
+    <Button variant={"outline"} borderColor={"an1"} onClick={handleClick}>
       <AppIcon
         icon={ShoppingCartIcon}
         size={"sm"}
@@ -1125,7 +1125,9 @@ const OrderDetailToggleButton = () => {
 
       <span>{"Order detail"}</span>
 
-      <Badge ml={2}>{totalQty}</Badge>
+      <Badge ml={2} bg={"bg.body"}>
+        {totalQty}
+      </Badge>
     </Button>
   );
 };
