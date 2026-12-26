@@ -28,6 +28,7 @@ import { Badge } from "@/design-system/components/typography/badge/badge";
 import { Heading } from "@/design-system/components/typography/heading/heading";
 import { P } from "@/design-system/components/typography/p/p";
 import { useFlipLayout } from "@/design-system/hooks/use-flip-layout";
+import { usePanelColumnLayout } from "@/design-system/hooks/use-panel-column-layout";
 import {
   useThemeColorPalette,
   useThemeRadii,
@@ -65,6 +66,10 @@ import {
   useMemo,
   useState,
 } from "react";
+
+const ORDER_GRID_MIN_CARD_WIDTH_PX = 300;
+const ORDER_GRID_GAP_PX = 12; // matches gap={3}
+const ORDER_GRID_PADDING_X_PX = 48; // matches px={6} left + right
 
 const DEMO_ORDER_CATEGORIES = [
   { key: "all", label: "All", count: 40 },
@@ -1313,18 +1318,31 @@ const OrderCardAddButton = (props: { item: DemoOrderItem }) => {
   );
 };
 
-const OrderMenuGrid = (props: { items: DemoOrderItem[] }) => {
+const OrderMenuGrid = (props: {
+  items: DemoOrderItem[];
+  closedCols: number;
+  colWidth: number;
+  canPushOneColumn: boolean;
+}) => {
   // Props
-  const { items } = props;
+  const { items, closedCols, colWidth, canPushOneColumn } = props;
+
+  // Contexts
+  const { isOpen } = useContextPanel();
 
   // Stores
   const radii = useThemeRadii();
 
-  // Hooks
+  // Derived Values — lock column width so cards never shrink/expand mid-transition
+  const targetCols =
+    canPushOneColumn && isOpen ? Math.max(1, closedCols - 1) : closedCols;
+  const hasFixedTrack = canPushOneColumn && colWidth > 0;
   const layoutKey = useMemo(
-    () => items.map((item) => item.id).join(","),
-    [items],
+    () => `${targetCols}:${items.map((item) => item.id).join(",")}`,
+    [targetCols, items],
   );
+
+  // Hooks
   const { ref: gridRef } = useFlipLayout<HTMLDivElement>({ layoutKey });
 
   return (
@@ -1332,8 +1350,14 @@ const OrderMenuGrid = (props: { items: DemoOrderItem[] }) => {
       ref={gridRef}
       pos={"relative"}
       gap={3}
-      w={"full"}
-      minChildWidth={"300px"}
+      w={hasFixedTrack ? undefined : "full"}
+      flexShrink={hasFixedTrack ? 0 : undefined}
+      templateColumns={
+        hasFixedTrack ? `repeat(${targetCols}, ${colWidth}px)` : undefined
+      }
+      minChildWidth={
+        hasFixedTrack ? undefined : `${ORDER_GRID_MIN_CARD_WIDTH_PX}px`
+      }
     >
       {items.map((item) => (
         <HStack
@@ -1394,6 +1418,21 @@ const OrderMenuGrid = (props: { items: DemoOrderItem[] }) => {
 };
 
 export const CommonShellAppContentDemo = () => {
+  // Hooks
+  const {
+    rowRef,
+    scrollRef,
+    variant: panelVariant,
+    maxW: panelMaxW,
+    closedCols,
+    colWidth,
+    canPushOneColumn,
+  } = usePanelColumnLayout<HTMLDivElement, HTMLDivElement>({
+    minCardWidth: ORDER_GRID_MIN_CARD_WIDTH_PX,
+    gap: ORDER_GRID_GAP_PX,
+    paddingX: ORDER_GRID_PADDING_X_PX,
+  });
+
   // States
   const [activeCategory, setActiveCategory] = useState("all");
   const [cartItems, setCartItems] = useState<DemoCartItem[]>(DEMO_INITIAL_CART);
@@ -1469,11 +1508,21 @@ export const CommonShellAppContentDemo = () => {
   return (
     <OrderCartContext.Provider value={cartContextValue}>
       <ContextPanel.Root
+        variant={panelVariant}
+        maxW={panelMaxW}
         defaultOpen={true}
         defaultContent={<OrderDetailContent />}
       >
-        <HStack h={"full"}>
-          <VStack gap={2} py={4} flex={1} minW={0} minH={0} overflowY={"auto"}>
+        <HStack ref={rowRef} pos={"relative"} h={"full"}>
+          <VStack
+            ref={scrollRef}
+            gap={2}
+            py={4}
+            flex={1}
+            minW={0}
+            minH={0}
+            overflowY={"auto"}
+          >
             <HStack
               flexShrink={0}
               wrap={"wrap"}
@@ -1489,7 +1538,7 @@ export const CommonShellAppContentDemo = () => {
               <OrderDetailToggleButton />
             </HStack>
 
-            <VStack gap={2} px={6}>
+            <VStack gap={2} px={6} overflowX={"clip"}>
               <HStack gap={1} flexWrap={"wrap"} align={"center"}>
                 {DEMO_ORDER_CATEGORIES.map((cat) => {
                   const isSelected = activeCategory === cat.key;
@@ -1511,7 +1560,12 @@ export const CommonShellAppContentDemo = () => {
                 })}
               </HStack>
 
-              <OrderMenuGrid items={visibleItems} />
+              <OrderMenuGrid
+                items={visibleItems}
+                closedCols={closedCols}
+                colWidth={colWidth}
+                canPushOneColumn={canPushOneColumn}
+              />
             </VStack>
           </VStack>
 

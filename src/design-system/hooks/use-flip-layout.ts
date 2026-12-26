@@ -5,7 +5,7 @@ import type {
   UseFlipLayoutOptions,
   UseFlipLayoutReturn,
 } from "@/design-system/hooks/types/use-flip-layout.type";
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 
 const DEFAULT_SELECTOR = "[data-flip-id]";
 const DEFAULT_ID_ATTRIBUTE = "flipId";
@@ -30,9 +30,14 @@ export function useFlipLayout<T extends HTMLElement = HTMLDivElement>(
 
   // Refs
   const ref = useRef<T | null>(null);
+  const prevStateRef = useRef<{
+    positions: Map<string, FlipItemPosition>;
+    cols: number;
+    count: number;
+  } | null>(null);
 
-  // Effects — run FLIP glide via Web Animations API when container resizes
-  useEffect(() => {
+  // Effects — run FLIP glide via Web Animations API before paint on layout/resize shifts
+  useLayoutEffect(() => {
     const containerEl = ref.current;
     if (!containerEl || !enabled) return;
 
@@ -43,7 +48,9 @@ export function useFlipLayout<T extends HTMLElement = HTMLDivElement>(
     if (prefersReducedMotion) return;
 
     const measure = () => {
-      const items = Array.from(containerEl.querySelectorAll<HTMLElement>(selector));
+      const items = Array.from(
+        containerEl.querySelectorAll<HTMLElement>(selector),
+      );
       const positions = new Map<string, FlipItemPosition>();
       const firstTop = items[0]?.offsetTop ?? 0;
       let cols = 0;
@@ -58,47 +65,67 @@ export function useFlipLayout<T extends HTMLElement = HTMLDivElement>(
         }
       }
 
-      return { items, positions, cols };
+      return { items, positions, cols, count: items.length };
     };
 
-    let prev = measure();
+    const runFlip = (
+      prev: { positions: Map<string, FlipItemPosition>; cols: number; count: number },
+      next: ReturnType<typeof measure>,
+    ) => {
+      const shouldAnimate =
+        trigger === "always"
+          ? prev.count > 0 && next.count > 0
+          : prev.cols > 0 && next.cols > 0 && prev.cols !== next.cols;
+
+      if (!shouldAnimate) return;
+
+      for (const item of next.items) {
+        const id = item.dataset[idAttribute];
+        if (!id) continue;
+        const oldPos = prev.positions.get(id);
+        const newPos = next.positions.get(id);
+        if (!oldPos || !newPos) continue;
+
+        const dx = oldPos.x - newPos.x;
+        const dy = oldPos.y - newPos.y;
+        if (Math.abs(dx) < MIN_SHIFT_PX && Math.abs(dy) < MIN_SHIFT_PX) {
+          continue;
+        }
+
+        for (const anim of item.getAnimations()) {
+          anim.cancel();
+        }
+
+        item.animate(
+          [
+            { transform: `translate3d(${dx}px, ${dy}px, 0)` },
+            { transform: "translate3d(0px, 0px, 0)" },
+          ],
+          { duration, easing },
+        );
+      }
+    };
+
+    const current = measure();
+    if (prevStateRef.current) {
+      runFlip(prevStateRef.current, current);
+    }
+    prevStateRef.current = {
+      positions: current.positions,
+      cols: current.cols,
+      count: current.count,
+    };
 
     const observer = new ResizeObserver(() => {
       const next = measure();
-      const shouldAnimate =
-        trigger === "always"
-          ? prev.items.length > 0 && next.items.length > 0
-          : prev.cols > 0 && next.cols > 0 && prev.cols !== next.cols;
-
-      if (shouldAnimate) {
-        for (const item of next.items) {
-          const id = item.dataset[idAttribute];
-          if (!id) continue;
-          const oldPos = prev.positions.get(id);
-          const newPos = next.positions.get(id);
-          if (!oldPos || !newPos) continue;
-
-          const dx = oldPos.x - newPos.x;
-          const dy = oldPos.y - newPos.y;
-          if (Math.abs(dx) < MIN_SHIFT_PX && Math.abs(dy) < MIN_SHIFT_PX) {
-            continue;
-          }
-
-          for (const anim of item.getAnimations()) {
-            anim.cancel();
-          }
-
-          item.animate(
-            [
-              { transform: `translate3d(${dx}px, ${dy}px, 0)` },
-              { transform: "translate3d(0px, 0px, 0)" },
-            ],
-            { duration, easing },
-          );
-        }
+      if (prevStateRef.current) {
+        runFlip(prevStateRef.current, next);
       }
-
-      prev = next;
+      prevStateRef.current = {
+        positions: next.positions,
+        cols: next.cols,
+        count: next.count,
+      };
     });
 
     observer.observe(containerEl);

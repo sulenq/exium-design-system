@@ -13,6 +13,7 @@ export { useFlipLayout } from "@/design-system/hooks/use-flip-layout";
 export { useFocusSearch } from "@/design-system/hooks/use-focus-search";
 export { useIsSmallViewport } from "@/design-system/hooks/use-is-small-viewport";
 export { useMergedRefs } from "@/design-system/hooks/use-merge-refs";
+export { usePanelColumnLayout } from "@/design-system/hooks/use-panel-column-layout";
 export {
   useIsMounted,
   useMountTimeout,
