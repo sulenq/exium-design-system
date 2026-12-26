@@ -514,6 +514,8 @@ const useOrderCart = (): DemoOrderCartContextValue => {
   return ctx;
 };
 
+// -------------------------------------------------------------------------------------
+
 const OrderCartLineStepper = (props: { item: DemoCartItem }) => {
   // Props
   const { item } = props;
@@ -740,6 +742,8 @@ const OrderCartMenuGroupRow = (props: {
     </Box>
   );
 };
+
+// -------------------------------------------------------------------------------------
 
 const OrderDiscountModal = (props: {
   subtotal: number;
@@ -1090,6 +1094,8 @@ const OrderTableModal = () => {
   );
 };
 
+// -------------------------------------------------------------------------------------
+
 const OrderDetailToggleButton = () => {
   // Contexts
   const { items } = useOrderCart();
@@ -1104,11 +1110,11 @@ const OrderDetailToggleButton = () => {
       close();
       return;
     }
-    open(<OrderDetailPanelContent />);
+    open(<OrderDetailContent />);
   };
 
   return (
-    <Button variant={"outline"} onClick={handleClick}>
+    <Button variant={"ghost"} onClick={handleClick}>
       <AppIcon
         icon={ShoppingCartIcon}
         size={"sm"}
@@ -1117,12 +1123,12 @@ const OrderDetailToggleButton = () => {
 
       <span>{"Order detail"}</span>
 
-      <Badge bg={"bg.body"}>{totalQty}</Badge>
+      <Badge ml={2}>{totalQty}</Badge>
     </Button>
   );
 };
 
-const OrderDetailPanelContent = () => {
+const OrderDetailContent = () => {
   // Contexts
   const { items, appliedDiscountIds } = useOrderCart();
 
@@ -1142,7 +1148,7 @@ const OrderDetailPanelContent = () => {
   const totalPayment = taxableAmount + tax;
 
   return (
-    <VStack h={"full"} p={4} bg={"bg.body"}>
+    <VStack flex={1} overflowY={"auto"} bg={"bg.body"}>
       <ContextPanel.Header>
         <HStack align={"center"} gap={2}>
           <Heading size={"sm"}>{"Order detail"}</Heading>
@@ -1181,13 +1187,7 @@ const OrderDetailPanelContent = () => {
         )}
       </ContextPanel.Body>
 
-      <ContextPanel.Footer
-        flexDir={"column"}
-        gap={3}
-        p={0}
-        bg={"bg.body"}
-        border={"none"}
-      >
+      <ContextPanel.Footer flexDir={"column"} gap={3} bg={"bg.body"}>
         <Box w={"full"} bg={"bg.subtle"} rounded={radii.component} p={3}>
           <Collapsible.Root
             opened={isSummaryExpanded}
@@ -1246,29 +1246,23 @@ const OrderDetailPanelContent = () => {
                   gap={2}
                 >
                   <HStack align={"center"} gap={2} minW={0}>
-                    <P fontSize={"sm"} fontWeight={"semibold"}>
-                      {"Total Payment"}
-                    </P>
+                    <P fontWeight={"semibold"}>{"Total Payment"}</P>
 
-                    <P fontSize={"xs"} color={"fg.muted"}>
-                      {`(${totalQty} item)`}
-                    </P>
+                    <P color={"fg.muted"}>{`(${totalQty} item)`}</P>
                   </HStack>
 
                   <HStack align={"center"} gap={2} flexShrink={0}>
-                    <P fontSize={"sm"} fontWeight={"semibold"}>
-                      {formatIdr(totalPayment)}
-                    </P>
+                    <P fontWeight={"semibold"}>{formatIdr(totalPayment)}</P>
 
-                    <Box
-                      color={"fg.subtle"}
+                    <AppIcon
+                      icon={CaretDownIcon}
+                      size={"xs"}
                       transform={
                         isSummaryExpanded ? "rotate(180deg)" : "rotate(0deg)"
                       }
                       transition={"transform 160ms ease"}
-                    >
-                      <AppIcon icon={CaretDownIcon} size={"xs"} />
-                    </Box>
+                      mb={"2px"}
+                    />
                   </HStack>
                 </HStack>
               </Button>
@@ -1292,14 +1286,16 @@ const OrderDetailPanelContent = () => {
           justifyContent={"space-between"}
           disabled={isEmptyArray(items)}
         >
-          <P>{"Continue Payment"}</P>
+          <P fontWeight={"semibold"}>{"Continue Payment"}</P>
 
-          <P>{formatIdr(totalPayment)}</P>
+          <P fontWeight={"semibold"}>{formatIdr(totalPayment)}</P>
         </Button>
       </ContextPanel.Footer>
     </VStack>
   );
 };
+
+// -------------------------------------------------------------------------------------
 
 const OrderCardAddButton = (props: { item: DemoOrderItem }) => {
   // Props
@@ -1408,7 +1404,7 @@ export const CommonShellAppContentDemo = () => {
     <OrderCartContext.Provider value={cartContextValue}>
       <ContextPanel.Root
         defaultOpen={true}
-        defaultContent={<OrderDetailPanelContent />}
+        defaultContent={<OrderDetailContent />}
       >
         <HStack h={"full"}>
           <VStack gap={2} py={4} flex={1} minW={0} minH={0} overflowY={"auto"}>

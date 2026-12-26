@@ -24,6 +24,8 @@ import {
 } from "@chakra-ui/react";
 import { Children, forwardRef, useId, useMemo, useRef, useState } from "react";
 
+const DEFAULT_BUTTON_FONT_WEIGHT = "medium";
+
 const DISABLED_TOOLTIP_GROUP_CSS = {
   ".chakra-group > & > button[data-first]": {
     borderEndRadius: "0!",
@@ -130,7 +132,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
               py={"1px"}
               display={"inline-block"}
               fontSize={restProps?.fontSize}
-              fontWeight={restProps?.fontWeight ?? "medium"}
+              fontWeight={restProps?.fontWeight ?? DEFAULT_BUTTON_FONT_WEIGHT}
               lineHeight={"normal"}
               lineClamp={
                 clampVal !== undefined && clampVal > 0 ? clampVal : undefined
@@ -179,7 +181,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         gap={2}
         rounded={radii.component}
         fontSize={"md"}
-        fontWeight={"normal"}
+        fontWeight={restProps?.fontWeight ?? DEFAULT_BUTTON_FONT_WEIGHT}
         userSelect={"none"}
         minW={minW}
         maxW={maxW}
@@ -323,7 +325,6 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
             : undefined
         }
         rounded={radii.component}
-        fontWeight={"normal"}
         userSelect={"none"}
         touchAction={bouncy ? "none" : undefined}
         transform={

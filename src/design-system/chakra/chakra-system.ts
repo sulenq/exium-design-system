@@ -811,7 +811,7 @@ export const chakraConfig = defineConfig({
         // "9xl": { value: "7.9375rem" }, // 127px
       },
       fontWeights: {
-        normal: { value: "450" },
+        normal: { value: "400" },
         medium: { value: "500" },
         semibold: { value: "600" },
         bold: { value: "700" },
