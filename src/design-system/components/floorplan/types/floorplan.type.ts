@@ -346,6 +346,7 @@ export type FloorplanProps = {
   defaultSnapEnabled?: boolean;
   onSnapEnabledChange?: (enabled: boolean) => void;
   title?: string;
+  showTitle?: boolean;
   height?: string | number;
 };
 

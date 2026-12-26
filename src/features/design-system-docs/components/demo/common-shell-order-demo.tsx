@@ -11,6 +11,7 @@ import type {
   PlacedFloorplanObject,
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
+import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
 import { Box } from "@/design-system/components/layout/box/box";
 import {
   HStack,
@@ -969,99 +970,99 @@ const OrderTableModal = () => {
 
       <Modal.Content>
         <Modal.Header>
-          <HStack align={"center"} gap={3} flex={1} minW={0}>
-            <Modal.Title textAlign={"left"}>{"Pilih Meja"}</Modal.Title>
-
-            <HStack gap={1}>
-              <Button
-                size={"sm"}
-                variant={viewMode === "list" ? "subtle" : "ghost"}
-                onClick={() => setViewMode("list")}
-              >
-                <AppIcon icon={ListIcon} size={"xs"} />
-
-                <span>{"List"}</span>
-              </Button>
-
-              <Button
-                size={"sm"}
-                variant={viewMode === "floorplan" ? "subtle" : "ghost"}
-                onClick={() => setViewMode("floorplan")}
-              >
-                <AppIcon icon={MapTrifoldIcon} size={"xs"} />
-
-                <span>{"Floorplan"}</span>
-              </Button>
-            </HStack>
-          </HStack>
+          <Modal.Title textAlign={"left"}>{"Pilih Meja"}</Modal.Title>
 
           <Modal.CloseButton />
         </Modal.Header>
 
         <Modal.Body p={4}>
-          {viewMode === "list" && (
-            <SimpleGrid columns={[2, 3, 4]} gap={3} w={"full"}>
-              {DEMO_TABLES.map((table) => {
-                const isSelected = selectedTableId === table.id;
+          <VStack gap={4} w={"full"}>
+            <SegmentGroupInput
+              w={"full"}
+              flexItem={true}
+              colorPalette={colorPalette}
+              options={[
+                { value: "list", label: "List", leftIcon: ListIcon },
+                {
+                  value: "floorplan",
+                  label: "Floorplan",
+                  leftIcon: MapTrifoldIcon,
+                },
+              ]}
+              value={viewMode}
+              onValueChange={(details) => {
+                if (details.value) {
+                  setViewMode(details.value as DemoTableViewMode);
+                }
+              }}
+            />
 
-                return (
-                  <Button
-                    key={table.id}
-                    variant={"outline"}
-                    colorPalette={"neutral"}
-                    clicky={false}
-                    h={"auto"}
-                    w={"full"}
-                    p={3}
-                    rounded={radii.component}
-                    borderColor={
-                      isSelected ? "border.emphasized" : "border.subtle"
-                    }
-                    bg={isSelected ? "bg.subtle" : "bg.body"}
-                    textAlign={"left"}
-                    fontWeight={"normal"}
-                    onClick={() => handleSelectTable(table.id)}
-                  >
-                    <VStack gap={2} w={"full"}>
-                      <HStack justify={"space-between"} align={"center"}>
-                        <P fontSize={"md"} fontWeight={"semibold"}>
-                          {table.number}
+            {viewMode === "list" && (
+              <SimpleGrid columns={[2, 3, 4]} gap={3} w={"full"}>
+                {DEMO_TABLES.map((table) => {
+                  const isSelected = selectedTableId === table.id;
+
+                  return (
+                    <Button
+                      key={table.id}
+                      variant={"outline"}
+                      colorPalette={"neutral"}
+                      clicky={false}
+                      h={"auto"}
+                      w={"full"}
+                      p={3}
+                      rounded={radii.component}
+                      borderColor={
+                        isSelected ? "border.emphasized" : "border.subtle"
+                      }
+                      bg={isSelected ? "bg.subtle" : "bg.body"}
+                      textAlign={"left"}
+                      fontWeight={"normal"}
+                      onClick={() => handleSelectTable(table.id)}
+                    >
+                      <VStack gap={2} w={"full"}>
+                        <HStack justify={"space-between"} align={"center"}>
+                          <P fontSize={"md"} fontWeight={"semibold"}>
+                            {table.number}
+                          </P>
+
+                          {isSelected && (
+                            <AppIcon icon={CheckIcon} size={"sm"} />
+                          )}
+                        </HStack>
+
+                        <P fontSize={"xs"} color={"fg.muted"}>
+                          {`${table.zone} · ${table.capacity} kursi`}
                         </P>
 
-                        {isSelected && <AppIcon icon={CheckIcon} size={"sm"} />}
-                      </HStack>
+                        <Box alignSelf={"start"}>
+                          <Badge
+                            colorPalette={table.occupied ? "orange" : "neutral"}
+                            variant={"subtle"}
+                          >
+                            {table.occupied ? "Occupied" : "Available"}
+                          </Badge>
+                        </Box>
+                      </VStack>
+                    </Button>
+                  );
+                })}
+              </SimpleGrid>
+            )}
 
-                      <P fontSize={"xs"} color={"fg.muted"}>
-                        {`${table.zone} · ${table.capacity} kursi`}
-                      </P>
-
-                      <Box alignSelf={"start"}>
-                        <Badge
-                          colorPalette={table.occupied ? "orange" : "neutral"}
-                          variant={"subtle"}
-                        >
-                          {table.occupied ? "Occupied" : "Available"}
-                        </Badge>
-                      </Box>
-                    </VStack>
-                  </Button>
-                );
-              })}
-            </SimpleGrid>
-          )}
-
-          {viewMode === "floorplan" && (
-            <Box w={"full"}>
-              <Floorplan
-                defaultFloors={DEMO_CAFE_FLOORS}
-                defaultObjects={DEMO_CAFE_OBJECTS}
-                selectedObjectId={selectedTableId}
-                onSelectedObjectChange={handleFloorplanSelect}
-                readOnly={true}
-                height={"420px"}
-              />
-            </Box>
-          )}
+            {viewMode === "floorplan" && (
+              <Box w={"full"}>
+                <Floorplan
+                  defaultFloors={DEMO_CAFE_FLOORS}
+                  defaultObjects={DEMO_CAFE_OBJECTS}
+                  selectedObjectId={selectedTableId}
+                  onSelectedObjectChange={handleFloorplanSelect}
+                  readOnly={true}
+                  height={"420px"}
+                />
+              </Box>
+            )}
+          </VStack>
         </Modal.Body>
 
         <Modal.Footer>

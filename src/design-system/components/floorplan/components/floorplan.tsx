@@ -26,17 +26,22 @@ import { Presence } from "@chakra-ui/react";
 import { useState } from "react";
 
 export const Floorplan = (props: FloorplanProps) => {
-  const { height = "560px" } = props;
+  // Props
+  const { height = "560px", showTitle } = props;
+
   return (
     <FloorplanContextProvider {...props}>
-      <FloorplanContent height={height} />
+      <FloorplanContent height={height} showTitle={showTitle} />
     </FloorplanContextProvider>
   );
 };
 
-const FloorplanContent = (props: { height: string | number }) => {
+const FloorplanContent = (props: {
+  height: string | number;
+  showTitle?: boolean;
+}) => {
   // Props
-  const { height } = props;
+  const { height, showTitle } = props;
 
   // Contexts
   const floorplanContext = useFloorplanContext();
@@ -63,6 +68,7 @@ const FloorplanContent = (props: { height: string | number }) => {
     setLastPanelTemplate(floorplanContext.selectedTemplate);
   }
   const { isFullscreen } = floorplanContext;
+  const shouldShowTitle = showTitle ?? !floorplanContext.isViewOnly;
 
   return (
     <VStack
@@ -76,9 +82,11 @@ const FloorplanContent = (props: { height: string | number }) => {
       gap={2}
       overflowY={isFullscreen ? "hidden" : "auto"}
     >
-      <Center px={4} mb={2}>
-        <P fontWeight={"semibold"}>{floorplanContext.title}</P>
-      </Center>
+      {shouldShowTitle && (
+        <Center px={4} mb={2}>
+          <P fontWeight={"semibold"}>{floorplanContext.title}</P>
+        </Center>
+      )}
 
       <FloorplanTopBar />
 
