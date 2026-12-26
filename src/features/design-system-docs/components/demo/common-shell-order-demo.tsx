@@ -1189,87 +1189,71 @@ const OrderDetailContent = () => {
       </ContextPanel.Body>
 
       <ContextPanel.Footer flexDir={"column"} gap={3} bg={"bg.body"}>
-        <Box w={"full"} bg={"bg.subtle"} rounded={radii.component} p={3}>
-          <Collapsible.Root
-            opened={isSummaryExpanded}
-            onOpenChange={(details) => setIsSummaryExpanded(details.open)}
-          >
-            <Collapsible.Content>
-              <VStack
-                gap={2}
-                pb={2}
-                mb={2}
-                borderBottom={"1px solid"}
-                borderColor={"border.subtle"}
-              >
-                <HStack justify={"space-between"} fontSize={"sm"}>
-                  <P color={"fg.muted"}>{"Total item"}</P>
+        <Collapsible.Root
+          opened={isSummaryExpanded}
+          onOpenChange={(details) => setIsSummaryExpanded(details.open)}
+          w={"full"}
+          bg={"bg.subtle"}
+          rounded={radii.component}
+          p={4}
+        >
+          <Collapsible.Content>
+            <VStack
+              gap={2}
+              pb={4}
+              mb={4}
+              borderBottom={"1px solid"}
+              borderColor={"border.subtle"}
+            >
+              <HStack justify={"space-between"} fontSize={"sm"}>
+                <P color={"fg.muted"}>{"Total item"}</P>
 
-                  <P fontWeight={"medium"}>{totalQty}</P>
-                </HStack>
+                <P fontWeight={"medium"}>{totalQty}</P>
+              </HStack>
 
-                <HStack justify={"space-between"} fontSize={"sm"}>
-                  <P color={"fg.muted"}>{"Subtotal"}</P>
+              <HStack justify={"space-between"} fontSize={"sm"}>
+                <P color={"fg.muted"}>{"Subtotal"}</P>
 
-                  <P fontWeight={"medium"}>{formatIdr(subtotal)}</P>
-                </HStack>
+                <P fontWeight={"medium"}>{formatIdr(subtotal)}</P>
+              </HStack>
 
-                <HStack justify={"space-between"} fontSize={"sm"}>
-                  <P color={"fg.muted"}>{"Discount"}</P>
+              <HStack justify={"space-between"} fontSize={"sm"}>
+                <P color={"fg.muted"}>{"Discount"}</P>
 
-                  <P fontWeight={"medium"}>
-                    {discountTotal > 0 ? `-${formatIdr(discountTotal)}` : "-"}
-                  </P>
-                </HStack>
+                <P fontWeight={"medium"}>
+                  {discountTotal > 0 ? `-${formatIdr(discountTotal)}` : "-"}
+                </P>
+              </HStack>
 
-                <HStack justify={"space-between"} fontSize={"sm"}>
-                  <P color={"fg.muted"}>{"Tax (10%)"}</P>
+              <HStack justify={"space-between"} fontSize={"sm"}>
+                <P color={"fg.muted"}>{"Tax (10%)"}</P>
 
-                  <P fontWeight={"medium"}>{formatIdr(tax)}</P>
-                </HStack>
-              </VStack>
-            </Collapsible.Content>
+                <P fontWeight={"medium"}>{formatIdr(tax)}</P>
+              </HStack>
+            </VStack>
+          </Collapsible.Content>
 
-            <Collapsible.Trigger>
-              <Button
-                variant={"plain"}
-                clicky={false}
-                h={"auto"}
-                p={0}
-                w={"full"}
-                fontWeight={"normal"}
-                cursor={"pointer"}
-              >
-                <HStack
-                  w={"full"}
-                  justify={"space-between"}
-                  align={"center"}
-                  gap={2}
-                >
-                  <HStack align={"center"} gap={2} minW={0}>
-                    <P fontWeight={"semibold"}>{"Total Payment"}</P>
+          <Collapsible.Trigger>
+            <Button
+              variant={"plain"}
+              clicky={false}
+              h={"auto"}
+              p={0}
+              w={"full"}
+              fontWeight={"normal"}
+              justifyContent={"space-between"}
+              cursor={"pointer"}
+            >
+              <HStack align={"center"} gap={2} minW={0}>
+                <P fontWeight={"semibold"}>{"Total Payment"}</P>
 
-                    <P color={"fg.muted"}>{`(${totalQty} item)`}</P>
-                  </HStack>
+                <P color={"fg.muted"}>{`(${totalQty} item)`}</P>
+              </HStack>
 
-                  <HStack align={"center"} gap={2} flexShrink={0}>
-                    <P fontWeight={"semibold"}>{formatIdr(totalPayment)}</P>
-
-                    <AppIcon
-                      icon={CaretDownIcon}
-                      size={"xs"}
-                      transform={
-                        isSummaryExpanded ? "rotate(180deg)" : "rotate(0deg)"
-                      }
-                      transition={"transform 160ms ease"}
-                      mb={"2px"}
-                    />
-                  </HStack>
-                </HStack>
-              </Button>
-            </Collapsible.Trigger>
-          </Collapsible.Root>
-        </Box>
+              <P fontWeight={"semibold"}>{formatIdr(totalPayment)}</P>
+            </Button>
+          </Collapsible.Trigger>
+        </Collapsible.Root>
 
         <HStack gap={2} w={"full"}>
           <OrderTableModal />
