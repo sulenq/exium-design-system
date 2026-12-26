@@ -27,6 +27,7 @@ import { Modal } from "@/design-system/components/overlay/modal/modal";
 import { Badge } from "@/design-system/components/typography/badge/badge";
 import { Heading } from "@/design-system/components/typography/heading/heading";
 import { P } from "@/design-system/components/typography/p/p";
+import { useFlipLayout } from "@/design-system/hooks/use-flip-layout";
 import {
   useThemeColorPalette,
   useThemeRadii,
@@ -1312,10 +1313,87 @@ const OrderCardAddButton = (props: { item: DemoOrderItem }) => {
   );
 };
 
-export const CommonShellAppContentDemo = () => {
+const OrderMenuGrid = (props: { items: DemoOrderItem[] }) => {
+  // Props
+  const { items } = props;
+
   // Stores
   const radii = useThemeRadii();
 
+  // Hooks
+  const layoutKey = useMemo(
+    () => items.map((item) => item.id).join(","),
+    [items],
+  );
+  const { ref: gridRef } = useFlipLayout<HTMLDivElement>({ layoutKey });
+
+  return (
+    <SimpleGrid
+      ref={gridRef}
+      pos={"relative"}
+      gap={3}
+      w={"full"}
+      minChildWidth={"300px"}
+    >
+      {items.map((item) => (
+        <HStack
+          key={item.id}
+          data-flip-id={item.id}
+          overflow={"clip"}
+          h={"156px"}
+          justify={"space-between"}
+          gap={3}
+          bg={"bg.body"}
+          border={"1px solid"}
+          borderColor={"border.subtle"}
+          rounded={radii.container}
+        >
+          <VStack justify={"space-between"} flex={1} gap={3} minW={0} p={3}>
+            <VStack gap={2}>
+              <P fontSize={"xl"} fontWeight={"semibold"} lineClamp={2}>
+                {item.name}
+              </P>
+
+              <HStack gap={2} color={"fg.subtle"}>
+                <AppIcon icon={SnowflakeIcon} size={"sm"} />
+
+                <AppIcon icon={FlameIcon} size={"sm"} />
+              </HStack>
+            </VStack>
+
+            <HStack justify={"space-between"} align={"center"} gap={2}>
+              <OrderCardAddButton item={item} />
+
+              <P fontSize={"lg"} fontWeight={"semibold"} color={"fg.muted"}>
+                {formatIdr(item.price)}
+              </P>
+            </HStack>
+          </VStack>
+
+          <Box
+            w={"40%"}
+            h={"full"}
+            flexShrink={0}
+            bg={item.tint}
+            display={"flex"}
+            alignItems={"center"}
+            justifyContent={"center"}
+            rounded={radii.container}
+          >
+            <AppIcon
+              icon={CoffeeIcon}
+              boxSize={8}
+              color={"whiteAlpha.800"}
+              weight={"fill"}
+            />
+          </Box>
+        </HStack>
+      ))}
+    </SimpleGrid>
+  );
+};
+
+export const CommonShellAppContentDemo = () => {
   // States
   const [activeCategory, setActiveCategory] = useState("all");
   const [cartItems, setCartItems] = useState<DemoCartItem[]>(DEMO_INITIAL_CART);
@@ -1433,84 +1511,7 @@ export const CommonShellAppContentDemo = () => {
                 })}
               </HStack>
 
-              <SimpleGrid
-                // columns={[1, 2, 3]}
-                gap={3}
-                w={"full"}
-                minChildWidth={"300px"}
-              >
-                {visibleItems.map((item) => (
-                  <HStack
-                    key={item.id}
-                    overflow={"clip"}
-                    aspectRatio={2 / 1}
-                    justify={"space-between"}
-                    gap={3}
-                    bg={"bg.body"}
-                    border={"1px solid"}
-                    borderColor={"border.subtle"}
-                    rounded={radii.container}
-                  >
-                    <VStack
-                      justify={"space-between"}
-                      flex={1}
-                      gap={3}
-                      minW={0}
-                      p={3}
-                    >
-                      <VStack gap={2}>
-                        <P
-                          fontSize={"xl"}
-                          fontWeight={"semibold"}
-                          lineClamp={2}
-                        >
-                          {item.name}
-                        </P>
-
-                        <HStack gap={2} color={"fg.subtle"}>
-                          <AppIcon icon={SnowflakeIcon} size={"sm"} />
-
-                          <AppIcon icon={FlameIcon} size={"sm"} />
-                        </HStack>
-                      </VStack>
-
-                      <HStack
-                        justify={"space-between"}
-                        align={"center"}
-                        gap={2}
-                      >
-                        <OrderCardAddButton item={item} />
-
-                        <P
-                          fontSize={"lg"}
-                          fontWeight={"semibold"}
-                          color={"fg.muted"}
-                        >
-                          {formatIdr(item.price)}
-                        </P>
-                      </HStack>
-                    </VStack>
-
-                    <Box
-                      w={"40%"}
-                      minH={"108px"}
-                      flexShrink={0}
-                      bg={item.tint}
-                      display={"flex"}
-                      alignItems={"center"}
-                      justifyContent={"center"}
-                      rounded={radii.container}
-                    >
-                      <AppIcon
-                        icon={CoffeeIcon}
-                        boxSize={8}
-                        color={"whiteAlpha.800"}
-                        weight={"fill"}
-                      />
-                    </Box>
-                  </HStack>
-                ))}
-              </SimpleGrid>
+              <OrderMenuGrid items={visibleItems} />
             </VStack>
           </VStack>
 

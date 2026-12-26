@@ -9,6 +9,7 @@ export {
   useColorModeValue,
 } from "@/design-system/hooks/use-color-mode";
 export { useDebouncedValue } from "@/design-system/hooks/use-debounced-value";
+export { useFlipLayout } from "@/design-system/hooks/use-flip-layout";
 export { useFocusSearch } from "@/design-system/hooks/use-focus-search";
 export { useIsSmallViewport } from "@/design-system/hooks/use-is-small-viewport";
 export { useMergedRefs } from "@/design-system/hooks/use-merge-refs";
