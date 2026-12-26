@@ -1055,6 +1055,7 @@ const OrderTableModal = () => {
                 <Floorplan
                   defaultFloors={DEMO_CAFE_FLOORS}
                   defaultObjects={DEMO_CAFE_OBJECTS}
+                  default3DConfig={{ cameraPreset: "top" }}
                   selectedObjectId={selectedTableId}
                   onSelectedObjectChange={handleFloorplanSelect}
                   readOnly={true}

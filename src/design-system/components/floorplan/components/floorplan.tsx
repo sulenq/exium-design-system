@@ -218,6 +218,7 @@ const FloorplanContent = (props: {
               focusRequest={floorplanContext.focusRequest}
               initialCameraState={floorplanContext.camera3D}
               onCameraStateChange={floorplanContext.setCamera3D}
+              default3DConfig={floorplanContext.default3DConfig}
               wallVisibility={floorplanContext.wallVisibility}
               onWallVisibilityChange={floorplanContext.setWallVisibility}
             />

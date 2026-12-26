@@ -69,6 +69,8 @@ export const FloorplanContextProvider = (
     selectedObjectId: controlledSelectedId,
     onSelectedObjectChange,
     defaultViewMode = "3d",
+    default2DConfig,
+    default3DConfig,
     defaultViewOnly = false,
     viewOnly: controlledViewOnly,
     onViewOnlyChange,
@@ -108,7 +110,13 @@ export const FloorplanContextProvider = (
     null,
   );
   const [openingWidth] = useState(DEFAULT_DOOR_WIDTH);
-  const [northAngleDeg, setNorthAngleDeg] = useState(0);
+  const [northAngleDeg, setNorthAngleDeg] = useState(
+    () =>
+      (defaultViewMode === "2d"
+        ? default2DConfig?.northAngleDeg ?? default3DConfig?.northAngleDeg
+        : default3DConfig?.northAngleDeg ?? default2DConfig?.northAngleDeg) ??
+      0,
+  );
   const [isHammerMode, setIsHammerMode] = useState(false);
   const [isEyedropperMode, setIsEyedropperMode] = useState(false);
   const [eyedropperBlockTemplate, setEyedropperBlockTemplate] = useState<Pick<
@@ -131,21 +139,27 @@ export const FloorplanContextProvider = (
   const [isMoveBuildingMode, setIsMoveBuildingMode] = useState(false);
   const [selectedStructure, setSelectedStructureState] =
     useState<SelectedStructureItem | null>(null);
-  const [showLabels, setShowLabels] = useState(false);
+  const [showLabels, setShowLabels] = useState(
+    () =>
+      (defaultViewMode === "2d"
+        ? default2DConfig?.showLabels ?? default3DConfig?.showLabels
+        : default3DConfig?.showLabels ?? default2DConfig?.showLabels) ?? false,
+  );
   const [focusRequest, setFocusRequest] =
     useState<FloorplanLabelFocusRequest | null>(null);
   const [undoStack, setUndoStack] = useState<FloorplanHistorySnapshot[]>([]);
   const [redoStack, setRedoStack] = useState<FloorplanHistorySnapshot[]>([]);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [camera2D, setCamera2D] = useState<Floorplan2DCameraState>({
-    panX: 0,
-    panZ: 0,
-    zoom: 1,
-    rotationDeg: 0,
-  });
+  const [camera2D, setCamera2D] = useState<Floorplan2DCameraState>(() => ({
+    panX: default2DConfig?.panX ?? 0,
+    panZ: default2DConfig?.panZ ?? 0,
+    zoom: default2DConfig?.zoom ?? 1,
+    rotationDeg: default2DConfig?.rotationDeg ?? 0,
+  }));
   const [camera3D, setCamera3D] = useState<Floorplan3DCameraState | null>(null);
-  const [wallVisibility, setWallVisibility] =
-    useState<FloorplanWallVisibility>("full");
+  const [wallVisibility, setWallVisibility] = useState<FloorplanWallVisibility>(
+    () => default3DConfig?.wallVisibility ?? "full",
+  );
 
   // Derived Values
   const rawFloors = useMemo(
@@ -1032,6 +1046,7 @@ export const FloorplanContextProvider = (
     setCamera2D: handleCamera2DChange,
     camera3D,
     setCamera3D: handleCamera3DChange,
+    default3DConfig,
     wallVisibility,
     setWallVisibility,
   };

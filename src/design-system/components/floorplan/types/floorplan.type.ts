@@ -314,6 +314,40 @@ export type Floorplan3DCameraState = {
   viewportHeight?: number;
 };
 
+export type Floorplan3DCameraPreset = "isometric" | "top";
+
+export type Floorplan3DConfig = {
+  /** Initial camera framing preset when no saved camera state exists. */
+  cameraPreset?: Floorplan3DCameraPreset;
+  /** Initial horizontal orbit angle in degrees (0 = facing south/+Z). */
+  azimuthDeg?: number;
+  /** Initial vertical tilt angle from top in degrees (0 = top-down, 90 = horizon). */
+  polarDeg?: number;
+  /** Initial zoom distance multiplier applied to the auto-fitted distance. */
+  distanceScale?: number;
+  /** Initial wall visibility mode ("full" | "transparent" | "none"). */
+  wallVisibility?: FloorplanWallVisibility;
+  /** Initial room label visibility in 3D view. */
+  showLabels?: boolean;
+  /** Initial compass north angle offset in degrees. */
+  northAngleDeg?: number;
+};
+
+export type Floorplan2DConfig = {
+  /** Initial horizontal pan offset in meters. */
+  panX?: number;
+  /** Initial vertical pan offset in meters. */
+  panZ?: number;
+  /** Initial zoom multiplier (1 = auto-fitted view). */
+  zoom?: number;
+  /** Initial 2D canvas rotation in degrees. */
+  rotationDeg?: number;
+  /** Initial room label visibility in 2D view. */
+  showLabels?: boolean;
+  /** Initial compass north angle offset in degrees. */
+  northAngleDeg?: number;
+};
+
 export type FloorplanProps = {
   floors?: FloorPlanData[];
   defaultFloors?: FloorPlanData[];
@@ -341,6 +375,8 @@ export type FloorplanProps = {
   onViewOnlyChange?: (viewOnly: boolean) => void;
 
   defaultViewMode?: FloorplanViewMode;
+  default2DConfig?: Floorplan2DConfig;
+  default3DConfig?: Floorplan3DConfig;
   gridSnapStep?: number;
   isSnapEnabled?: boolean;
   defaultSnapEnabled?: boolean;
@@ -434,6 +470,7 @@ export type Floorplan3DViewProps = {
   focusRequest?: FloorplanLabelFocusRequest | null;
   initialCameraState?: Floorplan3DCameraState | null;
   onCameraStateChange?: (next: Floorplan3DCameraState | null) => void;
+  default3DConfig?: Floorplan3DConfig;
   wallVisibility?: FloorplanWallVisibility;
   onWallVisibilityChange?: (next: FloorplanWallVisibility) => void;
 };
@@ -747,6 +784,7 @@ export type FloorplanContextValue = {
   setCamera2D: (next: Floorplan2DCameraState) => void;
   camera3D: Floorplan3DCameraState | null;
   setCamera3D: (next: Floorplan3DCameraState | null) => void;
+  default3DConfig?: Floorplan3DConfig;
   wallVisibility: FloorplanWallVisibility;
   setWallVisibility: (next: FloorplanWallVisibility) => void;
 };

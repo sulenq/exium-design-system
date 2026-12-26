@@ -17,6 +17,7 @@ import type {
   FloorPlanData,
   FloorRoomLabel2D,
   FloorStair2D,
+  Floorplan3DConfig,
   Floorplan3DViewProps,
   FloorplanObjectTemplate,
   PlacedFloorplanObject,
@@ -146,6 +147,69 @@ function computeDefaultCameraOffsets(
   };
 }
 
+function resolveConfiguredCamera3D(
+  pose: { dist: number; yOffset: number; zOffset: number; maxDistance: number },
+  elevationY: number,
+  config?: Floorplan3DConfig,
+): {
+  position: [number, number, number];
+  target: [number, number, number];
+  dist: number;
+} {
+  const scale = config?.distanceScale ?? 1;
+  const dist = Math.max(5, Math.min(pose.maxDistance, pose.dist * scale));
+  const azimuthRad = ((config?.azimuthDeg ?? 0) * Math.PI) / 180;
+  const isTopPreset =
+    config?.cameraPreset === "top" && config?.polarDeg === undefined;
+
+  if (isTopPreset) {
+    const eps = 0.01;
+    return {
+      position: [
+        Math.sin(azimuthRad) * eps,
+        elevationY + dist,
+        Math.cos(azimuthRad) * eps,
+      ],
+      target: [0, elevationY, 0],
+      dist,
+    };
+  }
+
+  if (config?.polarDeg !== undefined) {
+    const clampedPolarDeg = Math.max(0.5, Math.min(86, config.polarDeg));
+    const polarRad = (clampedPolarDeg * Math.PI) / 180;
+    const horiz = Math.sin(polarRad) * dist;
+    return {
+      position: [
+        Math.sin(azimuthRad) * horiz,
+        elevationY + Math.cos(polarRad) * dist,
+        Math.cos(azimuthRad) * horiz,
+      ],
+      target: [0, elevationY, 0],
+      dist,
+    };
+  }
+
+  if (config?.azimuthDeg !== undefined) {
+    const horiz = pose.zOffset * scale;
+    return {
+      position: [
+        Math.sin(azimuthRad) * horiz,
+        elevationY + pose.yOffset * scale,
+        Math.cos(azimuthRad) * horiz,
+      ],
+      target: [0, elevationY + 0.8, 0],
+      dist,
+    };
+  }
+
+  return {
+    position: [0, elevationY + pose.yOffset * scale, pose.zOffset * scale],
+    target: [0, elevationY + 0.8, 0],
+    dist,
+  };
+}
+
 export const Floorplan3DView = (props: Floorplan3DViewProps) => {
   // Props
   const {
@@ -183,6 +247,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     focusRequest = null,
     initialCameraState = null,
     onCameraStateChange,
+    default3DConfig,
     wallVisibility: controlledWallVisibility,
     onWallVisibilityChange,
   } = props;
@@ -228,7 +293,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
   const setSelectedStructure = (item: SelectedStructureItem | null) =>
     onSelectStructure?.(item);
   const [cameraAzimuthDeg, setCameraAzimuthDeg] = useState(() => {
-    if (!initialCameraState) return 0;
+    if (!initialCameraState) return Math.round(default3DConfig?.azimuthDeg ?? 0);
     return Math.round(
       (Math.atan2(
         initialCameraState.position[0] - initialCameraState.target[0],
@@ -365,6 +430,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
     onDeleteObject,
     initialCameraState,
     onCameraStateChange,
+    default3DConfig,
   });
 
   useEffect(() => {
@@ -420,6 +486,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       onDeleteObject,
       initialCameraState,
       onCameraStateChange,
+      default3DConfig,
     };
   });
 
@@ -500,6 +567,11 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       Math.max(220, initPose.maxDistance * 3),
     );
     const savedCam = propsRef.current.initialCameraState;
+    const configuredPose = resolveConfiguredCamera3D(
+      initPose,
+      initY,
+      propsRef.current.default3DConfig,
+    );
     if (savedCam) {
       const elevDelta = initY - savedCam.elevationY;
       const zoomScale =
@@ -512,7 +584,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       const dz = (savedCam.position[2] - savedCam.target[2]) * zoomScale;
       camera.position.set(targetX + dx, targetY + dy, targetZ + dz);
     } else {
-      camera.position.set(0, initY + initPose.yOffset, initPose.zOffset);
+      camera.position.set(...configuredPose.position);
     }
 
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -540,7 +612,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         savedCam.target[2],
       );
     } else {
-      controls.target.set(0, initY + 0.8, 0);
+      controls.target.set(...configuredPose.target);
     }
     controls.update();
 
@@ -573,10 +645,10 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             180) /
             Math.PI,
         )
-      : 0;
+      : Math.round(propsRef.current.default3DConfig?.azimuthDeg ?? 0);
     let lastCameraMoved = Boolean(savedCam?.isCameraMoved);
     let dirtyCamera3D = false;
-    let currentDefaultDist = initPose.dist;
+    let currentDefaultDist = configuredPose.dist;
     let saveCameraTimer: number | null = null;
     const clearSaveCameraTimer = () => {
       if (saveCameraTimer !== null) {
@@ -2523,9 +2595,14 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
       if (!lastCameraMoved) {
-        currentDefaultDist = nextPose.dist;
-        controls.target.set(0, y + 0.8, 0);
-        camera.position.set(0, y + nextPose.yOffset, nextPose.zOffset);
+        const resolved = resolveConfiguredCamera3D(
+          nextPose,
+          y,
+          propsRef.current.default3DConfig,
+        );
+        currentDefaultDist = resolved.dist;
+        controls.target.set(...resolved.target);
+        camera.position.set(...resolved.position);
         controls.update();
       } else {
         const ratio =
@@ -2579,14 +2656,19 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         fl?.depth ?? 12,
         camera.aspect,
       );
+      const resolved = resolveConfiguredCamera3D(
+        pose,
+        y,
+        propsRef.current.default3DConfig,
+      );
       controls.maxDistance = pose.maxDistance;
       camera.far = Math.max(220, pose.maxDistance * 3);
       camera.updateProjectionMatrix();
-      controls.target.set(0, y + 0.8, 0);
-      camera.position.set(0, y + pose.yOffset, pose.zOffset);
+      controls.target.set(...resolved.target);
+      camera.position.set(...resolved.position);
       controls.update();
       clearSaveCameraTimer();
-      currentDefaultDist = pose.dist;
+      currentDefaultDist = resolved.dist;
       lastCameraMoved = false;
       dirtyCamera3D = false;
       setIsCameraMoved(false);
