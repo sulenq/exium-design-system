@@ -112,7 +112,12 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
   );
 
   // Hooks
-  const { isOpen, open, close } = usePopDisclosure({
+  const {
+    modalKey: effectiveModalKey,
+    isOpen,
+    open,
+    close,
+  } = usePopDisclosure({
     modalKey: resolvedModalKey,
   });
 
@@ -426,7 +431,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
 
   return (
     <Modal.Root
-      modalKey={resolvedModalKey}
+      modalKey={effectiveModalKey}
       opened={isOpen}
       open={open}
       close={close}

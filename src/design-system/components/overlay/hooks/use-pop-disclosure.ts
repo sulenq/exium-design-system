@@ -1,5 +1,6 @@
 // src/design-system/components/overlay/hooks/use-pop-disclosure.ts
 
+import { ModalContext } from "@/design-system/components/overlay/modal/modal";
 import type {
   UsePopDisclosureOptions,
   UsePopDisclosureReturn,
@@ -7,6 +8,7 @@ import type {
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
   useCallback,
+  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -23,7 +25,17 @@ export function usePopDisclosure(
   options: UsePopDisclosureOptions,
 ): UsePopDisclosureReturn {
   // Options
-  const { modalKey, depth, clearSearchKeys } = options;
+  const { modalKey: rawModalKey, depth, clearSearchKeys } = options;
+
+  // Contexts — auto-prefix modalKey when rendered inside a parent Modal.Root
+  const parentModal = useContext(ModalContext);
+  const parentModalKey = parentModal?.modalKey;
+  const modalKey = useMemo(() => {
+    if (!rawModalKey || !parentModalKey) return rawModalKey;
+    if (rawModalKey === parentModalKey) return rawModalKey;
+    if (rawModalKey.includes(".")) return rawModalKey;
+    return `${parentModalKey}.${rawModalKey}`;
+  }, [rawModalKey, parentModalKey]);
 
   // Refs — stable references so callbacks have zero unstable dependencies
   const modalKeyRef = useRef(modalKey);

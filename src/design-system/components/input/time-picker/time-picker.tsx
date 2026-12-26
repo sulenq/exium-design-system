@@ -147,7 +147,12 @@ export const TimePickerTrigger = (props: TimePickerTriggerProps) => {
   } = props;
 
   // Hooks
-  const { isOpen, open, close } = usePopDisclosure({ modalKey });
+  const {
+    modalKey: resolvedModalKey,
+    isOpen,
+    open,
+    close,
+  } = usePopDisclosure({ modalKey });
 
   // Derived Values
   const resolvedTitle = title ?? "Pilih Waktu";
@@ -158,7 +163,7 @@ export const TimePickerTrigger = (props: TimePickerTriggerProps) => {
 
   return (
     <Modal.Root
-      modalKey={modalKey}
+      modalKey={resolvedModalKey}
       opened={isOpen}
       open={open}
       close={close}

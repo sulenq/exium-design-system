@@ -65,14 +65,19 @@ export const FocusSearchTrigger = <T,>(props: FocusSearchTriggerProps<T>) => {
   } = props;
 
   // Hooks
-  const { isOpen, open, close } = usePopDisclosure({
+  const {
+    modalKey: resolvedModalKey,
+    isOpen,
+    open,
+    close,
+  } = usePopDisclosure({
     modalKey,
   });
 
   return (
     <FocusTriggerContext.Provider
       value={{
-        modalKey,
+        modalKey: resolvedModalKey,
         queryKey,
         searchIndex: searchIndex as SearchIndex,
         hasPermission,
@@ -82,7 +87,7 @@ export const FocusSearchTrigger = <T,>(props: FocusSearchTriggerProps<T>) => {
       }}
     >
       <Modal.Root
-        modalKey={modalKey}
+        modalKey={resolvedModalKey}
         opened={isOpen}
         open={open}
         close={close}
