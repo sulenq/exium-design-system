@@ -22,7 +22,7 @@ import { GisAppShell } from "@/design-system/components/shell/gis-app-shell/gis-
 import { HeaderContainer } from "@/design-system/components/shell/header-container/header-container";
 import { Heading } from "@/design-system/components/typography/heading/heading";
 import { P } from "@/design-system/components/typography/p/p";
-import { CommonShellAppContentDemo } from "@/features/design-system-docs/components/demo/common-shell-order-demo";
+import { CommonShellAppContentDemo } from "@/features/design-system-docs/components/demo/common-shell-order/common-shell-order-demo";
 import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-docs-spec.type";
 import { BellIcon } from "@phosphor-icons/react";
 
