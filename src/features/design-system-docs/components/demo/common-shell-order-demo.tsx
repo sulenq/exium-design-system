@@ -950,7 +950,7 @@ const OrderTableModal = () => {
       opened={disclosure.isOpen}
       open={disclosure.open}
       close={disclosure.close}
-      size={"xl"}
+      size={"3xl"}
     >
       <Modal.Trigger>
         <Button
