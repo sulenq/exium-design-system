@@ -30,6 +30,8 @@ import {
   useRef,
   useState,
 } from "react";
+import type { AStackProps } from "@/design-system/components/layout/flex-box/flex-box.type";
+import { AStack } from "@/design-system/components/layout/flex-box/flex-box";
 
 export const ModalContext = createContext<ModalContextValue | null>(null);
 
@@ -271,6 +273,10 @@ const ModalTitle = (props: ModalTitleProps) => {
   return <P fontWeight={"semibold"} textAlign={"center"} {...restProps} />;
 };
 
+const ModalActionContainer = (props: AStackProps) => {
+  return <AStack lgFlexDir={"row-reverse"} gap={1} w={"full"} {...props} />;
+};
+
 export const Modal = {
   Trigger: ModalTrigger,
   Root: ModalRoot,
@@ -280,7 +286,8 @@ export const Modal = {
   CloseTrigger: ModalCloseTrigger,
   CloseButton: ModalCloseButton,
   Header: ModalHeader,
-  Title: ModalTitle,
   Body: ModalBody,
   Footer: ModalFooter,
+  Title: ModalTitle,
+  ActionContainer: ModalActionContainer,
 };

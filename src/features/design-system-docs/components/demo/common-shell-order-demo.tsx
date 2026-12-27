@@ -14,7 +14,6 @@ import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
 import { Box } from "@/design-system/components/layout/box/box";
 import {
-  AStack,
   HStack,
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
@@ -1006,7 +1005,7 @@ const OrderDiscountModal = (props: {
         </Modal.Body>
 
         <Modal.Footer>
-          <AStack lgFlexDir={"row-reverse"} gap={1} w={"full"}>
+          <Modal.ActionContainer>
             <Button
               flex={[undefined, null, 1]}
               primary
@@ -1023,7 +1022,7 @@ const OrderDiscountModal = (props: {
             >
               {"Reset"}
             </Button>
-          </AStack>
+          </Modal.ActionContainer>
         </Modal.Footer>
       </Modal.Content>
     </Modal.Root>
