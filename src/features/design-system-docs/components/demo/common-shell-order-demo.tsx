@@ -11,6 +11,7 @@ import type {
   PlacedFloorplanObject,
 } from "@/design-system/components/floorplan/types/floorplan.type";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
+import { SearchInput } from "@/design-system/components/input/search-input/search-input";
 import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
 import { Box } from "@/design-system/components/layout/box/box";
 import {
@@ -769,11 +770,23 @@ const OrderDiscountModal = (props: {
   // Hooks
   const disclosure = usePopDisclosure({ modalKey: "order-demo-discounts" });
 
+  // States
+  const [searchQuery, setSearchQuery] = useState("");
+
   // Derived Values
   const hasApplied = !isEmptyArray(appliedDiscountIds);
   const badgeLabel = hasApplied
     ? String(appliedDiscountIds.length)
     : String(DEMO_DISCOUNTS.length);
+  const filteredDiscounts = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return DEMO_DISCOUNTS;
+    return DEMO_DISCOUNTS.filter(
+      (option) =>
+        option.name.toLowerCase().includes(query) ||
+        option.description.toLowerCase().includes(query),
+    );
+  }, [searchQuery]);
 
   // Handlers
   const handleClearDiscounts = () => {
@@ -788,7 +801,7 @@ const OrderDiscountModal = (props: {
       opened={disclosure.isOpen}
       open={disclosure.open}
       close={disclosure.close}
-      size={"md"}
+      size={"sm"}
     >
       <Modal.Trigger>
         <Button
@@ -820,209 +833,240 @@ const OrderDiscountModal = (props: {
         </Modal.Header>
 
         <Modal.Body p={4}>
-          <VStack gap={3} w={"full"}>
-            {DEMO_DISCOUNTS.map((option) => {
-              const isApplied = appliedDiscountIds.includes(option.id);
-              const isPercent = option.kind === "percent";
-              const valueLabel = isPercent
-                ? `${option.value}%`
-                : formatShortK(option.value);
-              const stubSubtitle = isPercent ? "OFF" : "DISC";
-              const estimatedSaving = isPercent
-                ? subtotal * (option.value / 100)
-                : Math.min(option.value, subtotal);
+          <Box mb={4}>
+            <SearchInput
+              value={searchQuery}
+              onValueChange={setSearchQuery}
+              placeholder={"Cari diskon..."}
+              w={"full"}
+            />
+          </Box>
 
-              return (
-                <Button
-                  key={option.id}
-                  variant={"plain"}
-                  h={"auto"}
-                  w={"full"}
-                  p={0}
-                  fontWeight={"normal"}
-                  textAlign={"left"}
-                  aria-pressed={isApplied}
-                  onClick={() => toggleDiscount(option.id)}
-                >
-                  <HStack
-                    pos={"relative"}
+          {isEmptyArray(filteredDiscounts) && (
+            <VStack
+              align={"center"}
+              justify={"center"}
+              py={8}
+              color={"fg.subtle"}
+            >
+              <P fontSize={"sm"}>{"Diskon tidak ditemukan"}</P>
+            </VStack>
+          )}
+
+          {!isEmptyArray(filteredDiscounts) && (
+            <VStack gap={3} w={"full"}>
+              {filteredDiscounts.map((option) => {
+                const isApplied = appliedDiscountIds.includes(option.id);
+                const isPercent = option.kind === "percent";
+                const valueLabel = isPercent
+                  ? `${option.value}%`
+                  : formatShortK(option.value);
+                const stubSubtitle = isPercent ? "OFF" : "DISC";
+                const estimatedSaving = isPercent
+                  ? subtotal * (option.value / 100)
+                  : Math.min(option.value, subtotal);
+
+                return (
+                  <Button
+                    key={option.id}
+                    variant={"plain"}
+                    h={"auto"}
                     w={"full"}
-                    rounded={radii.container}
-                    overflow={"clip"}
+                    p={0}
+                    fontWeight={"normal"}
+                    textAlign={"left"}
+                    aria-pressed={isApplied}
+                    onClick={() => toggleDiscount(option.id)}
                   >
-                    {/* Left ticket value stub (Section 1) */}
-                    <VStack
-                      w={"88px"}
-                      flexShrink={0}
-                      align={"center"}
-                      justify={"center"}
-                      gap={"2px"}
-                      py={3}
-                      px={2}
-                      roundedLeft={radii.container}
-                      border={"1px solid"}
-                      borderRight={"none"}
-                      borderColor={
-                        isApplied ? `${colorPalette}.solid` : "border.subtle"
-                      }
-                      bg={isApplied ? `${colorPalette}.solid` : "bg.muted"}
-                      color={
-                        isApplied ? `${colorPalette}.contrast` : "fg.default"
-                      }
-                      transition={
-                        "background-color 150ms, border-color 150ms, color 150ms"
-                      }
-                    >
-                      <P
-                        fontSize={isPercent ? "2xl" : "xl"}
-                        fontWeight={"bold"}
-                        lineHeight={"shorter"}
-                      >
-                        {valueLabel}
-                      </P>
-
-                      <P
-                        fontSize={"2xs"}
-                        fontWeight={"semibold"}
-                        letterSpacing={"wider"}
-                        opacity={0.8}
-                      >
-                        {stubSubtitle}
-                      </P>
-                    </VStack>
-
-                    {/* Right ticket details (Section 2) */}
                     <HStack
-                      flex={1}
-                      minW={0}
-                      align={"center"}
-                      justify={"space-between"}
-                      gap={6}
-                      py={3}
-                      px={4}
-                      roundedRight={radii.container}
-                      border={"1px solid"}
-                      borderLeft={"1px dashed"}
-                      borderColor={
-                        isApplied ? `${colorPalette}.solid` : "border.subtle"
-                      }
-                      borderLeftColor={
-                        isApplied ? `${colorPalette}.solid/40` : "border.muted"
-                      }
-                      bg={isApplied ? `${colorPalette}.subtle/60` : "bg.body"}
-                      transition={"background-color 150ms, border-color 150ms"}
+                      pos={"relative"}
+                      w={"full"}
+                      rounded={radii.container}
+                      overflow={"clip"}
                     >
-                      <VStack minW={0} gap={1} flex={1}>
-                        <P fontWeight={"semibold"} lineClamp={1}>
-                          {option.name}
+                      {/* Left ticket value stub (Section 1) */}
+                      <VStack
+                        w={"88px"}
+                        flexShrink={0}
+                        align={"center"}
+                        justify={"center"}
+                        gap={"2px"}
+                        py={3}
+                        px={2}
+                        roundedLeft={radii.container}
+                        border={"1px solid"}
+                        borderRight={"none"}
+                        borderColor={
+                          isApplied ? `${colorPalette}.solid` : "border.subtle"
+                        }
+                        bg={isApplied ? `${colorPalette}.solid` : "bg.muted"}
+                        color={
+                          isApplied ? `${colorPalette}.contrast` : "fg.default"
+                        }
+                        transition={
+                          "background-color 150ms, border-color 150ms, color 150ms"
+                        }
+                      >
+                        <P
+                          fontSize={isPercent ? "2xl" : "xl"}
+                          fontWeight={"bold"}
+                          lineHeight={"shorter"}
+                        >
+                          {valueLabel}
                         </P>
 
-                        <P fontSize={"sm"} color={"fg.muted"} lineClamp={2}>
-                          {option.description}
+                        <P
+                          fontSize={"2xs"}
+                          fontWeight={"semibold"}
+                          letterSpacing={"wider"}
+                          opacity={0.8}
+                        >
+                          {stubSubtitle}
                         </P>
-
-                        {subtotal > 0 && (
-                          <P
-                            fontSize={"xs"}
-                            fontWeight={"medium"}
-                            color={
-                              isApplied ? `${colorPalette}.fg` : "fg.subtle"
-                            }
-                          >
-                            {`Hemat Rp.${formatShortK(Math.round(estimatedSaving))}`}
-                          </P>
-                        )}
                       </VStack>
 
-                      <Box
-                        boxSize={"22px"}
-                        flexShrink={0}
-                        rounded={"full"}
-                        display={"flex"}
-                        alignItems={"center"}
-                        justifyContent={"center"}
-                        border={isApplied ? "none" : "1.5px solid"}
-                        borderColor={"border.emphasized"}
-                        bg={isApplied ? `${colorPalette}.solid` : "transparent"}
-                        color={
-                          isApplied ? `${colorPalette}.contrast` : "transparent"
+                      {/* Right ticket details (Section 2) */}
+                      <HStack
+                        flex={1}
+                        minW={0}
+                        align={"center"}
+                        justify={"space-between"}
+                        gap={6}
+                        py={3}
+                        px={4}
+                        roundedRight={radii.container}
+                        border={"1px solid"}
+                        borderLeft={"1px dashed"}
+                        borderColor={
+                          isApplied ? `${colorPalette}.solid` : "border.subtle"
                         }
-                        transition={"background-color 150ms, color 150ms"}
+                        borderLeftColor={
+                          isApplied
+                            ? `${colorPalette}.solid/40`
+                            : "border.muted"
+                        }
+                        bg={isApplied ? `${colorPalette}.subtle/60` : "bg.body"}
+                        transition={
+                          "background-color 150ms, border-color 150ms"
+                        }
                       >
-                        <AppIcon icon={CheckIcon} size={"xs"} weight={"bold"} />
-                      </Box>
+                        <VStack minW={0} gap={1} flex={1}>
+                          <P fontWeight={"semibold"} lineClamp={1}>
+                            {option.name}
+                          </P>
+
+                          <P fontSize={"sm"} color={"fg.muted"} lineClamp={2}>
+                            {option.description}
+                          </P>
+
+                          {subtotal > 0 && (
+                            <P
+                              fontSize={"xs"}
+                              fontWeight={"medium"}
+                              color={
+                                isApplied ? `${colorPalette}.fg` : "fg.subtle"
+                              }
+                            >
+                              {`Hemat Rp.${formatShortK(Math.round(estimatedSaving))}`}
+                            </P>
+                          )}
+                        </VStack>
+
+                        <Box
+                          boxSize={"22px"}
+                          flexShrink={0}
+                          rounded={"full"}
+                          display={"flex"}
+                          alignItems={"center"}
+                          justifyContent={"center"}
+                          border={isApplied ? "none" : "1.5px solid"}
+                          borderColor={"border.emphasized"}
+                          bg={
+                            isApplied ? `${colorPalette}.solid` : "transparent"
+                          }
+                          color={
+                            isApplied
+                              ? `${colorPalette}.contrast`
+                              : "transparent"
+                          }
+                          transition={"background-color 150ms, color 150ms"}
+                        >
+                          <AppIcon
+                            icon={CheckIcon}
+                            size={"xs"}
+                            weight={"bold"}
+                          />
+                        </Box>
+                      </HStack>
+
+                      {/* Top & bottom inward notch outlines aligned at the 88px seam */}
+                      <Box
+                        pos={"absolute"}
+                        top={"-7px"}
+                        left={"81px"}
+                        boxSize={"14px"}
+                        rounded={"full"}
+                        bg={"bg.body"}
+                        border={"1px solid"}
+                        borderColor={
+                          isApplied ? `${colorPalette}.solid` : "border.subtle"
+                        }
+                        pointerEvents={"none"}
+                      />
+
+                      <Box
+                        pos={"absolute"}
+                        bottom={"-7px"}
+                        left={"81px"}
+                        boxSize={"14px"}
+                        rounded={"full"}
+                        bg={"bg.body"}
+                        border={"1px solid"}
+                        borderColor={
+                          isApplied ? `${colorPalette}.solid` : "border.subtle"
+                        }
+                        pointerEvents={"none"}
+                      />
                     </HStack>
-
-                    {/* Top & bottom inward notch outlines aligned at the 88px seam */}
-                    <Box
-                      pos={"absolute"}
-                      top={"-7px"}
-                      left={"81px"}
-                      boxSize={"14px"}
-                      rounded={"full"}
-                      bg={"bg.body"}
-                      border={"1px solid"}
-                      borderColor={
-                        isApplied ? `${colorPalette}.solid` : "border.subtle"
-                      }
-                      pointerEvents={"none"}
-                    />
-
-                    <Box
-                      pos={"absolute"}
-                      bottom={"-7px"}
-                      left={"81px"}
-                      boxSize={"14px"}
-                      rounded={"full"}
-                      bg={"bg.body"}
-                      border={"1px solid"}
-                      borderColor={
-                        isApplied ? `${colorPalette}.solid` : "border.subtle"
-                      }
-                      pointerEvents={"none"}
-                    />
-                  </HStack>
-                </Button>
-              );
-            })}
-          </VStack>
-
-          <VStack align={"center"} gap={1} mt={4} textAlign={"center"}>
-            <P fontSize={"sn"} color={"fg.muted"}>
-              {hasApplied
-                ? `${appliedDiscountIds.length} diskon dipilih`
-                : "Total diskon (sebelum pajak)"}
-            </P>
-
-            <P
-              fontSize={"lg"}
-              fontWeight={"semibold"}
-              color={hasApplied ? `${colorPalette}.fg` : "fg.default"}
-            >
-              {hasApplied ? `-${formatIdr(discountTotal)}` : "-"}
-            </P>
-          </VStack>
+                  </Button>
+                );
+              })}
+            </VStack>
+          )}
         </Modal.Body>
 
         <Modal.Footer>
-          <Modal.ActionContainer>
-            <Button
-              flex={[undefined, null, 1]}
-              primary
-              onClick={disclosure.close}
-            >
-              {"Selesai"}
-            </Button>
+          <VStack gap={4} w={"full"}>
+            <HStack align={"center"} justify={"space-between"} gap={4} px={4}>
+              <P fontSize={"sn"} color={"fg.muted"}>
+                {hasApplied
+                  ? `${appliedDiscountIds.length} diskon dipilih`
+                  : "Total diskon (sebelum pajak)"}
+              </P>
 
-            <Button
-              flex={[undefined, null, 1]}
-              colorPalette={"neutral"}
-              disabled={!hasApplied}
-              onClick={handleClearDiscounts}
-            >
-              {"Reset"}
-            </Button>
-          </Modal.ActionContainer>
+              <P
+                fontSize={"lg"}
+                fontWeight={"semibold"}
+                color={hasApplied ? `${colorPalette}.fg` : "fg.default"}
+              >
+                {hasApplied ? `-${formatIdr(discountTotal)}` : "-"}
+              </P>
+            </HStack>
+
+            <VStack gap={1} w={"full"}>
+              <Button primary onClick={disclosure.close}>
+                {"Selesai"}
+              </Button>
+
+              <Button
+                colorPalette={"neutral"}
+                disabled={!hasApplied}
+                onClick={handleClearDiscounts}
+              >
+                {"Reset"}
+              </Button>
+            </VStack>
+          </VStack>
         </Modal.Footer>
       </Modal.Content>
     </Modal.Root>
