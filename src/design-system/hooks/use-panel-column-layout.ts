@@ -67,7 +67,11 @@ export function usePanelColumnLayout<
       observer.observe(scrollEl);
     }
 
+    // Ensure measurement also runs immediately after HMR/remount on an already laid-out element.
+    const rafId = requestAnimationFrame(measure);
+
     return () => {
+      cancelAnimationFrame(rafId);
       observer.disconnect();
     };
   }, []);

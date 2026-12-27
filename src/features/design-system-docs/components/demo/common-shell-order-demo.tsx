@@ -17,7 +17,7 @@ import {
   HStack,
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
-import { SimpleGrid } from "@/design-system/components/layout/grid/grid";
+import { Grid, SimpleGrid } from "@/design-system/components/layout/grid/grid";
 import {
   ContextPanel,
   useContextPanel,
@@ -1342,6 +1342,9 @@ const OrderMenuGrid = (props: {
   const targetCols =
     canPushOneColumn && isOpen ? Math.max(1, closedCols - 1) : closedCols;
   const hasFixedTrack = canPushOneColumn && colWidth > 0;
+  const gridTemplateColumns = hasFixedTrack
+    ? `repeat(${targetCols}, ${colWidth}px)`
+    : `repeat(auto-fill, minmax(${ORDER_GRID_MIN_CARD_WIDTH_PX}px, 1fr))`;
   const layoutKey = useMemo(
     () => `${targetCols}:${items.map((item) => item.id).join(",")}`,
     [targetCols, items],
@@ -1351,18 +1354,13 @@ const OrderMenuGrid = (props: {
   const { ref: gridRef } = useFlipLayout<HTMLDivElement>({ layoutKey });
 
   return (
-    <SimpleGrid
+    <Grid
       ref={gridRef}
       pos={"relative"}
       gap={3}
       w={hasFixedTrack ? undefined : "full"}
       flexShrink={hasFixedTrack ? 0 : undefined}
-      templateColumns={
-        hasFixedTrack ? `repeat(${targetCols}, ${colWidth}px)` : undefined
-      }
-      minChildWidth={
-        hasFixedTrack ? undefined : `${ORDER_GRID_MIN_CARD_WIDTH_PX}px`
-      }
+      templateColumns={gridTemplateColumns}
     >
       {items.map((item) => (
         <HStack
@@ -1418,7 +1416,7 @@ const OrderMenuGrid = (props: {
           </Box>
         </HStack>
       ))}
-    </SimpleGrid>
+    </Grid>
   );
 };
 
