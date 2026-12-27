@@ -1,6 +1,9 @@
 // src/design-system/components/layout/flex-box/flex-box.tsx
 
-import type { StackProps } from "@/design-system/components/layout/flex-box/flex-box.type";
+import type {
+  AStackProps,
+  StackProps,
+} from "@/design-system/components/layout/flex-box/flex-box.type";
 import {
   HStack as ChakraHStack,
   Spacer as ChakraSpacer,
@@ -18,4 +21,19 @@ export const HStack = forwardRef<HTMLDivElement, StackProps>((props, ref) => {
 
 export const Spacer = forwardRef<HTMLDivElement, StackProps>((props, ref) => {
   return <ChakraSpacer ref={ref} {...props} />;
+});
+
+export const AStack = forwardRef<HTMLDivElement, AStackProps>((props, ref) => {
+  // Props
+  const { smFlexDir = "column", lgSmallFlexDir = "row", ...restProps } = props;
+
+  return (
+    <HStack
+      ref={ref}
+      flexDir={[smFlexDir, null, lgSmallFlexDir]}
+      align={"stretch"}
+      gap={0}
+      {...restProps}
+    />
+  );
 });

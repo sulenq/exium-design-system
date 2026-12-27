@@ -153,3 +153,20 @@ export function formatSigned(value: number, locale?: string): string {
 export function formatScientific(value: number, locale?: string): string {
   return formatNumber(value, { locale, notation: "scientific" });
 }
+
+/** 1000 → "1K", 1500 → "1.5K", 1000000 → "1M", 500 → "500" */
+export function formatShortK(value: number, maximumFractionDigits = 1): string {
+  const abs = Math.abs(value);
+  const sign = value < 0 ? "-" : "";
+
+  const formatPart = (scaled: number, suffix: string) => {
+    const fixed = scaled.toFixed(maximumFractionDigits);
+    const trimmed = fixed.replace(/\.0+$/, "").replace(/(\.\d*?)0+$/, "$1");
+    return `${sign}${trimmed}${suffix}`;
+  };
+
+  if (abs >= 1_000_000_000) return formatPart(abs / 1_000_000_000, "B");
+  if (abs >= 1_000_000) return formatPart(abs / 1_000_000, "M");
+  if (abs >= 1_000) return formatPart(abs / 1_000, "K");
+  return `${sign}${String(abs)}`;
+}

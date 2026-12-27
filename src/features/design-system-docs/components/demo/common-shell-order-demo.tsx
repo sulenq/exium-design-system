@@ -14,6 +14,7 @@ import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
 import { Box } from "@/design-system/components/layout/box/box";
 import {
+  AStack,
   HStack,
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
@@ -43,6 +44,7 @@ import type {
   DemoTableViewMode,
 } from "@/features/design-system-docs/types/demo.type";
 import { isEmptyArray } from "@/shared/utils/data/array";
+import { formatShortK } from "@/shared/utils/formatter/number.formatter";
 import {
   CaretDownIcon,
   CheckIcon,
@@ -787,7 +789,7 @@ const OrderDiscountModal = (props: {
       opened={disclosure.isOpen}
       open={disclosure.open}
       close={disclosure.close}
-      size={"sm"}
+      size={"md"}
     >
       <Modal.Trigger>
         <Button
@@ -825,8 +827,8 @@ const OrderDiscountModal = (props: {
               const isPercent = option.kind === "percent";
               const valueLabel = isPercent
                 ? `${option.value}%`
-                : formatIdr(option.value);
-              const stubSubtitle = isPercent ? "OFF" : "POTONGAN";
+                : formatShortK(option.value);
+              const stubSubtitle = isPercent ? "OFF" : "DISC";
               const estimatedSaving = isPercent
                 ? subtotal * (option.value / 100)
                 : Math.min(option.value, subtotal);
@@ -848,19 +850,8 @@ const OrderDiscountModal = (props: {
                     w={"full"}
                     rounded={radii.container}
                     overflow={"clip"}
-                    border={"1px solid"}
-                    borderColor={
-                      isApplied ? `${colorPalette}.solid` : "border.subtle"
-                    }
-                    bg={isApplied ? `${colorPalette}.subtle/40` : "bg.body"}
-                    transition={"border-color 150ms, background-color 150ms"}
-                    _hover={{
-                      borderColor: isApplied
-                        ? `${colorPalette}.solid`
-                        : "border.emphasized",
-                    }}
                   >
-                    {/* Left ticket value stub */}
+                    {/* Left ticket value stub (Section 1) */}
                     <VStack
                       w={"88px"}
                       flexShrink={0}
@@ -869,14 +860,24 @@ const OrderDiscountModal = (props: {
                       gap={"2px"}
                       py={3}
                       px={2}
-                      bg={isApplied ? `${colorPalette}.subtle` : "bg.subtle"}
-                      transition={"background-color 150ms"}
+                      roundedLeft={radii.container}
+                      border={"1px solid"}
+                      borderRight={"none"}
+                      borderColor={
+                        isApplied ? `${colorPalette}.solid` : "border.subtle"
+                      }
+                      bg={isApplied ? `${colorPalette}.solid` : "bg.muted"}
+                      color={
+                        isApplied ? `${colorPalette}.contrast` : "fg.default"
+                      }
+                      transition={
+                        "background-color 150ms, border-color 150ms, color 150ms"
+                      }
                     >
                       <P
-                        fontSize={isPercent ? "2xl" : "lg"}
+                        fontSize={isPercent ? "2xl" : "xl"}
                         fontWeight={"bold"}
                         lineHeight={"shorter"}
-                        color={isApplied ? `${colorPalette}.fg` : "fg.default"}
                       >
                         {valueLabel}
                       </P>
@@ -885,70 +886,39 @@ const OrderDiscountModal = (props: {
                         fontSize={"2xs"}
                         fontWeight={"semibold"}
                         letterSpacing={"wider"}
-                        color={isApplied ? `${colorPalette}.fg` : "fg.subtle"}
+                        opacity={0.8}
                       >
                         {stubSubtitle}
                       </P>
                     </VStack>
 
-                    {/* Perforated divider with top/bottom ticket notches */}
-                    <Box
-                      pos={"relative"}
-                      w={"1px"}
-                      borderLeft={"1px dashed"}
-                      borderColor={
-                        isApplied ? `${colorPalette}.solid/40` : "border.subtle"
-                      }
-                      flexShrink={0}
-                    >
-                      <Box
-                        pos={"absolute"}
-                        top={"-7px"}
-                        left={"-7px"}
-                        boxSize={"14px"}
-                        rounded={"full"}
-                        bg={"bg.body"}
-                        border={"1px solid"}
-                        borderColor={
-                          isApplied ? `${colorPalette}.solid` : "border.subtle"
-                        }
-                      />
-
-                      <Box
-                        pos={"absolute"}
-                        bottom={"-7px"}
-                        left={"-7px"}
-                        boxSize={"14px"}
-                        rounded={"full"}
-                        bg={"bg.body"}
-                        border={"1px solid"}
-                        borderColor={
-                          isApplied ? `${colorPalette}.solid` : "border.subtle"
-                        }
-                      />
-                    </Box>
-
-                    {/* Ticket details + circular selection indicator */}
+                    {/* Right ticket details (Section 2) */}
                     <HStack
                       flex={1}
                       minW={0}
                       align={"center"}
                       justify={"space-between"}
-                      gap={3}
-                      p={3}
+                      gap={6}
+                      py={3}
+                      px={4}
+                      roundedRight={radii.container}
+                      border={"1px solid"}
+                      borderLeft={"1px dashed"}
+                      borderColor={
+                        isApplied ? `${colorPalette}.solid` : "border.subtle"
+                      }
+                      borderLeftColor={
+                        isApplied ? `${colorPalette}.solid/40` : "border.muted"
+                      }
+                      bg={isApplied ? `${colorPalette}.subtle/60` : "bg.body"}
+                      transition={"background-color 150ms, border-color 150ms"}
                     >
                       <VStack minW={0} gap={1} flex={1}>
-                        <HStack align={"center"} gap={2}>
-                          <P
-                            fontSize={"sm"}
-                            fontWeight={"semibold"}
-                            lineClamp={1}
-                          >
-                            {option.name}
-                          </P>
-                        </HStack>
+                        <P fontWeight={"semibold"} lineClamp={1}>
+                          {option.name}
+                        </P>
 
-                        <P fontSize={"xs"} color={"fg.muted"} lineClamp={2}>
+                        <P fontSize={"sm"} color={"fg.muted"} lineClamp={2}>
                           {option.description}
                         </P>
 
@@ -960,76 +930,100 @@ const OrderDiscountModal = (props: {
                               isApplied ? `${colorPalette}.fg` : "fg.subtle"
                             }
                           >
-                            {`Hemat ${formatIdr(estimatedSaving)}`}
+                            {`Hemat Rp.${formatShortK(Math.round(estimatedSaving))}`}
                           </P>
                         )}
                       </VStack>
 
                       <Box
-                        boxSize={"24px"}
+                        boxSize={"22px"}
                         flexShrink={0}
                         rounded={"full"}
                         display={"flex"}
                         alignItems={"center"}
                         justifyContent={"center"}
-                        border={"1px solid"}
-                        borderColor={
-                          isApplied
-                            ? `${colorPalette}.solid`
-                            : "border.emphasized"
-                        }
+                        border={isApplied ? "none" : "1.5px solid"}
+                        borderColor={"border.emphasized"}
                         bg={isApplied ? `${colorPalette}.solid` : "transparent"}
                         color={
                           isApplied ? `${colorPalette}.contrast` : "transparent"
                         }
-                        transition={
-                          "background-color 150ms, border-color 150ms, color 150ms"
-                        }
+                        transition={"background-color 150ms, color 150ms"}
                       >
                         <AppIcon icon={CheckIcon} size={"xs"} weight={"bold"} />
                       </Box>
                     </HStack>
+
+                    {/* Top & bottom inward notch outlines aligned at the 88px seam */}
+                    <Box
+                      pos={"absolute"}
+                      top={"-7px"}
+                      left={"81px"}
+                      boxSize={"14px"}
+                      rounded={"full"}
+                      bg={"bg.body"}
+                      border={"1px solid"}
+                      borderColor={
+                        isApplied ? `${colorPalette}.solid` : "border.subtle"
+                      }
+                      pointerEvents={"none"}
+                    />
+
+                    <Box
+                      pos={"absolute"}
+                      bottom={"-7px"}
+                      left={"81px"}
+                      boxSize={"14px"}
+                      rounded={"full"}
+                      bg={"bg.body"}
+                      border={"1px solid"}
+                      borderColor={
+                        isApplied ? `${colorPalette}.solid` : "border.subtle"
+                      }
+                      pointerEvents={"none"}
+                    />
                   </HStack>
                 </Button>
               );
             })}
           </VStack>
+
+          <VStack align={"center"} gap={1} mt={4} textAlign={"center"}>
+            <P fontSize={"sn"} color={"fg.muted"}>
+              {hasApplied
+                ? `${appliedDiscountIds.length} diskon dipilih`
+                : "Total diskon (sebelum pajak)"}
+            </P>
+
+            <P
+              fontSize={"lg"}
+              fontWeight={"semibold"}
+              color={hasApplied ? `${colorPalette}.fg` : "fg.default"}
+            >
+              {hasApplied ? `-${formatIdr(discountTotal)}` : "-"}
+            </P>
+          </VStack>
         </Modal.Body>
 
         <Modal.Footer>
-          <HStack justify={"space-between"} align={"center"} w={"full"} gap={3}>
-            <VStack gap={"1px"}>
-              <P fontSize={"xs"} color={"fg.muted"}>
-                {hasApplied
-                  ? `${appliedDiscountIds.length} diskon dipilih`
-                  : "Total diskon (sebelum pajak)"}
-              </P>
+          <AStack gap={1} w={"full"}>
+            <Button
+              flex={[undefined, null, 1]}
+              primary
+              onClick={disclosure.close}
+            >
+              {"Selesai"}
+            </Button>
 
-              <P
-                fontSize={"md"}
-                fontWeight={"semibold"}
-                color={hasApplied ? `${colorPalette}.fg` : "fg.default"}
-              >
-                {hasApplied ? `-${formatIdr(discountTotal)}` : "-"}
-              </P>
-            </VStack>
-
-            <HStack gap={2}>
-              {hasApplied && (
-                <Button
-                  variant={"ghost"}
-                  colorPalette={"neutral"}
-                  onClick={handleClearDiscounts}
-                >
-                  {"Reset"}
-                </Button>
-              )}
-
-              <Button primary={true} onClick={disclosure.close}>
-                {"Selesai"}
-              </Button>
-            </HStack>
-          </HStack>
+            <Button
+              flex={[undefined, null, 1]}
+              colorPalette={"neutral"}
+              disabled={!hasApplied}
+              onClick={handleClearDiscounts}
+            >
+              {"Reset"}
+            </Button>
+          </AStack>
         </Modal.Footer>
       </Modal.Content>
     </Modal.Root>
@@ -1075,7 +1069,7 @@ const OrderTableModal = () => {
       opened={disclosure.isOpen}
       open={disclosure.open}
       close={disclosure.close}
-      size={"3xl"}
+      size={"xl"}
     >
       <Modal.Trigger>
         <Button
