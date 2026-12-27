@@ -192,6 +192,7 @@ const ContextPanelContent = forwardRef<
   if (isOverlay) {
     return (
       <Box
+        key={"overlay"}
         ref={ref}
         as={"aside"}
         aria-label={ariaLabel}
@@ -221,6 +222,7 @@ const ContextPanelContent = forwardRef<
 
   return (
     <Box
+      key={"push"}
       ref={ref}
       as={"aside"}
       aria-label={ariaLabel}
