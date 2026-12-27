@@ -931,7 +931,8 @@ export const chakraConfig = defineConfig({
           subtle: {
             value: {
               base: "{colors.neutral.50} !important",
-              _dark: "{colors.neutral.950} !important",
+              _dark:
+                "color-mix(in oklch, {colors.bodyDark} 50%, {colors.neutral.900}) !important",
             },
           },
           muted: {
