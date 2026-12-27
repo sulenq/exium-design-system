@@ -7,6 +7,7 @@ import {
 import { Collapsible } from "@/design-system/components/disclosure/collapsible/collapsible";
 import { Floorplan } from "@/design-system/components/floorplan/components/floorplan";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
+import { CheckIndicator } from "@/design-system/components/input/check-indicator/check-indicator";
 import { SearchInput } from "@/design-system/components/input/search-input/search-input";
 import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
 import { Box } from "@/design-system/components/layout/box/box";
@@ -59,7 +60,6 @@ import { isEmptyArray } from "@/shared/utils/data/array";
 import { formatShortK } from "@/shared/utils/formatter/number.formatter";
 import {
   CaretDownIcon,
-  CheckIcon,
   CoffeeIcon,
   FlameIcon,
   ListIcon,
@@ -424,9 +424,7 @@ const OrderTableModal = () => {
                             {table.number}
                           </P>
 
-                          {isSelected && (
-                            <AppIcon icon={CheckIcon} size={"sm"} />
-                          )}
+                          <CheckIndicator checked={isSelected} />
                         </HStack>
 
                         <P fontSize={"xs"} color={"fg.muted"}>
@@ -720,31 +718,7 @@ const OrderDiscountModal = (props: {
                           )}
                         </VStack>
 
-                        <Box
-                          boxSize={"22px"}
-                          flexShrink={0}
-                          rounded={"full"}
-                          display={"flex"}
-                          alignItems={"center"}
-                          justifyContent={"center"}
-                          border={isApplied ? "none" : "1.5px solid"}
-                          borderColor={"border.emphasized"}
-                          bg={
-                            isApplied ? `${colorPalette}.solid` : "transparent"
-                          }
-                          color={
-                            isApplied
-                              ? `${colorPalette}.contrast`
-                              : "transparent"
-                          }
-                          transition={"background-color 150ms, color 150ms"}
-                        >
-                          <AppIcon
-                            icon={CheckIcon}
-                            size={"xs"}
-                            weight={"bold"}
-                          />
-                        </Box>
+                        <CheckIndicator checked={isApplied} />
                       </HStack>
 
                       {/* Top & bottom inward notch outlines aligned at the 88px seam */}
