@@ -1516,7 +1516,7 @@ export const CommonShellAppContentDemo = () => {
         defaultOpen={true}
         defaultContent={<OrderDetailContent />}
       >
-        <HStack ref={rowRef} pos={"relative"} h={"full"}>
+        <HStack ref={rowRef} pos={"relative"} h={"full"} overflow={"hidden"}>
           <VStack
             ref={scrollRef}
             gap={2}
