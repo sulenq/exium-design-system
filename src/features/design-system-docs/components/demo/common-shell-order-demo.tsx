@@ -1006,7 +1006,7 @@ const OrderDiscountModal = (props: {
         </Modal.Body>
 
         <Modal.Footer>
-          <AStack gap={1} w={"full"}>
+          <AStack lgFlexDir={"row-reverse"} gap={1} w={"full"}>
             <Button
               flex={[undefined, null, 1]}
               primary

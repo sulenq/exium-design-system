@@ -11,5 +11,5 @@ export type StackFlexDirection = Exclude<
 
 export type AStackProps = StackProps & {
   smFlexDir?: StackFlexDirection;
-  lgSmallFlexDir?: StackFlexDirection;
+  lgFlexDir?: StackFlexDirection;
 };

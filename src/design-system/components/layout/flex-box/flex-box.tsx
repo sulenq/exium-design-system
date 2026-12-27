@@ -25,12 +25,12 @@ export const Spacer = forwardRef<HTMLDivElement, StackProps>((props, ref) => {
 
 export const AStack = forwardRef<HTMLDivElement, AStackProps>((props, ref) => {
   // Props
-  const { smFlexDir = "column", lgSmallFlexDir = "row", ...restProps } = props;
+  const { smFlexDir = "column", lgFlexDir = "row", ...restProps } = props;
 
   return (
     <HStack
       ref={ref}
-      flexDir={[smFlexDir, null, lgSmallFlexDir]}
+      flexDir={[smFlexDir, null, lgFlexDir]}
       align={"stretch"}
       gap={0}
       {...restProps}
