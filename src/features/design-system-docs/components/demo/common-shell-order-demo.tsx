@@ -1198,20 +1198,27 @@ const OrderDetailContent = () => {
       </ContextPanel.Body>
 
       <ContextPanel.Footer flexDir={"column"} gap={3} bg={"bg.body"}>
+        <HStack gap={2} w={"full"}>
+          <OrderTableModal />
+
+          <OrderDiscountModal
+            subtotal={subtotal}
+            discountTotal={discountTotal}
+          />
+        </HStack>
+
         <Collapsible.Root
           opened={isSummaryExpanded}
           onOpenChange={(details) => setIsSummaryExpanded(details.open)}
           w={"full"}
           bg={"bg.subtle"}
           rounded={radii.component}
-          p={4}
         >
           <Collapsible.Content>
             <VStack
               gap={2}
-              pb={4}
-              mb={4}
-              borderBottom={"1px solid"}
+              p={4}
+              // borderBottom={"1px solid"}
               borderColor={"border.subtle"}
             >
               <HStack justify={"space-between"} fontSize={"sm"}>
@@ -1242,13 +1249,20 @@ const OrderDetailContent = () => {
             </VStack>
           </Collapsible.Content>
 
-          <Collapsible.Trigger>
+          <Collapsible.Trigger
+            p={0}
+            px={4}
+            _hover={{
+              bg: "bg.muted",
+            }}
+            _open={{
+              bg: "bg.subtle",
+            }}
+          >
             <Button
-              variant={"plain"}
               clicky={false}
-              h={"auto"}
-              p={0}
               w={"full"}
+              h={"48px"}
               fontWeight={"normal"}
               justifyContent={"space-between"}
               cursor={"pointer"}
@@ -1263,15 +1277,6 @@ const OrderDetailContent = () => {
             </Button>
           </Collapsible.Trigger>
         </Collapsible.Root>
-
-        <HStack gap={2} w={"full"}>
-          <OrderTableModal />
-
-          <OrderDiscountModal
-            subtotal={subtotal}
-            discountTotal={discountTotal}
-          />
-        </HStack>
 
         <Button
           primary

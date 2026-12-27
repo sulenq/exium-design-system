@@ -931,13 +931,13 @@ export const chakraConfig = defineConfig({
           subtle: {
             value: {
               base: "{colors.neutral.50} !important",
-              _dark: "{colors.neutral.900} !important",
+              _dark: "{colors.neutral.950} !important",
             },
           },
           muted: {
             value: {
               base: "{colors.neutral.100} !important",
-              _dark: "{colors.neutral.800} !important",
+              _dark: "{colors.neutral.900} !important",
             },
           },
           emphasized: {
