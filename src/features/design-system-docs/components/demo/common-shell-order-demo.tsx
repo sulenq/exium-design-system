@@ -881,6 +881,7 @@ const OrderDiscountModal = (props: {
                     <HStack
                       pos={"relative"}
                       w={"full"}
+                      minH={"120px"}
                       rounded={radii.container}
                       overflow={"clip"}
                     >
@@ -929,11 +930,9 @@ const OrderDiscountModal = (props: {
                       <HStack
                         flex={1}
                         minW={0}
-                        align={"center"}
                         justify={"space-between"}
                         gap={6}
-                        py={3}
-                        px={4}
+                        p={4}
                         roundedRight={radii.container}
                         border={"1px solid"}
                         borderLeft={"1px dashed"}
@@ -950,14 +949,21 @@ const OrderDiscountModal = (props: {
                           "background-color 150ms, border-color 150ms"
                         }
                       >
-                        <VStack minW={0} gap={1} flex={1}>
-                          <P fontWeight={"semibold"} lineClamp={1}>
-                            {option.name}
-                          </P>
+                        <VStack
+                          flex={1}
+                          gap={1}
+                          justify={"space-between"}
+                          minW={0}
+                        >
+                          <VStack>
+                            <P fontWeight={"semibold"} lineClamp={1}>
+                              {option.name}
+                            </P>
 
-                          <P fontSize={"sm"} color={"fg.muted"} lineClamp={2}>
-                            {option.description}
-                          </P>
+                            <P fontSize={"sm"} color={"fg.muted"} lineClamp={2}>
+                              {option.description}
+                            </P>
+                          </VStack>
 
                           {subtotal > 0 && (
                             <P
@@ -966,6 +972,7 @@ const OrderDiscountModal = (props: {
                               color={
                                 isApplied ? `${colorPalette}.fg` : "fg.subtle"
                               }
+                              mt={1}
                             >
                               {`Hemat Rp.${formatShortK(Math.round(estimatedSaving))}`}
                             </P>
