@@ -57,7 +57,6 @@ import {
   SnowflakeIcon,
   TableIcon,
   TagIcon,
-  TrashIcon,
 } from "@phosphor-icons/react";
 import {
   createContext,
@@ -775,6 +774,13 @@ const OrderDiscountModal = (props: {
     ? String(appliedDiscountIds.length)
     : String(DEMO_DISCOUNTS.length);
 
+  // Handlers
+  const handleClearDiscounts = () => {
+    for (const id of appliedDiscountIds) {
+      toggleDiscount(id);
+    }
+  };
+
   return (
     <Modal.Root
       modalKey={disclosure.modalKey}
@@ -813,77 +819,178 @@ const OrderDiscountModal = (props: {
         </Modal.Header>
 
         <Modal.Body p={4}>
-          <VStack gap={2} w={"full"}>
+          <VStack gap={3} w={"full"}>
             {DEMO_DISCOUNTS.map((option) => {
               const isApplied = appliedDiscountIds.includes(option.id);
-              const valueLabel =
-                option.kind === "percent"
-                  ? `${option.value}%`
-                  : formatIdr(option.value);
-              const estimatedSaving =
-                option.kind === "percent"
-                  ? subtotal * (option.value / 100)
-                  : Math.min(option.value, subtotal);
+              const isPercent = option.kind === "percent";
+              const valueLabel = isPercent
+                ? `${option.value}%`
+                : formatIdr(option.value);
+              const stubSubtitle = isPercent ? "OFF" : "POTONGAN";
+              const estimatedSaving = isPercent
+                ? subtotal * (option.value / 100)
+                : Math.min(option.value, subtotal);
 
               return (
-                <HStack
+                <Button
                   key={option.id}
-                  align={"center"}
-                  justify={"space-between"}
-                  gap={3}
-                  p={3}
-                  rounded={radii.component}
-                  border={"1px solid"}
-                  borderColor={
-                    isApplied ? "border.emphasized" : "border.subtle"
-                  }
-                  bg={isApplied ? "bg.subtle" : "bg.body"}
+                  variant={"plain"}
+                  h={"auto"}
+                  w={"full"}
+                  p={0}
+                  fontWeight={"normal"}
+                  textAlign={"left"}
+                  aria-pressed={isApplied}
+                  onClick={() => toggleDiscount(option.id)}
                 >
-                  <VStack minW={0} gap={1} flex={1}>
-                    <HStack align={"center"} gap={2}>
-                      <P fontSize={"sm"} fontWeight={"semibold"} lineClamp={1}>
-                        {option.name}
-                      </P>
-
-                      <Badge colorPalette={"neutral"} variant={"subtle"}>
-                        {valueLabel}
-                      </Badge>
-                    </HStack>
-
-                    <P fontSize={"xs"} color={"fg.muted"} lineClamp={1}>
-                      {option.description}
-                    </P>
-
-                    {subtotal > 0 && (
-                      <P fontSize={"xs"} color={"fg.subtle"}>
-                        {`Hemat ${formatIdr(estimatedSaving)}`}
-                      </P>
-                    )}
-                  </VStack>
-
-                  <Button
-                    size={"sm"}
-                    variant={isApplied ? "subtle" : "outline"}
-                    colorPalette={isApplied ? "red" : "neutral"}
-                    onClick={() => toggleDiscount(option.id)}
+                  <HStack
+                    pos={"relative"}
+                    w={"full"}
+                    rounded={radii.container}
+                    overflow={"clip"}
+                    border={"1px solid"}
+                    borderColor={
+                      isApplied ? `${colorPalette}.solid` : "border.subtle"
+                    }
+                    bg={isApplied ? `${colorPalette}.subtle/40` : "bg.body"}
+                    transition={"border-color 150ms, background-color 150ms"}
+                    _hover={{
+                      borderColor: isApplied
+                        ? `${colorPalette}.solid`
+                        : "border.emphasized",
+                    }}
                   >
-                    {isApplied && (
-                      <>
-                        <AppIcon icon={TrashIcon} size={"xs"} />
+                    {/* Left ticket value stub */}
+                    <VStack
+                      w={"88px"}
+                      flexShrink={0}
+                      align={"center"}
+                      justify={"center"}
+                      gap={"2px"}
+                      py={3}
+                      px={2}
+                      bg={isApplied ? `${colorPalette}.subtle` : "bg.subtle"}
+                      transition={"background-color 150ms"}
+                    >
+                      <P
+                        fontSize={isPercent ? "2xl" : "lg"}
+                        fontWeight={"bold"}
+                        lineHeight={"shorter"}
+                        color={isApplied ? `${colorPalette}.fg` : "fg.default"}
+                      >
+                        {valueLabel}
+                      </P>
 
-                        <span>{"Hapus"}</span>
-                      </>
-                    )}
+                      <P
+                        fontSize={"2xs"}
+                        fontWeight={"semibold"}
+                        letterSpacing={"wider"}
+                        color={isApplied ? `${colorPalette}.fg` : "fg.subtle"}
+                      >
+                        {stubSubtitle}
+                      </P>
+                    </VStack>
 
-                    {!isApplied && (
-                      <>
-                        <AppIcon icon={PlusIcon} size={"xs"} />
+                    {/* Perforated divider with top/bottom ticket notches */}
+                    <Box
+                      pos={"relative"}
+                      w={"1px"}
+                      borderLeft={"1px dashed"}
+                      borderColor={
+                        isApplied ? `${colorPalette}.solid/40` : "border.subtle"
+                      }
+                      flexShrink={0}
+                    >
+                      <Box
+                        pos={"absolute"}
+                        top={"-7px"}
+                        left={"-7px"}
+                        boxSize={"14px"}
+                        rounded={"full"}
+                        bg={"bg.body"}
+                        border={"1px solid"}
+                        borderColor={
+                          isApplied ? `${colorPalette}.solid` : "border.subtle"
+                        }
+                      />
 
-                        <span>{"Tambah"}</span>
-                      </>
-                    )}
-                  </Button>
-                </HStack>
+                      <Box
+                        pos={"absolute"}
+                        bottom={"-7px"}
+                        left={"-7px"}
+                        boxSize={"14px"}
+                        rounded={"full"}
+                        bg={"bg.body"}
+                        border={"1px solid"}
+                        borderColor={
+                          isApplied ? `${colorPalette}.solid` : "border.subtle"
+                        }
+                      />
+                    </Box>
+
+                    {/* Ticket details + circular selection indicator */}
+                    <HStack
+                      flex={1}
+                      minW={0}
+                      align={"center"}
+                      justify={"space-between"}
+                      gap={3}
+                      p={3}
+                    >
+                      <VStack minW={0} gap={1} flex={1}>
+                        <HStack align={"center"} gap={2}>
+                          <P
+                            fontSize={"sm"}
+                            fontWeight={"semibold"}
+                            lineClamp={1}
+                          >
+                            {option.name}
+                          </P>
+                        </HStack>
+
+                        <P fontSize={"xs"} color={"fg.muted"} lineClamp={2}>
+                          {option.description}
+                        </P>
+
+                        {subtotal > 0 && (
+                          <P
+                            fontSize={"xs"}
+                            fontWeight={"medium"}
+                            color={
+                              isApplied ? `${colorPalette}.fg` : "fg.subtle"
+                            }
+                          >
+                            {`Hemat ${formatIdr(estimatedSaving)}`}
+                          </P>
+                        )}
+                      </VStack>
+
+                      <Box
+                        boxSize={"24px"}
+                        flexShrink={0}
+                        rounded={"full"}
+                        display={"flex"}
+                        alignItems={"center"}
+                        justifyContent={"center"}
+                        border={"1px solid"}
+                        borderColor={
+                          isApplied
+                            ? `${colorPalette}.solid`
+                            : "border.emphasized"
+                        }
+                        bg={isApplied ? `${colorPalette}.solid` : "transparent"}
+                        color={
+                          isApplied ? `${colorPalette}.contrast` : "transparent"
+                        }
+                        transition={
+                          "background-color 150ms, border-color 150ms, color 150ms"
+                        }
+                      >
+                        <AppIcon icon={CheckIcon} size={"xs"} weight={"bold"} />
+                      </Box>
+                    </HStack>
+                  </HStack>
+                </Button>
               );
             })}
           </VStack>
@@ -893,17 +1000,35 @@ const OrderDiscountModal = (props: {
           <HStack justify={"space-between"} align={"center"} w={"full"} gap={3}>
             <VStack gap={"1px"}>
               <P fontSize={"xs"} color={"fg.muted"}>
-                {"Total diskon (sebelum pajak)"}
+                {hasApplied
+                  ? `${appliedDiscountIds.length} diskon dipilih`
+                  : "Total diskon (sebelum pajak)"}
               </P>
 
-              <P fontSize={"sm"} fontWeight={"semibold"}>
+              <P
+                fontSize={"md"}
+                fontWeight={"semibold"}
+                color={hasApplied ? `${colorPalette}.fg` : "fg.default"}
+              >
                 {hasApplied ? `-${formatIdr(discountTotal)}` : "-"}
               </P>
             </VStack>
 
-            <Button primary={true} onClick={disclosure.close}>
-              {"Selesai"}
-            </Button>
+            <HStack gap={2}>
+              {hasApplied && (
+                <Button
+                  variant={"ghost"}
+                  colorPalette={"neutral"}
+                  onClick={handleClearDiscounts}
+                >
+                  {"Reset"}
+                </Button>
+              )}
+
+              <Button primary={true} onClick={disclosure.close}>
+                {"Selesai"}
+              </Button>
+            </HStack>
           </HStack>
         </Modal.Footer>
       </Modal.Content>
