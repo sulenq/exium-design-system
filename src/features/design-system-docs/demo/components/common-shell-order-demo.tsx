@@ -303,6 +303,197 @@ const OrderCartMenuGroupRow = (props: {
 
 // -------------------------------------------------------------------------------------
 
+const OrderTableModal = () => {
+  // Contexts
+  const { selectedTableId, selectTable } = useOrderCart();
+
+  // Stores
+  const radii = useThemeRadii();
+  const colorPalette = useThemeColorPalette();
+
+  // Hooks
+  const disclosure = usePopDisclosure({ modalKey: "order-demo-tables" });
+
+  // States
+  const [viewMode, setViewMode] = useState<DemoTableViewMode>("list");
+
+  // Derived Values
+  const selectedTable = DEMO_TABLES.find((t) => t.id === selectedTableId);
+  const availableCount = DEMO_TABLES.filter((t) => !t.occupied).length;
+  const badgeLabel = selectedTable
+    ? selectedTable.number
+    : String(availableCount);
+
+  // Handlers
+  const handleSelectTable = (tableId: string) => {
+    selectTable(selectedTableId === tableId ? null : tableId);
+  };
+
+  const handleFloorplanSelect = (objectId: string | null) => {
+    if (!objectId) return;
+    const isKnownTable = DEMO_TABLES.some((t) => t.id === objectId);
+    if (!isKnownTable) return;
+    selectTable(objectId);
+  };
+
+  return (
+    <Modal.Root
+      modalKey={disclosure.modalKey}
+      opened={disclosure.isOpen}
+      open={disclosure.open}
+      close={disclosure.close}
+      size={"xl"}
+    >
+      <Modal.Trigger>
+        <Button
+          flex={1}
+          variant={"outline"}
+          colorPalette={"neutral"}
+          justifyContent={"space-between"}
+        >
+          <HStack align={"center"} gap={1}>
+            <AppIcon icon={TableIcon} size={"sm"} />
+
+            <span>{"Table"}</span>
+          </HStack>
+
+          <Badge
+            colorPalette={selectedTable ? colorPalette : "neutral"}
+            variant={"subtle"}
+          >
+            {badgeLabel}
+          </Badge>
+        </Button>
+      </Modal.Trigger>
+
+      <Modal.Content>
+        <Modal.Header>
+          <Modal.Title textAlign={"left"}>{"Pilih Meja"}</Modal.Title>
+
+          <Modal.CloseButton />
+        </Modal.Header>
+
+        <Modal.Body p={4}>
+          <VStack gap={4} w={"full"}>
+            <SegmentGroupInput
+              w={"full"}
+              flexItem={true}
+              colorPalette={colorPalette}
+              options={[
+                { value: "list", label: "List", leftIcon: ListIcon },
+                {
+                  value: "floorplan",
+                  label: "Floorplan",
+                  leftIcon: MapTrifoldIcon,
+                },
+              ]}
+              value={viewMode}
+              onValueChange={(details) => {
+                if (details.value) {
+                  setViewMode(details.value as DemoTableViewMode);
+                }
+              }}
+            />
+
+            {viewMode === "list" && (
+              <SimpleGrid columns={[2, 3, 4]} gap={3} w={"full"}>
+                {DEMO_TABLES.map((table) => {
+                  const isSelected = selectedTableId === table.id;
+
+                  return (
+                    <Button
+                      key={table.id}
+                      variant={"outline"}
+                      colorPalette={"neutral"}
+                      clicky={false}
+                      h={"auto"}
+                      w={"full"}
+                      p={3}
+                      rounded={radii.component}
+                      borderColor={
+                        isSelected ? "border.emphasized" : "border.subtle"
+                      }
+                      bg={isSelected ? "bg.subtle" : "bg.body"}
+                      textAlign={"left"}
+                      fontWeight={"normal"}
+                      onClick={() => handleSelectTable(table.id)}
+                    >
+                      <VStack gap={2} w={"full"}>
+                        <HStack justify={"space-between"} align={"center"}>
+                          <P fontSize={"md"} fontWeight={"semibold"}>
+                            {table.number}
+                          </P>
+
+                          {isSelected && (
+                            <AppIcon icon={CheckIcon} size={"sm"} />
+                          )}
+                        </HStack>
+
+                        <P fontSize={"xs"} color={"fg.muted"}>
+                          {`${table.zone} · ${table.capacity} kursi`}
+                        </P>
+
+                        <Box alignSelf={"start"}>
+                          <Badge
+                            colorPalette={table.occupied ? "orange" : "neutral"}
+                            variant={"subtle"}
+                          >
+                            {table.occupied ? "Occupied" : "Available"}
+                          </Badge>
+                        </Box>
+                      </VStack>
+                    </Button>
+                  );
+                })}
+              </SimpleGrid>
+            )}
+
+            {viewMode === "floorplan" && (
+              <Box w={"full"}>
+                <Floorplan
+                  defaultFloors={DEMO_CAFE_FLOORS}
+                  defaultObjects={DEMO_CAFE_OBJECTS}
+                  default3DConfig={{ cameraPreset: "top" }}
+                  selectedObjectId={selectedTableId}
+                  onSelectedObjectChange={handleFloorplanSelect}
+                  readOnly={true}
+                  height={"420px"}
+                />
+              </Box>
+            )}
+          </VStack>
+        </Modal.Body>
+
+        <Modal.Footer>
+          <HStack justify={"space-between"} align={"center"} w={"full"} gap={3}>
+            <P fontSize={"sm"} color={"fg.muted"}>
+              {selectedTable
+                ? `Tujuan antar: Meja ${selectedTable.number}`
+                : "Belum memilih meja tujuan"}
+            </P>
+
+            <HStack gap={2}>
+              {selectedTable && (
+                <Button
+                  variant={"outline"}
+                  colorPalette={"neutral"}
+                  onClick={() => selectTable(null)}
+                >
+                  {"Kosongkan"}
+                </Button>
+              )}
+
+              <Button primary={true} onClick={disclosure.close}>
+                {"Selesai"}
+              </Button>
+            </HStack>
+          </HStack>
+        </Modal.Footer>
+      </Modal.Content>
+    </Modal.Root>
+  );
+};
+
 const OrderDiscountModal = (props: {
   subtotal: number;
   discountTotal: number;
@@ -594,7 +785,7 @@ const OrderDiscountModal = (props: {
 
         <Modal.Footer>
           <VStack gap={4} w={"full"}>
-            <HStack align={"center"} justify={"space-between"} gap={4} px={4}>
+            <HStack align={"center"} justify={"space-between"} gap={4} px={2}>
               <P fontSize={"sn"} color={"fg.muted"}>
                 {hasApplied
                   ? `${appliedDiscountIds.length} diskon dipilih`
@@ -624,197 +815,6 @@ const OrderDiscountModal = (props: {
               </Button>
             </VStack>
           </VStack>
-        </Modal.Footer>
-      </Modal.Content>
-    </Modal.Root>
-  );
-};
-
-const OrderTableModal = () => {
-  // Contexts
-  const { selectedTableId, selectTable } = useOrderCart();
-
-  // Stores
-  const radii = useThemeRadii();
-  const colorPalette = useThemeColorPalette();
-
-  // Hooks
-  const disclosure = usePopDisclosure({ modalKey: "order-demo-tables" });
-
-  // States
-  const [viewMode, setViewMode] = useState<DemoTableViewMode>("list");
-
-  // Derived Values
-  const selectedTable = DEMO_TABLES.find((t) => t.id === selectedTableId);
-  const availableCount = DEMO_TABLES.filter((t) => !t.occupied).length;
-  const badgeLabel = selectedTable
-    ? selectedTable.number
-    : String(availableCount);
-
-  // Handlers
-  const handleSelectTable = (tableId: string) => {
-    selectTable(selectedTableId === tableId ? null : tableId);
-  };
-
-  const handleFloorplanSelect = (objectId: string | null) => {
-    if (!objectId) return;
-    const isKnownTable = DEMO_TABLES.some((t) => t.id === objectId);
-    if (!isKnownTable) return;
-    selectTable(objectId);
-  };
-
-  return (
-    <Modal.Root
-      modalKey={disclosure.modalKey}
-      opened={disclosure.isOpen}
-      open={disclosure.open}
-      close={disclosure.close}
-      size={"xl"}
-    >
-      <Modal.Trigger>
-        <Button
-          flex={1}
-          variant={"outline"}
-          colorPalette={"neutral"}
-          justifyContent={"space-between"}
-        >
-          <HStack align={"center"} gap={1}>
-            <AppIcon icon={TableIcon} size={"sm"} />
-
-            <span>{"Table"}</span>
-          </HStack>
-
-          <Badge
-            colorPalette={selectedTable ? colorPalette : "neutral"}
-            variant={"subtle"}
-          >
-            {badgeLabel}
-          </Badge>
-        </Button>
-      </Modal.Trigger>
-
-      <Modal.Content>
-        <Modal.Header>
-          <Modal.Title textAlign={"left"}>{"Pilih Meja"}</Modal.Title>
-
-          <Modal.CloseButton />
-        </Modal.Header>
-
-        <Modal.Body p={4}>
-          <VStack gap={4} w={"full"}>
-            <SegmentGroupInput
-              w={"full"}
-              flexItem={true}
-              colorPalette={colorPalette}
-              options={[
-                { value: "list", label: "List", leftIcon: ListIcon },
-                {
-                  value: "floorplan",
-                  label: "Floorplan",
-                  leftIcon: MapTrifoldIcon,
-                },
-              ]}
-              value={viewMode}
-              onValueChange={(details) => {
-                if (details.value) {
-                  setViewMode(details.value as DemoTableViewMode);
-                }
-              }}
-            />
-
-            {viewMode === "list" && (
-              <SimpleGrid columns={[2, 3, 4]} gap={3} w={"full"}>
-                {DEMO_TABLES.map((table) => {
-                  const isSelected = selectedTableId === table.id;
-
-                  return (
-                    <Button
-                      key={table.id}
-                      variant={"outline"}
-                      colorPalette={"neutral"}
-                      clicky={false}
-                      h={"auto"}
-                      w={"full"}
-                      p={3}
-                      rounded={radii.component}
-                      borderColor={
-                        isSelected ? "border.emphasized" : "border.subtle"
-                      }
-                      bg={isSelected ? "bg.subtle" : "bg.body"}
-                      textAlign={"left"}
-                      fontWeight={"normal"}
-                      onClick={() => handleSelectTable(table.id)}
-                    >
-                      <VStack gap={2} w={"full"}>
-                        <HStack justify={"space-between"} align={"center"}>
-                          <P fontSize={"md"} fontWeight={"semibold"}>
-                            {table.number}
-                          </P>
-
-                          {isSelected && (
-                            <AppIcon icon={CheckIcon} size={"sm"} />
-                          )}
-                        </HStack>
-
-                        <P fontSize={"xs"} color={"fg.muted"}>
-                          {`${table.zone} · ${table.capacity} kursi`}
-                        </P>
-
-                        <Box alignSelf={"start"}>
-                          <Badge
-                            colorPalette={table.occupied ? "orange" : "neutral"}
-                            variant={"subtle"}
-                          >
-                            {table.occupied ? "Occupied" : "Available"}
-                          </Badge>
-                        </Box>
-                      </VStack>
-                    </Button>
-                  );
-                })}
-              </SimpleGrid>
-            )}
-
-            {viewMode === "floorplan" && (
-              <Box w={"full"}>
-                <Floorplan
-                  defaultFloors={DEMO_CAFE_FLOORS}
-                  defaultObjects={DEMO_CAFE_OBJECTS}
-                  default3DConfig={{ cameraPreset: "top" }}
-                  selectedObjectId={selectedTableId}
-                  onSelectedObjectChange={handleFloorplanSelect}
-                  readOnly={true}
-                  height={"420px"}
-                />
-              </Box>
-            )}
-          </VStack>
-        </Modal.Body>
-
-        <Modal.Footer>
-          <HStack justify={"space-between"} align={"center"} w={"full"} gap={3}>
-            <P fontSize={"sm"} color={"fg.muted"}>
-              {selectedTable
-                ? `Tujuan antar: Meja ${selectedTable.number}`
-                : "Belum memilih meja tujuan"}
-            </P>
-
-            <HStack gap={2}>
-              {selectedTable && (
-                <Button
-                  variant={"outline"}
-                  colorPalette={"neutral"}
-                  onClick={() => selectTable(null)}
-                >
-                  {"Kosongkan"}
-                </Button>
-              )}
-
-              <Button primary={true} onClick={disclosure.close}>
-                {"Selesai"}
-              </Button>
-            </HStack>
-          </HStack>
         </Modal.Footer>
       </Modal.Content>
     </Modal.Root>
