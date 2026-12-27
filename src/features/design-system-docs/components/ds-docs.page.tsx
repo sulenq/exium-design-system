@@ -15,7 +15,7 @@ import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-p
 import { P } from "@/design-system/components/typography/p/p";
 import { useIsSmallViewport } from "@/design-system/hooks/use-is-small-viewport";
 import { ComponentPlayground } from "@/features/design-system-docs/components/component-playground";
-import { DemoPage } from "@/features/design-system-docs/components/demo/demo.page";
+import { DemoPage } from "@/features/design-system-docs/demo/components/demo.page";
 import { DsDocsSidebar } from "@/features/design-system-docs/components/ds-docs-sidebar";
 import { FoundationDocs } from "@/features/design-system-docs/components/foundation/foundation-docs";
 import { HookDocs } from "@/features/design-system-docs/components/foundation/hook-docs";

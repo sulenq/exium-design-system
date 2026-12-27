@@ -47,7 +47,7 @@ import {
   formatIdr,
   groupCartItemsByMenu,
   useOrderCart,
-} from "@/features/design-system-docs/components/demo/common-shell-order/common-shell-order-demo.data";
+} from "@/features/design-system-docs/demo/data/common-shell-order-demo.data";
 import type {
   DemoCartItem,
   DemoCartMenuGroup,

@@ -434,7 +434,9 @@ export const calculateDiscountTotal = (
   return Math.min(rawDiscount, subtotal);
 };
 
-export const groupCartItemsByMenu = (items: DemoCartItem[]): DemoCartMenuGroup[] => {
+export const groupCartItemsByMenu = (
+  items: DemoCartItem[],
+): DemoCartMenuGroup[] => {
   const groups = new Map<string, DemoCartMenuGroup>();
 
   for (const item of items) {
@@ -459,7 +461,9 @@ export const groupCartItemsByMenu = (items: DemoCartItem[]): DemoCartMenuGroup[]
   return Array.from(groups.values());
 };
 
-export const OrderCartContext = createContext<DemoOrderCartContextValue | null>(null);
+export const OrderCartContext = createContext<DemoOrderCartContextValue | null>(
+  null,
+);
 
 export const useOrderCart = (): DemoOrderCartContextValue => {
   const ctx = useContext(OrderCartContext);

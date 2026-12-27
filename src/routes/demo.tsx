@@ -1,6 +1,6 @@
 // src/routes/demo.tsx
 
-import { DemoPage } from "@/features/design-system-docs/components/demo/demo.page";
+import { DemoPage } from "@/features/design-system-docs/demo/components/demo.page";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/demo")({
