@@ -404,7 +404,7 @@ const OrderDiscountModal = (props: {
           )}
 
           {!isEmptyArray(filteredDiscounts) && (
-            <VStack gap={3} w={"full"}>
+            <VStack gap={2} w={"full"}>
               {filteredDiscounts.map((option) => {
                 const isApplied = appliedDiscountIds.includes(option.id);
                 const isPercent = option.kind === "percent";
@@ -610,7 +610,7 @@ const OrderDiscountModal = (props: {
               </P>
             </HStack>
 
-            <VStack gap={1} w={"full"}>
+            <VStack gap={2} w={"full"}>
               <Button primary onClick={disclosure.close}>
                 {"Selesai"}
               </Button>
