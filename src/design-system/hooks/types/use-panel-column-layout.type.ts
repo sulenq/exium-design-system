@@ -36,5 +36,6 @@ export type UsePanelColumnLayoutReturn<
   closedCols: number;
   colWidth: number;
   canPushOneColumn: boolean;
+  isMeasured: boolean;
 };
 

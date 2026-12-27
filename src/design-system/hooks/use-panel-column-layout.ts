@@ -86,6 +86,7 @@ export function usePanelColumnLayout<
         closedCols: 0,
         colWidth: 0,
         canPushOneColumn: false,
+        isMeasured: false,
       };
     }
 
@@ -105,6 +106,7 @@ export function usePanelColumnLayout<
         closedCols,
         colWidth,
         canPushOneColumn: false,
+        isMeasured: true,
       };
     }
 
@@ -114,6 +116,7 @@ export function usePanelColumnLayout<
       closedCols,
       colWidth,
       canPushOneColumn: true,
+      isMeasured: true,
     };
   }, [
     metrics,

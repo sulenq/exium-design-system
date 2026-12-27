@@ -1053,7 +1053,10 @@ const OrderMenuGrid = (props: {
   );
 
   // Hooks
-  const { ref: gridRef } = useFlipLayout<HTMLDivElement>({ layoutKey });
+  const { ref: gridRef } = useFlipLayout<HTMLDivElement>({
+    layoutKey,
+    enabled: hasFixedTrack,
+  });
 
   return (
     <Grid
@@ -1132,6 +1135,7 @@ export const CommonShellAppContentDemo = () => {
     closedCols,
     colWidth,
     canPushOneColumn,
+    isMeasured,
   } = usePanelColumnLayout<HTMLDivElement, HTMLDivElement>({
     minCardWidth: ORDER_GRID_MIN_CARD_WIDTH_PX,
     gap: ORDER_GRID_GAP_PX,
@@ -1218,7 +1222,14 @@ export const CommonShellAppContentDemo = () => {
         defaultOpen={true}
         defaultContent={<OrderDetailContent />}
       >
-        <HStack ref={rowRef} pos={"relative"} h={"full"} overflow={"hidden"}>
+        <HStack
+          ref={rowRef}
+          pos={"relative"}
+          w={"full"}
+          h={"full"}
+          overflow={"hidden"}
+          visibility={isMeasured ? "visible" : "hidden"}
+        >
           <VStack
             ref={scrollRef}
             gap={2}
@@ -1274,7 +1285,10 @@ export const CommonShellAppContentDemo = () => {
             </VStack>
           </VStack>
 
-          <ContextPanel.Content />
+          <ContextPanel.Content
+            key={isMeasured ? "ready" : "init"}
+            {...(!isMeasured ? { transition: "none" } : {})}
+          />
         </HStack>
       </ContextPanel.Root>
     </OrderCartContext.Provider>

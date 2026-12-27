@@ -39,7 +39,10 @@ export function useFlipLayout<T extends HTMLElement = HTMLDivElement>(
   // Effects — run FLIP glide via Web Animations API before paint on layout/resize shifts
   useLayoutEffect(() => {
     const containerEl = ref.current;
-    if (!containerEl || !enabled) return;
+    if (!containerEl || !enabled) {
+      prevStateRef.current = null;
+      return;
+    }
 
     const prefersReducedMotion =
       typeof window !== "undefined" &&
