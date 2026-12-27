@@ -2321,7 +2321,7 @@ export const chakraConfig = defineConfig({
           fg: {
             value: {
               base: "{colors.sapphire.500}",
-              _dark: "{colors.sapphire.300}",
+              _dark: "{colors.sapphire.400}",
             },
           },
           subtle: {

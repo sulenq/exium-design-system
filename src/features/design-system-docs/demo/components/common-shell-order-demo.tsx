@@ -5,11 +5,11 @@ import {
   IconButton,
 } from "@/design-system/components/button/button/button";
 import { Collapsible } from "@/design-system/components/disclosure/collapsible/collapsible";
+import { Tabs } from "@/design-system/components/disclosure/tabs/tabs";
 import { Floorplan } from "@/design-system/components/floorplan/components/floorplan";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { CheckIndicator } from "@/design-system/components/input/check-indicator/check-indicator";
 import { SearchInput } from "@/design-system/components/input/search-input/search-input";
-import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
 import { Box } from "@/design-system/components/layout/box/box";
 import {
   HStack,
@@ -373,27 +373,35 @@ const OrderTableModal = () => {
           <Modal.CloseButton />
         </Modal.Header>
 
-        <Modal.Body p={4}>
+        <Modal.Body pt={0}>
           <VStack gap={4} w={"full"}>
-            <SegmentGroupInput
+            <Tabs.Root
               w={"full"}
-              flexItem={true}
-              colorPalette={colorPalette}
-              options={[
-                { value: "list", label: "List", leftIcon: ListIcon },
-                {
-                  value: "floorplan",
-                  label: "Floorplan",
-                  leftIcon: MapTrifoldIcon,
-                },
-              ]}
               value={viewMode}
               onValueChange={(details) => {
                 if (details.value) {
                   setViewMode(details.value as DemoTableViewMode);
                 }
               }}
-            />
+            >
+              <Tabs.List w={"full"}>
+                <Tabs.Trigger value={"list"} flex={1} justifyContent={"center"}>
+                  <AppIcon icon={ListIcon} size={"sm"} />
+
+                  <span>{"List"}</span>
+                </Tabs.Trigger>
+
+                <Tabs.Trigger
+                  value={"floorplan"}
+                  flex={1}
+                  justifyContent={"center"}
+                >
+                  <AppIcon icon={MapTrifoldIcon} size={"sm"} />
+
+                  <span>{"Floorplan"}</span>
+                </Tabs.Trigger>
+              </Tabs.List>
+            </Tabs.Root>
 
             {viewMode === "list" && (
               <SimpleGrid columns={[2, 3, 4]} gap={3} w={"full"}>
