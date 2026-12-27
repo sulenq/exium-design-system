@@ -411,9 +411,10 @@ const OrderTableModal = () => {
                       p={3}
                       rounded={radii.component}
                       borderColor={
-                        isSelected ? "border.emphasized" : "border.subtle"
+                        isSelected ? `${colorPalette}.solid` : "border.subtle"
                       }
-                      bg={isSelected ? "bg.subtle" : "bg.body"}
+                      bg={isSelected ? `${colorPalette}.subtle/60` : "bg.body"}
+                      transition={"background-color 150ms, border-color 150ms"}
                       textAlign={"left"}
                       fontWeight={"normal"}
                       onClick={() => handleSelectTable(table.id)}
