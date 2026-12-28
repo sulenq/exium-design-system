@@ -41,7 +41,7 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
     onChange,
     variables = [],
     lookupTables = [],
-    onLookupTablesChange,
+    lookupTablesAction,
     presets = [],
     sampleValues,
     onSampleValuesChange,
@@ -70,8 +70,7 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
   const [view, setView] = useState<"editor" | "tables">("editor");
 
   // Derived Values
-  const hasTables =
-    !isEmptyArray(lookupTables) || Boolean(onLookupTablesChange);
+  const hasTables = !isEmptyArray(lookupTables) || Boolean(lookupTablesAction);
   const hasPresets = !isEmptyArray(presets);
 
   // Handlers
@@ -329,11 +328,14 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
       )}
 
       {view === "tables" && (
-        <FormulaLookupTableEditor
-          tables={lookupTables}
-          onChange={onLookupTablesChange}
-          readOnly={readOnly}
-        />
+        <VStack gap={2} w={"full"}>
+          {lookupTablesAction && (
+            <HStack justify={"end"} w={"full"}>
+              {lookupTablesAction}
+            </HStack>
+          )}
+          <FormulaLookupTableEditor tables={lookupTables} readOnly={true} />
+        </VStack>
       )}
     </VStack>
   );

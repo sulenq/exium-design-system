@@ -31,16 +31,6 @@ export const FormulaBuilderDemo = (props: { readOnly?: boolean }) => {
 
   // States
   const [expression, setExpression] = useState<string>(INITIAL_EXPRESSION);
-  const [tables, setTables] = useState<FormulaLookupTable[]>([
-    {
-      id: "pph21_ter_a",
-      label: t["formula_demo.table_tax_ter_label"](),
-      description: t["formula_demo.table_tax_ter_desc"](),
-      valueLabel: t["formula_demo.table_tax_ter_value_label"](),
-      effectiveFrom: "2026-01-01",
-      rows: INITIAL_ROWS,
-    },
-  ]);
 
   // Derived Values — keys follow semantic DB column naming; labels follow active locale
   const variables = useMemo<FormulaVariable[]>(() => {
@@ -79,17 +69,17 @@ export const FormulaBuilderDemo = (props: { readOnly?: boolean }) => {
 
   const localizedTables = useMemo<FormulaLookupTable[]>(() => {
     void locale;
-    return tables.map((table) =>
-      table.id === "pph21_ter_a"
-        ? {
-            ...table,
-            label: t["formula_demo.table_tax_ter_label"](),
-            description: t["formula_demo.table_tax_ter_desc"](),
-            valueLabel: t["formula_demo.table_tax_ter_value_label"](),
-          }
-        : table,
-    );
-  }, [tables, locale]);
+    return [
+      {
+        id: "pph21_ter_a",
+        label: t["formula_demo.table_tax_ter_label"](),
+        description: t["formula_demo.table_tax_ter_desc"](),
+        valueLabel: t["formula_demo.table_tax_ter_value_label"](),
+        effectiveFrom: "2026-01-01",
+        rows: INITIAL_ROWS,
+      },
+    ];
+  }, [locale]);
 
   const presets = useMemo<FormulaPreset[]>(() => {
     void locale;
@@ -120,7 +110,6 @@ export const FormulaBuilderDemo = (props: { readOnly?: boolean }) => {
       onChange={setExpression}
       variables={variables}
       lookupTables={localizedTables}
-      onLookupTablesChange={setTables}
       presets={presets}
       readOnly={readOnly}
     />

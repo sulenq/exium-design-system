@@ -28,10 +28,16 @@ export const FORMULA_BUILDER_DOCS: Record<string, ComponentDocSpec> = {
           "Daftar variabel bertipe (number, string, boolean) lengkap dengan group & sampleValue.",
       },
       {
-        name: "lookupTables / onLookupTablesChange",
+        name: "lookupTables",
         type: "FormulaLookupTable[]",
         description:
-          "Tabel tarif/bracket berjenjang yang dapat diedit langsung tanpa mengubah rumus.",
+          "Daftar tabel referensi (read-only) untuk autocomplete dan simulasi live preview.",
+      },
+      {
+        name: "lookupTablesAction",
+        type: "ReactNode",
+        description:
+          "Slot aksi opsional di tab Tabel Referensi (mis. link shortcut ke halaman Master Tabel Referensi).",
       },
       {
         name: "presets",

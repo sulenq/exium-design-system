@@ -776,7 +776,7 @@
     "effective_date": "Effective {date}",
     "min_label": "Min (empty = -inf)",
     "max_label": "Max (empty = +inf)",
-    "value_rate_label": "Value / Rate",
+    "value_rate_label": "Value",
     "add_row": "Add row",
     "remove_row": "Remove row"
   }

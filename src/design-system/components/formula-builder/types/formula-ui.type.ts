@@ -85,7 +85,7 @@ export type FormulaBuilderProps = Omit<StackProps, "onChange"> & {
   onChange?: (nextValue: string) => void;
   variables?: FormulaVariable[];
   lookupTables?: FormulaLookupTable[];
-  onLookupTablesChange?: (nextTables: FormulaLookupTable[]) => void;
+  lookupTablesAction?: React.ReactNode;
   presets?: FormulaPreset[];
   sampleValues?: Record<string, FormulaValue>;
   onSampleValuesChange?: (nextValues: Record<string, FormulaValue>) => void;
