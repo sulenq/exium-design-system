@@ -1,7 +1,5 @@
 // src/design-system/components/formula-builder/components/formula-lookup-table.tsx
 
-"use client";
-
 import {
   Button,
   IconButton,
@@ -34,120 +32,6 @@ import { isEmptyArray } from "@/shared/utils/data/array";
 import { formatNumber } from "@/shared/utils/formatter/number.formatter";
 import { PlusIcon, TrashIcon } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
-
-function parseOptionalNumber(value: number): number | null {
-  return Number.isFinite(value) ? value : null;
-}
-
-function formatReadOnlyBound(value: number | null, fallback: string): string {
-  if (value === null) return fallback;
-  return formatNumber(value, { locale: "id-ID", maximumFractionDigits: 4 });
-}
-
-function getEffectiveColumns(
-  table: FormulaLookupTable,
-): FormulaLookupValueColumn[] {
-  if (table.valueColumns && !isEmptyArray(table.valueColumns)) {
-    return table.valueColumns;
-  }
-  return [
-    {
-      key: "__default__",
-      label:
-        table.valueLabel ??
-        (table.valueSuffix
-          ? `Value (${table.valueSuffix})`
-          : t["formula_builder.value_rate_label"]()),
-      suffix: table.valueSuffix,
-    },
-  ];
-}
-
-const ReadOnlyLookupTable = (props: { table: FormulaLookupTable }) => {
-  // Props
-  const { table } = props;
-
-  // Derived Values (1 useMemo implicit return per DataViewTable pattern)
-  const dataList = useMemo(() => {
-    const columns = getEffectiveColumns(table);
-    const headers: FormattedTableHeader[] = [
-      { th: t["formula_builder.min_label"](), align: "end" },
-      { th: t["formula_builder.max_label"](), align: "end" },
-      ...columns.map((col) => ({
-        th: col.label,
-        align: "end" as const,
-      })),
-    ];
-
-    const items: FormattedListItem<FormulaLookupRow>[] = table.rows.map(
-      (row, idx) => ({
-        id: `${table.id}-row-${idx}`,
-        data: row,
-        columns: [
-          {
-            key: "min",
-            value: row.min ?? -Infinity,
-            align: "end",
-            dataType: "number",
-            td: (
-              <P fontFamily={"number"} fontVariantNumeric={"tabular-nums"}>
-                {formatReadOnlyBound(row.min, "-∞")}
-              </P>
-            ),
-          },
-          {
-            key: "max",
-            value: row.max ?? Infinity,
-            align: "end",
-            dataType: "number",
-            td: (
-              <P fontFamily={"number"} fontVariantNumeric={"tabular-nums"}>
-                {formatReadOnlyBound(row.max, "+∞")}
-              </P>
-            ),
-          },
-          ...columns.map((col) => {
-            const cellVal =
-              col.key === "__default__"
-                ? (row.value ?? 0)
-                : (row.values?.[col.key] ?? 0);
-            return {
-              key: col.key,
-              value: cellVal,
-              align: "end" as const,
-              dataType: "number" as const,
-              td: (
-                <P
-                  fontFamily={"number"}
-                  fontVariantNumeric={"tabular-nums"}
-                  fontWeight={"medium"}
-                >
-                  {`${formatNumber(cellVal, {
-                    locale: "id-ID",
-                    maximumFractionDigits: 6,
-                  })}${col.suffix ? ` ${col.suffix}` : ""}`}
-                </P>
-              ),
-            };
-          }),
-        ],
-      }),
-    );
-
-    return { headers, items };
-  }, [table]);
-
-  return (
-    <DataViewTable.Root
-      headers={dataList.headers}
-      items={dataList.items}
-      w={"full"}
-    >
-      <DataViewTable.Header />
-      <DataViewTable.Body />
-    </DataViewTable.Root>
-  );
-};
 
 export const FormulaLookupTableEditor = (
   props: FormulaLookupTableEditorProps,
@@ -318,7 +202,7 @@ export const FormulaLookupTableEditor = (
   };
 
   return (
-    <VStack gap={6} w={"full"}>
+    <VStack gap={10} w={"full"}>
       {!readOnly && onChange && (
         <HStack
           gap={2}
@@ -535,6 +419,7 @@ export const FormulaLookupTableEditor = (
                           />
                         );
                       })}
+
                       <IconButton
                         aria-label={t["formula_builder.remove_row"]()}
                         variant={"ghost"}
@@ -615,3 +500,117 @@ export const FormulaLookupTableEditor = (
     </VStack>
   );
 };
+
+const ReadOnlyLookupTable = (props: { table: FormulaLookupTable }) => {
+  // Props
+  const { table } = props;
+
+  // Derived Values (1 useMemo implicit return per DataViewTable pattern)
+  const dataList = useMemo(() => {
+    const columns = getEffectiveColumns(table);
+    const headers: FormattedTableHeader[] = [
+      { th: t["formula_builder.min_label"](), align: "end" },
+      { th: t["formula_builder.max_label"](), align: "end" },
+      ...columns.map((col) => ({
+        th: col.label,
+        align: "end" as const,
+      })),
+    ];
+
+    const items: FormattedListItem<FormulaLookupRow>[] = table.rows.map(
+      (row, idx) => ({
+        id: `${table.id}-row-${idx}`,
+        data: row,
+        columns: [
+          {
+            key: "min",
+            value: row.min ?? -Infinity,
+            align: "end",
+            dataType: "number",
+            td: (
+              <P fontFamily={"number"} fontVariantNumeric={"tabular-nums"}>
+                {formatReadOnlyBound(row.min, "-∞")}
+              </P>
+            ),
+          },
+          {
+            key: "max",
+            value: row.max ?? Infinity,
+            align: "end",
+            dataType: "number",
+            td: (
+              <P fontFamily={"number"} fontVariantNumeric={"tabular-nums"}>
+                {formatReadOnlyBound(row.max, "+∞")}
+              </P>
+            ),
+          },
+          ...columns.map((col) => {
+            const cellVal =
+              col.key === "__default__"
+                ? (row.value ?? 0)
+                : (row.values?.[col.key] ?? 0);
+            return {
+              key: col.key,
+              value: cellVal,
+              align: "end" as const,
+              dataType: "number" as const,
+              td: (
+                <P
+                  fontFamily={"number"}
+                  fontVariantNumeric={"tabular-nums"}
+                  fontWeight={"medium"}
+                >
+                  {`${formatNumber(cellVal, {
+                    locale: "id-ID",
+                    maximumFractionDigits: 6,
+                  })}${col.suffix ? ` ${col.suffix}` : ""}`}
+                </P>
+              ),
+            };
+          }),
+        ],
+      }),
+    );
+
+    return { headers, items };
+  }, [table]);
+
+  return (
+    <DataViewTable.Root
+      headers={dataList.headers}
+      items={dataList.items}
+      w={"full"}
+    >
+      <DataViewTable.Header />
+      <DataViewTable.Body />
+    </DataViewTable.Root>
+  );
+};
+
+function parseOptionalNumber(value: number): number | null {
+  return Number.isFinite(value) ? value : null;
+}
+
+function formatReadOnlyBound(value: number | null, fallback: string): string {
+  if (value === null) return fallback;
+  return formatNumber(value, { locale: "id-ID", maximumFractionDigits: 4 });
+}
+
+function getEffectiveColumns(
+  table: FormulaLookupTable,
+): FormulaLookupValueColumn[] {
+  if (table.valueColumns && !isEmptyArray(table.valueColumns)) {
+    return table.valueColumns;
+  }
+  return [
+    {
+      key: "__default__",
+      label:
+        table.valueLabel ??
+        (table.valueSuffix
+          ? `Value (${table.valueSuffix})`
+          : t["formula_builder.value_rate_label"]()),
+      suffix: table.valueSuffix,
+    },
+  ];
+}

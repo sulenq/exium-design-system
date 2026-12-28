@@ -203,83 +203,93 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
                 <AppIcon icon={CopyIcon} />
               </IconButton>
             )}
-
-            {!readOnly && hasPresets && view === "editor" && (
-              <>
-                <Separator orientation={"vertical"} my={1} />
-
-                <Menu.Root>
-                  <Menu.Trigger asChild>
-                    <IconButton
-                      size={"xs"}
-                      variant={"ghost"}
-                      colorPalette={"neutral"}
-                      aria-label={t["formula_builder.presets"]()}
-                      tooltip={t["formula_builder.presets"]()}
-                    >
-                      <AppIcon icon={BookmarksSimpleIcon} />
-                    </IconButton>
-                  </Menu.Trigger>
-
-                  <Menu.Content minW={"280px"} maxW={"360px"}>
-                    <Menu.ItemGroup>
-                      <Menu.ItemGroupLabel
-                        fontSize={"xs"}
-                        fontWeight={"semibold"}
-                        color={"fg.subtle"}
-                      >
-                        {t["formula_builder.presets"]()}
-                      </Menu.ItemGroupLabel>
-
-                      {presets.map((preset) => (
-                        <Menu.Item
-                          key={preset.id}
-                          value={preset.id}
-                          alignItems={"flex-start"}
-                          onClick={() => editor.setValue(preset.expression)}
-                        >
-                          <VStack gap={0.5} align={"start"} w={"full"}>
-                            <P fontWeight={"medium"}>{preset.label}</P>
-                            {preset.description && (
-                              <P
-                                fontSize={"xs"}
-                                color={"fg.subtle"}
-                                whiteSpace={"normal"}
-                              >
-                                {preset.description}
-                              </P>
-                            )}
-                          </VStack>
-                        </Menu.Item>
-                      ))}
-                    </Menu.ItemGroup>
-                  </Menu.Content>
-                </Menu.Root>
-              </>
-            )}
           </HStack>
         </HStack>
 
-        {hasTables && (
-          <SegmentGroupInput
-            size={"sm"}
-            value={view}
-            onValueChange={(e) => {
-              if (e.value) setView(e.value as "editor" | "tables");
-            }}
-            options={[
-              {
-                value: "editor",
-                label: t["formula_builder.tab_expression"](),
-              },
-              {
-                value: "tables",
-                label: t["formula_builder.tab_lookup_tables"]({
-                  count: lookupTables.length,
-                }),
-              },
-            ]}
-          />
+        {((!readOnly && hasPresets && view === "editor") || hasTables) && (
+          <HStack
+            flexShrink={0}
+            align={"center"}
+            gap={1}
+            p={1}
+            rounded={radii.container}
+            border={"1px solid"}
+            borderColor={"border.subtle"}
+            bg={"bg.body"}
+          >
+            {!readOnly && hasPresets && view === "editor" && (
+              <Menu.Root>
+                <Menu.Trigger asChild>
+                  <IconButton
+                    size={"xs"}
+                    variant={"ghost"}
+                    colorPalette={"neutral"}
+                    aria-label={t["formula_builder.presets"]()}
+                    tooltip={t["formula_builder.presets"]()}
+                  >
+                    <AppIcon icon={BookmarksSimpleIcon} />
+                  </IconButton>
+                </Menu.Trigger>
+
+                <Menu.Content minW={"280px"} maxW={"360px"}>
+                  <Menu.ItemGroup>
+                    <Menu.ItemGroupLabel
+                      fontSize={"xs"}
+                      fontWeight={"semibold"}
+                      color={"fg.subtle"}
+                    >
+                      {t["formula_builder.presets"]()}
+                    </Menu.ItemGroupLabel>
+
+                    {presets.map((preset) => (
+                      <Menu.Item
+                        key={preset.id}
+                        value={preset.id}
+                        alignItems={"flex-start"}
+                        onClick={() => editor.setValue(preset.expression)}
+                      >
+                        <VStack gap={0.5} align={"start"} w={"full"}>
+                          <P fontWeight={"medium"}>{preset.label}</P>
+
+                          {preset.description && (
+                            <P
+                              fontSize={"xs"}
+                              color={"fg.subtle"}
+                              whiteSpace={"normal"}
+                            >
+                              {preset.description}
+                            </P>
+                          )}
+                        </VStack>
+                      </Menu.Item>
+                    ))}
+                  </Menu.ItemGroup>
+                </Menu.Content>
+              </Menu.Root>
+            )}
+
+            {hasTables && (
+              <SegmentGroupInput
+                size={"sm"}
+                value={view}
+                onValueChange={(e) => {
+                  if (e.value) setView(e.value as "editor" | "tables");
+                }}
+                options={[
+                  {
+                    value: "editor",
+                    label: t["formula_builder.tab_expression"](),
+                  },
+                  {
+                    value: "tables",
+                    label: t["formula_builder.tab_lookup_tables"]({
+                      count: lookupTables.length,
+                    }),
+                  },
+                ]}
+              />
+            )}
+          </HStack>
         )}
       </HStack>
 
