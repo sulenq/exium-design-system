@@ -1,7 +1,5 @@
 // src/design-system/components/formula-builder/components/formula-editor.tsx
 
-"use client";
-
 import { Box } from "@/design-system/components/layout/box/box";
 import {
   HStack,
