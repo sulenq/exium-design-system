@@ -42,6 +42,8 @@ function getWordRangeBeforeCursor(
   return { start, end: cursor, query: text.slice(start, cursor) };
 }
 
+const MAX_HISTORY_SIZE = 100;
+
 export function useFormulaEditor(options: UseFormulaEditorOptions = {}) {
   // Options
   const {
@@ -59,6 +61,10 @@ export function useFormulaEditor(options: UseFormulaEditorOptions = {}) {
 
   // States
   const [internalValue, setInternalValue] = useState<string>(defaultValue);
+  const [history, setHistory] = useState<{ past: string[]; future: string[] }>({
+    past: [],
+    future: [],
+  });
   const [cursorPos, setCursorPos] = useState<number>(defaultValue.length);
   const [internalSamples, setInternalSamples] = useState<
     Record<string, FormulaValue>
@@ -141,7 +147,7 @@ export function useFormulaEditor(options: UseFormulaEditorOptions = {}) {
   }, [value, cursorPos, variables, lookupTables]);
 
   // Handlers
-  const setValue = useCallback(
+  const applyRawValue = useCallback(
     (nextValue: string) => {
       if (!isControlled) {
         setInternalValue(nextValue);
@@ -150,6 +156,41 @@ export function useFormulaEditor(options: UseFormulaEditorOptions = {}) {
     },
     [isControlled, onChange],
   );
+
+  const setValue = useCallback(
+    (nextValue: string) => {
+      if (nextValue === value) return;
+      setHistory((prev) => ({
+        past: [...prev.past.slice(-(MAX_HISTORY_SIZE - 1)), value],
+        future: [],
+      }));
+      applyRawValue(nextValue);
+    },
+    [value, applyRawValue],
+  );
+
+  const canUndo = history.past.length > 0;
+  const canRedo = history.future.length > 0;
+
+  const undo = useCallback(() => {
+    if (history.past.length === 0) return;
+    const previous = history.past[history.past.length - 1];
+    setHistory((prev) => ({
+      past: prev.past.slice(0, -1),
+      future: [value, ...prev.future.slice(0, MAX_HISTORY_SIZE - 1)],
+    }));
+    applyRawValue(previous);
+  }, [history.past, value, applyRawValue]);
+
+  const redo = useCallback(() => {
+    if (history.future.length === 0) return;
+    const next = history.future[0];
+    setHistory((prev) => ({
+      past: [...prev.past.slice(-(MAX_HISTORY_SIZE - 1)), value],
+      future: prev.future.slice(1),
+    }));
+    applyRawValue(next);
+  }, [history.future, value, applyRawValue]);
 
   const focusCursorAt = useCallback((nextCursor: number) => {
     setCursorPos(nextCursor);
@@ -213,6 +254,10 @@ export function useFormulaEditor(options: UseFormulaEditorOptions = {}) {
     textareaRef,
     value,
     setValue,
+    canUndo,
+    canRedo,
+    undo,
+    redo,
     cursorPos,
     setCursorPos,
     evalResult,

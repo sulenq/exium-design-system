@@ -10,27 +10,10 @@ import {
 import { Badge } from "@/design-system/components/typography/badge/badge";
 import { P } from "@/design-system/components/typography/p/p";
 import { useThemeRadii } from "@/design-system/stores/theme-store";
-import { chakra } from "@chakra-ui/react";
-import type {
-  FormulaDiagnostic,
-  FormulaToken,
-  FormulaTokenKind,
-} from "@/design-system/components/formula-builder/types/formula.type";
 import type { FormulaEditorProps } from "@/design-system/components/formula-builder/types/formula-ui.type";
 import { isEmptyArray } from "@/shared/utils/data/array";
-import { useRef, useState } from "react";
-
-const TOKEN_COLOR_MAP: Record<FormulaTokenKind, string> = {
-  number: "blue.fg",
-  string: "green.fg",
-  boolean: "purple.fg",
-  identifier: "fg",
-  function: "orange.fg",
-  operator: "pink.fg",
-  paren: "fg.muted",
-  comma: "fg.muted",
-  unknown: "fg.error",
-};
+import { chakra } from "@chakra-ui/react";
+import { useState } from "react";
 
 const SUGGESTION_COLOR_MAP = {
   variable: "blue",
@@ -38,23 +21,11 @@ const SUGGESTION_COLOR_MAP = {
   table: "green",
 } as const;
 
-function hasErrorOverlap(
-  token: FormulaToken,
-  diagnostics: FormulaDiagnostic[],
-): boolean {
-  return diagnostics.some(
-    (d) =>
-      d.severity === "error" &&
-      Math.max(token.start, d.start) < Math.min(token.end, d.end),
-  );
-}
-
 export const FormulaEditor = (props: FormulaEditorProps) => {
   // Props
   const {
     value,
     onChange,
-    tokens,
     diagnostics,
     suggestions,
     placeholder = 'Write formula, e.g. IF(base > 1000, ROUND(base * 0.1, 0), 0)',
@@ -67,9 +38,6 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
 
   // Stores
   const radii = useThemeRadii();
-
-  // Refs
-  const backdropRef = useRef<HTMLDivElement | null>(null);
 
   // States
   const [isFocused, setIsFocused] = useState(false);
@@ -86,47 +54,7 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
   const safeActiveIdx =
     activeSuggestionIdx < suggestions.length ? activeSuggestionIdx : 0;
 
-  const segments: Array<{
-    key: string;
-    text: string;
-    color?: string;
-    isError?: boolean;
-    isFunction?: boolean;
-  }> = [];
-
-  let cursor = 0;
-  for (const token of tokens) {
-    if (token.start > cursor) {
-      segments.push({
-        key: `ws-${cursor}`,
-        text: value.slice(cursor, token.start),
-      });
-    }
-    segments.push({
-      key: `tok-${token.start}-${token.end}`,
-      text: value.slice(token.start, token.end),
-      color: TOKEN_COLOR_MAP[token.kind],
-      isError: hasErrorOverlap(token, diagnostics),
-      isFunction: token.kind === "function",
-    });
-    cursor = token.end;
-  }
-  if (cursor < value.length) {
-    segments.push({
-      key: `tail-${cursor}`,
-      text: value.slice(cursor),
-    });
-  }
-
   // Handlers
-  const syncScroll = () => {
-    const ta = textareaRef.current;
-    const backdrop = backdropRef.current;
-    if (!ta || !backdrop) return;
-    backdrop.scrollTop = ta.scrollTop;
-    backdrop.scrollLeft = ta.scrollLeft;
-  };
-
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (!showSuggestions) return;
 
@@ -157,16 +85,6 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
     }
   };
 
-  const sharedTypography = {
-    fontFamily: "mono",
-    fontSize: "sm",
-    lineHeight: "1.65",
-    p: 3,
-    whiteSpace: "pre-wrap" as const,
-    wordBreak: "break-word" as const,
-    letterSpacing: "0",
-  };
-
   const activeBorderColor = hasErrors
     ? "border.error"
     : isFocused
@@ -175,87 +93,48 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
 
   return (
     <Box pos={"relative"} w={"full"}>
-      <Box
-        pos={"relative"}
+      <chakra.textarea
+        ref={textareaRef}
+        value={value}
+        placeholder={placeholder}
+        readOnly={readOnly}
+        spellCheck={false}
+        autoComplete={"off"}
+        autoCapitalize={"off"}
+        aria-label={"Formula expression"}
+        aria-invalid={hasErrors || undefined}
+        onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => {
+          setDismissedAtValue(null);
+          setActiveSuggestionIdx(0);
+          onChange(e.target.value);
+          onCursorChange(e.target.selectionStart);
+        }}
+        onSelect={(e: React.SyntheticEvent<HTMLTextAreaElement>) => {
+          onCursorChange(e.currentTarget.selectionStart);
+        }}
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => {
+          setTimeout(() => setIsFocused(false), 120);
+        }}
+        onKeyDown={handleKeyDown}
+        display={"block"}
         w={"full"}
         minH={minH}
+        p={3}
         rounded={radii.component}
         borderWidth={"1px"}
         borderColor={activeBorderColor}
         bg={"bg.body"}
-        overflow={"hidden"}
+        color={"fg"}
+        fontFamily={"mono"}
+        fontSize={"sm"}
+        lineHeight={"1.6"}
         transition={"border-color 150ms ease"}
-      >
-        {/* Synchronized syntax-highlighted backdrop */}
-        <Box
-          ref={backdropRef}
-          aria-hidden={"true"}
-          pointerEvents={"none"}
-          pos={"absolute"}
-          inset={0}
-          overflow={"hidden"}
-          {...sharedTypography}
-        >
-          {!value && (
-            <Box as={"span"} color={"fg.subtle"}>
-              {placeholder}
-            </Box>
-          )}
-          {value &&
-            segments.map((seg) => (
-              <Box
-                key={seg.key}
-                as={"span"}
-                color={seg.color}
-                fontWeight={seg.isFunction ? "semibold" : undefined}
-                textDecoration={seg.isError ? "underline wavy" : undefined}
-                textDecorationColor={seg.isError ? "fg.error" : undefined}
-              >
-                {seg.text}
-              </Box>
-            ))}
-          {value.endsWith("\n") && "\n"}
-        </Box>
-
-        {/* Native transparent textarea for native selection, copy/paste, and undo/redo */}
-        <chakra.textarea
-          ref={textareaRef}
-          value={value}
-          readOnly={readOnly}
-          spellCheck={false}
-          autoComplete={"off"}
-          autoCapitalize={"off"}
-          aria-label={"Formula expression"}
-          onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => {
-            setDismissedAtValue(null);
-            setActiveSuggestionIdx(0);
-            onChange(e.target.value);
-            onCursorChange(e.target.selectionStart);
-          }}
-          onSelect={(e: React.SyntheticEvent<HTMLTextAreaElement>) => {
-            onCursorChange(e.currentTarget.selectionStart);
-          }}
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => {
-            setTimeout(() => setIsFocused(false), 120);
-          }}
-          onKeyDown={handleKeyDown}
-          onScroll={syncScroll}
-          pos={"relative"}
-          zIndex={1}
-          display={"block"}
-          w={"full"}
-          minH={minH}
-          bg={"transparent"}
-          color={"transparent"}
-          css={{
-            caretColor: "var(--chakra-colors-fg)",
-            resize: "vertical",
-            outline: "none",
-          }}
-          {...sharedTypography}
-        />
-      </Box>
+        css={{
+          resize: "vertical",
+          outline: "none",
+        }}
+      />
 
       {/* Autocomplete dropdown */}
       {showSuggestions && (
@@ -324,4 +203,3 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
     </Box>
   );
 };
-

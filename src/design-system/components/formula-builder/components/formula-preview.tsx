@@ -14,11 +14,13 @@ import { P } from "@/design-system/components/typography/p/p";
 import { useThemeRadii } from "@/design-system/stores/theme-store";
 import type { FormulaPreviewProps } from "@/design-system/components/formula-builder/types/formula-ui.type";
 import { isEmptyArray } from "@/shared/utils/data/array";
+import { formatNumber as formatIntlNumber } from "@/shared/utils/formatter/number.formatter";
 
 function defaultFormatNumber(value: number): string {
-  return new Intl.NumberFormat(undefined, {
+  return formatIntlNumber(value, {
+    locale: "id-ID",
     maximumFractionDigits: 4,
-  }).format(value);
+  });
 }
 
 export const FormulaPreview = (props: FormulaPreviewProps) => {

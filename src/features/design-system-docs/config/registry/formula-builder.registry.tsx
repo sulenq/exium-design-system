@@ -34,6 +34,18 @@ export const FORMULA_BUILDER_DOCS: Record<string, ComponentDocSpec> = {
           "Tabel tarif/bracket berjenjang yang dapat diedit langsung tanpa mengubah rumus.",
       },
       {
+        name: "presets",
+        type: "FormulaPreset[]",
+        description:
+          "Daftar template rumus opsional yang ditampilkan di dropdown toolbar atas (dapat di-undo).",
+      },
+      {
+        name: "defaultMode",
+        type: '"visual" | "text"',
+        defaultValue: "visual",
+        description: "Mode awal editor: builder chip visual atau teks penuh.",
+      },
+      {
         name: "baselineValue",
         type: "number | null",
         description:
