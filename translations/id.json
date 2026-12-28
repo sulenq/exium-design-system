@@ -778,7 +778,7 @@
     "vs_baseline": "vs pembanding",
     "errors_title": "Error ({count})",
     "sample_inputs": "Input Simulasi",
-    "breakdown": "Rincian",
+    "breakdown": "Rincian Rumus",
     "table_id_placeholder": "ID Tabel (mis. skala_nilai_2026)",
     "table_label_placeholder": "Label tabel",
     "add_table": "Tambah tabel",

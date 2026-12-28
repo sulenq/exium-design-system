@@ -17,6 +17,7 @@ import { Badge } from "@/design-system/components/typography/badge/badge";
 import { P } from "@/design-system/components/typography/p/p";
 import { useThemeRadii } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
+import type { FormulaVariable } from "@/design-system/components/formula-builder/types/formula.type";
 import type { FormulaPreviewProps } from "@/design-system/components/formula-builder/types/formula-ui.type";
 import { getLocalizedDiagnosticMessage } from "@/design-system/components/formula-builder/utils/formula.i18n";
 import { isEmptyArray } from "@/shared/utils/data/array";
@@ -63,8 +64,17 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
     result.referencedVariables.includes(v.key),
   );
 
+  // Deduplicate repeated variable lookups in the formula breakdown list
+  const seenVariables = new Set<string>();
+  const traceItems = result.trace.filter((step) => {
+    if (step.kind !== "variable") return true;
+    if (seenVariables.has(step.expression)) return false;
+    seenVariables.add(step.expression);
+    return true;
+  });
+
   const hasSamples = !isEmptyArray(activeVariables);
-  const hasTrace = !isEmptyArray(result.trace);
+  const hasTrace = !isEmptyArray(traceItems);
 
   return (
     <VStack gap={2} w={"full"} flex={1} minH={0}>
@@ -217,27 +227,7 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
                               onSampleValueChange(variable.key, e.checked)
                             }
                           >
-                            <VStack flex={1} minW={0} align={"start"}>
-                              <P
-                                fontWeight={"medium"}
-                                lineClamp={1}
-                                w={"fit"}
-                                maxW={"full"}
-                              >
-                                {variable.label}
-                              </P>
-
-                              <P
-                                fontSize={"sm"}
-                                fontFamily={"mono"}
-                                color={"fg.subtle"}
-                                lineClamp={1}
-                                w={"fit"}
-                                maxW={"full"}
-                              >
-                                {variable.key}
-                              </P>
-                            </VStack>
+                            <SampleVariableLabel variable={variable} />
 
                             <Switch.Control />
                           </Switch.Root>
@@ -250,27 +240,7 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
                             alignItems={"center"}
                             w={"full"}
                           >
-                            <VStack minW={0} align={"start"}>
-                              <P
-                                fontWeight={"medium"}
-                                lineClamp={1}
-                                w={"fit"}
-                                maxW={"full"}
-                              >
-                                {variable.label}
-                              </P>
-
-                              <P
-                                fontSize={"sm"}
-                                fontFamily={"mono"}
-                                color={"fg.subtle"}
-                                lineClamp={1}
-                                w={"fit"}
-                                maxW={"full"}
-                              >
-                                {variable.key}
-                              </P>
-                            </VStack>
+                            <SampleVariableLabel variable={variable} />
 
                             <NumberInput
                               w={"full"}
@@ -299,27 +269,7 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
                             alignItems={"center"}
                             w={"full"}
                           >
-                            <VStack minW={0} align={"start"}>
-                              <P
-                                fontWeight={"medium"}
-                                lineClamp={1}
-                                w={"fit"}
-                                maxW={"full"}
-                              >
-                                {variable.label}
-                              </P>
-
-                              <P
-                                fontSize={"sm"}
-                                fontFamily={"mono"}
-                                color={"fg.subtle"}
-                                lineClamp={1}
-                                w={"fit"}
-                                maxW={"full"}
-                              >
-                                {variable.key}
-                              </P>
-                            </VStack>
+                            <SampleVariableLabel variable={variable} />
 
                             <Input
                               w={"full"}
@@ -365,49 +315,60 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
               </P>
 
               <VScrollContainer flex={1} minH={0} p={4}>
-                <VStack gap={2}>
-                  {result.trace.map((step, idx) => (
+                <VStack gap={3}>
+                  {traceItems.map((step, idx) => (
                     <VStack
                       key={`${step.kind}-${step.expression}-${idx}`}
-                      gap={1}
+                      gap={2}
                     >
                       {idx > 0 && <Separator borderColor={"border.subtle"} />}
-                      <Grid
-                        templateColumns={"minmax(0, 1fr) 140px"}
-                        gap={3}
-                        alignItems={"center"}
-                        w={"full"}
-                        pt={idx > 0 ? 1 : 0}
-                      >
-                        <P
-                          fontSize={"sm"}
-                          fontFamily={"mono"}
-                          color={"fg.muted"}
-                          lineClamp={1}
-                          minW={0}
-                        >
-                          {step.expression}
-                        </P>
 
-                        <P
-                          fontWeight={"semibold"}
-                          fontFamily={"number"}
-                          fontVariantNumeric={"tabular-nums"}
-                          textAlign={"right"}
-                          lineClamp={1}
-                          minW={0}
+                      <VStack gap={0.5} w={"full"}>
+                        <Grid
+                          templateColumns={"minmax(0, 1fr) 140px"}
+                          gap={3}
+                          alignItems={"center"}
+                          w={"full"}
                         >
-                          {typeof step.value === "number"
-                            ? formatNumber(step.value)
-                            : String(step.value)}
-                        </P>
-                      </Grid>
+                          <Box minW={0}>
+                            <P
+                              fontSize={"sm"}
+                              fontFamily={"mono"}
+                              color={"fg.muted"}
+                              lineClamp={1}
+                              w={"fit"}
+                              maxW={"full"}
+                            >
+                              {step.expression}
+                            </P>
+                          </Box>
 
-                      {step.detail && (
-                        <P fontSize={"sm"} color={"fg.subtle"} lineClamp={2}>
-                          {step.detail}
-                        </P>
-                      )}
+                          <P
+                            fontWeight={"semibold"}
+                            fontFamily={"number"}
+                            fontVariantNumeric={"tabular-nums"}
+                            textAlign={"right"}
+                            lineClamp={1}
+                            minW={0}
+                          >
+                            {typeof step.value === "number"
+                              ? formatNumber(step.value)
+                              : String(step.value)}
+                          </P>
+                        </Grid>
+
+                        {step.detail && (
+                          <P
+                            fontSize={"sm"}
+                            color={"fg.subtle"}
+                            lineClamp={2}
+                            w={"fit"}
+                            maxW={"full"}
+                          >
+                            {formatTraceDetail(step.detail, formatNumber)}
+                          </P>
+                        )}
+                      </VStack>
                     </VStack>
                   ))}
                 </VStack>
@@ -419,3 +380,44 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
     </VStack>
   );
 };
+
+const SampleVariableLabel = (props: { variable: FormulaVariable }) => {
+  // Props
+  const { variable } = props;
+
+  return (
+    <VStack flex={1} minW={0} align={"start"}>
+      <P
+        fontFamily={"mono"}
+        fontWeight={"medium"}
+        lineClamp={1}
+        w={"fit"}
+        maxW={"full"}
+      >
+        {variable.key}
+      </P>
+
+      <P
+        fontSize={"sm"}
+        color={"fg.subtle"}
+        lineClamp={1}
+        w={"fit"}
+        maxW={"full"}
+      >
+        {variable.label}
+      </P>
+    </VStack>
+  );
+};
+
+function formatTraceDetail(
+  detail: string,
+  formatNum: (value: number) => string,
+): string {
+  return detail
+    .replace(/\s*->\s*/g, " → ")
+    .replace(/(?<![a-zA-Z0-9_])\d+(?:\.\d+)?(?![a-zA-Z0-9_])/g, (match) => {
+      const parsed = Number(match);
+      return Number.isFinite(parsed) ? formatNum(parsed) : match;
+    });
+}
