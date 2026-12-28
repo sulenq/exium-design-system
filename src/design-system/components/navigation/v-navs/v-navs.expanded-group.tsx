@@ -134,15 +134,9 @@ export const VNavExpandedGroup = (props: VNavModeProps) => {
         <VStack align={"stretch"} gap={1} w={"full"} pl={"34px"}>
           {node.children!.map((child, index) => {
             const isLast = index === node.children!.length - 1;
-            const isRowOnActivePath =
-              activeChildIndex !== -1 && index <= activeChildIndex;
             const isRowActiveCurve =
               activeChildIndex !== -1 && index === activeChildIndex;
-            const spineColor =
-              isRowOnActivePath && !isRowActiveCurve
-                ? `${colorPalette}.fg`
-                : "border";
-            const topColor = isRowOnActivePath
+            const curveColor = isRowActiveCurve
               ? `${colorPalette}.fg`
               : "border";
 
@@ -155,9 +149,9 @@ export const VNavExpandedGroup = (props: VNavModeProps) => {
                   top={index === 0 ? "0px" : "-4px"}
                   w={"1.5px"}
                   h={index === 0 ? "12px" : "16px"}
-                  bg={topColor}
+                  bg={"border"}
                   pointerEvents={"none"}
-                  zIndex={isRowOnActivePath ? 2 : 1}
+                  zIndex={1}
                 />
 
                 {/* Lower vertical spine stretching automatically across nested expanded children */}
@@ -168,9 +162,9 @@ export const VNavExpandedGroup = (props: VNavModeProps) => {
                     top={"12px"}
                     bottom={"-4px"}
                     w={"1.5px"}
-                    bg={spineColor}
+                    bg={"border"}
                     pointerEvents={"none"}
-                    zIndex={isRowOnActivePath && !isRowActiveCurve ? 2 : 1}
+                    zIndex={1}
                   />
                 )}
 
@@ -184,7 +178,7 @@ export const VNavExpandedGroup = (props: VNavModeProps) => {
                   h={"9px"}
                   overflow={"visible"}
                   pointerEvents={"none"}
-                  color={topColor}
+                  color={curveColor}
                   zIndex={isRowActiveCurve ? 2 : 1}
                 >
                   <path
