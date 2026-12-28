@@ -321,15 +321,19 @@ export const NAVIGATION_DOCS: Record<string, ComponentDocSpec> = {
           <Breadcrumb.Item>
             <Breadcrumb.Link href={"#"}>Beranda</Breadcrumb.Link>
           </Breadcrumb.Item>
+
           <Breadcrumb.Separator>
             {String(props.separator || "/")}
           </Breadcrumb.Separator>
+
           <Breadcrumb.Item>
             <Breadcrumb.Link href={"#"}>Manajemen Data</Breadcrumb.Link>
           </Breadcrumb.Item>
+
           <Breadcrumb.Separator>
             {String(props.separator || "/")}
           </Breadcrumb.Separator>
+
           <Breadcrumb.Item>
             <Breadcrumb.CurrentLink>Spasial</Breadcrumb.CurrentLink>
           </Breadcrumb.Item>
@@ -402,6 +406,7 @@ const [isOpened, setIsOpened] = usePersistedState<boolean>(
           </P>
         )}
       </HStack>
+
       {isOpened && (
         <P lineClamp={1} mr={1} fontSize={"sm"} color={"fg.subtle"} lineHeight={1}
           {"v1.0"}
@@ -524,10 +529,12 @@ const [isOpened, setIsOpened] = usePersistedState<boolean>(
               <P fontWeight={"semibold"} fontSize={"md"}>
                 {"Area Konten Utama"}
               </P>
+
               <Badge colorPalette={"blue"} variant={"subtle"}>
                 {`Navigasi Aktif: ${DEMO_NAVS_SSOT[activeNavKey]?.title ?? activeNavKey}`}
               </Badge>
             </HStack>
+
             <P fontSize={"sm"} color={"fg.muted"}>
               {
                 "Sidebar dan VNavs memiliki proporsi padding (p={3}), header default, logo branding, serta pemisah yang identik dengan navigasi dokumentasi sistem."

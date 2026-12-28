@@ -254,6 +254,7 @@ export const LAYOUT_DOCS: Record<string, ComponentDocSpec> = {
             {"Klik di mana saja pada kartu ini untuk memfokuskan input."}
           </P>
         </VStack>
+
         <input
           type={"text"}
           placeholder={"Ketik catatan..."}
@@ -695,6 +696,7 @@ return <DemoTile key={label} label={label} />;
               <P fontSize={"sm"}>{"Daftar"}</P>
             </Center>
           </Splitter.Panel>
+
           <Splitter.ResizeTrigger id={"list:detail"} />
           <Splitter.Panel id={"detail"} minSize={20}>
             <Center h={"full"}>
@@ -839,6 +841,7 @@ return <DemoTile key={label} label={label} />;
               Item 1
             </P>
           </Box>
+
           <Box
             p={3}
             bg={"teal.subtle"}
@@ -850,6 +853,7 @@ return <DemoTile key={label} label={label} />;
               Item 2
             </P>
           </Box>
+
           <Box
             p={3}
             bg={"purple.subtle"}
@@ -999,6 +1003,7 @@ return <DemoTile key={label} label={label} />;
             <P fontSize={"sm"} fontWeight={"medium"}>
               Sisi Kiri
             </P>
+
             <Separator orientation={"vertical"} h={"40px"} />
             <P fontSize={"sm"} fontWeight={"medium"}>
               Sisi Kanan
@@ -1020,6 +1025,7 @@ return <DemoTile key={label} label={label} />;
           <P fontSize={"sm"} fontWeight={"medium"}>
             Bagian Atas
           </P>
+
           <Separator orientation={"horizontal"} w={"full"} />
           <P fontSize={"sm"} fontWeight={"medium"}>
             Bagian Bawah

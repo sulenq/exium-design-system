@@ -168,6 +168,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
                   <ChakraTooltip.ArrowTip />
                 </ChakraTooltip.Arrow>
               )}
+
               {content}
             </ChakraTooltip.Content>
           </ChakraTooltip.Positioner>

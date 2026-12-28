@@ -24,6 +24,7 @@ function RouteComponent() {
         variant={"glass"}
         rounded={"full"}
       />
+
       <VStack gap={4} align={"center"} textAlign={"center"}>
         <Logo boxSize={24} />
         <Heading size={"2xl"}>{"Exium Design System"}</Heading>

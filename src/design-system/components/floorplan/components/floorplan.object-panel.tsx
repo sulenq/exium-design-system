@@ -163,6 +163,7 @@ export const FloorplanObjectPanel = (props: FloorplanObjectPanelProps) => {
                       <P fontSize={"xs"} color={"fg.muted"}>
                         {t["floorplan.current_position"]()}
                       </P>
+
                       <P fontSize={"xs"} fontFamily={"mono"}>
                         {`${object.x.toFixed(1)}, ${object.y.toFixed(1)}, ${object.z.toFixed(1)}`}
                       </P>

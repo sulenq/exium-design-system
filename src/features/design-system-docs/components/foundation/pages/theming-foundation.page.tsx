@@ -67,17 +67,21 @@ export const ThemingFoundationPage = () => {
         <Heading size={"sm"} fontWeight={"bold"}>
           {"1. Arsitektur & Penggunaan Theme Store"}
         </Heading>
+
         <P fontSize={"sm"} color={"fg.muted"}>
           {"Theme store dikelola menggunakan Zustand dengan middleware `persist` ke LocalStorage (`theme-config`). File sumber:"}
         </P>
+
         <VStack gap={0.5} align={"start"}>
           <P fontSize={"xs"} fontFamily={"mono"} color={"fg.subtle"}>
             {"Store: src/design-system/stores/theme-store.ts"}
           </P>
+
           <P fontSize={"xs"} fontFamily={"mono"} color={"fg.subtle"}>
             {"Types: src/design-system/stores/types/theme-store.type.ts"}
           </P>
         </VStack>
+
         <CodeBlock
           code={`import { useThemeStore } from "@/design-system/stores/theme-store";
 
@@ -95,6 +99,7 @@ setTheme({ colorPalette: "orange" });`}
         <Heading size={"sm"} fontWeight={"bold"}>
           {"2. Theme Store Specs"}
         </Heading>
+
         <P fontSize={"sm"} color={"fg.muted"}>
           {"Spesifikasi teknis, tipe data, nilai default, dan status aktif saat ini dari setiap properti `theme`:"}
         </P>
@@ -121,6 +126,7 @@ setTheme({ colorPalette: "orange" });`}
                 <th style={{ padding: "10px 8px" }}>{"Description"}</th>
               </tr>
             </thead>
+
             <tbody>
               {THEME_SPECS.map((spec) => (
                 <tr
@@ -132,6 +138,7 @@ setTheme({ colorPalette: "orange" });`}
                   <td style={{ padding: "10px 8px", fontWeight: "600", fontFamily: "monospace" }}>
                     {spec.name}
                   </td>
+
                   <td
                     style={{
                       padding: "10px 8px",
@@ -141,14 +148,17 @@ setTheme({ colorPalette: "orange" });`}
                   >
                     {spec.type}
                   </td>
+
                   <td style={{ padding: "10px 8px" }}>
                     <Badge variant={"subtle"} size={"sm"}>
                       {spec.activeValue}
                     </Badge>
                   </td>
+
                   <td style={{ padding: "10px 8px", fontFamily: "monospace", color: "var(--chakra-colors-fg-muted)" }}>
                     {spec.defaultValue}
                   </td>
+
                   <td style={{ padding: "10px 8px", color: "var(--chakra-colors-fg-muted)" }}>
                     {spec.description}
                   </td>
@@ -164,6 +174,7 @@ setTheme({ colorPalette: "orange" });`}
         <Heading size={"sm"} fontWeight={"bold"}>
           {"3. Live Preset Playground"}
         </Heading>
+
         <P fontSize={"sm"} color={"fg.muted"}>
           {"Uji langsung perubahan state pada Theme Store secara realtime:"}
         </P>
@@ -221,6 +232,7 @@ setTheme({ colorPalette: "orange" });`}
                     <P fontSize={"xs"} fontWeight={isActive ? "semibold" : "normal"}>
                       {preset.label + " (" + preset.component + ")"}
                     </P>
+
                     {isActive && (
                       <AppIcon icon={CheckIcon} size={"xs"} color={"colorPalette.fg"} />
                     )}

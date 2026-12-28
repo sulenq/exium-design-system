@@ -27,6 +27,7 @@ export function ApiWebhookSettingsPage() {
               <P fontWeight={"medium"}>
                 {t["settings.api_webhook.auto_sync_title"]()}
               </P>
+
               <P fontSize={"sm"} color={"fg.subtle"}>
                 {t["settings.api_webhook.auto_sync_description"]()}
               </P>
@@ -45,6 +46,7 @@ export function ApiWebhookSettingsPage() {
               <P fontWeight={"medium"}>
                 {t["settings.api_webhook.webhook_title"]()}
               </P>
+
               <P fontSize={"sm"} color={"fg.subtle"}>
                 {t["settings.api_webhook.webhook_description"]()}
               </P>
@@ -62,6 +64,7 @@ export function ApiWebhookSettingsPage() {
               <P fontWeight={"medium"}>
                 {t["settings.api_webhook.api_key_title"]()}
               </P>
+
               <P fontSize={"sm"} color={"fg.subtle"}>
                 {t["settings.api_webhook.api_key_description"]()}
               </P>

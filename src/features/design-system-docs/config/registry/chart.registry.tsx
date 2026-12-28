@@ -284,6 +284,7 @@ export const CHART_DOCS: Record<string, ComponentDocSpec> = {
         content={<ChartTooltipContent />}
         cursor={{ fillOpacity: 0.1 }}
       />
+
       <Bar
         dataKey={"berat"}
         name={"Berat (kg)"}
@@ -309,6 +310,7 @@ export const CHART_DOCS: Record<string, ComponentDocSpec> = {
               content={<ChartTooltipContent />}
               cursor={{ fillOpacity: 0.1 }}
             />
+
             <Bar
               dataKey={"berat"}
               name={"Berat (kg)"}

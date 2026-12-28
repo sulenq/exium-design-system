@@ -40,6 +40,7 @@ export const TypographyFoundationPage = () => {
                   {s.size}
                 </P>
               </HStack>
+
               <P fontSize={s.size} fontWeight={"medium"}>
                 {s.sample}
               </P>

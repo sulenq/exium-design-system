@@ -47,10 +47,12 @@ export const SpacingFoundationPage = () => {
                 <Badge variant={"subtle"} minW={"48px"}>
                   {sp.token}
                 </Badge>
+
                 <P fontSize={"xs"} color={"fg.muted"} fontFamily={"mono"}>
                   {sp.px}
                 </P>
               </HStack>
+
               <Box h={"16px"} w={sp.px} bg={"blue.solid"} rounded={"xs"} />
             </HStack>
           </Box>

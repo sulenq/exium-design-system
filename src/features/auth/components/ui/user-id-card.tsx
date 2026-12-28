@@ -172,6 +172,7 @@ export const UserIdCard = (props: UserIdCardProps) => {
           transform={"translateX(-50%)"}
           zIndex={3}
         />
+
         <Box
           w={"40px"}
           h={"16px"}

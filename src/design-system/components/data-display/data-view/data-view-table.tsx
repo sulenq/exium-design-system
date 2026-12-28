@@ -1120,6 +1120,7 @@ const DataViewTableSortIcon = ({
         color={isAscActive ? primaryFg : "an3"}
         mb={"-6px"}
       />
+
       <AppIcon
         icon={ChevronDownIcon}
         boxSize={"12px"}

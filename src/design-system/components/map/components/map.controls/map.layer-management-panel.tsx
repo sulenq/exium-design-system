@@ -178,6 +178,7 @@ const MapLayerManagementPanelComponent = <
                 >
                   <AppIcon icon={LayersIcon} />
                 </IconButton>
+
                 <CountBadge floating={true}>{enabledCount}</CountBadge>
               </Box>
             </Tooltip>

@@ -323,6 +323,7 @@ export const CodeScanner = (props: CodeScannerProps) => {
                   ? t["qr_scanner.unsupported_title"]()
                   : t["qr_scanner.error_title"]()}
             </P>
+
             <P fontSize={"sm"} color={"whiteAlpha.800"} maxW={"280px"}>
               {cameraStatus === "permission-denied"
                 ? t["qr_scanner.permission_denied_description"]()
@@ -330,6 +331,7 @@ export const CodeScanner = (props: CodeScannerProps) => {
                   ? t["qr_scanner.unsupported_description"]()
                   : t["qr_scanner.error_description"]()}
             </P>
+
             <HStack gap={2} wrap={"wrap"} justify={"center"}>
               {cameraStatus !== "unsupported" && (
                 <Button variant={"solid"} onClick={restart}>
@@ -378,6 +380,7 @@ export const CodeScanner = (props: CodeScannerProps) => {
                 icon={result.kind === "success" ? CircleCheckIcon : CircleXIcon}
               />
             )}
+
             {!result && <AppIcon icon={ScanLineIcon} />}
             <P fontSize={"sm"} lineClamp={2}>
               {statusText}

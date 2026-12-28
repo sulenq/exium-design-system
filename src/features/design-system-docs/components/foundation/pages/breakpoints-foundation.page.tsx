@@ -108,6 +108,7 @@ export const BreakpointsFoundationPage = () => {
           <Heading size={"md"} fontWeight={"bold"}>
             {"Breakpoint Tokens"}
           </Heading>
+
           <P color={"fg.muted"} fontSize={"sm"}>
             {"Values are read directly from `chakraConfig.theme.breakpoints`."}
           </P>
@@ -128,6 +129,7 @@ export const BreakpointsFoundationPage = () => {
                   <Badge variant={"subtle"} colorPalette={"blue"}>
                     {b.key}
                   </Badge>
+
                   <P fontSize={"xs"} fontFamily={"mono"} color={"fg.muted"}>
                     {`≥ ${b.minWidth}`}
                   </P>
@@ -137,6 +139,7 @@ export const BreakpointsFoundationPage = () => {
                   <Heading size={"xs"} fontWeight={"bold"}>
                     {b.target}
                   </Heading>
+
                   <P fontSize={"xs"} color={"fg.muted"}>
                     {`Range: ${b.range}`}
                   </P>
@@ -153,6 +156,7 @@ export const BreakpointsFoundationPage = () => {
           <Heading size={"md"} fontWeight={"bold"}>
             {"Device Layout Guidelines"}
           </Heading>
+
           <P color={"fg.muted"} fontSize={"sm"}>
             {"Design patterns, navigation structures, and modal strategies optimized for mobile, tablet, and desktop."}
           </P>
@@ -172,17 +176,21 @@ export const BreakpointsFoundationPage = () => {
                 <Box as={"th"} p={3} textAlign={"left"} fontWeight={"semibold"}>
                   {"Breakpoint"}
                 </Box>
+
                 <Box as={"th"} p={3} textAlign={"left"} fontWeight={"semibold"}>
                   {"Layout Behavior"}
                 </Box>
+
                 <Box as={"th"} p={3} textAlign={"left"} fontWeight={"semibold"}>
                   {"Navigation Strategy"}
                 </Box>
+
                 <Box as={"th"} p={3} textAlign={"left"} fontWeight={"semibold"}>
                   {"Overlay Behavior"}
                 </Box>
               </Box>
             </Box>
+
             <Box as={"tbody"}>
               {breakpointsList.map((item) => (
                 <Box
@@ -196,17 +204,21 @@ export const BreakpointsFoundationPage = () => {
                       <Badge variant={"subtle"} colorPalette={"blue"}>
                         {item.key}
                       </Badge>
+
                       <P fontSize={"2xs"} color={"fg.muted"} fontFamily={"mono"}>
                         {item.minWidth}
                       </P>
                     </VStack>
                   </Box>
+
                   <Box as={"td"} p={3} verticalAlign={"top"}>
                     <P fontSize={"sm"}>{item.layoutBehavior}</P>
                   </Box>
+
                   <Box as={"td"} p={3} verticalAlign={"top"} color={"fg.muted"}>
                     <P fontSize={"sm"}>{item.navigation}</P>
                   </Box>
+
                   <Box as={"td"} p={3} verticalAlign={"top"} color={"fg.muted"}>
                     <P fontSize={"sm"}>{item.overlayBehavior}</P>
                   </Box>
@@ -223,6 +235,7 @@ export const BreakpointsFoundationPage = () => {
           <Heading size={"md"} fontWeight={"bold"}>
             {"Responsive Code Patterns"}
           </Heading>
+
           <P color={"fg.muted"} fontSize={"sm"}>
             {"Standard conventions for writing responsive layouts in Exium components."}
           </P>
@@ -240,6 +253,7 @@ export const BreakpointsFoundationPage = () => {
               <Heading size={"xs"} fontWeight={"bold"}>
                 {"Chakra Responsive Object Props"}
               </Heading>
+
               <CodeBlock code={CODE_EXAMPLE_OBJECT} language={"tsx"} />
             </VStack>
           </Box>
@@ -255,6 +269,7 @@ export const BreakpointsFoundationPage = () => {
               <Heading size={"xs"} fontWeight={"bold"}>
                 {"Programmatic Viewport Hooks"}
               </Heading>
+
               <CodeBlock code={CODE_EXAMPLE_HOOK} language={"tsx"} />
             </VStack>
           </Box>

@@ -84,6 +84,7 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
             <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.muted"}>
               {t["formula_builder.live_result"]()}
             </P>
+
             <Badge
               variant={"subtle"}
               colorPalette={result.ok ? "green" : "red"}
@@ -109,6 +110,7 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
             <P fontSize={"sm"} color={"fg.subtle"}>
               {t["formula_builder.vs_baseline"]()}
             </P>
+
             <Badge
               variant={"subtle"}
               colorPalette={
@@ -135,6 +137,7 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
               count: result.diagnostics.length,
             })}
           </P>
+
           <VStack gap={1}>
             {result.diagnostics.map((diag, idx) => (
               <Box
@@ -153,6 +156,7 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
                   <P color={"fg.error"} flex={1} minW={0}>
                     {getLocalizedDiagnosticMessage(diag)}
                   </P>
+
                   <Badge variant={"subtle"} colorPalette={"red"} flexShrink={0}>
                     {`pos ${diag.start}`}
                   </Badge>
@@ -214,9 +218,15 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
                             }
                           >
                             <VStack flex={1} minW={0} align={"start"}>
-                              <P fontWeight={"medium"} lineClamp={1} w={"fit"} maxW={"full"}>
+                              <P
+                                fontWeight={"medium"}
+                                lineClamp={1}
+                                w={"fit"}
+                                maxW={"full"}
+                              >
                                 {variable.label}
                               </P>
+
                               <P
                                 fontSize={"sm"}
                                 fontFamily={"mono"}
@@ -228,6 +238,7 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
                                 {variable.key}
                               </P>
                             </VStack>
+
                             <Switch.Control />
                           </Switch.Root>
                         )}
@@ -240,9 +251,15 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
                             w={"full"}
                           >
                             <VStack minW={0} align={"start"}>
-                              <P fontWeight={"medium"} lineClamp={1} w={"fit"} maxW={"full"}>
+                              <P
+                                fontWeight={"medium"}
+                                lineClamp={1}
+                                w={"fit"}
+                                maxW={"full"}
+                              >
                                 {variable.label}
                               </P>
+
                               <P
                                 fontSize={"sm"}
                                 fontFamily={"mono"}
@@ -283,9 +300,15 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
                             w={"full"}
                           >
                             <VStack minW={0} align={"start"}>
-                              <P fontWeight={"medium"} lineClamp={1} w={"fit"} maxW={"full"}>
+                              <P
+                                fontWeight={"medium"}
+                                lineClamp={1}
+                                w={"fit"}
+                                maxW={"full"}
+                              >
                                 {variable.label}
                               </P>
+
                               <P
                                 fontSize={"sm"}
                                 fontFamily={"mono"}
@@ -365,6 +388,7 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
                         >
                           {step.expression}
                         </P>
+
                         <P
                           fontWeight={"semibold"}
                           fontFamily={"number"}
@@ -378,6 +402,7 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
                             : String(step.value)}
                         </P>
                       </Grid>
+
                       {step.detail && (
                         <P fontSize={"sm"} color={"fg.subtle"} lineClamp={2}>
                           {step.detail}

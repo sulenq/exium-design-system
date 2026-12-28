@@ -60,6 +60,7 @@ export const PrinciplesFoundationPage = () => {
                   {p.title}
                 </Heading>
               </HStack>
+
               <P fontSize={"sm"} color={"fg.muted"}>
                 {p.description}
               </P>

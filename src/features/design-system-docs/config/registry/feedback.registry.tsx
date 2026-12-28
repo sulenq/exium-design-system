@@ -108,12 +108,14 @@ export const FEEDBACK_DOCS: Record<string, ComponentDocSpec> = {
             {"Dot"}
           </P>
         </VStack>
+
         <VStack gap={1} align={"center"}>
           <CheckIndicator checked={Boolean(props.checked)} />
           <P fontSize={"xs"} color={"fg.muted"}>
             {"Check"}
           </P>
         </VStack>
+
         <VStack gap={1} align={"center"}>
           <RadioIndicator checked={Boolean(props.checked)} />
           <P fontSize={"xs"} color={"fg.muted"}>
@@ -270,6 +272,7 @@ export const FEEDBACK_DOCS: Record<string, ComponentDocSpec> = {
           >
             {"Simulasikan offline"}
           </Button>
+
           <Button
             variant={"outline"}
             onClick={() => window.dispatchEvent(new Event("online"))}

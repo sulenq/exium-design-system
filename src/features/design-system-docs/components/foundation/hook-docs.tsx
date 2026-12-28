@@ -209,6 +209,7 @@ export const HookDocs = (props: HookDocsProps) => {
           <Heading size={"sm"} fontWeight={"bold"}>
             {"Usage Example"}
           </Heading>
+
           <CodeBlock code={spec.usage} language={"tsx"} />
         </VStack>
       </Box>
@@ -223,6 +224,7 @@ export const HookDocs = (props: HookDocsProps) => {
           <Heading size={"sm"} fontWeight={"bold"}>
             {"Return Value"}
           </Heading>
+
           <P fontSize={"sm"} fontFamily={"mono"} color={"blue.fg"}>
             {spec.returns}
           </P>
@@ -251,6 +253,7 @@ const UseLocaleInteractiveDemo = () => {
             <Heading size={"sm"} fontWeight={"bold"}>
               {"Interactive Locale Demo"}
             </Heading>
+
             <P fontSize={"sm"} color={"fg.subtle"}>
               {"Test switching application language live across components."}
             </P>
@@ -295,6 +298,7 @@ const UseLocaleInteractiveDemo = () => {
             <P fontSize={"sm"} fontWeight={"medium"} color={"fg.subtle"}>
               {"t.common_loading():"}
             </P>
+
             <P fontSize={"sm"} fontWeight={"semibold"}>
               {t.common_loading()}
             </P>
@@ -304,6 +308,7 @@ const UseLocaleInteractiveDemo = () => {
             <P fontSize={"sm"} fontWeight={"medium"} color={"fg.subtle"}>
               {"t.common_searching():"}
             </P>
+
             <P fontSize={"sm"} fontWeight={"semibold"}>
               {t.common_searching()}
             </P>
@@ -313,6 +318,7 @@ const UseLocaleInteractiveDemo = () => {
             <P fontSize={"sm"} fontWeight={"medium"} color={"fg.subtle"}>
               {"t.common_processing():"}
             </P>
+
             <P fontSize={"sm"} fontWeight={"semibold"}>
               {t.common_processing()}
             </P>

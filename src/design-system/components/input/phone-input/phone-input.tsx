@@ -262,6 +262,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(
             <P lineHeight={1} aria-hidden={true}>
               {getFlagEmoji(activeCountry.code)}
             </P>
+
             <P fontWeight={"medium"} whiteSpace={"nowrap"}>
               {`+${activeCountry.dialCode}`}
             </P>

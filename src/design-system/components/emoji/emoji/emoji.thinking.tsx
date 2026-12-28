@@ -33,6 +33,7 @@ export const EmojiThinking = (props: EmojiProps) => {
           }
           r={"1.03"}
         />
+
         <circle
           fill={solid}
           transform={
@@ -54,6 +55,7 @@ export const EmojiThinking = (props: EmojiProps) => {
             "M11.66 4.75c-0.83,-0.28 -1.44,-0.85 -1.98,-1.81 -0.11,0.11 -0.2,0.24 -0.28,0.38 0.29,0.61 0.83,1.44 2.3,1.98 -0.03,-0.24 -0.02,-0.36 -0.04,-0.54z"
           }
         />
+
         <path
           fill={solid}
           d={

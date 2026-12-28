@@ -651,6 +651,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
                   ? t["camera_capture.unsupported_description"]()
                   : t["qr_scanner.error_description"]()}
             </P>
+
             {status !== "unsupported" && (
               <Button onClick={restart}>{t["qr_scanner.retry"]()}</Button>
             )}
@@ -853,6 +854,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
                 {isRecording && (
                   <Box w={"24px"} h={"24px"} rounded={"sm"} bg={"white"} />
                 )}
+
                 {retakeId && !isRecording && (
                   <AppIcon icon={RefreshCwIcon} boxSize={7} />
                 )}
@@ -925,6 +927,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
                       </Box>
                     </ImageViewer>
                   )}
+
                   <IconButton
                     size={"2xs"}
                     variant={"glass"}

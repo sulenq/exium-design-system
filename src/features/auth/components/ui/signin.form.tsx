@@ -113,6 +113,7 @@ export const SigninForm = (props: StackProps) => {
         <P fontSize={"xs"} color={"fg.subtle"} px={2}>
           {"or sign in with email"}
         </P>
+
         <Separator flex={1} />
       </HStack>
 
@@ -181,6 +182,7 @@ export const SigninForm = (props: StackProps) => {
             <AppIcon icon={CodeIcon} size={"xs"} />
             <P fontSize={"2xs"}>{"DEV MODE ACTIVE"}</P>
           </Badge>
+
           <P fontSize={"xs"} color={"fg.subtle"}>
             {"Any credentials will log in as test user"}
           </P>

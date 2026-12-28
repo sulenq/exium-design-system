@@ -14,6 +14,7 @@ export const FoundationHeader = (props: FoundationHeaderProps) => {
       <Heading fontSize={"2xl"} fontWeight={"bold"}>
         {title}
       </Heading>
+
       <P color={"fg.muted"}>{description}</P>
     </VStack>
   );

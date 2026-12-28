@@ -363,10 +363,12 @@ const DemoCard = ({
           {icon && (
             <AppIcon icon={icon} size={"sm"} color={"colorPalette.fg"} />
           )}
+
           <P fontSize={"sm"} fontWeight={"semibold"}>
             {title}
           </P>
         </HStack>
+
         <Box w={"full"}>{children}</Box>
       </Container.Body>
     </Container.Root>
@@ -398,12 +400,15 @@ const IconButtonCard = () => {
         <IconButton primary={true}>
           <AppIcon icon={IconPlus} />
         </IconButton>
+
         <IconButton variant={"surface"}>
           <AppIcon icon={IconDownload} />
         </IconButton>
+
         <IconButton variant={"subtle"}>
           <AppIcon icon={IconFilter2} />
         </IconButton>
+
         <IconButton variant={"outline"}>
           <AppIcon icon={IconTrash} />
         </IconButton>
@@ -516,26 +521,33 @@ const InputCard = () => {
         <Field label={"Text Input"}>
           <Input />
         </Field>
+
         <Field label={"Password Input"}>
           <PasswordInput />
         </Field>
+
         <SearchInput />
         <Field label={"Nominal"}>
           <NumberInput />
         </Field>
+
         <Field label={"Mata Uang (CurrencySelect)"}>
           <CurrencySelect />
         </Field>
+
         <Field label={"Berat (UnitInput)"}>
           <UnitInput quantity={"mass"} />
         </Field>
+
         <SteppedNumberInput defaultValue={"0"} />
         <Field label={"Tanggal"}>
           <DateInput />
         </Field>
+
         <Field label={"Waktu (TimePicker)"}>
           <TimePickerTrigger modalKey={"demo-time-picker"} />
         </Field>
+
         <Field label={"Select Input"}>
           <Select
             modalKey={"demo-select"}
@@ -546,6 +558,7 @@ const InputCard = () => {
             ]}
           />
         </Field>
+
         <Field label={"Focus Select"}>
           <FocusSelectInput
             options={[
@@ -555,6 +568,7 @@ const InputCard = () => {
             ]}
           />
         </Field>
+
         <Field label={"Textarea"}>
           <Textarea />
         </Field>
@@ -622,11 +636,13 @@ const RadioCardInputCard = () => {
                   color={"fg.muted"}
                   mb={1}
                 />
+
                 <RadioCardInput.ItemText>Opsi 1</RadioCardInput.ItemText>
                 <RadioCardInput.ItemDescription>
                   Penjelasan singkat opsi 1
                 </RadioCardInput.ItemDescription>
               </VStack>
+
               <RadioCardInput.ItemIndicator />
             </RadioCardInput.ItemControl>
           </RadioCardInput.Item>
@@ -640,11 +656,13 @@ const RadioCardInputCard = () => {
                   color={"fg.muted"}
                   mb={1}
                 />
+
                 <RadioCardInput.ItemText>Opsi 2</RadioCardInput.ItemText>
                 <RadioCardInput.ItemDescription>
                   Penjelasan singkat opsi 2
                 </RadioCardInput.ItemDescription>
               </VStack>
+
               <RadioCardInput.ItemIndicator />
             </RadioCardInput.ItemControl>
           </RadioCardInput.Item>
@@ -779,6 +797,7 @@ const ProgressCircleCard = () => {
             <ProgressCircle.Track />
             <ProgressCircle.Range />
           </ProgressCircle.Circle>
+
           <AbsoluteCenter>
             <ProgressCircle.ValueText />
           </AbsoluteCenter>
@@ -805,6 +824,7 @@ const SkeletonCard = () => {
             <SkeletonText noOfLines={2} />
           </VStack>
         </HStack>
+
         <Skeleton w={"full"} h={"60px"} rounded={"md"} />
       </VStack>
     </DemoCard>
@@ -973,6 +993,7 @@ const AccordionCard = () => {
               <Span flex={"1"}>{item.title}</Span>
               <Accordion.ItemIndicator />
             </Accordion.ItemTrigger>
+
             <Accordion.ItemContent>
               <Accordion.ItemBody>{item.text}</Accordion.ItemBody>
             </Accordion.ItemContent>
@@ -1033,6 +1054,7 @@ const StepsCard = () => {
                 <Steps.Indicator />
                 <Steps.Title>{step.title}</Steps.Title>
               </Steps.Trigger>
+
               <Steps.Separator />
             </Steps.Item>
           ))}
@@ -1048,6 +1070,7 @@ const StepsCard = () => {
           <Steps.PrevTrigger asChild={true}>
             <Button>Prev</Button>
           </Steps.PrevTrigger>
+
           <Steps.NextTrigger asChild={true}>
             <Button>Next</Button>
           </Steps.NextTrigger>
@@ -1065,10 +1088,12 @@ const BreadcrumbCard = () => {
           <Breadcrumb.Item>
             <Breadcrumb.Link href={"#"}>Beranda</Breadcrumb.Link>
           </Breadcrumb.Item>
+
           <Breadcrumb.Separator />
           <Breadcrumb.Item>
             <Breadcrumb.Link href={"#"}>Pengaturan</Breadcrumb.Link>
           </Breadcrumb.Item>
+
           <Breadcrumb.Separator />
           <Breadcrumb.Item>
             <Breadcrumb.CurrentLink>Profil</Breadcrumb.CurrentLink>
@@ -1194,10 +1219,12 @@ const OModal = () => {
             dan drawer pada layar seluler secara otomatis.
           </P>
         </Modal.Body>
+
         <Modal.Footer>
           <Button flex={1} onClick={close}>
             Batal
           </Button>
+
           <Button flex={1} primary={true}>
             Simpan
           </Button>
@@ -1230,16 +1257,19 @@ const ODialog = () => {
             Konfirmasi
           </P>
         </Dialog.Header>
+
         <Dialog.Body>
           <P textAlign={"center"}>
             Apakah Anda yakin ingin memproses tindakan ini? Tindakan ini tidak
             dapat dibatalkan.
           </P>
         </Dialog.Body>
+
         <Dialog.Footer>
           <Button flex={1} onClick={close}>
             Batal
           </Button>
+
           <Button flex={1} primary={true}>
             Lanjutkan
           </Button>
@@ -1356,6 +1386,7 @@ const Layout = () => {
             size={"md"}
             color={"colorPalette.fg"}
           />
+
           <P fontSize={"md"} fontWeight={"semibold"}>
             Splitter (Layout)
           </P>

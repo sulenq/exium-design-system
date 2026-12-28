@@ -89,6 +89,7 @@ export const ColorPaletteSelect = (props: ColorPaletteSelectProps) => {
                 border={"1px solid"}
                 borderColor={"blackAlpha.200"}
               />
+
               <P fontSize={"sm"}>{opt.label}</P>
             </HStack>
           );
@@ -121,6 +122,7 @@ export const ColorPaletteSelect = (props: ColorPaletteSelectProps) => {
               border={"1px solid"}
               borderColor={"blackAlpha.200"}
             />
+
             <P fontSize={"sm"}>{item.label}</P>
           </HStack>
         );

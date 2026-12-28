@@ -27,6 +27,7 @@ export function SupportSettingsPage() {
               <P fontWeight={"medium"}>
                 {t["settings.support.help_center_title"]()}
               </P>
+
               <P fontSize={"sm"} color={"fg.subtle"}>
                 {t["settings.support.help_center_description"]()}
               </P>
@@ -44,6 +45,7 @@ export function SupportSettingsPage() {
               <P fontWeight={"medium"}>
                 {t["settings.support.report_issue_title"]()}
               </P>
+
               <P fontSize={"sm"} color={"fg.subtle"}>
                 {t["settings.support.report_issue_description"]()}
               </P>

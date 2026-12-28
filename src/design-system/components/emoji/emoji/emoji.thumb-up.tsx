@@ -33,6 +33,7 @@ export const EmojiThumbUp = (props: EmojiProps) => {
               "4.51,2.42 5.43,3.11 4.31,3.11 4.31,3.55 5.41,3.55 4.41,3.99 4.36,4.69 6.92,3.54 4.65,1.7"
             }
           />
+
           <polygon
             fill={solid}
             points={

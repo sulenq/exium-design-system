@@ -24,6 +24,7 @@ export const I18nFoundationPage = () => {
           <Heading size={"sm"} fontWeight={"bold"}>
             {"Using Translation (t)"}
           </Heading>
+
           <CodeBlock
             code={`import { t, getLocale, setLocale } from "@/shared/libs/i18n";
 

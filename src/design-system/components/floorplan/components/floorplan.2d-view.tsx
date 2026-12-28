@@ -1576,6 +1576,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                   strokeWidth={0.14}
                   strokeLinejoin={"round"}
                 />
+
                 <path
                   d={effectiveFloorPolygons
                     .map(floorPolygonToSvgPath)
@@ -1602,6 +1603,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                   strokeWidth={0.06}
                   strokeDasharray={"0.3 0.2"}
                 />
+
                 <g
                   transform={`translate(${z.x}, ${z.z}) rotate(${-panZoom.rotationDeg})`}
                 >
@@ -1647,6 +1649,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                           strokeWidth={0.06}
                           strokeDasharray={"0.14 0.1"}
                         />
+
                         <line
                           x1={0.15}
                           y1={0}
@@ -1656,6 +1659,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                           strokeWidth={0.06}
                           strokeDasharray={"0.14 0.1"}
                         />
+
                         <polygon
                           points={`${len - 0.12},0 ${len - 0.4},-0.2 ${len - 0.4},0.2`}
                           fill={"#64748b"}
@@ -1760,6 +1764,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                       strokeWidth={isSel ? 0.12 : 0.08}
                     />
                   )}
+
                   {blk.kind === "block-prism" && (
                     <polygon
                       points={`0,${-hd} ${hw},${hd} ${-hw},${hd}`}
@@ -1768,6 +1773,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                       strokeWidth={isSel ? 0.12 : 0.08}
                     />
                   )}
+
                   {(blk.kind === "block-cube" || blk.kind === "block-ramp") && (
                     <rect
                       x={-hw}
@@ -1871,6 +1877,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                           }
                           strokeWidth={isSel ? 0.12 : 0.08}
                         />
+
                         <line
                           x1={0.15}
                           y1={0}
@@ -1879,6 +1886,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                           stroke={"var(--chakra-colors-fg-muted)"}
                           strokeWidth={0.08}
                         />
+
                         <polygon
                           points={`${len - 0.12},0 ${len - 0.4},-0.2 ${len - 0.4},0.2`}
                           fill={"var(--chakra-colors-fg-muted)"}
@@ -2121,18 +2129,21 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                   strokeWidth={0.14}
                   strokeDasharray={"0.25 0.2"}
                 />
+
                 <circle
                   cx={draftStart.x}
                   cy={draftStart.z}
                   r={0.22}
                   fill={"#22C55E"}
                 />
+
                 <circle
                   cx={hoverPt.x}
                   cy={hoverPt.z}
                   r={0.18}
                   fill={"#22C55E"}
                 />
+
                 <g
                   transform={`translate(${(draftStart.x + hoverPt.x) / 2}, ${(draftStart.z + hoverPt.z) / 2}) rotate(${-panZoom.rotationDeg}) scale(${viewW / 800})`}
                 >
@@ -2188,6 +2199,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                     }
                   />
                 )}
+
                 {polygonDraft.length === 1 && hoverPt && (
                   <line
                     x1={polygonDraft[0].x}
@@ -2201,6 +2213,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                     }
                   />
                 )}
+
                 {polygonDraft.map((p, idx) => (
                   <circle
                     key={`poly-pt-${idx}`}
@@ -2255,6 +2268,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                         strokeDasharray={"0.18 0.12"}
                       />
                     )}
+
                     {bk === "block-prism" && (
                       <polygon
                         points={`0,${-bd / 2} ${bw / 2},${bd / 2} ${-bw / 2},${bd / 2}`}
@@ -2264,6 +2278,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                         strokeDasharray={"0.18 0.12"}
                       />
                     )}
+
                     {(bk === "block-cube" || bk === "block-ramp") && (
                       <rect
                         x={-bw / 2}
@@ -2309,6 +2324,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                             strokeWidth={0.08}
                             strokeDasharray={"0.2 0.14"}
                           />
+
                           <line
                             x1={0.15}
                             y1={0}
@@ -2318,6 +2334,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                             strokeWidth={0.08}
                             strokeDasharray={"0.2 0.14"}
                           />
+
                           <polygon
                             points={`${len - 0.12},0 ${len - 0.4},-0.2 ${len - 0.4},0.2`}
                             fill={"var(--chakra-colors-fg-muted)"}
@@ -2360,6 +2377,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                   strokeWidth={1.5}
                   strokeDasharray={"4 3"}
                 />
+
                 <text
                   x={0}
                   y={0.5}
@@ -2442,11 +2460,13 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                         strokeWidth={0.12}
                       />
                     )}
+
                     {renderSvgShape(
                       tpl?.shape ?? "circle",
                       getObjectColor(obj),
                       0.42,
                     )}
+
                     <title>{obj.label || tpl?.label || obj.type}</title>
                   </g>
                 );
@@ -2539,6 +2559,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                       }
                       strokeWidth={isSel || isFocused ? 2 : 1}
                     />
+
                     <text
                       x={0}
                       y={0.5}

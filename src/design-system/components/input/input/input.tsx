@@ -168,6 +168,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>((props, ref) => {
           left={labelLeft}
           right={labelRight}
         />
+
         {inputElement}
       </Box>
     );

@@ -122,6 +122,7 @@ export const ScheduleCalendar = (props: ScheduleCalendarProps) => {
           >
             {t["schedule_calendar.today"]()}
           </Button>
+
           <IconButton
             size={"xs"}
             variant={"outline"}
@@ -131,6 +132,7 @@ export const ScheduleCalendar = (props: ScheduleCalendarProps) => {
           >
             <AppIcon icon={ChevronLeftIcon} />
           </IconButton>
+
           <IconButton
             size={"xs"}
             variant={"outline"}

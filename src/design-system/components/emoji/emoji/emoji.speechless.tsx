@@ -32,6 +32,7 @@ export const EmojiSpeechless = (props: EmojiProps) => {
               "M1.89 6.4l4.66 0 0 0.5c0,0.7 -0.57,1.27 -1.27,1.27 -0.7,0 -1.27,-0.57 -1.27,-1.27l-2.12 0 0 -0.5z"
             }
           />
+
           <path
             fill={solid}
             d={

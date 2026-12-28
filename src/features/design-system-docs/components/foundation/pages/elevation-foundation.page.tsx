@@ -84,6 +84,7 @@ export const ElevationFoundationPage = () => {
           <Heading size={"md"} fontWeight={"bold"}>
             {"Shadow Tokens"}
           </Heading>
+
           <P color={"fg.muted"} fontSize={"sm"}>
             {"Each elevation level is configured with balanced light and dark values read directly from the theme tokens."}
           </P>
@@ -104,6 +105,7 @@ export const ElevationFoundationPage = () => {
                   <Badge variant={"subtle"} colorPalette={"blue"}>
                     {sh.name}
                   </Badge>
+
                   <P fontSize={"xs"} color={"fg.muted"} fontFamily={"mono"}>
                     {`shadow="${sh.name}"`}
                   </P>
@@ -124,10 +126,12 @@ export const ElevationFoundationPage = () => {
                       <P fontSize={"xs"} fontWeight={"bold"} color={"#1a202c"}>
                         {"Light Preview"}
                       </P>
+
                       <Badge size={"xs"} variant={"outline"} colorPalette={"neutral"}>
                         {"base"}
                       </Badge>
                     </HStack>
+
                     <P fontSize={"2xs"} color={"#718096"} fontFamily={"mono"} lineClamp={2}>
                       {sh.baseCss}
                     </P>
@@ -149,10 +153,12 @@ export const ElevationFoundationPage = () => {
                       <P fontSize={"xs"} fontWeight={"bold"} color={"#f7fafc"}>
                         {"Dark Preview"}
                       </P>
+
                       <Badge size={"xs"} variant={"solid"} colorPalette={"purple"}>
                         {"_dark"}
                       </Badge>
                     </HStack>
+
                     <P fontSize={"2xs"} color={"#a0aec0"} fontFamily={"mono"} lineClamp={2}>
                       {sh.darkCss}
                     </P>
@@ -170,6 +176,7 @@ export const ElevationFoundationPage = () => {
           <Heading size={"md"} fontWeight={"bold"}>
             {"Elevation Usage Guidelines"}
           </Heading>
+
           <P color={"fg.muted"} fontSize={"sm"}>
             {"Recommended elevation levels mapped to UI patterns and overlays in Exium applications."}
           </P>
@@ -189,14 +196,17 @@ export const ElevationFoundationPage = () => {
                 <Box as={"th"} p={3} textAlign={"left"} fontWeight={"semibold"}>
                   {"Level"}
                 </Box>
+
                 <Box as={"th"} p={3} textAlign={"left"} fontWeight={"semibold"}>
                   {"Recommended Components"}
                 </Box>
+
                 <Box as={"th"} p={3} textAlign={"left"} fontWeight={"semibold"}>
                   {"Purpose & Depth"}
                 </Box>
               </Box>
             </Box>
+
             <Box as={"tbody"}>
               {SHADOW_GUIDELINES.map((item) => (
                 <Box
@@ -210,6 +220,7 @@ export const ElevationFoundationPage = () => {
                       {item.level}
                     </Badge>
                   </Box>
+
                   <Box as={"td"} p={3} verticalAlign={"top"}>
                     <HStack gap={1} wrap={"wrap"}>
                       {item.components.map((comp) => (
@@ -219,6 +230,7 @@ export const ElevationFoundationPage = () => {
                       ))}
                     </HStack>
                   </Box>
+
                   <Box as={"td"} p={3} verticalAlign={"top"} color={"fg.muted"}>
                     {item.purpose}
                   </Box>

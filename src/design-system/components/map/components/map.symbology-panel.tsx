@@ -418,6 +418,7 @@ const DefaultThematicSwatch = memo((props: DefaultThematicSwatchProps) => {
         borderColor={strokeColor}
         flexShrink={0}
       />
+
       <P lineClamp={1} fontSize={"sm"} color={"fg"}>
         {label}
       </P>

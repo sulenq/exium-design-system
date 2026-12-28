@@ -35,6 +35,7 @@ export const EmojiSurprised = (props: EmojiProps) => {
               "M11.3 0.49c0.04,0.02 0.41,0.09 0.81,0.39 0.4,0.31 0.64,0.77 0.64,0.77l0.47 -0.18c0,0 -0.26,-0.62 -0.87,-1.03 -0.61,-0.41 -1.07,-0.45 -1.07,-0.45l0.01 0.49z"
             }
           />
+
           <path
             fill={solid}
             d={
@@ -52,6 +53,7 @@ export const EmojiSurprised = (props: EmojiProps) => {
               rx={"1.77"}
               ry={"2.73"}
             />
+
             <ellipse
               fill={solid}
               cx={"4.46"}
@@ -60,6 +62,7 @@ export const EmojiSurprised = (props: EmojiProps) => {
               ry={"0.97"}
             />
           </g>
+
           <g>
             <ellipse
               fill={subtle}
@@ -68,6 +71,7 @@ export const EmojiSurprised = (props: EmojiProps) => {
               rx={"1.77"}
               ry={"2.73"}
             />
+
             <ellipse
               fill={solid}
               cx={"11"}

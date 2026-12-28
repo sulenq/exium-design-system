@@ -168,6 +168,7 @@ export const QrCode = (props: QrCodeProps) => {
                 offset={"0%"}
                 stopColor={`color-mix(in srgb, var(--chakra-colors-${resolvedColorPalette}-solid) 80%, white)`}
               />
+
               <stop
                 offset={"75%"}
                 stopColor={`var(--chakra-colors-${resolvedColorPalette}-solid)`}
@@ -229,6 +230,7 @@ export const QrCode = (props: QrCodeProps) => {
                   stroke={`url(#${gradId})`}
                   strokeWidth={1}
                 />
+
                 <rect
                   x={x + 2}
                   y={y + 2}
@@ -256,6 +258,7 @@ export const QrCode = (props: QrCodeProps) => {
                   stroke={`url(#${gradId})`}
                   strokeWidth={1}
                 />
+
                 <circle cx={cx} cy={cy} r={1.5} fill={`url(#${gradId})`} />
               </g>
             ))}

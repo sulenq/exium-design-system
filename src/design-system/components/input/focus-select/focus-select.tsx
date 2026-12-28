@@ -510,6 +510,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
                       : t["focus_select.custom_hint"]()}
                   </P>
                 </HStack>
+
                 <Badge>{t["focus_select.custom_option"]()}</Badge>
               </Button>
             </VStack>

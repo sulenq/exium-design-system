@@ -24,6 +24,7 @@ export const MiddleClampContent = (props: MiddleClampContentProps) => {
           {head}
         </Span>
       )}
+
       <Span whiteSpace={"pre"} flexShrink={0}>
         {tail}
       </Span>

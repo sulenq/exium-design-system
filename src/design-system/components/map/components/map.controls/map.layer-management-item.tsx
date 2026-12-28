@@ -186,6 +186,7 @@ const MapLayerManagementItemComponent = <
             pointerEvents={"none"}
           />
         )}
+
         {closestEdge === "bottom" && (
           <Box
             pos={"absolute"}

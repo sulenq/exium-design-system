@@ -217,6 +217,7 @@ const ColorModeSection = () => {
             <P fontWeight={"medium"}>
               {t["settings.appearance.color_mode.reset_title"]()}
             </P>
+
             <P fontSize={"sm"} color={"fg.subtle"}>
               {t["settings.appearance.color_mode.reset_description"]()}
             </P>
@@ -344,6 +345,7 @@ const ThemePaletteSection = () => {
             <P fontWeight={"medium"}>
               {t["settings.appearance.theme_palette.ambience_title"]()}
             </P>
+
             <P fontSize={"sm"} color={"fg.subtle"}>
               {t["settings.appearance.theme_palette.ambience_description"]()}
             </P>
@@ -436,6 +438,7 @@ const RoundedSection = () => {
                       borderColor={"border.muted"}
                       bg={"bg.muted"}
                     />
+
                     <Box
                       w={"30%"}
                       h={"26px"}
@@ -488,6 +491,7 @@ const EffectsSection = () => {
             <P fontWeight={"medium"}>
               {t["settings.appearance.effects.animations_title"]()}
             </P>
+
             <P fontSize={"sm"} color={"fg.subtle"}>
               {t["settings.appearance.effects.animations_description"]()}
             </P>
@@ -513,6 +517,7 @@ const EffectsSection = () => {
             <P fontWeight={"medium"}>
               {t["settings.appearance.effects.blur_title"]()}
             </P>
+
             <P fontSize={"sm"} color={"fg.subtle"}>
               {t["settings.appearance.effects.blur_description"]()}
             </P>
@@ -550,6 +555,7 @@ const ConstrainedContainerSection = () => {
             <P fontWeight={"medium"}>
               {t["settings.appearance.constrained_container.max_w_title"]()}
             </P>
+
             <P fontSize={"sm"} color={"fg.subtle"}>
               {t[
                 "settings.appearance.constrained_container.max_w_description"
@@ -585,6 +591,7 @@ const ConstrainedContainerSection = () => {
             <P fontWeight={"medium"}>
               {t["settings.appearance.constrained_container.reset_title"]()}
             </P>
+
             <P fontSize={"sm"} color={"fg.subtle"}>
               {t["settings.appearance.constrained_container.reset_description"](
                 {

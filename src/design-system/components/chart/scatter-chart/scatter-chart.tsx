@@ -45,18 +45,21 @@ export const ScatterChart = (props: ScatterChartProps) => {
             axisLine={false}
             tickLine={false}
           />
+
           <YAxis
             type={"number"}
             dataKey={chart.key(yKey)}
             axisLine={false}
             tickLine={false}
           />
+
           {showTooltip && (
             <ChartTooltip
               cursor={{ strokeDasharray: "3 3" }}
               content={<ChartTooltipContent />}
             />
           )}
+
           <Scatter
             isAnimationActive={false}
             name={name}

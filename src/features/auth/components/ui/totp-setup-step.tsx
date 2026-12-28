@@ -119,6 +119,7 @@ export const TotpSetupStep = (props: TotpSetupStepProps) => {
             <P as={"span"} fontWeight={"semibold"} color={"fg.default"}>
               {"Google Authenticator"}
             </P>
+
             {" pada ponsel Anda."}
           </P>
         </VStack>

@@ -42,6 +42,7 @@ export const CameraFrameOverlay = (props: CameraFrameOverlayProps) => {
           rounded={"50%"}
           border={GUIDE_BORDER}
         />
+
         <Box
           h={"20%"}
           aspectRatio={85.6 / 54}

@@ -96,10 +96,12 @@ export function PhoneCountrySelect(props: PhoneCountrySelectProps) {
             <P lineHeight={1} aria-hidden={true}>
               {getFlagEmoji(activeCountry.code)}
             </P>
+
             <P fontWeight={"medium"} whiteSpace={"nowrap"}>
               {`+${activeCountry.dialCode}`}
             </P>
           </HStack>
+
           <AppIcon icon={ChevronDownIcon} size={"sm"} color={"fg.subtle"} />
         </HStack>
       }
@@ -108,9 +110,11 @@ export function PhoneCountrySelect(props: PhoneCountrySelectProps) {
           <P lineHeight={1} aria-hidden={true}>
             {String(option.flag ?? "")}
           </P>
+
           <P flex={1} whiteSpace={"nowrap"} textAlign={"start"}>
             {String(option.name ?? option.label)}
           </P>
+
           <P color={"fg.muted"} whiteSpace={"nowrap"}>
             {String(option.dialCode ?? "")}
           </P>

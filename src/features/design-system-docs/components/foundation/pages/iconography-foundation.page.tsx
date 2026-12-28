@@ -25,9 +25,11 @@ export const IconographyFoundationPage = () => {
           <Heading size={"sm"} fontWeight={"bold"}>
             {"AppIcon Component Standard"}
           </Heading>
+
           <P fontSize={"sm"} color={"fg.muted"}>
             {"Always render icons via AppIcon. Never use raw SVG elements or icons without wrapping."}
           </P>
+
           <CodeBlock
             code={`import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Sparkle } from "@phosphor-icons/react";

@@ -41,11 +41,13 @@ export const BarChart = (props: CartesianChartProps) => {
               vertical={false}
             />
           )}
+
           <XAxis
             axisLine={false}
             tickLine={false}
             dataKey={chart.key(xAxisKey)}
           />
+
           <YAxis axisLine={false} tickLine={false} />
           {showTooltip && (
             <ChartTooltip
@@ -53,6 +55,7 @@ export const BarChart = (props: CartesianChartProps) => {
               content={<ChartTooltipContent />}
             />
           )}
+
           {showLegend && <Legend content={<Chart.Legend />} />}
           {chart.series.map((item) => (
             <Bar

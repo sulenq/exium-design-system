@@ -29,6 +29,7 @@ export function NotificationSettingsPage() {
               <P fontWeight={"medium"}>
                 {t["settings.notification.in_app_title"]()}
               </P>
+
               <P fontSize={"sm"} color={"fg.subtle"}>
                 {t["settings.notification.in_app_description"]()}
               </P>
@@ -47,6 +48,7 @@ export function NotificationSettingsPage() {
               <P fontWeight={"medium"}>
                 {t["settings.notification.sound_title"]()}
               </P>
+
               <P fontSize={"sm"} color={"fg.subtle"}>
                 {t["settings.notification.sound_description"]()}
               </P>
@@ -65,6 +67,7 @@ export function NotificationSettingsPage() {
               <P fontWeight={"medium"}>
                 {t["settings.notification.email_summary_title"]()}
               </P>
+
               <P fontSize={"sm"} color={"fg.subtle"}>
                 {t["settings.notification.email_summary_description"]()}
               </P>
@@ -83,6 +86,7 @@ export function NotificationSettingsPage() {
               <P fontWeight={"medium"}>
                 {t["settings.notification.priority_title"]()}
               </P>
+
               <P fontSize={"sm"} color={"fg.subtle"}>
                 {t["settings.notification.priority_description"]()}
               </P>

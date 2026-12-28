@@ -1162,6 +1162,7 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
     <StatGrid.Header>
       <StatGrid.Label>{"Total Pengguna Aktif"}</StatGrid.Label>
     </StatGrid.Header>
+
     <StatGrid.Value>{"1,248"}</StatGrid.Value>
   </StatGrid.Item>
 </StatGrid.Root>`,
@@ -1173,16 +1174,19 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
               <StatGrid.Label>{"Total Pengguna Aktif"}</StatGrid.Label>
               <StatGrid.Icon icon={PhosphorSparkleIcon} />
             </StatGrid.Header>
+
             <StatGrid.Value value={14250} suffix={"akun"} />
             <StatGrid.Description>
               {"+12.5% dibanding bulan lalu"}
             </StatGrid.Description>
           </StatGrid.Item>
+
           <StatGrid.Item index={1} columns={Number(props.columns) || 2}>
             <StatGrid.Header>
               <StatGrid.Label>{"Tingkat Keberhasilan"}</StatGrid.Label>
               <StatGrid.Icon icon={PhosphorSparkleIcon} />
             </StatGrid.Header>
+
             <StatGrid.Value value={"99.8%"} />
             <StatGrid.Description>
               {"Stabil dalam batas aman"}
@@ -1223,6 +1227,7 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
       <Timeline.Separator />
       <Timeline.Indicator />
     </Timeline.Connector>
+
     <Timeline.Content>
       <Timeline.Title>{"Data Dibuat"}</Timeline.Title>
       <Timeline.Description>{"10 menit lalu"}</Timeline.Description>
@@ -1237,6 +1242,7 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
               <Timeline.Separator />
               <Timeline.Indicator />
             </Timeline.Connector>
+
             <Timeline.Content>
               <Timeline.Title>{"Berkas Diterima"}</Timeline.Title>
               <Timeline.Description>
@@ -1244,11 +1250,13 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
               </Timeline.Description>
             </Timeline.Content>
           </Timeline.Item>
+
           <Timeline.Item>
             <Timeline.Connector>
               <Timeline.Separator />
               <Timeline.Indicator />
             </Timeline.Connector>
+
             <Timeline.Content>
               <Timeline.Title>{"Verifikasi Lapangan"}</Timeline.Title>
               <Timeline.Description>

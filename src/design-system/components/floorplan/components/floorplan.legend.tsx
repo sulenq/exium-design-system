@@ -148,6 +148,7 @@ export const FloorplanLegend = (props: FloorplanLegendProps) => {
                     color={markerColor}
                     size={12}
                   />
+
                   <P fontSize={"xs"} lineClamp={1} noTooltip={true}>
                     {tpl.label}
                   </P>
@@ -165,6 +166,7 @@ export const FloorplanLegend = (props: FloorplanLegendProps) => {
             <P fontSize={"2xs"} color={"fg.subtle"} fontWeight={"semibold"}>
               {t["floorplan.tab_structure"]().toUpperCase()}
             </P>
+
             <VStack gap={1}>
               {getFloorplan2DStructureLegendItems().map((entry) => (
                 <HStack key={entry.key} gap={2} align={"center"}>
@@ -202,12 +204,15 @@ export const LegendShapeMark = (props: {
       {shape === "square" && (
         <rect x={2.5} y={2.5} width={11} height={11} rx={2} fill={color} />
       )}
+
       {shape === "triangle" && (
         <polygon points={"8,2 14,13.5 2,13.5"} fill={color} />
       )}
+
       {shape === "diamond" && (
         <polygon points={"8,1.5 14.5,8 8,14.5 1.5,8"} fill={color} />
       )}
+
       {shape === "hexagon" && (
         <polygon
           points={"8,1.5 13.8,4.7 13.8,11.3 8,14.5 2.2,11.3 2.2,4.7"}
@@ -242,6 +247,7 @@ export const StructureLegendMark = (props: {
           strokeWidth={1.6}
         />
       )}
+
       {shape === "line" && (
         <line
           x1={2}
@@ -253,6 +259,7 @@ export const StructureLegendMark = (props: {
           strokeLinecap={"round"}
         />
       )}
+
       {shape === "glass-wall" && (
         <line
           x1={2}
@@ -264,6 +271,7 @@ export const StructureLegendMark = (props: {
           strokeLinecap={"round"}
         />
       )}
+
       {shape === "dashed-line" && (
         <line
           x1={2}
@@ -276,6 +284,7 @@ export const StructureLegendMark = (props: {
           strokeLinecap={"round"}
         />
       )}
+
       {shape === "box" && (
         <rect
           x={2.5}
@@ -287,6 +296,7 @@ export const StructureLegendMark = (props: {
           strokeWidth={2.2}
         />
       )}
+
       {shape === "door" && (
         <rect
           x={2}
@@ -299,6 +309,7 @@ export const StructureLegendMark = (props: {
           strokeWidth={1.2}
         />
       )}
+
       {shape === "window" && (
         <rect
           x={1.5}
@@ -311,6 +322,7 @@ export const StructureLegendMark = (props: {
           strokeWidth={1.2}
         />
       )}
+
       {shape === "stair" && (
         <g>
           <rect
@@ -323,6 +335,7 @@ export const StructureLegendMark = (props: {
             strokeWidth={1.3}
             strokeDasharray={legend.strokeDasharray}
           />
+
           <line
             x1={3.5}
             y1={8}
@@ -332,9 +345,11 @@ export const StructureLegendMark = (props: {
             strokeWidth={1.3}
             strokeDasharray={legend.strokeDasharray}
           />
+
           <polygon points={"12.8,8 9.6,5.8 9.6,10.2"} fill={color} />
         </g>
       )}
+
       {shape === "stair-l" && (
         <path
           d={"M2.5 3 H8 V9.5 H13.5 V13.5 H2.5 Z"}
@@ -343,6 +358,7 @@ export const StructureLegendMark = (props: {
           strokeWidth={1.4}
         />
       )}
+
       {shape === "stair-u" && (
         <path
           d={"M2.5 2.5 H13.5 V13.5 H9.5 V6.5 H6.5 V13.5 H2.5 Z"}
@@ -351,6 +367,7 @@ export const StructureLegendMark = (props: {
           strokeWidth={1.4}
         />
       )}
+
       {shape === "block-cube" && (
         <rect
           x={2.5}
@@ -363,6 +380,7 @@ export const StructureLegendMark = (props: {
           strokeWidth={1.6}
         />
       )}
+
       {shape === "block-ramp" && (
         <polygon
           points={"2.5,13.5 13.5,13.5 13.5,2.5"}
@@ -371,6 +389,7 @@ export const StructureLegendMark = (props: {
           strokeWidth={1.5}
         />
       )}
+
       {shape === "block-cylinder" && (
         <circle
           cx={8}
@@ -381,6 +400,7 @@ export const StructureLegendMark = (props: {
           strokeWidth={1.6}
         />
       )}
+
       {shape === "block-prism" && (
         <polygon
           points={"8,2.5 13.8,13 2.2,13"}
@@ -389,6 +409,7 @@ export const StructureLegendMark = (props: {
           strokeWidth={1.5}
         />
       )}
+
       {shape === "label" && (
         <g>
           <rect
@@ -401,6 +422,7 @@ export const StructureLegendMark = (props: {
             stroke={color}
             strokeWidth={1.4}
           />
+
           <line
             x1={4.5}
             y1={8}

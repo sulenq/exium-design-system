@@ -135,6 +135,7 @@ export const ComponentPlayground = memo(function ComponentPlayground({
                   icon={isCodeExpanded ? CaretUpIcon : CaretDownIcon}
                   size={"sm"}
                 />
+
                 {isCodeExpanded ? "Collapse" : "Expand"}
               </Button>
 
@@ -144,6 +145,7 @@ export const ComponentPlayground = memo(function ComponentPlayground({
                 ) : (
                   <AppIcon icon={CopyIcon} size={"sm"} />
                 )}
+
                 {copied ? "Copied!" : "Copy"}
               </Button>
             </HStack>
@@ -194,6 +196,7 @@ export const ComponentPlayground = memo(function ComponentPlayground({
               }
             />
           )}
+
           {!isEmptyArray(
             spec.propsSpec.filter((prop) => prop.controlKind !== undefined),
           ) && (
@@ -305,6 +308,7 @@ export const ComponentPlayground = memo(function ComponentPlayground({
                   <th style={{ padding: "8px" }}>Description</th>
                 </tr>
               </thead>
+
               <tbody>
                 {spec.propsSpec.map((p) => {
                   const isRequired =
@@ -323,6 +327,7 @@ export const ComponentPlayground = memo(function ComponentPlayground({
                       <td style={{ padding: "8px", fontWeight: "bold" }}>
                         {p.name}
                       </td>
+
                       <td
                         style={{
                           padding: "8px",
@@ -332,6 +337,7 @@ export const ComponentPlayground = memo(function ComponentPlayground({
                       >
                         {p.type}
                       </td>
+
                       <td style={{ padding: "8px" }}>
                         {isRequired ? (
                           <Badge colorPalette={"red"} size={"xs"}>
@@ -347,11 +353,13 @@ export const ComponentPlayground = memo(function ComponentPlayground({
                           </Badge>
                         )}
                       </td>
+
                       <td style={{ padding: "8px" }}>
                         {p.defaultValue !== undefined
                           ? String(p.defaultValue)
                           : "-"}
                       </td>
+
                       <td style={{ padding: "8px" }}>{p.description}</td>
                     </tr>
                   );
@@ -368,6 +376,7 @@ export const ComponentPlayground = memo(function ComponentPlayground({
               <P fontSize={"sm"} fontWeight={"bold"} mb={2}>
                 {"ARIA Role & Semantics"}
               </P>
+
               <HStack gap={2} wrap={"wrap"}>
                 <Badge variant={"outline"} colorPalette={"blue"}>
                   {spec.a11y?.role ??
@@ -381,9 +390,11 @@ export const ComponentPlayground = memo(function ComponentPlayground({
                             ? 'role="tab / region"'
                             : 'role="generic / presentation"')}
                 </Badge>
+
                 <Badge variant={"subtle"} colorPalette={"green"}>
                   {"WCAG 2.2 AA Compliant"}
                 </Badge>
+
                 <Badge variant={"subtle"} colorPalette={"purple"}>
                   {"Focus Ring Visible"}
                 </Badge>
@@ -395,6 +406,7 @@ export const ComponentPlayground = memo(function ComponentPlayground({
               <P fontSize={"sm"} fontWeight={"bold"} mb={2}>
                 {"Keyboard Navigation"}
               </P>
+
               <Box overflowX={"auto"}>
                 <table
                   style={{
@@ -414,9 +426,11 @@ export const ComponentPlayground = memo(function ComponentPlayground({
                       <th style={{ padding: "8px", width: "160px" }}>
                         {"Key"}
                       </th>
+
                       <th style={{ padding: "8px" }}>{"Action"}</th>
                     </tr>
                   </thead>
+
                   <tbody>
                     {(
                       spec.a11y?.keyboardNav ??
@@ -496,6 +510,7 @@ export const ComponentPlayground = memo(function ComponentPlayground({
                             ))}
                           </HStack>
                         </td>
+
                         <td style={{ padding: "8px" }}>{item.action}</td>
                       </tr>
                     ))}
@@ -509,6 +524,7 @@ export const ComponentPlayground = memo(function ComponentPlayground({
               <P fontSize={"sm"} fontWeight={"bold"} mb={2}>
                 {"ARIA Attributes & State Management"}
               </P>
+
               <Box overflowX={"auto"}>
                 <table
                   style={{
@@ -528,9 +544,11 @@ export const ComponentPlayground = memo(function ComponentPlayground({
                       <th style={{ padding: "8px", width: "200px" }}>
                         {"Attribute"}
                       </th>
+
                       <th style={{ padding: "8px" }}>{"Usage"}</th>
                     </tr>
                   </thead>
+
                   <tbody>
                     {(
                       spec.a11y?.ariaAttributes ?? [
@@ -567,6 +585,7 @@ export const ComponentPlayground = memo(function ComponentPlayground({
                         >
                           {attr.attribute}
                         </td>
+
                         <td style={{ padding: "8px" }}>{attr.description}</td>
                       </tr>
                     ))}
@@ -586,6 +605,7 @@ export const ComponentPlayground = memo(function ComponentPlayground({
               <P fontSize={"xs"} fontWeight={"bold"} mb={1}>
                 {"ACCESSIBILITY BEST PRACTICE"}
               </P>
+
               <Box fontSize={"sm"} color={"fg.muted"}>
                 {spec.a11y?.notes ??
                   "Komponen ini mematuhi standar aksesibilitas Chakra UI v3. Pastikan tombol tanpa teks selalu memiliki prop aria-label, rasio kontras teks minimum 4.5:1 terhadap latar belakang, dan outline fokus tidak dimatikan pada navigation mode keyboard."}

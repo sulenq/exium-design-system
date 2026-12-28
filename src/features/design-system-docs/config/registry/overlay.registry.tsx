@@ -52,38 +52,45 @@ const DialogPlaygroundDemo = (props: Record<string, unknown>) => {
       <Dialog.Trigger asChild>
         <Button variant={"outline"}>Buka Dialog Preview</Button>
       </Dialog.Trigger>
+
       <Dialog.Content>
         <Dialog.Header>
           <P fontSize={"lg"} fontWeight={"bold"} textAlign={"center"}>
             Exium Dialog Title
           </P>
         </Dialog.Header>
+
         <Dialog.Body>
           <VStack gap={4}>
             <P color={"fg.muted"}>
               Ini adalah contoh dialog modal terpusat dari Exium Design System
               dengan animasi origin klik halus dan backdrop blur.
             </P>
+
             <P color={"fg.muted"}>
               Dengan opsi scrollBehavior={scrollBehavior}, jika konten di dalam
               body melebihi batas ketinggian viewport, scroll container internal
               akan aktif secara otomatis tanpa merusak tata letak dialog.
             </P>
+
             <P color={"fg.muted"}>
               Scroll test paragraf 1: Exium Design System mengutamakan
               konsistensi UX pada overlay dengan menyinkronkan state ke query
               param URL ?overlay=.
             </P>
+
             <P color={"fg.muted"}>
               Scroll test paragraf 2: Setiap modal anak yang bersarang (nested)
               mewarisi prefix induk dengan notasi titik (.childKey) agar tidak
               memicu unmount pada dialog induk.
             </P>
+
             <P color={"fg.muted"}>
               Scroll test paragraf 3: Ukuran modal standar kini menggunakan
               default xs untuk tampilan yang ringkas, bersih, dan fokus pada
               konten esensial.
             </P>
+
             <P color={"fg.muted"}>
               Scroll test paragraf 4: Tombol aksi utama maupun pembatalan di
               area footer menggunakan lebar penuh (full width) untuk ergonomi
@@ -91,6 +98,7 @@ const DialogPlaygroundDemo = (props: Record<string, unknown>) => {
             </P>
           </VStack>
         </Dialog.Body>
+
         <Dialog.Footer>
           <Button w={"full"} variant={"outline"} onClick={close}>
             Tutup Dialog
@@ -125,41 +133,49 @@ const DrawerPlaygroundDemo = (props: Record<string, unknown>) => {
       <Drawer.Trigger asChild>
         <Button variant={"outline"}>Buka Drawer Samping</Button>
       </Drawer.Trigger>
+
       <Drawer.Content>
         <Drawer.Header>
           <P fontWeight={"bold"} fontSize={"lg"}>
             Drawer Exium
           </P>
         </Drawer.Header>
+
         <Drawer.Body>
           <VStack gap={4}>
             <P color={"fg.muted"}>
               Panel geser samping untuk form, filter detail, atau konfigurasi
               sekunder aplikasi.
             </P>
+
             <P color={"fg.muted"}>
               Desain sistem Exium menyediakan drawer dengan adaptasi responsif,
               gesture swipe to dismiss pada mobile, dan integrasi riwayat URL.
             </P>
+
             <P color={"fg.muted"}>
               Konten panjang ini disiapkan untuk mendemonstrasikan scroll
               container di dalam body drawer, menjaga header dan footer tetap
               terpasang rapi (fixed).
             </P>
+
             <P color={"fg.muted"}>
               Baris tambahan 1: Navigasi URL otomatis menyinkronkan query param
               overlay sehingga tombol back pada peramban berfungsi secara native.
             </P>
+
             <P color={"fg.muted"}>
               Baris tambahan 2: Ukuran default menggunakan token xs yang kompak,
               elegan, dan proporsional untuk formulir data entri.
             </P>
+
             <P color={"fg.muted"}>
               Baris tambahan 3: Tombol aksi pada footer diatur full-width agar
               mudah dijangkau oleh pengguna baik di desktop maupun layar sentuh.
             </P>
           </VStack>
         </Drawer.Body>
+
         <Drawer.Footer>
           <Button w={"full"} variant={"outline"} onClick={close}>
             Tutup Drawer
@@ -247,14 +263,17 @@ const ModalPlaygroundDemo = (props: {
               Nested Child Modal
             </Modal.Title>
           </Modal.Header>
+
           <Modal.Body>
             <VStack gap={3} textAlign={"center"}>
               <P color={"fg.muted"}>
                 Ini adalah modal anak bersarang dengan key:
               </P>
+
               <P fontWeight={"semibold"} color={"fg.default"}>
                 {childModal.modalKey}
               </P>
+
               <P fontSize={"sm"} color={"fg.subtle"}>
                 Backdrop dan dialog anak selalu berada di atas modal induk, baik
                 saat dibuka interaktif maupun saat di-refresh pada URL langsung
@@ -262,6 +281,7 @@ const ModalPlaygroundDemo = (props: {
               </P>
             </VStack>
           </Modal.Body>
+
           <Modal.Footer>
             <Button
               w={"full"}
@@ -287,6 +307,7 @@ const ActionBarPlaygroundDemo = () => {
       <Button variant={"outline"} onClick={() => setOpen((prev) => !prev)}>
         {open ? "Tutup ActionBar" : "Buka ActionBar (3 dipilih)"}
       </Button>
+
       <ActionBar.Root
         open={open}
         onOpenChange={(e) => setOpen(e.open)}
@@ -297,6 +318,7 @@ const ActionBarPlaygroundDemo = () => {
             <P fontSize={"sm"} px={2}>
               {"3 ternak dipilih"}
             </P>
+
             <ActionBar.Separator />
             <Button size={"sm"}>{"Jadwalkan vaksin"}</Button>
             <ActionBar.CloseTrigger asChild>
@@ -429,10 +451,12 @@ export const OVERLAY_DOCS: Record<string, ComponentDocSpec> = {
   <Drawer.Trigger asChild>
     <Button variant={"outline"}>{"Buka Drawer"}</Button>
   </Drawer.Trigger>
+
   <Drawer.Content>
     <Drawer.Header>
       <Drawer.Title>{"Judul Drawer"}</Drawer.Title>
     </Drawer.Header>
+
     <Drawer.Body>{"Isi drawer."}</Drawer.Body>
   </Drawer.Content>
 </Drawer.Root>`,
@@ -475,10 +499,12 @@ export const OVERLAY_DOCS: Record<string, ComponentDocSpec> = {
         <Popover.Trigger asChild>
           <Button variant={"outline"}>Klik Popover</Button>
         </Popover.Trigger>
+
         <Popover.Content maxW={"260px"}>
           <Popover.Header>
             <P fontWeight={"bold"}>Detail Info</P>
           </Popover.Header>
+
           <Popover.Body>
             <P fontSize={"sm"} color={"fg.muted"}>
               Ini adalah konten informasi di dalam Popover floating box.
@@ -591,6 +617,7 @@ export const OVERLAY_DOCS: Record<string, ComponentDocSpec> = {
             Buka Menu Pilihan <AppIcon icon={CaretDownIcon} size={"sm"} />
           </Button>
         </Menu.Trigger>
+
         <Menu.Content minW={"160px"}>
           <Menu.Item value={"profile"}>Profil Saya</Menu.Item>
           <Menu.Item value={"settings"}>Pengaturan</Menu.Item>
@@ -761,11 +788,13 @@ export const OVERLAY_DOCS: Record<string, ComponentDocSpec> = {
   <NavModal.Trigger>
     <Button variant={"outline"}>{"Buka NavModal"}</Button>
   </NavModal.Trigger>
+
   <NavModal.Content>
     <NavModal.Sidebar>
       <NavModal.SidebarHeader>...</NavModal.SidebarHeader>
       <NavModal.SidebarBody>...</NavModal.SidebarBody>
     </NavModal.Sidebar>
+
     <NavModal.Page>
       <NavModal.PageHeader>...</NavModal.PageHeader>
       <NavModal.PageBody>...</NavModal.PageBody>

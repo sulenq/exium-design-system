@@ -313,6 +313,7 @@ export default function SelectInput(props: SelectProps) {
               selectedOption?.icon,
               "sm",
             )}
+
             <P fontSize={"sm"} whiteSpace={"nowrap"}>
               {selectedOption?.label ?? placeholder}
             </P>
@@ -340,6 +341,7 @@ export default function SelectInput(props: SelectProps) {
               right={`${padConfig.endPaddingPx}px`}
             />
           )}
+
           <ChakraSelect.Control rounded={radii.component} _hover={_hover}>
             <ChakraSelect.Trigger
               rounded={radii.component}

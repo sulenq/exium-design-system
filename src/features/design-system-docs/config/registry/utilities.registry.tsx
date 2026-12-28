@@ -88,6 +88,7 @@ export const UTILITIES_DOCS: Record<string, ComponentDocSpec> = {
               <Button onClick={() => void print()} loading={isPrinting}>
                 {"Cetak"}
               </Button>
+
               <Box
                 w={"full"}
                 overflowX={"auto"}

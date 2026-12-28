@@ -59,17 +59,20 @@ export const DISCLOSURE_DOCS: Record<string, ComponentDocSpec> = {
             <Span flex={1}>Informasi Dokumen</Span>
             <Accordion.ItemIndicator />
           </Accordion.ItemTrigger>
+
           <Accordion.ItemContent>
             <Accordion.ItemBody color={"fg.subtle"}>
               Detail dokumen dan berkas terverifikasi di dalam sistem ATR BPN.
             </Accordion.ItemBody>
           </Accordion.ItemContent>
         </Accordion.Item>
+
         <Accordion.Item value={"item-2"}>
           <Accordion.ItemTrigger>
             <Span flex={1}>Riwayat Sinkronisasi</Span>
             <Accordion.ItemIndicator />
           </Accordion.ItemTrigger>
+
           <Accordion.ItemContent>
             <Accordion.ItemBody color={"fg.subtle"}>
               Sinkronisasi data layer peta spasial GeoServer terakhir berhasil.
@@ -146,16 +149,19 @@ export const DISCLOSURE_DOCS: Record<string, ComponentDocSpec> = {
           <Tabs.Trigger value={"specs"}>Spesifikasi</Tabs.Trigger>
           <Tabs.Trigger value={"history"}>Riwayat</Tabs.Trigger>
         </Tabs.List>
+
         <Tabs.Content value={"overview"} pt={3}>
           <P fontSize={"sm"} color={"fg.muted"}>
             Konten tab Overview terpilih.
           </P>
         </Tabs.Content>
+
         <Tabs.Content value={"specs"} pt={3}>
           <P fontSize={"sm"} color={"fg.muted"}>
             Konten spesifikasi teknis dan rincian.
           </P>
         </Tabs.Content>
+
         <Tabs.Content value={"history"} pt={3}>
           <P fontSize={"sm"} color={"fg.muted"}>
             Riwayat perubahan data.
@@ -253,8 +259,10 @@ export const DISCLOSURE_DOCS: Record<string, ComponentDocSpec> = {
                 {"Biodata"}
               </Steps.Title>
             </Steps.Trigger>
+
             <Steps.Separator />
           </Steps.Item>
+
           <Steps.Item index={1} title={"Langkah 2"}>
             <Steps.Trigger>
               <Steps.Indicator />
@@ -262,8 +270,10 @@ export const DISCLOSURE_DOCS: Record<string, ComponentDocSpec> = {
                 {"Berkas"}
               </Steps.Title>
             </Steps.Trigger>
+
             <Steps.Separator />
           </Steps.Item>
+
           <Steps.Item index={2} title={"Langkah 3"}>
             <Steps.Trigger>
               <Steps.Indicator />
@@ -309,6 +319,7 @@ export const DISCLOSURE_DOCS: Record<string, ComponentDocSpec> = {
             Toggle Konten Tambahan
           </Button>
         </Collapsible.Trigger>
+
         <Collapsible.Content pt={3}>
           <Box p={3} rounded={"md"} bg={"bg.subtle"}>
             <P fontSize={"xs"}>
@@ -588,6 +599,7 @@ export const DISCLOSURE_DOCS: Record<string, ComponentDocSpec> = {
                 selectedId={selected}
                 onSelect={(node) => setSelected(node.id)}
               />
+
               <P
                 fontSize={"xs"}
                 color={"fg.muted"}

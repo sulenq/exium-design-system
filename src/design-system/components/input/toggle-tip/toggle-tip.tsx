@@ -43,6 +43,7 @@ export const ToggleTip = React.forwardRef<HTMLDivElement, ToggleTipProps>(
               <Popover.ArrowTip />
             </Popover.Arrow>
           )}
+
           {content}
         </Popover.Content>
       </Popover.Root>

@@ -32,6 +32,7 @@ export function AdvancedSettingsPage() {
               <P fontWeight={"medium"}>
                 {t["settings.advanced.offline_mode_title"]()}
               </P>
+
               <P fontSize={"sm"} color={"fg.subtle"}>
                 {t["settings.advanced.offline_mode_description"]()}
               </P>
@@ -50,6 +51,7 @@ export function AdvancedSettingsPage() {
               <P fontWeight={"medium"}>
                 {t["settings.advanced.clear_cache_title"]()}
               </P>
+
               <P fontSize={"sm"} color={"fg.subtle"}>
                 {t["settings.advanced.clear_cache_description"]()}
               </P>

@@ -171,11 +171,13 @@ export const DesignTokensFoundationPage = () => {
         <Heading size={"sm"} fontWeight={"bold"}>
           {"1. Full Object Structure chakraConfig"}
         </Heading>
+
         <P fontSize={"sm"} color={"fg.muted"}>
           {
             "Struktur hierarki lengkap seluruh key dan subkey konfigurasi sistem pada `src/design-system/chakra/chakra-system.ts`:"
           }
         </P>
+
         <CodeBlock
           code={`// Struktur lengkap defineConfig({ ... }) di chakra-system.ts
 export const chakraConfig = defineConfig({
@@ -315,6 +317,7 @@ export const chakraConfig = defineConfig({
         <Heading size={"sm"} fontWeight={"bold"}>
           {"2. Rincian Semua Key di theme"}
         </Heading>
+
         <P fontSize={"sm"} color={"fg.muted"}>
           {"Penjelasan teknis setiap key di dalam objek `theme`:"}
         </P>
@@ -338,9 +341,11 @@ export const chakraConfig = defineConfig({
                 <th style={{ padding: "10px 8px" }}>
                   {"Child / Subkey Terdaftar"}
                 </th>
+
                 <th style={{ padding: "10px 8px" }}>{"Penjelasan Teknis"}</th>
               </tr>
             </thead>
+
             <tbody>
               {THEME_KEYS_SPECS.map((item) => (
                 <tr
@@ -359,6 +364,7 @@ export const chakraConfig = defineConfig({
                   >
                     {item.key}
                   </td>
+
                   <td
                     style={{
                       padding: "10px 8px",
@@ -368,6 +374,7 @@ export const chakraConfig = defineConfig({
                   >
                     {item.childKeys}
                   </td>
+
                   <td
                     style={{
                       padding: "10px 8px",
@@ -388,6 +395,7 @@ export const chakraConfig = defineConfig({
         <Heading size={"sm"} fontWeight={"bold"}>
           {"3. Rincian Subkey di theme.tokens"}
         </Heading>
+
         <P fontSize={"sm"} color={"fg.muted"}>
           {
             "Subkey pada `tokens` memuat nilai konstan absolut primitif yang tidak berubah antar mode:"
@@ -414,6 +422,7 @@ export const chakraConfig = defineConfig({
                 <th style={{ padding: "10px 8px" }}>{"Penjelasan Teknis"}</th>
               </tr>
             </thead>
+
             <tbody>
               {TOKENS_SUBKEYS_SPECS.map((item) => (
                 <tr
@@ -432,6 +441,7 @@ export const chakraConfig = defineConfig({
                   >
                     {item.subkey}
                   </td>
+
                   <td
                     style={{
                       padding: "10px 8px",
@@ -441,6 +451,7 @@ export const chakraConfig = defineConfig({
                   >
                     {item.format}
                   </td>
+
                   <td
                     style={{
                       padding: "10px 8px",
@@ -461,6 +472,7 @@ export const chakraConfig = defineConfig({
         <Heading size={"sm"} fontWeight={"bold"}>
           {"4. Rincian Subkey di theme.semanticTokens"}
         </Heading>
+
         <P fontSize={"sm"} color={"fg.muted"}>
           {
             "Subkey pada `semanticTokens` memuat token kontekstual adaptif Light & Dark mode ({ base, _dark }):"
@@ -486,9 +498,11 @@ export const chakraConfig = defineConfig({
                 <th style={{ padding: "10px 8px" }}>
                   {"Slot / Token Terdaftar"}
                 </th>
+
                 <th style={{ padding: "10px 8px" }}>{"Penjelasan Teknis"}</th>
               </tr>
             </thead>
+
             <tbody>
               {SEMANTIC_SUBKEYS_SPECS.map((item) => (
                 <tr
@@ -507,6 +521,7 @@ export const chakraConfig = defineConfig({
                   >
                     {item.subkey}
                   </td>
+
                   <td
                     style={{
                       padding: "10px 8px",
@@ -516,6 +531,7 @@ export const chakraConfig = defineConfig({
                   >
                     {item.slots}
                   </td>
+
                   <td
                     style={{
                       padding: "10px 8px",
@@ -536,6 +552,7 @@ export const chakraConfig = defineConfig({
         <Heading size={"sm"} fontWeight={"bold"}>
           {"5. Perbedaan recipes & slotRecipes"}
         </Heading>
+
         <P fontSize={"sm"} color={"fg.muted"}>
           {
             "Komponen styling di Chakra UI v3 dibagi menjadi dua kategori arsitektur recipe:"
@@ -564,6 +581,7 @@ export const chakraConfig = defineConfig({
                 </th>
               </tr>
             </thead>
+
             <tbody>
               <tr
                 style={{
@@ -579,6 +597,7 @@ export const chakraConfig = defineConfig({
                 >
                   {"recipes"}
                 </td>
+
                 <td
                   style={{
                     padding: "10px 8px",
@@ -588,6 +607,7 @@ export const chakraConfig = defineConfig({
                 >
                   {"button, input"}
                 </td>
+
                 <td
                   style={{
                     padding: "10px 8px",
@@ -599,6 +619,7 @@ export const chakraConfig = defineConfig({
                   }
                 </td>
               </tr>
+
               <tr
                 style={{
                   borderBottom: "1px solid var(--chakra-colors-border-subtle)",
@@ -613,6 +634,7 @@ export const chakraConfig = defineConfig({
                 >
                   {"slotRecipes"}
                 </td>
+
                 <td
                   style={{
                     padding: "10px 8px",
@@ -622,6 +644,7 @@ export const chakraConfig = defineConfig({
                 >
                   {"select, checkbox, dialog, drawer, carousel"}
                 </td>
+
                 <td
                   style={{
                     padding: "10px 8px",
@@ -643,6 +666,7 @@ export const chakraConfig = defineConfig({
         <Heading size={"sm"} fontWeight={"bold"}>
           {"6. Cara Menambah & Mengedit Token"}
         </Heading>
+
         <P fontSize={"sm"} color={"fg.muted"}>
           {
             "Panduan sintaks penambahan raw token dan semantic token di chakra-system.ts:"
@@ -654,6 +678,7 @@ export const chakraConfig = defineConfig({
             <P fontWeight={"semibold"}>
               {"A. Menambahkan Raw Token (theme.tokens):"}
             </P>
+
             <CodeBlock
               code={`// Di src/design-system/chakra/chakra-system.ts -> tokens:
 tokens: {
@@ -672,6 +697,7 @@ tokens: {
             <P fontWeight={"semibold"}>
               {"B. Menambahkan Semantic Token (theme.semanticTokens):"}
             </P>
+
             <CodeBlock
               code={`// Di src/design-system/chakra/chakra-system.ts -> semanticTokens:
 semanticTokens: {

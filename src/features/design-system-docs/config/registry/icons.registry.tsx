@@ -156,6 +156,7 @@ export const ICONS_DOCS: Record<string, ComponentDocSpec> = {
               size={selectedSize}
               color={selectedColor}
             />
+
             <P fontSize={"xs"} color={"fg.muted"}>
               {"regular"}
             </P>
@@ -168,6 +169,7 @@ export const ICONS_DOCS: Record<string, ComponentDocSpec> = {
               size={selectedSize}
               color={selectedColor}
             />
+
             <P fontSize={"xs"} color={"fg.muted"}>
               {"fill"}
             </P>
@@ -180,6 +182,7 @@ export const ICONS_DOCS: Record<string, ComponentDocSpec> = {
               size={selectedSize}
               color={selectedColor}
             />
+
             <P fontSize={"xs"} color={"fg.muted"}>
               {"duotone"}
             </P>

@@ -160,6 +160,7 @@ export const PermissionSettingsPage = (props: PermissionSettingsPageProps) => {
                 {badgeLabel[cameraState]}
               </Badge>
             </HStack>
+
             <P fontSize={"sm"} color={"fg.subtle"}>
               {t["settings.permission.camera.description"]()}
             </P>
@@ -181,6 +182,7 @@ export const PermissionSettingsPage = (props: PermissionSettingsPageProps) => {
             <P fontWeight={"medium"}>
               {t["settings.permission.camera.test_title"]()}
             </P>
+
             <P fontSize={"sm"} color={"fg.subtle"}>
               {t["settings.permission.camera.test_description"]()}
             </P>
@@ -212,10 +214,12 @@ export const PermissionSettingsPage = (props: PermissionSettingsPageProps) => {
               <P fontWeight={"medium"}>
                 {t["settings.permission.mic.title"]()}
               </P>
+
               <Badge colorPalette={BADGE_COLOR[micState]} variant={"subtle"}>
                 {badgeLabel[micState]}
               </Badge>
             </HStack>
+
             <P fontSize={"sm"} color={"fg.subtle"}>
               {t["settings.permission.mic.description"]()}
             </P>
@@ -237,6 +241,7 @@ export const PermissionSettingsPage = (props: PermissionSettingsPageProps) => {
             <P fontWeight={"medium"}>
               {t["settings.permission.mic.test_title"]()}
             </P>
+
             <P fontSize={"sm"} color={"fg.subtle"}>
               {t["settings.permission.mic.test_description"]()}
             </P>
@@ -266,6 +271,7 @@ export const PermissionSettingsPage = (props: PermissionSettingsPageProps) => {
               <P fontWeight={"medium"}>
                 {t["settings.permission.location.title"]()}
               </P>
+
               <Badge
                 colorPalette={BADGE_COLOR[locationState]}
                 variant={"subtle"}
@@ -273,6 +279,7 @@ export const PermissionSettingsPage = (props: PermissionSettingsPageProps) => {
                 {badgeLabel[locationState]}
               </Badge>
             </HStack>
+
             <P fontSize={"sm"} color={"fg.subtle"}>
               {t["settings.permission.location.description"]()}
             </P>
@@ -294,6 +301,7 @@ export const PermissionSettingsPage = (props: PermissionSettingsPageProps) => {
             <P fontWeight={"medium"}>
               {t["settings.permission.location.test_title"]()}
             </P>
+
             <P fontSize={"sm"} color={"fg.subtle"}>
               {t["settings.permission.location.test_description"]()}
             </P>
@@ -402,6 +410,7 @@ const CameraTester = (props: {
           <Modal.Title>
             {t["settings.permission.camera.modal_title"]()}
           </Modal.Title>
+
           <Modal.CloseButton />
         </Modal.Header>
 
@@ -563,6 +572,7 @@ const MicTester = (props: {
           <Modal.Title>
             {t["settings.permission.mic.modal_title"]()}
           </Modal.Title>
+
           <Modal.CloseButton />
         </Modal.Header>
 
@@ -573,6 +583,7 @@ const MicTester = (props: {
                 <P fontSize={"sm"} color={"fg.muted"}>
                   {t["settings.permission.mic.level_label"]()}
                 </P>
+
                 <P fontSize={"sm"} fontWeight={"semibold"}>
                   {`${volumePct}%`}
                 </P>
@@ -721,6 +732,7 @@ const LocationTester = (props: {
           <Modal.Title>
             {t["settings.permission.location.modal_title"]()}
           </Modal.Title>
+
           <Modal.CloseButton />
         </Modal.Header>
 
@@ -748,6 +760,7 @@ const LocationTester = (props: {
                     <P fontSize={"xs"} color={"fg.subtle"}>
                       {t["settings.permission.location_address_label"]()}
                     </P>
+
                     <P fontSize={"sm"} fontWeight={"medium"}>
                       {address}
                     </P>
@@ -770,6 +783,7 @@ const LocationTester = (props: {
                       value: coords.lat.toFixed(6),
                     })}
                   </P>
+
                   <P fontSize={"sm"} fontWeight={"medium"}>
                     {t["settings.permission.location.longitude"]({
                       value: coords.lng.toFixed(6),

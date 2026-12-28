@@ -48,10 +48,12 @@ export const ZIndexFoundationPage = () => {
                 <Badge variant={"subtle"} minW={"80px"}>
                   {z.token}
                 </Badge>
+
                 <P fontSize={"xs"} fontFamily={"mono"} color={"fg.subtle"}>
                   {String(z.value)}
                 </P>
               </HStack>
+
               <P fontSize={"xs"} color={"fg.muted"}>
                 {z.usage}
               </P>

@@ -164,6 +164,7 @@ export const NumberInput = (props: NumberInputProps) => {
         {...inputProps}
         ref={mergeRefs(hiddenInputRef, inputProps?.ref)}
       />
+
       <Box pos={"relative"} w={"full"}>
         {startElement && (
           <Box
@@ -180,6 +181,7 @@ export const NumberInput = (props: NumberInputProps) => {
             {startElement}
           </Box>
         )}
+
         <ChakraNumberInput.Input
           ref={visibleInputRef}
           placeholder={

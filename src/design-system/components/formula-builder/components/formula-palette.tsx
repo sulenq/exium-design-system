@@ -122,6 +122,7 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
         >
           {"( )"}
         </Button>
+
         <Button
           size={"sm"}
           variant={"subtle"}
@@ -131,6 +132,7 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
         >
           {"123"}
         </Button>
+
         <Button
           size={"sm"}
           variant={"subtle"}
@@ -146,6 +148,7 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
             ? t["formula_builder.palette_table"]()
             : t["formula_builder.palette_text"]()}
         </Button>
+
         <Button
           size={"sm"}
           variant={"subtle"}
@@ -179,10 +182,16 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
         {activeTab === "variables" && (
           <VStack gap={3}>
             {isEmptyArray(groupedVariables) && (
-              <P color={"fg.subtle"} py={6} textAlign={"center"} fontSize={"sm"}>
+              <P
+                color={"fg.subtle"}
+                py={6}
+                textAlign={"center"}
+                fontSize={"sm"}
+              >
                 {t["formula_builder.empty_vars"]()}
               </P>
             )}
+
             {groupedVariables.map(([groupName, groupItems]) => (
               <VStack key={groupName} gap={1}>
                 <P
@@ -194,6 +203,7 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
                 >
                   {groupName}
                 </P>
+
                 {groupItems.map((variable) => (
                   <HStack
                     key={variable.key}
@@ -220,6 +230,7 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
                       >
                         {variable.label}
                       </P>
+
                       <P
                         fontSize={"sm"}
                         fontFamily={"mono"}
@@ -231,6 +242,7 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
                         {variable.key}
                       </P>
                     </VStack>
+
                     <Badge
                       variant={"subtle"}
                       colorPalette={VARIABLE_TYPE_COLOR_MAP[variable.type]}
@@ -268,10 +280,16 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
         {activeTab === "functions" && (
           <VStack gap={1}>
             {isEmptyArray(filteredFunctions) && (
-              <P color={"fg.subtle"} py={6} textAlign={"center"} fontSize={"sm"}>
+              <P
+                color={"fg.subtle"}
+                py={6}
+                textAlign={"center"}
+                fontSize={"sm"}
+              >
                 {t["formula_builder.empty_funcs"]()}
               </P>
             )}
+
             {filteredFunctions.map((fn) => (
               <Box
                 key={fn.name}
@@ -291,6 +309,7 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
                     <P fontFamily={"mono"} fontWeight={"semibold"}>
                       {fn.name}
                     </P>
+
                     <Badge
                       variant={"subtle"}
                       colorPalette={"orange"}
@@ -299,6 +318,7 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
                       {fn.category}
                     </Badge>
                   </HStack>
+
                   <P fontSize={"sm"} color={"fg.subtle"} lineClamp={2}>
                     {getLocalizedFunctionDescription(fn.name, fn.description)}
                   </P>

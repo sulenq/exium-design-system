@@ -164,6 +164,7 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                   {`${title} — Lt. ${floor.level} · ${floor.name}`}
                 </P>
               </HStack>
+
               <P fontSize={"xs"} color={"#475569"}>
                 {`${floor.width}m × ${floor.depth}m · ${floorObjs.length} object`}
               </P>
@@ -227,6 +228,7 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                                 strokeWidth={0.06}
                                 strokeDasharray={"0.14 0.1"}
                               />
+
                               <line
                                 x1={0.15}
                                 y1={0}
@@ -236,6 +238,7 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                                 strokeWidth={0.06}
                                 strokeDasharray={"0.14 0.1"}
                               />
+
                               <polygon
                                 points={`${len - 0.12},0 ${len - 0.4},-0.2 ${len - 0.4},0.2`}
                                 fill={"#64748B"}
@@ -286,6 +289,7 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                                 stroke={"#475569"}
                                 strokeWidth={0.08}
                               />
+
                               <line
                                 x1={len * 0.08}
                                 y1={0}
@@ -294,6 +298,7 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                                 stroke={"#475569"}
                                 strokeWidth={0.06}
                               />
+
                               <polyline
                                 points={`${len * 0.92 - 0.24},-0.18 ${len * 0.92},0 ${len * 0.92 - 0.24},0.18`}
                                 fill={"none"}
@@ -340,6 +345,7 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                             strokeWidth={0.08}
                           />
                         )}
+
                         {blk.kind === "block-prism" && (
                           <polygon
                             points={`0,${-hd} ${hw},${hd} ${-hw},${hd}`}
@@ -348,6 +354,7 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                             strokeWidth={0.08}
                           />
                         )}
+
                         {(blk.kind === "block-cube" ||
                           blk.kind === "block-ramp") && (
                           <rect
@@ -384,6 +391,7 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                         }
                         strokeLinecap={"round"}
                       />
+
                       {(seg.openings ?? []).map((op) => {
                         const opW =
                           op.width ??
@@ -441,6 +449,7 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                             strokeWidth={0.1}
                           />
                         )}
+
                         {shape === "triangle" && (
                           <polygon
                             points={`0,${-r * 1.1} ${r * 1.05},${r * 0.9} ${-r * 1.05},${r * 0.9}`}
@@ -449,6 +458,7 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                             strokeWidth={0.1}
                           />
                         )}
+
                         {shape === "diamond" && (
                           <polygon
                             points={`0,${-r * 1.15} ${r * 1.15},0 0,${r * 1.15} ${-r * 1.15},0`}
@@ -457,6 +467,7 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                             strokeWidth={0.1}
                           />
                         )}
+
                         {shape === "hexagon" && (
                           <polygon
                             points={`0,${-r} ${(r * 0.87).toFixed(2)},${(-r * 0.5).toFixed(2)} ${(r * 0.87).toFixed(2)},${(r * 0.5).toFixed(2)} 0,${r} ${(-r * 0.87).toFixed(2)},${(r * 0.5).toFixed(2)} ${(-r * 0.87).toFixed(2)},${(-r * 0.5).toFixed(2)}`}
@@ -465,6 +476,7 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                             strokeWidth={0.1}
                           />
                         )}
+
                         {shape === "circle" && (
                           <circle
                             r={r}
@@ -501,10 +513,12 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                       points={"20,11 16.5,20 23.5,20"}
                       fill={"#EF4444"}
                     />
+
                     <polygon
                       points={"20,31 16.5,20 23.5,20"}
                       fill={"#94A3B8"}
                     />
+
                     <text
                       x={20}
                       y={9}
@@ -593,6 +607,7 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                           color={resolveObjectLegendColor(tpl.type, tpl.color)}
                           size={9}
                         />
+
                         <P
                           fontSize={"2xs"}
                           color={"#0F172A"}
@@ -645,6 +660,7 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                               strokeLinecap={"round"}
                               strokeLinejoin={"round"}
                             />
+
                             <polyline
                               points={points}
                               fill={"none"}
@@ -653,18 +669,21 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                               strokeLinecap={"round"}
                               strokeLinejoin={"round"}
                             />
+
                             <circle
                               cx={dotX}
                               cy={dotY}
                               r={1.35}
                               fill={"#FFFFFF"}
                             />
+
                             <circle
                               cx={dotX}
                               cy={dotY}
                               r={0.85}
                               fill={"#0F172A"}
                             />
+
                             <circle
                               cx={RIGHT_COL_X_MM}
                               cy={rowY}

@@ -236,6 +236,7 @@ export const MEDIA_DOCS: Record<string, ComponentDocSpec> = {
                   setScans((current) => [result, ...current].slice(0, 5))
                 }
               />
+
               {scans.map((scan) => (
                 <P
                   key={scan.scannedAt}

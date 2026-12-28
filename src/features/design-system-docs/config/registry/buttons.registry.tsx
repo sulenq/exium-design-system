@@ -458,6 +458,7 @@ export const BUTTONS_DOCS: Record<string, ComponentDocSpec> = {
   >
     {"Judul Header"}
   </Heading>
+
   <HeaderCloseButton aria-label={"Tutup"} />
 </HeaderContainer>`,
     renderPlayground: () => (
@@ -478,6 +479,7 @@ export const BUTTONS_DOCS: Record<string, ComponentDocSpec> = {
           >
             {"Judul Header"}
           </Heading>
+
           <HeaderCloseButton aria-label={"Tutup"} />
         </HeaderContainer>
       </Box>

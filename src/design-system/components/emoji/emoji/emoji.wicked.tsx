@@ -43,6 +43,7 @@ export const EmojiWicked = (props: EmojiProps) => {
             fill={solid}
             d={"M3.62 11.33l5.15 1.06c-1.86,2.57 -4.25,2.09 -5.15,-1.06z"}
           />
+
           <path
             fill={solid}
             d={"M15.28 11.33l-5.15 1.06c1.86,2.57 4.25,2.09 5.15,-1.06z"}

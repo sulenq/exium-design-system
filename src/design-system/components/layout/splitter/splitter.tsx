@@ -764,6 +764,7 @@ const SplitterResizeTrigger = forwardRef<
                 : "border.emphasized",
           }}
         />
+
         {children ?? (
           <SplitterResizeTriggerIndicator
             data-part={"indicator"}

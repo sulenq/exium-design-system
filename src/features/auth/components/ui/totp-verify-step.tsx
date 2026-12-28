@@ -107,6 +107,7 @@ export const TotpVerifyStep = (props: TotpVerifyStepProps) => {
             <P as={"span"} fontWeight={"semibold"} color={"fg.default"}>
               {"Google Authenticator"}
             </P>
+
             {"."}
           </P>
         </VStack>

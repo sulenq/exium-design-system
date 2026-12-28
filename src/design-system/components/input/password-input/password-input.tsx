@@ -238,6 +238,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
               left={labelLeft}
               right={`${padConfig.endPaddingPx}px`}
             />
+
             {inputGroupElement}
           </Box>
         ) : (

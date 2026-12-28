@@ -154,6 +154,7 @@ export const MAP_DOCS: Record<string, ComponentDocSpec> = {
                 >
                   {isDrawing ? "Batal Draw" : "Mulai Draw Polygon"}
                 </Button>
+
                 <Button size={"sm"} onClick={() => cancel()}>
                   {"Reset Polygon"}
                 </Button>
@@ -282,6 +283,7 @@ export const MAP_DOCS: Record<string, ComponentDocSpec> = {
                   <MapSlot top={"60px"} right={4}>
                     <MapFeatureInfoPanel />
                   </MapSlot>
+
                   <MapSlot top={4} left={4}>
                     <HStack gap={2}>
                       <Button
@@ -304,6 +306,7 @@ export const MAP_DOCS: Record<string, ComponentDocSpec> = {
                       >
                         {"Simulasikan klik fitur"}
                       </Button>
+
                       <Button
                         size={"sm"}
                         variant={"glass"}

@@ -35,12 +35,15 @@ export const RadiusFoundationPage = () => {
                 rounded={r.component}
                 mb={1}
               />
+
               <Heading size={"xs"} fontWeight={"bold"}>
                 {r.label}
               </Heading>
+
               <P fontSize={"2xs"} color={"fg.muted"}>
                 {"Component: "}{r.component}
               </P>
+
               <P fontSize={"2xs"} color={"fg.muted"}>
                 {"Container: "}{r.container}
               </P>

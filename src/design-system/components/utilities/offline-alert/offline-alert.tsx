@@ -183,6 +183,7 @@ export const OfflineAlert = (props: OfflineAlertProps) => {
             <Heading size={"md"} fontWeight={"semibold"} color={"fg.default"}>
               {t["offline_alert.title"]()}
             </Heading>
+
             <P fontSize={"sm"} color={"fg.muted"} maxW={"300px"}>
               {t["offline_alert.description"]()}
             </P>

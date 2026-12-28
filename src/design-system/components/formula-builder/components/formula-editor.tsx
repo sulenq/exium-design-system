@@ -243,6 +243,7 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
               {placeholder}
             </chakra.span>
           )}
+
           {value &&
             segments.map((seg) => (
               <chakra.span
@@ -364,6 +365,7 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
                     <P fontFamily={"mono"} fontWeight={"medium"} lineClamp={1}>
                       {suggestion.label}
                     </P>
+
                     {suggestion.description && (
                       <P fontSize={"sm"} color={"fg.subtle"} lineClamp={1}>
                         {suggestion.description}
@@ -401,6 +403,7 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
             <chakra.span fontWeight={"semibold"} color={"orange.fg"}>
               {`${parsedHint.name}(`}
             </chakra.span>
+
             {parsedHint.params.map((param, idx) => {
               const isCurrent =
                 idx === activeFunctionHint.activeArgIndex ||
@@ -440,6 +443,7 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
               <P fontSize={"xs"} fontFamily={"mono"} color={"fg.muted"}>
                 {variable.key}
               </P>
+
               <P fontSize={"xs"} color={"fg.subtle"}>
                 {`= ${variable.label}`}
               </P>

@@ -67,6 +67,7 @@ export const UtilDocs = ({ navKey }: { navKey: DsNavKey }) => {
           <Heading size={"sm"} fontWeight={"bold"}>
             {"Usage Example"}
           </Heading>
+
           <CodeBlock code={spec.usage} language={"tsx"} />
         </VStack>
       </Box>
@@ -81,6 +82,7 @@ export const UtilDocs = ({ navKey }: { navKey: DsNavKey }) => {
           <Heading size={"sm"} fontWeight={"bold"}>
             {"Architectural Note"}
           </Heading>
+
           <P fontSize={"sm"} color={"fg.muted"}>
             {spec.note}
           </P>

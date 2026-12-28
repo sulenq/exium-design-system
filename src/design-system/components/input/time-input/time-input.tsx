@@ -177,6 +177,7 @@ export const TimeInput = forwardRef<HTMLInputElement, TimeInputProps>(
             name={name}
             value={resolvedValue ?? ""}
           />
+
           <TimePickerTrigger
             modalKey={modalKey}
             title={resolvedTitle}

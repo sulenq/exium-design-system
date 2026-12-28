@@ -59,20 +59,24 @@ export const DarkModeFoundationPage = () => {
         <Heading size={"sm"} fontWeight={"bold"}>
           {"1. Arsitektur Color Mode"}
         </Heading>
+
         <P fontSize={"sm"} color={"fg.muted"}>
           {
             "Color mode di Exium Design System ditenagai oleh next-themes via ColorModeProvider yang menginjeksi atribut class dark pada elemen html root. Token semantik Chakra UI v3 otomatis beralih menggunakan pseudo-selector _dark."
           }
         </P>
+
         <VStack gap={0.5} align={"start"}>
           <P fontSize={"xs"} fontFamily={"mono"} color={"fg.subtle"}>
             {
               "Provider: src/design-system/chakra/providers/color-mode-provider.tsx"
             }
           </P>
+
           <P fontSize={"xs"} fontFamily={"mono"} color={"fg.subtle"}>
             {"Hooks: src/design-system/hooks/use-color-mode.ts"}
           </P>
+
           <P fontSize={"xs"} fontFamily={"mono"} color={"fg.subtle"}>
             {
               "Trigger: src/design-system/components/button/color-mode/color-mode.tsx"
@@ -86,6 +90,7 @@ export const DarkModeFoundationPage = () => {
         <Heading size={"sm"} fontWeight={"bold"}>
           {"2. Hooks Specs"}
         </Heading>
+
         <P fontSize={"sm"} color={"fg.muted"}>
           {"Spesifikasi teknis hook pengontrol tema tampilan:"}
         </P>
@@ -111,6 +116,7 @@ export const DarkModeFoundationPage = () => {
                 <th style={{ padding: "10px 8px" }}>{"Description"}</th>
               </tr>
             </thead>
+
             <tbody>
               {HOOK_SPECS.map((spec) => (
                 <tr
@@ -129,6 +135,7 @@ export const DarkModeFoundationPage = () => {
                   >
                     {spec.name}
                   </td>
+
                   <td
                     style={{
                       padding: "10px 8px",
@@ -138,11 +145,13 @@ export const DarkModeFoundationPage = () => {
                   >
                     {spec.returnType}
                   </td>
+
                   <td style={{ padding: "10px 8px" }}>
                     <Badge variant={"subtle"} size={"sm"}>
                       {spec.activeValue}
                     </Badge>
                   </td>
+
                   <td
                     style={{
                       padding: "10px 8px",
@@ -156,6 +165,7 @@ export const DarkModeFoundationPage = () => {
             </tbody>
           </table>
         </Box>
+
         <CodeBlock
           code={`import { useColorMode, useColorModeValue } from "@/design-system/hooks/use-color-mode";
 
@@ -170,6 +180,7 @@ const chartLineColor = useColorModeValue("#1471EB", "#26D968");`}
         <Heading size={"sm"} fontWeight={"bold"}>
           {"3. Live Trigger Playground"}
         </Heading>
+
         <P fontSize={"sm"} color={"fg.muted"}>
           {"Uji langsung perubahan mode tampilan menggunakan tombol trigger:"}
         </P>
@@ -186,6 +197,7 @@ const chartLineColor = useColorModeValue("#1471EB", "#26D968");`}
             <P fontSize={"sm"} fontWeight={"medium"}>
               {sampleText}
             </P>
+
             <HStack gap={2} align={"center"}>
               <Box
                 w={"10px"}
@@ -194,6 +206,7 @@ const chartLineColor = useColorModeValue("#1471EB", "#26D968");`}
                 bg={sampleColor}
                 flexShrink={0}
               />
+
               <P fontSize={"xs"} color={"fg.muted"}>
                 {"useColorModeValue: " + sampleColor}
               </P>

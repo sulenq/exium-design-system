@@ -422,6 +422,7 @@ const FileInputInner = (props: FileinputInnerProps) => {
                         •{" "}
                       </>
                     )}
+
                     {`Maks. ${maxFiles} file `}
                     {maxFileSize && <>({formatByte(maxFileSize)})</>}
                   </P>

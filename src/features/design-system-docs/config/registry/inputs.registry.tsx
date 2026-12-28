@@ -51,6 +51,7 @@ const CurrencySelectDemo = (demoProps: { clearable: boolean }) => {
           clearable={demoProps.clearable}
         />
       </Field>
+
       <P fontSize={"xs"} color={"fg.muted"}>
         {`Dipilih: ${value || "-"}`}
       </P>
@@ -125,30 +126,39 @@ export const INPUTS_DOCS: Record<string, ComponentDocSpec> = {
             <Field label={"Nama lengkap"}>
               <Input />
             </Field>
+
             <Field label={"Kata sandi"}>
               <PasswordInput />
             </Field>
+
             <Field label={"Nominal"}>
               <NumberInput />
             </Field>
+
             <Field label={"Berat"}>
               <UnitInput quantity={"mass"} />
             </Field>
+
             <Field label={"Nomor telepon"}>
               <PhoneInput modalKey={"fieldset-phone-input"} />
             </Field>
+
             <Field label={"Tanggal"}>
               <DateInput modalKey={"fieldset-date-input"} />
             </Field>
+
             <Field label={"Waktu"}>
               <TimeInput modalKey={"fieldset-time-input"} />
             </Field>
+
             <Field label={"PIN"}>
               <PinInput />
             </Field>
+
             <Field label={"Versi"}>
               <VersionInput />
             </Field>
+
             <Field label={"Daftar item"} variant={"default"}>
               {(() => {
                 const StringArrayInputDemo = (props: { maxItems?: number }) => {
@@ -168,6 +178,7 @@ export const INPUTS_DOCS: Record<string, ComponentDocSpec> = {
                         onChange={setValue}
                         maxItems={maxItems}
                       />
+
                       <P fontSize={"xs"} color={"fg.muted"}>
                         {`Nilai: ${JSON.stringify(value)}`}
                       </P>
@@ -177,6 +188,7 @@ export const INPUTS_DOCS: Record<string, ComponentDocSpec> = {
                 return <StringArrayInputDemo />;
               })()}
             </Field>
+
             <Field label={"Select"}>
               <SelectInput
                 modalKey={"docs-field-select"}
@@ -187,6 +199,7 @@ export const INPUTS_DOCS: Record<string, ComponentDocSpec> = {
                 ]}
               />
             </Field>
+
             <Field label={"Focus Select"}>
               <FocusSelectInput
                 options={[
@@ -196,15 +209,19 @@ export const INPUTS_DOCS: Record<string, ComponentDocSpec> = {
                 ]}
               />
             </Field>
+
             <Field label={"Catatan"}>
               <Textarea />
             </Field>
+
             <Field label={"Lampiran dokumen"} variant={"default"}>
               <FileInput />
             </Field>
+
             <Field label={"Persetujuan"} variant={"default"}>
               <Checkbox>{"Saya setuju dengan ketentuan"}</Checkbox>
             </Field>
+
             <Field label={"Pilihan radio"} variant={"default"}>
               <RadioInput
                 options={[
@@ -213,6 +230,7 @@ export const INPUTS_DOCS: Record<string, ComponentDocSpec> = {
                 ]}
               />
             </Field>
+
             <Field label={"Kartu pilihan"} variant={"default"}>
               <RadioCardInput.Root defaultValue={"a"} w={"full"}>
                 <HStack gap={2} w={"full"}>
@@ -221,20 +239,24 @@ export const INPUTS_DOCS: Record<string, ComponentDocSpec> = {
                       <RadioCardInput.ItemText>
                         {"Opsi A"}
                       </RadioCardInput.ItemText>
+
                       <RadioCardInput.ItemIndicator />
                     </RadioCardInput.ItemControl>
                   </RadioCardInput.Item>
+
                   <RadioCardInput.Item value={"b"} flex={1}>
                     <RadioCardInput.ItemControl>
                       <RadioCardInput.ItemText>
                         {"Opsi B"}
                       </RadioCardInput.ItemText>
+
                       <RadioCardInput.ItemIndicator />
                     </RadioCardInput.ItemControl>
                   </RadioCardInput.Item>
                 </HStack>
               </RadioCardInput.Root>
             </Field>
+
             <Field label={"Segmen"} variant={"default"}>
               <SegmentGroupInput
                 options={[
@@ -243,9 +265,11 @@ export const INPUTS_DOCS: Record<string, ComponentDocSpec> = {
                 ]}
               />
             </Field>
+
             <Field label={"Slider"} variant={"default"}>
               <Slider defaultValue={[50]} />
             </Field>
+
             <Field label={"Notifikasi"} variant={"default"}>
               <Switch>{"Aktifkan notifikasi"}</Switch>
             </Field>
@@ -391,6 +415,7 @@ export const INPUTS_DOCS: Record<string, ComponentDocSpec> = {
                 withPrefix={withPrefix}
                 disabled={disabled}
               />
+
               <P fontSize={"xs"} color={"fg.muted"}>
                 {`Nilai: ${value}`}
               </P>
@@ -485,6 +510,7 @@ export const INPUTS_DOCS: Record<string, ComponentDocSpec> = {
                   {"Cari navigasi & komponen"}
                 </Button>
               </FocusSearchTrigger>
+
               <P fontSize={"xs"} color={"fg.muted"}>
                 {`Dipilih: ${selected ?? "-"}`}
               </P>
@@ -1292,23 +1318,28 @@ export const INPUTS_DOCS: Record<string, ComponentDocSpec> = {
                 <P fontWeight={"semibold"} fontSize={"sm"}>
                   {"Standard"}
                 </P>
+
                 <P fontSize={"xs"} color={"fg.muted"}>
                   {"Fitur esensial"}
                 </P>
               </RadioCardInput.ItemText>
+
               <RadioCardInput.ItemIndicator />
             </RadioCardInput.ItemControl>
           </RadioCardInput.Item>
+
           <RadioCardInput.Item value={"pro"} flex={1}>
             <RadioCardInput.ItemControl p={4} justifyContent={"space-between"}>
               <RadioCardInput.ItemText>
                 <P fontWeight={"semibold"} fontSize={"sm"}>
                   {"Enterprise"}
                 </P>
+
                 <P fontSize={"xs"} color={"fg.muted"}>
                   {"Akses menyeluruh"}
                 </P>
               </RadioCardInput.ItemText>
+
               <RadioCardInput.ItemIndicator />
             </RadioCardInput.ItemControl>
           </RadioCardInput.Item>

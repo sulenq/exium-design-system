@@ -27,9 +27,11 @@ export const MotionFoundationPage = () => {
             <Heading size={"sm"} fontWeight={"bold"}>
               {"Dialog & Overlay Scale"}
             </Heading>
+
             <P fontSize={"sm"} color={"fg.muted"}>
               {"Keyframes scale-up and scale-up-from-click-origin animate modals directly from trigger click coordinates."}
             </P>
+
             <Box mt={2}>
               <Badge variant={"subtle"}>{"scale-up / scale-up-overshoot"}</Badge>
             </Box>
@@ -46,9 +48,11 @@ export const MotionFoundationPage = () => {
             <Heading size={"sm"} fontWeight={"bold"}>
               {"Alert Attention"}
             </Heading>
+
             <P fontSize={"sm"} color={"fg.muted"}>
               {"Controlled via useAlertAnimation to shake or highlight on unhandled user form validation errors."}
             </P>
+
             <Box mt={2}>
               <Badge variant={"subtle"}>{"shrink-x / ping"}</Badge>
             </Box>

@@ -26,6 +26,7 @@ export const AccessibilityFoundationPage = () => {
             <Heading size={"sm"} fontWeight={"bold"}>
               {"Contrast Ratio"}
             </Heading>
+
             <P fontSize={"sm"} color={"fg.muted"}>
               {"Minimum 4.5:1 for normal text and 3:1 for large headers and actionable icons."}
             </P>
@@ -42,6 +43,7 @@ export const AccessibilityFoundationPage = () => {
             <Heading size={"sm"} fontWeight={"bold"}>
               {"Keyboard Focus"}
             </Heading>
+
             <P fontSize={"sm"} color={"fg.muted"}>
               {"Never suppress outline focus ring. Clear tab index order is preserved."}
             </P>
@@ -58,6 +60,7 @@ export const AccessibilityFoundationPage = () => {
             <Heading size={"sm"} fontWeight={"bold"}>
               {"ARIA Labels"}
             </Heading>
+
             <P fontSize={"sm"} color={"fg.muted"}>
               {"All icon-only buttons require an explicit aria-label prop."}
             </P>

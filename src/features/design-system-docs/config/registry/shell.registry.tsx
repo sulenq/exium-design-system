@@ -155,6 +155,7 @@ export const SHELL_DOCS: Record<string, ComponentDocSpec> = {
         <Button>{"Open"}</Button>
       </ContextPanel.Trigger>
     </Box>
+
     <ContextPanel.Content aria-label={"Context panel"} />
   </ContextPanel.Root>
 </HStack>`,

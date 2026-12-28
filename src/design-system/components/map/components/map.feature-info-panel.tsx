@@ -272,6 +272,7 @@ export const MapFeatureInfoPanel = () => {
                             </P>
                           </VStack>
                         )}
+
                         {!isSmallViewport && (
                           <HStack
                             w={"full"}

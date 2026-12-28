@@ -181,10 +181,7 @@ export const FormulaLookupTableEditor = (
   >({});
 
   // Handlers
-  const updateTable = (
-    tableId: string,
-    patch: Partial<FormulaLookupTable>,
-  ) => {
+  const updateTable = (tableId: string, patch: Partial<FormulaLookupTable>) => {
     if (!onChange) return;
     onChange(
       tables.map((tbl: FormulaLookupTable) =>
@@ -352,6 +349,7 @@ export const FormulaLookupTableEditor = (
             value={newTableId}
             onChange={(e) => setNewTableId(e.target.value)}
           />
+
           <Input
             flex={1}
             minW={"180px"}
@@ -360,6 +358,7 @@ export const FormulaLookupTableEditor = (
             value={newTableLabel}
             onChange={(e) => setNewTableLabel(e.target.value)}
           />
+
           <Button
             variant={"subtle"}
             disabled={!newTableId.trim()}
@@ -398,6 +397,7 @@ export const FormulaLookupTableEditor = (
                     {table.id}
                   </Badge>
                 </HStack>
+
                 {table.description && (
                   <P fontSize={"sm"} color={"fg.subtle"}>
                     {table.description}
@@ -413,6 +413,7 @@ export const FormulaLookupTableEditor = (
                     })}
                   </Badge>
                 )}
+
                 {!readOnly && onChange && (
                   <IconButton
                     aria-label={`Delete table ${table.id}`}
@@ -436,9 +437,11 @@ export const FormulaLookupTableEditor = (
                   <P fontSize={"sm"} fontWeight={"medium"} color={"fg.muted"}>
                     {t["formula_builder.min_label"]()}
                   </P>
+
                   <P fontSize={"sm"} fontWeight={"medium"} color={"fg.muted"}>
                     {t["formula_builder.max_label"]()}
                   </P>
+
                   {columns.map((col) => (
                     <HStack
                       key={col.key}
@@ -454,6 +457,7 @@ export const FormulaLookupTableEditor = (
                       >
                         {col.label}
                       </P>
+
                       {onChange &&
                         col.key !== "__default__" &&
                         columns.length > 1 && (
@@ -469,6 +473,7 @@ export const FormulaLookupTableEditor = (
                         )}
                     </HStack>
                   ))}
+
                   <P fontSize={"sm"} color={"transparent"}>
                     {"x"}
                   </P>
@@ -496,6 +501,7 @@ export const FormulaLookupTableEditor = (
                           })
                         }
                       />
+
                       <NumberInput
                         w={"full"}
                         floatingLabel={false}
@@ -509,6 +515,7 @@ export const FormulaLookupTableEditor = (
                           })
                         }
                       />
+
                       {columns.map((col) => {
                         const cellVal =
                           col.key === "__default__"
@@ -578,6 +585,7 @@ export const FormulaLookupTableEditor = (
                           }))
                         }
                       />
+
                       <Input
                         w={"180px"}
                         floatingLabel={false}
@@ -592,6 +600,7 @@ export const FormulaLookupTableEditor = (
                           }))
                         }
                       />
+
                       <Button
                         variant={"subtle"}
                         colorPalette={"neutral"}
