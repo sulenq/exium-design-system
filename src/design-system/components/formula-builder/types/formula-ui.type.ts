@@ -1,12 +1,10 @@
 // src/design-system/components/formula-builder/types/formula-ui.type.ts
 
 import type {
-  FormulaBlock,
   FormulaDiagnostic,
   FormulaEvalResult,
+  FormulaFunctionHint,
   FormulaLookupTable,
-  FormulaPointer,
-  FormulaSlotStep,
   FormulaValue,
   FormulaVariable,
 } from "@/design-system/components/formula-builder/types/formula.type";
@@ -38,6 +36,8 @@ export type FormulaEditorProps = {
   onChange: (nextValue: string) => void;
   diagnostics: FormulaDiagnostic[];
   suggestions: FormulaSuggestion[];
+  activeFunctionHint: FormulaFunctionHint | null;
+  referencedVariables: FormulaVariable[];
   placeholder?: string;
   readOnly?: boolean;
   minH?: string | number;
@@ -51,7 +51,6 @@ export type FormulaPaletteTab = "variables" | "functions" | "operators";
 export type FormulaPaletteProps = {
   variables: FormulaVariable[];
   lookupTables?: FormulaLookupTable[];
-  onInsertBlock?: (block: FormulaBlock) => void;
   onInsert: (snippet: string, cursorOffset?: number) => void;
 };
 
@@ -71,8 +70,6 @@ export type FormulaLookupTableEditorProps = {
   readOnly?: boolean;
 };
 
-export type FormulaBuilderMode = "visual" | "text";
-
 export type FormulaPreset = {
   id: string;
   label: string;
@@ -80,37 +77,9 @@ export type FormulaPreset = {
   description?: string;
 };
 
-export type FormulaVisualBuilderProps = {
-  blocks: FormulaBlock[];
-  pointer: FormulaPointer;
-  variables: FormulaVariable[];
-  lookupTables: FormulaLookupTable[];
-  readOnly?: boolean;
-  onPointerChange: (pointer: FormulaPointer) => void;
-  onBlocksChange: (nextBlocks: FormulaBlock[], nextPointer?: FormulaPointer) => void;
-};
-
-export type FormulaBlockListViewProps = {
-  blocks: FormulaBlock[];
-  containerPath: FormulaSlotStep[];
-  pointer: FormulaPointer;
-  variables: FormulaVariable[];
-  lookupTables: FormulaLookupTable[];
-  readOnly: boolean;
-  emptyLabel?: string;
-  onPointerChange: (pointer: FormulaPointer) => void;
-  onRemoveBlock: (containerPath: FormulaSlotStep[], index: number) => void;
-  onUpdateBlock: (
-    containerPath: FormulaSlotStep[],
-    index: number,
-    updater: (block: FormulaBlock) => FormulaBlock,
-  ) => void;
-};
-
 export type FormulaBuilderProps = Omit<StackProps, "onChange"> & {
   value?: string;
   defaultValue?: string;
-  defaultMode?: FormulaBuilderMode;
   onChange?: (nextValue: string) => void;
   variables?: FormulaVariable[];
   lookupTables?: FormulaLookupTable[];
@@ -123,4 +92,3 @@ export type FormulaBuilderProps = Omit<StackProps, "onChange"> & {
   readOnly?: boolean;
   formatNumber?: (value: number) => string;
 };
-

@@ -7,21 +7,8 @@ import { FormulaEditor } from "@/design-system/components/formula-builder/compon
 import { FormulaLookupTableEditor } from "@/design-system/components/formula-builder/components/formula-lookup-table";
 import { FormulaPalette } from "@/design-system/components/formula-builder/components/formula-palette";
 import { FormulaPreview } from "@/design-system/components/formula-builder/components/formula-preview";
-import { FormulaVisualBuilder } from "@/design-system/components/formula-builder/components/formula-visual-builder";
 import { useFormulaEditor } from "@/design-system/components/formula-builder/hooks/use-formula-editor";
-import type {
-  FormulaBlock,
-  FormulaPointer,
-} from "@/design-system/components/formula-builder/types/formula.type";
-import type {
-  FormulaBuilderMode,
-  FormulaBuilderProps,
-} from "@/design-system/components/formula-builder/types/formula-ui.type";
-import {
-  blocksToFormula,
-  formulaToBlocks,
-  insertBlockAtPointer,
-} from "@/design-system/components/formula-builder/utils/formula.blocks";
+import type { FormulaBuilderProps } from "@/design-system/components/formula-builder/types/formula-ui.type";
 import { formatFormulaExpression } from "@/design-system/components/formula-builder/utils/formula.runner";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
@@ -49,7 +36,6 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
   const {
     value,
     defaultValue = "",
-    defaultMode = "text",
     onChange,
     variables = [],
     lookupTables = [],
@@ -80,47 +66,12 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
 
   // States
   const [view, setView] = useState<"editor" | "tables">("editor");
-  const [mode, setMode] = useState<FormulaBuilderMode>(defaultMode);
-  const [blocks, setBlocks] = useState<FormulaBlock[]>(() =>
-    formulaToBlocks(editor.value),
-  );
-  const [lastSyncedValue, setLastSyncedValue] = useState<string>(editor.value);
-  const [pointer, setPointer] = useState<FormulaPointer>(() => ({
-    containerPath: [],
-    index: formulaToBlocks(editor.value).length,
-  }));
-
-  // Re-hydrate visual blocks when expression changes externally (Text mode, Undo/Redo, Presets)
-  if (editor.value !== lastSyncedValue) {
-    const parsedBlocks = formulaToBlocks(editor.value);
-    setLastSyncedValue(editor.value);
-    setBlocks(parsedBlocks);
-    setPointer({ containerPath: [], index: parsedBlocks.length });
-  }
 
   // Derived Values
   const hasTables = !isEmptyArray(lookupTables) || Boolean(onLookupTablesChange);
   const hasPresets = !isEmptyArray(presets);
 
   // Handlers
-  const commitBlocks = (
-    nextBlocks: FormulaBlock[],
-    nextPointer?: FormulaPointer,
-  ) => {
-    const serialized = blocksToFormula(nextBlocks);
-    setBlocks(nextBlocks);
-    setLastSyncedValue(serialized);
-    if (nextPointer) {
-      setPointer(nextPointer);
-    }
-    editor.setValue(serialized);
-  };
-
-  const handleInsertBlock = (block: FormulaBlock) => {
-    const result = insertBlockAtPointer(blocks, pointer, block);
-    commitBlocks(result.blocks, result.pointer);
-  };
-
   const handleHistoryKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (readOnly) return;
     const isMod = e.ctrlKey || e.metaKey;
@@ -154,7 +105,7 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
 
   const handleClear = () => {
     if (!editor.value) return;
-    commitBlocks([], { containerPath: [], index: 0 });
+    editor.setValue("");
   };
 
   return (
@@ -164,7 +115,7 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
       onKeyDown={handleHistoryKeyDown}
       {...restProps}
     >
-      {/* Floorplan-style floating toolbar pills */}
+      {/* Top toolbar */}
       <HStack justify={"space-between"} align={"center"} gap={2} flexWrap={"wrap"}>
         <HStack gap={2} align={"center"} flexWrap={"wrap"}>
           <HStack
@@ -250,20 +201,6 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
             )}
           </HStack>
 
-          {view === "editor" && (
-            <SegmentGroupInput
-              size={"sm"}
-              value={mode}
-              onValueChange={(e) => {
-                if (e.value) setMode(e.value as FormulaBuilderMode);
-              }}
-              options={[
-                { value: "text", label: "Text" },
-                { value: "visual", label: "Visual" },
-              ]}
-            />
-          )}
-
           {!readOnly && hasPresets && view === "editor" && (
             <SelectInput
               modalKey={"formula-builder-preset-select"}
@@ -315,7 +252,7 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
           h={{ base: "auto", lg: "560px" }}
           minH={"440px"}
         >
-          {/* Left Palette (240px, matching Floorplan 230px rail) */}
+          {/* Left Palette */}
           <Box
             w={{ base: "full", lg: "240px" }}
             h={{ base: "280px", lg: "full" }}
@@ -325,7 +262,6 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
             <FormulaPalette
               variables={variables}
               lookupTables={lookupTables}
-              onInsertBlock={mode === "visual" ? handleInsertBlock : undefined}
               onInsert={editor.insertText}
             />
           </Box>
@@ -333,31 +269,19 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
           {/* Right Workspace */}
           <VStack flex={1} minW={0} minH={0} h={"full"} gap={2}>
             <Box flexShrink={0}>
-              {mode === "visual" && (
-                <FormulaVisualBuilder
-                  blocks={blocks}
-                  pointer={pointer}
-                  variables={variables}
-                  lookupTables={lookupTables}
-                  readOnly={readOnly}
-                  onPointerChange={setPointer}
-                  onBlocksChange={commitBlocks}
-                />
-              )}
-
-              {mode === "text" && (
-                <FormulaEditor
-                  value={editor.value}
-                  onChange={editor.setValue}
-                  diagnostics={editor.evalResult.diagnostics}
-                  suggestions={editor.suggestions}
-                  placeholder={placeholder}
-                  readOnly={readOnly}
-                  textareaRef={editor.textareaRef}
-                  onCursorChange={editor.setCursorPos}
-                  onApplySuggestion={editor.applySuggestion}
-                />
-              )}
+              <FormulaEditor
+                value={editor.value}
+                onChange={editor.setValue}
+                diagnostics={editor.evalResult.diagnostics}
+                suggestions={editor.suggestions}
+                activeFunctionHint={editor.activeFunctionHint}
+                referencedVariables={editor.referencedVariables}
+                placeholder={placeholder}
+                readOnly={readOnly}
+                textareaRef={editor.textareaRef}
+                onCursorChange={editor.setCursorPos}
+                onApplySuggestion={editor.applySuggestion}
+              />
             </Box>
 
             <FormulaPreview
@@ -367,10 +291,7 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
               baselineValue={baselineValue}
               formatNumber={formatNumber}
               onSampleValueChange={editor.setSampleValue}
-              onSelectDiagnostic={(diag) => {
-                setMode("text");
-                editor.selectDiagnostic(diag);
-              }}
+              onSelectDiagnostic={editor.selectDiagnostic}
             />
           </VStack>
         </HStack>

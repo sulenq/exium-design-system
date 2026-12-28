@@ -181,23 +181,11 @@ export type FormulaEvalState = {
   trace: FormulaTraceStep[];
 };
 
-export type FormulaBlock =
-  | { id: string; kind: "variable"; name: string }
-  | { id: string; kind: "number"; value: string }
-  | { id: string; kind: "string"; value: string; isTable?: boolean }
-  | { id: string; kind: "boolean"; value: boolean }
-  | { id: string; kind: "operator"; value: string }
-  | { id: string; kind: "group"; children: FormulaBlock[] }
-  | { id: string; kind: "function"; name: string; args: FormulaBlock[][] };
-
-export type FormulaSlotStep = {
-  blockIndex: number;
-  argIndex?: number;
-};
-
-export type FormulaPointer = {
-  containerPath: FormulaSlotStep[];
-  index: number;
+export type FormulaFunctionHint = {
+  name: string;
+  signature: string;
+  description: string;
+  activeArgIndex: number;
 };
 
 export type FormulaValidationResult = {

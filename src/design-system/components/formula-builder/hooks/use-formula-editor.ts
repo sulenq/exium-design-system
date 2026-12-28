@@ -11,6 +11,10 @@ import type {
   UseFormulaEditorOptions,
 } from "@/design-system/components/formula-builder/types/formula-ui.type";
 import { evaluateFormula } from "@/design-system/components/formula-builder/utils/formula.evaluator";
+import {
+  getActiveFunctionHint,
+  getLookupTableQueryContext,
+} from "@/design-system/components/formula-builder/utils/formula.hint";
 import { useCallback, useMemo, useRef, useState } from "react";
 
 function buildDefaultSampleValues(
@@ -92,7 +96,39 @@ export function useFormulaEditor(options: UseFormulaEditorOptions = {}) {
     [value, sampleValues, variables, lookupTables],
   );
 
+  const activeFunctionHint = useMemo(
+    () => getActiveFunctionHint(value, cursorPos),
+    [value, cursorPos],
+  );
+
+  const referencedVariables = useMemo(
+    () =>
+      variables.filter((v) => evalResult.referencedVariables.includes(v.key)),
+    [variables, evalResult.referencedVariables],
+  );
+
   const suggestions = useMemo<FormulaSuggestion[]>(() => {
+    // Immediate lookup table suggestions right after typing `LOOKUP_TABLE("`
+    const tableCtx = getLookupTableQueryContext(value, cursorPos);
+    if (tableCtx) {
+      const q = tableCtx.query.trim().toLowerCase();
+      return lookupTables
+        .filter(
+          (table) =>
+            !q ||
+            table.id.toLowerCase().includes(q) ||
+            table.label.toLowerCase().includes(q),
+        )
+        .map((table) => ({
+          kind: "table" as const,
+          label: table.id,
+          insertText: `${table.id}"`,
+          meta: "table",
+          description: table.label,
+        }))
+        .slice(0, 8);
+    }
+
     const { query } = getWordRangeBeforeCursor(value, cursorPos);
     const trimmed = query.trim().toLowerCase();
     if (!trimmed) return [];
@@ -218,12 +254,20 @@ export function useFormulaEditor(options: UseFormulaEditorOptions = {}) {
     (suggestion: FormulaSuggestion) => {
       const el = textareaRef.current;
       const activeCursor = el ? el.selectionStart : cursorPos;
-      const { start, end } = getWordRangeBeforeCursor(value, activeCursor);
+      const tableCtx = getLookupTableQueryContext(value, activeCursor);
+      const range =
+        tableCtx && suggestion.kind === "table"
+          ? tableCtx
+          : getWordRangeBeforeCursor(value, activeCursor);
       const nextValue =
-        value.slice(0, start) + suggestion.insertText + value.slice(end);
+        value.slice(0, range.start) +
+        suggestion.insertText +
+        value.slice(range.end);
       setValue(nextValue);
       focusCursorAt(
-        start + suggestion.insertText.length + (suggestion.cursorOffset ?? 0),
+        range.start +
+          suggestion.insertText.length +
+          (suggestion.cursorOffset ?? 0),
       );
     },
     [value, cursorPos, setValue, focusCursorAt],
@@ -261,6 +305,8 @@ export function useFormulaEditor(options: UseFormulaEditorOptions = {}) {
     cursorPos,
     setCursorPos,
     evalResult,
+    activeFunctionHint,
+    referencedVariables,
     suggestions,
     sampleValues,
     setSampleValue,

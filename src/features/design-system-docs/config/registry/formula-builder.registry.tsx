@@ -40,12 +40,6 @@ export const FORMULA_BUILDER_DOCS: Record<string, ComponentDocSpec> = {
           "Daftar template rumus opsional yang ditampilkan di dropdown toolbar atas (dapat di-undo).",
       },
       {
-        name: "defaultMode",
-        type: '"text" | "visual"',
-        defaultValue: "text",
-        description: "Mode awal editor: teks penuh (ala Excel) atau builder blok visual.",
-      },
-      {
         name: "baselineValue",
         type: "number | null",
         description:

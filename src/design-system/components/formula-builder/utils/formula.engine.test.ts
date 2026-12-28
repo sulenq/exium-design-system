@@ -1,15 +1,11 @@
 // src/design-system/components/formula-builder/utils/formula.engine.test.ts
 
 import { astToFormula } from "@/design-system/components/formula-builder/utils/formula.ast-utils";
-import {
-  blocksToFormula,
-  createFunctionBlock,
-  createGroupBlock,
-  formulaToBlocks,
-  insertBlockAtPointer,
-  removeBlockAtPath,
-} from "@/design-system/components/formula-builder/utils/formula.blocks";
 import { evaluateFormula } from "@/design-system/components/formula-builder/utils/formula.evaluator";
+import {
+  getActiveFunctionHint,
+  getLookupTableQueryContext,
+} from "@/design-system/components/formula-builder/utils/formula.hint";
 import { parseFormula } from "@/design-system/components/formula-builder/utils/formula.parser";
 import {
   createFormulaSnapshot,
@@ -17,7 +13,6 @@ import {
   formatFormulaExpression,
   validateFormulaExpression,
 } from "@/design-system/components/formula-builder/utils/formula.runner";
-import { serializeFormulaTokens } from "@/design-system/components/formula-builder/utils/formula.serializer";
 import { tokenizeFormula } from "@/design-system/components/formula-builder/utils/formula.tokenizer";
 import {
   detectFormulaCycles,
@@ -224,12 +219,6 @@ describe("formula.validator", () => {
     expect(acyclic.cycle).toEqual([]);
   });
 
-  it("round-trips tokens cleanly with serializeFormulaTokens", () => {
-    const expr = 'ROUND(gross * LOOKUP_TABLE("ter_a", gross), 0)';
-    const { tokens } = tokenizeFormula(expr);
-    expect(serializeFormulaTokens(tokens)).toBe(expr);
-  });
-
   it("round-trips nested AST formulas with minimal parentheses via astToFormula", () => {
     const expr =
       'ROUND((base + allowance) * LOOKUP_TABLE("tier_rate", base + allowance), 0)';
@@ -238,67 +227,37 @@ describe("formula.validator", () => {
     expect(astToFormula(ast!)).toBe(expr);
   });
 
-  it("supports left-to-right block building with auto-focus inside groups and functions", () => {
-    // gaji_bruto * (valueA + valueB)
-    let state = insertBlockAtPointer(
-      [],
-      { containerPath: [], index: 0 },
-      { id: "b1", kind: "variable", name: "gaji_bruto" },
-    );
-    state = insertBlockAtPointer(state.blocks, state.pointer, {
-      id: "b2",
-      kind: "operator",
-      value: "*",
-    });
-    state = insertBlockAtPointer(
-      state.blocks,
-      state.pointer,
-      createGroupBlock(),
-    );
-    // Pointer must now be inside the group at index 0
-    expect(state.pointer.containerPath).toHaveLength(1);
-    state = insertBlockAtPointer(state.blocks, state.pointer, {
-      id: "b3",
-      kind: "variable",
-      name: "valueA",
-    });
-    state = insertBlockAtPointer(state.blocks, state.pointer, {
-      id: "b4",
-      kind: "operator",
-      value: "+",
-    });
-    state = insertBlockAtPointer(state.blocks, state.pointer, {
-      id: "b5",
-      kind: "variable",
-      name: "valueB",
+  it("detects active function hint and argument index at cursor", () => {
+    const expr = "IF(base > 1000, ROUND(base * 0.1, 0), 0)";
+    const inCond = getActiveFunctionHint(expr, 5);
+    expect(inCond?.name).toBe("IF");
+    expect(inCond?.activeArgIndex).toBe(0);
+
+    const inRoundSecondArg = getActiveFunctionHint(expr, 35);
+    expect(inRoundSecondArg?.name).toBe("ROUND");
+    expect(inRoundSecondArg?.activeArgIndex).toBe(1);
+
+    const inIfThirdArg = getActiveFunctionHint(expr, 38);
+    expect(inIfThirdArg?.name).toBe("IF");
+    expect(inIfThirdArg?.activeArgIndex).toBe(2);
+  });
+
+  it("detects lookup table quote context right after opening quote", () => {
+    const afterQuote = 'LOOKUP_TABLE("';
+    expect(getLookupTableQueryContext(afterQuote, afterQuote.length)).toEqual({
+      start: 14,
+      end: 14,
+      query: "",
     });
 
-    expect(blocksToFormula(state.blocks)).toBe(
-      "gaji_bruto * (valueA + valueB)",
-    );
-
-    // Deleting only the "+" operator inside the group leaves neighbors intact
-    const afterRemove = removeBlockAtPath(
-      state.blocks,
-      state.pointer.containerPath,
-      1,
-    );
-    expect(blocksToFormula(afterRemove)).toBe("gaji_bruto * (valueA valueB)");
-
-    // Function block auto-focuses into its first empty parameter slot
-    const withFn = insertBlockAtPointer(
-      [],
-      { containerPath: [], index: 0 },
-      createFunctionBlock("ROUND"),
-    );
-    expect(withFn.pointer).toEqual({
-      containerPath: [{ blockIndex: 0, argIndex: 0 }],
-      index: 0,
+    const partial = 'BRACKET_PROGRESSIVE("prog';
+    expect(getLookupTableQueryContext(partial, partial.length)).toEqual({
+      start: 21,
+      end: 25,
+      query: "prog",
     });
 
-    // Round-trip existing formula string into visual blocks and back
-    const parsed = formulaToBlocks('ROUND(base * (allowance + 100), 0)');
-    expect(blocksToFormula(parsed)).toBe("ROUND(base * (allowance + 100), 0)");
+    expect(getLookupTableQueryContext("base + allowance", 4)).toBeNull();
   });
 });
 

@@ -12,11 +12,6 @@ import type {
   FormulaPaletteProps,
   FormulaPaletteTab,
 } from "@/design-system/components/formula-builder/types/formula-ui.type";
-import {
-  createFunctionBlock,
-  createGroupBlock,
-  nextBlockId,
-} from "@/design-system/components/formula-builder/utils/formula.blocks";
 import { SearchInput } from "@/design-system/components/input/search-input/search-input";
 import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
 import { Box } from "@/design-system/components/layout/box/box";
@@ -35,7 +30,7 @@ import { useMemo, useState } from "react";
 
 export const FormulaPalette = (props: FormulaPaletteProps) => {
   // Props
-  const { variables, lookupTables = [], onInsertBlock, onInsert } = props;
+  const { variables, lookupTables = [], onInsert } = props;
 
   // Stores
   const radii = useThemeRadii();
@@ -77,44 +72,6 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
     [normalizedQuery],
   );
 
-  // Handlers
-  const handleInsertGroup = () => {
-    if (onInsertBlock) {
-      onInsertBlock(createGroupBlock());
-      return;
-    }
-    onInsert("()", -1);
-  };
-
-  const handleInsertNumber = () => {
-    if (onInsertBlock) {
-      onInsertBlock({ id: nextBlockId(), kind: "number", value: "0" });
-      return;
-    }
-    onInsert("0");
-  };
-
-  const handleInsertText = () => {
-    if (onInsertBlock) {
-      onInsertBlock({
-        id: nextBlockId(),
-        kind: "string",
-        value: firstTableId ?? "",
-        isTable: Boolean(firstTableId),
-      });
-      return;
-    }
-    onInsert(firstTableId ? `"${firstTableId}"` : '""', firstTableId ? 0 : -1);
-  };
-
-  const handleInsertBoolean = () => {
-    if (onInsertBlock) {
-      onInsertBlock({ id: nextBlockId(), kind: "boolean", value: true });
-      return;
-    }
-    onInsert("true");
-  };
-
   return (
     <VStack
       w={"full"}
@@ -125,7 +82,7 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
       bg={"bg.body"}
       overflow={"hidden"}
     >
-      {/* Top tab switcher (matching FloorplanPalette) */}
+      {/* Full-width tab switcher */}
       <Box p={2} flexShrink={0} w={"full"}>
         <SegmentGroupInput
           w={"full"}
@@ -146,45 +103,48 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
         />
       </Box>
 
-      {/* Quick value/structure blocks */}
-      <VStack gap={1} px={2} pb={2} flexShrink={0}>
-        <Grid templateColumns={"repeat(2, minmax(0, 1fr))"} gap={1}>
-          <Button
-            size={"sm"}
-            variant={"subtle"}
-            colorPalette={"purple"}
-            fontFamily={"mono"}
-            onClick={handleInsertGroup}
-          >
-            {"( )"}
-          </Button>
-          <Button
-            size={"sm"}
-            variant={"subtle"}
-            colorPalette={"neutral"}
-            fontFamily={"mono"}
-            onClick={handleInsertNumber}
-          >
-            {"123"}
-          </Button>
-          <Button
-            size={"sm"}
-            variant={"subtle"}
-            colorPalette={"green"}
-            onClick={handleInsertText}
-          >
-            {firstTableId ? "Table" : "Text"}
-          </Button>
-          <Button
-            size={"sm"}
-            variant={"subtle"}
-            colorPalette={"neutral"}
-            onClick={handleInsertBoolean}
-          >
-            {"Bool"}
-          </Button>
-        </Grid>
-      </VStack>
+      {/* Quick value/structure inserts */}
+      <Grid templateColumns={"repeat(2, minmax(0, 1fr))"} gap={1} px={2} pb={2}>
+        <Button
+          size={"sm"}
+          variant={"subtle"}
+          colorPalette={"purple"}
+          fontFamily={"mono"}
+          onClick={() => onInsert("()", -1)}
+        >
+          {"( )"}
+        </Button>
+        <Button
+          size={"sm"}
+          variant={"subtle"}
+          colorPalette={"neutral"}
+          fontFamily={"mono"}
+          onClick={() => onInsert("0")}
+        >
+          {"123"}
+        </Button>
+        <Button
+          size={"sm"}
+          variant={"subtle"}
+          colorPalette={"green"}
+          onClick={() =>
+            onInsert(
+              firstTableId ? `"${firstTableId}"` : '""',
+              firstTableId ? 0 : -1,
+            )
+          }
+        >
+          {firstTableId ? "Table" : "Text"}
+        </Button>
+        <Button
+          size={"sm"}
+          variant={"subtle"}
+          colorPalette={"neutral"}
+          onClick={() => onInsert("true")}
+        >
+          {"Bool"}
+        </Button>
+      </Grid>
 
       <Separator borderColor={"border.subtle"} />
 
@@ -235,17 +195,7 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
                     cursor={"pointer"}
                     transition={"background 120ms ease"}
                     _hover={{ bg: "bg.muted" }}
-                    onClick={() => {
-                      if (onInsertBlock) {
-                        onInsertBlock({
-                          id: nextBlockId(),
-                          kind: "variable",
-                          name: variable.key,
-                        });
-                        return;
-                      }
-                      onInsert(variable.key);
-                    }}
+                    onClick={() => onInsert(variable.key)}
                   >
                     <VStack minW={0} flex={1}>
                       <P fontWeight={"medium"} lineClamp={1}>
@@ -285,17 +235,7 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
                 variant={"subtle"}
                 colorPalette={"pink"}
                 fontFamily={"mono"}
-                onClick={() => {
-                  if (onInsertBlock) {
-                    onInsertBlock({
-                      id: nextBlockId(),
-                      kind: "operator",
-                      value: op.symbol,
-                    });
-                    return;
-                  }
-                  onInsert(` ${op.symbol} `);
-                }}
+                onClick={() => onInsert(` ${op.symbol} `)}
                 title={op.label}
               >
                 {op.symbol}
@@ -323,13 +263,7 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
                 cursor={"pointer"}
                 transition={"background 120ms ease"}
                 _hover={{ bg: "bg.muted" }}
-                onClick={() => {
-                  if (onInsertBlock) {
-                    onInsertBlock(createFunctionBlock(fn.name, firstTableId));
-                    return;
-                  }
-                  onInsert(`${fn.name}()`, -1);
-                }}
+                onClick={() => onInsert(`${fn.name}()`, -1)}
               >
                 <VStack gap={0.5}>
                   <HStack justify={"space-between"} align={"center"} gap={2}>
