@@ -78,6 +78,8 @@ export type DataViewTableRootProps<
   onRetry?: () => void;
   /** Rendered when there are no items. Defaults to StateNoData. */
   emptyState?: ReactNode;
+  /** Border color used for header and row bottom dividers. Defaults to "border.subtle". */
+  rowBorderColor?: StackProps["borderColor"];
   renderTdCell?: (
     column: FormattedTableColumn,
     item: FormattedListItem<T, N>,
@@ -135,6 +137,7 @@ export type DataViewTableContextValue<T = Record<string, unknown>> = {
   errorDescription?: string;
   onRetry?: () => void;
   emptyState?: ReactNode;
+  rowBorderColor?: StackProps["borderColor"];
   headers: FormattedTableHeader[];
   items: FormattedListItem<T>[];
   page?: number;

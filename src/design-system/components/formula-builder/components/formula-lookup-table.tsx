@@ -417,7 +417,7 @@ export const FormulaLookupTableEditor = (
 
             {readOnly && (
               <>
-                <Separator borderColor={"border.subtle"} />
+                <Separator />
 
                 <ReadOnlyLookupTable table={table} />
               </>
@@ -425,7 +425,7 @@ export const FormulaLookupTableEditor = (
 
             {!readOnly && (
               <VStack gap={3} w={"full"} overflowX={"auto"}>
-                <Separator borderColor={"border.subtle"} />
+                <Separator />
 
                 <Grid templateColumns={gridTemplate} gap={3} px={1} w={"full"}>
                   <P fontSize={"sm"} fontWeight={"medium"} color={"fg.muted"}>

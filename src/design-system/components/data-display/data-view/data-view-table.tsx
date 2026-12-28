@@ -106,6 +106,7 @@ const DataViewTableRootInternal = <
     errorDescription,
     onRetry,
     emptyState,
+    rowBorderColor = "border.subtle",
     ref,
     ...restProps
   } = props;
@@ -222,6 +223,7 @@ const DataViewTableRootInternal = <
       errorDescription,
       onRetry,
       emptyState,
+      rowBorderColor,
       headers: headersList,
       items: itemsList as unknown as FormattedListItem<T>[],
       page,
@@ -281,6 +283,7 @@ const DataViewTableRootInternal = <
       errorDescription,
       onRetry,
       emptyState,
+      rowBorderColor,
       headersList,
       itemsList,
       page,
@@ -462,6 +465,7 @@ const DataViewTableHeader = (props: DataViewTableHeaderProps) => {
     toggleSort,
     withNumbering,
     withStickyMenu,
+    rowBorderColor,
   } = useDataViewTableContext();
 
   return (
@@ -478,7 +482,7 @@ const DataViewTableHeader = (props: DataViewTableHeaderProps) => {
       zIndex={10}
       bg={"bg.body"}
       borderBottom={"1px solid"}
-      borderColor={"bg.canvas"}
+      borderColor={rowBorderColor}
       {...props}
     >
       {canBatchSelect && (
@@ -602,6 +606,7 @@ const DataViewTableRow = memo(
       withStickyMenu,
       rowContextMenu = true,
       setActiveContextMenu,
+      rowBorderColor,
     } = useDataViewTableContext();
     const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
@@ -746,7 +751,7 @@ const DataViewTableRow = memo(
             minH={"56px"}
             bg={cellBg}
             borderBottom={"1px solid"}
-            borderColor={"bg.canvas"}
+            borderColor={rowBorderColor}
             transition={"background-color 0.1s ease"}
             className={"group"}
             onContextMenu={handleContextMenu}
