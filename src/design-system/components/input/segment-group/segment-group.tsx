@@ -7,6 +7,7 @@ import type {
   SegmentGroupItemTextProps,
   SegmentGroupRootProps,
 } from "@/design-system/components/input/segment-group/segment-group.type";
+import { P } from "@/design-system/components/typography/p/p";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { SegmentGroup as ChakraSegmentGroup } from "@chakra-ui/react";
 import { forwardRef } from "react";
@@ -66,14 +67,16 @@ const SegmentGroupItem = forwardRef<HTMLLabelElement, SegmentGroupItemProps>(
 );
 
 const SegmentGroupItemText = forwardRef<
-  HTMLSpanElement,
+  HTMLParagraphElement,
   SegmentGroupItemTextProps
 >(function SegmentGroupItemText(props, ref) {
   return (
-    <ChakraSegmentGroup.ItemText
+    <P
       ref={ref}
-      minW={0}
       overflow={"clip"}
+      minW={0}
+      lineClamp={1}
+      fontWeight={"medium"}
       {...props}
     />
   );

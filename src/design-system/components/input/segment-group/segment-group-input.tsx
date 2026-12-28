@@ -4,7 +4,6 @@ import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { SegmentGroup } from "@/design-system/components/input/segment-group/segment-group";
 import type { SegmentGroupInputProps } from "@/design-system/components/input/segment-group/segmented-control.type";
 import { Box } from "@/design-system/components/layout/box/box";
-import { P } from "@/design-system/components/typography/p/p";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { tintLight } from "@/shared/utils/style/color";
 import * as React from "react";
@@ -24,6 +23,31 @@ export const SegmentGroupInput = React.forwardRef<
 
   // States
   const radii = useThemeStore((s) => s.theme.radii);
+
+  // Derived Values — forward font props directly to ItemText (<P>) so global
+  // element defaults do not override font styles passed via itemProps.
+  const {
+    fontSize,
+    fontWeight,
+    fontFamily,
+    fontStyle,
+    letterSpacing,
+    lineHeight,
+    textTransform,
+    textDecoration,
+    ...restItemProps
+  } = itemProps ?? {};
+
+  const itemTextFontProps = {
+    ...(fontSize !== undefined && { fontSize }),
+    ...(fontWeight !== undefined && { fontWeight }),
+    ...(fontFamily !== undefined && { fontFamily }),
+    ...(fontStyle !== undefined && { fontStyle }),
+    ...(letterSpacing !== undefined && { letterSpacing }),
+    ...(lineHeight !== undefined && { lineHeight }),
+    ...(textTransform !== undefined && { textTransform }),
+    ...(textDecoration !== undefined && { textDecoration }),
+  };
 
   const activeIndicatorColor = "colorPalette.contrast";
 
@@ -48,7 +72,7 @@ export const SegmentGroupInput = React.forwardRef<
           }
           disabled={option.disabled}
           _checked={{ color: activeIndicatorColor }}
-          {...itemProps}
+          {...restItemProps}
         >
           <SegmentGroup.ItemHiddenInput />
 
@@ -57,10 +81,8 @@ export const SegmentGroupInput = React.forwardRef<
           )}
 
           {option.label && (
-            <SegmentGroup.ItemText>
-              <P lineClamp={1} fontSize={"sm"}>
-                {option.label}
-              </P>
+            <SegmentGroup.ItemText {...itemTextFontProps}>
+              {option.label}
             </SegmentGroup.ItemText>
           )}
 
