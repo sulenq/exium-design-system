@@ -16,7 +16,7 @@ import {
 import type { FormulaEditorProps } from "@/design-system/components/formula-builder/types/formula-ui.type";
 import { isEmptyArray } from "@/shared/utils/data/array";
 import { chakra } from "@chakra-ui/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const SUGGESTION_COLOR_MAP = {
   variable: "blue",
@@ -79,6 +79,15 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
     !isEmptyArray(suggestions);
   const safeActiveIdx =
     activeSuggestionIdx < suggestions.length ? activeSuggestionIdx : 0;
+
+  // Scroll active suggestion item into view (matching FocusSearch pattern)
+  useEffect(() => {
+    if (!showSuggestions) return;
+    const el = document.getElementById(`formula-suggestion-${safeActiveIdx}`);
+    if (el) {
+      el.scrollIntoView({ block: "nearest" });
+    }
+  }, [showSuggestions, safeActiveIdx]);
 
   const parsedHint = activeFunctionHint
     ? splitFunctionSignature(activeFunctionHint.signature)
@@ -189,6 +198,7 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
               return (
                 <HStack
                   key={`${suggestion.kind}-${suggestion.label}`}
+                  id={`formula-suggestion-${idx}`}
                   role={"option"}
                   aria-selected={isActive}
                   justify={"space-between"}
