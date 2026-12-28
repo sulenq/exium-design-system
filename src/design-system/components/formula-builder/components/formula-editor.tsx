@@ -13,16 +13,70 @@ import {
   useThemeColorPalette,
   useThemeRadii,
 } from "@/design-system/stores/theme-store";
+import type {
+  FormulaDiagnostic,
+  FormulaToken,
+  FormulaTokenKind,
+} from "@/design-system/components/formula-builder/types/formula.type";
 import type { FormulaEditorProps } from "@/design-system/components/formula-builder/types/formula-ui.type";
 import { isEmptyArray } from "@/shared/utils/data/array";
 import { chakra } from "@chakra-ui/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+const TOKEN_COLOR_MAP: Record<FormulaTokenKind, string> = {
+  number: "blue.fg",
+  string: "green.fg",
+  boolean: "purple.fg",
+  identifier: "fg",
+  function: "orange.fg",
+  operator: "fg.muted",
+  paren: "fg.muted",
+  comma: "fg.muted",
+  unknown: "fg.error",
+};
 
 const SUGGESTION_COLOR_MAP = {
   variable: "blue",
   function: "orange",
   table: "green",
 } as const;
+
+// Strictly shared typography & box metrics between the syntax-highlight backdrop
+// and the native textarea. Only `color` may vary inside token spans so the
+// native caret and selection never drift by even a single pixel.
+const SHARED_LAYER_CSS = {
+  boxSizing: "border-box" as const,
+  margin: "0",
+  padding: "16px",
+  borderWidth: "1px",
+  borderStyle: "solid" as const,
+  fontFamily: "var(--chakra-fonts-mono)",
+  fontSize: "var(--chakra-font-sizes-md)",
+  fontWeight: 400,
+  fontStyle: "normal" as const,
+  fontVariantLigatures: "none" as const,
+  letterSpacing: "0px",
+  wordSpacing: "0px",
+  lineHeight: "1.7",
+  whiteSpace: "pre-wrap" as const,
+  overflowWrap: "break-word" as const,
+  wordBreak: "normal" as const,
+  tabSize: 2,
+  overflowY: "auto" as const,
+  overflowX: "hidden" as const,
+  scrollbarGutter: "stable" as const,
+};
+
+function hasErrorOverlap(
+  token: FormulaToken,
+  diagnostics: FormulaDiagnostic[],
+): boolean {
+  return diagnostics.some(
+    (d) =>
+      d.severity === "error" &&
+      Math.max(token.start, d.start) < Math.min(token.end, d.end),
+  );
+}
 
 function splitFunctionSignature(signature: string): {
   name: string;
@@ -49,6 +103,7 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
   const {
     value,
     onChange,
+    tokens,
     diagnostics,
     suggestions,
     activeFunctionHint,
@@ -65,6 +120,9 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
   const radii = useThemeRadii();
   const colorPalette = useThemeColorPalette();
 
+  // Refs
+  const backdropRef = useRef<HTMLDivElement | null>(null);
+
   // States
   const [isFocused, setIsFocused] = useState(false);
   const [activeSuggestionIdx, setActiveSuggestionIdx] = useState(0);
@@ -80,6 +138,40 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
   const safeActiveIdx =
     activeSuggestionIdx < suggestions.length ? activeSuggestionIdx : 0;
 
+  const parsedHint = activeFunctionHint
+    ? splitFunctionSignature(activeFunctionHint.signature)
+    : null;
+
+  const segments: Array<{
+    key: string;
+    text: string;
+    color?: string;
+    isError?: boolean;
+  }> = [];
+
+  let cursor = 0;
+  for (const token of tokens) {
+    if (token.start > cursor) {
+      segments.push({
+        key: `ws-${cursor}`,
+        text: value.slice(cursor, token.start),
+      });
+    }
+    segments.push({
+      key: `tok-${token.start}-${token.end}`,
+      text: value.slice(token.start, token.end),
+      color: TOKEN_COLOR_MAP[token.kind],
+      isError: hasErrorOverlap(token, diagnostics),
+    });
+    cursor = token.end;
+  }
+  if (cursor < value.length) {
+    segments.push({
+      key: `tail-${cursor}`,
+      text: value.slice(cursor),
+    });
+  }
+
   // Scroll active suggestion item into view (matching FocusSearch pattern)
   useEffect(() => {
     if (!showSuggestions) return;
@@ -89,11 +181,15 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
     }
   }, [showSuggestions, safeActiveIdx]);
 
-  const parsedHint = activeFunctionHint
-    ? splitFunctionSignature(activeFunctionHint.signature)
-    : null;
-
   // Handlers
+  const syncScroll = () => {
+    const ta = textareaRef.current;
+    const backdrop = backdropRef.current;
+    if (!ta || !backdrop) return;
+    backdrop.scrollTop = ta.scrollTop;
+    backdrop.scrollLeft = ta.scrollLeft;
+  };
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (!showSuggestions) return;
 
@@ -127,10 +223,51 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
   return (
     <VStack w={"full"} gap={2}>
       <Box pos={"relative"} w={"full"}>
+        {/* Zero-drift color-only backdrop */}
+        <Box
+          ref={backdropRef}
+          aria-hidden={"true"}
+          pointerEvents={"none"}
+          pos={"absolute"}
+          inset={0}
+          w={"full"}
+          h={"full"}
+          rounded={radii.container}
+          borderColor={"transparent"}
+          bg={"transparent"}
+          css={SHARED_LAYER_CSS}
+        >
+          {!value && (
+            <chakra.span color={"fg.subtle"} fontWeight={"normal"}>
+              {placeholder}
+            </chakra.span>
+          )}
+          {value &&
+            segments.map((seg) => (
+              <chakra.span
+                key={seg.key}
+                color={seg.color}
+                fontFamily={"inherit"}
+                fontSize={"inherit"}
+                fontWeight={"inherit"}
+                lineHeight={"inherit"}
+                letterSpacing={"inherit"}
+                boxShadow={
+                  seg.isError
+                    ? "inset 0 -2px 0 var(--chakra-colors-fg-error)"
+                    : undefined
+                }
+              >
+                {seg.text}
+              </chakra.span>
+            ))}
+          {value.endsWith("\n") && "\n"}
+        </Box>
+
+        {/* Native outlined textarea with transparent text and exact matching metrics */}
         <chakra.textarea
           ref={textareaRef}
           value={value}
-          placeholder={placeholder}
           readOnly={readOnly}
           spellCheck={false}
           autoComplete={"off"}
@@ -151,22 +288,26 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
             setTimeout(() => setIsFocused(false), 120);
           }}
           onKeyDown={handleKeyDown}
+          onScroll={syncScroll}
+          pos={"relative"}
+          zIndex={1}
           display={"block"}
           w={"full"}
           minH={minH}
-          p={4}
           rounded={radii.container}
-          border={"1px solid"}
           borderColor={hasErrors ? "border.error" : "border.muted"}
           bg={"transparent"}
-          color={"fg"}
-          fontFamily={"mono"}
-          fontSize={"md"}
-          lineHeight={"1.7"}
+          color={"transparent"}
           transition={"border-color 150ms ease"}
           css={{
+            ...SHARED_LAYER_CSS,
+            caretColor: "var(--chakra-colors-fg)",
             resize: "vertical",
             outline: "none",
+            "&::selection": {
+              backgroundColor: "var(--chakra-colors-bg-emphasized, #e4e4e7)",
+              color: "var(--chakra-colors-fg, inherit)",
+            },
           }}
           _focus={{
             borderColor: hasErrors ? "border.error" : "border.emphasized",
@@ -256,30 +397,30 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
           flexWrap={"wrap"}
         >
           <P fontSize={"sm"} fontFamily={"mono"}>
-            <Box as={"span"} fontWeight={"semibold"} color={"orange.fg"}>
+            <chakra.span fontWeight={"semibold"} color={"orange.fg"}>
               {`${parsedHint.name}(`}
-            </Box>
+            </chakra.span>
             {parsedHint.params.map((param, idx) => {
               const isCurrent =
                 idx === activeFunctionHint.activeArgIndex ||
-                (param === "..." && activeFunctionHint.activeArgIndex >= idx);
+                (param === "..." &&
+                  activeFunctionHint.activeArgIndex >= idx);
               return (
-                <Box key={`${param}-${idx}`} as={"span"}>
+                <chakra.span key={`${param}-${idx}`}>
                   {idx > 0 && ", "}
-                  <Box
-                    as={"span"}
+                  <chakra.span
                     fontWeight={isCurrent ? "bold" : "normal"}
                     color={isCurrent ? `${colorPalette}.fg` : "fg.muted"}
                     textDecoration={isCurrent ? "underline" : undefined}
                   >
                     {param}
-                  </Box>
-                </Box>
+                  </chakra.span>
+                </chakra.span>
               );
             })}
-            <Box as={"span"} fontWeight={"semibold"} color={"orange.fg"}>
+            <chakra.span fontWeight={"semibold"} color={"orange.fg"}>
               {")"}
-            </Box>
+            </chakra.span>
           </P>
 
           <P fontSize={"sm"} color={"fg.subtle"} lineClamp={1}>

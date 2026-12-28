@@ -5,6 +5,7 @@ import type {
   FormulaEvalResult,
   FormulaFunctionHint,
   FormulaLookupTable,
+  FormulaToken,
   FormulaValue,
   FormulaVariable,
 } from "@/design-system/components/formula-builder/types/formula.type";
@@ -34,6 +35,7 @@ export type UseFormulaEditorOptions = {
 export type FormulaEditorProps = {
   value: string;
   onChange: (nextValue: string) => void;
+  tokens: FormulaToken[];
   diagnostics: FormulaDiagnostic[];
   suggestions: FormulaSuggestion[];
   activeFunctionHint: FormulaFunctionHint | null;

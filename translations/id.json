@@ -725,5 +725,19 @@
       "totp_verified_info": "Kode Authenticator berhasil divalidasi. Buat kata sandi baru yang kuat untuk akun Anda."
     },
     "not_signed_in": "Belum masuk"
+  },
+  "formula_demo": {
+    "group_inputs": "Input",
+    "group_flags": "Status",
+    "var_base_amount": "Nominal Pokok",
+    "var_allowance": "Tunjangan",
+    "var_multiplier": "Pengali",
+    "var_is_active": "Aktif",
+    "table_tier_rate_label": "Tabel Tarif Bertingkat",
+    "table_tier_rate_desc": "Tabel referensi tarif berbasis rentang (rasio desimal: 0,05 = 5%).",
+    "table_tier_rate_value_label": "Tarif (desimal, 0,05 = 5%)",
+    "preset_tiered_lookup": "Tarif lookup bertingkat",
+    "preset_capped_percent": "Hitung 1% dengan batas maks",
+    "preset_weighted_total": "Total berbobot"
   }
 }

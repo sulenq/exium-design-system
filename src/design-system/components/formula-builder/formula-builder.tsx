@@ -273,6 +273,7 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
               <FormulaEditor
                 value={editor.value}
                 onChange={editor.setValue}
+                tokens={editor.evalResult.tokens}
                 diagnostics={editor.evalResult.diagnostics}
                 suggestions={editor.suggestions}
                 activeFunctionHint={editor.activeFunctionHint}

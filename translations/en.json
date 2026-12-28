@@ -725,5 +725,19 @@
       "totp_verified_info": "Authenticator code validated. Create a strong new password for your account."
     },
     "not_signed_in": "Not signed in"
+  },
+  "formula_demo": {
+    "group_inputs": "Inputs",
+    "group_flags": "Flags",
+    "var_base_amount": "Base Amount",
+    "var_allowance": "Allowance",
+    "var_multiplier": "Multiplier",
+    "var_is_active": "Active",
+    "table_tier_rate_label": "Tier Rate Table",
+    "table_tier_rate_desc": "Range-based rate lookup table passed as data (decimal ratio: 0.05 = 5%).",
+    "table_tier_rate_value_label": "Rate (decimal, 0.05 = 5%)",
+    "preset_tiered_lookup": "Tiered lookup rate",
+    "preset_capped_percent": "Capped 1% calculation",
+    "preset_weighted_total": "Weighted total"
   }
 }
