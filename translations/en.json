@@ -779,7 +779,7 @@
     "empty_vars": "No matching variables.",
     "empty_funcs": "No matching functions.",
     "group_general": "General",
-    "placeholder": "IF(base > 1000, ROUND(base * 0.1, 0), 0)",
+    "placeholder": "IF(value > threshold, ROUND((value - threshold) * rate, 0), 0)",
     "live_result": "Live Result",
     "status_valid": "Valid",
     "status_invalid": "Invalid",

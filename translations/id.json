@@ -779,7 +779,7 @@
     "empty_vars": "Tidak ada variabel yang cocok.",
     "empty_funcs": "Tidak ada fungsi yang cocok.",
     "group_general": "Umum",
-    "placeholder": "IF(gaji > 1000000, ROUND(gaji * 0.1, 0), 0)",
+    "placeholder": "IF(nilai > batas, ROUND((nilai - batas) * tarif, 0), 0)",
     "live_result": "Hasil Simulasi",
     "status_valid": "Valid",
     "status_invalid": "Tidak valid",
