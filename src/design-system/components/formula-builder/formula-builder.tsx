@@ -68,7 +68,8 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
   const [view, setView] = useState<"editor" | "tables">("editor");
 
   // Derived Values
-  const hasTables = !isEmptyArray(lookupTables) || Boolean(onLookupTablesChange);
+  const hasTables =
+    !isEmptyArray(lookupTables) || Boolean(onLookupTablesChange);
   const hasPresets = !isEmptyArray(presets);
 
   // Handlers
@@ -109,14 +110,14 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
   };
 
   return (
-    <VStack
-      w={"full"}
-      gap={2}
-      onKeyDown={handleHistoryKeyDown}
-      {...restProps}
-    >
+    <VStack w={"full"} gap={2} onKeyDown={handleHistoryKeyDown} {...restProps}>
       {/* Top toolbar */}
-      <HStack justify={"space-between"} align={"center"} gap={2} flexWrap={"wrap"}>
+      <HStack
+        justify={"space-between"}
+        align={"center"}
+        gap={2}
+        flexWrap={"wrap"}
+      >
         <HStack gap={2} align={"center"} flexWrap={"wrap"}>
           <HStack
             flexShrink={0}
@@ -156,7 +157,7 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
 
                 {view === "editor" && (
                   <>
-                    <Separator orientation={"vertical"} h={"16px"} mx={0.5} />
+                    <Separator orientation={"vertical"} my={1} />
 
                     <IconButton
                       size={"xs"}
@@ -176,7 +177,7 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
                       colorPalette={"neutral"}
                       disabled={!editor.value}
                       aria-label={"Clear formula"}
-                      tooltip={"Clear formula (undoable)"}
+                      tooltip={"Clear formula"}
                       onClick={handleClear}
                     >
                       <AppIcon icon={TrashIcon} />

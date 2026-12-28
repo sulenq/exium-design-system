@@ -160,10 +160,7 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
           w={"full"}
           templateColumns={{
             base: "1fr",
-            lg:
-              hasSamples && hasTrace
-                ? "repeat(2, minmax(0, 1fr))"
-                : "1fr",
+            lg: hasSamples && hasTrace ? "repeat(2, minmax(0, 1fr))" : "1fr",
           }}
           gap={2}
           alignItems={"stretch"}
@@ -188,7 +185,7 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
                 {"Sample Inputs"}
               </P>
 
-              <VScrollContainer flex={1} minH={0} px={4} pb={4}>
+              <VScrollContainer flex={1} minH={0} p={4}>
                 <VStack gap={3}>
                   {activeVariables.map((variable, idx) => {
                     const current = sampleValues[variable.key];
@@ -327,7 +324,7 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
                 {"Breakdown"}
               </P>
 
-              <VScrollContainer flex={1} minH={0} px={4} pb={4}>
+              <VScrollContainer flex={1} minH={0} p={4}>
                 <VStack gap={2}>
                   {result.trace.map((step, idx) => (
                     <VStack
