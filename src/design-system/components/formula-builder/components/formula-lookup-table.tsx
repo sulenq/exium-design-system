@@ -22,6 +22,7 @@ import { t } from "@/shared/libs/i18n";
 import type {
   FormulaLookupRow,
   FormulaLookupTable,
+  FormulaLookupValueColumn,
 } from "@/design-system/components/formula-builder/types/formula.type";
 import type { FormulaLookupTableEditorProps } from "@/design-system/components/formula-builder/types/formula-ui.type";
 import { isEmptyArray } from "@/shared/utils/data/array";
@@ -30,6 +31,25 @@ import { useState } from "react";
 
 function parseOptionalNumber(value: number): number | null {
   return Number.isFinite(value) ? value : null;
+}
+
+function getEffectiveColumns(
+  table: FormulaLookupTable,
+): FormulaLookupValueColumn[] {
+  if (table.valueColumns && !isEmptyArray(table.valueColumns)) {
+    return table.valueColumns;
+  }
+  return [
+    {
+      key: "__default__",
+      label:
+        table.valueLabel ??
+        (table.valueSuffix
+          ? `Value (${table.valueSuffix})`
+          : t["formula_builder.value_rate_label"]()),
+      suffix: table.valueSuffix,
+    },
+  ];
 }
 
 export const FormulaLookupTableEditor = (
@@ -44,13 +64,22 @@ export const FormulaLookupTableEditor = (
   // States
   const [newTableId, setNewTableId] = useState("");
   const [newTableLabel, setNewTableLabel] = useState("");
+  const [newColKeyByTable, setNewColKeyByTable] = useState<
+    Record<string, string>
+  >({});
+  const [newColLabelByTable, setNewColLabelByTable] = useState<
+    Record<string, string>
+  >({});
 
   // Handlers
-  const updateTable = (tableId: string, rows: FormulaLookupRow[]) => {
+  const updateTable = (
+    tableId: string,
+    patch: Partial<FormulaLookupTable>,
+  ) => {
     if (!onChange) return;
     onChange(
-      tables.map((t: FormulaLookupTable) =>
-        t.id === tableId ? { ...t, rows } : t,
+      tables.map((tbl: FormulaLookupTable) =>
+        tbl.id === tableId ? { ...tbl, ...patch } : tbl,
       ),
     );
   };
@@ -61,7 +90,7 @@ export const FormulaLookupTableEditor = (
       .trim()
       .toLowerCase()
       .replace(/[^a-z0-9_]+/g, "_");
-    if (!cleanId || tables.some((t) => t.id === cleanId)) return;
+    if (!cleanId || tables.some((tbl) => tbl.id === cleanId)) return;
 
     onChange([
       ...tables,
@@ -69,7 +98,8 @@ export const FormulaLookupTableEditor = (
         id: cleanId,
         label: newTableLabel.trim() || cleanId,
         effectiveFrom: new Date().toISOString().slice(0, 10),
-        rows: [{ min: 0, max: null, value: 0 }],
+        valueColumns: [{ key: "value", label: t["formula_builder.value_rate_label"]() }],
+        rows: [{ min: 0, max: null, values: { value: 0 } }],
       },
     ]);
     setNewTableId("");
@@ -78,32 +108,117 @@ export const FormulaLookupTableEditor = (
 
   const handleRemoveTable = (tableId: string) => {
     if (!onChange) return;
-    onChange(tables.filter((t) => t.id !== tableId));
+    onChange(tables.filter((tbl) => tbl.id !== tableId));
   };
 
-  const handleRowChange = (
+  const handleRowRangeChange = (
     table: FormulaLookupTable,
     rowIndex: number,
-    patch: Partial<FormulaLookupRow>,
+    patch: Pick<FormulaLookupRow, "min"> | Pick<FormulaLookupRow, "max">,
   ) => {
     const nextRows = table.rows.map((row, idx) =>
       idx === rowIndex ? { ...row, ...patch } : row,
     );
-    updateTable(table.id, nextRows);
+    updateTable(table.id, { rows: nextRows });
+  };
+
+  const handleRowCellChange = (
+    table: FormulaLookupTable,
+    rowIndex: number,
+    colKey: string,
+    nextNumber: number,
+  ) => {
+    const safeNumber = Number.isFinite(nextNumber) ? nextNumber : 0;
+    const nextRows = table.rows.map((row, idx) => {
+      if (idx !== rowIndex) return row;
+      if (colKey === "__default__") {
+        return { ...row, value: safeNumber };
+      }
+      return {
+        ...row,
+        values: {
+          ...(row.values ?? {}),
+          [colKey]: safeNumber,
+        },
+      };
+    });
+    updateTable(table.id, { rows: nextRows });
   };
 
   const handleAddRow = (table: FormulaLookupTable) => {
     const lastRow = table.rows[table.rows.length - 1];
     const nextMin =
       lastRow?.max !== null && lastRow?.max !== undefined ? lastRow.max : 0;
-    updateTable(table.id, [...table.rows, { min: nextMin, max: null, value: 0 }]);
+    const hasMultiCols =
+      Boolean(table.valueColumns) && !isEmptyArray(table.valueColumns ?? []);
+
+    const newRow: FormulaLookupRow = hasMultiCols
+      ? {
+          min: nextMin,
+          max: null,
+          values: Object.fromEntries(
+            (table.valueColumns ?? []).map((col) => [col.key, 0]),
+          ),
+        }
+      : { min: nextMin, max: null, value: 0 };
+
+    updateTable(table.id, { rows: [...table.rows, newRow] });
   };
 
   const handleRemoveRow = (table: FormulaLookupTable, rowIndex: number) => {
-    updateTable(
-      table.id,
-      table.rows.filter((_, idx) => idx !== rowIndex),
-    );
+    updateTable(table.id, {
+      rows: table.rows.filter((_, idx) => idx !== rowIndex),
+    });
+  };
+
+  const handleAddColumn = (table: FormulaLookupTable) => {
+    const rawKey = newColKeyByTable[table.id] ?? "";
+    const cleanKey = rawKey
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9_]+/g, "_");
+    if (!cleanKey) return;
+
+    const existingCols =
+      table.valueColumns && !isEmptyArray(table.valueColumns)
+        ? table.valueColumns
+        : [
+            {
+              key: "value",
+              label:
+                table.valueLabel ?? t["formula_builder.value_rate_label"](),
+              suffix: table.valueSuffix,
+            },
+          ];
+
+    if (existingCols.some((col) => col.key === cleanKey)) return;
+
+    const colLabel = newColLabelByTable[table.id]?.trim() || cleanKey;
+    const nextCols = [...existingCols, { key: cleanKey, label: colLabel }];
+    const nextRows = table.rows.map((row) => ({
+      ...row,
+      values: {
+        ...(row.values ?? { value: row.value ?? 0 }),
+        [cleanKey]: 0,
+      },
+    }));
+
+    updateTable(table.id, { valueColumns: nextCols, rows: nextRows });
+    setNewColKeyByTable((prev) => ({ ...prev, [table.id]: "" }));
+    setNewColLabelByTable((prev) => ({ ...prev, [table.id]: "" }));
+  };
+
+  const handleRemoveColumn = (table: FormulaLookupTable, colKey: string) => {
+    const cols = table.valueColumns ?? [];
+    if (cols.length <= 1) return;
+
+    const nextCols = cols.filter((col) => col.key !== colKey);
+    const nextRows = table.rows.map((row) => {
+      const nextValues = { ...(row.values ?? {}) };
+      delete nextValues[colKey];
+      return { ...row, values: nextValues };
+    });
+    updateTable(table.id, { valueColumns: nextCols, rows: nextRows });
   };
 
   return (
@@ -150,159 +265,229 @@ export const FormulaLookupTableEditor = (
         </P>
       )}
 
-      {tables.map((table) => (
-        <VStack
-          key={table.id}
-          gap={4}
-          p={4}
-          rounded={radii.container}
-          bg={"bg.subtle"}
-        >
-          <HStack justify={"space-between"} align={"center"} gap={3} flexWrap={"wrap"}>
-            <VStack gap={1}>
-              <HStack align={"center"} gap={2}>
-                <P fontWeight={"semibold"}>{table.label}</P>
-                <Badge variant={"subtle"} colorPalette={"green"}>
-                  {table.id}
-                </Badge>
-              </HStack>
-              {table.description && (
-                <P fontSize={"sm"} color={"fg.subtle"}>
-                  {table.description}
-                </P>
-              )}
-            </VStack>
+      {tables.map((table) => {
+        const columns = getEffectiveColumns(table);
+        const totalCols = 2 + columns.length;
+        const gridTemplate = readOnly
+          ? `repeat(${totalCols}, minmax(140px, 1fr))`
+          : `repeat(${totalCols}, minmax(140px, 1fr)) 40px`;
 
-            <HStack align={"center"} gap={2}>
-              {table.effectiveFrom && (
-                <Badge variant={"subtle"} colorPalette={"neutral"}>
-                  {t["formula_builder.effective_date"]({
-                    date: table.effectiveFrom,
-                  })}
-                </Badge>
-              )}
-              {!readOnly && onChange && (
-                <IconButton
-                  aria-label={`Delete table ${table.id}`}
-                  variant={"ghost"}
-                  colorPalette={"red"}
-                  onClick={() => handleRemoveTable(table.id)}
-                >
-                  <AppIcon icon={TrashIcon} />
-                </IconButton>
-              )}
-            </HStack>
-          </HStack>
-
-          <Separator borderColor={"border.subtle"} />
-
-          <Grid
-            templateColumns={
-              readOnly
-                ? "repeat(3, minmax(0, 1fr))"
-                : "repeat(3, minmax(0, 1fr)) 40px"
-            }
-            gap={3}
-            px={1}
-            w={"full"}
+        return (
+          <VStack
+            key={table.id}
+            gap={4}
+            p={4}
+            rounded={radii.container}
+            bg={"bg.subtle"}
+            overflowX={"auto"}
           >
-            <P fontSize={"sm"} fontWeight={"medium"} color={"fg.muted"}>
-              {t["formula_builder.min_label"]()}
-            </P>
-            <P fontSize={"sm"} fontWeight={"medium"} color={"fg.muted"}>
-              {t["formula_builder.max_label"]()}
-            </P>
-            <P fontSize={"sm"} fontWeight={"medium"} color={"fg.muted"}>
-              {table.valueLabel ??
-                (table.valueSuffix
-                  ? `Value (${table.valueSuffix})`
-                  : t["formula_builder.value_rate_label"]())}
-            </P>
-            {!readOnly && <P fontSize={"sm"} color={"transparent"}>{"x"}</P>}
-          </Grid>
+            <HStack
+              justify={"space-between"}
+              align={"center"}
+              gap={3}
+              flexWrap={"wrap"}
+            >
+              <VStack gap={1} align={"start"}>
+                <HStack align={"center"} gap={2}>
+                  <P fontWeight={"semibold"}>{table.label}</P>
+                  <Badge variant={"subtle"} colorPalette={"green"}>
+                    {table.id}
+                  </Badge>
+                </HStack>
+                {table.description && (
+                  <P fontSize={"sm"} color={"fg.subtle"}>
+                    {table.description}
+                  </P>
+                )}
+              </VStack>
 
-          <VStack gap={2}>
-            {table.rows.map((row, rowIndex) => (
-              <Grid
-                key={`${table.id}-row-${rowIndex}`}
-                templateColumns={
-                  readOnly
-                    ? "repeat(3, minmax(0, 1fr))"
-                    : "repeat(3, minmax(0, 1fr)) 40px"
-                }
-                gap={3}
-                alignItems={"center"}
-                w={"full"}
-              >
-                <NumberInput
-                  w={"full"}
-                  floatingLabel={false}
-                  locale={"id-ID"}
-                  formatOptions={{ maximumFractionDigits: 4 }}
-                  readOnly={readOnly}
-                  placeholder={"-inf"}
-                  value={row.min === null ? "" : String(row.min)}
-                  onValueChange={(details) =>
-                    handleRowChange(table, rowIndex, {
-                      min: parseOptionalNumber(details.value),
-                    })
-                  }
-                />
-                <NumberInput
-                  w={"full"}
-                  floatingLabel={false}
-                  locale={"id-ID"}
-                  formatOptions={{ maximumFractionDigits: 4 }}
-                  readOnly={readOnly}
-                  placeholder={"+inf"}
-                  value={row.max === null ? "" : String(row.max)}
-                  onValueChange={(details) =>
-                    handleRowChange(table, rowIndex, {
-                      max: parseOptionalNumber(details.value),
-                    })
-                  }
-                />
-                <NumberInput
-                  w={"full"}
-                  floatingLabel={false}
-                  locale={"id-ID"}
-                  formatOptions={{ maximumFractionDigits: 6 }}
-                  endElement={table.valueSuffix}
-                  readOnly={readOnly}
-                  value={String(row.value)}
-                  onValueChange={(details) =>
-                    handleRowChange(table, rowIndex, {
-                      value: Number.isFinite(details.value) ? details.value : 0,
-                    })
-                  }
-                />
-                {!readOnly && (
+              <HStack align={"center"} gap={2}>
+                {table.effectiveFrom && (
+                  <Badge variant={"subtle"} colorPalette={"neutral"}>
+                    {t["formula_builder.effective_date"]({
+                      date: table.effectiveFrom,
+                    })}
+                  </Badge>
+                )}
+                {!readOnly && onChange && (
                   <IconButton
-                    aria-label={t["formula_builder.remove_row"]()}
+                    aria-label={`Delete table ${table.id}`}
                     variant={"ghost"}
                     colorPalette={"red"}
-                    onClick={() => handleRemoveRow(table, rowIndex)}
+                    onClick={() => handleRemoveTable(table.id)}
                   >
                     <AppIcon icon={TrashIcon} />
                   </IconButton>
                 )}
-              </Grid>
-            ))}
-          </VStack>
+              </HStack>
+            </HStack>
 
-          {!readOnly && (
-            <Button
-              variant={"subtle"}
-              colorPalette={"neutral"}
-              w={"fit"}
-              onClick={() => handleAddRow(table)}
-            >
-              <AppIcon icon={PlusIcon} />
-              {t["formula_builder.add_row"]()}
-            </Button>
-          )}
-        </VStack>
-      ))}
+            <Separator borderColor={"border.subtle"} />
+
+            <Grid templateColumns={gridTemplate} gap={3} px={1} w={"full"}>
+              <P fontSize={"sm"} fontWeight={"medium"} color={"fg.muted"}>
+                {t["formula_builder.min_label"]()}
+              </P>
+              <P fontSize={"sm"} fontWeight={"medium"} color={"fg.muted"}>
+                {t["formula_builder.max_label"]()}
+              </P>
+              {columns.map((col) => (
+                <HStack key={col.key} align={"center"} justify={"space-between"} gap={1}>
+                  <P fontSize={"sm"} fontWeight={"medium"} color={"fg.muted"} lineClamp={1}>
+                    {col.label}
+                  </P>
+                  {!readOnly &&
+                    onChange &&
+                    col.key !== "__default__" &&
+                    columns.length > 1 && (
+                      <IconButton
+                        size={"2xs"}
+                        variant={"ghost"}
+                        colorPalette={"red"}
+                        aria-label={t["formula_builder.remove_column"]()}
+                        onClick={() => handleRemoveColumn(table, col.key)}
+                      >
+                        <AppIcon icon={TrashIcon} />
+                      </IconButton>
+                    )}
+                </HStack>
+              ))}
+              {!readOnly && (
+                <P fontSize={"sm"} color={"transparent"}>
+                  {"x"}
+                </P>
+              )}
+            </Grid>
+
+            <VStack gap={2}>
+              {table.rows.map((row, rowIndex) => (
+                <Grid
+                  key={`${table.id}-row-${rowIndex}`}
+                  templateColumns={gridTemplate}
+                  gap={3}
+                  alignItems={"center"}
+                  w={"full"}
+                >
+                  <NumberInput
+                    w={"full"}
+                    floatingLabel={false}
+                    locale={"id-ID"}
+                    formatOptions={{ maximumFractionDigits: 4 }}
+                    readOnly={readOnly}
+                    placeholder={"-inf"}
+                    value={row.min === null ? "" : String(row.min)}
+                    onValueChange={(details) =>
+                      handleRowRangeChange(table, rowIndex, {
+                        min: parseOptionalNumber(details.value),
+                      })
+                    }
+                  />
+                  <NumberInput
+                    w={"full"}
+                    floatingLabel={false}
+                    locale={"id-ID"}
+                    formatOptions={{ maximumFractionDigits: 4 }}
+                    readOnly={readOnly}
+                    placeholder={"+inf"}
+                    value={row.max === null ? "" : String(row.max)}
+                    onValueChange={(details) =>
+                      handleRowRangeChange(table, rowIndex, {
+                        max: parseOptionalNumber(details.value),
+                      })
+                    }
+                  />
+                  {columns.map((col) => {
+                    const cellVal =
+                      col.key === "__default__"
+                        ? (row.value ?? 0)
+                        : (row.values?.[col.key] ?? 0);
+                    return (
+                      <NumberInput
+                        key={col.key}
+                        w={"full"}
+                        floatingLabel={false}
+                        locale={"id-ID"}
+                        formatOptions={{ maximumFractionDigits: 6 }}
+                        endElement={col.suffix}
+                        readOnly={readOnly}
+                        value={String(cellVal)}
+                        onValueChange={(details) =>
+                          handleRowCellChange(
+                            table,
+                            rowIndex,
+                            col.key,
+                            details.value,
+                          )
+                        }
+                      />
+                    );
+                  })}
+                  {!readOnly && (
+                    <IconButton
+                      aria-label={t["formula_builder.remove_row"]()}
+                      variant={"ghost"}
+                      colorPalette={"red"}
+                      onClick={() => handleRemoveRow(table, rowIndex)}
+                    >
+                      <AppIcon icon={TrashIcon} />
+                    </IconButton>
+                  )}
+                </Grid>
+              ))}
+            </VStack>
+
+            {!readOnly && onChange && (
+              <HStack gap={2} flexWrap={"wrap"} align={"center"} justify={"space-between"}>
+                <Button
+                  variant={"subtle"}
+                  colorPalette={"neutral"}
+                  w={"fit"}
+                  onClick={() => handleAddRow(table)}
+                >
+                  <AppIcon icon={PlusIcon} />
+                  {t["formula_builder.add_row"]()}
+                </Button>
+
+                <HStack gap={2} flexWrap={"wrap"} align={"center"}>
+                  <Input
+                    w={"180px"}
+                    floatingLabel={false}
+                    placeholder={t["formula_builder.column_key_placeholder"]()}
+                    value={newColKeyByTable[table.id] ?? ""}
+                    onChange={(e) =>
+                      setNewColKeyByTable((prev) => ({
+                        ...prev,
+                        [table.id]: e.target.value,
+                      }))
+                    }
+                  />
+                  <Input
+                    w={"180px"}
+                    floatingLabel={false}
+                    placeholder={t["formula_builder.column_label_placeholder"]()}
+                    value={newColLabelByTable[table.id] ?? ""}
+                    onChange={(e) =>
+                      setNewColLabelByTable((prev) => ({
+                        ...prev,
+                        [table.id]: e.target.value,
+                      }))
+                    }
+                  />
+                  <Button
+                    variant={"subtle"}
+                    colorPalette={"neutral"}
+                    disabled={!(newColKeyByTable[table.id] ?? "").trim()}
+                    onClick={() => handleAddColumn(table)}
+                  >
+                    <AppIcon icon={PlusIcon} />
+                    {t["formula_builder.add_column"]()}
+                  </Button>
+                </HStack>
+              </HStack>
+            )}
+          </VStack>
+        );
+      })}
     </VStack>
   );
 };

@@ -13,6 +13,7 @@ import type {
   FormulaPaletteTab,
 } from "@/design-system/components/formula-builder/types/formula-ui.type";
 import { SearchInput } from "@/design-system/components/input/search-input/search-input";
+import { getLocalizedFunctionDescription } from "@/design-system/components/formula-builder/utils/formula.i18n";
 import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
 import { Box } from "@/design-system/components/layout/box/box";
 import {
@@ -115,7 +116,7 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
         <Button
           size={"sm"}
           variant={"subtle"}
-          colorPalette={"purple"}
+          colorPalette={"neutral"}
           fontFamily={"mono"}
           onClick={() => onInsert("()", -1)}
         >
@@ -124,7 +125,7 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
         <Button
           size={"sm"}
           variant={"subtle"}
-          colorPalette={"neutral"}
+          colorPalette={"blue"}
           fontFamily={"mono"}
           onClick={() => onInsert("0")}
         >
@@ -148,7 +149,7 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
         <Button
           size={"sm"}
           variant={"subtle"}
-          colorPalette={"neutral"}
+          colorPalette={"purple"}
           onClick={() => onInsert("true")}
         >
           {t["formula_builder.palette_bool"]()}
@@ -210,8 +211,13 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
                     _hover={{ bg: "bg.muted" }}
                     onClick={() => onInsert(variable.key)}
                   >
-                    <VStack minW={0} flex={1}>
-                      <P fontWeight={"medium"} lineClamp={1}>
+                    <VStack minW={0} flex={1} align={"start"}>
+                      <P
+                        fontWeight={"medium"}
+                        lineClamp={1}
+                        w={"fit"}
+                        maxW={"full"}
+                      >
                         {variable.label}
                       </P>
                       <P
@@ -219,6 +225,8 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
                         fontFamily={"mono"}
                         color={"fg.subtle"}
                         lineClamp={1}
+                        w={"fit"}
+                        maxW={"full"}
                       >
                         {variable.key}
                       </P>
@@ -292,7 +300,7 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
                     </Badge>
                   </HStack>
                   <P fontSize={"sm"} color={"fg.subtle"} lineClamp={2}>
-                    {fn.description}
+                    {getLocalizedFunctionDescription(fn.name, fn.description)}
                   </P>
                 </VStack>
               </Box>

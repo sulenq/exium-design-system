@@ -97,22 +97,22 @@ export const FORMULA_FUNCTIONS: FormulaFunctionDef[] = [
   {
     name: "LOOKUP_TABLE",
     category: "lookup",
-    signature: 'LOOKUP_TABLE("tableId", value)',
+    signature: 'LOOKUP_TABLE("tableId", value, [columnKey])',
     description:
-      "Finds the first row in a lookup table matching min <= value <= max and returns its value.",
-    example: 'LOOKUP_TABLE("tier_rate", gross)',
+      "Finds the first row in a lookup table matching min <= value <= max and returns its value (or columnKey value).",
+    example: 'LOOKUP_TABLE("tier_rate", gross, "tier_a")',
     minArgs: 2,
-    maxArgs: 2,
+    maxArgs: 3,
   },
   {
     name: "BRACKET_PROGRESSIVE",
     category: "lookup",
-    signature: 'BRACKET_PROGRESSIVE("tableId", value)',
+    signature: 'BRACKET_PROGRESSIVE("tableId", value, [columnKey])',
     description:
-      "Calculates a cumulative tiered total across ordered bracket rows (slice * row.value).",
+      "Calculates a cumulative tiered total across ordered bracket rows (slice * row value).",
     example: 'BRACKET_PROGRESSIVE("progressive_tiers", taxable)',
     minArgs: 2,
-    maxArgs: 2,
+    maxArgs: 3,
   },
 ];
 

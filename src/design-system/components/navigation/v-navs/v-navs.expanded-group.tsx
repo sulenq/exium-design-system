@@ -134,8 +134,17 @@ export const VNavExpandedGroup = (props: VNavModeProps) => {
         <VStack align={"stretch"} gap={1} w={"full"} pl={"34px"}>
           {node.children!.map((child, index) => {
             const isLast = index === node.children!.length - 1;
+            const isRowOnActivePath =
+              activeChildIndex !== -1 && index <= activeChildIndex;
             const isRowActiveCurve =
               activeChildIndex !== -1 && index === activeChildIndex;
+            const topColor = isRowOnActivePath
+              ? `${colorPalette}.fg`
+              : "border";
+            const spineColor =
+              isRowOnActivePath && !isRowActiveCurve
+                ? `${colorPalette}.fg`
+                : "border";
             const curveColor = isRowActiveCurve
               ? `${colorPalette}.fg`
               : "border";
@@ -149,9 +158,9 @@ export const VNavExpandedGroup = (props: VNavModeProps) => {
                   top={index === 0 ? "0px" : "-4px"}
                   w={"1.5px"}
                   h={index === 0 ? "12px" : "16px"}
-                  bg={"border"}
+                  bg={topColor}
                   pointerEvents={"none"}
-                  zIndex={1}
+                  zIndex={isRowOnActivePath ? 2 : 1}
                 />
 
                 {/* Lower vertical spine stretching automatically across nested expanded children */}
@@ -162,9 +171,9 @@ export const VNavExpandedGroup = (props: VNavModeProps) => {
                     top={"12px"}
                     bottom={"-4px"}
                     w={"1.5px"}
-                    bg={"border"}
+                    bg={spineColor}
                     pointerEvents={"none"}
-                    zIndex={1}
+                    zIndex={isRowOnActivePath && !isRowActiveCurve ? 2 : 1}
                   />
                 )}
 

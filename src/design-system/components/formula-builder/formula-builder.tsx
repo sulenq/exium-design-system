@@ -17,6 +17,7 @@ import {
   HStack,
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
+import { VScrollContainer } from "@/design-system/components/layout/scroll-container/scroll-container";
 import { Separator } from "@/design-system/components/layout/separator/separator";
 import { Menu } from "@/design-system/components/overlay/menu/menu";
 import { toast } from "@/design-system/components/toast";
@@ -281,9 +282,9 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
           h={{ base: "auto", lg: "560px" }}
           minH={"440px"}
         >
-          {/* Left Palette */}
+          {/* Left Palette (272px so Variabel / Operator / Fungsi never truncate) */}
           <Box
-            w={{ base: "full", lg: "240px" }}
+            w={{ base: "full", lg: "272px" }}
             h={{ base: "280px", lg: "full" }}
             flexShrink={0}
             overflow={"hidden"}
@@ -328,13 +329,21 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
       )}
 
       {view === "tables" && (
-        <VStack gap={2} w={"full"}>
+        <VStack
+          gap={2}
+          w={"full"}
+          h={{ base: "auto", lg: "560px" }}
+          minH={"440px"}
+          overflow={"hidden"}
+        >
           {lookupTablesAction && (
-            <HStack justify={"end"} w={"full"}>
+            <HStack justify={"end"} w={"full"} flexShrink={0}>
               {lookupTablesAction}
             </HStack>
           )}
-          <FormulaLookupTableEditor tables={lookupTables} readOnly={true} />
+          <VScrollContainer flex={1} minH={0} w={"full"}>
+            <FormulaLookupTableEditor tables={lookupTables} readOnly={true} />
+          </VScrollContainer>
         </VStack>
       )}
     </VStack>

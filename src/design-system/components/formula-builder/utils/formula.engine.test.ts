@@ -332,5 +332,54 @@ describe("formula.runner", () => {
     expect(cyclic.ok).toBe(false);
     expect(cyclic.cycle).toEqual(["a", "b", "a"]);
   });
+
+  it("supports multi-column lookup tables with optional 3rd columnKey argument", () => {
+    const multiTables: FormulaLookupTable[] = [
+      {
+        id: "multi_ter",
+        label: "Multi Column TER",
+        valueColumns: [
+          { key: "ter_a", label: "TER A" },
+          { key: "ter_b", label: "TER B" },
+        ],
+        rows: [
+          { min: 0, max: 5400000, values: { ter_a: 0, ter_b: 0 } },
+          { min: 5400001, max: 15000000, values: { ter_a: 0.05, ter_b: 0.03 } },
+        ],
+      },
+    ];
+
+    const defaultCol = evaluateFormula('LOOKUP_TABLE("multi_ter", base)', {
+      values: { base: 10000000 },
+      variables: SAMPLE_VARIABLES,
+      lookupTables: multiTables,
+    });
+    expect(defaultCol.ok).toBe(true);
+    expect(defaultCol.value).toBe(0.05);
+
+    const colB = evaluateFormula('LOOKUP_TABLE("multi_ter", base, "ter_b")', {
+      values: { base: 10000000 },
+      variables: SAMPLE_VARIABLES,
+      lookupTables: multiTables,
+    });
+    expect(colB.ok).toBe(true);
+    expect(colB.value).toBe(0.03);
+
+    const badCol = evaluateFormula('LOOKUP_TABLE("multi_ter", base, "ter_z")', {
+      values: { base: 10000000 },
+      variables: SAMPLE_VARIABLES,
+      lookupTables: multiTables,
+    });
+    expect(badCol.ok).toBe(false);
+    expect(badCol.diagnostics.some((d) => d.code === "UNKNOWN_COLUMN")).toBe(true);
+
+    // Snapshot deep-clones multi-column values
+    const snap = createFormulaSnapshot(
+      'LOOKUP_TABLE("multi_ter", base, "ter_b")',
+      multiTables,
+    );
+    snap.lookupTables[0].rows[1].values!.ter_b = 0.99;
+    expect(multiTables[0].rows[1].values!.ter_b).toBe(0.03);
+  });
 });
 

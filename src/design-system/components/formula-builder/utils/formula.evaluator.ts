@@ -6,6 +6,7 @@ import type {
   FormulaEvalContext,
   FormulaEvalResult,
   FormulaEvalState,
+  FormulaLookupRow,
   FormulaLookupTable,
   FormulaValue,
 } from "@/design-system/components/formula-builder/types/formula.type";
@@ -62,18 +63,51 @@ function roundWithMode(
     : Math.ceil(value * factor) / factor;
 }
 
+function resolveRowNumericValue(
+  table: FormulaLookupTable,
+  row: FormulaLookupRow,
+  columnKey?: string,
+): number | null {
+  if (row.values) {
+    const resolvedKey =
+      columnKey ??
+      table.valueColumns?.[0]?.key ??
+      Object.keys(row.values)[0];
+    if (resolvedKey && resolvedKey in row.values) {
+      const candidate = row.values[resolvedKey];
+      return typeof candidate === "number" && Number.isFinite(candidate)
+        ? candidate
+        : null;
+    }
+    if (columnKey) return null;
+  }
+
+  return typeof row.value === "number" && Number.isFinite(row.value)
+    ? row.value
+    : null;
+}
+
 function evaluateLookupTable(
   table: FormulaLookupTable,
   inputValue: number,
-): { value: number; detail: string } | null {
+  columnKey?: string,
+): { value: number; detail: string; missingColumn?: boolean } | null {
   for (const row of table.rows) {
     const geMin = row.min === null || inputValue >= row.min;
     const leMax = row.max === null || inputValue <= row.max;
     if (geMin && leMax) {
+      const resolved = resolveRowNumericValue(table, row, columnKey);
+      if (resolved === null) {
+        return { value: 0, detail: "", missingColumn: true };
+      }
       const rangeLabel =
         row.label ??
         `${row.min === null ? "-inf" : row.min}..${row.max === null ? "+inf" : row.max}`;
-      return { value: row.value, detail: `Matched ${rangeLabel} -> ${row.value}` };
+      const colSuffix = columnKey ? ` [${columnKey}]` : "";
+      return {
+        value: resolved,
+        detail: `${rangeLabel}${colSuffix} -> ${resolved}`,
+      };
     }
   }
   return null;
@@ -82,7 +116,8 @@ function evaluateLookupTable(
 function evaluateBracketProgressive(
   table: FormulaLookupTable,
   inputValue: number,
-): { value: number; detail: string } {
+  columnKey?: string,
+): { value: number; detail: string; missingColumn?: boolean } {
   if (inputValue <= 0) {
     return { value: 0, detail: "Input <= 0" };
   }
@@ -101,9 +136,14 @@ function evaluateBracketProgressive(
     const slice = Math.min(inputValue, upper) - lower;
     if (slice <= 0) continue;
 
-    const contribution = slice * row.value;
+    const rate = resolveRowNumericValue(table, row, columnKey);
+    if (rate === null) {
+      return { value: 0, detail: "", missingColumn: true };
+    }
+
+    const contribution = slice * rate;
     total += contribution;
-    parts.push(`${slice} * ${row.value} = ${contribution}`);
+    parts.push(`${slice} * ${rate} = ${contribution}`);
   }
 
   return {
@@ -244,12 +284,22 @@ function evalNode(node: FormulaAstNode, state: FormulaEvalState): FormulaValue |
       }
 
       if (name === "LOOKUP_TABLE" || name === "BRACKET_PROGRESSIVE") {
-        if (node.args.length !== 2) return null;
+        if (node.args.length < 2 || node.args.length > 3) return null;
         const tableIdVal = evalNode(node.args[0], state);
         const inputVal = evalNode(node.args[1], state);
-        if (tableIdVal === null || inputVal === null) return null;
+        const columnVal =
+          node.args.length === 3 ? evalNode(node.args[2], state) : undefined;
+        if (
+          tableIdVal === null ||
+          inputVal === null ||
+          columnVal === null
+        ) {
+          return null;
+        }
 
         const tableId = String(tableIdVal);
+        const columnKey =
+          columnVal !== undefined ? String(columnVal) : undefined;
         const table = state.tableMap.get(tableId);
         if (!table) {
           state.diagnostics.push({
@@ -265,8 +315,12 @@ function evalNode(node: FormulaAstNode, state: FormulaEvalState): FormulaValue |
         const num = toNumber(inputVal, node.args[1], state.diagnostics);
         if (num === null) return null;
 
+        const exprLabel = columnKey
+          ? `${name}("${table.id}", ${num}, "${columnKey}")`
+          : `${name}("${table.id}", ${num})`;
+
         if (name === "LOOKUP_TABLE") {
-          const match = evaluateLookupTable(table, num);
+          const match = evaluateLookupTable(table, num, columnKey);
           if (!match) {
             state.diagnostics.push({
               severity: "error",
@@ -277,8 +331,18 @@ function evalNode(node: FormulaAstNode, state: FormulaEvalState): FormulaValue |
             });
             return null;
           }
+          if (match.missingColumn) {
+            state.diagnostics.push({
+              severity: "error",
+              code: "UNKNOWN_COLUMN",
+              message: `Unknown column "${columnKey}" in table "${table.id}".`,
+              start: node.args[2]?.start ?? node.start,
+              end: node.args[2]?.end ?? node.end,
+            });
+            return null;
+          }
           state.trace.push({
-            expression: `LOOKUP_TABLE("${table.id}", ${num})`,
+            expression: exprLabel,
             value: match.value,
             kind: "lookup",
             detail: match.detail,
@@ -286,9 +350,19 @@ function evalNode(node: FormulaAstNode, state: FormulaEvalState): FormulaValue |
           return match.value;
         }
 
-        const progressive = evaluateBracketProgressive(table, num);
+        const progressive = evaluateBracketProgressive(table, num, columnKey);
+        if (progressive.missingColumn) {
+          state.diagnostics.push({
+            severity: "error",
+            code: "UNKNOWN_COLUMN",
+            message: `Unknown column "${columnKey}" in table "${table.id}".`,
+            start: node.args[2]?.start ?? node.start,
+            end: node.args[2]?.end ?? node.end,
+          });
+          return null;
+        }
         state.trace.push({
-          expression: `BRACKET_PROGRESSIVE("${table.id}", ${num})`,
+          expression: exprLabel,
           value: progressive.value,
           kind: "lookup",
           detail: progressive.detail,

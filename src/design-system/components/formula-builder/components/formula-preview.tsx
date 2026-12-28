@@ -18,6 +18,7 @@ import { P } from "@/design-system/components/typography/p/p";
 import { useThemeRadii } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
 import type { FormulaPreviewProps } from "@/design-system/components/formula-builder/types/formula-ui.type";
+import { getLocalizedDiagnosticMessage } from "@/design-system/components/formula-builder/utils/formula.i18n";
 import { isEmptyArray } from "@/shared/utils/data/array";
 import { formatNumber as formatIntlNumber } from "@/shared/utils/formatter/number.formatter";
 
@@ -150,7 +151,7 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
               >
                 <HStack justify={"space-between"} align={"center"} gap={3}>
                   <P color={"fg.error"} flex={1} minW={0}>
-                    {diag.message}
+                    {getLocalizedDiagnosticMessage(diag)}
                   </P>
                   <Badge variant={"subtle"} colorPalette={"red"} flexShrink={0}>
                     {`pos ${diag.start}`}
@@ -212,8 +213,8 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
                               onSampleValueChange(variable.key, e.checked)
                             }
                           >
-                            <VStack flex={1} minW={0}>
-                              <P fontWeight={"medium"} lineClamp={1}>
+                            <VStack flex={1} minW={0} align={"start"}>
+                              <P fontWeight={"medium"} lineClamp={1} w={"fit"} maxW={"full"}>
                                 {variable.label}
                               </P>
                               <P
@@ -221,6 +222,8 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
                                 fontFamily={"mono"}
                                 color={"fg.subtle"}
                                 lineClamp={1}
+                                w={"fit"}
+                                maxW={"full"}
                               >
                                 {variable.key}
                               </P>
@@ -236,8 +239,8 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
                             alignItems={"center"}
                             w={"full"}
                           >
-                            <VStack minW={0}>
-                              <P fontWeight={"medium"} lineClamp={1}>
+                            <VStack minW={0} align={"start"}>
+                              <P fontWeight={"medium"} lineClamp={1} w={"fit"} maxW={"full"}>
                                 {variable.label}
                               </P>
                               <P
@@ -245,6 +248,8 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
                                 fontFamily={"mono"}
                                 color={"fg.subtle"}
                                 lineClamp={1}
+                                w={"fit"}
+                                maxW={"full"}
                               >
                                 {variable.key}
                               </P>
@@ -277,8 +282,8 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
                             alignItems={"center"}
                             w={"full"}
                           >
-                            <VStack minW={0}>
-                              <P fontWeight={"medium"} lineClamp={1}>
+                            <VStack minW={0} align={"start"}>
+                              <P fontWeight={"medium"} lineClamp={1} w={"fit"} maxW={"full"}>
                                 {variable.label}
                               </P>
                               <P
@@ -286,6 +291,8 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
                                 fontFamily={"mono"}
                                 color={"fg.subtle"}
                                 lineClamp={1}
+                                w={"fit"}
+                                maxW={"full"}
                               >
                                 {variable.key}
                               </P>

@@ -31,10 +31,17 @@ export type FormulaVariable = {
   sampleValue?: FormulaValue;
 };
 
+export type FormulaLookupValueColumn = {
+  key: string;
+  label: string;
+  suffix?: string;
+};
+
 export type FormulaLookupRow = {
   min: number | null;
   max: number | null;
-  value: number;
+  value?: number;
+  values?: Record<string, number>;
   label?: string;
 };
 
@@ -44,6 +51,7 @@ export type FormulaLookupTable = {
   description?: string;
   valueLabel?: string;
   valueSuffix?: string;
+  valueColumns?: FormulaLookupValueColumn[];
   effectiveFrom?: string;
   rows: FormulaLookupRow[];
 };

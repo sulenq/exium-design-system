@@ -18,6 +18,7 @@ import type {
   FormulaTokenKind,
 } from "@/design-system/components/formula-builder/types/formula.type";
 import type { FormulaEditorProps } from "@/design-system/components/formula-builder/types/formula-ui.type";
+import { getLocalizedFunctionDescription } from "@/design-system/components/formula-builder/utils/formula.i18n";
 import { isEmptyArray } from "@/shared/utils/data/array";
 import { chakra } from "@chakra-ui/react";
 import { useEffect, useRef, useState } from "react";
@@ -423,7 +424,10 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
           </P>
 
           <P fontSize={"sm"} color={"fg.subtle"} lineClamp={1}>
-            {activeFunctionHint.description}
+            {getLocalizedFunctionDescription(
+              activeFunctionHint.name,
+              activeFunctionHint.description,
+            )}
           </P>
         </HStack>
       )}
