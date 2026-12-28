@@ -26,7 +26,12 @@ import { describe, expect, it } from "vitest";
 
 const SAMPLE_VARIABLES: FormulaVariable[] = [
   { key: "base", label: "Base Amount", type: "number", sampleValue: 10000000 },
-  { key: "allowance", label: "Allowance", type: "number", sampleValue: 2000000 },
+  {
+    key: "allowance",
+    label: "Allowance",
+    type: "number",
+    sampleValue: 2000000,
+  },
   { key: "bonus", label: "Bonus", type: "number", sampleValue: 0 },
   { key: "deduction", label: "Deduction", type: "number", sampleValue: 500000 },
   { key: "tier", label: "Tier", type: "string", sampleValue: "A" },
@@ -68,16 +73,16 @@ describe("formula.tokenizer", () => {
     expect(tokens.some((t) => t.kind === "string" && t.value === "A")).toBe(
       true,
     );
-    expect(
-      tokens.some((t) => t.kind === "operator" && t.value === "AND"),
-    ).toBe(true);
+    expect(tokens.some((t) => t.kind === "operator" && t.value === "AND")).toBe(
+      true,
+    );
     expect(
       tokens.some((t) => t.kind === "number" && t.value === "1000.5"),
     ).toBe(true);
   });
 
   it("reports unterminated string literals without throwing", () => {
-    const { diagnostics } = tokenizeFormula('LOOKUP_TABLE("tier_rate, base)');
+    const { diagnostics } = tokenizeFormula('VLOOKUP(base, "tier_rate)');
     expect(diagnostics.some((d) => d.code === "UNTERMINATED_STRING")).toBe(
       true,
     );
@@ -104,9 +109,9 @@ describe("formula.parser", () => {
   it("reports syntax errors cleanly", () => {
     const parsed = parseFormula("(base + allowance");
     expect(parsed.ast).toBeNull();
-    expect(parsed.diagnostics.some((d) => d.code === "EXPECTED_CLOSE_PAREN")).toBe(
-      true,
-    );
+    expect(
+      parsed.diagnostics.some((d) => d.code === "EXPECTED_CLOSE_PAREN"),
+    ).toBe(true);
   });
 });
 
@@ -134,37 +139,108 @@ describe("formula.evaluator", () => {
     expect(
       evaluateFormula("SUM(10, 20, 30) + AVG(4, 6)", { values: {} }).value,
     ).toBe(65);
-    expect(evaluateFormula("MIN(base, 8000000)", { values: { base: 10000000 } }).value).toBe(
-      8000000,
-    );
-    expect(evaluateFormula("MAX(bonus - deduction, 0)", { values: { bonus: 100, deduction: 500 } }).value).toBe(
-      0,
-    );
+    expect(
+      evaluateFormula("MIN(base, 8000000)", { values: { base: 10000000 } })
+        .value,
+    ).toBe(8000000);
+    expect(
+      evaluateFormula("MAX(bonus - deduction, 0)", {
+        values: { bonus: 100, deduction: 500 },
+      }).value,
+    ).toBe(0);
     expect(evaluateFormula("ABS(-42.5)", { values: {} }).value).toBe(42.5);
-    expect(evaluateFormula("CLAMP(120, 0, 100)", { values: {} }).value).toBe(100);
-    expect(evaluateFormula("ROUNDUP(10.12, 1)", { values: {} }).value).toBe(10.2);
-    expect(evaluateFormula("ROUNDDOWN(10.99, 1)", { values: {} }).value).toBe(10.9);
+    expect(evaluateFormula("CLAMP(120, 0, 100)", { values: {} }).value).toBe(
+      100,
+    );
+    expect(evaluateFormula("ROUNDUP(10.12, 1)", { values: {} }).value).toBe(
+      10.2,
+    );
+    expect(evaluateFormula("ROUNDDOWN(10.99, 1)", { values: {} }).value).toBe(
+      10.9,
+    );
   });
 
-  it("evaluates LOOKUP_TABLE with range matching and trace output", () => {
-    const res = evaluateFormula('ROUND((base + allowance) * LOOKUP_TABLE("tier_rate", base + allowance), 0)', {
-      values: { base: 10000000, allowance: 2000000 },
-      variables: SAMPLE_VARIABLES,
-      lookupTables: SAMPLE_TABLES,
-    });
+  it("evaluates VLOOKUP with range matching and trace output", () => {
+    const res = evaluateFormula(
+      'ROUND((base + allowance) * VLOOKUP(base + allowance, "tier_rate"), 0)',
+      {
+        values: { base: 10000000, allowance: 2000000 },
+        variables: SAMPLE_VARIABLES,
+        lookupTables: SAMPLE_TABLES,
+      },
+    );
 
     expect(res.ok).toBe(true);
     expect(res.value).toBe(600000);
     expect(res.trace.some((step) => step.kind === "lookup")).toBe(true);
   });
 
+  it("evaluates VLOOKUP exact match on string keys", () => {
+    const exactTables: FormulaLookupTable[] = [
+      {
+        id: "ptkp_table",
+        label: "PTKP",
+        mode: "exact",
+        rows: [
+          { key: "TK/0", value: 54000000 },
+          { key: "K/1", value: 63000000 },
+        ],
+      },
+    ];
+
+    const matched = evaluateFormula(
+      'VLOOKUP(tier, "ptkp_table", "__default__", false)',
+      {
+        values: { tier: "K/1" },
+        variables: SAMPLE_VARIABLES,
+        lookupTables: exactTables,
+      },
+    );
+    expect(matched.ok).toBe(true);
+    expect(matched.value).toBe(63000000);
+
+    // Explicit rangeLookup = true forces range matching (matching Excel semantics)
+    const explicitRange = evaluateFormula(
+      'VLOOKUP(base + allowance, "tier_rate", "__default__", true)',
+      {
+        values: { base: 10000000, allowance: 2000000 },
+        variables: SAMPLE_VARIABLES,
+        lookupTables: SAMPLE_TABLES,
+      },
+    );
+    expect(explicitRange.ok).toBe(true);
+    expect(explicitRange.value).toBe(0.05);
+
+    // Also auto-uses exact match when table.mode === "exact"
+    const autoExact = evaluateFormula('VLOOKUP(tier, "ptkp_table")', {
+      values: { tier: "TK/0" },
+      variables: SAMPLE_VARIABLES,
+      lookupTables: exactTables,
+    });
+    expect(autoExact.ok).toBe(true);
+    expect(autoExact.value).toBe(54000000);
+
+    const noMatch = evaluateFormula('VLOOKUP("MISSING", "ptkp_table")', {
+      values: {},
+      variables: SAMPLE_VARIABLES,
+      lookupTables: exactTables,
+    });
+    expect(noMatch.ok).toBe(false);
+    expect(noMatch.diagnostics.some((d) => d.code === "LOOKUP_NO_MATCH")).toBe(
+      true,
+    );
+  });
+
   it("evaluates BRACKET_PROGRESSIVE cumulatively across ordered tiers", () => {
     // 100M: 60M * 5% (3M) + 40M * 15% (6M) = 9M
-    const res = evaluateFormula('BRACKET_PROGRESSIVE("progressive_tiers", base)', {
-      values: { base: 100000000 },
-      variables: SAMPLE_VARIABLES,
-      lookupTables: SAMPLE_TABLES,
-    });
+    const res = evaluateFormula(
+      'BRACKET_PROGRESSIVE("progressive_tiers", base)',
+      {
+        values: { base: 100000000 },
+        variables: SAMPLE_VARIABLES,
+        lookupTables: SAMPLE_TABLES,
+      },
+    );
 
     expect(res.ok).toBe(true);
     expect(res.value).toBe(9000000);
@@ -173,26 +249,34 @@ describe("formula.evaluator", () => {
   it("reports division by zero, unknown variables, unknown tables, and wrong arity", () => {
     const divZero = evaluateFormula("10 / 0", { values: {} });
     expect(divZero.ok).toBe(false);
-    expect(divZero.diagnostics.some((d) => d.code === "DIVISION_BY_ZERO")).toBe(true);
+    expect(divZero.diagnostics.some((d) => d.code === "DIVISION_BY_ZERO")).toBe(
+      true,
+    );
 
     const unknownVar = evaluateFormula("missing + 1", {
       values: {},
       variables: SAMPLE_VARIABLES,
     });
     expect(unknownVar.ok).toBe(false);
-    expect(unknownVar.diagnostics.some((d) => d.code === "UNKNOWN_VARIABLE")).toBe(true);
+    expect(
+      unknownVar.diagnostics.some((d) => d.code === "UNKNOWN_VARIABLE"),
+    ).toBe(true);
 
-    const unknownTable = evaluateFormula('LOOKUP_TABLE("nope", base)', {
+    const unknownTable = evaluateFormula('VLOOKUP(base, "nope")', {
       values: { base: 100 },
       variables: SAMPLE_VARIABLES,
       lookupTables: SAMPLE_TABLES,
     });
     expect(unknownTable.ok).toBe(false);
-    expect(unknownTable.diagnostics.some((d) => d.code === "UNKNOWN_TABLE")).toBe(true);
+    expect(
+      unknownTable.diagnostics.some((d) => d.code === "UNKNOWN_TABLE"),
+    ).toBe(true);
 
     const wrongArity = evaluateFormula("IF(true, 1)", { values: {} });
     expect(wrongArity.ok).toBe(false);
-    expect(wrongArity.diagnostics.some((d) => d.code === "TOO_FEW_ARGS")).toBe(true);
+    expect(wrongArity.diagnostics.some((d) => d.code === "TOO_FEW_ARGS")).toBe(
+      true,
+    );
   });
 });
 
@@ -221,7 +305,7 @@ describe("formula.validator", () => {
 
   it("round-trips nested AST formulas with minimal parentheses via astToFormula", () => {
     const expr =
-      'ROUND((base + allowance) * LOOKUP_TABLE("tier_rate", base + allowance), 0)';
+      'ROUND((base + allowance) * VLOOKUP(base + allowance, "tier_rate"), 0)';
     const { ast } = parseFormula(expr);
     expect(ast).not.toBeNull();
     expect(astToFormula(ast!)).toBe(expr);
@@ -243,10 +327,10 @@ describe("formula.validator", () => {
   });
 
   it("detects lookup table quote context right after opening quote", () => {
-    const afterQuote = 'LOOKUP_TABLE("';
+    const afterQuote = 'VLOOKUP(ROUND(base, 0), "';
     expect(getLookupTableQueryContext(afterQuote, afterQuote.length)).toEqual({
-      start: 14,
-      end: 14,
+      start: 25,
+      end: 25,
       query: "",
     });
 
@@ -264,14 +348,14 @@ describe("formula.validator", () => {
 describe("formula.runner", () => {
   it("validates expressions and extracts referenced variables and tables", () => {
     const res = validateFormulaExpression(
-      'ROUND((base + allowance) * LOOKUP_TABLE("tier_rate", base + allowance), 0)',
+      'ROUND((base + allowance) * VLOOKUP(base + allowance, "tier_rate"), 0)',
       { variables: SAMPLE_VARIABLES, lookupTables: SAMPLE_TABLES },
     );
     expect(res.valid).toBe(true);
     expect(res.referencedVariables).toEqual(["base", "allowance"]);
     expect(res.referencedTables).toEqual(["tier_rate"]);
 
-    const bad = validateFormulaExpression('LOOKUP_TABLE("missing", unknown_var)', {
+    const bad = validateFormulaExpression('VLOOKUP(unknown_var, "missing")', {
       variables: SAMPLE_VARIABLES,
       lookupTables: SAMPLE_TABLES,
     });
@@ -288,7 +372,7 @@ describe("formula.runner", () => {
 
   it("creates immutable snapshots containing only referenced lookup tables", () => {
     const snapshot = createFormulaSnapshot(
-      'ROUND(base * LOOKUP_TABLE("tier_rate", base), 0)',
+      'ROUND(base * VLOOKUP(base, "tier_rate"), 0)',
       SAMPLE_TABLES,
     );
     expect(snapshot.referencedVariables).toEqual(["base"]);
@@ -308,7 +392,7 @@ describe("formula.runner", () => {
         { key: "net", expression: "gross - tax" },
         {
           key: "tax",
-          expression: 'ROUND(gross * LOOKUP_TABLE("tier_rate", gross), 0)',
+          expression: 'ROUND(gross * VLOOKUP(gross, "tier_rate"), 0)',
         },
         { key: "gross", expression: "base + allowance" },
       ],
@@ -349,7 +433,7 @@ describe("formula.runner", () => {
       },
     ];
 
-    const defaultCol = evaluateFormula('LOOKUP_TABLE("multi_ter", base)', {
+    const defaultCol = evaluateFormula('VLOOKUP(base, "multi_ter")', {
       values: { base: 10000000 },
       variables: SAMPLE_VARIABLES,
       lookupTables: multiTables,
@@ -357,7 +441,7 @@ describe("formula.runner", () => {
     expect(defaultCol.ok).toBe(true);
     expect(defaultCol.value).toBe(0.05);
 
-    const colB = evaluateFormula('LOOKUP_TABLE("multi_ter", base, "ter_b")', {
+    const colB = evaluateFormula('VLOOKUP(base, "multi_ter", "ter_b")', {
       values: { base: 10000000 },
       variables: SAMPLE_VARIABLES,
       lookupTables: multiTables,
@@ -365,21 +449,22 @@ describe("formula.runner", () => {
     expect(colB.ok).toBe(true);
     expect(colB.value).toBe(0.03);
 
-    const badCol = evaluateFormula('LOOKUP_TABLE("multi_ter", base, "ter_z")', {
+    const badCol = evaluateFormula('VLOOKUP(base, "multi_ter", "ter_z")', {
       values: { base: 10000000 },
       variables: SAMPLE_VARIABLES,
       lookupTables: multiTables,
     });
     expect(badCol.ok).toBe(false);
-    expect(badCol.diagnostics.some((d) => d.code === "UNKNOWN_COLUMN")).toBe(true);
+    expect(badCol.diagnostics.some((d) => d.code === "UNKNOWN_COLUMN")).toBe(
+      true,
+    );
 
     // Snapshot deep-clones multi-column values
     const snap = createFormulaSnapshot(
-      'LOOKUP_TABLE("multi_ter", base, "ter_b")',
+      'VLOOKUP(base, "multi_ter", "ter_b")',
       multiTables,
     );
     snap.lookupTables[0].rows[1].values!.ter_b = 0.99;
     expect(multiTables[0].rows[1].values!.ter_b).toBe(0.03);
   });
 });
-

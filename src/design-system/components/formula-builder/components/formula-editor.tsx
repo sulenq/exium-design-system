@@ -126,16 +126,13 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
 
   // States
   const [isFocused, setIsFocused] = useState(false);
+  const [isSuggestionsOpen, setIsSuggestionsOpen] = useState(false);
   const [activeSuggestionIdx, setActiveSuggestionIdx] = useState(0);
-  const [dismissedAtValue, setDismissedAtValue] = useState<string | null>(null);
 
   // Derived Values
   const hasErrors = diagnostics.some((d) => d.severity === "error");
   const showSuggestions =
-    isFocused &&
-    !readOnly &&
-    dismissedAtValue !== value &&
-    !isEmptyArray(suggestions);
+    isFocused && !readOnly && isSuggestionsOpen && !isEmptyArray(suggestions);
   const safeActiveIdx =
     activeSuggestionIdx < suggestions.length ? activeSuggestionIdx : 0;
 
@@ -192,6 +189,13 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (!readOnly && e.ctrlKey && e.code === "Space") {
+      e.preventDefault();
+      setActiveSuggestionIdx(0);
+      setIsSuggestionsOpen(true);
+      return;
+    }
+
     if (!showSuggestions) return;
 
     if (e.key === "ArrowDown") {
@@ -211,112 +215,167 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
       const target = suggestions[safeActiveIdx];
       if (target) {
         onApplySuggestion(target);
+        setIsSuggestionsOpen(false);
         setActiveSuggestionIdx(0);
       }
       return;
     }
     if (e.key === "Escape") {
       e.preventDefault();
-      setDismissedAtValue(value);
+      setIsSuggestionsOpen(false);
     }
   };
 
   return (
     <VStack w={"full"} gap={2}>
-      <Box pos={"relative"} w={"full"}>
-        {/* Zero-drift color-only backdrop */}
-        <Box
-          ref={backdropRef}
-          aria-hidden={"true"}
-          pointerEvents={"none"}
-          pos={"absolute"}
-          inset={0}
-          w={"full"}
-          h={"full"}
-          rounded={radii.container}
-          borderColor={"transparent"}
-          bg={"transparent"}
-          css={SHARED_LAYER_CSS}
-        >
-          {!value && (
-            <chakra.span color={"fg.subtle"} fontWeight={"normal"}>
-              {placeholder}
-            </chakra.span>
-          )}
-
-          {value &&
-            segments.map((seg) => (
-              <chakra.span
-                key={seg.key}
-                color={seg.color}
-                fontFamily={"inherit"}
-                fontSize={"inherit"}
-                fontWeight={"inherit"}
-                lineHeight={"inherit"}
-                letterSpacing={"inherit"}
-                boxShadow={
-                  seg.isError
-                    ? "inset 0 -2px 0 var(--chakra-colors-fg-error)"
-                    : undefined
-                }
-              >
-                {seg.text}
+      <VStack pos={"relative"} w={"full"} gap={2}>
+        <Box pos={"relative"} w={"full"}>
+          {/* Zero-drift color-only backdrop */}
+          <Box
+            ref={backdropRef}
+            aria-hidden={"true"}
+            pointerEvents={"none"}
+            pos={"absolute"}
+            inset={0}
+            w={"full"}
+            h={"full"}
+            rounded={radii.container}
+            borderColor={"transparent"}
+            bg={"transparent"}
+            css={SHARED_LAYER_CSS}
+          >
+            {!value && (
+              <chakra.span color={"fg.subtle"} fontWeight={"normal"}>
+                {placeholder}
               </chakra.span>
-            ))}
-          {value.endsWith("\n") && "\n"}
+            )}
+
+            {value &&
+              segments.map((seg) => (
+                <chakra.span
+                  key={seg.key}
+                  color={seg.color}
+                  fontFamily={"inherit"}
+                  fontSize={"inherit"}
+                  fontWeight={"inherit"}
+                  lineHeight={"inherit"}
+                  letterSpacing={"inherit"}
+                  boxShadow={
+                    seg.isError
+                      ? "inset 0 -2px 0 var(--chakra-colors-fg-error)"
+                      : undefined
+                  }
+                >
+                  {seg.text}
+                </chakra.span>
+              ))}
+            {value.endsWith("\n") && "\n"}
+          </Box>
+
+          {/* Native outlined textarea with transparent text and exact matching metrics */}
+          <chakra.textarea
+            ref={textareaRef}
+            value={value}
+            readOnly={readOnly}
+            spellCheck={false}
+            autoComplete={"off"}
+            autoCapitalize={"off"}
+            aria-label={"Formula expression"}
+            aria-invalid={hasErrors || undefined}
+            onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => {
+              setIsSuggestionsOpen(true);
+              setActiveSuggestionIdx(0);
+              onChange(e.target.value);
+              onCursorChange(e.target.selectionStart);
+            }}
+            onMouseDown={() => setIsSuggestionsOpen(false)}
+            onSelect={(e: React.SyntheticEvent<HTMLTextAreaElement>) => {
+              onCursorChange(e.currentTarget.selectionStart);
+            }}
+            onFocus={() => setIsFocused(true)}
+            onBlur={() => {
+              setTimeout(() => {
+                setIsFocused(false);
+                setIsSuggestionsOpen(false);
+              }, 120);
+            }}
+            onKeyDown={handleKeyDown}
+            onScroll={syncScroll}
+            pos={"relative"}
+            zIndex={1}
+            display={"block"}
+            w={"full"}
+            minH={minH}
+            rounded={radii.container}
+            borderColor={hasErrors ? "border.error" : "border.muted"}
+            bg={"transparent"}
+            color={"transparent"}
+            transition={"border-color 150ms ease"}
+            css={{
+              ...SHARED_LAYER_CSS,
+              caretColor: "var(--chakra-colors-fg)",
+              resize: "vertical",
+              outline: "none",
+              "&::selection": {
+                backgroundColor: "var(--chakra-colors-bg-emphasized, #e4e4e7)",
+                color: "var(--chakra-colors-fg, inherit)",
+              },
+            }}
+            _focus={{
+              borderColor: hasErrors ? "border.error" : "border.emphasized",
+            }}
+          />
         </Box>
 
-        {/* Native outlined textarea with transparent text and exact matching metrics */}
-        <chakra.textarea
-          ref={textareaRef}
-          value={value}
-          readOnly={readOnly}
-          spellCheck={false}
-          autoComplete={"off"}
-          autoCapitalize={"off"}
-          aria-label={"Formula expression"}
-          aria-invalid={hasErrors || undefined}
-          onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => {
-            setDismissedAtValue(null);
-            setActiveSuggestionIdx(0);
-            onChange(e.target.value);
-            onCursorChange(e.target.selectionStart);
-          }}
-          onSelect={(e: React.SyntheticEvent<HTMLTextAreaElement>) => {
-            onCursorChange(e.currentTarget.selectionStart);
-          }}
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => {
-            setTimeout(() => setIsFocused(false), 120);
-          }}
-          onKeyDown={handleKeyDown}
-          onScroll={syncScroll}
-          pos={"relative"}
-          zIndex={1}
-          display={"block"}
-          w={"full"}
-          minH={minH}
-          rounded={radii.container}
-          borderColor={hasErrors ? "border.error" : "border.muted"}
-          bg={"transparent"}
-          color={"transparent"}
-          transition={"border-color 150ms ease"}
-          css={{
-            ...SHARED_LAYER_CSS,
-            caretColor: "var(--chakra-colors-fg)",
-            resize: "vertical",
-            outline: "none",
-            "&::selection": {
-              backgroundColor: "var(--chakra-colors-bg-emphasized, #e4e4e7)",
-              color: "var(--chakra-colors-fg, inherit)",
-            },
-          }}
-          _focus={{
-            borderColor: hasErrors ? "border.error" : "border.emphasized",
-          }}
-        />
+        {/* Excel-style active function signature hint (always visible above autocomplete) */}
+        {isFocused && activeFunctionHint && parsedHint && (
+          <HStack
+            justify={"space-between"}
+            align={"center"}
+            gap={3}
+            px={3}
+            py={1.5}
+            rounded={radii.component}
+            bg={"bg.subtle"}
+            flexWrap={"wrap"}
+          >
+            <P fontSize={"sm"} fontFamily={"mono"}>
+              <chakra.span fontWeight={"semibold"} color={"orange.fg"}>
+                {`${parsedHint.name}(`}
+              </chakra.span>
 
-        {/* Autocomplete popover (Menu-styled, strictly capped height) */}
+              {parsedHint.params.map((param, idx) => {
+                const isCurrent =
+                  idx === activeFunctionHint.activeArgIndex ||
+                  (param === "..." && activeFunctionHint.activeArgIndex >= idx);
+                return (
+                  <chakra.span key={`${param}-${idx}`}>
+                    {idx > 0 && ", "}
+                    <chakra.span
+                      fontWeight={isCurrent ? "bold" : "normal"}
+                      color={isCurrent ? `${colorPalette}.fg` : "fg.muted"}
+                      textDecoration={isCurrent ? "underline" : undefined}
+                    >
+                      {param}
+                    </chakra.span>
+                  </chakra.span>
+                );
+              })}
+              <chakra.span fontWeight={"semibold"} color={"orange.fg"}>
+                {")"}
+              </chakra.span>
+            </P>
+
+            <P fontSize={"sm"} color={"fg.subtle"} lineClamp={1}>
+              {getLocalizedFunctionDescription(
+                activeFunctionHint.name,
+                activeFunctionHint.description,
+              )}
+            </P>
+          </HStack>
+        )}
+
+        {/* Autocomplete popover (anchored below hint bar so they never overlap) */}
         {showSuggestions && (
           <VStack
             role={"listbox"}
@@ -358,6 +417,7 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
                   onMouseDown={(e) => {
                     e.preventDefault();
                     onApplySuggestion(suggestion);
+                    setIsSuggestionsOpen(false);
                     setActiveSuggestionIdx(0);
                   }}
                 >
@@ -385,55 +445,7 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
             })}
           </VStack>
         )}
-      </Box>
-
-      {/* Excel-style active function signature hint */}
-      {isFocused && activeFunctionHint && parsedHint && (
-        <HStack
-          justify={"space-between"}
-          align={"center"}
-          gap={3}
-          px={3}
-          py={1.5}
-          rounded={radii.component}
-          bg={"bg.subtle"}
-          flexWrap={"wrap"}
-        >
-          <P fontSize={"sm"} fontFamily={"mono"}>
-            <chakra.span fontWeight={"semibold"} color={"orange.fg"}>
-              {`${parsedHint.name}(`}
-            </chakra.span>
-
-            {parsedHint.params.map((param, idx) => {
-              const isCurrent =
-                idx === activeFunctionHint.activeArgIndex ||
-                (param === "..." && activeFunctionHint.activeArgIndex >= idx);
-              return (
-                <chakra.span key={`${param}-${idx}`}>
-                  {idx > 0 && ", "}
-                  <chakra.span
-                    fontWeight={isCurrent ? "bold" : "normal"}
-                    color={isCurrent ? `${colorPalette}.fg` : "fg.muted"}
-                    textDecoration={isCurrent ? "underline" : undefined}
-                  >
-                    {param}
-                  </chakra.span>
-                </chakra.span>
-              );
-            })}
-            <chakra.span fontWeight={"semibold"} color={"orange.fg"}>
-              {")"}
-            </chakra.span>
-          </P>
-
-          <P fontSize={"sm"} color={"fg.subtle"} lineClamp={1}>
-            {getLocalizedFunctionDescription(
-              activeFunctionHint.name,
-              activeFunctionHint.description,
-            )}
-          </P>
-        </HStack>
-      )}
+      </VStack>
 
       {/* Natural-language variable label legend */}
       {!isEmptyArray(referencedVariables) && !activeFunctionHint && (

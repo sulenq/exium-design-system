@@ -13,7 +13,7 @@ import { useLocale } from "@/shared/libs/i18n/locale-provider";
 import { useMemo, useState } from "react";
 
 const INITIAL_EXPRESSION =
-  'ROUND((base_salary + fixed_allowance) * LOOKUP_TABLE("pph21_ter", base_salary + fixed_allowance, "ter_a"), 0)';
+  'ROUND((base_salary + fixed_allowance) * VLOOKUP(base_salary + fixed_allowance, "pph21_ter", "ter_a"), 0)';
 
 const TER_ROWS = [
   { min: 0, max: 5400000, values: { ter_a: 0, ter_b: 0 } },
@@ -28,6 +28,14 @@ const PROGRESSIVE_ROWS = [
   { min: 250000000, max: 500000000, value: 0.25 },
   { min: 500000000, max: 5000000000, value: 0.3 },
   { min: 5000000000, max: null, value: 0.35 },
+];
+
+const PTKP_ROWS = [
+  { key: "TK/0", value: 54000000 },
+  { key: "K/0", value: 58500000 },
+  { key: "K/1", value: 63000000 },
+  { key: "K/2", value: 67500000 },
+  { key: "K/3", value: 72000000 },
 ];
 
 export const FormulaBuilderDemo = (props: { readOnly?: boolean }) => {
@@ -80,6 +88,13 @@ export const FormulaBuilderDemo = (props: { readOnly?: boolean }) => {
         sampleValue: true,
       },
       {
+        key: "ptkp_status",
+        label: t["formula_demo.var_ptkp_status"](),
+        type: "string",
+        group: t["formula_demo.group_tax"](),
+        sampleValue: "TK/0",
+      },
+      {
         key: "overtime_hours",
         label: t["formula_demo.var_overtime_hours"](),
         type: "number",
@@ -124,6 +139,16 @@ export const FormulaBuilderDemo = (props: { readOnly?: boolean }) => {
         valueLabel: t["formula_demo.table_tax_prog_value_label"](),
         effectiveFrom: "2022-01-01",
         rows: PROGRESSIVE_ROWS,
+      },
+      {
+        id: "ptkp_table",
+        label: t["formula_demo.table_ptkp_label"](),
+        description: t["formula_demo.table_ptkp_desc"](),
+        mode: "exact",
+        keyLabel: t["formula_demo.table_ptkp_key_label"](),
+        valueLabel: t["formula_demo.table_ptkp_value_label"](),
+        effectiveFrom: "2016-01-01",
+        rows: PTKP_ROWS,
       },
     ];
   }, [locale]);
@@ -170,6 +195,13 @@ export const FormulaBuilderDemo = (props: { readOnly?: boolean }) => {
         description: t["formula_demo.preset_weighted_bonus_desc"](),
         expression:
           "ROUND((base_salary + fixed_allowance) * bonus_multiplier, 0)",
+      },
+      {
+        id: "ptkp_exact_lookup",
+        label: t["formula_demo.preset_ptkp_lookup"](),
+        description: t["formula_demo.preset_ptkp_lookup_desc"](),
+        expression:
+          'MAX(annual_taxable_income - VLOOKUP(ptkp_status, "ptkp_table"), 0)',
       },
     ];
   }, [locale]);

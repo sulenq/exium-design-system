@@ -95,14 +95,14 @@ export const FORMULA_FUNCTIONS: FormulaFunctionDef[] = [
     maxArgs: 2,
   },
   {
-    name: "LOOKUP_TABLE",
+    name: "VLOOKUP",
     category: "lookup",
-    signature: 'LOOKUP_TABLE("tableId", value, [columnKey])',
+    signature: 'VLOOKUP(lookupValue, "tableId", [columnKey], [rangeLookup])',
     description:
-      "Finds the first row in a lookup table matching min <= value <= max and returns its value (or columnKey value).",
-    example: 'LOOKUP_TABLE("tier_rate", gross, "tier_a")',
+      "Looks up a value in a table. Set rangeLookup to true for range match (min <= value <= max) or false for exact key match (matches Excel).",
+    example: 'VLOOKUP(gross, "tier_rate", "tier_a")',
     minArgs: 2,
-    maxArgs: 3,
+    maxArgs: 4,
   },
   {
     name: "BRACKET_PROGRESSIVE",
@@ -138,4 +138,3 @@ export const FORMULA_OPERATORS = [
   { symbol: "OR", label: "Or" },
   { symbol: "NOT", label: "Not" },
 ] as const;
-

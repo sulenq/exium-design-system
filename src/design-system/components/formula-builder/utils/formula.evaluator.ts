@@ -24,7 +24,11 @@ function toNumber(
   if (typeof value === "number" && Number.isFinite(value)) return value;
   if (typeof value === "boolean") return value ? 1 : 0;
   const parsed = Number(value);
-  if (typeof value === "string" && value.trim() !== "" && Number.isFinite(parsed)) {
+  if (
+    typeof value === "string" &&
+    value.trim() !== "" &&
+    Number.isFinite(parsed)
+  ) {
     return parsed;
   }
 
@@ -70,9 +74,7 @@ function resolveRowNumericValue(
 ): number | null {
   if (row.values) {
     const resolvedKey =
-      columnKey ??
-      table.valueColumns?.[0]?.key ??
-      Object.keys(row.values)[0];
+      columnKey ?? table.valueColumns?.[0]?.key ?? Object.keys(row.values)[0];
     if (resolvedKey && resolvedKey in row.values) {
       const candidate = row.values[resolvedKey];
       return typeof candidate === "number" && Number.isFinite(candidate)
@@ -87,14 +89,39 @@ function resolveRowNumericValue(
     : null;
 }
 
-function evaluateLookupTable(
+function evaluateVlookupExact(
+  table: FormulaLookupTable,
+  lookupValue: FormulaValue,
+  columnKey?: string,
+): { value: number; detail: string; missingColumn?: boolean } | null {
+  const targetStr = String(lookupValue);
+  for (const row of table.rows) {
+    if (row.key === undefined) continue;
+    if (row.key === lookupValue || String(row.key) === targetStr) {
+      const resolved = resolveRowNumericValue(table, row, columnKey);
+      if (resolved === null) {
+        return { value: 0, detail: "", missingColumn: true };
+      }
+      const colSuffix = columnKey ? ` [${columnKey}]` : "";
+      return {
+        value: resolved,
+        detail: `${String(row.key)}${colSuffix} -> ${resolved}`,
+      };
+    }
+  }
+  return null;
+}
+
+function evaluateVlookupRange(
   table: FormulaLookupTable,
   inputValue: number,
   columnKey?: string,
 ): { value: number; detail: string; missingColumn?: boolean } | null {
   for (const row of table.rows) {
-    const geMin = row.min === null || inputValue >= row.min;
-    const leMax = row.max === null || inputValue <= row.max;
+    const min = row.min ?? null;
+    const max = row.max ?? null;
+    const geMin = min === null || inputValue >= min;
+    const leMax = max === null || inputValue <= max;
     if (geMin && leMax) {
       const resolved = resolveRowNumericValue(table, row, columnKey);
       if (resolved === null) {
@@ -102,7 +129,7 @@ function evaluateLookupTable(
       }
       const rangeLabel =
         row.label ??
-        `${row.min === null ? "-inf" : row.min}..${row.max === null ? "+inf" : row.max}`;
+        `${min === null ? "-inf" : min}..${max === null ? "+inf" : max}`;
       const colSuffix = columnKey ? ` [${columnKey}]` : "";
       return {
         value: resolved,
@@ -152,7 +179,10 @@ function evaluateBracketProgressive(
   };
 }
 
-function evalNode(node: FormulaAstNode, state: FormulaEvalState): FormulaValue | null {
+function evalNode(
+  node: FormulaAstNode,
+  state: FormulaEvalState,
+): FormulaValue | null {
   switch (node.type) {
     case "literal":
       return node.value;
@@ -283,17 +313,97 @@ function evalNode(node: FormulaAstNode, state: FormulaEvalState): FormulaValue |
         return result;
       }
 
-      if (name === "LOOKUP_TABLE" || name === "BRACKET_PROGRESSIVE") {
+      if (name === "VLOOKUP") {
+        if (node.args.length < 2 || node.args.length > 4) return null;
+        const lookupVal = evalNode(node.args[0], state);
+        const tableIdVal = evalNode(node.args[1], state);
+        const columnVal =
+          node.args.length >= 3 ? evalNode(node.args[2], state) : undefined;
+        const rangeLookupVal =
+          node.args.length === 4 ? evalNode(node.args[3], state) : undefined;
+        if (
+          lookupVal === null ||
+          tableIdVal === null ||
+          columnVal === null ||
+          rangeLookupVal === null
+        ) {
+          return null;
+        }
+
+        const tableId = String(tableIdVal);
+        const columnKey =
+          columnVal !== undefined ? String(columnVal) : undefined;
+        const table = state.tableMap.get(tableId);
+        if (!table) {
+          state.diagnostics.push({
+            severity: "error",
+            code: "UNKNOWN_TABLE",
+            message: `Unknown lookup table "${tableId}".`,
+            start: node.args[1].start,
+            end: node.args[1].end,
+          });
+          return null;
+        }
+
+        const useExactMatch =
+          rangeLookupVal !== undefined
+            ? !toBoolean(rangeLookupVal)
+            : table.mode === "exact";
+
+        const exprLabel = columnKey
+          ? `${name}(${String(lookupVal)}, "${table.id}", "${columnKey}")`
+          : `${name}(${String(lookupVal)}, "${table.id}")`;
+
+        let match: {
+          value: number;
+          detail: string;
+          missingColumn?: boolean;
+        } | null;
+
+        if (useExactMatch) {
+          match = evaluateVlookupExact(table, lookupVal, columnKey);
+        } else {
+          const num = toNumber(lookupVal, node.args[0], state.diagnostics);
+          if (num === null) return null;
+          match = evaluateVlookupRange(table, num, columnKey);
+        }
+
+        if (!match) {
+          state.diagnostics.push({
+            severity: "error",
+            code: "LOOKUP_NO_MATCH",
+            message: `No matching row in "${table.id}" for value ${String(lookupVal)}.`,
+            start: node.start,
+            end: node.end,
+          });
+          return null;
+        }
+        if (match.missingColumn) {
+          state.diagnostics.push({
+            severity: "error",
+            code: "UNKNOWN_COLUMN",
+            message: `Unknown column "${columnKey}" in table "${table.id}".`,
+            start: node.args[2]?.start ?? node.start,
+            end: node.args[2]?.end ?? node.end,
+          });
+          return null;
+        }
+        state.trace.push({
+          expression: exprLabel,
+          value: match.value,
+          kind: "lookup",
+          detail: match.detail,
+        });
+        return match.value;
+      }
+
+      if (name === "BRACKET_PROGRESSIVE") {
         if (node.args.length < 2 || node.args.length > 3) return null;
         const tableIdVal = evalNode(node.args[0], state);
         const inputVal = evalNode(node.args[1], state);
         const columnVal =
           node.args.length === 3 ? evalNode(node.args[2], state) : undefined;
-        if (
-          tableIdVal === null ||
-          inputVal === null ||
-          columnVal === null
-        ) {
+        if (tableIdVal === null || inputVal === null || columnVal === null) {
           return null;
         }
 
@@ -318,37 +428,6 @@ function evalNode(node: FormulaAstNode, state: FormulaEvalState): FormulaValue |
         const exprLabel = columnKey
           ? `${name}("${table.id}", ${num}, "${columnKey}")`
           : `${name}("${table.id}", ${num})`;
-
-        if (name === "LOOKUP_TABLE") {
-          const match = evaluateLookupTable(table, num, columnKey);
-          if (!match) {
-            state.diagnostics.push({
-              severity: "error",
-              code: "LOOKUP_NO_MATCH",
-              message: `No matching row in "${table.id}" for value ${num}.`,
-              start: node.start,
-              end: node.end,
-            });
-            return null;
-          }
-          if (match.missingColumn) {
-            state.diagnostics.push({
-              severity: "error",
-              code: "UNKNOWN_COLUMN",
-              message: `Unknown column "${columnKey}" in table "${table.id}".`,
-              start: node.args[2]?.start ?? node.start,
-              end: node.args[2]?.end ?? node.end,
-            });
-            return null;
-          }
-          state.trace.push({
-            expression: exprLabel,
-            value: match.value,
-            kind: "lookup",
-            detail: match.detail,
-          });
-          return match.value;
-        }
 
         const progressive = evaluateBracketProgressive(table, num, columnKey);
         if (progressive.missingColumn) {
@@ -402,7 +481,10 @@ function evalNode(node: FormulaAstNode, state: FormulaEvalState): FormulaValue |
         case "CLAMP":
           result =
             numericArgs.length === 3
-              ? Math.min(Math.max(numericArgs[0], numericArgs[1]), numericArgs[2])
+              ? Math.min(
+                  Math.max(numericArgs[0], numericArgs[1]),
+                  numericArgs[2],
+                )
               : null;
           break;
         case "ROUND":
@@ -443,7 +525,11 @@ export function evaluateFormula(
   expression: string,
   context: FormulaEvalContext,
 ): FormulaEvalResult {
-  const { ast, tokens, diagnostics: parseDiagnostics } = parseFormula(expression);
+  const {
+    ast,
+    tokens,
+    diagnostics: parseDiagnostics,
+  } = parseFormula(expression);
   const referencedVariables = extractFormulaVariables(ast);
 
   const validationDiagnostics = validateFormulaAst(ast, {

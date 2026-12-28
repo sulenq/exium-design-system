@@ -37,9 +37,12 @@ export type FormulaLookupValueColumn = {
   suffix?: string;
 };
 
+export type FormulaLookupMode = "range" | "exact";
+
 export type FormulaLookupRow = {
-  min: number | null;
-  max: number | null;
+  min?: number | null;
+  max?: number | null;
+  key?: string | number | boolean;
   value?: number;
   values?: Record<string, number>;
   label?: string;
@@ -48,6 +51,8 @@ export type FormulaLookupRow = {
 export type FormulaLookupTable = {
   id: string;
   label: string;
+  mode?: FormulaLookupMode;
+  keyLabel?: string;
   description?: string;
   valueLabel?: string;
   valueSuffix?: string;
@@ -56,11 +61,7 @@ export type FormulaLookupTable = {
   rows: FormulaLookupRow[];
 };
 
-export type FormulaFunctionCategory =
-  | "logic"
-  | "math"
-  | "aggregate"
-  | "lookup";
+export type FormulaFunctionCategory = "logic" | "math" | "aggregate" | "lookup";
 
 export type FormulaFunctionDef = {
   name: string;

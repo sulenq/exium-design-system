@@ -73,25 +73,34 @@ export function getActiveFunctionHint(
 }
 
 /**
- * Detects if the cursor is inside the first quoted string argument of a lookup
- * function (LOOKUP_TABLE or BRACKET_PROGRESSIVE) and returns the typed query
- * plus replacement range so autocomplete can trigger immediately after `"`.
+ * Detects if the cursor is inside the quoted tableId argument of a lookup
+ * function (VLOOKUP arg 1 or BRACKET_PROGRESSIVE arg 0) and returns the typed
+ * query plus replacement range so autocomplete can trigger immediately after `"`.
  */
 export function getLookupTableQueryContext(
   expression: string,
   cursorPos: number,
 ): { start: number; end: number; query: string } | null {
-  const before = expression.slice(0, Math.max(0, Math.min(cursorPos, expression.length)));
-  const match = /(LOOKUP_TABLE|BRACKET_PROGRESSIVE)\s*\(\s*(["'])([^"']*)$/i.exec(
-    before,
-  );
+  const clamped = Math.max(0, Math.min(cursorPos, expression.length));
+  const before = expression.slice(0, clamped);
+  const match = /(?:^|[(,])\s*(["'])([^"']*)$/.exec(before);
   if (!match) return null;
 
-  const query = match[3];
+  // Strip the unclosed quote literal before resolving the enclosing function call
+  const quoteStart = clamped - match[2].length - 1;
+  const hint = getActiveFunctionHint(before.slice(0, quoteStart), quoteStart);
+  if (!hint) return null;
+
+  const expectedArgIndex =
+    hint.name === "VLOOKUP" ? 1 : hint.name === "BRACKET_PROGRESSIVE" ? 0 : -1;
+  if (expectedArgIndex === -1 || hint.activeArgIndex !== expectedArgIndex) {
+    return null;
+  }
+
+  const query = match[2];
   return {
-    start: cursorPos - query.length,
-    end: cursorPos,
+    start: clamped - query.length,
+    end: clamped,
     query,
   };
 }
-

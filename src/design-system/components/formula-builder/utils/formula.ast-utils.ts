@@ -51,7 +51,8 @@ export function astToFormula(
       const right = astToFormula(node.right, prec, true);
       const expr = `${left} ${node.operator} ${right}`;
       const needsParens =
-        prec < parentPrecedence || (prec === parentPrecedence && isRightOperand);
+        prec < parentPrecedence ||
+        (prec === parentPrecedence && isRightOperand);
       return needsParens ? `(${expr})` : expr;
     }
 
@@ -127,7 +128,14 @@ export function createFunctionNode(
         start: 0,
         end: 0,
       };
-    case "LOOKUP_TABLE":
+    case "VLOOKUP":
+      return {
+        type: "call",
+        name: "VLOOKUP",
+        args: [firstArg, createStringNode(firstTableId ?? "")],
+        start: 0,
+        end: 0,
+      };
     case "BRACKET_PROGRESSIVE":
       return {
         type: "call",
@@ -219,11 +227,11 @@ export function getFunctionArgLabels(fnName: string): string[] {
       return ["value", "decimals"];
     case "CLAMP":
       return ["value", "min", "max"];
-    case "LOOKUP_TABLE":
+    case "VLOOKUP":
+      return ["lookupValue", "table", "column", "rangeLookup"];
     case "BRACKET_PROGRESSIVE":
-      return ["table", "value"];
+      return ["table", "value", "column"];
     default:
       return [];
   }
 }
-

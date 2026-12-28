@@ -54,14 +54,16 @@ export function extractFormulaTables(ast: FormulaAstNode | null): string[] {
         walk(node.right);
         return;
       case "call": {
-        if (
-          (node.name === "LOOKUP_TABLE" ||
-            node.name === "BRACKET_PROGRESSIVE") &&
-          node.args.length >= 1
-        ) {
-          const firstArg = node.args[0];
-          if (firstArg.type === "literal" && firstArg.valueType === "string") {
-            found.add(String(firstArg.value));
+        const tableArgIdx =
+          node.name === "VLOOKUP"
+            ? 1
+            : node.name === "BRACKET_PROGRESSIVE"
+              ? 0
+              : -1;
+        if (tableArgIdx !== -1 && node.args.length > tableArgIdx) {
+          const tableArg = node.args[tableArgIdx];
+          if (tableArg.type === "literal" && tableArg.valueType === "string") {
+            found.add(String(tableArg.value));
           }
         }
         for (const arg of node.args) {
@@ -146,21 +148,30 @@ export function validateFormulaAst(
             });
           }
 
+          const tableArgIdx =
+            def.name === "VLOOKUP"
+              ? 1
+              : def.name === "BRACKET_PROGRESSIVE"
+                ? 0
+                : -1;
           if (
             knownTables &&
-            (def.name === "LOOKUP_TABLE" || def.name === "BRACKET_PROGRESSIVE") &&
-            node.args.length >= 1
+            tableArgIdx !== -1 &&
+            node.args.length > tableArgIdx
           ) {
-            const firstArg = node.args[0];
-            if (firstArg.type === "literal" && firstArg.valueType === "string") {
-              const tableId = String(firstArg.value);
+            const tableArg = node.args[tableArgIdx];
+            if (
+              tableArg.type === "literal" &&
+              tableArg.valueType === "string"
+            ) {
+              const tableId = String(tableArg.value);
               if (!knownTables.has(tableId)) {
                 diagnostics.push({
                   severity: "error",
                   code: "UNKNOWN_TABLE",
                   message: `Unknown lookup table "${tableId}".`,
-                  start: firstArg.start,
-                  end: firstArg.end,
+                  start: tableArg.start,
+                  end: tableArg.end,
                 });
               }
             }
@@ -232,4 +243,3 @@ export function detectFormulaCycles(
 
   return { hasCycle: false, cycle: [] };
 }
-
