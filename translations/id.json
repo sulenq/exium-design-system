@@ -766,6 +766,8 @@
     "copy": "Salin rumus",
     "copied": "Rumus disalin.",
     "presets": "Preset",
+    "fullscreen": "Layar Penuh",
+    "exit_fullscreen": "Keluar Layar Penuh",
     "tab_expression": "Rumus",
     "tab_lookup_tables": "Tabel Referensi ({count})",
     "palette_vars": "Variabel",

@@ -766,6 +766,8 @@
     "copy": "Copy formula",
     "copied": "Formula copied.",
     "presets": "Presets",
+    "fullscreen": "Fullscreen",
+    "exit_fullscreen": "Exit Fullscreen",
     "tab_expression": "Expression",
     "tab_lookup_tables": "Lookup Tables ({count})",
     "palette_vars": "Vars",

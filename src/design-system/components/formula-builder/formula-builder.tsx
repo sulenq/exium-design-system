@@ -30,10 +30,12 @@ import {
   ArrowUUpRightIcon,
   BookmarksSimpleIcon,
   CopyIcon,
+  CornersInIcon,
+  CornersOutIcon,
   MagicWandIcon,
   TrashIcon,
 } from "@phosphor-icons/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export const FormulaBuilder = (props: FormulaBuilderProps) => {
   // Props
@@ -70,12 +72,24 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
 
   // States
   const [view, setView] = useState<"editor" | "tables">("editor");
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   // Derived Values
   const hasTables = !isEmptyArray(lookupTables) || Boolean(lookupTablesAction);
   const hasPresets = !isEmptyArray(presets);
 
+  // Effects
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isFullscreen]);
+
   // Handlers
+  const handleToggleFullscreen = () => setIsFullscreen((prev) => !prev);
   const handleHistoryKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (readOnly) return;
     const isMod = e.ctrlKey || e.metaKey;
@@ -113,7 +127,19 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
   };
 
   return (
-    <VStack w={"full"} gap={2} onKeyDown={handleHistoryKeyDown} {...restProps}>
+    <VStack
+      pos={isFullscreen ? "fixed" : undefined}
+      inset={isFullscreen ? 0 : undefined}
+      zIndex={isFullscreen ? 1000 : undefined}
+      bg={isFullscreen ? "bg.body" : undefined}
+      p={isFullscreen ? 3 : undefined}
+      h={isFullscreen ? "100dvh" : undefined}
+      w={"full"}
+      gap={2}
+      overflowY={isFullscreen ? "hidden" : undefined}
+      onKeyDown={handleHistoryKeyDown}
+      {...restProps}
+    >
       {/* Top toolbar */}
       <HStack
         justify={"space-between"}
@@ -206,91 +232,110 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
           </HStack>
         </HStack>
 
-        {((!readOnly && hasPresets && view === "editor") || hasTables) && (
-          <HStack
-            flexShrink={0}
-            align={"center"}
-            gap={1}
-            p={1}
-            rounded={radii.container}
-            border={"1px solid"}
-            borderColor={"border.subtle"}
-            bg={"bg.body"}
-          >
-            {!readOnly && hasPresets && view === "editor" && (
-              <Menu.Root>
-                <Menu.Trigger asChild>
-                  <IconButton
-                    size={"xs"}
-                    variant={"ghost"}
-                    colorPalette={"neutral"}
-                    aria-label={t["formula_builder.presets"]()}
-                    tooltip={t["formula_builder.presets"]()}
+        <HStack
+          flexShrink={0}
+          align={"center"}
+          gap={1}
+          p={1}
+          rounded={radii.container}
+          border={"1px solid"}
+          borderColor={"border.subtle"}
+          bg={"bg.body"}
+        >
+          {!readOnly && hasPresets && view === "editor" && (
+            <Menu.Root>
+              <Menu.Trigger asChild>
+                <IconButton
+                  size={"xs"}
+                  variant={"ghost"}
+                  colorPalette={"neutral"}
+                  aria-label={t["formula_builder.presets"]()}
+                  tooltip={t["formula_builder.presets"]()}
+                >
+                  <AppIcon icon={BookmarksSimpleIcon} />
+                </IconButton>
+              </Menu.Trigger>
+
+              <Menu.Content minW={"280px"} maxW={"360px"}>
+                <Menu.ItemGroup>
+                  <Menu.ItemGroupLabel
+                    fontSize={"xs"}
+                    fontWeight={"semibold"}
+                    color={"fg.subtle"}
                   >
-                    <AppIcon icon={BookmarksSimpleIcon} />
-                  </IconButton>
-                </Menu.Trigger>
+                    {t["formula_builder.presets"]()}
+                  </Menu.ItemGroupLabel>
 
-                <Menu.Content minW={"280px"} maxW={"360px"}>
-                  <Menu.ItemGroup>
-                    <Menu.ItemGroupLabel
-                      fontSize={"xs"}
-                      fontWeight={"semibold"}
-                      color={"fg.subtle"}
+                  {presets.map((preset) => (
+                    <Menu.Item
+                      key={preset.id}
+                      value={preset.id}
+                      alignItems={"flex-start"}
+                      onClick={() => editor.setValue(preset.expression)}
                     >
-                      {t["formula_builder.presets"]()}
-                    </Menu.ItemGroupLabel>
+                      <VStack gap={0.5} align={"start"} w={"full"}>
+                        <P fontWeight={"medium"}>{preset.label}</P>
 
-                    {presets.map((preset) => (
-                      <Menu.Item
-                        key={preset.id}
-                        value={preset.id}
-                        alignItems={"flex-start"}
-                        onClick={() => editor.setValue(preset.expression)}
-                      >
-                        <VStack gap={0.5} align={"start"} w={"full"}>
-                          <P fontWeight={"medium"}>{preset.label}</P>
+                        {preset.description && (
+                          <P
+                            fontSize={"xs"}
+                            color={"fg.subtle"}
+                            whiteSpace={"normal"}
+                          >
+                            {preset.description}
+                          </P>
+                        )}
+                      </VStack>
+                    </Menu.Item>
+                  ))}
+                </Menu.ItemGroup>
+              </Menu.Content>
+            </Menu.Root>
+          )}
 
-                          {preset.description && (
-                            <P
-                              fontSize={"xs"}
-                              color={"fg.subtle"}
-                              whiteSpace={"normal"}
-                            >
-                              {preset.description}
-                            </P>
-                          )}
-                        </VStack>
-                      </Menu.Item>
-                    ))}
-                  </Menu.ItemGroup>
-                </Menu.Content>
-              </Menu.Root>
-            )}
+          <IconButton
+            size={"xs"}
+            variant={isFullscreen ? "subtle" : "ghost"}
+            colorPalette={isFullscreen ? undefined : "neutral"}
+            primary={isFullscreen}
+            aria-pressed={isFullscreen}
+            aria-label={
+              isFullscreen
+                ? t["formula_builder.exit_fullscreen"]()
+                : t["formula_builder.fullscreen"]()
+            }
+            tooltip={
+              isFullscreen
+                ? t["formula_builder.exit_fullscreen"]()
+                : t["formula_builder.fullscreen"]()
+            }
+            onClick={handleToggleFullscreen}
+          >
+            <AppIcon icon={isFullscreen ? CornersInIcon : CornersOutIcon} />
+          </IconButton>
 
-            {hasTables && (
-              <SegmentGroupInput
-                size={"sm"}
-                value={view}
-                onValueChange={(e) => {
-                  if (e.value) setView(e.value as "editor" | "tables");
-                }}
-                options={[
-                  {
-                    value: "editor",
-                    label: t["formula_builder.tab_expression"](),
-                  },
-                  {
-                    value: "tables",
-                    label: t["formula_builder.tab_lookup_tables"]({
-                      count: lookupTables.length,
-                    }),
-                  },
-                ]}
-              />
-            )}
-          </HStack>
-        )}
+          {hasTables && (
+            <SegmentGroupInput
+              size={"sm"}
+              value={view}
+              onValueChange={(e) => {
+                if (e.value) setView(e.value as "editor" | "tables");
+              }}
+              options={[
+                {
+                  value: "editor",
+                  label: t["formula_builder.tab_expression"](),
+                },
+                {
+                  value: "tables",
+                  label: t["formula_builder.tab_lookup_tables"]({
+                    count: lookupTables.length,
+                  }),
+                },
+              ]}
+            />
+          )}
+        </HStack>
       </HStack>
 
       {/* Main Content Area (matching Floorplan fixed-height side-by-side shell) */}
@@ -300,13 +345,14 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
           align={"stretch"}
           gap={2}
           w={"full"}
-          h={{ base: "auto", lg: "560px" }}
-          minH={"440px"}
+          flex={isFullscreen ? 1 : undefined}
+          h={isFullscreen ? "full" : { base: "auto", lg: "560px" }}
+          minH={isFullscreen ? 0 : "440px"}
         >
           {/* Left Palette (272px so Variabel / Operator / Fungsi never truncate) */}
           <Box
             w={{ base: "full", lg: "272px" }}
-            h={{ base: "280px", lg: "full" }}
+            h={{ base: isFullscreen ? "200px" : "280px", lg: "full" }}
             flexShrink={0}
             overflow={"hidden"}
           >
@@ -353,8 +399,9 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
         <VStack
           gap={2}
           w={"full"}
-          h={{ base: "auto", lg: "560px" }}
-          minH={"440px"}
+          flex={isFullscreen ? 1 : undefined}
+          h={isFullscreen ? "full" : { base: "auto", lg: "560px" }}
+          minH={isFullscreen ? 0 : "440px"}
           overflow={"hidden"}
         >
           {lookupTablesAction && (
