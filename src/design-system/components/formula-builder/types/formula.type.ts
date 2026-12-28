@@ -42,6 +42,8 @@ export type FormulaLookupTable = {
   id: string;
   label: string;
   description?: string;
+  valueLabel?: string;
+  valueSuffix?: string;
   effectiveFrom?: string;
   rows: FormulaLookupRow[];
 };

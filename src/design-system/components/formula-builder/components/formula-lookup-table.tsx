@@ -7,6 +7,7 @@ import {
   IconButton,
 } from "@/design-system/components/button/button/button";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
+import { Input } from "@/design-system/components/input/input/input";
 import { NumberInput } from "@/design-system/components/input/number-input/number-input";
 import {
   HStack,
@@ -24,6 +25,7 @@ import type {
 import type { FormulaLookupTableEditorProps } from "@/design-system/components/formula-builder/types/formula-ui.type";
 import { isEmptyArray } from "@/shared/utils/data/array";
 import { PlusIcon, TrashIcon } from "@phosphor-icons/react";
+import { useState } from "react";
 
 function parseOptionalNumber(value: number): number | null {
   return Number.isFinite(value) ? value : null;
@@ -38,13 +40,9 @@ export const FormulaLookupTableEditor = (
   // Stores
   const radii = useThemeRadii();
 
-  if (isEmptyArray(tables)) {
-    return (
-      <P color={"fg.subtle"} py={8} textAlign={"center"}>
-        {"No lookup tables configured."}
-      </P>
-    );
-  }
+  // States
+  const [newTableId, setNewTableId] = useState("");
+  const [newTableLabel, setNewTableLabel] = useState("");
 
   // Handlers
   const updateTable = (tableId: string, rows: FormulaLookupRow[]) => {
@@ -54,6 +52,32 @@ export const FormulaLookupTableEditor = (
         t.id === tableId ? { ...t, rows } : t,
       ),
     );
+  };
+
+  const handleAddTable = () => {
+    if (!onChange) return;
+    const cleanId = newTableId
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9_]+/g, "_");
+    if (!cleanId || tables.some((t) => t.id === cleanId)) return;
+
+    onChange([
+      ...tables,
+      {
+        id: cleanId,
+        label: newTableLabel.trim() || cleanId,
+        effectiveFrom: new Date().toISOString().slice(0, 10),
+        rows: [{ min: 0, max: null, value: 0 }],
+      },
+    ]);
+    setNewTableId("");
+    setNewTableLabel("");
+  };
+
+  const handleRemoveTable = (tableId: string) => {
+    if (!onChange) return;
+    onChange(tables.filter((t) => t.id !== tableId));
   };
 
   const handleRowChange = (
@@ -83,6 +107,48 @@ export const FormulaLookupTableEditor = (
 
   return (
     <VStack gap={3} w={"full"}>
+      {!readOnly && onChange && (
+        <HStack
+          gap={2}
+          p={3}
+          rounded={radii.container}
+          bg={"bg.subtle"}
+          align={"center"}
+          flexWrap={"wrap"}
+        >
+          <Input
+            flex={1}
+            minW={"160px"}
+            floatingLabel={false}
+            placeholder={"Table ID (e.g. tier_rate_2026)"}
+            value={newTableId}
+            onChange={(e) => setNewTableId(e.target.value)}
+          />
+          <Input
+            flex={1}
+            minW={"180px"}
+            floatingLabel={false}
+            placeholder={"Table label"}
+            value={newTableLabel}
+            onChange={(e) => setNewTableLabel(e.target.value)}
+          />
+          <Button
+            variant={"subtle"}
+            disabled={!newTableId.trim()}
+            onClick={handleAddTable}
+          >
+            <AppIcon icon={PlusIcon} />
+            {"Add table"}
+          </Button>
+        </HStack>
+      )}
+
+      {isEmptyArray(tables) && (
+        <P color={"fg.subtle"} py={8} textAlign={"center"}>
+          {"No lookup tables configured."}
+        </P>
+      )}
+
       {tables.map((table) => (
         <VStack
           key={table.id}
@@ -106,11 +172,23 @@ export const FormulaLookupTableEditor = (
               )}
             </VStack>
 
-            {table.effectiveFrom && (
-              <Badge variant={"subtle"} colorPalette={"neutral"}>
-                {`Effective ${table.effectiveFrom}`}
-              </Badge>
-            )}
+            <HStack align={"center"} gap={2}>
+              {table.effectiveFrom && (
+                <Badge variant={"subtle"} colorPalette={"neutral"}>
+                  {`Effective ${table.effectiveFrom}`}
+                </Badge>
+              )}
+              {!readOnly && onChange && (
+                <IconButton
+                  aria-label={`Delete table ${table.id}`}
+                  variant={"ghost"}
+                  colorPalette={"red"}
+                  onClick={() => handleRemoveTable(table.id)}
+                >
+                  <AppIcon icon={TrashIcon} />
+                </IconButton>
+              )}
+            </HStack>
           </HStack>
 
           <Separator borderColor={"border.subtle"} />
@@ -132,7 +210,10 @@ export const FormulaLookupTableEditor = (
               {"Max (empty = +inf)"}
             </P>
             <P fontSize={"sm"} fontWeight={"medium"} color={"fg.muted"}>
-              {"Value / Rate"}
+              {table.valueLabel ??
+                (table.valueSuffix
+                  ? `Value (${table.valueSuffix})`
+                  : "Value / Rate")}
             </P>
             {!readOnly && <P fontSize={"sm"} color={"transparent"}>{"x"}</P>}
           </Grid>
@@ -153,7 +234,6 @@ export const FormulaLookupTableEditor = (
                 <NumberInput
                   w={"full"}
                   floatingLabel={false}
-                  stepper={false}
                   locale={"id-ID"}
                   formatOptions={{ maximumFractionDigits: 4 }}
                   readOnly={readOnly}
@@ -168,7 +248,6 @@ export const FormulaLookupTableEditor = (
                 <NumberInput
                   w={"full"}
                   floatingLabel={false}
-                  stepper={false}
                   locale={"id-ID"}
                   formatOptions={{ maximumFractionDigits: 4 }}
                   readOnly={readOnly}
@@ -183,9 +262,9 @@ export const FormulaLookupTableEditor = (
                 <NumberInput
                   w={"full"}
                   floatingLabel={false}
-                  stepper={false}
                   locale={"id-ID"}
                   formatOptions={{ maximumFractionDigits: 6 }}
+                  endElement={table.valueSuffix}
                   readOnly={readOnly}
                   value={String(row.value)}
                   onValueChange={(details) =>

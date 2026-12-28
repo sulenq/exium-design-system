@@ -99,7 +99,7 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
   }
 
   // Derived Values
-  const hasTables = !isEmptyArray(lookupTables);
+  const hasTables = !isEmptyArray(lookupTables) || Boolean(onLookupTablesChange);
   const hasPresets = !isEmptyArray(presets);
 
   // Handlers

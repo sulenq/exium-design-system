@@ -28,7 +28,7 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
     onChange,
     diagnostics,
     suggestions,
-    placeholder = 'IF(base > 1000, ROUND(base * 0.1, 0), 0)',
+    placeholder = "IF(base > 1000, ROUND(base * 0.1, 0), 0)",
     readOnly = false,
     minH = "148px",
     textareaRef,

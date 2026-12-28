@@ -45,7 +45,9 @@ const INITIAL_TABLES: FormulaLookupTable[] = [
   {
     id: "tier_rate",
     label: "Tier Rate Table",
-    description: "Range-based rate lookup table passed as data.",
+    description:
+      "Range-based rate lookup table passed as data (ratio decimal: 0,05 = 5%).",
+    valueLabel: "Rate (decimal, 0,05 = 5%)",
     effectiveFrom: "2026-01-01",
     rows: [
       { min: 0, max: 5000000, value: 0 },

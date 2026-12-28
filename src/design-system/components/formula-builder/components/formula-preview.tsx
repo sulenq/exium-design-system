@@ -336,7 +336,7 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
                     >
                       {idx > 0 && <Separator borderColor={"border.subtle"} />}
                       <Grid
-                        templateColumns={"minmax(0, 1fr) minmax(0, 140px)"}
+                        templateColumns={"minmax(0, 1fr) 140px"}
                         gap={3}
                         alignItems={"center"}
                         w={"full"}
