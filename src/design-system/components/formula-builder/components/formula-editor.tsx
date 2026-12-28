@@ -29,7 +29,7 @@ const TOKEN_COLOR_MAP: Record<FormulaTokenKind, string> = {
   boolean: "purple.fg",
   identifier: "fg",
   function: "orange.fg",
-  operator: "fg.muted",
+  operator: "pink.fg",
   paren: "fg.muted",
   comma: "fg.muted",
   unknown: "fg.error",
@@ -404,8 +404,7 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
             {parsedHint.params.map((param, idx) => {
               const isCurrent =
                 idx === activeFunctionHint.activeArgIndex ||
-                (param === "..." &&
-                  activeFunctionHint.activeArgIndex >= idx);
+                (param === "..." && activeFunctionHint.activeArgIndex >= idx);
               return (
                 <chakra.span key={`${param}-${idx}`}>
                   {idx > 0 && ", "}
