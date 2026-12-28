@@ -2,7 +2,6 @@
 
 export type FoundationHeaderProps = {
   title: string;
-  badge?: string;
   description: string;
 };
 

@@ -54,7 +54,6 @@ export const UtilDocs = ({ navKey }: { navKey: DsNavKey }) => {
     <VStack gap={6}>
       <FoundationHeader
         title={spec.title}
-        badge={"Util"}
         description={spec.description}
       />
 

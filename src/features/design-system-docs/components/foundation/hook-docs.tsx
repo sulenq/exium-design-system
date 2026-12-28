@@ -196,7 +196,6 @@ export const HookDocs = (props: HookDocsProps) => {
     <VStack gap={6}>
       <FoundationHeader
         title={spec.title}
-        badge={"Hook"}
         description={spec.description}
       />
 

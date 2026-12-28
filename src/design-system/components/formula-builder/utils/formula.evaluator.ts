@@ -1,0 +1,414 @@
+// src/design-system/components/formula-builder/utils/formula.evaluator.ts
+
+import type {
+  FormulaAstNode,
+  FormulaDiagnostic,
+  FormulaEvalContext,
+  FormulaEvalResult,
+  FormulaEvalState,
+  FormulaLookupTable,
+  FormulaValue,
+} from "@/design-system/components/formula-builder/types/formula.type";
+import { parseFormula } from "@/design-system/components/formula-builder/utils/formula.parser";
+import {
+  extractFormulaVariables,
+  validateFormulaAst,
+} from "@/design-system/components/formula-builder/utils/formula.validator";
+
+function toNumber(
+  value: FormulaValue,
+  node: FormulaAstNode,
+  diagnostics: FormulaDiagnostic[],
+): number | null {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "boolean") return value ? 1 : 0;
+  const parsed = Number(value);
+  if (typeof value === "string" && value.trim() !== "" && Number.isFinite(parsed)) {
+    return parsed;
+  }
+
+  diagnostics.push({
+    severity: "error",
+    code: "TYPE_ERROR",
+    message: `Expected a numeric value, got "${String(value)}".`,
+    start: node.start,
+    end: node.end,
+  });
+  return null;
+}
+
+function toBoolean(value: FormulaValue): boolean {
+  if (typeof value === "boolean") return value;
+  if (typeof value === "number") return value !== 0;
+  return value.length > 0;
+}
+
+function roundWithMode(
+  value: number,
+  decimals: number,
+  mode: "nearest" | "up" | "down",
+): number {
+  const factor = 10 ** Math.max(0, Math.trunc(decimals));
+  if (mode === "nearest") {
+    return Math.round((value + Number.EPSILON) * factor) / factor;
+  }
+  if (mode === "up") {
+    return value >= 0
+      ? Math.ceil(value * factor) / factor
+      : Math.floor(value * factor) / factor;
+  }
+  return value >= 0
+    ? Math.floor(value * factor) / factor
+    : Math.ceil(value * factor) / factor;
+}
+
+function evaluateLookupTable(
+  table: FormulaLookupTable,
+  inputValue: number,
+): { value: number; detail: string } | null {
+  for (const row of table.rows) {
+    const geMin = row.min === null || inputValue >= row.min;
+    const leMax = row.max === null || inputValue <= row.max;
+    if (geMin && leMax) {
+      const rangeLabel =
+        row.label ??
+        `${row.min === null ? "-inf" : row.min}..${row.max === null ? "+inf" : row.max}`;
+      return { value: row.value, detail: `Matched ${rangeLabel} -> ${row.value}` };
+    }
+  }
+  return null;
+}
+
+function evaluateBracketProgressive(
+  table: FormulaLookupTable,
+  inputValue: number,
+): { value: number; detail: string } {
+  if (inputValue <= 0) {
+    return { value: 0, detail: "Input <= 0" };
+  }
+
+  let total = 0;
+  const parts: string[] = [];
+  const sortedRows = [...table.rows].sort(
+    (a, b) => (a.min ?? -Infinity) - (b.min ?? -Infinity),
+  );
+
+  for (const row of sortedRows) {
+    const lower = row.min ?? 0;
+    const upper = row.max ?? Infinity;
+    if (inputValue <= lower) continue;
+
+    const slice = Math.min(inputValue, upper) - lower;
+    if (slice <= 0) continue;
+
+    const contribution = slice * row.value;
+    total += contribution;
+    parts.push(`${slice} * ${row.value} = ${contribution}`);
+  }
+
+  return {
+    value: total,
+    detail: parts.length > 0 ? parts.join(" + ") : "No matching brackets",
+  };
+}
+
+function evalNode(node: FormulaAstNode, state: FormulaEvalState): FormulaValue | null {
+  switch (node.type) {
+    case "literal":
+      return node.value;
+
+    case "variable": {
+      if (!(node.name in state.values)) {
+        state.diagnostics.push({
+          severity: "error",
+          code: "MISSING_VALUE",
+          message: `No value provided for variable "${node.name}".`,
+          start: node.start,
+          end: node.end,
+        });
+        return null;
+      }
+      const value = state.values[node.name];
+      state.trace.push({
+        expression: node.name,
+        value,
+        kind: "variable",
+      });
+      return value;
+    }
+
+    case "unary": {
+      const operand = evalNode(node.operand, state);
+      if (operand === null) return null;
+
+      if (node.operator === "NOT") {
+        return !toBoolean(operand);
+      }
+
+      const num = toNumber(operand, node.operand, state.diagnostics);
+      if (num === null) return null;
+      return node.operator === "-" ? -num : num;
+    }
+
+    case "binary": {
+      if (node.operator === "AND") {
+        const left = evalNode(node.left, state);
+        if (left === null) return null;
+        if (!toBoolean(left)) return false;
+        const right = evalNode(node.right, state);
+        if (right === null) return null;
+        return toBoolean(right);
+      }
+
+      if (node.operator === "OR") {
+        const left = evalNode(node.left, state);
+        if (left === null) return null;
+        if (toBoolean(left)) return true;
+        const right = evalNode(node.right, state);
+        if (right === null) return null;
+        return toBoolean(right);
+      }
+
+      const left = evalNode(node.left, state);
+      const right = evalNode(node.right, state);
+      if (left === null || right === null) return null;
+
+      if (node.operator === "==") return left === right;
+      if (node.operator === "!=") return left !== right;
+
+      const leftNum = toNumber(left, node.left, state.diagnostics);
+      const rightNum = toNumber(right, node.right, state.diagnostics);
+      if (leftNum === null || rightNum === null) return null;
+
+      switch (node.operator) {
+        case "+":
+          return leftNum + rightNum;
+        case "-":
+          return leftNum - rightNum;
+        case "*":
+          return leftNum * rightNum;
+        case "/":
+          if (rightNum === 0) {
+            state.diagnostics.push({
+              severity: "error",
+              code: "DIVISION_BY_ZERO",
+              message: "Division by zero.",
+              start: node.right.start,
+              end: node.right.end,
+            });
+            return null;
+          }
+          return leftNum / rightNum;
+        case "%":
+          if (rightNum === 0) {
+            state.diagnostics.push({
+              severity: "error",
+              code: "DIVISION_BY_ZERO",
+              message: "Modulo by zero.",
+              start: node.right.start,
+              end: node.right.end,
+            });
+            return null;
+          }
+          return leftNum % rightNum;
+        case "<":
+          return leftNum < rightNum;
+        case "<=":
+          return leftNum <= rightNum;
+        case ">":
+          return leftNum > rightNum;
+        case ">=":
+          return leftNum >= rightNum;
+      }
+      return null;
+    }
+
+    case "call": {
+      const name = node.name;
+
+      // Lazy short-circuit for IF
+      if (name === "IF") {
+        if (node.args.length !== 3) return null;
+        const cond = evalNode(node.args[0], state);
+        if (cond === null) return null;
+        const branchNode = toBoolean(cond) ? node.args[1] : node.args[2];
+        const result = evalNode(branchNode, state);
+        if (result !== null) {
+          state.trace.push({
+            expression: `IF(${String(cond)})`,
+            value: result,
+            kind: "call",
+          });
+        }
+        return result;
+      }
+
+      if (name === "LOOKUP_TABLE" || name === "BRACKET_PROGRESSIVE") {
+        if (node.args.length !== 2) return null;
+        const tableIdVal = evalNode(node.args[0], state);
+        const inputVal = evalNode(node.args[1], state);
+        if (tableIdVal === null || inputVal === null) return null;
+
+        const tableId = String(tableIdVal);
+        const table = state.tableMap.get(tableId);
+        if (!table) {
+          state.diagnostics.push({
+            severity: "error",
+            code: "UNKNOWN_TABLE",
+            message: `Unknown lookup table "${tableId}".`,
+            start: node.args[0].start,
+            end: node.args[0].end,
+          });
+          return null;
+        }
+
+        const num = toNumber(inputVal, node.args[1], state.diagnostics);
+        if (num === null) return null;
+
+        if (name === "LOOKUP_TABLE") {
+          const match = evaluateLookupTable(table, num);
+          if (!match) {
+            state.diagnostics.push({
+              severity: "error",
+              code: "LOOKUP_NO_MATCH",
+              message: `No matching row in "${table.id}" for value ${num}.`,
+              start: node.start,
+              end: node.end,
+            });
+            return null;
+          }
+          state.trace.push({
+            expression: `LOOKUP_TABLE("${table.id}", ${num})`,
+            value: match.value,
+            kind: "lookup",
+            detail: match.detail,
+          });
+          return match.value;
+        }
+
+        const progressive = evaluateBracketProgressive(table, num);
+        state.trace.push({
+          expression: `BRACKET_PROGRESSIVE("${table.id}", ${num})`,
+          value: progressive.value,
+          kind: "lookup",
+          detail: progressive.detail,
+        });
+        return progressive.value;
+      }
+
+      const numericArgs: number[] = [];
+      for (const argNode of node.args) {
+        const val = evalNode(argNode, state);
+        if (val === null) return null;
+        const num = toNumber(val, argNode, state.diagnostics);
+        if (num === null) return null;
+        numericArgs.push(num);
+      }
+
+      let result: number | null;
+      switch (name) {
+        case "MIN":
+          result = numericArgs.length > 0 ? Math.min(...numericArgs) : null;
+          break;
+        case "MAX":
+          result = numericArgs.length > 0 ? Math.max(...numericArgs) : null;
+          break;
+        case "SUM":
+          result = numericArgs.reduce((acc, n) => acc + n, 0);
+          break;
+        case "AVG":
+          result =
+            numericArgs.length > 0
+              ? numericArgs.reduce((acc, n) => acc + n, 0) / numericArgs.length
+              : null;
+          break;
+        case "ABS":
+          result = numericArgs.length === 1 ? Math.abs(numericArgs[0]) : null;
+          break;
+        case "CLAMP":
+          result =
+            numericArgs.length === 3
+              ? Math.min(Math.max(numericArgs[0], numericArgs[1]), numericArgs[2])
+              : null;
+          break;
+        case "ROUND":
+          result =
+            numericArgs.length >= 1
+              ? roundWithMode(numericArgs[0], numericArgs[1] ?? 0, "nearest")
+              : null;
+          break;
+        case "ROUNDUP":
+          result =
+            numericArgs.length >= 1
+              ? roundWithMode(numericArgs[0], numericArgs[1] ?? 0, "up")
+              : null;
+          break;
+        case "ROUNDDOWN":
+          result =
+            numericArgs.length >= 1
+              ? roundWithMode(numericArgs[0], numericArgs[1] ?? 0, "down")
+              : null;
+          break;
+        default:
+          return null;
+      }
+
+      if (result !== null) {
+        state.trace.push({
+          expression: `${name}(${numericArgs.join(", ")})`,
+          value: result,
+          kind: "call",
+        });
+      }
+      return result;
+    }
+  }
+}
+
+export function evaluateFormula(
+  expression: string,
+  context: FormulaEvalContext,
+): FormulaEvalResult {
+  const { ast, tokens, diagnostics: parseDiagnostics } = parseFormula(expression);
+  const referencedVariables = extractFormulaVariables(ast);
+
+  const validationDiagnostics = validateFormulaAst(ast, {
+    variables: context.variables,
+    lookupTables: context.lookupTables,
+  });
+
+  const diagnostics = [...parseDiagnostics, ...validationDiagnostics];
+  const hasErrors = diagnostics.some((d) => d.severity === "error");
+
+  if (!ast || hasErrors) {
+    return {
+      ok: false,
+      value: null,
+      ast,
+      tokens,
+      diagnostics,
+      trace: [],
+      referencedVariables,
+    };
+  }
+
+  const state: FormulaEvalState = {
+    values: context.values,
+    tableMap: new Map((context.lookupTables ?? []).map((t) => [t.id, t])),
+    diagnostics,
+    trace: [],
+  };
+
+  const value = evalNode(ast, state);
+  const evalHasErrors = state.diagnostics.some((d) => d.severity === "error");
+
+  return {
+    ok: !evalHasErrors && value !== null,
+    value: evalHasErrors ? null : value,
+    ast,
+    tokens,
+    diagnostics: state.diagnostics,
+    trace: state.trace,
+    referencedVariables,
+  };
+}
