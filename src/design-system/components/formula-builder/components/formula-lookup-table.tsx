@@ -149,6 +149,11 @@ const ReadOnlyLookupTable = (props: { table: FormulaLookupTable }) => {
       border={"1px solid"}
       borderColor={"border.subtle"}
       overflow={"hidden"}
+      css={{
+        "& [role='row']:last-child": {
+          borderBottomWidth: "0",
+        },
+      }}
     >
       <DataViewTable.Header />
       <DataViewTable.Body />
@@ -383,6 +388,7 @@ export const FormulaLookupTableEditor = (
               justify={"space-between"}
               align={"center"}
               gap={3}
+              px={readOnly ? 4 : 0}
               flexWrap={"wrap"}
             >
               <VStack gap={1} align={"start"}>
