@@ -12,11 +12,10 @@ export function getActiveFunctionHint(
   cursorPos: number,
 ): FormulaFunctionHint | null {
   const clamped = Math.max(0, Math.min(cursorPos, expression.length));
-  let depth = 0;
-  let commaCount = 0;
+  const stack: Array<{ fnName: string | null; argIndex: number }> = [];
   let inQuote: '"' | "'" | null = null;
 
-  for (let i = clamped - 1; i >= 0; i -= 1) {
+  for (let i = 0; i < clamped; i += 1) {
     const ch = expression[i];
     const prev = i > 0 ? expression[i - 1] : "";
 
@@ -31,18 +30,7 @@ export function getActiveFunctionHint(
 
     if (inQuote !== null) continue;
 
-    if (ch === ")") {
-      depth += 1;
-      continue;
-    }
-
     if (ch === "(") {
-      if (depth > 0) {
-        depth -= 1;
-        continue;
-      }
-
-      // Walk backwards across optional whitespace and function identifier
       let end = i;
       while (end > 0 && /\s/.test(expression[end - 1])) {
         end -= 1;
@@ -51,22 +39,39 @@ export function getActiveFunctionHint(
       while (start > 0 && /[a-zA-Z0-9_]/.test(expression[start - 1])) {
         start -= 1;
       }
-
-      const fnName = expression.slice(start, end).toUpperCase();
-      const def = FORMULA_FUNCTION_MAP.get(fnName);
-      if (!def) return null;
-
-      return {
-        name: def.name,
-        signature: def.signature,
-        description: def.description,
-        activeArgIndex: commaCount,
-      };
+      const rawName = expression.slice(start, end).toUpperCase();
+      stack.push({
+        fnName: FORMULA_FUNCTION_MAP.has(rawName) ? rawName : null,
+        argIndex: 0,
+      });
+      continue;
     }
 
-    if (ch === "," && depth === 0) {
-      commaCount += 1;
+    if (ch === ",") {
+      const top = stack[stack.length - 1];
+      if (top) {
+        top.argIndex += 1;
+      }
+      continue;
     }
+
+    if (ch === ")") {
+      stack.pop();
+    }
+  }
+
+  for (let i = stack.length - 1; i >= 0; i -= 1) {
+    const entry = stack[i];
+    if (!entry.fnName) continue;
+    const def = FORMULA_FUNCTION_MAP.get(entry.fnName);
+    if (!def) continue;
+
+    return {
+      name: def.name,
+      signature: def.signature,
+      description: def.description,
+      activeArgIndex: entry.argIndex,
+    };
   }
 
   return null;

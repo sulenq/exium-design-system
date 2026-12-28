@@ -99,7 +99,7 @@ export const FORMULA_FUNCTIONS: FormulaFunctionDef[] = [
     category: "lookup",
     signature: 'VLOOKUP(lookupValue, "tableId", [columnKey], [rangeLookup])',
     description:
-      "Looks up a value in a table. Set rangeLookup to true for range match (min <= value <= max) or false for exact key match (matches Excel).",
+      "Looks up a value in a table (Excel-style). rangeLookup = true (default) finds the largest key <= value; false requires an exact key match.",
     example: 'VLOOKUP(gross, "tier_rate", "tier_a")',
     minArgs: 2,
     maxArgs: 4,
@@ -109,7 +109,7 @@ export const FORMULA_FUNCTIONS: FormulaFunctionDef[] = [
     category: "lookup",
     signature: 'BRACKET_PROGRESSIVE("tableId", value, [columnKey])',
     description:
-      "Calculates a cumulative tiered total across ordered bracket rows (slice * row value).",
+      "Calculates a cumulative tiered total across sorted threshold rows (each row's key is its lower bound).",
     example: 'BRACKET_PROGRESSIVE("progressive_tiers", taxable)',
     minArgs: 2,
     maxArgs: 3,

@@ -43,20 +43,20 @@ const SAMPLE_TABLES: FormulaLookupTable[] = [
     id: "tier_rate",
     label: "Tier Rate Table",
     rows: [
-      { min: 0, max: 5400000, value: 0 },
-      { min: 5400001, max: 10000000, value: 0.02 },
-      { min: 10000001, max: 15000000, value: 0.05 },
-      { min: 15000001, max: null, value: 0.1 },
+      { key: 0, value: 0 },
+      { key: 5400001, value: 0.02 },
+      { key: 10000001, value: 0.05 },
+      { key: 15000001, value: 0.1 },
     ],
   },
   {
     id: "progressive_tiers",
     label: "Progressive Tiers",
     rows: [
-      { min: 0, max: 60000000, value: 0.05 },
-      { min: 60000000, max: 250000000, value: 0.15 },
-      { min: 250000000, max: 500000000, value: 0.25 },
-      { min: 500000000, max: null, value: 0.3 },
+      { key: 0, value: 0.05 },
+      { key: 60000000, value: 0.15 },
+      { key: 250000000, value: 0.25 },
+      { key: 500000000, value: 0.3 },
     ],
   },
 ];
@@ -180,7 +180,6 @@ describe("formula.evaluator", () => {
       {
         id: "ptkp_table",
         label: "PTKP",
-        mode: "exact",
         rows: [
           { key: "TK/0", value: 54000000 },
           { key: "K/1", value: 63000000 },
@@ -188,6 +187,7 @@ describe("formula.evaluator", () => {
       },
     ];
 
+    // Excel exact match requires rangeLookup = false
     const matched = evaluateFormula(
       'VLOOKUP(tier, "ptkp_table", "__default__", false)',
       {
@@ -199,7 +199,7 @@ describe("formula.evaluator", () => {
     expect(matched.ok).toBe(true);
     expect(matched.value).toBe(63000000);
 
-    // Explicit rangeLookup = true forces range matching (matching Excel semantics)
+    // Explicit rangeLookup = true performs approximate match (largest key <= value)
     const explicitRange = evaluateFormula(
       'VLOOKUP(base + allowance, "tier_rate", "__default__", true)',
       {
@@ -211,20 +211,14 @@ describe("formula.evaluator", () => {
     expect(explicitRange.ok).toBe(true);
     expect(explicitRange.value).toBe(0.05);
 
-    // Also auto-uses exact match when table.mode === "exact"
-    const autoExact = evaluateFormula('VLOOKUP(tier, "ptkp_table")', {
-      values: { tier: "TK/0" },
-      variables: SAMPLE_VARIABLES,
-      lookupTables: exactTables,
-    });
-    expect(autoExact.ok).toBe(true);
-    expect(autoExact.value).toBe(54000000);
-
-    const noMatch = evaluateFormula('VLOOKUP("MISSING", "ptkp_table")', {
-      values: {},
-      variables: SAMPLE_VARIABLES,
-      lookupTables: exactTables,
-    });
+    const noMatch = evaluateFormula(
+      'VLOOKUP("MISSING", "ptkp_table", "__default__", false)',
+      {
+        values: {},
+        variables: SAMPLE_VARIABLES,
+        lookupTables: exactTables,
+      },
+    );
     expect(noMatch.ok).toBe(false);
     expect(noMatch.diagnostics.some((d) => d.code === "LOOKUP_NO_MATCH")).toBe(
       true,
@@ -324,6 +318,23 @@ describe("formula.validator", () => {
     const inIfThirdArg = getActiveFunctionHint(expr, 38);
     expect(inIfThirdArg?.name).toBe("IF");
     expect(inIfThirdArg?.activeArgIndex).toBe(2);
+
+    // Cursor placed inside a quoted string argument (e.g. "pph|21_ter")
+    const vlookupExpr =
+      'VLOOKUP(base_salary + fixed_allowance, "pph21_ter", "ter_a")';
+    const insideTableName = getActiveFunctionHint(
+      vlookupExpr,
+      vlookupExpr.indexOf("21_ter"),
+    );
+    expect(insideTableName?.name).toBe("VLOOKUP");
+    expect(insideTableName?.activeArgIndex).toBe(1);
+
+    const insideColumnName = getActiveFunctionHint(
+      vlookupExpr,
+      vlookupExpr.indexOf("ter_a") + 3,
+    );
+    expect(insideColumnName?.name).toBe("VLOOKUP");
+    expect(insideColumnName?.activeArgIndex).toBe(2);
   });
 
   it("detects lookup table quote context right after opening quote", () => {
@@ -427,8 +438,8 @@ describe("formula.runner", () => {
           { key: "ter_b", label: "TER B" },
         ],
         rows: [
-          { min: 0, max: 5400000, values: { ter_a: 0, ter_b: 0 } },
-          { min: 5400001, max: 15000000, values: { ter_a: 0.05, ter_b: 0.03 } },
+          { key: 0, values: { ter_a: 0, ter_b: 0 } },
+          { key: 5400001, values: { ter_a: 0.05, ter_b: 0.03 } },
         ],
       },
     ];

@@ -79,7 +79,7 @@ export const FormulaLookupTableEditor = (
         valueColumns: [
           { key: "value", label: t["formula_builder.value_rate_label"]() },
         ],
-        rows: [{ min: 0, max: null, values: { value: 0 } }],
+        rows: [{ key: 0, values: { value: 0 } }],
       },
     ]);
     setNewTableId("");
@@ -98,17 +98,6 @@ export const FormulaLookupTableEditor = (
   ) => {
     const nextRows = table.rows.map((row, idx) =>
       idx === rowIndex ? { ...row, key: nextKey } : row,
-    );
-    updateTable(table.id, { rows: nextRows });
-  };
-
-  const handleRowRangeChange = (
-    table: FormulaLookupTable,
-    rowIndex: number,
-    patch: Pick<FormulaLookupRow, "min"> | Pick<FormulaLookupRow, "max">,
-  ) => {
-    const nextRows = table.rows.map((row, idx) =>
-      idx === rowIndex ? { ...row, ...patch } : row,
     );
     updateTable(table.id, { rows: nextRows });
   };
@@ -137,31 +126,17 @@ export const FormulaLookupTableEditor = (
   };
 
   const handleAddRow = (table: FormulaLookupTable) => {
-    const lastRow = table.rows[table.rows.length - 1];
-    const nextMin =
-      lastRow?.max !== null && lastRow?.max !== undefined ? lastRow.max : 0;
     const hasMultiCols =
       Boolean(table.valueColumns) && !isEmptyArray(table.valueColumns ?? []);
 
-    const isExact = table.mode === "exact";
-    const newRow: FormulaLookupRow = isExact
-      ? hasMultiCols
-        ? {
-            key: "",
-            values: Object.fromEntries(
-              (table.valueColumns ?? []).map((col) => [col.key, 0]),
-            ),
-          }
-        : { key: "", value: 0 }
-      : hasMultiCols
-        ? {
-            min: nextMin,
-            max: null,
-            values: Object.fromEntries(
-              (table.valueColumns ?? []).map((col) => [col.key, 0]),
-            ),
-          }
-        : { min: nextMin, max: null, value: 0 };
+    const newRow: FormulaLookupRow = hasMultiCols
+      ? {
+          key: "",
+          values: Object.fromEntries(
+            (table.valueColumns ?? []).map((col) => [col.key, 0]),
+          ),
+        }
+      : { key: "", value: 0 };
 
     updateTable(table.id, { rows: [...table.rows, newRow] });
   };
@@ -270,9 +245,8 @@ export const FormulaLookupTableEditor = (
       )}
 
       {tables.map((table) => {
-        const isExact = table.mode === "exact";
         const columns = getEffectiveColumns(table);
-        const totalCols = (isExact ? 1 : 2) + columns.length;
+        const totalCols = 1 + columns.length;
         const gridTemplate = `repeat(${totalCols}, minmax(140px, 1fr)) 40px`;
 
         return (
@@ -334,31 +308,9 @@ export const FormulaLookupTableEditor = (
                 <Separator />
 
                 <Grid templateColumns={gridTemplate} gap={3} px={1} w={"full"}>
-                  {isExact && (
-                    <P fontSize={"sm"} fontWeight={"medium"} color={"fg.muted"}>
-                      {table.keyLabel ?? t["formula_builder.key_label"]()}
-                    </P>
-                  )}
-
-                  {!isExact && (
-                    <>
-                      <P
-                        fontSize={"sm"}
-                        fontWeight={"medium"}
-                        color={"fg.muted"}
-                      >
-                        {t["formula_builder.min_label"]()}
-                      </P>
-
-                      <P
-                        fontSize={"sm"}
-                        fontWeight={"medium"}
-                        color={"fg.muted"}
-                      >
-                        {t["formula_builder.max_label"]()}
-                      </P>
-                    </>
-                  )}
+                  <P fontSize={"sm"} fontWeight={"medium"} color={"fg.muted"}>
+                    {table.keyLabel ?? t["formula_builder.key_label"]()}
+                  </P>
 
                   {columns.map((col) => (
                     <HStack
@@ -406,56 +358,14 @@ export const FormulaLookupTableEditor = (
                       alignItems={"center"}
                       w={"full"}
                     >
-                      {isExact && (
-                        <Input
-                          w={"full"}
-                          floatingLabel={false}
-                          value={String(row.key ?? "")}
-                          onChange={(e) =>
-                            handleRowKeyChange(table, rowIndex, e.target.value)
-                          }
-                        />
-                      )}
-
-                      {!isExact && (
-                        <>
-                          <NumberInput
-                            w={"full"}
-                            floatingLabel={false}
-                            locale={"id-ID"}
-                            formatOptions={{ maximumFractionDigits: 4 }}
-                            placeholder={"-inf"}
-                            value={
-                              row.min === null || row.min === undefined
-                                ? ""
-                                : String(row.min)
-                            }
-                            onValueChange={(details) =>
-                              handleRowRangeChange(table, rowIndex, {
-                                min: parseOptionalNumber(details.value),
-                              })
-                            }
-                          />
-
-                          <NumberInput
-                            w={"full"}
-                            floatingLabel={false}
-                            locale={"id-ID"}
-                            formatOptions={{ maximumFractionDigits: 4 }}
-                            placeholder={"+inf"}
-                            value={
-                              row.max === null || row.max === undefined
-                                ? ""
-                                : String(row.max)
-                            }
-                            onValueChange={(details) =>
-                              handleRowRangeChange(table, rowIndex, {
-                                max: parseOptionalNumber(details.value),
-                              })
-                            }
-                          />
-                        </>
-                      )}
+                      <Input
+                        w={"full"}
+                        floatingLabel={false}
+                        value={String(row.key)}
+                        onChange={(e) =>
+                          handleRowKeyChange(table, rowIndex, e.target.value)
+                        }
+                      />
 
                       {columns.map((col) => {
                         const cellVal =
@@ -570,20 +480,15 @@ const ReadOnlyLookupTable = (props: { table: FormulaLookupTable }) => {
 
   // Derived Values (1 useMemo implicit return per DataViewTable pattern)
   const dataList = useMemo(() => {
-    const isExact = table.mode === "exact";
+    const isNumericKeys =
+      !isEmptyArray(table.rows) &&
+      table.rows.every((row) => typeof row.key === "number");
     const columns = getEffectiveColumns(table);
     const headers: FormattedTableHeader[] = [
-      ...(isExact
-        ? [
-            {
-              th: table.keyLabel ?? t["formula_builder.key_label"](),
-              align: "start" as const,
-            },
-          ]
-        : [
-            { th: t["formula_builder.min_label"](), align: "end" as const },
-            { th: t["formula_builder.max_label"](), align: "end" as const },
-          ]),
+      {
+        th: table.keyLabel ?? t["formula_builder.key_label"](),
+        align: isNumericKeys ? "end" : "start",
+      },
       ...columns.map((col) => ({
         th: col.label,
         align: "end" as const,
@@ -595,49 +500,25 @@ const ReadOnlyLookupTable = (props: { table: FormulaLookupTable }) => {
         id: `${table.id}-row-${idx}`,
         data: row,
         columns: [
-          ...(isExact
-            ? [
-                {
-                  key: "key",
-                  value: String(row.key ?? ""),
-                  align: "start" as const,
-                  td: (
-                    <P fontFamily={"mono"} fontWeight={"medium"}>
-                      {String(row.key ?? "")}
-                    </P>
-                  ),
-                },
-              ]
-            : [
-                {
-                  key: "min",
-                  value: row.min ?? -Infinity,
-                  align: "end" as const,
-                  dataType: "number" as const,
-                  td: (
-                    <P
-                      fontFamily={"number"}
-                      fontVariantNumeric={"tabular-nums"}
-                    >
-                      {formatReadOnlyBound(row.min ?? null, "-∞")}
-                    </P>
-                  ),
-                },
-                {
-                  key: "max",
-                  value: row.max ?? Infinity,
-                  align: "end" as const,
-                  dataType: "number" as const,
-                  td: (
-                    <P
-                      fontFamily={"number"}
-                      fontVariantNumeric={"tabular-nums"}
-                    >
-                      {formatReadOnlyBound(row.max ?? null, "+∞")}
-                    </P>
-                  ),
-                },
-              ]),
+          {
+            key: "key",
+            value: typeof row.key === "number" ? row.key : String(row.key),
+            align: isNumericKeys ? "end" : "start",
+            dataType: isNumericKeys ? "number" : undefined,
+            td:
+              typeof row.key === "number" ? (
+                <P fontFamily={"number"} fontVariantNumeric={"tabular-nums"}>
+                  {formatNumber(row.key, {
+                    locale: "id-ID",
+                    maximumFractionDigits: 4,
+                  })}
+                </P>
+              ) : (
+                <P fontFamily={"mono"} fontWeight={"medium"}>
+                  {String(row.key)}
+                </P>
+              ),
+          },
           ...columns.map((col) => {
             const cellVal =
               col.key === "__default__"
@@ -680,15 +561,6 @@ const ReadOnlyLookupTable = (props: { table: FormulaLookupTable }) => {
     </DataViewTable.Root>
   );
 };
-
-function parseOptionalNumber(value: number): number | null {
-  return Number.isFinite(value) ? value : null;
-}
-
-function formatReadOnlyBound(value: number | null, fallback: string): string {
-  if (value === null) return fallback;
-  return formatNumber(value, { locale: "id-ID", maximumFractionDigits: 4 });
-}
 
 function getEffectiveColumns(
   table: FormulaLookupTable,

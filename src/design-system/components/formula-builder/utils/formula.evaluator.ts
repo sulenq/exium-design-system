@@ -89,6 +89,15 @@ function resolveRowNumericValue(
     : null;
 }
 
+function toNumericKey(key: FormulaLookupRow["key"]): number | null {
+  if (typeof key === "number" && Number.isFinite(key)) return key;
+  if (typeof key === "string" && key.trim() !== "") {
+    const parsed = Number(key);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return null;
+}
+
 function evaluateVlookupExact(
   table: FormulaLookupTable,
   lookupValue: FormulaValue,
@@ -96,7 +105,6 @@ function evaluateVlookupExact(
 ): { value: number; detail: string; missingColumn?: boolean } | null {
   const targetStr = String(lookupValue);
   for (const row of table.rows) {
-    if (row.key === undefined) continue;
     if (row.key === lookupValue || String(row.key) === targetStr) {
       const resolved = resolveRowNumericValue(table, row, columnKey);
       if (resolved === null) {
@@ -117,27 +125,39 @@ function evaluateVlookupRange(
   inputValue: number,
   columnKey?: string,
 ): { value: number; detail: string; missingColumn?: boolean } | null {
-  for (const row of table.rows) {
-    const min = row.min ?? null;
-    const max = row.max ?? null;
-    const geMin = min === null || inputValue >= min;
-    const leMax = max === null || inputValue <= max;
-    if (geMin && leMax) {
-      const resolved = resolveRowNumericValue(table, row, columnKey);
-      if (resolved === null) {
-        return { value: 0, detail: "", missingColumn: true };
-      }
-      const rangeLabel =
-        row.label ??
-        `${min === null ? "-inf" : min}..${max === null ? "+inf" : max}`;
-      const colSuffix = columnKey ? ` [${columnKey}]` : "";
-      return {
-        value: resolved,
-        detail: `${rangeLabel}${colSuffix} -> ${resolved}`,
-      };
+  // Excel approximate match: sort numeric keys ascending, pick the largest key <= inputValue
+  const numericRows = table.rows
+    .map((row) => {
+      const numericKey = toNumericKey(row.key);
+      return numericKey === null ? null : { row, numericKey };
+    })
+    .filter(
+      (entry): entry is { row: FormulaLookupRow; numericKey: number } =>
+        entry !== null,
+    )
+    .sort((a, b) => a.numericKey - b.numericKey);
+
+  let matched: { row: FormulaLookupRow; numericKey: number } | null = null;
+  for (const entry of numericRows) {
+    if (entry.numericKey <= inputValue) {
+      matched = entry;
+    } else {
+      break;
     }
   }
-  return null;
+
+  if (!matched) return null;
+
+  const resolved = resolveRowNumericValue(table, matched.row, columnKey);
+  if (resolved === null) {
+    return { value: 0, detail: "", missingColumn: true };
+  }
+  const keyLabel = matched.row.label ?? `>= ${matched.numericKey}`;
+  const colSuffix = columnKey ? ` [${columnKey}]` : "";
+  return {
+    value: resolved,
+    detail: `${keyLabel}${colSuffix} -> ${resolved}`,
+  };
 }
 
 function evaluateBracketProgressive(
@@ -151,13 +171,21 @@ function evaluateBracketProgressive(
 
   let total = 0;
   const parts: string[] = [];
-  const sortedRows = [...table.rows].sort(
-    (a, b) => (a.min ?? -Infinity) - (b.min ?? -Infinity),
-  );
+  const sortedRows = table.rows
+    .map((row) => {
+      const lower = toNumericKey(row.key);
+      return lower === null ? null : { row, lower };
+    })
+    .filter(
+      (entry): entry is { row: FormulaLookupRow; lower: number } =>
+        entry !== null,
+    )
+    .sort((a, b) => a.lower - b.lower);
 
-  for (const row of sortedRows) {
-    const lower = row.min ?? 0;
-    const upper = row.max ?? Infinity;
+  for (let i = 0; i < sortedRows.length; i += 1) {
+    const { row, lower } = sortedRows[i];
+    const upper =
+      i + 1 < sortedRows.length ? sortedRows[i + 1].lower : Infinity;
     if (inputValue <= lower) continue;
 
     const slice = Math.min(inputValue, upper) - lower;
@@ -345,10 +373,9 @@ function evalNode(
           return null;
         }
 
+        // Excel default: rangeLookup = true (approximate/range match)
         const useExactMatch =
-          rangeLookupVal !== undefined
-            ? !toBoolean(rangeLookupVal)
-            : table.mode === "exact";
+          rangeLookupVal !== undefined ? !toBoolean(rangeLookupVal) : false;
 
         const exprLabel = columnKey
           ? `${name}(${String(lookupVal)}, "${table.id}", "${columnKey}")`
