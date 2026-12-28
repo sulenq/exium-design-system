@@ -3,6 +3,7 @@
 "use client";
 
 import { Input } from "@/design-system/components/input/input/input";
+import { NumberInput } from "@/design-system/components/input/number-input/number-input";
 import { Switch } from "@/design-system/components/input/switch/switch";
 import { Box } from "@/design-system/components/layout/box/box";
 import {
@@ -10,6 +11,7 @@ import {
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
 import { Grid } from "@/design-system/components/layout/grid/grid";
+import { VScrollContainer } from "@/design-system/components/layout/scroll-container/scroll-container";
 import { Separator } from "@/design-system/components/layout/separator/separator";
 import { Badge } from "@/design-system/components/typography/badge/badge";
 import { P } from "@/design-system/components/typography/p/p";
@@ -59,15 +61,19 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
     result.referencedVariables.includes(v.key),
   );
 
+  const hasSamples = !isEmptyArray(activeVariables);
+  const hasTrace = !isEmptyArray(result.trace);
+
   return (
-    <VStack gap={3} w={"full"}>
-      {/* Clean borderless Live Result bar */}
+    <VStack gap={2} w={"full"} flex={1} minH={0}>
+      {/* Live Result bar */}
       <HStack
         justify={"space-between"}
         align={"center"}
         flexWrap={"wrap"}
         gap={4}
         p={4}
+        flexShrink={0}
         rounded={radii.container}
         bg={result.ok ? "bg.subtle" : "red.subtle"}
       >
@@ -96,7 +102,9 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
             </P>
             <Badge
               variant={"subtle"}
-              colorPalette={delta === 0 ? "neutral" : delta > 0 ? "green" : "red"}
+              colorPalette={
+                delta === 0 ? "neutral" : delta > 0 ? "green" : "red"
+              }
             >
               {`${delta > 0 ? "+" : ""}${formatNumber(delta)}`}
             </Badge>
@@ -109,6 +117,7 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
         <VStack
           p={3}
           gap={2}
+          flexShrink={0}
           rounded={radii.container}
           bg={"red.subtle"}
         >
@@ -130,7 +139,9 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
                 onClick={() => onSelectDiagnostic(diag)}
               >
                 <HStack justify={"space-between"} align={"center"} gap={3}>
-                  <P color={"fg.error"}>{diag.message}</P>
+                  <P color={"fg.error"} flex={1} minW={0}>
+                    {diag.message}
+                  </P>
                   <Badge variant={"subtle"} colorPalette={"red"} flexShrink={0}>
                     {`pos ${diag.start}`}
                   </Badge>
@@ -141,147 +152,226 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
         </VStack>
       )}
 
-      {/* Sample inputs & evaluation breakdown side-by-side without nested boxes */}
-      {(!isEmptyArray(activeVariables) || !isEmptyArray(result.trace)) && (
+      {/* Full-height stretched Sample Inputs & Breakdown columns */}
+      {(hasSamples || hasTrace) && (
         <Grid
+          flex={1}
+          minH={0}
+          w={"full"}
           templateColumns={{
             base: "1fr",
             lg:
-              !isEmptyArray(activeVariables) && !isEmptyArray(result.trace)
+              hasSamples && hasTrace
                 ? "repeat(2, minmax(0, 1fr))"
                 : "1fr",
           }}
-          gap={3}
-          alignItems={"start"}
+          gap={2}
+          alignItems={"stretch"}
         >
-          {!isEmptyArray(activeVariables) && (
-            <VStack p={4} gap={3} rounded={radii.container} bg={"bg.subtle"}>
-              <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.muted"}>
+          {hasSamples && (
+            <VStack
+              h={"full"}
+              minH={0}
+              rounded={radii.container}
+              bg={"bg.subtle"}
+              overflow={"hidden"}
+            >
+              <P
+                fontSize={"sm"}
+                fontWeight={"semibold"}
+                color={"fg.muted"}
+                px={4}
+                pt={3}
+                pb={2}
+                flexShrink={0}
+              >
                 {"Sample Inputs"}
               </P>
 
-              <VStack gap={3}>
-                {activeVariables.map((variable, idx) => {
-                  const current = sampleValues[variable.key];
+              <VScrollContainer flex={1} minH={0} px={4} pb={4}>
+                <VStack gap={3}>
+                  {activeVariables.map((variable, idx) => {
+                    const current = sampleValues[variable.key];
 
-                  return (
-                    <VStack key={variable.key} gap={2}>
-                      {idx > 0 && <Separator borderColor={"border.subtle"} />}
-                      {variable.type === "boolean" && (
-                        <Switch.Root
-                          w={"full"}
-                          justifyContent={"space-between"}
-                          checked={Boolean(current)}
-                          onCheckedChange={(e) =>
-                            onSampleValueChange(variable.key, e.checked)
-                          }
-                        >
-                          <VStack>
-                            <P fontWeight={"medium"}>{variable.label}</P>
-                            <P
-                              fontSize={"sm"}
-                              fontFamily={"mono"}
-                              color={"fg.subtle"}
-                            >
-                              {variable.key}
-                            </P>
-                          </VStack>
-                          <Switch.Control />
-                        </Switch.Root>
-                      )}
+                    return (
+                      <VStack key={variable.key} gap={2}>
+                        {idx > 0 && <Separator borderColor={"border.subtle"} />}
+                        {variable.type === "boolean" && (
+                          <Switch.Root
+                            w={"full"}
+                            justifyContent={"space-between"}
+                            checked={Boolean(current)}
+                            onCheckedChange={(e) =>
+                              onSampleValueChange(variable.key, e.checked)
+                            }
+                          >
+                            <VStack flex={1} minW={0}>
+                              <P fontWeight={"medium"} lineClamp={1}>
+                                {variable.label}
+                              </P>
+                              <P
+                                fontSize={"sm"}
+                                fontFamily={"mono"}
+                                color={"fg.subtle"}
+                                lineClamp={1}
+                              >
+                                {variable.key}
+                              </P>
+                            </VStack>
+                            <Switch.Control />
+                          </Switch.Root>
+                        )}
 
-                      {variable.type !== "boolean" && (
-                        <HStack
-                          justify={"space-between"}
-                          align={"center"}
-                          gap={3}
-                        >
-                          <VStack flex={1} minW={0}>
-                            <P fontWeight={"medium"} lineClamp={1}>
-                              {variable.label}
-                            </P>
-                            <P
-                              fontSize={"sm"}
-                              fontFamily={"mono"}
-                              color={"fg.subtle"}
-                            >
-                              {variable.key}
-                            </P>
-                          </VStack>
+                        {variable.type === "number" && (
+                          <Grid
+                            templateColumns={"minmax(0, 1fr) 168px"}
+                            gap={3}
+                            alignItems={"center"}
+                            w={"full"}
+                          >
+                            <VStack minW={0}>
+                              <P fontWeight={"medium"} lineClamp={1}>
+                                {variable.label}
+                              </P>
+                              <P
+                                fontSize={"sm"}
+                                fontFamily={"mono"}
+                                color={"fg.subtle"}
+                                lineClamp={1}
+                              >
+                                {variable.key}
+                              </P>
+                            </VStack>
 
-                          <Box w={"160px"} flexShrink={0}>
+                            <NumberInput
+                              w={"full"}
+                              floatingLabel={false}
+                              locale={"id-ID"}
+                              formatOptions={{ maximumFractionDigits: 4 }}
+                              value={
+                                current === undefined ? "" : String(current)
+                              }
+                              onValueChange={(details) => {
+                                onSampleValueChange(
+                                  variable.key,
+                                  Number.isFinite(details.value)
+                                    ? details.value
+                                    : 0,
+                                );
+                              }}
+                            />
+                          </Grid>
+                        )}
+
+                        {variable.type === "string" && (
+                          <Grid
+                            templateColumns={"minmax(0, 1fr) 168px"}
+                            gap={3}
+                            alignItems={"center"}
+                            w={"full"}
+                          >
+                            <VStack minW={0}>
+                              <P fontWeight={"medium"} lineClamp={1}>
+                                {variable.label}
+                              </P>
+                              <P
+                                fontSize={"sm"}
+                                fontFamily={"mono"}
+                                color={"fg.subtle"}
+                                lineClamp={1}
+                              >
+                                {variable.key}
+                              </P>
+                            </VStack>
+
                             <Input
                               w={"full"}
                               floatingLabel={false}
-                              type={variable.type === "number" ? "number" : "text"}
-                              value={current === undefined ? "" : String(current)}
-                              onChange={(e) => {
-                                if (variable.type === "number") {
-                                  const parsed = Number(e.target.value);
-                                  onSampleValueChange(
-                                    variable.key,
-                                    Number.isFinite(parsed) ? parsed : 0,
-                                  );
-                                  return;
-                                }
-                                onSampleValueChange(variable.key, e.target.value);
-                              }}
+                              value={
+                                current === undefined ? "" : String(current)
+                              }
+                              onChange={(e) =>
+                                onSampleValueChange(
+                                  variable.key,
+                                  e.target.value,
+                                )
+                              }
                             />
-                          </Box>
-                        </HStack>
-                      )}
-                    </VStack>
-                  );
-                })}
-              </VStack>
+                          </Grid>
+                        )}
+                      </VStack>
+                    );
+                  })}
+                </VStack>
+              </VScrollContainer>
             </VStack>
           )}
 
-          {!isEmptyArray(result.trace) && (
-            <VStack p={4} gap={3} rounded={radii.container} bg={"bg.subtle"}>
-              <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.muted"}>
+          {hasTrace && (
+            <VStack
+              h={"full"}
+              minH={0}
+              rounded={radii.container}
+              bg={"bg.subtle"}
+              overflow={"hidden"}
+            >
+              <P
+                fontSize={"sm"}
+                fontWeight={"semibold"}
+                color={"fg.muted"}
+                px={4}
+                pt={3}
+                pb={2}
+                flexShrink={0}
+              >
                 {"Breakdown"}
               </P>
 
-              <VStack gap={2} maxH={"280px"} overflowY={"auto"}>
-                {result.trace.map((step, idx) => (
-                  <VStack
-                    key={`${step.kind}-${step.expression}-${idx}`}
-                    gap={1}
-                  >
-                    {idx > 0 && <Separator borderColor={"border.subtle"} />}
-                    <HStack
-                      justify={"space-between"}
-                      align={"center"}
-                      gap={3}
-                      pt={idx > 0 ? 1 : 0}
+              <VScrollContainer flex={1} minH={0} px={4} pb={4}>
+                <VStack gap={2}>
+                  {result.trace.map((step, idx) => (
+                    <VStack
+                      key={`${step.kind}-${step.expression}-${idx}`}
+                      gap={1}
                     >
-                      <P
-                        fontSize={"sm"}
-                        fontFamily={"mono"}
-                        color={"fg.muted"}
-                        lineClamp={1}
+                      {idx > 0 && <Separator borderColor={"border.subtle"} />}
+                      <Grid
+                        templateColumns={"minmax(0, 1fr) minmax(0, 140px)"}
+                        gap={3}
+                        alignItems={"center"}
+                        w={"full"}
+                        pt={idx > 0 ? 1 : 0}
                       >
-                        {step.expression}
-                      </P>
-                      <P
-                        fontFamily={"mono"}
-                        fontWeight={"semibold"}
-                        flexShrink={0}
-                      >
-                        {typeof step.value === "number"
-                          ? formatNumber(step.value)
-                          : String(step.value)}
-                      </P>
-                    </HStack>
-                    {step.detail && (
-                      <P fontSize={"sm"} color={"fg.subtle"}>
-                        {step.detail}
-                      </P>
-                    )}
-                  </VStack>
-                ))}
-              </VStack>
+                        <P
+                          fontSize={"sm"}
+                          fontFamily={"mono"}
+                          color={"fg.muted"}
+                          lineClamp={1}
+                          minW={0}
+                        >
+                          {step.expression}
+                        </P>
+                        <P
+                          fontFamily={"mono"}
+                          fontWeight={"semibold"}
+                          textAlign={"right"}
+                          lineClamp={1}
+                          minW={0}
+                        >
+                          {typeof step.value === "number"
+                            ? formatNumber(step.value)
+                            : String(step.value)}
+                        </P>
+                      </Grid>
+                      {step.detail && (
+                        <P fontSize={"sm"} color={"fg.subtle"} lineClamp={2}>
+                          {step.detail}
+                        </P>
+                      )}
+                    </VStack>
+                  ))}
+                </VStack>
+              </VScrollContainer>
             </VStack>
           )}
         </Grid>

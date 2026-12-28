@@ -7,11 +7,12 @@ import {
   IconButton,
 } from "@/design-system/components/button/button/button";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
-import { Input } from "@/design-system/components/input/input/input";
+import { NumberInput } from "@/design-system/components/input/number-input/number-input";
 import {
   HStack,
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
+import { Grid } from "@/design-system/components/layout/grid/grid";
 import { Separator } from "@/design-system/components/layout/separator/separator";
 import { Badge } from "@/design-system/components/typography/badge/badge";
 import { P } from "@/design-system/components/typography/p/p";
@@ -24,11 +25,8 @@ import type { FormulaLookupTableEditorProps } from "@/design-system/components/f
 import { isEmptyArray } from "@/shared/utils/data/array";
 import { PlusIcon, TrashIcon } from "@phosphor-icons/react";
 
-function parseOptionalNumber(raw: string): number | null {
-  const trimmed = raw.trim();
-  if (!trimmed) return null;
-  const num = Number(trimmed);
-  return Number.isFinite(num) ? num : null;
+function parseOptionalNumber(value: number): number | null {
+  return Number.isFinite(value) ? value : null;
 }
 
 export const FormulaLookupTableEditor = (
@@ -117,66 +115,84 @@ export const FormulaLookupTableEditor = (
 
           <Separator borderColor={"border.subtle"} />
 
-          <HStack gap={3} px={1}>
-            <P flex={1} fontSize={"sm"} fontWeight={"medium"} color={"fg.muted"}>
+          <Grid
+            templateColumns={
+              readOnly
+                ? "repeat(3, minmax(0, 1fr))"
+                : "repeat(3, minmax(0, 1fr)) 40px"
+            }
+            gap={3}
+            px={1}
+            w={"full"}
+          >
+            <P fontSize={"sm"} fontWeight={"medium"} color={"fg.muted"}>
               {"Min (empty = -inf)"}
             </P>
-            <P flex={1} fontSize={"sm"} fontWeight={"medium"} color={"fg.muted"}>
+            <P fontSize={"sm"} fontWeight={"medium"} color={"fg.muted"}>
               {"Max (empty = +inf)"}
             </P>
-            <P flex={1} fontSize={"sm"} fontWeight={"medium"} color={"fg.muted"}>
+            <P fontSize={"sm"} fontWeight={"medium"} color={"fg.muted"}>
               {"Value / Rate"}
             </P>
-            {!readOnly && (
-              <P w={"40px"} fontSize={"sm"} color={"transparent"}>
-                {"x"}
-              </P>
-            )}
-          </HStack>
+            {!readOnly && <P fontSize={"sm"} color={"transparent"}>{"x"}</P>}
+          </Grid>
 
           <VStack gap={2}>
             {table.rows.map((row, rowIndex) => (
-              <HStack key={`${table.id}-row-${rowIndex}`} gap={3} align={"center"}>
-                <Input
-                  flex={1}
+              <Grid
+                key={`${table.id}-row-${rowIndex}`}
+                templateColumns={
+                  readOnly
+                    ? "repeat(3, minmax(0, 1fr))"
+                    : "repeat(3, minmax(0, 1fr)) 40px"
+                }
+                gap={3}
+                alignItems={"center"}
+                w={"full"}
+              >
+                <NumberInput
                   w={"full"}
                   floatingLabel={false}
+                  stepper={false}
+                  locale={"id-ID"}
+                  formatOptions={{ maximumFractionDigits: 4 }}
                   readOnly={readOnly}
                   placeholder={"-inf"}
                   value={row.min === null ? "" : String(row.min)}
-                  onChange={(e) =>
+                  onValueChange={(details) =>
                     handleRowChange(table, rowIndex, {
-                      min: parseOptionalNumber(e.target.value),
+                      min: parseOptionalNumber(details.value),
                     })
                   }
                 />
-                <Input
-                  flex={1}
+                <NumberInput
                   w={"full"}
                   floatingLabel={false}
+                  stepper={false}
+                  locale={"id-ID"}
+                  formatOptions={{ maximumFractionDigits: 4 }}
                   readOnly={readOnly}
                   placeholder={"+inf"}
                   value={row.max === null ? "" : String(row.max)}
-                  onChange={(e) =>
+                  onValueChange={(details) =>
                     handleRowChange(table, rowIndex, {
-                      max: parseOptionalNumber(e.target.value),
+                      max: parseOptionalNumber(details.value),
                     })
                   }
                 />
-                <Input
-                  flex={1}
+                <NumberInput
                   w={"full"}
                   floatingLabel={false}
+                  stepper={false}
+                  locale={"id-ID"}
+                  formatOptions={{ maximumFractionDigits: 6 }}
                   readOnly={readOnly}
-                  type={"number"}
-                  step={"any"}
                   value={String(row.value)}
-                  onChange={(e) => {
-                    const num = Number(e.target.value);
+                  onValueChange={(details) =>
                     handleRowChange(table, rowIndex, {
-                      value: Number.isFinite(num) ? num : 0,
-                    });
-                  }}
+                      value: Number.isFinite(details.value) ? details.value : 0,
+                    })
+                  }
                 />
                 {!readOnly && (
                   <IconButton
@@ -188,7 +204,7 @@ export const FormulaLookupTableEditor = (
                     <AppIcon icon={TrashIcon} />
                   </IconButton>
                 )}
-              </HStack>
+              </Grid>
             ))}
           </VStack>
 

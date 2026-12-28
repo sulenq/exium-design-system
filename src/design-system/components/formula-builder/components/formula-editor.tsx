@@ -133,7 +133,7 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
         }}
       />
 
-      {/* Autocomplete popover */}
+      {/* Autocomplete popover (styled identically to Menu) */}
       {showSuggestions && (
         <VStack
           role={"listbox"}
@@ -142,15 +142,15 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
           left={0}
           right={0}
           top={"calc(100% + 6px)"}
-          zIndex={20}
-          bg={"bg.panel"}
+          zIndex={"popover"}
+          bg={"bg.body"}
           border={"1px solid"}
           borderColor={"border.subtle"}
           rounded={radii.container}
-          shadow={"lg"}
+          shadow={"sm"}
           overflow={"hidden"}
           p={1}
-          gap={0.5}
+          gap={1}
         >
           {suggestions.map((suggestion, idx) => {
             const isActive = idx === safeActiveIdx;
@@ -166,8 +166,9 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
                 py={2}
                 rounded={radii.component}
                 cursor={"pointer"}
-                bg={isActive ? "bg.muted" : "transparent"}
-                _hover={{ bg: "bg.muted" }}
+                bg={isActive ? "bg.subtle" : "transparent"}
+                transition={"background 120ms ease"}
+                _hover={{ bg: "bg.subtle" }}
                 onMouseDown={(e) => {
                   e.preventDefault();
                   onApplySuggestion(suggestion);

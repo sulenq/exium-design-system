@@ -201,7 +201,7 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
       )}
 
       {/* Flat borderless scrollable list */}
-      <VScrollContainer flex={1} minH={"240px"} maxH={"420px"} p={2}>
+      <VScrollContainer flex={1} minH={0} p={2}>
         {activeTab === "variables" && (
           <VStack gap={3}>
             {isEmptyArray(groupedVariables) && (

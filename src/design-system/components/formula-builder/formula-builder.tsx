@@ -305,16 +305,23 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
         )}
       </HStack>
 
-      {/* Main Content Area (matching Floorplan side-by-side shell) */}
+      {/* Main Content Area (matching Floorplan fixed-height side-by-side shell) */}
       {view === "editor" && (
         <HStack
           flexDirection={{ base: "column-reverse", lg: "row" }}
           align={"stretch"}
           gap={2}
           w={"full"}
+          h={{ base: "auto", lg: "560px" }}
+          minH={"440px"}
         >
           {/* Left Palette (240px, matching Floorplan 230px rail) */}
-          <Box w={{ base: "full", lg: "240px" }} flexShrink={0}>
+          <Box
+            w={{ base: "full", lg: "240px" }}
+            h={{ base: "280px", lg: "full" }}
+            flexShrink={0}
+            overflow={"hidden"}
+          >
             <FormulaPalette
               variables={variables}
               lookupTables={lookupTables}
@@ -324,32 +331,34 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
           </Box>
 
           {/* Right Workspace */}
-          <VStack flex={1} minW={0} gap={3}>
-            {mode === "visual" && (
-              <FormulaVisualBuilder
-                blocks={blocks}
-                pointer={pointer}
-                variables={variables}
-                lookupTables={lookupTables}
-                readOnly={readOnly}
-                onPointerChange={setPointer}
-                onBlocksChange={commitBlocks}
-              />
-            )}
+          <VStack flex={1} minW={0} minH={0} h={"full"} gap={2}>
+            <Box flexShrink={0}>
+              {mode === "visual" && (
+                <FormulaVisualBuilder
+                  blocks={blocks}
+                  pointer={pointer}
+                  variables={variables}
+                  lookupTables={lookupTables}
+                  readOnly={readOnly}
+                  onPointerChange={setPointer}
+                  onBlocksChange={commitBlocks}
+                />
+              )}
 
-            {mode === "text" && (
-              <FormulaEditor
-                value={editor.value}
-                onChange={editor.setValue}
-                diagnostics={editor.evalResult.diagnostics}
-                suggestions={editor.suggestions}
-                placeholder={placeholder}
-                readOnly={readOnly}
-                textareaRef={editor.textareaRef}
-                onCursorChange={editor.setCursorPos}
-                onApplySuggestion={editor.applySuggestion}
-              />
-            )}
+              {mode === "text" && (
+                <FormulaEditor
+                  value={editor.value}
+                  onChange={editor.setValue}
+                  diagnostics={editor.evalResult.diagnostics}
+                  suggestions={editor.suggestions}
+                  placeholder={placeholder}
+                  readOnly={readOnly}
+                  textareaRef={editor.textareaRef}
+                  onCursorChange={editor.setCursorPos}
+                  onApplySuggestion={editor.applySuggestion}
+                />
+              )}
+            </Box>
 
             <FormulaPreview
               result={editor.evalResult}
