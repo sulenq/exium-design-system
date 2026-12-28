@@ -327,6 +327,13 @@
         "max_w_description": "Atur batas lebar maksimum area konten utama.",
         "reset_title": "Reset Ukuran Kontainer",
         "reset_description": "Kembalikan ke default ({maxW})."
+      },
+      "effects": {
+        "title": "Animasi & Efek Visual",
+        "animations_title": "Animasi & Transisi",
+        "animations_description": "Aktifkan transisi dan pergerakan halus pada dialog, menu, dan kontrol interaktif.",
+        "blur_title": "Efek Blur & Kaca",
+        "blur_description": "Aktifkan efek blur latar belakang pada permukaan transparan, modal, dan kontrol mengambang."
       }
     },
     "language": {

@@ -5,6 +5,7 @@ import type {
   UseFlipLayoutOptions,
   UseFlipLayoutReturn,
 } from "@/design-system/hooks/types/use-flip-layout.type";
+import { useThemeAnimationsEnabled } from "@/design-system/stores/theme-store";
 import { useLayoutEffect, useRef } from "react";
 
 const DEFAULT_SELECTOR = "[data-flip-id]";
@@ -28,6 +29,9 @@ export function useFlipLayout<T extends HTMLElement = HTMLDivElement>(
     layoutKey,
   } = options;
 
+  // Stores
+  const animationsEnabled = useThemeAnimationsEnabled();
+
   // Refs
   const ref = useRef<T | null>(null);
   const prevStateRef = useRef<{
@@ -48,7 +52,7 @@ export function useFlipLayout<T extends HTMLElement = HTMLDivElement>(
       typeof window !== "undefined" &&
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-    if (prefersReducedMotion) return;
+    if (!animationsEnabled || prefersReducedMotion) return;
 
     const measure = () => {
       const items = Array.from(
@@ -135,7 +139,16 @@ export function useFlipLayout<T extends HTMLElement = HTMLDivElement>(
     return () => {
       observer.disconnect();
     };
-  }, [selector, idAttribute, duration, easing, trigger, enabled, layoutKey]);
+  }, [
+    selector,
+    idAttribute,
+    duration,
+    easing,
+    trigger,
+    enabled,
+    layoutKey,
+    animationsEnabled,
+  ]);
 
   return { ref };
 }

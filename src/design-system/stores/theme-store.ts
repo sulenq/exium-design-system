@@ -17,14 +17,19 @@ export const DEFAULT: ThemeStore = {
   primaryColorHex: COLOR_PALETTES_LIST[0].primaryHex,
   radii: ROUNDED_PRESETS_LIST[5],
   ambienceColor: false,
+  animationsEnabled: true,
+  blurEffectsEnabled: true,
 };
 
 function syncThemeCssVars(theme: ThemeStore) {
   if (typeof document === "undefined") return;
-  const rootStyle = document.documentElement.style;
+  const root = document.documentElement;
+  const rootStyle = root.style;
   rootStyle.setProperty("--theme-radius-component", theme.radii.component);
   rootStyle.setProperty("--theme-radius-container", theme.radii.container);
   rootStyle.setProperty("--theme-primary-hex", theme.primaryColorHex);
+  root.dataset.animations = theme.animationsEnabled ? "on" : "off";
+  root.dataset.blurEffects = theme.blurEffectsEnabled ? "on" : "off";
 }
 
 export const useThemeStore = create<ThemeConfigStore>()(
@@ -41,6 +46,19 @@ export const useThemeStore = create<ThemeConfigStore>()(
     }),
     {
       name: STORAGE_KEY,
+      merge: (persistedState, currentState) => {
+        const persisted = persistedState as
+          | Partial<ThemeConfigStore>
+          | undefined;
+        return {
+          ...currentState,
+          ...persisted,
+          theme: {
+            ...currentState.theme,
+            ...persisted?.theme,
+          },
+        };
+      },
       onRehydrateStorage: () => (state) => {
         if (state) syncThemeCssVars(state.theme);
       },
@@ -67,4 +85,8 @@ export const useThemePrimaryColorHex = () =>
   useThemeStore((s) => s.theme.primaryColorHex);
 export const useThemeAmbience = () =>
   useThemeStore((s) => s.theme.ambienceColor);
+export const useThemeAnimationsEnabled = () =>
+  useThemeStore((s) => s.theme.animationsEnabled);
+export const useThemeBlurEffectsEnabled = () =>
+  useThemeStore((s) => s.theme.blurEffectsEnabled);
 export const useSetTheme = () => useThemeStore((s) => s.setTheme);

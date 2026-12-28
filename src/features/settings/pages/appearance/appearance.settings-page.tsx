@@ -30,6 +30,8 @@ import {
 import {
   useSetTheme,
   useThemeAmbience,
+  useThemeAnimationsEnabled,
+  useThemeBlurEffectsEnabled,
   useThemeColorPalette,
   useThemeRadii,
 } from "@/design-system/stores/theme-store";
@@ -50,8 +52,9 @@ export const AppearanceSettingsPage = (props: AppearanceSettingsPageProps) => {
       <ColorModeSection />
       <ThemePaletteSection />
       <RoundedSection />
+      <EffectsSection />
       <ConstrainedContainerSection />
-      <P fontSize={"xs"} color={"fg.subtle"} px={1}>
+      <P fontSize={"xs"} color={"fg.subtle"} mx={4}>
         {t["settings.local_storage_hint"]()}
       </P>
     </VStack>
@@ -452,6 +455,71 @@ const RoundedSection = () => {
             );
           })}
         </Grid>
+      </Container.Body>
+    </Container.Root>
+  );
+};
+
+const EffectsSection = () => {
+  // Stores
+  const animationsEnabled = useThemeAnimationsEnabled();
+  const blurEffectsEnabled = useThemeBlurEffectsEnabled();
+  const setTheme = useSetTheme();
+
+  return (
+    <Container.Root w={"full"} gap={2}>
+      <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.muted"} mx={4}>
+        {t["settings.appearance.effects.title"]()}
+      </P>
+
+      <Container.Body p={0}>
+        <Switch.Root
+          w={"full"}
+          justifyContent={"space-between"}
+          gap={4}
+          p={4}
+          cursor={"pointer"}
+          checked={animationsEnabled}
+          onCheckedChange={(e) => {
+            setTheme({ animationsEnabled: e.checked });
+          }}
+        >
+          <VStack gap={1}>
+            <P fontWeight={"medium"}>
+              {t["settings.appearance.effects.animations_title"]()}
+            </P>
+            <P fontSize={"sm"} color={"fg.subtle"}>
+              {t["settings.appearance.effects.animations_description"]()}
+            </P>
+          </VStack>
+
+          <Switch.Control />
+        </Switch.Root>
+
+        <Separator borderColor={"bg.canvas"} />
+
+        <Switch.Root
+          w={"full"}
+          justifyContent={"space-between"}
+          gap={4}
+          p={4}
+          cursor={"pointer"}
+          checked={blurEffectsEnabled}
+          onCheckedChange={(e) => {
+            setTheme({ blurEffectsEnabled: e.checked });
+          }}
+        >
+          <VStack gap={1}>
+            <P fontWeight={"medium"}>
+              {t["settings.appearance.effects.blur_title"]()}
+            </P>
+            <P fontSize={"sm"} color={"fg.subtle"}>
+              {t["settings.appearance.effects.blur_description"]()}
+            </P>
+          </VStack>
+
+          <Switch.Control />
+        </Switch.Root>
       </Container.Body>
     </Container.Root>
   );

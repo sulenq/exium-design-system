@@ -54,11 +54,11 @@ export const LanguageSettingsPage = (props: LanguageSettingsPageProps) => {
       </Container.Body>
 
       <VStack>
-        <P fontSize={"xs"} color={"fg.subtle"} px={1}>
+        <P fontSize={"xs"} color={"fg.subtle"} mx={4}>
           {t["settings.language.helper"]()}
         </P>
 
-        <P fontSize={"xs"} color={"fg.subtle"} px={1}>
+        <P fontSize={"xs"} color={"fg.subtle"} mx={4}>
           {t["settings.local_storage_hint"]()}
         </P>
       </VStack>

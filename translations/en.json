@@ -327,6 +327,13 @@
         "max_w_description": "Set the maximum width limit of the main content area.",
         "reset_title": "Reset Container Size",
         "reset_description": "Restore to default ({maxW})."
+      },
+      "effects": {
+        "title": "Animation & Visual Effects",
+        "animations_title": "Animations & Transitions",
+        "animations_description": "Enable smooth transitions and motion across dialogs, menus, and interactive controls.",
+        "blur_title": "Blur & Glass Effects",
+        "blur_description": "Enable backdrop blur on translucent surfaces, modals, and floating controls."
       }
     },
     "language": {

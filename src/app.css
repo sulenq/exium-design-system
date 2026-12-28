@@ -15,6 +15,13 @@
   transition: none !important;
 }
 
+html[data-blur-effects="off"] *,
+html[data-blur-effects="off"] *::before,
+html[data-blur-effects="off"] *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
 @keyframes ping {
   75%,
   100% {

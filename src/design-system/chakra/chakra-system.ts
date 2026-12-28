@@ -14,6 +14,13 @@ import {
 } from "@/design-system/components/overlay/stores/dialog-animation-store";
 import { createSystem, defaultConfig, defineConfig } from "@chakra-ui/react";
 
+const REDUCED_MOTION_STYLES = {
+  animationDuration: "0.01ms !important",
+  animationIterationCount: "1 !important",
+  transitionDuration: "0.01ms !important",
+  scrollBehavior: "auto !important",
+};
+
 export const chakraConfig = defineConfig({
   utilities: {
     borderRadius: {
@@ -78,16 +85,14 @@ export const chakraConfig = defineConfig({
         fontSize: "md",
         fontWeight: "normal",
       },
-    // Respect OS-level "reduce motion". Durations are shortened instead of removed
-    // so `animationend` / `transitionend` still fire for Presence and overlay exit flows.
+    // Respect OS-level "reduce motion" and user preference toggle. Durations are
+    // shortened instead of removed so `animationend` / `transitionend` still fire
+    // for Presence and overlay exit flows.
     "*, *::before, *::after": {
-      "@media (prefers-reduced-motion: reduce)": {
-        animationDuration: "0.01ms !important",
-        animationIterationCount: "1 !important",
-        transitionDuration: "0.01ms !important",
-        scrollBehavior: "auto !important",
-      },
+      "@media (prefers-reduced-motion: reduce)": REDUCED_MOTION_STYLES,
     },
+    "html[data-animations='off'] *, html[data-animations='off'] *::before, html[data-animations='off'] *::after":
+      REDUCED_MOTION_STYLES,
   },
 
   // Theme config ---------------------------------------------------

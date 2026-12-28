@@ -10,6 +10,8 @@ export type ThemeStore = {
     container: string;
   };
   ambienceColor: boolean;
+  animationsEnabled: boolean;
+  blurEffectsEnabled: boolean;
   // currency: string
 };
 
