@@ -164,7 +164,7 @@ const OrderCartMenuGroupRow = (props: {
 
         <VStack flex={1} minW={0} gap={2}>
           <HStack justify={"space-between"} gap={2}>
-            <VStack minW={0} gap={"1px"}>
+            <VStack minW={0} py={2}>
               <P fontSize={"sm"} fontWeight={"semibold"} lineClamp={1}>
                 {singleLine.name}
               </P>
@@ -1008,7 +1008,7 @@ const OrderCardAddButton = (props: { item: DemoOrderItem }) => {
   // Contexts
   const { addItem } = useOrderCart();
 
-  // Handlers
+  // Handlersk
   const handleClick = () => {
     addItem(item);
   };
