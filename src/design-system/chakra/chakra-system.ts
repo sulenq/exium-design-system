@@ -84,6 +84,7 @@ export const chakraConfig = defineConfig({
       {
         fontSize: "md",
         fontWeight: "normal",
+        fontFeatureSettings: '"zero" 0',
       },
     // Respect OS-level "reduce motion" and user preference toggle. Durations are
     // shortened instead of removed so `animationend` / `transitionend` still fire
@@ -778,7 +779,7 @@ export const chakraConfig = defineConfig({
           value: "'Figtree Variable', sans-serif",
         },
         number: {
-          value: "'Figtree Variable', sans-serif",
+          value: "'Plus Jakarta Sans Variable', sans-serif",
         },
 
         jakarta: { value: "'Plus Jakarta Sans Variable', sans-serif" },

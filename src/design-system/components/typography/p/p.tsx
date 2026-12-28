@@ -163,7 +163,6 @@ export const TNum = forwardRef<HTMLSpanElement, TNumProps>(
           fontSize={"inherit"}
           fontWeight={"inherit"}
           fontVariantNumeric={"tabular-nums"}
-          fontFeatureSettings={'"tnum" 1, "zero" 0'}
           {...restProps}
         >
           {children}

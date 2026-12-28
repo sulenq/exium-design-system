@@ -93,8 +93,8 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
           <P
             fontSize={"3xl"}
             fontWeight={"bold"}
+            fontFamily={"number"}
             fontVariantNumeric={"tabular-nums"}
-            fontFeatureSettings={'"tnum" 1, "zero" 0'}
           >
             {formattedResult}
           </P>
@@ -355,8 +355,8 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
                         </P>
                         <P
                           fontWeight={"semibold"}
+                          fontFamily={"number"}
                           fontVariantNumeric={"tabular-nums"}
-                          fontFeatureSettings={'"tnum" 1, "zero" 0'}
                           textAlign={"right"}
                           lineClamp={1}
                           minW={0}
