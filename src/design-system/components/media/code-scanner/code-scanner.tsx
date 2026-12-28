@@ -335,7 +335,7 @@ export const CodeScanner = (props: CodeScannerProps) => {
             <HStack gap={2} wrap={"wrap"} justify={"center"}>
               {cameraStatus !== "unsupported" && (
                 <Button variant={"solid"} onClick={restart}>
-                  {t["qr_scanner.retry"]()}
+                  {t["action.retry"]()}
                 </Button>
               )}
             </HStack>

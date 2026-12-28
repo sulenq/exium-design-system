@@ -295,7 +295,7 @@ const AppSidebarFooter = () => {
           <NavButton
             w={isExpanded ? "full" : undefined}
             h={"40px"}
-            tooltip={!isExpanded ? t["app.navs.settings"]() : undefined}
+            tooltip={!isExpanded ? t["common.settings"]() : undefined}
             tooltipProps={{
               positioning: { placement: "right" },
               openDelay: 0,
@@ -303,7 +303,7 @@ const AppSidebarFooter = () => {
           >
             <AppIcon icon={GearFineIcon} />
 
-            {isExpanded && t["app.navs.settings"]()}
+            {isExpanded && t["common.settings"]()}
           </NavButton>
         </SettingsTrigger>
 

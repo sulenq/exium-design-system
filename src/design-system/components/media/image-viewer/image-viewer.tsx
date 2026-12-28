@@ -61,7 +61,7 @@ export const ImageViewer = (props: ImageViewerProps) => {
           zIndex={"popover"}
           // colorPalette={"light"}
           variant={"glass"}
-          aria-label={t["common.close"]()}
+          aria-label={t["action.close"]()}
           onClick={onClose}
         />
 

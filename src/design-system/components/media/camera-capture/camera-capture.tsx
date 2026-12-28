@@ -609,7 +609,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
             rounded={"full"}
             zIndex={"popover"}
             variant={"glass"}
-            aria-label={t["common.close"]()}
+            aria-label={t["action.close"]()}
             onClick={handleClose}
           />
         </HStack>
@@ -653,7 +653,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
             </P>
 
             {status !== "unsupported" && (
-              <Button onClick={restart}>{t["qr_scanner.retry"]()}</Button>
+              <Button onClick={restart}>{t["action.retry"]()}</Button>
             )}
           </VStack>
         )}

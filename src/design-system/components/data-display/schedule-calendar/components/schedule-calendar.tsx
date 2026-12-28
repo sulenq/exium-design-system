@@ -212,7 +212,7 @@ export const ScheduleCalendar = (props: ScheduleCalendarProps) => {
 
               {overflowCount > 0 && (
                 <P fontSize={"xs"} color={"fg.subtle"} lineClamp={1}>
-                  {t["schedule_calendar.more_events"]({
+                  {t["common.more_count"]({
                     count: String(overflowCount),
                   })}
                 </P>

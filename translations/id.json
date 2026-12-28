@@ -2,8 +2,7 @@
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "app": {
     "navs": {
-      "profile": "Profil",
-      "settings": "Pengaturan"
+      "profile": "Profil"
     }
   },
   "common": {
@@ -18,12 +17,10 @@
     "no_results_found": "Hasil tidak ditemukan",
     "no_results_found_for": "Hasil tidak ditemukan untuk",
     "something_went_wrong": "Terjadi kesalahan",
-    "please_try_again": "Coba lagi",
+    "please_try_again": "Silakan coba lagi",
     "forbidden": "Akses ditolak",
     "dont_have_access": "Anda tidak memiliki akses ke sumber daya ini",
     "navigate": "Navigasi",
-    "select": "Pilih",
-    "close": "Tutup",
     "recent": "Terbaru",
     "upload_files": "Unggah berkas",
     "browse_files": "Pilih berkas",
@@ -57,9 +54,9 @@
     "decrease": "Kurangi",
     "locked": "Terkunci",
     "more": "Lainnya",
-    "search_placeholder": "Cari...",
     "search_empty_title": "Mulai mencari",
-    "search_empty_description": "Hasil pencarian dan riwayat akan muncul di sini."
+    "search_empty_description": "Hasil pencarian dan riwayat akan muncul di sini.",
+    "more_count": "+{count} lainnya"
   },
   "action": {
     "actions": "Aksi",
@@ -81,7 +78,12 @@
     "no_actions": "Tidak ada aksi tersedia",
     "row_action_tooltip_mouse": "Klik kanan untuk buka aksi",
     "row_action_tooltip_touch": "Hold untuk buka aksi",
-    "row_action_tooltip_dual": "Hold atau klik kanan untuk buka aksi"
+    "row_action_tooltip_dual": "Hold atau klik kanan untuk buka aksi",
+    "fullscreen": "Layar Penuh",
+    "exit_fullscreen": "Keluar Layar Penuh",
+    "undo": "Urungkan",
+    "redo": "Ulangi",
+    "sign_out": "Keluar"
   },
   "validation": {
     "required": "Kolom ini wajib diisi.",
@@ -131,8 +133,6 @@
     "align_center": "Rata tengah",
     "align_justify": "Rata kiri-kanan",
     "align_right": "Rata kanan",
-    "undo": "Urungkan",
-    "redo": "Ulangi",
     "text_color": "Warna teks",
     "highlight": "Sorot",
     "remove_color": "Hapus warna",
@@ -176,9 +176,6 @@
       "preferences": {
         "title": "Preferensi"
       },
-      "system": {
-        "title": "Sistem"
-      },
       "help": {
         "title": "Bantuan"
       }
@@ -208,8 +205,7 @@
         "title": "Riwayat Autentikasi",
         "search_placeholder": "Cari IP atau perangkat...",
         "empty": "Tidak ada riwayat autentikasi.",
-        "sign_in": "Masuk",
-        "sign_out": "Keluar"
+        "sign_in": "Masuk"
       },
       "activity_log": {
         "title": "Log Aktivitas",
@@ -354,7 +350,6 @@
       "title": "Sesi Aktif (Login)",
       "description": "Kelola sesi login aktif di berbagai perangkat.",
       "current_badge": "Perangkat Ini",
-      "logout_button": "Keluar",
       "logout_all_button": "Keluar Semua Perangkat Lain ({count})",
       "logout_success": "Sesi pada {name} berhasil dikeluarkan.",
       "logout_all_success": "Semua perangkat lain berhasil dikeluarkan.",
@@ -391,7 +386,6 @@
       "offline_mode_description": "Izinkan aplikasi tetap berjalan saat koneksi internet terputus di lapangan atau outlet.",
       "clear_cache_title": "Bersihkan Cache Lokal",
       "clear_cache_description": "Hapus data sementara di browser untuk menyegarkan tampilan dan katalog terbaru.",
-      "clear_cache_button": "Bersihkan",
       "clear_cache_success": "Cache lokal berhasil dibersihkan."
     },
     "support": {
@@ -494,8 +488,7 @@
   "toast": {
     "close": "Tutup notifikasi",
     "delete_from_history": "Hapus dari riwayat",
-    "removed_from_history": "Dihapus dari riwayat",
-    "more_count": "+{count} lainnya"
+    "removed_from_history": "Dihapus dari riwayat"
   },
   "countdown": {
     "days_hours_minutes": "{days} hari {hours} jam {minutes} mnt",
@@ -529,8 +522,7 @@
     "unsupported_title": "Kamera tidak tersedia",
     "unsupported_description": "Perangkat atau browser ini tidak mendukung kamera. Buka lewat HTTPS di browser terbaru, atau ketik kode secara manual.",
     "error_title": "Kamera tidak bisa dibuka",
-    "error_description": "Kamera mungkin sedang dipakai aplikasi lain. Tutup aplikasi itu lalu coba lagi.",
-    "retry": "Coba lagi"
+    "error_description": "Kamera mungkin sedang dipakai aplikasi lain. Tutup aplikasi itu lalu coba lagi."
   },
   "camera_capture": {
     "take_photo": "Ambil foto",
@@ -569,8 +561,7 @@
     "collapse": "Sembunyikan induk"
   },
   "signature_pad": {
-    "placeholder": "Tanda tangan di sini",
-    "reset": "Reset"
+    "placeholder": "Tanda tangan di sini"
   },
   "star_rating": {
     "aria_label": "Rating {value} dari {max}"
@@ -579,7 +570,6 @@
     "today": "Hari ini",
     "prev_month": "Bulan sebelumnya",
     "next_month": "Bulan berikutnya",
-    "more_events": "+{count} lainnya",
     "sun": "Min",
     "mon": "Sen",
     "tue": "Sel",
@@ -597,7 +587,6 @@
     "view_only": "View Only",
     "mode_2d": "2D",
     "mode_3d": "3D",
-    "tool_select": "Pilih",
     "tool_wall": "Tembok",
     "tool_wall_box": "Tembok (Poligon)",
     "tool_glass_wall": "Tembok Kaca",
@@ -625,7 +614,6 @@
     "tool_block_ramp": "Ramp",
     "tool_block_cylinder": "Silinder / Pilar",
     "tool_block_prism": "Prisma",
-    "redo": "Redo",
     "hammer": "Hammer",
     "hammer_hint": "Hammer (klik untuk hapus)",
     "bulldoze": "Bulldoze",
@@ -657,8 +645,6 @@
     "supported_surface": "Surface Didukung",
     "current_position": "Posisi",
     "floor_dimensions": "Tanah (m):",
-    "fullscreen": "Layar Penuh",
-    "exit_fullscreen": "Keluar Layar Penuh",
     "tool_label": "Label Area",
     "label_name": "Nama",
     "label_placeholder": "Nama ruangan / area",
@@ -766,8 +752,6 @@
     "copy": "Salin rumus",
     "copied": "Rumus disalin.",
     "presets": "Preset",
-    "fullscreen": "Layar Penuh",
-    "exit_fullscreen": "Keluar Layar Penuh",
     "tab_expression": "Rumus",
     "tab_lookup_tables": "Tabel Referensi ({count})",
     "palette_vars": "Variabel",

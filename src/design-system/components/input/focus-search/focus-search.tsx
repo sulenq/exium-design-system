@@ -231,7 +231,7 @@ const FocusSearchBody = () => {
       <HStack px={2}>
         <SearchInput
           ref={inputRef}
-          placeholder={t["common.search_placeholder"]()}
+          placeholder={t["action.search"]()}
           onValueChange={handleValueChange}
           w={"full"}
           autoFocus={true}
@@ -323,7 +323,7 @@ const FocusSearchFooter = () => (
       <Kbd fontSize={"sm"}>↵</Kbd>
 
       <P fontSize="xs" color="fg.subtle">
-        {t["common.select"]()}
+        {t["action.select"]()}
       </P>
     </HStack>
 
@@ -331,7 +331,7 @@ const FocusSearchFooter = () => (
       <Kbd>Esc</Kbd>
 
       <P fontSize="xs" color="fg.subtle">
-        {t["common.close"]()}
+        {t["action.close"]()}
       </P>
     </HStack>
   </HStack>

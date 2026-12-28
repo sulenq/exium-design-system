@@ -466,7 +466,7 @@ export const AlignRight = createBooleanControl({
 });
 
 export const Undo = createBooleanControl({
-  label: t["rich_text_editor.undo"],
+  label: t["action.undo"],
   icon: UndoIcon,
   command: (editor) => editor.chain().focus().undo().run(),
   isDisabled: (editor) => !editor.can().undo(),
@@ -474,7 +474,7 @@ export const Undo = createBooleanControl({
 });
 
 export const Redo = createBooleanControl({
-  label: t["rich_text_editor.redo"],
+  label: t["action.redo"],
   icon: RedoIcon,
   command: (editor) => editor.chain().focus().redo().run(),
   isDisabled: (editor) => !editor.can().redo(),

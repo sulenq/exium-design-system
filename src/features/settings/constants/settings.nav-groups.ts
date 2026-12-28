@@ -15,7 +15,7 @@ export const SETTINGS_NAV_GROUPS_LIST: NavGroup<SettingNavKey>[] = [
   },
 
   {
-    titleKey: "settings.group.system.title",
+    titleKey: "common.system",
     items: [
       {
         key: "integration",

@@ -301,13 +301,13 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
             aria-pressed={isFullscreen}
             aria-label={
               isFullscreen
-                ? t["formula_builder.exit_fullscreen"]()
-                : t["formula_builder.fullscreen"]()
+                ? t["action.exit_fullscreen"]()
+                : t["action.fullscreen"]()
             }
             tooltip={
               isFullscreen
-                ? t["formula_builder.exit_fullscreen"]()
-                : t["formula_builder.fullscreen"]()
+                ? t["action.exit_fullscreen"]()
+                : t["action.fullscreen"]()
             }
             onClick={handleToggleFullscreen}
           >
