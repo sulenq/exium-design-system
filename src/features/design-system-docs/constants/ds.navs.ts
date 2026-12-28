@@ -484,6 +484,10 @@ export const DS_NAVS_SSOT = {
     icon: GitCommitIcon,
     title: "VersionInput",
   },
+  formula_builder: {
+    icon: CodeIcon,
+    title: "FormulaBuilder",
+  },
   focus_search: {
     icon: MagnifyingGlassIcon,
     title: "FocusSearch",

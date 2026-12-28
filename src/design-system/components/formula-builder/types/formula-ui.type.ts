@@ -1,0 +1,85 @@
+// src/design-system/components/formula-builder/types/formula-ui.type.ts
+
+import type {
+  FormulaDiagnostic,
+  FormulaEvalResult,
+  FormulaLookupTable,
+  FormulaToken,
+  FormulaValue,
+  FormulaVariable,
+} from "@/design-system/components/formula-builder/types/formula.type";
+import type { StackProps } from "@/design-system/components/layout/flex-box/flex-box.type";
+
+export type FormulaSuggestionKind = "variable" | "function" | "table";
+
+export type FormulaSuggestion = {
+  kind: FormulaSuggestionKind;
+  label: string;
+  insertText: string;
+  cursorOffset?: number;
+  meta: string;
+  description?: string;
+};
+
+export type UseFormulaEditorOptions = {
+  value?: string;
+  defaultValue?: string;
+  onChange?: (nextValue: string) => void;
+  variables?: FormulaVariable[];
+  lookupTables?: FormulaLookupTable[];
+  sampleValues?: Record<string, FormulaValue>;
+  onSampleValuesChange?: (nextValues: Record<string, FormulaValue>) => void;
+};
+
+export type FormulaEditorProps = {
+  value: string;
+  onChange: (nextValue: string) => void;
+  tokens: FormulaToken[];
+  diagnostics: FormulaDiagnostic[];
+  suggestions: FormulaSuggestion[];
+  placeholder?: string;
+  readOnly?: boolean;
+  minH?: string | number;
+  textareaRef: React.RefObject<HTMLTextAreaElement | null>;
+  onCursorChange: (pos: number) => void;
+  onApplySuggestion: (suggestion: FormulaSuggestion) => void;
+};
+
+export type FormulaPaletteTab = "variables" | "functions" | "operators";
+
+export type FormulaPaletteProps = {
+  variables: FormulaVariable[];
+  onInsert: (snippet: string, cursorOffset?: number) => void;
+};
+
+export type FormulaPreviewProps = {
+  result: FormulaEvalResult;
+  variables: FormulaVariable[];
+  sampleValues: Record<string, FormulaValue>;
+  baselineValue?: number | null;
+  formatNumber?: (value: number) => string;
+  onSampleValueChange: (key: string, value: FormulaValue) => void;
+  onSelectDiagnostic: (diagnostic: FormulaDiagnostic) => void;
+};
+
+export type FormulaLookupTableEditorProps = {
+  tables: FormulaLookupTable[];
+  onChange?: (nextTables: FormulaLookupTable[]) => void;
+  readOnly?: boolean;
+};
+
+export type FormulaBuilderProps = Omit<StackProps, "onChange"> & {
+  value?: string;
+  defaultValue?: string;
+  onChange?: (nextValue: string) => void;
+  variables?: FormulaVariable[];
+  lookupTables?: FormulaLookupTable[];
+  onLookupTablesChange?: (nextTables: FormulaLookupTable[]) => void;
+  sampleValues?: Record<string, FormulaValue>;
+  onSampleValuesChange?: (nextValues: Record<string, FormulaValue>) => void;
+  baselineValue?: number | null;
+  placeholder?: string;
+  readOnly?: boolean;
+  formatNumber?: (value: number) => string;
+};
+

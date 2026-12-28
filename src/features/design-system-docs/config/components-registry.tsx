@@ -5,6 +5,7 @@ import { BUTTONS_DOCS } from "@/features/design-system-docs/config/registry/butt
 import { CHART_DOCS } from "@/features/design-system-docs/config/registry/chart.registry";
 import { DATA_DISPLAY_DOCS } from "@/features/design-system-docs/config/registry/data-display.registry";
 import { FLOORPLAN_DOCS } from "@/features/design-system-docs/config/registry/floorplan.registry";
+import { FORMULA_BUILDER_DOCS } from "@/features/design-system-docs/config/registry/formula-builder.registry";
 import { DISCLOSURE_DOCS } from "@/features/design-system-docs/config/registry/disclosure.registry";
 import { FEEDBACK_DOCS } from "@/features/design-system-docs/config/registry/feedback.registry";
 import { ICONS_DOCS } from "@/features/design-system-docs/config/registry/icons.registry";
@@ -28,6 +29,7 @@ export const COMPONENTS_REGISTRY: Record<
   chart: CHART_DOCS,
   data_display: DATA_DISPLAY_DOCS,
   floorplan: FLOORPLAN_DOCS,
+  formula_builder: FORMULA_BUILDER_DOCS,
   disclosure: DISCLOSURE_DOCS,
   feedback: FEEDBACK_DOCS,
   icons: ICONS_DOCS,
