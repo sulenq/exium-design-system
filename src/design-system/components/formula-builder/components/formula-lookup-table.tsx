@@ -67,9 +67,6 @@ const ReadOnlyLookupTable = (props: { table: FormulaLookupTable }) => {
   // Props
   const { table } = props;
 
-  // Stores
-  const radii = useThemeRadii();
-
   // Derived Values (1 useMemo implicit return per DataViewTable pattern)
   const dataList = useMemo(() => {
     const columns = getEffectiveColumns(table);
@@ -145,15 +142,6 @@ const ReadOnlyLookupTable = (props: { table: FormulaLookupTable }) => {
       headers={dataList.headers}
       items={dataList.items}
       w={"full"}
-      rounded={radii.container}
-      border={"1px solid"}
-      borderColor={"border.subtle"}
-      overflow={"hidden"}
-      css={{
-        "& [role='row']:last-child": {
-          borderBottomWidth: "0",
-        },
-      }}
     >
       <DataViewTable.Header />
       <DataViewTable.Body />
@@ -427,7 +415,13 @@ export const FormulaLookupTableEditor = (
               </HStack>
             </HStack>
 
-            {readOnly && <ReadOnlyLookupTable table={table} />}
+            {readOnly && (
+              <>
+                <Separator borderColor={"border.subtle"} />
+
+                <ReadOnlyLookupTable table={table} />
+              </>
+            )}
 
             {!readOnly && (
               <VStack gap={3} w={"full"} overflowX={"auto"}>
