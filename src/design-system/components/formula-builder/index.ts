@@ -24,10 +24,17 @@ export {
 } from "@/design-system/components/formula-builder/utils/formula.blocks";
 export { evaluateFormula } from "@/design-system/components/formula-builder/utils/formula.evaluator";
 export { parseFormula } from "@/design-system/components/formula-builder/utils/formula.parser";
+export {
+  createFormulaSnapshot,
+  evaluateFormulaBatch,
+  formatFormulaExpression,
+  validateFormulaExpression,
+} from "@/design-system/components/formula-builder/utils/formula.runner";
 export { serializeFormulaTokens } from "@/design-system/components/formula-builder/utils/formula.serializer";
 export { tokenizeFormula } from "@/design-system/components/formula-builder/utils/formula.tokenizer";
 export {
   detectFormulaCycles,
+  extractFormulaTables,
   extractFormulaVariables,
   validateFormulaAst,
 } from "@/design-system/components/formula-builder/utils/formula.validator";

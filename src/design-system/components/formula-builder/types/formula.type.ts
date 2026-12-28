@@ -197,3 +197,26 @@ export type FormulaPointer = {
   containerPath: FormulaSlotStep[];
   index: number;
 };
+
+export type FormulaValidationResult = {
+  valid: boolean;
+  ast: FormulaAstNode | null;
+  diagnostics: FormulaDiagnostic[];
+  referencedVariables: string[];
+  referencedTables: string[];
+};
+
+export type FormulaSnapshot = {
+  expression: string;
+  referencedVariables: string[];
+  referencedTables: string[];
+  lookupTables: FormulaLookupTable[];
+};
+
+export type FormulaBatchResult = {
+  ok: boolean;
+  values: Record<string, FormulaValue>;
+  results: Record<string, FormulaEvalResult>;
+  order: string[];
+  cycle: string[];
+};

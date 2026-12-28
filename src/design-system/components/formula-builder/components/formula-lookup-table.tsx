@@ -12,6 +12,7 @@ import {
   HStack,
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
+import { Separator } from "@/design-system/components/layout/separator/separator";
 import { Badge } from "@/design-system/components/typography/badge/badge";
 import { P } from "@/design-system/components/typography/p/p";
 import { useThemeRadii } from "@/design-system/stores/theme-store";
@@ -41,7 +42,7 @@ export const FormulaLookupTableEditor = (
 
   if (isEmptyArray(tables)) {
     return (
-      <P fontSize={"sm"} color={"fg.subtle"} py={4} textAlign={"center"}>
+      <P color={"fg.subtle"} py={8} textAlign={"center"}>
         {"No lookup tables configured."}
       </P>
     );
@@ -70,7 +71,8 @@ export const FormulaLookupTableEditor = (
 
   const handleAddRow = (table: FormulaLookupTable) => {
     const lastRow = table.rows[table.rows.length - 1];
-    const nextMin = lastRow?.max !== null && lastRow?.max !== undefined ? lastRow.max : 0;
+    const nextMin =
+      lastRow?.max !== null && lastRow?.max !== undefined ? lastRow.max : 0;
     updateTable(table.id, [...table.rows, { min: nextMin, max: null, value: 0 }]);
   };
 
@@ -82,57 +84,59 @@ export const FormulaLookupTableEditor = (
   };
 
   return (
-    <VStack gap={4} w={"full"}>
+    <VStack gap={3} w={"full"}>
       {tables.map((table) => (
         <VStack
           key={table.id}
-          gap={3}
+          gap={4}
           p={4}
-          rounded={radii.component}
-          borderWidth={"1px"}
-          borderColor={"border.muted"}
-          bg={"bg.body"}
+          rounded={radii.container}
+          bg={"bg.subtle"}
         >
-          <HStack justify={"space-between"} align={"center"} gap={2}>
-            <VStack>
+          <HStack justify={"space-between"} align={"center"} gap={3} flexWrap={"wrap"}>
+            <VStack gap={1}>
               <HStack align={"center"} gap={2}>
-                <P fontSize={"sm"} fontWeight={"semibold"}>
-                  {table.label}
-                </P>
+                <P fontWeight={"semibold"}>{table.label}</P>
                 <Badge variant={"subtle"} colorPalette={"green"}>
                   {table.id}
                 </Badge>
               </HStack>
               {table.description && (
-                <P fontSize={"xs"} color={"fg.subtle"}>
+                <P fontSize={"sm"} color={"fg.subtle"}>
                   {table.description}
                 </P>
               )}
             </VStack>
 
             {table.effectiveFrom && (
-              <Badge variant={"outline"} colorPalette={"neutral"}>
+              <Badge variant={"subtle"} colorPalette={"neutral"}>
                 {`Effective ${table.effectiveFrom}`}
               </Badge>
             )}
           </HStack>
 
-          <HStack gap={2} px={1}>
-            <P flex={1} fontSize={"xs"} fontWeight={"medium"} color={"fg.muted"}>
+          <Separator borderColor={"border.subtle"} />
+
+          <HStack gap={3} px={1}>
+            <P flex={1} fontSize={"sm"} fontWeight={"medium"} color={"fg.muted"}>
               {"Min (empty = -inf)"}
             </P>
-            <P flex={1} fontSize={"xs"} fontWeight={"medium"} color={"fg.muted"}>
+            <P flex={1} fontSize={"sm"} fontWeight={"medium"} color={"fg.muted"}>
               {"Max (empty = +inf)"}
             </P>
-            <P flex={1} fontSize={"xs"} fontWeight={"medium"} color={"fg.muted"}>
+            <P flex={1} fontSize={"sm"} fontWeight={"medium"} color={"fg.muted"}>
               {"Value / Rate"}
             </P>
-            {!readOnly && <P w={"36px"} fontSize={"xs"} color={"transparent"}>{"x"}</P>}
+            {!readOnly && (
+              <P w={"40px"} fontSize={"sm"} color={"transparent"}>
+                {"x"}
+              </P>
+            )}
           </HStack>
 
           <VStack gap={2}>
             {table.rows.map((row, rowIndex) => (
-              <HStack key={`${table.id}-row-${rowIndex}`} gap={2} align={"center"}>
+              <HStack key={`${table.id}-row-${rowIndex}`} gap={3} align={"center"}>
                 <Input
                   flex={1}
                   w={"full"}
@@ -190,7 +194,7 @@ export const FormulaLookupTableEditor = (
 
           {!readOnly && (
             <Button
-              variant={"outline"}
+              variant={"subtle"}
               colorPalette={"neutral"}
               w={"fit"}
               onClick={() => handleAddRow(table)}
@@ -204,4 +208,3 @@ export const FormulaLookupTableEditor = (
     </VStack>
   );
 };
-

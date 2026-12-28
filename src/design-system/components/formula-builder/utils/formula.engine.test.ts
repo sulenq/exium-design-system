@@ -11,6 +11,12 @@ import {
 } from "@/design-system/components/formula-builder/utils/formula.blocks";
 import { evaluateFormula } from "@/design-system/components/formula-builder/utils/formula.evaluator";
 import { parseFormula } from "@/design-system/components/formula-builder/utils/formula.parser";
+import {
+  createFormulaSnapshot,
+  evaluateFormulaBatch,
+  formatFormulaExpression,
+  validateFormulaExpression,
+} from "@/design-system/components/formula-builder/utils/formula.runner";
 import { serializeFormulaTokens } from "@/design-system/components/formula-builder/utils/formula.serializer";
 import { tokenizeFormula } from "@/design-system/components/formula-builder/utils/formula.tokenizer";
 import {
@@ -293,6 +299,79 @@ describe("formula.validator", () => {
     // Round-trip existing formula string into visual blocks and back
     const parsed = formulaToBlocks('ROUND(base * (allowance + 100), 0)');
     expect(blocksToFormula(parsed)).toBe("ROUND(base * (allowance + 100), 0)");
+  });
+});
+
+describe("formula.runner", () => {
+  it("validates expressions and extracts referenced variables and tables", () => {
+    const res = validateFormulaExpression(
+      'ROUND((base + allowance) * LOOKUP_TABLE("tier_rate", base + allowance), 0)',
+      { variables: SAMPLE_VARIABLES, lookupTables: SAMPLE_TABLES },
+    );
+    expect(res.valid).toBe(true);
+    expect(res.referencedVariables).toEqual(["base", "allowance"]);
+    expect(res.referencedTables).toEqual(["tier_rate"]);
+
+    const bad = validateFormulaExpression('LOOKUP_TABLE("missing", unknown_var)', {
+      variables: SAMPLE_VARIABLES,
+      lookupTables: SAMPLE_TABLES,
+    });
+    expect(bad.valid).toBe(false);
+    expect(bad.diagnostics.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("formats valid expressions canonically and preserves invalid ones", () => {
+    expect(formatFormulaExpression("  (base+allowance)* 0.1  ")).toBe(
+      "(base + allowance) * 0.1",
+    );
+    expect(formatFormulaExpression("(base + ")).toBe("(base + ");
+  });
+
+  it("creates immutable snapshots containing only referenced lookup tables", () => {
+    const snapshot = createFormulaSnapshot(
+      'ROUND(base * LOOKUP_TABLE("tier_rate", base), 0)',
+      SAMPLE_TABLES,
+    );
+    expect(snapshot.referencedVariables).toEqual(["base"]);
+    expect(snapshot.referencedTables).toEqual(["tier_rate"]);
+    expect(snapshot.lookupTables).toHaveLength(1);
+    expect(snapshot.lookupTables[0].id).toBe("tier_rate");
+
+    // Mutating original table must not affect the snapshot
+    const originalVal = SAMPLE_TABLES[0].rows[0].value;
+    snapshot.lookupTables[0].rows[0].value = 0.99;
+    expect(SAMPLE_TABLES[0].rows[0].value).toBe(originalVal);
+  });
+
+  it("evaluates interdependent formula batches in topological order", () => {
+    const batch = evaluateFormulaBatch(
+      [
+        { key: "net", expression: "gross - tax" },
+        {
+          key: "tax",
+          expression: 'ROUND(gross * LOOKUP_TABLE("tier_rate", gross), 0)',
+        },
+        { key: "gross", expression: "base + allowance" },
+      ],
+      { base: 10000000, allowance: 2000000 },
+      { variables: SAMPLE_VARIABLES, lookupTables: SAMPLE_TABLES },
+    );
+
+    expect(batch.ok).toBe(true);
+    expect(batch.order).toEqual(["gross", "tax", "net"]);
+    expect(batch.values.gross).toBe(12000000);
+    expect(batch.values.tax).toBe(600000);
+    expect(batch.values.net).toBe(11400000);
+
+    const cyclic = evaluateFormulaBatch(
+      [
+        { key: "a", expression: "b + 1" },
+        { key: "b", expression: "a + 1" },
+      ],
+      {},
+    );
+    expect(cyclic.ok).toBe(false);
+    expect(cyclic.cycle).toEqual(["a", "b", "a"]);
   });
 });
 

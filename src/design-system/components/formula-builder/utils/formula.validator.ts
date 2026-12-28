@@ -40,6 +40,45 @@ export function extractFormulaVariables(ast: FormulaAstNode | null): string[] {
   return Array.from(found);
 }
 
+export function extractFormulaTables(ast: FormulaAstNode | null): string[] {
+  if (!ast) return [];
+  const found = new Set<string>();
+
+  const walk = (node: FormulaAstNode) => {
+    switch (node.type) {
+      case "unary":
+        walk(node.operand);
+        return;
+      case "binary":
+        walk(node.left);
+        walk(node.right);
+        return;
+      case "call": {
+        if (
+          (node.name === "LOOKUP_TABLE" ||
+            node.name === "BRACKET_PROGRESSIVE") &&
+          node.args.length >= 1
+        ) {
+          const firstArg = node.args[0];
+          if (firstArg.type === "literal" && firstArg.valueType === "string") {
+            found.add(String(firstArg.value));
+          }
+        }
+        for (const arg of node.args) {
+          walk(arg);
+        }
+        return;
+      }
+      case "variable":
+      case "literal":
+        return;
+    }
+  };
+
+  walk(ast);
+  return Array.from(found);
+}
+
 export function validateFormulaAst(
   ast: FormulaAstNode | null,
   options: FormulaValidationOptions = {},

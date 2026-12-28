@@ -23,6 +23,8 @@ import {
   updateBlockAtPath,
 } from "@/design-system/components/formula-builder/utils/formula.blocks";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
+import SelectInput from "@/design-system/components/input/select/select";
+import type { SelectOption } from "@/design-system/components/input/select/select.type";
 import { Box } from "@/design-system/components/layout/box/box";
 import {
   HStack,
@@ -44,6 +46,55 @@ const cursorBlink = keyframes`
   55%, 100% { opacity: 0.15; }
 `;
 
+const ChipSelect = (props: {
+  modalKey: string;
+  ariaLabel: string;
+  value: string;
+  options: SelectOption[];
+  color: string;
+  disabled?: boolean;
+  onChange: (nextValue: string) => void;
+}) => {
+  const { modalKey, ariaLabel, value, options, color, disabled, onChange } =
+    props;
+
+  return (
+    <SelectInput
+      modalKey={modalKey}
+      aria-label={ariaLabel}
+      size={"xs"}
+      w={"fit"}
+      minW={"fit"}
+      h={"auto"}
+      minH={"24px"}
+      px={1}
+      borderWidth={0}
+      bg={"transparent"}
+      _hover={{ bg: "transparent" }}
+      floatingLabel={false}
+      clearable={false}
+      disabled={disabled}
+      value={value}
+      options={options}
+      contentProps={{ minW: "180px" }}
+      onValueChange={(next) => {
+        if (next) onChange(next);
+      }}
+      triggerRender={() => (
+        <P
+          fontFamily={"mono"}
+          fontSize={"sm"}
+          fontWeight={"semibold"}
+          color={color}
+          whiteSpace={"nowrap"}
+        >
+          {value}
+        </P>
+      )}
+    />
+  );
+};
+
 const OPERATORS_WITHOUT_PARENS = FORMULA_OPERATORS.filter(
   (op) => op.symbol !== "(" && op.symbol !== ")",
 );
@@ -52,7 +103,7 @@ const inlineControlStyle = {
   bg: "transparent",
   outline: "none",
   fontFamily: "mono",
-  fontSize: "xs",
+  fontSize: "sm",
   fontWeight: "semibold",
   cursor: "pointer",
 };
@@ -148,7 +199,10 @@ const BlockListView = (props: FormulaBlockListViewProps) => {
               animation={`${cursorBlink} 1s ease-in-out infinite`}
             />
           )}
-          <P fontSize={"xs"} color={isContainerFocused ? `${colorPalette}.fg` : "fg.subtle"}>
+          <P
+            fontSize={"sm"}
+            color={isContainerFocused ? `${colorPalette}.fg` : "fg.subtle"}
+          >
             {emptyLabel}
           </P>
         </HStack>
@@ -181,12 +235,11 @@ const BlockListView = (props: FormulaBlockListViewProps) => {
                 px={2}
                 py={1}
                 rounded={radii.component}
-                borderWidth={"1.5px"}
-                borderStyle={isInsideFocused ? "solid" : "dashed"}
-                borderColor={
-                  isInsideFocused ? `${colorPalette}.solid` : "purple.muted"
+                bg={isInsideFocused ? "bg.muted" : "purple.subtle"}
+                outline={isInsideFocused ? "2px solid" : undefined}
+                outlineColor={
+                  isInsideFocused ? `${colorPalette}.solid` : undefined
                 }
-                bg={isInsideFocused ? "bg.subtle" : "purple.subtle"}
                 onClick={(e) => {
                   if (readOnly) return;
                   e.stopPropagation();
@@ -262,9 +315,8 @@ const BlockListView = (props: FormulaBlockListViewProps) => {
             return (
               <VStack
                 rounded={radii.component}
-                borderWidth={"1.5px"}
-                borderColor={"orange.muted"}
                 bg={"bg.body"}
+                shadow={"xs"}
                 overflow={"hidden"}
                 onClick={(e) => e.stopPropagation()}
               >
@@ -272,18 +324,21 @@ const BlockListView = (props: FormulaBlockListViewProps) => {
                   justify={"space-between"}
                   align={"center"}
                   gap={2}
-                  px={2}
-                  py={1}
+                  px={3}
+                  py={1.5}
                   bg={"orange.subtle"}
-                  borderBottomWidth={"1px"}
-                  borderColor={"orange.muted"}
                 >
-                  <chakra.select
-                    aria-label={"Function"}
+                  <ChipSelect
+                    modalKey={`formula-fn-${block.id}`}
+                    ariaLabel={"Function"}
                     disabled={readOnly}
                     value={block.name}
-                    onChange={(e) => {
-                      const nextName = e.target.value;
+                    color={"orange.fg"}
+                    options={FORMULA_FUNCTIONS.map((fn) => ({
+                      value: fn.name,
+                      label: fn.name,
+                    }))}
+                    onChange={(nextName) => {
                       onUpdateBlock(containerPath, index, (prev) => {
                         if (prev.kind !== "function") return prev;
                         const nextDef = FORMULA_FUNCTION_MAP.get(nextName);
@@ -295,15 +350,7 @@ const BlockListView = (props: FormulaBlockListViewProps) => {
                         return { ...prev, name: nextName, args: nextArgs };
                       });
                     }}
-                    color={"orange.fg"}
-                    {...inlineControlStyle}
-                  >
-                    {FORMULA_FUNCTIONS.map((fn) => (
-                      <option key={fn.name} value={fn.name}>
-                        {fn.name}
-                      </option>
-                    ))}
-                  </chakra.select>
+                  />
 
                   {!readOnly && (
                     <IconButton
@@ -339,13 +386,14 @@ const BlockListView = (props: FormulaBlockListViewProps) => {
                         align={"center"}
                         gap={2}
                         flexWrap={"wrap"}
-                        p={1.5}
+                        px={2}
+                        py={1.5}
                         rounded={radii.component}
-                        borderWidth={"1px"}
-                        borderColor={
-                          isArgFocused ? `${colorPalette}.solid` : "border.muted"
+                        bg={isArgFocused ? "bg.muted" : "bg.subtle"}
+                        outline={isArgFocused ? "2px solid" : undefined}
+                        outlineColor={
+                          isArgFocused ? `${colorPalette}.solid` : undefined
                         }
-                        bg={isArgFocused ? "bg.subtle" : "bg.body"}
                         onClick={(e) => {
                           if (readOnly) return;
                           e.stopPropagation();
@@ -356,10 +404,10 @@ const BlockListView = (props: FormulaBlockListViewProps) => {
                         }}
                       >
                         <P
-                          fontSize={"xs"}
+                          fontSize={"sm"}
                           fontFamily={"mono"}
                           color={"fg.muted"}
-                          minW={"68px"}
+                          minW={"80px"}
                           px={1}
                         >
                           {`${label}:`}
@@ -439,34 +487,34 @@ const BlockListView = (props: FormulaBlockListViewProps) => {
               <HStack
                 align={"center"}
                 gap={1}
-                px={2}
+                px={2.5}
                 py={1}
                 rounded={radii.component}
-                borderWidth={"1px"}
-                borderColor={isUnknown ? "border.error" : "blue.muted"}
                 bg={isUnknown ? "red.subtle" : "blue.subtle"}
                 onClick={(e) => e.stopPropagation()}
               >
-                <chakra.select
-                  aria-label={"Variable"}
+                <ChipSelect
+                  modalKey={`formula-var-${block.id}`}
+                  ariaLabel={"Variable"}
                   disabled={readOnly}
                   value={block.name}
-                  onChange={(e) =>
+                  color={isUnknown ? "fg.error" : "blue.fg"}
+                  options={[
+                    ...(isUnknown
+                      ? [{ value: block.name, label: block.name }]
+                      : []),
+                    ...variables.map((v) => ({
+                      value: v.key,
+                      label: `${v.label} (${v.key})`,
+                    })),
+                  ]}
+                  onChange={(nextName) =>
                     onUpdateBlock(containerPath, index, () => ({
                       ...block,
-                      name: e.target.value,
+                      name: nextName,
                     }))
                   }
-                  color={isUnknown ? "fg.error" : "blue.fg"}
-                  {...inlineControlStyle}
-                >
-                  {isUnknown && <option value={block.name}>{block.name}</option>}
-                  {variables.map((v) => (
-                    <option key={v.key} value={v.key}>
-                      {v.key}
-                    </option>
-                  ))}
-                </chakra.select>
+                />
 
                 {!readOnly && (
                   <IconButton
@@ -489,33 +537,29 @@ const BlockListView = (props: FormulaBlockListViewProps) => {
               <HStack
                 align={"center"}
                 gap={1}
-                px={2}
+                px={2.5}
                 py={1}
                 rounded={radii.component}
-                borderWidth={"1px"}
-                borderColor={"pink.muted"}
                 bg={"pink.subtle"}
                 onClick={(e) => e.stopPropagation()}
               >
-                <chakra.select
-                  aria-label={"Operator"}
+                <ChipSelect
+                  modalKey={`formula-op-${block.id}`}
+                  ariaLabel={"Operator"}
                   disabled={readOnly}
                   value={block.value}
-                  onChange={(e) =>
+                  color={"pink.fg"}
+                  options={OPERATORS_WITHOUT_PARENS.map((op) => ({
+                    value: op.symbol,
+                    label: `${op.symbol}  ${op.label}`,
+                  }))}
+                  onChange={(nextOp) =>
                     onUpdateBlock(containerPath, index, () => ({
                       ...block,
-                      value: e.target.value,
+                      value: nextOp,
                     }))
                   }
-                  color={"pink.fg"}
-                  {...inlineControlStyle}
-                >
-                  {OPERATORS_WITHOUT_PARENS.map((op) => (
-                    <option key={op.symbol} value={op.symbol}>
-                      {op.symbol}
-                    </option>
-                  ))}
-                </chakra.select>
+                />
 
                 {!readOnly && (
                   <IconButton
@@ -538,12 +582,11 @@ const BlockListView = (props: FormulaBlockListViewProps) => {
               <HStack
                 align={"center"}
                 gap={1}
-                px={2}
+                px={2.5}
                 py={1}
                 rounded={radii.component}
-                borderWidth={"1px"}
-                borderColor={"border.muted"}
-                bg={"bg.subtle"}
+                bg={"bg.body"}
+                shadow={"xs"}
                 onClick={(e) => e.stopPropagation()}
               >
                 <chakra.input
@@ -563,7 +606,7 @@ const BlockListView = (props: FormulaBlockListViewProps) => {
                   bg={"transparent"}
                   outline={"none"}
                   fontFamily={"mono"}
-                  fontSize={"xs"}
+                  fontSize={"sm"}
                   fontWeight={"semibold"}
                   color={"blue.fg"}
                 />
@@ -594,37 +637,35 @@ const BlockListView = (props: FormulaBlockListViewProps) => {
               <HStack
                 align={"center"}
                 gap={1}
-                px={2}
+                px={2.5}
                 py={1}
                 rounded={radii.component}
-                borderWidth={"1px"}
-                borderColor={isUnknownTable ? "border.error" : "green.muted"}
                 bg={isUnknownTable ? "red.subtle" : "green.subtle"}
                 onClick={(e) => e.stopPropagation()}
               >
                 {useTableDropdown && (
-                  <chakra.select
-                    aria-label={"Lookup table"}
+                  <ChipSelect
+                    modalKey={`formula-table-${block.id}`}
+                    ariaLabel={"Lookup table"}
                     disabled={readOnly}
                     value={block.value}
-                    onChange={(e) =>
+                    color={isUnknownTable ? "fg.error" : "green.fg"}
+                    options={[
+                      ...(isUnknownTable
+                        ? [{ value: block.value, label: block.value }]
+                        : []),
+                      ...lookupTables.map((t) => ({
+                        value: t.id,
+                        label: `${t.label} (${t.id})`,
+                      })),
+                    ]}
+                    onChange={(nextTable) =>
                       onUpdateBlock(containerPath, index, () => ({
                         ...block,
-                        value: e.target.value,
+                        value: nextTable,
                       }))
                     }
-                    color={isUnknownTable ? "fg.error" : "green.fg"}
-                    {...inlineControlStyle}
-                  >
-                    {isUnknownTable && (
-                      <option value={block.value}>{block.value}</option>
-                    )}
-                    {lookupTables.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.id}
-                      </option>
-                    ))}
-                  </chakra.select>
+                  />
                 )}
 
                 {!useTableDropdown && (
@@ -644,7 +685,7 @@ const BlockListView = (props: FormulaBlockListViewProps) => {
                     bg={"transparent"}
                     outline={"none"}
                     fontFamily={"mono"}
-                    fontSize={"xs"}
+                    fontSize={"sm"}
                     fontWeight={"semibold"}
                     color={"green.fg"}
                   />
@@ -670,11 +711,9 @@ const BlockListView = (props: FormulaBlockListViewProps) => {
             <HStack
               align={"center"}
               gap={1}
-              px={2}
+              px={2.5}
               py={1}
               rounded={radii.component}
-              borderWidth={"1px"}
-              borderColor={"purple.muted"}
               bg={"purple.subtle"}
               onClick={(e) => e.stopPropagation()}
             >
@@ -776,12 +815,12 @@ export const FormulaVisualBuilder = (props: FormulaVisualBuilderProps) => {
   return (
     <Box
       w={"full"}
-      minH={"128px"}
-      p={3}
-      rounded={radii.component}
-      borderWidth={"1px"}
+      minH={"148px"}
+      p={4}
+      rounded={radii.container}
+      border={"1px solid"}
       borderColor={isRootFocused ? `${colorPalette}.solid` : "border.muted"}
-      bg={"bg.body"}
+      bg={"transparent"}
       overflowX={"auto"}
       transition={"border-color 150ms ease"}
     >

@@ -2,10 +2,7 @@
 
 "use client";
 
-import {
-  Button,
-  IconButton,
-} from "@/design-system/components/button/button/button";
+import { IconButton } from "@/design-system/components/button/button/button";
 import { FormulaEditor } from "@/design-system/components/formula-builder/components/formula-editor";
 import { FormulaLookupTableEditor } from "@/design-system/components/formula-builder/components/formula-lookup-table";
 import { FormulaPalette } from "@/design-system/components/formula-builder/components/formula-palette";
@@ -25,17 +22,26 @@ import {
   formulaToBlocks,
   insertBlockAtPointer,
 } from "@/design-system/components/formula-builder/utils/formula.blocks";
+import { formatFormulaExpression } from "@/design-system/components/formula-builder/utils/formula.runner";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
+import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
+import SelectInput from "@/design-system/components/input/select/select";
+import { Box } from "@/design-system/components/layout/box/box";
 import {
   HStack,
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
-import { Grid } from "@/design-system/components/layout/grid/grid";
 import { Separator } from "@/design-system/components/layout/separator/separator";
+import { toast } from "@/design-system/components/toast";
 import { useThemeRadii } from "@/design-system/stores/theme-store";
 import { isEmptyArray } from "@/shared/utils/data/array";
-import { chakra } from "@chakra-ui/react";
-import { ArrowUUpLeftIcon, ArrowUUpRightIcon } from "@phosphor-icons/react";
+import {
+  ArrowUUpLeftIcon,
+  ArrowUUpRightIcon,
+  CopyIcon,
+  MagicWandIcon,
+  TrashIcon,
+} from "@phosphor-icons/react";
 import { useState } from "react";
 
 export const FormulaBuilder = (props: FormulaBuilderProps) => {
@@ -132,145 +138,193 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
     }
   };
 
+  const handleFormat = () => {
+    const formatted = formatFormulaExpression(editor.value);
+    if (formatted !== editor.value) {
+      editor.setValue(formatted);
+    }
+  };
+
+  const handleCopy = () => {
+    if (!editor.value.trim()) return;
+    void navigator.clipboard?.writeText(editor.value).then(() => {
+      toast.success("Formula copied.");
+    });
+  };
+
+  const handleClear = () => {
+    if (!editor.value) return;
+    commitBlocks([], { containerPath: [], index: 0 });
+  };
+
   return (
     <VStack
       w={"full"}
-      gap={4}
-      p={4}
-      rounded={radii.container}
-      borderWidth={"1px"}
-      borderColor={"border.muted"}
-      bg={"bg.body"}
+      gap={2}
       onKeyDown={handleHistoryKeyDown}
       {...restProps}
     >
-      {/* Top toolbar */}
+      {/* Floorplan-style floating toolbar pills */}
       <HStack justify={"space-between"} align={"center"} gap={2} flexWrap={"wrap"}>
         <HStack gap={2} align={"center"} flexWrap={"wrap"}>
-          {!readOnly && (
-            <HStack gap={1} align={"center"}>
+          <HStack
+            flexShrink={0}
+            align={"center"}
+            gap={1}
+            p={1}
+            rounded={radii.container}
+            border={"1px solid"}
+            borderColor={"border.subtle"}
+            bg={"bg.body"}
+          >
+            {!readOnly && (
+              <>
+                <IconButton
+                  size={"xs"}
+                  variant={"ghost"}
+                  colorPalette={"neutral"}
+                  disabled={!editor.canUndo}
+                  aria-label={"Undo"}
+                  tooltip={"Undo (Ctrl+Z)"}
+                  onClick={editor.undo}
+                >
+                  <AppIcon icon={ArrowUUpLeftIcon} />
+                </IconButton>
+
+                <IconButton
+                  size={"xs"}
+                  variant={"ghost"}
+                  colorPalette={"neutral"}
+                  disabled={!editor.canRedo}
+                  aria-label={"Redo"}
+                  tooltip={"Redo (Ctrl+Shift+Z)"}
+                  onClick={editor.redo}
+                >
+                  <AppIcon icon={ArrowUUpRightIcon} />
+                </IconButton>
+
+                {view === "editor" && (
+                  <>
+                    <Separator orientation={"vertical"} h={"16px"} mx={0.5} />
+
+                    <IconButton
+                      size={"xs"}
+                      variant={"ghost"}
+                      colorPalette={"neutral"}
+                      disabled={!editor.value.trim() || !editor.evalResult.ast}
+                      aria-label={"Format formula"}
+                      tooltip={"Format formula"}
+                      onClick={handleFormat}
+                    >
+                      <AppIcon icon={MagicWandIcon} />
+                    </IconButton>
+
+                    <IconButton
+                      size={"xs"}
+                      variant={"ghost"}
+                      colorPalette={"neutral"}
+                      disabled={!editor.value}
+                      aria-label={"Clear formula"}
+                      tooltip={"Clear formula (undoable)"}
+                      onClick={handleClear}
+                    >
+                      <AppIcon icon={TrashIcon} />
+                    </IconButton>
+                  </>
+                )}
+              </>
+            )}
+
+            {view === "editor" && (
               <IconButton
                 size={"xs"}
                 variant={"ghost"}
                 colorPalette={"neutral"}
-                disabled={!editor.canUndo}
-                aria-label={"Undo"}
-                tooltip={"Undo (Ctrl+Z)"}
-                onClick={editor.undo}
+                disabled={!editor.value.trim()}
+                aria-label={"Copy formula"}
+                tooltip={"Copy formula"}
+                onClick={handleCopy}
               >
-                <AppIcon icon={ArrowUUpLeftIcon} />
+                <AppIcon icon={CopyIcon} />
               </IconButton>
-
-              <IconButton
-                size={"xs"}
-                variant={"ghost"}
-                colorPalette={"neutral"}
-                disabled={!editor.canRedo}
-                aria-label={"Redo"}
-                tooltip={"Redo (Ctrl+Shift+Z)"}
-                onClick={editor.redo}
-              >
-                <AppIcon icon={ArrowUUpRightIcon} />
-              </IconButton>
-
-              <Separator orientation={"vertical"} h={"20px"} mx={1} />
-            </HStack>
-          )}
+            )}
+          </HStack>
 
           {view === "editor" && (
-            <HStack gap={1} p={1} rounded={radii.component} bg={"bg.muted"}>
-              <Button
-                size={"xs"}
-                variant={mode === "text" ? "solid" : "ghost"}
-                colorPalette={mode === "text" ? undefined : "neutral"}
-                onClick={() => setMode("text")}
-              >
-                {"Text"}
-              </Button>
-              <Button
-                size={"xs"}
-                variant={mode === "visual" ? "solid" : "ghost"}
-                colorPalette={mode === "visual" ? undefined : "neutral"}
-                onClick={() => setMode("visual")}
-              >
-                {"Visual"}
-              </Button>
-            </HStack>
+            <SegmentGroupInput
+              size={"sm"}
+              value={mode}
+              onValueChange={(e) => {
+                if (e.value) setMode(e.value as FormulaBuilderMode);
+              }}
+              options={[
+                { value: "text", label: "Text" },
+                { value: "visual", label: "Visual" },
+              ]}
+            />
           )}
 
           {!readOnly && hasPresets && view === "editor" && (
-            <chakra.select
-              aria-label={"Apply preset"}
-              defaultValue={""}
-              onChange={(e) => {
-                const preset = presets.find((p) => p.id === e.target.value);
+            <SelectInput
+              modalKey={"formula-builder-preset-select"}
+              size={"sm"}
+              w={"200px"}
+              floatingLabel={false}
+              clearable={false}
+              placeholder={"Apply preset..."}
+              value={""}
+              options={presets.map((preset) => ({
+                value: preset.id,
+                label: preset.label,
+              }))}
+              onValueChange={(nextId) => {
+                const preset = presets.find((p) => p.id === nextId);
                 if (preset) {
                   editor.setValue(preset.expression);
-                  e.target.value = "";
                 }
               }}
-              h={"30px"}
-              px={3}
-              rounded={radii.component}
-              borderWidth={"1px"}
-              borderColor={"border.muted"}
-              bg={"bg.body"}
-              fontSize={"xs"}
-              fontWeight={"medium"}
-              cursor={"pointer"}
-              outline={"none"}
-            >
-              <option value={""}>{"Apply preset..."}</option>
-              {presets.map((preset) => (
-                <option key={preset.id} value={preset.id}>
-                  {preset.label}
-                </option>
-              ))}
-            </chakra.select>
+            />
           )}
         </HStack>
 
         {hasTables && (
-          <HStack gap={1} p={1} rounded={radii.component} bg={"bg.muted"}>
-            <Button
-              size={"xs"}
-              variant={view === "editor" ? "solid" : "ghost"}
-              colorPalette={view === "editor" ? undefined : "neutral"}
-              onClick={() => setView("editor")}
-            >
-              {"Expression"}
-            </Button>
-            <Button
-              size={"xs"}
-              variant={view === "tables" ? "solid" : "ghost"}
-              colorPalette={view === "tables" ? undefined : "neutral"}
-              onClick={() => setView("tables")}
-            >
-              {`Lookup Tables (${lookupTables.length})`}
-            </Button>
-          </HStack>
+          <SegmentGroupInput
+            size={"sm"}
+            value={view}
+            onValueChange={(e) => {
+              if (e.value) setView(e.value as "editor" | "tables");
+            }}
+            options={[
+              { value: "editor", label: "Expression" },
+              {
+                value: "tables",
+                label: `Lookup Tables (${lookupTables.length})`,
+              },
+            ]}
+          />
         )}
       </HStack>
 
+      {/* Main Content Area (matching Floorplan side-by-side shell) */}
       {view === "editor" && (
-        <Grid
-          templateColumns={{
-            base: "1fr",
-            lg: "minmax(250px, 0.75fr) minmax(0, 1.5fr)",
-          }}
-          gap={4}
-          alignItems={"start"}
+        <HStack
+          flexDirection={{ base: "column-reverse", lg: "row" }}
+          align={"stretch"}
+          gap={2}
+          w={"full"}
         >
-          {/* Left Palette (similar to floorplan builder) */}
-          <FormulaPalette
-            variables={variables}
-            lookupTables={lookupTables}
-            onInsertBlock={mode === "visual" ? handleInsertBlock : undefined}
-            onInsert={editor.insertText}
-          />
+          {/* Left Palette (240px, matching Floorplan 230px rail) */}
+          <Box w={{ base: "full", lg: "240px" }} flexShrink={0}>
+            <FormulaPalette
+              variables={variables}
+              lookupTables={lookupTables}
+              onInsertBlock={mode === "visual" ? handleInsertBlock : undefined}
+              onInsert={editor.insertText}
+            />
+          </Box>
 
-          {/* Right Canvas + Live Preview */}
-          <VStack gap={4} minW={0}>
+          {/* Right Workspace */}
+          <VStack flex={1} minW={0} gap={3}>
             {mode === "visual" && (
               <FormulaVisualBuilder
                 blocks={blocks}
@@ -310,7 +364,7 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
               }}
             />
           </VStack>
-        </Grid>
+        </HStack>
       )}
 
       {view === "tables" && (

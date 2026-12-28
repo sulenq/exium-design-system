@@ -28,9 +28,9 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
     onChange,
     diagnostics,
     suggestions,
-    placeholder = 'Write formula, e.g. IF(base > 1000, ROUND(base * 0.1, 0), 0)',
+    placeholder = 'IF(base > 1000, ROUND(base * 0.1, 0), 0)',
     readOnly = false,
-    minH = "128px",
+    minH = "148px",
     textareaRef,
     onCursorChange,
     onApplySuggestion,
@@ -85,12 +85,6 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
     }
   };
 
-  const activeBorderColor = hasErrors
-    ? "border.error"
-    : isFocused
-      ? "border.emphasized"
-      : "border.muted";
-
   return (
     <Box pos={"relative"} w={"full"}>
       <chakra.textarea
@@ -120,23 +114,26 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
         display={"block"}
         w={"full"}
         minH={minH}
-        p={3}
-        rounded={radii.component}
-        borderWidth={"1px"}
-        borderColor={activeBorderColor}
-        bg={"bg.body"}
+        p={4}
+        rounded={radii.container}
+        border={"1px solid"}
+        borderColor={hasErrors ? "border.error" : "border.muted"}
+        bg={"transparent"}
         color={"fg"}
         fontFamily={"mono"}
-        fontSize={"sm"}
-        lineHeight={"1.6"}
+        fontSize={"md"}
+        lineHeight={"1.7"}
         transition={"border-color 150ms ease"}
         css={{
           resize: "vertical",
           outline: "none",
         }}
+        _focus={{
+          borderColor: hasErrors ? "border.error" : "border.emphasized",
+        }}
       />
 
-      {/* Autocomplete dropdown */}
+      {/* Autocomplete popover */}
       {showSuggestions && (
         <VStack
           role={"listbox"}
@@ -144,16 +141,16 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
           pos={"absolute"}
           left={0}
           right={0}
-          top={"calc(100% + 4px)"}
+          top={"calc(100% + 6px)"}
           zIndex={20}
           bg={"bg.panel"}
-          borderWidth={"1px"}
-          borderColor={"border.muted"}
-          rounded={radii.component}
-          shadow={"md"}
+          border={"1px solid"}
+          borderColor={"border.subtle"}
+          rounded={radii.container}
+          shadow={"lg"}
           overflow={"hidden"}
           p={1}
-          gap={1}
+          gap={0.5}
         >
           {suggestions.map((suggestion, idx) => {
             const isActive = idx === safeActiveIdx;
@@ -169,8 +166,8 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
                 py={2}
                 rounded={radii.component}
                 cursor={"pointer"}
-                bg={isActive ? "bg.subtle" : "transparent"}
-                _hover={{ bg: "bg.subtle" }}
+                bg={isActive ? "bg.muted" : "transparent"}
+                _hover={{ bg: "bg.muted" }}
                 onMouseDown={(e) => {
                   e.preventDefault();
                   onApplySuggestion(suggestion);
@@ -178,11 +175,11 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
                 }}
               >
                 <VStack flex={1} minW={0}>
-                  <P fontFamily={"mono"} fontSize={"xs"} fontWeight={"medium"}>
+                  <P fontFamily={"mono"} fontWeight={"medium"}>
                     {suggestion.label}
                   </P>
                   {suggestion.description && (
-                    <P fontSize={"xs"} color={"fg.subtle"} lineClamp={1}>
+                    <P fontSize={"sm"} color={"fg.subtle"} lineClamp={1}>
                       {suggestion.description}
                     </P>
                   )}

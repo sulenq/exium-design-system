@@ -159,7 +159,6 @@ export const FloorplanPalette = () => {
                       fontSize={"2xs"}
                       fontWeight={"semibold"}
                       color={"fg.subtle"}
-                      textTransform={"uppercase"}
                       px={2}
                       pt={1}
                     >
