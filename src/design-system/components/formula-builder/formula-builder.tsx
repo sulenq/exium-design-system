@@ -43,7 +43,7 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
   const {
     value,
     defaultValue = "",
-    defaultMode = "visual",
+    defaultMode = "text",
     onChange,
     variables = [],
     lookupTables = [],
@@ -181,19 +181,19 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
             <HStack gap={1} p={1} rounded={radii.component} bg={"bg.muted"}>
               <Button
                 size={"xs"}
-                variant={mode === "visual" ? "solid" : "ghost"}
-                colorPalette={mode === "visual" ? undefined : "neutral"}
-                onClick={() => setMode("visual")}
-              >
-                {"Visual"}
-              </Button>
-              <Button
-                size={"xs"}
                 variant={mode === "text" ? "solid" : "ghost"}
                 colorPalette={mode === "text" ? undefined : "neutral"}
                 onClick={() => setMode("text")}
               >
                 {"Text"}
+              </Button>
+              <Button
+                size={"xs"}
+                variant={mode === "visual" ? "solid" : "ghost"}
+                colorPalette={mode === "visual" ? undefined : "neutral"}
+                onClick={() => setMode("visual")}
+              >
+                {"Visual"}
               </Button>
             </HStack>
           )}

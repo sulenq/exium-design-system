@@ -41,9 +41,9 @@ export const FORMULA_BUILDER_DOCS: Record<string, ComponentDocSpec> = {
       },
       {
         name: "defaultMode",
-        type: '"visual" | "text"',
-        defaultValue: "visual",
-        description: "Mode awal editor: builder chip visual atau teks penuh.",
+        type: '"text" | "visual"',
+        defaultValue: "text",
+        description: "Mode awal editor: teks penuh (ala Excel) atau builder blok visual.",
       },
       {
         name: "baselineValue",
