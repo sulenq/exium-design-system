@@ -352,7 +352,7 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
               {lookupTablesAction}
             </HStack>
           )}
-          <VScrollContainer flex={1} minH={0} w={"full"}>
+          <VScrollContainer flex={1} minH={0} w={"full"} pt={2} pb={4}>
             <FormulaLookupTableEditor tables={lookupTables} readOnly={true} />
           </VScrollContainer>
         </VStack>
