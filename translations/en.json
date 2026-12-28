@@ -727,17 +727,17 @@
     "not_signed_in": "Not signed in"
   },
   "formula_demo": {
-    "group_inputs": "Inputs",
-    "group_flags": "Flags",
-    "var_base_amount": "Base Amount",
-    "var_allowance": "Allowance",
-    "var_multiplier": "Multiplier",
-    "var_is_active": "Active",
-    "table_tier_rate_label": "Tier Rate Table",
-    "table_tier_rate_desc": "Range-based rate lookup table passed as data (decimal ratio: 0.05 = 5%).",
-    "table_tier_rate_value_label": "Rate (decimal, 0.05 = 5%)",
-    "preset_tiered_lookup": "Tiered lookup rate",
-    "preset_capped_percent": "Capped 1% calculation",
-    "preset_weighted_total": "Weighted total"
+    "group_earnings": "Earnings",
+    "group_flags": "Status & Participation",
+    "var_base_salary": "Base Salary",
+    "var_fixed_allowance": "Fixed Allowance",
+    "var_bonus_multiplier": "Bonus Multiplier",
+    "var_is_tax_active": "Taxable Status",
+    "table_tax_ter_label": "Effective Tax Rate (TER A)",
+    "table_tax_ter_desc": "Monthly income tax rate table by gross salary range (decimal ratio: 0.05 = 5%).",
+    "table_tax_ter_value_label": "Tax Rate (decimal, 0.05 = 5%)",
+    "preset_monthly_tax": "Monthly income tax (TER A)",
+    "preset_capped_bpjs": "Capped 1% contribution",
+    "preset_weighted_bonus": "Bonus with multiplier"
   }
 }

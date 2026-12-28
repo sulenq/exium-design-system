@@ -13,13 +13,13 @@ import { useLocale } from "@/shared/libs/i18n/locale-provider";
 import { useMemo, useState } from "react";
 
 const INITIAL_EXPRESSION =
-  'ROUND((base_amount + allowance) * LOOKUP_TABLE("tier_rate", base_amount + allowance), 0)';
+  'ROUND((base_salary + fixed_allowance) * LOOKUP_TABLE("pph21_ter_a", base_salary + fixed_allowance), 0)';
 
 const INITIAL_ROWS = [
-  { min: 0, max: 5000000, value: 0 },
-  { min: 5000001, max: 10000000, value: 0.02 },
-  { min: 10000001, max: 15000000, value: 0.05 },
-  { min: 15000001, max: null, value: 0.1 },
+  { min: 0, max: 5400000, value: 0 },
+  { min: 5400001, max: 10050000, value: 0.02 },
+  { min: 10050001, max: 15100000, value: 0.05 },
+  { min: 15100001, max: null, value: 0.1 },
 ];
 
 export const FormulaBuilderDemo = (props: { readOnly?: boolean }) => {
@@ -33,43 +33,43 @@ export const FormulaBuilderDemo = (props: { readOnly?: boolean }) => {
   const [expression, setExpression] = useState<string>(INITIAL_EXPRESSION);
   const [tables, setTables] = useState<FormulaLookupTable[]>([
     {
-      id: "tier_rate",
-      label: t["formula_demo.table_tier_rate_label"](),
-      description: t["formula_demo.table_tier_rate_desc"](),
-      valueLabel: t["formula_demo.table_tier_rate_value_label"](),
+      id: "pph21_ter_a",
+      label: t["formula_demo.table_tax_ter_label"](),
+      description: t["formula_demo.table_tax_ter_desc"](),
+      valueLabel: t["formula_demo.table_tax_ter_value_label"](),
       effectiveFrom: "2026-01-01",
       rows: INITIAL_ROWS,
     },
   ]);
 
-  // Derived Values — keys stay canonical & invariant; only display labels follow locale
+  // Derived Values — keys follow semantic DB column naming; labels follow active locale
   const variables = useMemo<FormulaVariable[]>(() => {
     void locale;
     return [
       {
-        key: "base_amount",
-        label: t["formula_demo.var_base_amount"](),
+        key: "base_salary",
+        label: t["formula_demo.var_base_salary"](),
         type: "number",
-        group: t["formula_demo.group_inputs"](),
+        group: t["formula_demo.group_earnings"](),
         sampleValue: 10000000,
       },
       {
-        key: "allowance",
-        label: t["formula_demo.var_allowance"](),
+        key: "fixed_allowance",
+        label: t["formula_demo.var_fixed_allowance"](),
         type: "number",
-        group: t["formula_demo.group_inputs"](),
+        group: t["formula_demo.group_earnings"](),
         sampleValue: 2000000,
       },
       {
-        key: "multiplier",
-        label: t["formula_demo.var_multiplier"](),
+        key: "bonus_multiplier",
+        label: t["formula_demo.var_bonus_multiplier"](),
         type: "number",
-        group: t["formula_demo.group_inputs"](),
+        group: t["formula_demo.group_earnings"](),
         sampleValue: 1,
       },
       {
-        key: "is_active",
-        label: t["formula_demo.var_is_active"](),
+        key: "is_tax_active",
+        label: t["formula_demo.var_is_tax_active"](),
         type: "boolean",
         group: t["formula_demo.group_flags"](),
         sampleValue: true,
@@ -80,12 +80,12 @@ export const FormulaBuilderDemo = (props: { readOnly?: boolean }) => {
   const localizedTables = useMemo<FormulaLookupTable[]>(() => {
     void locale;
     return tables.map((table) =>
-      table.id === "tier_rate"
+      table.id === "pph21_ter_a"
         ? {
             ...table,
-            label: t["formula_demo.table_tier_rate_label"](),
-            description: t["formula_demo.table_tier_rate_desc"](),
-            valueLabel: t["formula_demo.table_tier_rate_value_label"](),
+            label: t["formula_demo.table_tax_ter_label"](),
+            description: t["formula_demo.table_tax_ter_desc"](),
+            valueLabel: t["formula_demo.table_tax_ter_value_label"](),
           }
         : table,
     );
@@ -95,20 +95,21 @@ export const FormulaBuilderDemo = (props: { readOnly?: boolean }) => {
     void locale;
     return [
       {
-        id: "tiered_lookup",
-        label: t["formula_demo.preset_tiered_lookup"](),
+        id: "monthly_tax",
+        label: t["formula_demo.preset_monthly_tax"](),
         expression: INITIAL_EXPRESSION,
       },
       {
-        id: "capped_percent",
-        label: t["formula_demo.preset_capped_percent"](),
+        id: "capped_bpjs",
+        label: t["formula_demo.preset_capped_bpjs"](),
         expression:
-          "IF(is_active, ROUND(MIN(base_amount + allowance, 12000000) * 0.01, 0), 0)",
+          "IF(is_tax_active, ROUND(MIN(base_salary + fixed_allowance, 12000000) * 0.01, 0), 0)",
       },
       {
-        id: "weighted_total",
-        label: t["formula_demo.preset_weighted_total"](),
-        expression: "ROUND((base_amount + allowance) * multiplier, 0)",
+        id: "weighted_bonus",
+        label: t["formula_demo.preset_weighted_bonus"](),
+        expression:
+          "ROUND((base_salary + fixed_allowance) * bonus_multiplier, 0)",
       },
     ];
   }, [locale]);

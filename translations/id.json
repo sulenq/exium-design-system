@@ -727,17 +727,17 @@
     "not_signed_in": "Belum masuk"
   },
   "formula_demo": {
-    "group_inputs": "Input",
-    "group_flags": "Status",
-    "var_base_amount": "Nominal Pokok",
-    "var_allowance": "Tunjangan",
-    "var_multiplier": "Pengali",
-    "var_is_active": "Aktif",
-    "table_tier_rate_label": "Tabel Tarif Bertingkat",
-    "table_tier_rate_desc": "Tabel referensi tarif berbasis rentang (rasio desimal: 0,05 = 5%).",
-    "table_tier_rate_value_label": "Tarif (desimal, 0,05 = 5%)",
-    "preset_tiered_lookup": "Tarif lookup bertingkat",
-    "preset_capped_percent": "Hitung 1% dengan batas maks",
-    "preset_weighted_total": "Total berbobot"
+    "group_earnings": "Penghasilan",
+    "group_flags": "Status & Kepesertaan",
+    "var_base_salary": "Gaji Pokok",
+    "var_fixed_allowance": "Tunjangan Tetap",
+    "var_bonus_multiplier": "Pengali Bonus",
+    "var_is_tax_active": "Wajib Pajak Aktif",
+    "table_tax_ter_label": "Tarif Efektif PPh 21 (TER A)",
+    "table_tax_ter_desc": "Tabel tarif pajak bulanan berdasarkan rentang gaji bruto (rasio desimal: 0,05 = 5%).",
+    "table_tax_ter_value_label": "Tarif Pajak (desimal, 0,05 = 5%)",
+    "preset_monthly_tax": "PPh 21 bulanan (TER A)",
+    "preset_capped_bpjs": "Iuran 1% (batas maks)",
+    "preset_weighted_bonus": "Bonus dengan pengali"
   }
 }
