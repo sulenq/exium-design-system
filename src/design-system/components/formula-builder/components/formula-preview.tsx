@@ -90,7 +90,12 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
             </Badge>
           </HStack>
 
-          <P fontSize={"3xl"} fontWeight={"bold"} fontFamily={"mono"}>
+          <P
+            fontSize={"3xl"}
+            fontWeight={"bold"}
+            fontVariantNumeric={"tabular-nums"}
+            fontFeatureSettings={'"tnum" 1, "zero" 0'}
+          >
             {formattedResult}
           </P>
         </VStack>
@@ -349,8 +354,9 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
                           {step.expression}
                         </P>
                         <P
-                          fontFamily={"mono"}
                           fontWeight={"semibold"}
+                          fontVariantNumeric={"tabular-nums"}
+                          fontFeatureSettings={'"tnum" 1, "zero" 0'}
                           textAlign={"right"}
                           lineClamp={1}
                           minW={0}

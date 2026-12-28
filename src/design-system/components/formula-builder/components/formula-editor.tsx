@@ -55,6 +55,7 @@ const SHARED_LAYER_CSS = {
   fontWeight: 400,
   fontStyle: "normal" as const,
   fontVariantLigatures: "none" as const,
+  fontFeatureSettings: '"zero" 1',
   letterSpacing: "0px",
   wordSpacing: "0px",
   lineHeight: "1.7",
