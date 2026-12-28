@@ -12,19 +12,21 @@ import type { FormulaBuilderProps } from "@/design-system/components/formula-bui
 import { formatFormulaExpression } from "@/design-system/components/formula-builder/utils/formula.runner";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
-import SelectInput from "@/design-system/components/input/select/select";
 import { Box } from "@/design-system/components/layout/box/box";
 import {
   HStack,
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
 import { Separator } from "@/design-system/components/layout/separator/separator";
+import { Menu } from "@/design-system/components/overlay/menu/menu";
 import { toast } from "@/design-system/components/toast";
 import { useThemeRadii } from "@/design-system/stores/theme-store";
+import { t } from "@/shared/libs/i18n";
 import { isEmptyArray } from "@/shared/utils/data/array";
 import {
   ArrowUUpLeftIcon,
   ArrowUUpRightIcon,
+  BookmarksSimpleIcon,
   CopyIcon,
   MagicWandIcon,
   TrashIcon,
@@ -100,7 +102,7 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
   const handleCopy = () => {
     if (!editor.value.trim()) return;
     void navigator.clipboard?.writeText(editor.value).then(() => {
-      toast.success("Formula copied.");
+      toast.success(t["formula_builder.copied"]());
     });
   };
 
@@ -136,8 +138,8 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
                   variant={"ghost"}
                   colorPalette={"neutral"}
                   disabled={!editor.canUndo}
-                  aria-label={"Undo"}
-                  tooltip={"Undo (Ctrl+Z)"}
+                  aria-label={t["formula_builder.undo"]()}
+                  tooltip={t["formula_builder.undo"]()}
                   onClick={editor.undo}
                 >
                   <AppIcon icon={ArrowUUpLeftIcon} />
@@ -148,8 +150,8 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
                   variant={"ghost"}
                   colorPalette={"neutral"}
                   disabled={!editor.canRedo}
-                  aria-label={"Redo"}
-                  tooltip={"Redo (Ctrl+Shift+Z)"}
+                  aria-label={t["formula_builder.redo"]()}
+                  tooltip={t["formula_builder.redo"]()}
                   onClick={editor.redo}
                 >
                   <AppIcon icon={ArrowUUpRightIcon} />
@@ -164,8 +166,8 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
                       variant={"ghost"}
                       colorPalette={"neutral"}
                       disabled={!editor.value.trim() || !editor.evalResult.ast}
-                      aria-label={"Format formula"}
-                      tooltip={"Format formula"}
+                      aria-label={t["formula_builder.format"]()}
+                      tooltip={t["formula_builder.format"]()}
                       onClick={handleFormat}
                     >
                       <AppIcon icon={MagicWandIcon} />
@@ -176,8 +178,8 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
                       variant={"ghost"}
                       colorPalette={"neutral"}
                       disabled={!editor.value}
-                      aria-label={"Clear formula"}
-                      tooltip={"Clear formula"}
+                      aria-label={t["formula_builder.clear"]()}
+                      tooltip={t["formula_builder.clear"]()}
                       onClick={handleClear}
                     >
                       <AppIcon icon={TrashIcon} />
@@ -193,36 +195,58 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
                 variant={"ghost"}
                 colorPalette={"neutral"}
                 disabled={!editor.value.trim()}
-                aria-label={"Copy formula"}
-                tooltip={"Copy formula"}
+                aria-label={t["formula_builder.copy"]()}
+                tooltip={t["formula_builder.copy"]()}
                 onClick={handleCopy}
               >
                 <AppIcon icon={CopyIcon} />
               </IconButton>
             )}
-          </HStack>
 
-          {!readOnly && hasPresets && view === "editor" && (
-            <SelectInput
-              modalKey={"formula-builder-preset-select"}
-              size={"sm"}
-              w={"200px"}
-              floatingLabel={false}
-              clearable={false}
-              placeholder={"Apply preset..."}
-              value={""}
-              options={presets.map((preset) => ({
-                value: preset.id,
-                label: preset.label,
-              }))}
-              onValueChange={(nextId) => {
-                const preset = presets.find((p) => p.id === nextId);
-                if (preset) {
-                  editor.setValue(preset.expression);
-                }
-              }}
-            />
-          )}
+            {!readOnly && hasPresets && view === "editor" && (
+              <>
+                <Separator orientation={"vertical"} my={1} />
+
+                <Menu.Root>
+                  <Menu.Trigger asChild>
+                    <IconButton
+                      size={"xs"}
+                      variant={"ghost"}
+                      colorPalette={"neutral"}
+                      aria-label={t["formula_builder.presets"]()}
+                      tooltip={t["formula_builder.presets"]()}
+                    >
+                      <AppIcon icon={BookmarksSimpleIcon} />
+                    </IconButton>
+                  </Menu.Trigger>
+
+                  <Menu.Content minW={"220px"}>
+                    <Menu.ItemGroup>
+                      <Menu.ItemGroupLabel
+                        px={3}
+                        py={1.5}
+                        fontSize={"xs"}
+                        fontWeight={"semibold"}
+                        color={"fg.subtle"}
+                      >
+                        {t["formula_builder.presets"]()}
+                      </Menu.ItemGroupLabel>
+
+                      {presets.map((preset) => (
+                        <Menu.Item
+                          key={preset.id}
+                          value={preset.id}
+                          onClick={() => editor.setValue(preset.expression)}
+                        >
+                          {preset.label}
+                        </Menu.Item>
+                      ))}
+                    </Menu.ItemGroup>
+                  </Menu.Content>
+                </Menu.Root>
+              </>
+            )}
+          </HStack>
         </HStack>
 
         {hasTables && (
@@ -233,10 +257,15 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
               if (e.value) setView(e.value as "editor" | "tables");
             }}
             options={[
-              { value: "editor", label: "Expression" },
+              {
+                value: "editor",
+                label: t["formula_builder.tab_expression"](),
+              },
               {
                 value: "tables",
-                label: `Lookup Tables (${lookupTables.length})`,
+                label: t["formula_builder.tab_lookup_tables"]({
+                  count: lookupTables.length,
+                }),
               },
             ]}
           />

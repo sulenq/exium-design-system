@@ -25,8 +25,15 @@ import { Separator } from "@/design-system/components/layout/separator/separator
 import { Badge } from "@/design-system/components/typography/badge/badge";
 import { P } from "@/design-system/components/typography/p/p";
 import { useThemeRadii } from "@/design-system/stores/theme-store";
+import { t } from "@/shared/libs/i18n";
 import { isEmptyArray } from "@/shared/utils/data/array";
 import { useMemo, useState } from "react";
+
+const VARIABLE_TYPE_COLOR_MAP = {
+  number: "blue",
+  string: "green",
+  boolean: "purple",
+} as const;
 
 export const FormulaPalette = (props: FormulaPaletteProps) => {
   // Props
@@ -53,7 +60,7 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
       ) {
         continue;
       }
-      const groupName = variable.group ?? "General";
+      const groupName = variable.group ?? t["formula_builder.group_general"]();
       const list = groups.get(groupName) ?? [];
       list.push(variable);
       groups.set(groupName, list);
@@ -96,9 +103,9 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
             }
           }}
           options={[
-            { value: "variables", label: "Vars" },
-            { value: "operators", label: "Ops" },
-            { value: "functions", label: "Funcs" },
+            { value: "variables", label: t["formula_builder.palette_vars"]() },
+            { value: "operators", label: t["formula_builder.palette_ops"]() },
+            { value: "functions", label: t["formula_builder.palette_funcs"]() },
           ]}
         />
       </Box>
@@ -134,7 +141,9 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
             )
           }
         >
-          {firstTableId ? "Table" : "Text"}
+          {firstTableId
+            ? t["formula_builder.palette_table"]()
+            : t["formula_builder.palette_text"]()}
         </Button>
         <Button
           size={"sm"}
@@ -142,7 +151,7 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
           colorPalette={"neutral"}
           onClick={() => onInsert("true")}
         >
-          {"Bool"}
+          {t["formula_builder.palette_bool"]()}
         </Button>
       </Grid>
 
@@ -153,7 +162,11 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
           <SearchInput
             w={"full"}
             size={"sm"}
-            placeholder={`Search ${activeTab}...`}
+            placeholder={
+              activeTab === "variables"
+                ? t["formula_builder.search_vars"]()
+                : t["formula_builder.search_funcs"]()
+            }
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -166,7 +179,7 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
           <VStack gap={3}>
             {isEmptyArray(groupedVariables) && (
               <P color={"fg.subtle"} py={6} textAlign={"center"} fontSize={"sm"}>
-                {"No matching variables."}
+                {t["formula_builder.empty_vars"]()}
               </P>
             )}
             {groupedVariables.map(([groupName, groupItems]) => (
@@ -212,7 +225,7 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
                     </VStack>
                     <Badge
                       variant={"subtle"}
-                      colorPalette={"neutral"}
+                      colorPalette={VARIABLE_TYPE_COLOR_MAP[variable.type]}
                       flexShrink={0}
                     >
                       {variable.type}
@@ -248,7 +261,7 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
           <VStack gap={1}>
             {isEmptyArray(filteredFunctions) && (
               <P color={"fg.subtle"} py={6} textAlign={"center"} fontSize={"sm"}>
-                {"No matching functions."}
+                {t["formula_builder.empty_funcs"]()}
               </P>
             )}
             {filteredFunctions.map((fn) => (

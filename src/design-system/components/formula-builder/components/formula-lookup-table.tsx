@@ -18,6 +18,7 @@ import { Separator } from "@/design-system/components/layout/separator/separator
 import { Badge } from "@/design-system/components/typography/badge/badge";
 import { P } from "@/design-system/components/typography/p/p";
 import { useThemeRadii } from "@/design-system/stores/theme-store";
+import { t } from "@/shared/libs/i18n";
 import type {
   FormulaLookupRow,
   FormulaLookupTable,
@@ -120,7 +121,7 @@ export const FormulaLookupTableEditor = (
             flex={1}
             minW={"160px"}
             floatingLabel={false}
-            placeholder={"Table ID (e.g. tier_rate_2026)"}
+            placeholder={t["formula_builder.table_id_placeholder"]()}
             value={newTableId}
             onChange={(e) => setNewTableId(e.target.value)}
           />
@@ -128,7 +129,7 @@ export const FormulaLookupTableEditor = (
             flex={1}
             minW={"180px"}
             floatingLabel={false}
-            placeholder={"Table label"}
+            placeholder={t["formula_builder.table_label_placeholder"]()}
             value={newTableLabel}
             onChange={(e) => setNewTableLabel(e.target.value)}
           />
@@ -138,14 +139,14 @@ export const FormulaLookupTableEditor = (
             onClick={handleAddTable}
           >
             <AppIcon icon={PlusIcon} />
-            {"Add table"}
+            {t["formula_builder.add_table"]()}
           </Button>
         </HStack>
       )}
 
       {isEmptyArray(tables) && (
         <P color={"fg.subtle"} py={8} textAlign={"center"}>
-          {"No lookup tables configured."}
+          {t["formula_builder.empty_tables"]()}
         </P>
       )}
 
@@ -175,7 +176,9 @@ export const FormulaLookupTableEditor = (
             <HStack align={"center"} gap={2}>
               {table.effectiveFrom && (
                 <Badge variant={"subtle"} colorPalette={"neutral"}>
-                  {`Effective ${table.effectiveFrom}`}
+                  {t["formula_builder.effective_date"]({
+                    date: table.effectiveFrom,
+                  })}
                 </Badge>
               )}
               {!readOnly && onChange && (
@@ -204,16 +207,16 @@ export const FormulaLookupTableEditor = (
             w={"full"}
           >
             <P fontSize={"sm"} fontWeight={"medium"} color={"fg.muted"}>
-              {"Min (empty = -inf)"}
+              {t["formula_builder.min_label"]()}
             </P>
             <P fontSize={"sm"} fontWeight={"medium"} color={"fg.muted"}>
-              {"Max (empty = +inf)"}
+              {t["formula_builder.max_label"]()}
             </P>
             <P fontSize={"sm"} fontWeight={"medium"} color={"fg.muted"}>
               {table.valueLabel ??
                 (table.valueSuffix
                   ? `Value (${table.valueSuffix})`
-                  : "Value / Rate")}
+                  : t["formula_builder.value_rate_label"]())}
             </P>
             {!readOnly && <P fontSize={"sm"} color={"transparent"}>{"x"}</P>}
           </Grid>
@@ -275,7 +278,7 @@ export const FormulaLookupTableEditor = (
                 />
                 {!readOnly && (
                   <IconButton
-                    aria-label={"Remove row"}
+                    aria-label={t["formula_builder.remove_row"]()}
                     variant={"ghost"}
                     colorPalette={"red"}
                     onClick={() => handleRemoveRow(table, rowIndex)}
@@ -295,7 +298,7 @@ export const FormulaLookupTableEditor = (
               onClick={() => handleAddRow(table)}
             >
               <AppIcon icon={PlusIcon} />
-              {"Add row"}
+              {t["formula_builder.add_row"]()}
             </Button>
           )}
         </VStack>

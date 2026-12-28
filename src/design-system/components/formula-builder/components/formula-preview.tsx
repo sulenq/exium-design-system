@@ -16,6 +16,7 @@ import { Separator } from "@/design-system/components/layout/separator/separator
 import { Badge } from "@/design-system/components/typography/badge/badge";
 import { P } from "@/design-system/components/typography/p/p";
 import { useThemeRadii } from "@/design-system/stores/theme-store";
+import { t } from "@/shared/libs/i18n";
 import type { FormulaPreviewProps } from "@/design-system/components/formula-builder/types/formula-ui.type";
 import { isEmptyArray } from "@/shared/utils/data/array";
 import { formatNumber as formatIntlNumber } from "@/shared/utils/formatter/number.formatter";
@@ -80,13 +81,15 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
         <VStack gap={1}>
           <HStack align={"center"} gap={2}>
             <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.muted"}>
-              {"Live Result"}
+              {t["formula_builder.live_result"]()}
             </P>
             <Badge
               variant={"subtle"}
               colorPalette={result.ok ? "green" : "red"}
             >
-              {result.ok ? "Valid" : "Invalid"}
+              {result.ok
+                ? t["formula_builder.status_valid"]()
+                : t["formula_builder.status_invalid"]()}
             </Badge>
           </HStack>
 
@@ -103,7 +106,7 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
         {delta !== null && (
           <VStack align={"end"} gap={1}>
             <P fontSize={"sm"} color={"fg.subtle"}>
-              {"vs baseline"}
+              {t["formula_builder.vs_baseline"]()}
             </P>
             <Badge
               variant={"subtle"}
@@ -127,7 +130,9 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
           bg={"red.subtle"}
         >
           <P fontSize={"sm"} fontWeight={"semibold"} color={"fg.error"} px={1}>
-            {`Errors (${result.diagnostics.length})`}
+            {t["formula_builder.errors_title"]({
+              count: result.diagnostics.length,
+            })}
           </P>
           <VStack gap={1}>
             {result.diagnostics.map((diag, idx) => (
@@ -187,7 +192,7 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
                 pb={2}
                 flexShrink={0}
               >
-                {"Sample Inputs"}
+                {t["formula_builder.sample_inputs"]()}
               </P>
 
               <VScrollContainer flex={1} minH={0} p={4}>
@@ -326,7 +331,7 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
                 pb={2}
                 flexShrink={0}
               >
-                {"Breakdown"}
+                {t["formula_builder.breakdown"]()}
               </P>
 
               <VScrollContainer flex={1} minH={0} p={4}>

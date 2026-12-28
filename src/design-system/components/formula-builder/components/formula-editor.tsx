@@ -11,6 +11,7 @@ import {
   useThemeColorPalette,
   useThemeRadii,
 } from "@/design-system/stores/theme-store";
+import { t } from "@/shared/libs/i18n";
 import type {
   FormulaDiagnostic,
   FormulaToken,
@@ -107,7 +108,7 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
     suggestions,
     activeFunctionHint,
     referencedVariables,
-    placeholder = "IF(base > 1000, ROUND(base * 0.1, 0), 0)",
+    placeholder = t["formula_builder.placeholder"](),
     readOnly = false,
     minH = "148px",
     textareaRef,
