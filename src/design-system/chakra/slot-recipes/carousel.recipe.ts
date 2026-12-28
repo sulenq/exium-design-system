@@ -12,5 +12,11 @@ export const carouselRecipe = defineSlotRecipe({
     indicatorGroup: {
       gap: 2,
     },
+    indicator: {
+      bg: "bg.muted",
+      _current: {
+        bg: "colorPalette.solid",
+      },
+    },
   },
 });
