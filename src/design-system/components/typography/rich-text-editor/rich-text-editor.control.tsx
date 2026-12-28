@@ -4,9 +4,12 @@
 
 import { IconButton } from "@/design-system/components/button/button/button";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
-import type { SelectProps } from "@/design-system/components/input/select/select.type";
-import SelectInput from "@/design-system/components/input/select/select";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import type { SelectProps } from "@/design-system/components/input/select-input/select.type";
+import SelectInput from "@/design-system/components/input/select-input/select-input";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { Popover } from "@/design-system/components/overlay/popover/popover";
 import { Tooltip } from "@/design-system/components/overlay/tooltip/tooltip";
 import type { IconButtonProps } from "@chakra-ui/react";
@@ -20,7 +23,34 @@ import "@tiptap/extension-text-align";
 import "@tiptap/extension-text-style";
 import "@tiptap/extension-underline";
 import "@tiptap/starter-kit";
-import { TextBIcon as BoldIcon, CodeIcon, EraserIcon, TextHOneIcon as Heading1Icon, TextHTwoIcon as Heading2Icon, TextHThreeIcon as Heading3Icon, TextHFourIcon as Heading4Icon, HighlighterIcon, TextItalicIcon as ItalicIcon, LinkIcon as Link2Icon, LinkBreakIcon as Link2OffIcon, ListIcon, ListNumbersIcon as ListOrderedIcon, MinusIcon, QuotesIcon as QuoteIcon, ArrowUUpRightIcon as RedoIcon, TextStrikethroughIcon as StrikethroughIcon, TextSubscriptIcon as SubscriptIcon, TextSuperscriptIcon as SuperscriptIcon, TextAlignCenterIcon, TextAlignRightIcon as TextAlignEndIcon, TextAlignJustifyIcon, TextAlignLeftIcon as TextAlignStartIcon, TextTIcon as TypeIcon, TextUnderlineIcon as UnderlineIcon, ArrowUUpLeftIcon as UndoIcon } from "@phosphor-icons/react";
+import {
+  TextBIcon as BoldIcon,
+  CodeIcon,
+  EraserIcon,
+  TextHOneIcon as Heading1Icon,
+  TextHTwoIcon as Heading2Icon,
+  TextHThreeIcon as Heading3Icon,
+  TextHFourIcon as Heading4Icon,
+  HighlighterIcon,
+  TextItalicIcon as ItalicIcon,
+  LinkIcon as Link2Icon,
+  LinkBreakIcon as Link2OffIcon,
+  ListIcon,
+  ListNumbersIcon as ListOrderedIcon,
+  MinusIcon,
+  QuotesIcon as QuoteIcon,
+  ArrowUUpRightIcon as RedoIcon,
+  TextStrikethroughIcon as StrikethroughIcon,
+  TextSubscriptIcon as SubscriptIcon,
+  TextSuperscriptIcon as SuperscriptIcon,
+  TextAlignCenterIcon,
+  TextAlignRightIcon as TextAlignEndIcon,
+  TextAlignJustifyIcon,
+  TextAlignLeftIcon as TextAlignStartIcon,
+  TextTIcon as TypeIcon,
+  TextUnderlineIcon as UnderlineIcon,
+  ArrowUUpLeftIcon as UndoIcon,
+} from "@phosphor-icons/react";
 import { forwardRef, useId, useState } from "react";
 import type {
   BooleanControlConfig,
@@ -455,12 +485,36 @@ export const TextColor = createSwatchControl({
   label: t["rich_text_editor.text_color"],
   icon: TypeIcon,
   swatches: [
-    { label: t["rich_text_editor.color_red"], value: "#FF0000", color: "#FF0000" },
-    { label: t["rich_text_editor.color_green"], value: "#00FF00", color: "#00FF00" },
-    { label: t["rich_text_editor.color_blue"], value: "#0000FF", color: "#0000FF" },
-    { label: t["rich_text_editor.color_yellow"], value: "#FFFF00", color: "#FFFF00" },
-    { label: t["rich_text_editor.color_purple"], value: "#800080", color: "#800080" },
-    { label: t["rich_text_editor.color_orange"], value: "#FFA500", color: "#FFA500" },
+    {
+      label: t["rich_text_editor.color_red"],
+      value: "#FF0000",
+      color: "#FF0000",
+    },
+    {
+      label: t["rich_text_editor.color_green"],
+      value: "#00FF00",
+      color: "#00FF00",
+    },
+    {
+      label: t["rich_text_editor.color_blue"],
+      value: "#0000FF",
+      color: "#0000FF",
+    },
+    {
+      label: t["rich_text_editor.color_yellow"],
+      value: "#FFFF00",
+      color: "#FFFF00",
+    },
+    {
+      label: t["rich_text_editor.color_purple"],
+      value: "#800080",
+      color: "#800080",
+    },
+    {
+      label: t["rich_text_editor.color_orange"],
+      value: "#FFA500",
+      color: "#FFA500",
+    },
   ],
   getValue: (editor) => {
     const color = editor.getAttributes("textStyle")?.color;
@@ -479,12 +533,36 @@ export const Highlight = createSwatchControl({
   label: t["rich_text_editor.highlight"],
   icon: HighlighterIcon,
   swatches: [
-    { label: t["rich_text_editor.color_yellow"], value: "#FFFF00", color: "#FFFF00" },
-    { label: t["rich_text_editor.color_green"], value: "#00FF00", color: "#00FF00" },
-    { label: t["rich_text_editor.color_cyan"], value: "#00FFFF", color: "#00FFFF" },
-    { label: t["rich_text_editor.color_pink"], value: "#FF69B4", color: "#FF69B4" },
-    { label: t["rich_text_editor.color_orange"], value: "#FFA500", color: "#FFA500" },
-    { label: t["rich_text_editor.color_purple"], value: "#DDA0DD", color: "#DDA0DD" },
+    {
+      label: t["rich_text_editor.color_yellow"],
+      value: "#FFFF00",
+      color: "#FFFF00",
+    },
+    {
+      label: t["rich_text_editor.color_green"],
+      value: "#00FF00",
+      color: "#00FF00",
+    },
+    {
+      label: t["rich_text_editor.color_cyan"],
+      value: "#00FFFF",
+      color: "#00FFFF",
+    },
+    {
+      label: t["rich_text_editor.color_pink"],
+      value: "#FF69B4",
+      color: "#FF69B4",
+    },
+    {
+      label: t["rich_text_editor.color_orange"],
+      value: "#FFA500",
+      color: "#FFA500",
+    },
+    {
+      label: t["rich_text_editor.color_purple"],
+      value: "#DDA0DD",
+      color: "#DDA0DD",
+    },
   ],
   getValue: (editor) => {
     const color = editor.getAttributes("highlight")?.color;

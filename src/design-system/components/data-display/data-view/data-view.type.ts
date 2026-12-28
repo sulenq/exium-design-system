@@ -2,7 +2,7 @@
 
 import type { IconButtonProps } from "@/design-system/components/button/button/button.type";
 import type { FormattedListItem } from "@/design-system/components/data-display/data-view/data-view-table.type";
-import type { SelectProps } from "@/design-system/components/input/select/select.type";
+import type { SelectProps } from "@/design-system/components/input/select-input/select.type";
 import type { ActionBarRootProps } from "@/design-system/components/overlay/action-bar/action-bar.type";
 import type { MenuRootProps, StackProps } from "@chakra-ui/react";
 import type { ComponentType, ReactElement, ReactNode } from "react";

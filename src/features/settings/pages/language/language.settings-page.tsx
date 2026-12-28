@@ -2,7 +2,7 @@
 
 "use client";
 
-import SelectInput from "@/design-system/components/input/select/select";
+import SelectInput from "@/design-system/components/input/select-input/select-input";
 import { Container } from "@/design-system/components/layout/container/container";
 import {
   HStack,

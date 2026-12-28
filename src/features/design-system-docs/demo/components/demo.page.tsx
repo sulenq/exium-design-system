@@ -53,7 +53,7 @@ import { PinInput } from "@/design-system/components/input/pin-input/pin-input";
 import { RadioCardInput } from "@/design-system/components/input/radio-card-input/radio-card-input";
 import { RadioInput } from "@/design-system/components/input/radio-input/radio-input";
 import { SearchInput } from "@/design-system/components/input/search-input/search-input";
-import Select from "@/design-system/components/input/select/select";
+import Select from "@/design-system/components/input/select-input/select-input";
 import { Slider } from "@/design-system/components/input/slider/slider";
 import { Switch } from "@/design-system/components/input/switch/switch";
 import { Textarea } from "@/design-system/components/input/textarea/textarea";

@@ -1,6 +1,6 @@
 // src/design-system/components/typography/rich-text-editor/rich-text-editor.type.ts
 
-import type { SelectProps } from "@/design-system/components/input/select/select.type";
+import type { SelectProps } from "@/design-system/components/input/select-input/select.type";
 import type { BoxProps, IconButtonProps, StackProps } from "@chakra-ui/react";
 import type { Editor, EditorContent, EditorOptions } from "@tiptap/react";
 import type { ComponentProps, ComponentType } from "react";

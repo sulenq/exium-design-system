@@ -17,7 +17,7 @@ import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Field } from "@/design-system/components/input/field/field";
 import { Input } from "@/design-system/components/input/input/input";
 import { NumberInput } from "@/design-system/components/input/number-input/number-input";
-import SelectInput from "@/design-system/components/input/select/select";
+import SelectInput from "@/design-system/components/input/select-input/select-input";
 import {
   HStack,
   VStack,

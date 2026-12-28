@@ -1,6 +1,6 @@
 // src/design-system/components/input/unit-input/unit-select.tsx
 
-import SelectInput from "@/design-system/components/input/select/select";
+import SelectInput from "@/design-system/components/input/select-input/select-input";
 import type { UnitSelectProps } from "@/design-system/components/input/unit-input/unit-input.type";
 import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { P } from "@/design-system/components/typography/p/p";

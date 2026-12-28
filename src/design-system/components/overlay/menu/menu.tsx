@@ -80,7 +80,9 @@ const MenuItem = (props: MenuItemProps) => {
     <Box cursor={disabled ? "not-allowed" : undefined}>
       <ChakraMenu.Item
         disabled={disabled}
-        h={"40px"}
+        minH={"40px"}
+        px={3}
+        py={2}
         rounded={radii.component}
         fontSize={"md"}
         cursor={"pointer"}
@@ -102,7 +104,9 @@ const MenuTriggerItem = (props: ChakraMenu.TriggerItemProps) => {
 
   return (
     <ChakraMenu.TriggerItem
-      h={"40px"}
+      minH={"40px"}
+      px={3}
+      py={2}
       rounded={radii.component}
       fontSize={"md"}
       cursor={"pointer"}
@@ -121,7 +125,7 @@ const MenuItemGroup = (props: ChakraMenu.ItemGroupProps) => {
 };
 
 const MenuItemGroupLabel = (props: ChakraMenu.ItemGroupLabelProps) => {
-  return <ChakraMenu.ItemGroupLabel {...props} />;
+  return <ChakraMenu.ItemGroupLabel px={3} py={1.5} {...props} />;
 };
 
 export const Menu = {

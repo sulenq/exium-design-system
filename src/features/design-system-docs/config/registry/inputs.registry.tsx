@@ -13,7 +13,7 @@ import { DS_NAVS_SSOT } from "@/features/design-system-docs/constants/ds.navs";
 import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-docs-spec.type";
 import { useState } from "react";
 import { FocusSelectInput } from "@/design-system/components/input/focus-select/focus-select";
-import SelectInput from "@/design-system/components/input/select/select";
+import SelectInput from "@/design-system/components/input/select-input/select-input";
 import { Box } from "@/design-system/components/layout/box/box";
 import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { DatePicker } from "@/design-system/components/input/date-picker/date-picker";

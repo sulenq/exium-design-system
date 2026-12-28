@@ -6,7 +6,7 @@ import { StateNoData } from "@/design-system/components/feedback/state-no-data/s
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Input } from "@/design-system/components/input/input/input";
 import { NumberInput } from "@/design-system/components/input/number-input/number-input";
-import SelectInput from "@/design-system/components/input/select/select";
+import SelectInput from "@/design-system/components/input/select-input/select-input";
 import { Switch } from "@/design-system/components/input/switch/switch";
 import { Box } from "@/design-system/components/layout/box/box";
 import {

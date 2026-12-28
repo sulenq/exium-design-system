@@ -2,7 +2,7 @@
 
 "use client";
 
-import SelectInput from "@/design-system/components/input/select/select";
+import SelectInput from "@/design-system/components/input/select-input/select-input";
 import { Container } from "@/design-system/components/layout/container/container";
 import {
   HStack,
@@ -55,7 +55,9 @@ export function DatetimeSettingsPage() {
             <VStack gap={0.5}>
               <P fontWeight={"medium"}>{"Zona Waktu"}</P>
               <P fontSize={"sm"} color={"fg.subtle"}>
-                {"Acuan waktu untuk struk transaksi, log absensi, dan jadwal operasional."}
+                {
+                  "Acuan waktu untuk struk transaksi, log absensi, dan jadwal operasional."
+                }
               </P>
             </VStack>
 
@@ -77,7 +79,9 @@ export function DatetimeSettingsPage() {
             <VStack gap={0.5}>
               <P fontWeight={"medium"}>{"Format Tanggal"}</P>
               <P fontSize={"sm"} color={"fg.subtle"}>
-                {"Format tampilan tanggal di tabel, laporan, dan cetakan dokumen."}
+                {
+                  "Format tampilan tanggal di tabel, laporan, dan cetakan dokumen."
+                }
               </P>
             </VStack>
 
@@ -121,7 +125,9 @@ export function DatetimeSettingsPage() {
             <VStack gap={0.5}>
               <P fontWeight={"medium"}>{"Hari Pertama Minggu"}</P>
               <P fontSize={"sm"} color={"fg.subtle"}>
-                {"Menentukan awal minggu pada kalender shift, laporan mingguan, dan penjadwalan."}
+                {
+                  "Menentukan awal minggu pada kalender shift, laporan mingguan, dan penjadwalan."
+                }
               </P>
             </VStack>
 

@@ -14,7 +14,7 @@ import { floatingLabelWrapperCss } from "@/design-system/styles/floating-label.c
 import type {
   SelectOption,
   SelectProps,
-} from "@/design-system/components/input/select/select.type";
+} from "@/design-system/components/input/select-input/select.type";
 import { Skeleton } from "@/design-system/components/feedback/skeleton/skeleton";
 import { StateNoResult } from "@/design-system/components/feedback/state-no-result/state.no-result";
 import { StateRetry } from "@/design-system/components/feedback/state-retry/state.retry";

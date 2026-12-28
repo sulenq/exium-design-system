@@ -13,13 +13,21 @@ import { useLocale } from "@/shared/libs/i18n/locale-provider";
 import { useMemo, useState } from "react";
 
 const INITIAL_EXPRESSION =
-  'ROUND((base_salary + fixed_allowance) * LOOKUP_TABLE("pph21_ter_a", base_salary + fixed_allowance), 0)';
+  'ROUND((base_salary + fixed_allowance) * LOOKUP_TABLE("pph21_ter", base_salary + fixed_allowance, "ter_a"), 0)';
 
-const INITIAL_ROWS = [
-  { min: 0, max: 5400000, value: 0 },
-  { min: 5400001, max: 10050000, value: 0.02 },
-  { min: 10050001, max: 15100000, value: 0.05 },
-  { min: 15100001, max: null, value: 0.1 },
+const TER_ROWS = [
+  { min: 0, max: 5400000, values: { ter_a: 0, ter_b: 0 } },
+  { min: 5400001, max: 10050000, values: { ter_a: 0.02, ter_b: 0.015 } },
+  { min: 10050001, max: 15100000, values: { ter_a: 0.05, ter_b: 0.03 } },
+  { min: 15100001, max: null, values: { ter_a: 0.1, ter_b: 0.07 } },
+];
+
+const PROGRESSIVE_ROWS = [
+  { min: 0, max: 60000000, value: 0.05 },
+  { min: 60000000, max: 250000000, value: 0.15 },
+  { min: 250000000, max: 500000000, value: 0.25 },
+  { min: 500000000, max: 5000000000, value: 0.3 },
+  { min: 5000000000, max: null, value: 0.35 },
 ];
 
 export const FormulaBuilderDemo = (props: { readOnly?: boolean }) => {
@@ -58,11 +66,39 @@ export const FormulaBuilderDemo = (props: { readOnly?: boolean }) => {
         sampleValue: 1,
       },
       {
-        key: "is_tax_active",
-        label: t["formula_demo.var_is_tax_active"](),
+        key: "annual_taxable_income",
+        label: t["formula_demo.var_annual_taxable_income"](),
+        type: "number",
+        group: t["formula_demo.group_tax"](),
+        sampleValue: 100000000,
+      },
+      {
+        key: "is_bpjs_active",
+        label: t["formula_demo.var_is_bpjs_active"](),
         type: "boolean",
-        group: t["formula_demo.group_flags"](),
+        group: t["formula_demo.group_tax"](),
         sampleValue: true,
+      },
+      {
+        key: "overtime_hours",
+        label: t["formula_demo.var_overtime_hours"](),
+        type: "number",
+        group: t["formula_demo.group_attendance"](),
+        sampleValue: 3,
+      },
+      {
+        key: "worked_days",
+        label: t["formula_demo.var_worked_days"](),
+        type: "number",
+        group: t["formula_demo.group_attendance"](),
+        sampleValue: 18,
+      },
+      {
+        key: "working_days",
+        label: t["formula_demo.var_working_days"](),
+        type: "number",
+        group: t["formula_demo.group_attendance"](),
+        sampleValue: 22,
       },
     ];
   }, [locale]);
@@ -71,12 +107,23 @@ export const FormulaBuilderDemo = (props: { readOnly?: boolean }) => {
     void locale;
     return [
       {
-        id: "pph21_ter_a",
+        id: "pph21_ter",
         label: t["formula_demo.table_tax_ter_label"](),
         description: t["formula_demo.table_tax_ter_desc"](),
-        valueLabel: t["formula_demo.table_tax_ter_value_label"](),
         effectiveFrom: "2026-01-01",
-        rows: INITIAL_ROWS,
+        valueColumns: [
+          { key: "ter_a", label: t["formula_demo.table_tax_ter_col_a"]() },
+          { key: "ter_b", label: t["formula_demo.table_tax_ter_col_b"]() },
+        ],
+        rows: TER_ROWS,
+      },
+      {
+        id: "pph21_progresif",
+        label: t["formula_demo.table_tax_prog_label"](),
+        description: t["formula_demo.table_tax_prog_desc"](),
+        valueLabel: t["formula_demo.table_tax_prog_value_label"](),
+        effectiveFrom: "2022-01-01",
+        rows: PROGRESSIVE_ROWS,
       },
     ];
   }, [locale]);
@@ -87,17 +134,40 @@ export const FormulaBuilderDemo = (props: { readOnly?: boolean }) => {
       {
         id: "monthly_tax",
         label: t["formula_demo.preset_monthly_tax"](),
+        description: t["formula_demo.preset_monthly_tax_desc"](),
         expression: INITIAL_EXPRESSION,
+      },
+      {
+        id: "progressive_tax",
+        label: t["formula_demo.preset_progressive_tax"](),
+        description: t["formula_demo.preset_progressive_tax_desc"](),
+        expression:
+          'ROUND(BRACKET_PROGRESSIVE("pph21_progresif", annual_taxable_income), 0)',
       },
       {
         id: "capped_bpjs",
         label: t["formula_demo.preset_capped_bpjs"](),
+        description: t["formula_demo.preset_capped_bpjs_desc"](),
         expression:
-          "IF(is_tax_active, ROUND(MIN(base_salary + fixed_allowance, 12000000) * 0.01, 0), 0)",
+          "IF(is_bpjs_active, ROUND(MIN(base_salary + fixed_allowance, 12000000) * 0.01, 0), 0)",
+      },
+      {
+        id: "overtime",
+        label: t["formula_demo.preset_overtime"](),
+        description: t["formula_demo.preset_overtime_desc"](),
+        expression:
+          "ROUND(((base_salary + fixed_allowance) / 173) * (MIN(overtime_hours, 1) * 1.5 + MAX(overtime_hours - 1, 0) * 2), 0)",
+      },
+      {
+        id: "prorate",
+        label: t["formula_demo.preset_prorate"](),
+        description: t["formula_demo.preset_prorate_desc"](),
+        expression: "ROUND(base_salary * (worked_days / working_days), 0)",
       },
       {
         id: "weighted_bonus",
         label: t["formula_demo.preset_weighted_bonus"](),
+        description: t["formula_demo.preset_weighted_bonus_desc"](),
         expression:
           "ROUND((base_salary + fixed_allowance) * bonus_multiplier, 0)",
       },

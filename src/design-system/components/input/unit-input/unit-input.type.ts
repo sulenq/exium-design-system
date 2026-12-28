@@ -1,7 +1,10 @@
 // src/design-system/components/input/unit-input/unit-input.type.ts
 
 import type { NumberInputProps } from "@/design-system/components/input/number-input/number-input.type";
-import type { SelectOption, SelectProps } from "@/design-system/components/input/select/select.type";
+import type {
+  SelectOption,
+  SelectProps,
+} from "@/design-system/components/input/select-input/select.type";
 import type {
   UnitOf,
   UnitQuantity,
@@ -48,4 +51,3 @@ export type UnitSelectProps = Omit<
   options: SelectOption[];
   onValueChange: (unit: string) => void;
 };
-

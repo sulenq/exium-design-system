@@ -20,6 +20,7 @@ import {
 import { VScrollContainer } from "@/design-system/components/layout/scroll-container/scroll-container";
 import { Separator } from "@/design-system/components/layout/separator/separator";
 import { Menu } from "@/design-system/components/overlay/menu/menu";
+import { P } from "@/design-system/components/typography/p/p";
 import { toast } from "@/design-system/components/toast";
 import { useThemeRadii } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
@@ -220,11 +221,9 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
                     </IconButton>
                   </Menu.Trigger>
 
-                  <Menu.Content minW={"220px"}>
+                  <Menu.Content minW={"280px"} maxW={"360px"}>
                     <Menu.ItemGroup>
                       <Menu.ItemGroupLabel
-                        px={3}
-                        py={1.5}
                         fontSize={"xs"}
                         fontWeight={"semibold"}
                         color={"fg.subtle"}
@@ -236,9 +235,21 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
                         <Menu.Item
                           key={preset.id}
                           value={preset.id}
+                          alignItems={"flex-start"}
                           onClick={() => editor.setValue(preset.expression)}
                         >
-                          {preset.label}
+                          <VStack gap={0.5} align={"start"} w={"full"}>
+                            <P fontWeight={"medium"}>{preset.label}</P>
+                            {preset.description && (
+                              <P
+                                fontSize={"xs"}
+                                color={"fg.subtle"}
+                                whiteSpace={"normal"}
+                              >
+                                {preset.description}
+                              </P>
+                            )}
+                          </VStack>
                         </Menu.Item>
                       ))}
                     </Menu.ItemGroup>

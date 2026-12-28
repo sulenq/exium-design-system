@@ -3,7 +3,7 @@
 import { useFieldContextValue } from "@/design-system/components/input/context/field.context";
 import { NumberInput } from "@/design-system/components/input/number-input/number-input";
 import { UnitSelect } from "@/design-system/components/input/unit-input/unit-select";
-import type { SelectOption } from "@/design-system/components/input/select/select.type";
+import type { SelectOption } from "@/design-system/components/input/select-input/select.type";
 import type {
   Measurement,
   UnitInputProps,

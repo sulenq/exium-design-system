@@ -1,9 +1,9 @@
 // src/features/design-system-docs/components/color-palette.select.tsx
 
 import type { FocusSelectOption } from "@/design-system/components/input/focus-select/focus-select.type";
-import type { SelectOption } from "@/design-system/components/input/select/select.type";
+import type { SelectOption } from "@/design-system/components/input/select-input/select.type";
 import { FocusSelectInput } from "@/design-system/components/input/focus-select/focus-select";
-import SelectInput from "@/design-system/components/input/select/select";
+import SelectInput from "@/design-system/components/input/select-input/select-input";
 import { Box, Circle } from "@/design-system/components/layout/box/box";
 import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { P } from "@/design-system/components/typography/p/p";

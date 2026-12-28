@@ -1,7 +1,7 @@
 // src/design-system/components/input/phone-input/phone-input.type.ts
 
 import type { InputProps } from "@/design-system/components/input/input/input.type";
-import type { SelectProps } from "@/design-system/components/input/select/select.type";
+import type { SelectProps } from "@/design-system/components/input/select-input/select.type";
 import type { ChangeEvent } from "react";
 
 export type PhoneInputValue = {

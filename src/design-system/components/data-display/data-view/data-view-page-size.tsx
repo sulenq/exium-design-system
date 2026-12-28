@@ -1,7 +1,7 @@
 // src/design-system/components/data-display/data-view/data-view-page-size.tsx
 
 import type { DataViewPageSizeProps } from "@/design-system/components/data-display/data-view/data-view.type";
-import Select from "@/design-system/components/input/select/select";
+import Select from "@/design-system/components/input/select-input/select-input";
 import { Span } from "@/design-system/components/typography/span/span";
 import { t } from "@/shared/libs/i18n";
 

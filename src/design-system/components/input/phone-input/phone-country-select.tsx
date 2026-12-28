@@ -2,8 +2,8 @@
 
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import type { PhoneCountrySelectProps } from "@/design-system/components/input/phone-input/phone-input.type";
-import SelectInput from "@/design-system/components/input/select/select";
-import type { SelectOption } from "@/design-system/components/input/select/select.type";
+import SelectInput from "@/design-system/components/input/select-input/select-input";
+import type { SelectOption } from "@/design-system/components/input/select-input/select.type";
 import {
   findPhoneCountry,
   getCountryName,
