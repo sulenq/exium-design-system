@@ -16,8 +16,10 @@ import type {
 import type { FormulaLookupTableEditorProps } from "@/design-system/components/formula-builder/types/formula-ui.type";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { DateInput } from "@/design-system/components/input/date-input/date-input";
+import { Field } from "@/design-system/components/input/field/field";
 import { Input } from "@/design-system/components/input/input/input";
 import { NumberInput } from "@/design-system/components/input/number-input/number-input";
+import { Textarea } from "@/design-system/components/input/textarea/textarea";
 import {
   HStack,
   VStack,
@@ -190,57 +192,42 @@ export const FormulaLookupTableEditor = (
             <Grid
               templateColumns={{ base: "1fr", md: "1fr 220px" }}
               gap={3}
-              alignItems={"end"}
+              alignItems={"start"}
               w={"full"}
             >
-              <VStack gap={1} w={"full"}>
-                <P fontSize={"xs"} fontWeight={"medium"} color={"fg.muted"}>
-                  {t["formula_builder.table_label_placeholder"]()}
-                </P>
-
+              <Field label={t["formula_builder.table_label_placeholder"]()}>
                 <Input
                   w={"full"}
-                  floatingLabel={false}
-                  placeholder={t["formula_builder.table_label_placeholder"]()}
                   value={table.label}
                   onChange={(e) => updateTable({ label: e.target.value })}
                 />
-              </VStack>
+              </Field>
 
-              <VStack gap={1} w={"full"}>
-                <P fontSize={"xs"} fontWeight={"medium"} color={"fg.muted"}>
-                  {t["formula_builder.effective_from_label"]()}
-                </P>
-
+              <Field label={t["formula_builder.effective_from_label"]()}>
                 <DateInput
                   w={"full"}
-                  floatingLabel={false}
                   modalKey={`lookup-table-effective-${table.id}`}
                   value={table.effectiveFrom ?? null}
                   onValueChange={(nextDate) =>
                     updateTable({ effectiveFrom: nextDate ?? undefined })
                   }
                 />
-              </VStack>
+              </Field>
             </Grid>
 
-            <VStack gap={1} w={"full"}>
-              <P fontSize={"xs"} fontWeight={"medium"} color={"fg.muted"}>
-                {t["formula_builder.table_description_label"]()}
-              </P>
-
-              <Input
+            <Field
+              label={t["formula_builder.table_description_label"]()}
+              optional={true}
+            >
+              <Textarea
                 w={"full"}
-                floatingLabel={false}
-                placeholder={t[
-                  "formula_builder.table_description_placeholder"
-                ]()}
+                minH={"96px"}
                 value={table.description ?? ""}
                 onChange={(e) =>
                   updateTable({ description: e.target.value || undefined })
                 }
               />
-            </VStack>
+            </Field>
           </VStack>
         )}
       </VStack>
