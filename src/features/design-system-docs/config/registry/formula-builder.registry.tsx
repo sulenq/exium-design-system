@@ -80,16 +80,22 @@ export const FORMULA_BUILDER_DOCS: Record<string, ComponentDocSpec> = {
     defaultProps: { readOnly: false },
     propsSpec: [
       {
-        name: "tables",
-        type: "FormulaLookupTable[]",
+        name: "table",
+        type: "FormulaLookupTable",
         description:
-          "Daftar tabel lookup. Setiap tabel wajib memiliki keyColumn, valueColumns, dan rows[].values.",
+          "Satu tabel lookup aktif yang ditampilkan atau diedit (wajib memiliki keyColumn, valueColumns, dan rows[].values).",
       },
       {
         name: "onChange",
-        type: "(nextTables: FormulaLookupTable[]) => void",
+        type: "(nextTable: FormulaLookupTable) => void",
         description:
-          "Callback saat tabel, kolom, atau baris ditambah, diubah, atau dihapus (mode CRUD).",
+          "Callback saat label, effectiveFrom, kolom, atau baris diubah (mode CRUD).",
+      },
+      {
+        name: "onDelete",
+        type: "() => void",
+        description:
+          "Callback opsional untuk tombol hapus tabel di header detail.",
       },
       {
         name: "readOnly",

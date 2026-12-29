@@ -461,7 +461,15 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
           )}
 
           <VScrollContainer flex={1} minH={0} w={"full"} pt={2} pb={4}>
-            <FormulaLookupTableEditor tables={lookupTables} readOnly={true} />
+            <VStack gap={8} w={"full"}>
+              {lookupTables.map((table) => (
+                <FormulaLookupTableEditor
+                  key={table.id}
+                  table={table}
+                  readOnly={true}
+                />
+              ))}
+            </VStack>
           </VScrollContainer>
         </VStack>
       )}

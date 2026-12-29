@@ -792,6 +792,8 @@
     "breakdown": "Rincian Rumus",
     "table_id_placeholder": "ID Tabel (mis. skala_nilai_2026)",
     "table_label_placeholder": "Label tabel",
+    "table_description_label": "Deskripsi",
+    "table_description_placeholder": "Deskripsi singkat kegunaan tabel di rumus",
     "key_column_key_placeholder": "Key kolom kunci (mis. gross_income)",
     "key_column_label_placeholder": "Label kolom kunci",
     "search_tables": "Cari tabel lookup...",

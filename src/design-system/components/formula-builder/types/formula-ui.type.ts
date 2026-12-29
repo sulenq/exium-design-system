@@ -68,8 +68,9 @@ export type FormulaPreviewProps = {
 };
 
 export type FormulaLookupTableEditorProps = {
-  tables: FormulaLookupTable[];
-  onChange?: (nextTables: FormulaLookupTable[]) => void;
+  table: FormulaLookupTable;
+  onChange?: (nextTable: FormulaLookupTable) => void;
+  onDelete?: () => void;
   readOnly?: boolean;
 };
 
