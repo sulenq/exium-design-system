@@ -286,13 +286,13 @@ export const FocusAlertView = (props: FocusAlertViewProps) => {
   const resolvedColorPalette = colorPalette ?? resolved.colorPalette;
 
   return (
-    <VStack align={"center"} gap={4} textAlign={"center"} my={3} {...restProps}>
+    <VStack align={"center"} gap={4} textAlign={"center"} {...restProps}>
       <Box
         pos={"relative"}
         display={"inline-flex"}
         alignItems={"center"}
         justifyContent={"center"}
-        mb={4}
+        mb={2}
       >
         {/* Outer expanding elegant pulse ripple */}
         <AbsoluteCenter>

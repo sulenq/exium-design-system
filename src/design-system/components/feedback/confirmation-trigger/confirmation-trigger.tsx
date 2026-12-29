@@ -104,17 +104,20 @@ export const ConfirmationTrigger = (props: ConfirmationTriggerProps) => {
 
           <Modal.CloseButton zIndex={2} />
 
-          <Modal.Body pt={8} pb={6}>
-            <VStack align={"center"} gap={4}>
+          <Modal.Body pt={6} pb={4} pos={"relative"} zIndex={1}>
+            <VStack align={"center"} gap={4} textAlign={"center"}>
               <Circle
                 pos={"relative"}
                 size={"76px"}
-                bg={`${resolvedColorPalette}.muted/40`}
+                bg={`${resolvedColorPalette}.muted`}
                 color={`${resolvedColorPalette}.fg`}
-                mb={4}
+                mb={2}
               >
                 <AbsoluteCenter>
-                  <Circle size={"52px"} bg={`${resolvedColorPalette}.muted`} />
+                  <Circle
+                    size={"52px"}
+                    bg={`${resolvedColorPalette}.emphasized`}
+                  />
                 </AbsoluteCenter>
 
                 {icon ? (
@@ -132,16 +135,11 @@ export const ConfirmationTrigger = (props: ConfirmationTriggerProps) => {
                 )}
               </Circle>
 
-              <Heading size={"md"} fontWeight={"semibold"} textAlign={"center"}>
+              <Heading size={"md"} fontWeight={"semibold"}>
                 {resolvedTitle}
               </Heading>
 
-              <P
-                fontSize={"sm"}
-                color={"fg.muted"}
-                textAlign={"center"}
-                maxW={"260px"}
-              >
+              <P fontSize={"sm"} color={"fg.muted"} maxW={"260px"}>
                 {resolvedDesc}
               </P>
             </VStack>
