@@ -4,6 +4,7 @@ import type {
   FormulaDiagnostic,
   FormulaEvalResult,
   FormulaFunctionHint,
+  FormulaLookupMatchMode,
   FormulaLookupRenameSpec,
   FormulaLookupTable,
   FormulaToken,
@@ -101,6 +102,65 @@ export type FormulaPreset = {
   label: string;
   expression: string;
   description?: string;
+};
+
+export type FormulaLookupTableReadOnlyProps = {
+  table: FormulaLookupTable;
+};
+
+export type FormulaLookupTableMetadataProps = {
+  tableId: string;
+  draftId: string;
+  draftLabel: string;
+  draftEffectiveFrom: string | undefined;
+  draftDescription: string;
+  draftMatchMode: FormulaLookupMatchMode;
+  tableIdError: string | null;
+  onIdChange: (nextId: string) => void;
+  onLabelChange: (nextLabel: string) => void;
+  onEffectiveFromChange: (nextDate: string | undefined) => void;
+  onDescriptionChange: (nextDescription: string) => void;
+  onMatchModeChange: (nextMode: FormulaLookupMatchMode) => void;
+};
+
+export type UseFormulaLookupDraftOptions = {
+  table: FormulaLookupTable;
+  onChange?: (
+    nextTable: FormulaLookupTable,
+    renameSpec: FormulaLookupRenameSpec,
+  ) => void;
+  numberFormat: string;
+};
+
+export type FormulaBuilderView = "editor" | "tables";
+
+export type FormulaTopBarProps = {
+  view: FormulaBuilderView;
+  readOnly: boolean;
+  expression: string;
+  canUndo: boolean;
+  canRedo: boolean;
+  canFormat: boolean;
+  hasPresets: boolean;
+  hasTables: boolean;
+  lookupTablesCount: number;
+  presets: FormulaPreset[];
+  showHints: boolean;
+  isFullscreen: boolean;
+  onUndo: () => void;
+  onRedo: () => void;
+  onFormat: () => void;
+  onClear: () => void;
+  onSelectPreset: (expression: string) => void;
+  onToggleHints: () => void;
+  onToggleFullscreen: () => void;
+  onViewChange: (nextView: FormulaBuilderView) => void;
+};
+
+export type FormulaLookupTablesTabProps = {
+  lookupTables: FormulaLookupTable[];
+  lookupTablesAction?: React.ReactNode;
+  isFullscreen: boolean;
 };
 
 export type FormulaBuilderProps = Omit<StackProps, "onChange"> & {
