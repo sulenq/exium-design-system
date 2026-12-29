@@ -81,7 +81,7 @@ export const FormulaLookupTableReadOnly = (
 
             <ClipboardButton
               value={table.keyColumn.key}
-              size={"sm"}
+              size={"2xs"}
               aria-label={table.keyColumn.key}
               flexShrink={0}
             />
@@ -117,7 +117,7 @@ export const FormulaLookupTableReadOnly = (
 
             <ClipboardButton
               value={col.key}
-              size={"sm"}
+              size={"2xs"}
               aria-label={col.key}
               flexShrink={0}
             />
@@ -251,7 +251,7 @@ export const FormulaLookupTableReadOnly = (
 
             <ClipboardButton
               value={table.id}
-              size={"sm"}
+              size={"2xs"}
               aria-label={table.id}
               flexShrink={0}
             />
