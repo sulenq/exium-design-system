@@ -55,7 +55,7 @@ export function extractFormulaTables(ast: FormulaAstNode | null): string[] {
         return;
       case "call": {
         const tableArgIdx =
-          node.name === "VLOOKUP"
+          node.name === "LOOKUP"
             ? 1
             : node.name === "BRACKET_PROGRESSIVE"
               ? 0
@@ -149,7 +149,7 @@ export function validateFormulaAst(
           }
 
           const tableArgIdx =
-            def.name === "VLOOKUP"
+            def.name === "LOOKUP"
               ? 1
               : def.name === "BRACKET_PROGRESSIVE"
                 ? 0

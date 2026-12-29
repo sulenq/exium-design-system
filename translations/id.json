@@ -759,7 +759,7 @@
     "preset_prorate_desc": "Gaji pokok proporsional sesuai rasio hari hadir ÷ hari kerja.",
     "preset_weighted_bonus": "Bonus dengan pengali",
     "preset_weighted_bonus_desc": "Aritmatika dasar: gaji bruto × pengali bonus.",
-    "preset_ptkp_lookup": "PKP setelah PTKP (VLOOKUP exact)",
+    "preset_ptkp_lookup": "PKP setelah PTKP (LOOKUP exact)",
     "preset_ptkp_lookup_desc": "Kurangi penghasilan tahunan dengan nilai PTKP hasil exact match."
   },
   "formula_builder": {
@@ -841,7 +841,7 @@
     "fn_ROUND": "Membulatkan angka ke jumlah desimal terdekat.",
     "fn_ROUNDUP": "Membulatkan angka ke atas menjauhi nol.",
     "fn_ROUNDDOWN": "Membulatkan angka ke bawah mendekati nol.",
-    "fn_VLOOKUP": "Mencari nilai pada tabel (seperti Excel). rangeLookup = true (default) mencari key terbesar <= nilai; false untuk kecocokan persis.",
+    "fn_LOOKUP": "Mencari nilai pada tabel berdasarkan key kolom. Default mengikuti mode tabel (range/exact); isi rangeLookup (true/false) untuk override.",
     "fn_BRACKET_PROGRESSIVE": "Menghitung total berjenjang kumulatif lintas baris batas (key tiap baris adalah batas bawah).",
     "err_UNKNOWN_VARIABLE": "Variabel tidak dikenal.",
     "err_UNKNOWN_FUNCTION": "Fungsi tidak dikenal.",

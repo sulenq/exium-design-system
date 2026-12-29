@@ -108,7 +108,7 @@ export function useFormulaEditor(options: UseFormulaEditorOptions = {}) {
   );
 
   const suggestions = useMemo<FormulaSuggestion[]>(() => {
-    // Immediate lookup table suggestions right after typing `VLOOKUP(x, "` or `BRACKET_PROGRESSIVE("`
+    // Immediate lookup table suggestions right after typing `LOOKUP(x, "` or `BRACKET_PROGRESSIVE("`
     const tableCtx = getLookupTableQueryContext(value, cursorPos);
     if (tableCtx) {
       const q = tableCtx.query.trim().toLowerCase();

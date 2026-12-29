@@ -14,7 +14,7 @@ const FUNCTION_DESC_KEYS: Record<string, keyof typeof t> = {
   ROUND: "formula_builder.fn_ROUND",
   ROUNDUP: "formula_builder.fn_ROUNDUP",
   ROUNDDOWN: "formula_builder.fn_ROUNDDOWN",
-  VLOOKUP: "formula_builder.fn_VLOOKUP",
+  LOOKUP: "formula_builder.fn_LOOKUP",
   BRACKET_PROGRESSIVE: "formula_builder.fn_BRACKET_PROGRESSIVE",
 };
 

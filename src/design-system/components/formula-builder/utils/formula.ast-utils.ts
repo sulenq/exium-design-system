@@ -133,10 +133,10 @@ export function createFunctionNode(
         start: 0,
         end: 0,
       };
-    case "VLOOKUP":
+    case "LOOKUP":
       return {
         type: "call",
-        name: "VLOOKUP",
+        name: "LOOKUP",
         args: [firstArg, createStringNode(firstTableId ?? "")],
         start: 0,
         end: 0,
@@ -232,7 +232,7 @@ export function getFunctionArgLabels(fnName: string): string[] {
       return ["value", "decimals"];
     case "CLAMP":
       return ["value", "min", "max"];
-    case "VLOOKUP":
+    case "LOOKUP":
       return ["lookupValue", "table", "column", "rangeLookup"];
     case "BRACKET_PROGRESSIVE":
       return ["table", "value", "column"];
@@ -242,7 +242,7 @@ export function getFunctionArgLabels(fnName: string): string[] {
 }
 
 /**
- * Rewrites literal table ID and column key references inside VLOOKUP and
+ * Rewrites literal table ID and column key references inside LOOKUP and
  * BRACKET_PROGRESSIVE calls using the AST (never mutates unrelated strings).
  */
 export function renameFormulaLookupRefs(
@@ -276,15 +276,15 @@ export function renameFormulaLookupRefs(
         return { ...node, left: visit(node.left), right: visit(node.right) };
       case "call": {
         const upper = node.name.toUpperCase();
-        const isVlookup = upper === "VLOOKUP";
+        const isLookup = upper === "LOOKUP";
         const isBracket = upper === "BRACKET_PROGRESSIVE";
 
-        if (!isVlookup && !isBracket) {
+        if (!isLookup && !isBracket) {
           return { ...node, args: node.args.map(visit) };
         }
 
-        const tableIdx = isVlookup ? 1 : 0;
-        const colIdx = isVlookup ? 2 : 2;
+        const tableIdx = isLookup ? 1 : 0;
+        const colIdx = isLookup ? 2 : 2;
         const tableArg = node.args[tableIdx];
         const matchesTable =
           tableArg?.type === "literal" &&

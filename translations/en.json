@@ -759,7 +759,7 @@
     "preset_prorate_desc": "Base salary adjusted by worked days ÷ total working days.",
     "preset_weighted_bonus": "Bonus with multiplier",
     "preset_weighted_bonus_desc": "Simple arithmetic: gross salary × bonus multiplier.",
-    "preset_ptkp_lookup": "Taxable income after PTKP (exact VLOOKUP)",
+    "preset_ptkp_lookup": "Taxable income after PTKP (exact LOOKUP)",
     "preset_ptkp_lookup_desc": "Subtract annual PTKP amount fetched by exact status code match."
   },
   "formula_builder": {
@@ -841,7 +841,7 @@
     "fn_ROUND": "Rounds value to the nearest number of decimal places.",
     "fn_ROUNDUP": "Rounds value up away from zero to the given decimals.",
     "fn_ROUNDDOWN": "Rounds value down toward zero to the given decimals.",
-    "fn_VLOOKUP": "Looks up a value in a table (Excel-style). rangeLookup = true (default) finds the largest key <= value; false requires an exact key match.",
+    "fn_LOOKUP": "Looks up a value in a lookup table by column key. Follows the table's match mode by default; pass rangeLookup (true = range, false = exact) to override.",
     "fn_BRACKET_PROGRESSIVE": "Calculates a cumulative tiered total across sorted threshold rows (each row's key is its lower bound).",
     "err_UNKNOWN_VARIABLE": "Unknown variable.",
     "err_UNKNOWN_FUNCTION": "Unknown function.",

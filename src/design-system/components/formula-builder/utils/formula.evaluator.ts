@@ -92,7 +92,7 @@ function toNumericKey(key: FormulaLookupRow["key"]): number | null {
   return null;
 }
 
-function evaluateVlookupExact(
+function evaluateLookupExact(
   table: FormulaLookupTable,
   lookupValue: FormulaValue,
   columnKey?: string,
@@ -114,7 +114,7 @@ function evaluateVlookupExact(
   return null;
 }
 
-function evaluateVlookupRange(
+function evaluateLookupRange(
   table: FormulaLookupTable,
   inputValue: number,
   columnKey?: string,
@@ -335,7 +335,7 @@ function evalNode(
         return result;
       }
 
-      if (name === "VLOOKUP") {
+      if (name === "LOOKUP") {
         if (node.args.length < 2 || node.args.length > 4) return null;
         const lookupVal = evalNode(node.args[0], state);
         const tableIdVal = evalNode(node.args[1], state);
@@ -367,9 +367,11 @@ function evalNode(
           return null;
         }
 
-        // Excel default: rangeLookup = true (approximate/range match)
+        // Follow the table's matchMode when arg 4 is omitted; fallback to range (false = exact)
         const useExactMatch =
-          rangeLookupVal !== undefined ? !toBoolean(rangeLookupVal) : false;
+          rangeLookupVal !== undefined
+            ? !toBoolean(rangeLookupVal)
+            : table.matchMode === "exact";
 
         const exprLabel = columnKey
           ? `${name}(${String(lookupVal)}, "${table.id}", "${columnKey}")`
@@ -382,11 +384,11 @@ function evalNode(
         } | null;
 
         if (useExactMatch) {
-          match = evaluateVlookupExact(table, lookupVal, columnKey);
+          match = evaluateLookupExact(table, lookupVal, columnKey);
         } else {
           const num = toNumber(lookupVal, node.args[0], state.diagnostics);
           if (num === null) return null;
-          match = evaluateVlookupRange(table, num, columnKey);
+          match = evaluateLookupRange(table, num, columnKey);
         }
 
         if (!match) {

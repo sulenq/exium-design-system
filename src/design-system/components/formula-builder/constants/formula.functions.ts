@@ -95,12 +95,12 @@ export const FORMULA_FUNCTIONS: FormulaFunctionDef[] = [
     maxArgs: 2,
   },
   {
-    name: "VLOOKUP",
+    name: "LOOKUP",
     category: "lookup",
-    signature: 'VLOOKUP(lookupValue, "tableId", [columnKey], [rangeLookup])',
+    signature: 'LOOKUP(lookupValue, "tableId", [columnKey], [rangeLookup])',
     description:
-      "Looks up a value in a table (Excel-style). rangeLookup = true (default) finds the largest key <= value; false requires an exact key match.",
-    example: 'VLOOKUP(gross, "tier_rate", "tier_a")',
+      "Looks up a value in a lookup table by column key. Follows the table's match mode by default; pass rangeLookup (true = range, false = exact) to override.",
+    example: 'LOOKUP(gross, "tier_rate", "tier_a")',
     minArgs: 2,
     maxArgs: 4,
   },

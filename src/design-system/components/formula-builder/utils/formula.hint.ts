@@ -79,7 +79,7 @@ export function getActiveFunctionHint(
 
 /**
  * Detects if the cursor is inside the quoted tableId argument of a lookup
- * function (VLOOKUP arg 1 or BRACKET_PROGRESSIVE arg 0) and returns the typed
+ * function (LOOKUP arg 1 or BRACKET_PROGRESSIVE arg 0) and returns the typed
  * query plus replacement range so autocomplete can trigger immediately after `"`.
  */
 export function getLookupTableQueryContext(
@@ -97,7 +97,7 @@ export function getLookupTableQueryContext(
   if (!hint) return null;
 
   const expectedArgIndex =
-    hint.name === "VLOOKUP" ? 1 : hint.name === "BRACKET_PROGRESSIVE" ? 0 : -1;
+    hint.name === "LOOKUP" ? 1 : hint.name === "BRACKET_PROGRESSIVE" ? 0 : -1;
   if (expectedArgIndex === -1 || hint.activeArgIndex !== expectedArgIndex) {
     return null;
   }

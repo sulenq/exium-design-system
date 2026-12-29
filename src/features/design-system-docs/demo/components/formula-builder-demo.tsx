@@ -13,7 +13,7 @@ import { useLocale } from "@/shared/libs/i18n/locale-provider";
 import { useMemo, useState } from "react";
 
 const INITIAL_EXPRESSION =
-  'ROUND((base_salary + fixed_allowance) * VLOOKUP(base_salary + fixed_allowance, "pph21_ter", "ter_a"), 0)';
+  'ROUND((base_salary + fixed_allowance) * LOOKUP(base_salary + fixed_allowance, "pph21_ter", "ter_a"), 0)';
 
 const TER_ROWS = [
   { key: 0, values: { ter_a: 0, ter_b: 0 } },
@@ -224,7 +224,7 @@ export const FormulaBuilderDemo = (props: { readOnly?: boolean }) => {
         label: t["formula_demo.preset_ptkp_lookup"](),
         description: t["formula_demo.preset_ptkp_lookup_desc"](),
         expression:
-          'MAX(annual_taxable_income - VLOOKUP(ptkp_status, "ptkp_table", "ptkp_amount", false), 0)',
+          'MAX(annual_taxable_income - LOOKUP(ptkp_status, "ptkp_table", "ptkp_amount", false), 0)',
       },
     ];
   }, [locale]);
