@@ -23,8 +23,18 @@ import { useMergedRefs } from "@/design-system/hooks/use-merge-refs";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
 import { tintLight } from "@/shared/utils/style/color";
-import { ArrowRightIcon } from "@phosphor-icons/react";
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import {
+  ArrowRightIcon,
+  // WarningIcon,
+} from "@phosphor-icons/react";
+import {
+  // isValidElement,
+  useEffect,
+  useRef,
+  useState,
+  // type ComponentType,
+  type PointerEvent,
+} from "react";
 
 export const ConfirmationTrigger = (props: ConfirmationTriggerProps) => {
   // Props
@@ -107,7 +117,7 @@ export const ConfirmationTrigger = (props: ConfirmationTriggerProps) => {
                     <AppIcon icon={icon as ComponentType} size={"xl"} />
                   )
                 ) : (
-                  <AppIcon icon={AlertTriangleIcon} size={"xl"} />
+                  <AppIcon icon={WarningIcon} size={"xl"} />
                 )}
               </Box> */}
 
