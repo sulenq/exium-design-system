@@ -86,10 +86,13 @@ export const ConfirmationTrigger = (props: ConfirmationTriggerProps) => {
             pos={"absolute"}
             top={0}
             insetX={0}
-            h={"200px"}
+            h={"120px"}
             pointerEvents={"none"}
             zIndex={0}
-            backgroundImage={`radial-gradient(ellipse 85% 80% at 50% 0%, color-mix(in srgb, var(--chakra-colors-${resolvedColorPalette}-solid) 8%, transparent) 0%, transparent 100%)`}
+            backgroundImage={`radial-gradient(ellipse 75% 75% at 50% 0%, color-mix(in srgb, var(--chakra-colors-${resolvedColorPalette}-solid) 8%, transparent) 0%, transparent 100%)`}
+            _dark={{
+              backgroundImage: `radial-gradient(ellipse 75% 75% at 50% 0%, color-mix(in srgb, var(--chakra-colors-${resolvedColorPalette}-solid) 4%, transparent) 0%, transparent 100%)`,
+            }}
           />
 
           <Modal.CloseButton zIndex={2} />
