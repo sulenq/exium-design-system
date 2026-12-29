@@ -719,6 +719,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
               variant={"plain"}
               p={0}
               minW={0}
+              overflow={"visible"}
               pos={"absolute"}
               left={4}
               bottom={"calc(env(safe-area-inset-bottom) + 24px)"}
