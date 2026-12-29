@@ -39,8 +39,7 @@ export type FormulaLookupValueColumn = {
 
 export type FormulaLookupRow = {
   key: string | number | boolean;
-  value?: number;
-  values?: Record<string, number>;
+  values: Record<string, number>;
   label?: string;
 };
 
@@ -49,9 +48,7 @@ export type FormulaLookupTable = {
   label: string;
   keyLabel?: string;
   description?: string;
-  valueLabel?: string;
-  valueSuffix?: string;
-  valueColumns?: FormulaLookupValueColumn[];
+  valueColumns: FormulaLookupValueColumn[];
   effectiveFrom?: string;
   rows: FormulaLookupRow[];
 };

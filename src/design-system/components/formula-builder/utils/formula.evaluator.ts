@@ -72,20 +72,14 @@ function resolveRowNumericValue(
   row: FormulaLookupRow,
   columnKey?: string,
 ): number | null {
-  if (row.values) {
-    const resolvedKey =
-      columnKey ?? table.valueColumns?.[0]?.key ?? Object.keys(row.values)[0];
-    if (resolvedKey && resolvedKey in row.values) {
-      const candidate = row.values[resolvedKey];
-      return typeof candidate === "number" && Number.isFinite(candidate)
-        ? candidate
-        : null;
-    }
-    if (columnKey) return null;
+  const resolvedKey =
+    columnKey ?? table.valueColumns[0]?.key ?? Object.keys(row.values)[0];
+  if (!resolvedKey || !(resolvedKey in row.values)) {
+    return null;
   }
-
-  return typeof row.value === "number" && Number.isFinite(row.value)
-    ? row.value
+  const candidate = row.values[resolvedKey];
+  return typeof candidate === "number" && Number.isFinite(candidate)
+    ? candidate
     : null;
 }
 

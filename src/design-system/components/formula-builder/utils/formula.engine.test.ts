@@ -42,21 +42,23 @@ const SAMPLE_TABLES: FormulaLookupTable[] = [
   {
     id: "tier_rate",
     label: "Tier Rate Table",
+    valueColumns: [{ key: "rate", label: "Rate" }],
     rows: [
-      { key: 0, value: 0 },
-      { key: 5400001, value: 0.02 },
-      { key: 10000001, value: 0.05 },
-      { key: 15000001, value: 0.1 },
+      { key: 0, values: { rate: 0 } },
+      { key: 5400001, values: { rate: 0.02 } },
+      { key: 10000001, values: { rate: 0.05 } },
+      { key: 15000001, values: { rate: 0.1 } },
     ],
   },
   {
     id: "progressive_tiers",
     label: "Progressive Tiers",
+    valueColumns: [{ key: "rate", label: "Rate" }],
     rows: [
-      { key: 0, value: 0.05 },
-      { key: 60000000, value: 0.15 },
-      { key: 250000000, value: 0.25 },
-      { key: 500000000, value: 0.3 },
+      { key: 0, values: { rate: 0.05 } },
+      { key: 60000000, values: { rate: 0.15 } },
+      { key: 250000000, values: { rate: 0.25 } },
+      { key: 500000000, values: { rate: 0.3 } },
     ],
   },
 ];
@@ -180,16 +182,17 @@ describe("formula.evaluator", () => {
       {
         id: "ptkp_table",
         label: "PTKP",
+        valueColumns: [{ key: "amount", label: "Amount" }],
         rows: [
-          { key: "TK/0", value: 54000000 },
-          { key: "K/1", value: 63000000 },
+          { key: "TK/0", values: { amount: 54000000 } },
+          { key: "K/1", values: { amount: 63000000 } },
         ],
       },
     ];
 
     // Excel exact match requires rangeLookup = false
     const matched = evaluateFormula(
-      'VLOOKUP(tier, "ptkp_table", "__default__", false)',
+      'VLOOKUP(tier, "ptkp_table", "amount", false)',
       {
         values: { tier: "K/1" },
         variables: SAMPLE_VARIABLES,
@@ -201,7 +204,7 @@ describe("formula.evaluator", () => {
 
     // Explicit rangeLookup = true performs approximate match (largest key <= value)
     const explicitRange = evaluateFormula(
-      'VLOOKUP(base + allowance, "tier_rate", "__default__", true)',
+      'VLOOKUP(base + allowance, "tier_rate", "rate", true)',
       {
         values: { base: 10000000, allowance: 2000000 },
         variables: SAMPLE_VARIABLES,
@@ -212,7 +215,7 @@ describe("formula.evaluator", () => {
     expect(explicitRange.value).toBe(0.05);
 
     const noMatch = evaluateFormula(
-      'VLOOKUP("MISSING", "ptkp_table", "__default__", false)',
+      'VLOOKUP("MISSING", "ptkp_table", "amount", false)',
       {
         values: {},
         variables: SAMPLE_VARIABLES,
@@ -392,9 +395,9 @@ describe("formula.runner", () => {
     expect(snapshot.lookupTables[0].id).toBe("tier_rate");
 
     // Mutating original table must not affect the snapshot
-    const originalVal = SAMPLE_TABLES[0].rows[0].value;
-    snapshot.lookupTables[0].rows[0].value = 0.99;
-    expect(SAMPLE_TABLES[0].rows[0].value).toBe(originalVal);
+    const originalVal = SAMPLE_TABLES[0].rows[0].values.rate;
+    snapshot.lookupTables[0].rows[0].values.rate = 0.99;
+    expect(SAMPLE_TABLES[0].rows[0].values.rate).toBe(originalVal);
   });
 
   it("evaluates interdependent formula batches in topological order", () => {

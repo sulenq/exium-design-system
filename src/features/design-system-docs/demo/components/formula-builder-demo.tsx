@@ -23,11 +23,11 @@ const TER_ROWS = [
 ];
 
 const PROGRESSIVE_ROWS = [
-  { key: 0, value: 0.05 },
-  { key: 60000000, value: 0.15 },
-  { key: 250000000, value: 0.25 },
-  { key: 500000000, value: 0.3 },
-  { key: 5000000000, value: 0.35 },
+  { key: 0, values: { tax_rate: 0.05 } },
+  { key: 60000000, values: { tax_rate: 0.15 } },
+  { key: 250000000, values: { tax_rate: 0.25 } },
+  { key: 500000000, values: { tax_rate: 0.3 } },
+  { key: 5000000000, values: { tax_rate: 0.35 } },
 ];
 
 const PTKP_ROWS = [
@@ -138,7 +138,12 @@ export const FormulaBuilderDemo = (props: { readOnly?: boolean }) => {
         label: t["formula_demo.table_tax_prog_label"](),
         keyLabel: t["formula_demo.table_tax_prog_key_label"](),
         description: t["formula_demo.table_tax_prog_desc"](),
-        valueLabel: t["formula_demo.table_tax_prog_value_label"](),
+        valueColumns: [
+          {
+            key: "tax_rate",
+            label: t["formula_demo.table_tax_prog_value_label"](),
+          },
+        ],
         effectiveFrom: "2022-01-01",
         rows: PROGRESSIVE_ROWS,
       },

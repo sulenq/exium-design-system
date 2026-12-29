@@ -25,7 +25,6 @@ import { t } from "@/shared/libs/i18n";
 import type {
   FormulaLookupRow,
   FormulaLookupTable,
-  FormulaLookupValueColumn,
 } from "@/design-system/components/formula-builder/types/formula.type";
 import type { FormulaLookupTableEditorProps } from "@/design-system/components/formula-builder/types/formula-ui.type";
 import { isEmptyArray } from "@/shared/utils/data/array";
@@ -109,34 +108,25 @@ export const FormulaLookupTableEditor = (
     nextNumber: number,
   ) => {
     const safeNumber = Number.isFinite(nextNumber) ? nextNumber : 0;
-    const nextRows = table.rows.map((row, idx) => {
-      if (idx !== rowIndex) return row;
-      if (colKey === "__default__") {
-        return { ...row, value: safeNumber };
-      }
-      return {
-        ...row,
-        values: {
-          ...(row.values ?? {}),
-          [colKey]: safeNumber,
-        },
-      };
-    });
+    const nextRows = table.rows.map((row, idx) =>
+      idx === rowIndex
+        ? {
+            ...row,
+            values: {
+              ...row.values,
+              [colKey]: safeNumber,
+            },
+          }
+        : row,
+    );
     updateTable(table.id, { rows: nextRows });
   };
 
   const handleAddRow = (table: FormulaLookupTable) => {
-    const hasMultiCols =
-      Boolean(table.valueColumns) && !isEmptyArray(table.valueColumns ?? []);
-
-    const newRow: FormulaLookupRow = hasMultiCols
-      ? {
-          key: "",
-          values: Object.fromEntries(
-            (table.valueColumns ?? []).map((col) => [col.key, 0]),
-          ),
-        }
-      : { key: "", value: 0 };
+    const newRow: FormulaLookupRow = {
+      key: "",
+      values: Object.fromEntries(table.valueColumns.map((col) => [col.key, 0])),
+    };
 
     updateTable(table.id, { rows: [...table.rows, newRow] });
   };
@@ -155,26 +145,17 @@ export const FormulaLookupTableEditor = (
       .replace(/[^a-z0-9_]+/g, "_");
     if (!cleanKey) return;
 
-    const existingCols =
-      table.valueColumns && !isEmptyArray(table.valueColumns)
-        ? table.valueColumns
-        : [
-            {
-              key: "value",
-              label:
-                table.valueLabel ?? t["formula_builder.value_rate_label"](),
-              suffix: table.valueSuffix,
-            },
-          ];
-
-    if (existingCols.some((col) => col.key === cleanKey)) return;
+    if (table.valueColumns.some((col) => col.key === cleanKey)) return;
 
     const colLabel = newColLabelByTable[table.id]?.trim() || cleanKey;
-    const nextCols = [...existingCols, { key: cleanKey, label: colLabel }];
+    const nextCols = [
+      ...table.valueColumns,
+      { key: cleanKey, label: colLabel },
+    ];
     const nextRows = table.rows.map((row) => ({
       ...row,
       values: {
-        ...(row.values ?? { value: row.value ?? 0 }),
+        ...row.values,
         [cleanKey]: 0,
       },
     }));
@@ -185,12 +166,11 @@ export const FormulaLookupTableEditor = (
   };
 
   const handleRemoveColumn = (table: FormulaLookupTable, colKey: string) => {
-    const cols = table.valueColumns ?? [];
-    if (cols.length <= 1) return;
+    if (table.valueColumns.length <= 1) return;
 
-    const nextCols = cols.filter((col) => col.key !== colKey);
+    const nextCols = table.valueColumns.filter((col) => col.key !== colKey);
     const nextRows = table.rows.map((row) => {
-      const nextValues = { ...(row.values ?? {}) };
+      const nextValues = { ...row.values };
       delete nextValues[colKey];
       return { ...row, values: nextValues };
     });
@@ -245,7 +225,7 @@ export const FormulaLookupTableEditor = (
       )}
 
       {tables.map((table) => {
-        const columns = getEffectiveColumns(table);
+        const columns = table.valueColumns;
         const totalCols = 1 + columns.length;
         const gridTemplate = `repeat(${totalCols}, minmax(140px, 1fr)) 40px`;
 
@@ -319,28 +299,35 @@ export const FormulaLookupTableEditor = (
                       justify={"space-between"}
                       gap={1}
                     >
-                      <P
-                        fontSize={"sm"}
-                        fontWeight={"medium"}
-                        color={"fg.muted"}
-                        lineClamp={1}
-                      >
-                        {col.label}
-                      </P>
+                      <VStack align={"start"} minW={0}>
+                        <P
+                          fontSize={"sm"}
+                          fontFamily={"mono"}
+                          fontWeight={"medium"}
+                          color={"fg.muted"}
+                          lineClamp={1}
+                        >
+                          {col.key}
+                        </P>
 
-                      {onChange &&
-                        col.key !== "__default__" &&
-                        columns.length > 1 && (
-                          <IconButton
-                            size={"2xs"}
-                            variant={"ghost"}
-                            colorPalette={"red"}
-                            aria-label={t["formula_builder.remove_column"]()}
-                            onClick={() => handleRemoveColumn(table, col.key)}
-                          >
-                            <AppIcon icon={TrashIcon} />
-                          </IconButton>
+                        {col.label && col.label !== col.key && (
+                          <P fontSize={"xs"} color={"fg.subtle"} lineClamp={1}>
+                            {col.label}
+                          </P>
                         )}
+                      </VStack>
+
+                      {onChange && columns.length > 1 && (
+                        <IconButton
+                          size={"2xs"}
+                          variant={"ghost"}
+                          colorPalette={"red"}
+                          aria-label={t["formula_builder.remove_column"]()}
+                          onClick={() => handleRemoveColumn(table, col.key)}
+                        >
+                          <AppIcon icon={TrashIcon} />
+                        </IconButton>
+                      )}
                     </HStack>
                   ))}
 
@@ -368,10 +355,7 @@ export const FormulaLookupTableEditor = (
                       />
 
                       {columns.map((col) => {
-                        const cellVal =
-                          col.key === "__default__"
-                            ? (row.value ?? 0)
-                            : (row.values?.[col.key] ?? 0);
+                        const cellVal = row.values[col.key] ?? 0;
                         return (
                           <NumberInput
                             key={col.key}
@@ -483,14 +467,31 @@ const ReadOnlyLookupTable = (props: { table: FormulaLookupTable }) => {
     const isNumericKeys =
       !isEmptyArray(table.rows) &&
       table.rows.every((row) => typeof row.key === "number");
-    const columns = getEffectiveColumns(table);
+    const columns = table.valueColumns;
     const headers: FormattedTableHeader[] = [
       {
         th: table.keyLabel ?? t["formula_builder.key_label"](),
         align: isNumericKeys ? "end" : "start",
       },
       ...columns.map((col) => ({
-        th: col.label,
+        th: (
+          <VStack align={"end"} minW={0}>
+            <P fontFamily={"mono"} fontWeight={"medium"} lineClamp={1}>
+              {col.key}
+            </P>
+
+            {col.label && col.label !== col.key && (
+              <P
+                fontSize={"xs"}
+                fontWeight={"normal"}
+                color={"fg.subtle"}
+                lineClamp={1}
+              >
+                {col.label}
+              </P>
+            )}
+          </VStack>
+        ),
         align: "end" as const,
       })),
     ];
@@ -520,10 +521,7 @@ const ReadOnlyLookupTable = (props: { table: FormulaLookupTable }) => {
               ),
           },
           ...columns.map((col) => {
-            const cellVal =
-              col.key === "__default__"
-                ? (row.value ?? 0)
-                : (row.values?.[col.key] ?? 0);
+            const cellVal = row.values[col.key] ?? 0;
             return {
               key: col.key,
               value: cellVal,
@@ -561,22 +559,3 @@ const ReadOnlyLookupTable = (props: { table: FormulaLookupTable }) => {
     </DataViewTable.Root>
   );
 };
-
-function getEffectiveColumns(
-  table: FormulaLookupTable,
-): FormulaLookupValueColumn[] {
-  if (table.valueColumns && !isEmptyArray(table.valueColumns)) {
-    return table.valueColumns;
-  }
-  return [
-    {
-      key: "__default__",
-      label:
-        table.valueLabel ??
-        (table.valueSuffix
-          ? `Value (${table.valueSuffix})`
-          : t["formula_builder.value_rate_label"]()),
-      suffix: table.valueSuffix,
-    },
-  ];
-}

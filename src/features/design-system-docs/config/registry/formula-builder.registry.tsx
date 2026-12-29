@@ -31,13 +31,13 @@ export const FORMULA_BUILDER_DOCS: Record<string, ComponentDocSpec> = {
         name: "lookupTables",
         type: "FormulaLookupTable[]",
         description:
-          "Daftar tabel referensi (read-only) untuk autocomplete dan simulasi live preview.",
+          "Daftar tabel lookup (read-only) untuk autocomplete dan simulasi live preview.",
       },
       {
         name: "lookupTablesAction",
         type: "ReactNode",
         description:
-          "Slot aksi opsional di tab Tabel Referensi (mis. link shortcut ke halaman Master Tabel Referensi).",
+          "Slot aksi opsional di tab Tabel Lookup (mis. link shortcut ke halaman Master Tabel Lookup).",
       },
       {
         name: "presets",
