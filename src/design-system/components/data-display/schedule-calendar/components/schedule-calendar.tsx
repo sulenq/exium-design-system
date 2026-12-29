@@ -289,6 +289,9 @@ export const ScheduleCalendar = (props: ScheduleCalendarProps) => {
             const overflowCount = dayEvents.length - visibleEvents.length;
             const canClickEvent = Boolean(onEventClick || contextPanel);
             const canClickMore = Boolean(onMoreClick || contextPanel);
+            const canClickSlot = Boolean(
+              onSlotClick || (!isEmptyArray(dayEvents) && canClickMore),
+            );
 
             return (
               <VStack
@@ -302,8 +305,22 @@ export const ScheduleCalendar = (props: ScheduleCalendarProps) => {
                 rounded={radii.component}
                 bg={isCurrentMonth ? "bg.body" : "bg.subtle"}
                 opacity={isCurrentMonth ? 1 : 0.55}
-                cursor={onSlotClick ? "pointer" : "default"}
-                onClick={() => onSlotClick?.(dayDate)}
+                cursor={canClickSlot ? "pointer" : "default"}
+                transition={"background 120ms ease"}
+                _hover={
+                  canClickSlot
+                    ? { bg: isCurrentMonth ? "bg.subtle" : "bg.muted" }
+                    : undefined
+                }
+                onClick={() => {
+                  if (onSlotClick) {
+                    onSlotClick(dayDate);
+                    return;
+                  }
+                  if (!isEmptyArray(dayEvents) && canClickMore) {
+                    handleOpenMore(dayDate, dayEvents);
+                  }
+                }}
               >
                 <P
                   fontSize={"xs"}
