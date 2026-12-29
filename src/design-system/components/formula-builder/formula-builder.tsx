@@ -12,6 +12,7 @@ import { useFormulaEditor } from "@/design-system/components/formula-builder/hoo
 import type { FormulaBuilderProps } from "@/design-system/components/formula-builder/types/formula-ui.type";
 import { formatFormulaExpression } from "@/design-system/components/formula-builder/utils/formula.runner";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
+import { SearchInput } from "@/design-system/components/input/search-input/search-input";
 import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
 import { Box } from "@/design-system/components/layout/box/box";
 import {
@@ -35,7 +36,7 @@ import {
   MagicWandIcon,
   TrashIcon,
 } from "@phosphor-icons/react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 const SHOW_HINTS_STORAGE_KEY = "formula-builder-show-hints";
 
@@ -87,10 +88,28 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
   const [view, setView] = useState<"editor" | "tables">("editor");
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showHints, setShowHints] = useState<boolean>(readShowHintsPreference);
+  const [tableQuery, setTableQuery] = useState("");
 
   // Derived Values
   const hasTables = !isEmptyArray(lookupTables) || Boolean(lookupTablesAction);
   const hasPresets = !isEmptyArray(presets);
+  const filteredLookupTables = useMemo(() => {
+    const normalized = tableQuery.trim().toLowerCase();
+    if (!normalized) return lookupTables;
+    return lookupTables.filter(
+      (table) =>
+        table.id.toLowerCase().includes(normalized) ||
+        table.label.toLowerCase().includes(normalized) ||
+        (table.description?.toLowerCase().includes(normalized) ?? false) ||
+        table.keyColumn.key.toLowerCase().includes(normalized) ||
+        table.keyColumn.label.toLowerCase().includes(normalized) ||
+        table.valueColumns.some(
+          (col) =>
+            col.key.toLowerCase().includes(normalized) ||
+            col.label.toLowerCase().includes(normalized),
+        ),
+    );
+  }, [lookupTables, tableQuery]);
 
   // Effects
   useEffect(() => {
@@ -444,22 +463,51 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
           minH={isFullscreen ? 0 : "440px"}
           overflow={"hidden"}
         >
-          {lookupTablesAction && (
-            <HStack justify={"end"} w={"full"} flexShrink={0}>
-              {lookupTablesAction}
-            </HStack>
-          )}
+          <HStack
+            justify={"space-between"}
+            align={"center"}
+            gap={2}
+            w={"full"}
+            flexShrink={0}
+            flexWrap={"wrap"}
+          >
+            <SearchInput
+              w={"full"}
+              flex={1}
+              maxW={{ base: "full", md: "360px" }}
+              placeholder={t["formula_builder.search_tables"]()}
+              value={tableQuery}
+              onChange={(e) => setTableQuery(e.target.value)}
+            />
+
+            {lookupTablesAction && (
+              <Box flexShrink={0}>{lookupTablesAction}</Box>
+            )}
+          </HStack>
 
           <VScrollContainer flex={1} minH={0} w={"full"} pt={2} pb={4}>
-            <VStack gap={8} w={"full"}>
-              {lookupTables.map((table) => (
-                <FormulaLookupTableEditor
-                  key={table.id}
-                  table={table}
-                  readOnly={true}
-                />
-              ))}
-            </VStack>
+            {isEmptyArray(filteredLookupTables) && (
+              <P
+                color={"fg.subtle"}
+                py={8}
+                textAlign={"center"}
+                fontSize={"sm"}
+              >
+                {t["formula_builder.empty_tables"]()}
+              </P>
+            )}
+
+            {!isEmptyArray(filteredLookupTables) && (
+              <VStack gap={8} w={"full"}>
+                {filteredLookupTables.map((table) => (
+                  <FormulaLookupTableEditor
+                    key={table.id}
+                    table={table}
+                    readOnly={true}
+                  />
+                ))}
+              </VStack>
+            )}
           </VScrollContainer>
         </VStack>
       )}

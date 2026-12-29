@@ -169,24 +169,26 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
                   >
                     <VStack minW={0} flex={1} align={"start"}>
                       <P
-                        fontFamily={"mono"}
                         fontWeight={"medium"}
                         lineClamp={1}
                         w={"fit"}
                         maxW={"full"}
                       >
-                        {variable.key}
+                        {variable.label || variable.key}
                       </P>
 
-                      <P
-                        fontSize={"sm"}
-                        color={"fg.subtle"}
-                        lineClamp={1}
-                        w={"fit"}
-                        maxW={"full"}
-                      >
-                        {variable.label}
-                      </P>
+                      {variable.label && variable.label !== variable.key && (
+                        <P
+                          fontSize={"xs"}
+                          fontFamily={"mono"}
+                          color={"fg.subtle"}
+                          lineClamp={1}
+                          w={"fit"}
+                          maxW={"full"}
+                        >
+                          {variable.key}
+                        </P>
+                      )}
                     </VStack>
 
                     <Badge

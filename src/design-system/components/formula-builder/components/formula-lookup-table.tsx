@@ -4,6 +4,7 @@ import {
   Button,
   IconButton,
 } from "@/design-system/components/button/button/button";
+import { ClipboardButton } from "@/design-system/components/data-display/clipboard/clipboard-button";
 import { DataViewTable } from "@/design-system/components/data-display/data-view/data-view-table";
 import type {
   FormattedListItem,
@@ -468,40 +469,8 @@ export const FormulaLookupTableEditor = (
 
   return (
     <VStack gap={4} w={"full"} minW={0}>
-      {/* Read-only Header */}
-      {!canEdit && (
-        <VStack gap={2} w={"full"}>
-          <HStack
-            justify={"space-between"}
-            align={"center"}
-            gap={3}
-            w={"full"}
-            flexWrap={"wrap"}
-          >
-            <HStack align={"center"} gap={2} flexWrap={"wrap"}>
-              <Badge variant={"subtle"} colorPalette={"green"}>
-                {table.id}
-              </Badge>
-
-              <P fontWeight={"semibold"}>{table.label}</P>
-            </HStack>
-
-            {table.effectiveFrom && (
-              <Badge variant={"subtle"} colorPalette={"neutral"}>
-                {t["formula_builder.effective_date"]({
-                  date: table.effectiveFrom,
-                })}
-              </Badge>
-            )}
-          </HStack>
-
-          {table.description && (
-            <P fontSize={"sm"} color={"fg.subtle"}>
-              {table.description}
-            </P>
-          )}
-        </VStack>
-      )}
+      {/* Read-only view (header + table combined in ReadOnlyLookupTable) */}
+      {!canEdit && <ReadOnlyLookupTable table={table} />}
 
       {/* Editable Header & Metadata (flat, floating-label Fields, no extra wrapper) */}
       {canEdit && (
@@ -591,10 +560,7 @@ export const FormulaLookupTableEditor = (
         </VStack>
       )}
 
-      <Separator />
-
-      {/* Read-only table */}
-      {!canEdit && <ReadOnlyLookupTable table={table} />}
+      {canEdit && <Separator />}
 
       {/* Editable columns & rows */}
       {canEdit && (
@@ -994,8 +960,10 @@ const ReadOnlyLookupTable = (props: { table: FormulaLookupTable }) => {
   const numberFormat = useAppConfigStore((s) => s.numberFormat);
 
   // Derived Values (1 useMemo implicit return per DataViewTable pattern)
+  const matchMode = inferMatchMode(table);
+  const isRangeMode = matchMode === "range";
+
   const dataList = useMemo(() => {
-    const isRangeMode = inferMatchMode(table) === "range";
     const isNumericKeys =
       !isEmptyArray(table.rows) &&
       table.rows.every((row) => typeof row.key === "number");
@@ -1007,56 +975,79 @@ const ReadOnlyLookupTable = (props: { table: FormulaLookupTable }) => {
     const headers: FormattedTableHeader[] = [
       {
         th: (
-          <VStack align={keyAlign} minW={0}>
-            <P
-              fontSize={"sm"}
-              fontFamily={"mono"}
-              fontWeight={"medium"}
-              color={"fg.muted"}
-              lineClamp={1}
-            >
-              {table.keyColumn.key}
-            </P>
+          <HStack
+            align={"center"}
+            gap={2}
+            justify={keyAlign === "end" ? "end" : "start"}
+            minW={0}
+          >
+            <VStack align={keyAlign} minW={0} gap={0.5}>
+              <P
+                fontSize={"sm"}
+                fontWeight={"medium"}
+                color={"fg"}
+                lineClamp={1}
+              >
+                {table.keyColumn.label || table.keyColumn.key}
+              </P>
 
-            {table.keyColumn.label &&
-              table.keyColumn.label !== table.keyColumn.key && (
-                <P
-                  fontSize={"xs"}
-                  fontWeight={"normal"}
-                  color={"fg.subtle"}
-                  lineClamp={1}
-                >
-                  {table.keyColumn.label}
-                </P>
-              )}
-          </VStack>
+              {table.keyColumn.label &&
+                table.keyColumn.label !== table.keyColumn.key && (
+                  <P
+                    fontSize={"xs"}
+                    fontFamily={"mono"}
+                    fontWeight={"normal"}
+                    color={"fg.subtle"}
+                    lineClamp={1}
+                  >
+                    {table.keyColumn.key}
+                  </P>
+                )}
+            </VStack>
+
+            <ClipboardButton
+              value={table.keyColumn.key}
+              size={"sm"}
+              aria-label={table.keyColumn.key}
+              flexShrink={0}
+            />
+          </HStack>
         ),
         align: keyAlign,
       },
       ...columns.map((col) => ({
         th: (
-          <VStack align={"end"} minW={0}>
-            <P
-              fontSize={"sm"}
-              fontFamily={"mono"}
-              fontWeight={"medium"}
-              color={"fg.muted"}
-              lineClamp={1}
-            >
-              {col.key}
-            </P>
-
-            {col.label && col.label !== col.key && (
+          <HStack align={"center"} gap={2} justify={"end"} minW={0}>
+            <VStack align={"end"} minW={0} gap={0.5}>
               <P
-                fontSize={"xs"}
-                fontWeight={"normal"}
-                color={"fg.subtle"}
+                fontSize={"sm"}
+                fontWeight={"medium"}
+                color={"fg"}
                 lineClamp={1}
               >
-                {col.label}
+                {col.label || col.key}
               </P>
-            )}
-          </VStack>
+
+              {col.label && col.label !== col.key && (
+                <P
+                  fontSize={"xs"}
+                  fontFamily={"mono"}
+                  fontWeight={"normal"}
+                  color={"fg.subtle"}
+                  lineClamp={1}
+                >
+                  {col.key}
+                </P>
+              )}
+            </VStack>
+
+            <ClipboardButton
+              value={col.key}
+              size={"sm"}
+              aria-label={col.key}
+              flexShrink={0}
+            />
+          </HStack>
         ),
         align: "end" as const,
       })),
@@ -1135,16 +1126,73 @@ const ReadOnlyLookupTable = (props: { table: FormulaLookupTable }) => {
     );
 
     return { headers, items };
-  }, [numberFormat, table]);
+  }, [isRangeMode, numberFormat, table]);
 
   return (
-    <DataViewTable.Root
-      headers={dataList.headers}
-      items={dataList.items}
-      w={"full"}
-    >
-      <DataViewTable.Header />
-      <DataViewTable.Body />
-    </DataViewTable.Root>
+    <VStack gap={3} w={"full"} minW={0}>
+      <VStack gap={2} w={"full"}>
+        <HStack
+          justify={"space-between"}
+          align={"start"}
+          gap={3}
+          w={"full"}
+          flexWrap={"wrap"}
+        >
+          <VStack gap={0.5} minW={0} flex={1}>
+            <P fontWeight={"semibold"}>{table.label}</P>
+
+            {table.description && (
+              <P fontSize={"sm"} color={"fg.subtle"}>
+                {table.description}
+              </P>
+            )}
+          </VStack>
+
+          <HStack align={"center"} gap={2} flexWrap={"wrap"} flexShrink={0}>
+            <Badge variant={"subtle"} colorPalette={"neutral"}>
+              {isRangeMode
+                ? t["formula_builder.match_mode_range"]()
+                : t["formula_builder.match_mode_exact"]()}
+            </Badge>
+
+            {table.effectiveFrom && (
+              <Badge variant={"subtle"} colorPalette={"neutral"}>
+                {t["formula_builder.effective_date"]({
+                  date: table.effectiveFrom,
+                })}
+              </Badge>
+            )}
+          </HStack>
+        </HStack>
+
+        <HStack align={"center"} gap={2} flexWrap={"wrap"}>
+          <P fontSize={"xs"} color={"fg.subtle"}>
+            {t["formula_builder.table_id_label"]()}
+          </P>
+
+          <HStack align={"center"} gap={1}>
+            <P fontSize={"sm"} fontFamily={"mono"} fontWeight={"medium"}>
+              {table.id}
+            </P>
+
+            <ClipboardButton
+              value={table.id}
+              size={"sm"}
+              aria-label={table.id}
+              flexShrink={0}
+            />
+          </HStack>
+        </HStack>
+      </VStack>
+
+      <DataViewTable.Root
+        headers={dataList.headers}
+        items={dataList.items}
+        w={"full"}
+      >
+        <DataViewTable.Header />
+        <DataViewTable.Body />
+      </DataViewTable.Root>
+    </VStack>
   );
 };

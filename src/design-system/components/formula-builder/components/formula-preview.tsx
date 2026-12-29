@@ -389,25 +389,22 @@ const SampleVariableLabel = (props: { variable: FormulaVariable }) => {
 
   return (
     <VStack flex={1} minW={0} align={"start"}>
-      <P
-        fontFamily={"mono"}
-        fontWeight={"medium"}
-        lineClamp={1}
-        w={"fit"}
-        maxW={"full"}
-      >
-        {variable.key}
+      <P fontWeight={"medium"} lineClamp={1} w={"fit"} maxW={"full"}>
+        {variable.label || variable.key}
       </P>
 
-      <P
-        fontSize={"sm"}
-        color={"fg.subtle"}
-        lineClamp={1}
-        w={"fit"}
-        maxW={"full"}
-      >
-        {variable.label}
-      </P>
+      {variable.label && variable.label !== variable.key && (
+        <P
+          fontSize={"xs"}
+          fontFamily={"mono"}
+          color={"fg.subtle"}
+          lineClamp={1}
+          w={"fit"}
+          maxW={"full"}
+        >
+          {variable.key}
+        </P>
+      )}
     </VStack>
   );
 };
