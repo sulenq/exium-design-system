@@ -203,89 +203,92 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
                 fontWeight={"semibold"}
                 color={"fg.muted"}
                 px={4}
-                pt={3}
-                pb={2}
+                pt={4}
+                pb={1}
                 flexShrink={0}
               >
                 {t["formula_builder.sample_inputs"]()}
               </P>
 
-              <VScrollContainer flex={1} minH={0} p={4}>
-                <VStack gap={3}>
+              <VScrollContainer flex={1} minH={0} px={4} pt={0} pb={2}>
+                <VStack>
                   {activeVariables.map((variable, idx) => {
                     const current = sampleValues[variable.key];
 
                     return (
-                      <VStack key={variable.key} gap={2}>
+                      <Box key={variable.key} w={"full"}>
                         {idx > 0 && <Separator borderColor={"border.subtle"} />}
-                        {variable.type === "boolean" && (
-                          <Switch.Root
-                            w={"full"}
-                            justifyContent={"space-between"}
-                            checked={Boolean(current)}
-                            onCheckedChange={(e) =>
-                              onSampleValueChange(variable.key, e.checked)
-                            }
-                          >
-                            <SampleVariableLabel variable={variable} />
 
-                            <Switch.Control />
-                          </Switch.Root>
-                        )}
-
-                        {variable.type === "number" && (
-                          <Grid
-                            templateColumns={"minmax(0, 1fr) 168px"}
-                            gap={3}
-                            alignItems={"center"}
-                            w={"full"}
-                          >
-                            <SampleVariableLabel variable={variable} />
-
-                            <NumberInput
+                        <Box py={3} w={"full"}>
+                          {variable.type === "boolean" && (
+                            <Switch.Root
                               w={"full"}
-                              floatingLabel={false}
-                              formatOptions={{ maximumFractionDigits: 4 }}
-                              value={
-                                current === undefined ? "" : String(current)
+                              justifyContent={"space-between"}
+                              checked={Boolean(current)}
+                              onCheckedChange={(e) =>
+                                onSampleValueChange(variable.key, e.checked)
                               }
-                              onValueChange={(details) => {
-                                onSampleValueChange(
-                                  variable.key,
-                                  Number.isFinite(details.value)
-                                    ? details.value
-                                    : 0,
-                                );
-                              }}
-                            />
-                          </Grid>
-                        )}
+                            >
+                              <SampleVariableLabel variable={variable} />
 
-                        {variable.type === "string" && (
-                          <Grid
-                            templateColumns={"minmax(0, 1fr) 168px"}
-                            gap={3}
-                            alignItems={"center"}
-                            w={"full"}
-                          >
-                            <SampleVariableLabel variable={variable} />
+                              <Switch.Control />
+                            </Switch.Root>
+                          )}
 
-                            <Input
+                          {variable.type === "number" && (
+                            <Grid
+                              templateColumns={"minmax(0, 1fr) 168px"}
+                              gap={3}
+                              alignItems={"center"}
                               w={"full"}
-                              floatingLabel={false}
-                              value={
-                                current === undefined ? "" : String(current)
-                              }
-                              onChange={(e) =>
-                                onSampleValueChange(
-                                  variable.key,
-                                  e.target.value,
-                                )
-                              }
-                            />
-                          </Grid>
-                        )}
-                      </VStack>
+                            >
+                              <SampleVariableLabel variable={variable} />
+
+                              <NumberInput
+                                w={"full"}
+                                floatingLabel={false}
+                                formatOptions={{ maximumFractionDigits: 4 }}
+                                value={
+                                  current === undefined ? "" : String(current)
+                                }
+                                onValueChange={(details) => {
+                                  onSampleValueChange(
+                                    variable.key,
+                                    Number.isFinite(details.value)
+                                      ? details.value
+                                      : 0,
+                                  );
+                                }}
+                              />
+                            </Grid>
+                          )}
+
+                          {variable.type === "string" && (
+                            <Grid
+                              templateColumns={"minmax(0, 1fr) 168px"}
+                              gap={3}
+                              alignItems={"center"}
+                              w={"full"}
+                            >
+                              <SampleVariableLabel variable={variable} />
+
+                              <Input
+                                w={"full"}
+                                floatingLabel={false}
+                                value={
+                                  current === undefined ? "" : String(current)
+                                }
+                                onChange={(e) =>
+                                  onSampleValueChange(
+                                    variable.key,
+                                    e.target.value,
+                                  )
+                                }
+                              />
+                            </Grid>
+                          )}
+                        </Box>
+                      </Box>
                     );
                   })}
                 </VStack>
@@ -306,23 +309,23 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
                 fontWeight={"semibold"}
                 color={"fg.muted"}
                 px={4}
-                pt={3}
-                pb={2}
+                pt={4}
+                pb={1}
                 flexShrink={0}
               >
                 {t["formula_builder.breakdown"]()}
               </P>
 
-              <VScrollContainer flex={1} minH={0} p={4}>
-                <VStack gap={3}>
+              <VScrollContainer flex={1} minH={0} px={4} pt={0} pb={2}>
+                <VStack>
                   {traceItems.map((step, idx) => (
-                    <VStack
+                    <Box
                       key={`${step.kind}-${step.expression}-${idx}`}
-                      gap={2}
+                      w={"full"}
                     >
                       {idx > 0 && <Separator borderColor={"border.subtle"} />}
 
-                      <VStack gap={0.5} w={"full"}>
+                      <VStack gap={1} py={3} w={"full"}>
                         <Grid
                           templateColumns={"minmax(0, 1fr) 140px"}
                           gap={3}
@@ -368,7 +371,7 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
                           </P>
                         )}
                       </VStack>
-                    </VStack>
+                    </Box>
                   ))}
                 </VStack>
               </VScrollContainer>
