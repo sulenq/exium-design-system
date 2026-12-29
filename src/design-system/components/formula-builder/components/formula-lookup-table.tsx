@@ -106,25 +106,6 @@ function inferMatchMode(table: FormulaLookupTable): FormulaLookupMatchMode {
   return "exact";
 }
 
-function formatInputNumber(
-  value: string | number | boolean,
-  locale: string,
-  maximumFractionDigits: number,
-): string {
-  if (typeof value === "boolean") return String(value);
-  if (typeof value === "number") {
-    return Number.isFinite(value)
-      ? formatNumber(value, { locale, maximumFractionDigits })
-      : "";
-  }
-  const trimmed = value.trim();
-  if (!trimmed) return "";
-  const parsed = Number(trimmed);
-  return Number.isFinite(parsed)
-    ? formatNumber(parsed, { locale, maximumFractionDigits })
-    : value;
-}
-
 function getRangeSuffixByRow(
   rows: FormulaLookupDraftRow[],
   locale: string,
@@ -777,11 +758,7 @@ export const FormulaLookupTableEditor = (
                                   fontVariantNumeric: "tabular-nums",
                                 },
                               }}
-                              value={formatInputNumber(
-                                row.key,
-                                numberFormat,
-                                4,
-                              )}
+                              value={String(row.key)}
                               invalid={isDupKey || undefined}
                               onValueChange={(details) =>
                                 handleRowKeyChange(
@@ -816,11 +793,12 @@ export const FormulaLookupTableEditor = (
                                     whiteSpace={"pre"}
                                     flexShrink={0}
                                   >
-                                    {formatInputNumber(
-                                      row.key,
-                                      numberFormat,
-                                      4,
-                                    )}
+                                    {Number.isFinite(Number(row.key))
+                                      ? formatNumber(Number(row.key), {
+                                          locale: numberFormat,
+                                          maximumFractionDigits: 4,
+                                        })
+                                      : String(row.key)}
                                   </P>
 
                                   <P
@@ -866,7 +844,7 @@ export const FormulaLookupTableEditor = (
                             floatingLabel={false}
                             formatOptions={{ maximumFractionDigits: 6 }}
                             endElement={col.suffix}
-                            value={formatInputNumber(cellVal, numberFormat, 6)}
+                            value={String(cellVal)}
                             onValueChange={(details) =>
                               handleRowCellChange(
                                 rowIndex,

@@ -290,6 +290,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(
 
         <NumberInput
           stepper={false}
+          format={false}
           floatingLabel={floatingLabelProp}
           flex={1}
           css={{

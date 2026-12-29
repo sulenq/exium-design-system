@@ -245,7 +245,6 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
                             <NumberInput
                               w={"full"}
                               floatingLabel={false}
-                              locale={"id-ID"}
                               formatOptions={{ maximumFractionDigits: 4 }}
                               value={
                                 current === undefined ? "" : String(current)

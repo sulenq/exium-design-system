@@ -10,6 +10,7 @@ import {
 import { FloatingLabel } from "@/design-system/components/input/floating-label/floating-label";
 import { getInputPaddingConfig } from "@/design-system/components/input/utils/input-padding.utils";
 import type {
+  NumberInputPendingDecimal,
   NumberInputProps,
   SteppedNumberInputProps,
 } from "@/design-system/components/input/number-input/number-input.type";
@@ -30,8 +31,46 @@ function toSyncValue(valueAsNumber: number): string {
   return Number.isNaN(valueAsNumber) ? "" : String(valueAsNumber);
 }
 
-// Convert NaN, "NaN", null, or undefined to "" so that Chakra/Ark does not render "NaN" when empty
-function normalizeNumberInputValue(val: unknown): string | undefined {
+const DEFAULT_FORMAT_OPTIONS: Intl.NumberFormatOptions = {
+  useGrouping: true,
+  maximumFractionDigits: 6,
+};
+
+function getDecimalSeparator(locale: string): string {
+  return (
+    new Intl.NumberFormat(locale)
+      .formatToParts(1.1)
+      .find((part) => part.type === "decimal")?.value ?? "."
+  );
+}
+
+function hasPendingDecimal(raw: string, decimalSep: string): boolean {
+  return (
+    raw.endsWith(decimalSep) || (raw.includes(decimalSep) && raw.endsWith("0"))
+  );
+}
+
+function parseRawNumericValue(val: unknown): number | null {
+  if (typeof val === "number") {
+    return Number.isFinite(val) ? val : null;
+  }
+  if (typeof val === "string") {
+    const trimmed = val.trim();
+    if (!trimmed) return null;
+    const parsed = Number(trimmed);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+}
+
+// Convert NaN, "NaN", null, or undefined to "" so that Chakra/Ark does not render "NaN" when empty.
+// When formatting is enabled, JS numeric values (e.g. "0.02", 5400001) are formatted for the active locale
+// so Zag's NumberParser does not misread JS decimal dots as thousand separators under id-ID.
+function normalizeNumberInputValue(
+  val: unknown,
+  locale: string,
+  formatOptions?: Intl.NumberFormatOptions,
+): string | undefined {
   if (val === undefined) return undefined;
   if (
     val === null ||
@@ -41,7 +80,12 @@ function normalizeNumberInputValue(val: unknown): string | undefined {
   ) {
     return "";
   }
-  return String(val);
+  if (!formatOptions) return String(val);
+
+  const numeric = parseRawNumericValue(val);
+  if (numeric === null) return String(val);
+
+  return new Intl.NumberFormat(locale, formatOptions).format(numeric);
 }
 
 export const NumberInput = (props: NumberInputProps) => {
@@ -56,6 +100,9 @@ export const NumberInput = (props: NumberInputProps) => {
     value,
     defaultValue,
     floatingLabel: floatingLabelProp = true,
+    format = true,
+    formatOptions,
+    locale,
     ...restProps
   } = props;
 
@@ -74,6 +121,8 @@ export const NumberInput = (props: NumberInputProps) => {
   const [hasInternalValue, setHasInternalValue] = useState(
     Boolean(defaultValue ?? value),
   );
+  const [pendingDecimal, setPendingDecimal] =
+    useState<NumberInputPendingDecimal | null>(null);
   const hasValue = value !== undefined ? Boolean(value) : hasInternalValue;
 
   const size = restProps.size ?? "md";
@@ -125,19 +174,59 @@ export const NumberInput = (props: NumberInputProps) => {
   }, []);
 
   const numberFormat = useAppConfigStore((s) => s.numberFormat);
+  const activeLocale = locale ?? numberFormat;
+  const effectiveFormatOptions = format
+    ? (formatOptions ?? DEFAULT_FORMAT_OPTIONS)
+    : undefined;
+  const decimalSeparator = getDecimalSeparator(activeLocale);
 
-  const normalizedValue = normalizeNumberInputValue(value);
-  const normalizedDefaultValue = normalizeNumberInputValue(defaultValue);
+  const normalizedNumeric = parseRawNumericValue(value);
+  const formattedValueProp = normalizeNumberInputValue(
+    value,
+    activeLocale,
+    effectiveFormatOptions,
+  );
+  const normalizedValue =
+    isFocused &&
+    pendingDecimal &&
+    normalizedNumeric !== null &&
+    pendingDecimal.numeric === normalizedNumeric
+      ? pendingDecimal.raw
+      : formattedValueProp;
+  const normalizedDefaultValue = normalizeNumberInputValue(
+    defaultValue,
+    activeLocale,
+    effectiveFormatOptions,
+  );
 
   const numberInputCore = (
     <ChakraNumberInput.Root
-      locale={restProps.locale ?? numberFormat}
+      locale={activeLocale}
+      formatOptions={effectiveFormatOptions}
       {...restProps}
       {...(normalizedValue !== undefined && { value: normalizedValue })}
       {...(normalizedDefaultValue !== undefined && {
         defaultValue: normalizedDefaultValue,
       })}
+      onFocusCapture={() => setIsFocused(true)}
+      onBlurCapture={() => {
+        setIsFocused(false);
+        setPendingDecimal(null);
+      }}
       onValueChange={(details) => {
+        if (
+          format &&
+          Number.isFinite(details.valueAsNumber) &&
+          hasPendingDecimal(details.value, decimalSeparator)
+        ) {
+          setPendingDecimal({
+            raw: details.value,
+            numeric: details.valueAsNumber,
+          });
+        } else if (pendingDecimal !== null) {
+          setPendingDecimal(null);
+        }
+
         restProps.onValueChange?.({
           value: details.valueAsNumber,
           formattedValue: details.value,
@@ -342,13 +431,22 @@ export const SteppedNumberInput = (props: SteppedNumberInputProps) => {
   const hiddenInputRef = useRef<HTMLInputElement>(null);
 
   const numberFormat = useAppConfigStore((s) => s.numberFormat);
+  const activeLocale = restProps.locale ?? numberFormat;
 
-  const normalizedValue = normalizeNumberInputValue(value);
-  const normalizedDefaultValue = normalizeNumberInputValue(defaultValue);
+  const normalizedValue = normalizeNumberInputValue(
+    value,
+    activeLocale,
+    restProps.formatOptions,
+  );
+  const normalizedDefaultValue = normalizeNumberInputValue(
+    defaultValue,
+    activeLocale,
+    restProps.formatOptions,
+  );
 
   return (
     <ChakraNumberInput.Root
-      locale={restProps.locale ?? numberFormat}
+      locale={activeLocale}
       size={size}
       w={"min"}
       {...restProps}
