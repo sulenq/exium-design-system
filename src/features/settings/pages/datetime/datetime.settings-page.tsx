@@ -11,6 +11,9 @@ import {
 import { Separator } from "@/design-system/components/layout/separator/separator";
 import { useNavModalContext } from "@/design-system/components/overlay/nav-modal/nav-modal";
 import { P } from "@/design-system/components/typography/p/p";
+import { useAppConfigStore } from "@/design-system/stores/app-config-store";
+import type { AppNumberFormat } from "@/design-system/stores/types/app-config-store.type";
+import { t } from "@/shared/libs/i18n";
 import { useState } from "react";
 
 const TIMEZONE_OPTIONS = [
@@ -37,9 +40,19 @@ const FIRST_DAY_OPTIONS = [
   { label: "Minggu", value: "sunday" },
 ];
 
+const NUMBER_FORMAT_OPTIONS: Array<{ label: string; value: AppNumberFormat }> =
+  [
+    { label: "1.234.567,89 (id-ID)", value: "id-ID" },
+    { label: "1,234,567.89 (en-US)", value: "en-US" },
+  ];
+
 export function DatetimeSettingsPage() {
   // Contexts
   const { modalKey } = useNavModalContext();
+
+  // Stores
+  const numberFormat = useAppConfigStore((s) => s.numberFormat);
+  const setNumberFormat = useAppConfigStore((s) => s.setNumberFormat);
 
   // States
   const [timezone, setTimezone] = useState("Asia/Jakarta");
@@ -142,8 +155,38 @@ export function DatetimeSettingsPage() {
               }}
             />
           </HStack>
+
+          <Separator borderColor={"border.subtle"} />
+
+          <HStack justify={"space-between"} align={"center"} gap={4} w={"full"}>
+            <VStack gap={0.5}>
+              <P fontWeight={"medium"}>{"Format Angka"}</P>
+              <P fontSize={"sm"} color={"fg.subtle"}>
+                {
+                  "Pemisah ribuan dan desimal pada input angka, tabel lookup, dan laporan."
+                }
+              </P>
+            </VStack>
+
+            <SelectInput
+              modalKey={`${modalKey}.number-format`}
+              w={"240px"}
+              options={NUMBER_FORMAT_OPTIONS}
+              value={numberFormat}
+              clearable={false}
+              onValueChange={(next) => {
+                if (next === "id-ID" || next === "en-US") {
+                  setNumberFormat(next);
+                }
+              }}
+            />
+          </HStack>
         </VStack>
       </Container.Body>
+
+      <P fontSize={"xs"} color={"fg.subtle"} mx={4}>
+        {t["settings.local_storage_hint"]()}
+      </P>
     </Container.Root>
   );
 }

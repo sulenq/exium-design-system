@@ -11,6 +11,7 @@ import type {
 } from "@/design-system/components/data-display/data-view/data-view-table.type";
 import type {
   FormulaLookupColumnRename,
+  FormulaLookupMatchMode,
   FormulaLookupRenameSpec,
   FormulaLookupRow,
   FormulaLookupTable,
@@ -25,6 +26,7 @@ import { DateInput } from "@/design-system/components/input/date-input/date-inpu
 import { Field } from "@/design-system/components/input/field/field";
 import { Input } from "@/design-system/components/input/input/input";
 import { NumberInput } from "@/design-system/components/input/number-input/number-input";
+import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
 import { Textarea } from "@/design-system/components/input/textarea/textarea";
 import { Box } from "@/design-system/components/layout/box/box";
 import {
@@ -92,9 +94,56 @@ function toDraftRows(
   }));
 }
 
+function inferMatchMode(table: FormulaLookupTable): FormulaLookupMatchMode {
+  if (table.matchMode) return table.matchMode;
+  if (
+    !isEmptyArray(table.rows) &&
+    table.rows.every((row) => typeof row.key === "number")
+  ) {
+    return "range";
+  }
+  return "exact";
+}
+
+function getRangePreviewByRow(rows: FormulaLookupDraftRow[]): string[] {
+  const numericEntries = rows
+    .map((row, idx) => {
+      const raw = String(row.key).trim();
+      const num = raw === "" ? NaN : Number(raw);
+      return Number.isFinite(num) ? { idx, num } : null;
+    })
+    .filter((item): item is { idx: number; num: number } => item !== null)
+    .sort((a, b) => a.num - b.num);
+
+  const previews = new Array<string>(rows.length).fill("");
+  for (let i = 0; i < numericEntries.length; i += 1) {
+    const current = numericEntries[i];
+    const next = numericEntries[i + 1];
+    const minStr = formatNumber(current.num, {
+      locale: "id-ID",
+      maximumFractionDigits: 4,
+    });
+    if (!next) {
+      previews[current.idx] = t["formula_builder.range_preview_open"]({
+        min: minStr,
+      });
+    } else if (next.num > current.num) {
+      const maxStr = formatNumber(next.num - 1, {
+        locale: "id-ID",
+        maximumFractionDigits: 4,
+      });
+      previews[current.idx] = `${minStr} – ${maxStr}`;
+    } else {
+      previews[current.idx] = minStr;
+    }
+  }
+  return previews;
+}
+
 function buildCommittedTable(
   draftId: string,
   draftLabel: string,
+  draftMatchMode: FormulaLookupMatchMode,
   draftEffectiveFrom: string | undefined,
   draftDescription: string | undefined,
   draftKeyColKey: string,
@@ -105,6 +154,7 @@ function buildCommittedTable(
   return {
     id: draftId,
     label: draftLabel,
+    matchMode: draftMatchMode,
     keyColumn: {
       key: draftKeyColKey,
       label: draftKeyColLabel.trim() || draftKeyColKey,
@@ -145,6 +195,9 @@ export const FormulaLookupTableEditor = (
   // States (local draft; only committed when clicking Save)
   const [draftId, setDraftId] = useState(table.id);
   const [draftLabel, setDraftLabel] = useState(table.label);
+  const [draftMatchMode, setDraftMatchMode] = useState<FormulaLookupMatchMode>(
+    () => inferMatchMode(table),
+  );
   const [draftEffectiveFrom, setDraftEffectiveFrom] = useState(
     table.effectiveFrom,
   );
@@ -206,6 +259,7 @@ export const FormulaLookupTableEditor = (
       buildCommittedTable(
         draftId,
         draftLabel,
+        draftMatchMode,
         draftEffectiveFrom,
         draftDescription.trim() || undefined,
         draftKeyColKey,
@@ -216,6 +270,7 @@ export const FormulaLookupTableEditor = (
     [
       draftId,
       draftLabel,
+      draftMatchMode,
       draftEffectiveFrom,
       draftDescription,
       draftKeyColKey,
@@ -224,6 +279,27 @@ export const FormulaLookupTableEditor = (
       draftRows,
     ],
   );
+
+  const rangePreviews = useMemo(
+    () => (draftMatchMode === "range" ? getRangePreviewByRow(draftRows) : []),
+    [draftMatchMode, draftRows],
+  );
+
+  const duplicateRowKeySet = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const row of draftRows) {
+      const normalized = String(row.key).trim();
+      if (!normalized) continue;
+      counts.set(normalized, (counts.get(normalized) ?? 0) + 1);
+    }
+    const dups = new Set<string>();
+    for (const [k, count] of counts.entries()) {
+      if (count > 1) dups.add(k);
+    }
+    return dups;
+  }, [draftRows]);
+
+  const hasDuplicateRowKeys = duplicateRowKeySet.size > 0;
 
   const isDirty = useMemo(
     () => JSON.stringify(committedCandidate) !== JSON.stringify(table),
@@ -239,6 +315,7 @@ export const FormulaLookupTableEditor = (
     const nextCols = toDraftColumns(table);
     setDraftId(table.id);
     setDraftLabel(table.label);
+    setDraftMatchMode(inferMatchMode(table));
     setDraftEffectiveFrom(table.effectiveFrom);
     setDraftDescription(table.description ?? "");
     setDraftKeyColKey(table.keyColumn.key);
@@ -273,7 +350,7 @@ export const FormulaLookupTableEditor = (
     );
   };
 
-  const handleRowKeyChange = (rowIndex: number, nextKey: string) => {
+  const handleRowKeyChange = (rowIndex: number, nextKey: string | number) => {
     setDraftRows((prev) =>
       prev.map((row, idx) =>
         idx === rowIndex ? { ...row, key: nextKey } : row,
@@ -456,6 +533,38 @@ export const FormulaLookupTableEditor = (
               onChange={(e) => setDraftDescription(e.target.value)}
             />
           </Field>
+
+          <VStack gap={1.5} align={"start"} w={"full"}>
+            <P fontSize={"xs"} fontWeight={"medium"} color={"fg.muted"}>
+              {t["formula_builder.match_mode_label"]()}
+            </P>
+
+            <SegmentGroupInput
+              size={"sm"}
+              value={draftMatchMode}
+              onValueChange={(e) => {
+                if (e.value) {
+                  setDraftMatchMode(e.value as FormulaLookupMatchMode);
+                }
+              }}
+              options={[
+                {
+                  value: "exact",
+                  label: t["formula_builder.match_mode_exact"](),
+                },
+                {
+                  value: "range",
+                  label: t["formula_builder.match_mode_range"](),
+                },
+              ]}
+            />
+
+            <P fontSize={"xs"} color={"fg.subtle"}>
+              {draftMatchMode === "range"
+                ? t["formula_builder.match_mode_range_hint"]()
+                : t["formula_builder.match_mode_exact_hint"]()}
+            </P>
+          </VStack>
         </VStack>
       )}
 
@@ -477,9 +586,13 @@ export const FormulaLookupTableEditor = (
                 w={"full"}
               >
                 <VStack gap={1} w={"full"}>
-                  <P fontSize={"xs"} fontWeight={"medium"} color={"fg.muted"}>
-                    {t["formula_builder.key_label"]()}
-                  </P>
+                  <HStack align={"center"} minH={"40px"} w={"full"}>
+                    <P fontSize={"xs"} fontWeight={"medium"} color={"fg.muted"}>
+                      {draftMatchMode === "range"
+                        ? t["formula_builder.lookup_range_col_label"]()
+                        : t["formula_builder.lookup_key_col_label"]()}
+                    </P>
+                  </HStack>
 
                   <Input
                     w={"full"}
@@ -519,27 +632,19 @@ export const FormulaLookupTableEditor = (
 
                   return (
                     <VStack key={col.id} gap={1} w={"full"}>
-                      <P
-                        fontSize={"xs"}
-                        fontWeight={"medium"}
-                        color={"fg.muted"}
+                      <HStack
+                        justify={"space-between"}
+                        align={"center"}
+                        minH={"40px"}
+                        w={"full"}
                       >
-                        {t["formula_builder.key_label"]()}
-                      </P>
-
-                      <HStack align={"center"} gap={1} w={"full"}>
-                        <Input
-                          w={"full"}
-                          floatingLabel={false}
-                          fontFamily={"mono"}
-                          fontSize={"sm"}
-                          value={col.key}
-                          borderColor={colError ? "border.error" : undefined}
-                          aria-invalid={Boolean(colError) || undefined}
-                          onChange={(e) =>
-                            handleColumnPatch(col.id, { key: e.target.value })
-                          }
-                        />
+                        <P
+                          fontSize={"xs"}
+                          fontWeight={"medium"}
+                          color={"fg.muted"}
+                        >
+                          {t["formula_builder.value_col_key_label"]()}
+                        </P>
 
                         <IconButton
                           variant={"ghost"}
@@ -560,6 +665,19 @@ export const FormulaLookupTableEditor = (
                           <AppIcon icon={isColLocked ? LockIcon : TrashIcon} />
                         </IconButton>
                       </HStack>
+
+                      <Input
+                        w={"full"}
+                        floatingLabel={false}
+                        fontFamily={"mono"}
+                        fontSize={"sm"}
+                        value={col.key}
+                        borderColor={colError ? "border.error" : undefined}
+                        aria-invalid={Boolean(colError) || undefined}
+                        onChange={(e) =>
+                          handleColumnPatch(col.id, { key: e.target.value })
+                        }
+                      />
 
                       <Input
                         w={"full"}
@@ -590,51 +708,98 @@ export const FormulaLookupTableEditor = (
 
               {/* Editable Rows */}
               <VStack gap={2}>
-                {draftRows.map((row, rowIndex) => (
-                  <Grid
-                    key={`draft-row-${rowIndex}`}
-                    templateColumns={gridTemplate}
-                    gap={3}
-                    alignItems={"center"}
-                    w={"full"}
-                  >
-                    <Input
+                {draftRows.map((row, rowIndex) => {
+                  const isDupKey = duplicateRowKeySet.has(
+                    String(row.key).trim(),
+                  );
+                  const preview = rangePreviews[rowIndex];
+
+                  return (
+                    <Grid
+                      key={`draft-row-${rowIndex}`}
+                      templateColumns={gridTemplate}
+                      gap={3}
+                      alignItems={"start"}
                       w={"full"}
-                      floatingLabel={false}
-                      value={String(row.key)}
-                      onChange={(e) =>
-                        handleRowKeyChange(rowIndex, e.target.value)
-                      }
-                    />
-
-                    {draftCols.map((col) => {
-                      const cellVal = row.values[col.id] ?? 0;
-                      return (
-                        <NumberInput
-                          key={col.id}
-                          w={"full"}
-                          floatingLabel={false}
-                          locale={"id-ID"}
-                          formatOptions={{ maximumFractionDigits: 6 }}
-                          endElement={col.suffix}
-                          value={String(cellVal)}
-                          onValueChange={(details) =>
-                            handleRowCellChange(rowIndex, col.id, details.value)
-                          }
-                        />
-                      );
-                    })}
-
-                    <IconButton
-                      aria-label={t["formula_builder.remove_row"]()}
-                      variant={"ghost"}
-                      colorPalette={"red"}
-                      onClick={() => handleRemoveRow(rowIndex)}
                     >
-                      <AppIcon icon={TrashIcon} />
-                    </IconButton>
-                  </Grid>
-                ))}
+                      <VStack gap={1} w={"full"}>
+                        {draftMatchMode === "range" && (
+                          <NumberInput
+                            w={"full"}
+                            floatingLabel={false}
+                            stepper={false}
+                            formatOptions={{ maximumFractionDigits: 4 }}
+                            value={String(row.key)}
+                            invalid={isDupKey || undefined}
+                            onValueChange={(details) =>
+                              handleRowKeyChange(
+                                rowIndex,
+                                Number.isFinite(details.value)
+                                  ? details.value
+                                  : "",
+                              )
+                            }
+                          />
+                        )}
+
+                        {draftMatchMode === "exact" && (
+                          <Input
+                            w={"full"}
+                            floatingLabel={false}
+                            value={String(row.key)}
+                            borderColor={isDupKey ? "border.error" : undefined}
+                            aria-invalid={isDupKey || undefined}
+                            onChange={(e) =>
+                              handleRowKeyChange(rowIndex, e.target.value)
+                            }
+                          />
+                        )}
+
+                        {isDupKey && (
+                          <P fontSize={"xs"} color={"fg.error"}>
+                            {t["formula_builder.err_duplicate_row_key"]()}
+                          </P>
+                        )}
+
+                        {!isDupKey && preview && (
+                          <P fontSize={"xs"} color={"fg.subtle"}>
+                            {preview}
+                          </P>
+                        )}
+                      </VStack>
+
+                      {draftCols.map((col) => {
+                        const cellVal = row.values[col.id] ?? 0;
+                        return (
+                          <NumberInput
+                            key={col.id}
+                            w={"full"}
+                            floatingLabel={false}
+                            formatOptions={{ maximumFractionDigits: 6 }}
+                            endElement={col.suffix}
+                            value={String(cellVal)}
+                            onValueChange={(details) =>
+                              handleRowCellChange(
+                                rowIndex,
+                                col.id,
+                                details.value,
+                              )
+                            }
+                          />
+                        );
+                      })}
+
+                      <IconButton
+                        aria-label={t["formula_builder.remove_row"]()}
+                        variant={"ghost"}
+                        colorPalette={"red"}
+                        onClick={() => handleRemoveRow(rowIndex)}
+                      >
+                        <AppIcon icon={TrashIcon} />
+                      </IconButton>
+                    </Grid>
+                  );
+                })}
               </VStack>
             </VStack>
           </Box>
@@ -738,7 +903,9 @@ export const FormulaLookupTableEditor = (
 
               <Button
                 primary={true}
-                disabled={!isDirty || hasValidationErrors}
+                disabled={
+                  !isDirty || hasValidationErrors || hasDuplicateRowKeys
+                }
                 onClick={handleSave}
               >
                 <AppIcon icon={FloppyDiskIcon} />

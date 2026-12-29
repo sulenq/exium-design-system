@@ -124,6 +124,7 @@ export const FormulaBuilderDemo = (props: { readOnly?: boolean }) => {
       {
         id: "pph21_ter",
         label: t["formula_demo.table_tax_ter_label"](),
+        matchMode: "range",
         keyColumn: {
           key: "gross_income",
           label: t["formula_demo.table_tax_ter_key_label"](),
@@ -139,6 +140,7 @@ export const FormulaBuilderDemo = (props: { readOnly?: boolean }) => {
       {
         id: "pph21_progresif",
         label: t["formula_demo.table_tax_prog_label"](),
+        matchMode: "range",
         keyColumn: {
           key: "taxable_income",
           label: t["formula_demo.table_tax_prog_key_label"](),
@@ -156,6 +158,7 @@ export const FormulaBuilderDemo = (props: { readOnly?: boolean }) => {
       {
         id: "ptkp_table",
         label: t["formula_demo.table_ptkp_label"](),
+        matchMode: "exact",
         description: t["formula_demo.table_ptkp_desc"](),
         keyColumn: {
           key: "ptkp_status",

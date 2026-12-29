@@ -339,8 +339,8 @@
       "helper": "Perubahan bahasa akan langsung diterapkan ke seluruh label dan pesan."
     },
     "datetime": {
-      "title": "Tanggal & Waktu",
-      "description": "Atur tanggal, waktu, dan format regional."
+      "title": "Regional & Format",
+      "description": "Atur zona waktu, tanggal, waktu, dan format angka."
     },
     "integration": {
       "title": "Integrasi",
@@ -814,6 +814,16 @@
     "empty_tables": "Belum ada tabel lookup.",
     "effective_date": "Berlaku {date}",
     "key_label": "Kunci",
+    "match_mode_label": "Tipe Tabel",
+    "match_mode_exact": "Kunci Tunggal (Exact Match)",
+    "match_mode_range": "Range / Tier (Batas Bawah)",
+    "match_mode_exact_hint": "Setiap baris dicocokkan sama persis dengan nilai input (mis. \"TK/0\", \"K/1\").",
+    "match_mode_range_hint": "Angka di kolom pertama adalah batas bawah (>=). Rumus memilih batas bawah terbesar yang <= input. Batas atas otomatis mengikuti baris berikutnya.",
+    "lookup_key_col_label": "Key Pencarian (Exact)",
+    "lookup_range_col_label": "Key Batas Bawah (Range)",
+    "value_col_key_label": "Key Kolom Nilai",
+    "err_duplicate_row_key": "Nilai kunci baris duplikat",
+    "range_preview_open": ">= {min}",
     "value_rate_label": "Nilai",
     "add_row": "Tambah baris",
     "remove_row": "Hapus baris",

@@ -339,8 +339,8 @@
       "helper": "Language changes are applied immediately to all labels and messages."
     },
     "datetime": {
-      "title": "Date & Time",
-      "description": "Adjust date, time, and regional format settings."
+      "title": "Regional & Formats",
+      "description": "Adjust timezone, date, time, and number formats."
     },
     "integration": {
       "title": "Integrations",
@@ -814,6 +814,16 @@
     "empty_tables": "No lookup tables configured.",
     "effective_date": "Effective {date}",
     "key_label": "Key",
+    "match_mode_label": "Table Type",
+    "match_mode_exact": "Exact Key (1 Lookup Key)",
+    "match_mode_range": "Range / Tier (Lower Bound)",
+    "match_mode_exact_hint": "Each row matches the input value exactly (e.g. \"TK/0\", \"K/1\").",
+    "match_mode_range_hint": "Each row key is a lower bound (>=). Formulas pick the largest bound <= input. Upper bound is inferred from the next row.",
+    "lookup_key_col_label": "Lookup Key (Exact)",
+    "lookup_range_col_label": "Lower Bound Key (Range)",
+    "value_col_key_label": "Value Column Key",
+    "err_duplicate_row_key": "Duplicate row key",
+    "range_preview_open": ">= {min}",
     "value_rate_label": "Value",
     "add_row": "Add row",
     "remove_row": "Remove row",

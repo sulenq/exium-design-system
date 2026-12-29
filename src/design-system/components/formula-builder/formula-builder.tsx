@@ -3,6 +3,7 @@
 "use client";
 
 import { IconButton } from "@/design-system/components/button/button/button";
+import { ClipboardButton } from "@/design-system/components/data-display/clipboard/clipboard-button";
 import { FormulaEditor } from "@/design-system/components/formula-builder/components/formula-editor";
 import { FormulaLookupTableEditor } from "@/design-system/components/formula-builder/components/formula-lookup-table";
 import { FormulaPalette } from "@/design-system/components/formula-builder/components/formula-palette";
@@ -21,7 +22,6 @@ import { VScrollContainer } from "@/design-system/components/layout/scroll-conta
 import { Separator } from "@/design-system/components/layout/separator/separator";
 import { Menu } from "@/design-system/components/overlay/menu/menu";
 import { P } from "@/design-system/components/typography/p/p";
-import { toast } from "@/design-system/components/toast";
 import { useThemeRadii } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
 import { isEmptyArray } from "@/shared/utils/data/array";
@@ -29,7 +29,6 @@ import {
   ArrowUUpLeftIcon,
   ArrowUUpRightIcon,
   BookmarksSimpleIcon,
-  CopyIcon,
   CornersInIcon,
   CornersOutIcon,
   LightbulbIcon,
@@ -140,13 +139,6 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
     }
   };
 
-  const handleCopy = () => {
-    if (!editor.value.trim()) return;
-    void navigator.clipboard?.writeText(editor.value).then(() => {
-      toast.success(t["formula_builder.copied"]());
-    });
-  };
-
   const handleClear = () => {
     if (!editor.value) return;
     editor.setValue("");
@@ -243,17 +235,15 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
             )}
 
             {view === "editor" && (
-              <IconButton
+              <ClipboardButton
+                value={editor.value}
                 size={"xs"}
                 variant={"ghost"}
                 colorPalette={"neutral"}
                 disabled={!editor.value.trim()}
                 aria-label={t["formula_builder.copy"]()}
                 tooltip={t["formula_builder.copy"]()}
-                onClick={handleCopy}
-              >
-                <AppIcon icon={CopyIcon} />
-              </IconButton>
+              />
             )}
           </HStack>
         </HStack>

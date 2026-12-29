@@ -11,6 +11,7 @@ function createInitialTable(): FormulaLookupTable {
   return {
     id: "pph21_ter",
     label: t["formula_demo.table_tax_ter_label"](),
+    matchMode: "range",
     keyColumn: {
       key: "gross_income",
       label: t["formula_demo.table_tax_ter_key_label"](),

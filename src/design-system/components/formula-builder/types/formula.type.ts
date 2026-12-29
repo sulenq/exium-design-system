@@ -43,9 +43,12 @@ export type FormulaLookupRow = {
   label?: string;
 };
 
+export type FormulaLookupMatchMode = "exact" | "range";
+
 export type FormulaLookupTable = {
   id: string;
   label: string;
+  matchMode?: FormulaLookupMatchMode;
   keyColumn: FormulaLookupValueColumn;
   description?: string;
   valueColumns: FormulaLookupValueColumn[];
