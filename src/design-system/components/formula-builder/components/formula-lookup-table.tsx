@@ -37,6 +37,7 @@ import { Grid } from "@/design-system/components/layout/grid/grid";
 import { Separator } from "@/design-system/components/layout/separator/separator";
 import { Badge } from "@/design-system/components/typography/badge/badge";
 import { P } from "@/design-system/components/typography/p/p";
+import { useAppConfigStore } from "@/design-system/stores/app-config-store";
 import { t } from "@/shared/libs/i18n";
 import { isEmptyArray } from "@/shared/utils/data/array";
 import { formatNumber } from "@/shared/utils/formatter/number.formatter";
@@ -105,7 +106,10 @@ function inferMatchMode(table: FormulaLookupTable): FormulaLookupMatchMode {
   return "exact";
 }
 
-function getRangePreviewByRow(rows: FormulaLookupDraftRow[]): string[] {
+function getRangeSuffixByRow(
+  rows: FormulaLookupDraftRow[],
+  locale: string,
+): string[] {
   const numericEntries = rows
     .map((row, idx) => {
       const raw = String(row.key).trim();
@@ -115,29 +119,23 @@ function getRangePreviewByRow(rows: FormulaLookupDraftRow[]): string[] {
     .filter((item): item is { idx: number; num: number } => item !== null)
     .sort((a, b) => a.num - b.num);
 
-  const previews = new Array<string>(rows.length).fill("");
+  const suffixes = new Array<string>(rows.length).fill("");
   for (let i = 0; i < numericEntries.length; i += 1) {
     const current = numericEntries[i];
     const next = numericEntries[i + 1];
-    const minStr = formatNumber(current.num, {
-      locale: "id-ID",
-      maximumFractionDigits: 4,
-    });
     if (!next) {
-      previews[current.idx] = t["formula_builder.range_preview_open"]({
-        min: minStr,
-      });
+      suffixes[current.idx] = "≥";
     } else if (next.num > current.num) {
       const maxStr = formatNumber(next.num - 1, {
-        locale: "id-ID",
+        locale,
         maximumFractionDigits: 4,
       });
-      previews[current.idx] = `${minStr} – ${maxStr}`;
+      suffixes[current.idx] = `– ${maxStr}`;
     } else {
-      previews[current.idx] = minStr;
+      suffixes[current.idx] = "";
     }
   }
-  return previews;
+  return suffixes;
 }
 
 function buildCommittedTable(
@@ -188,6 +186,9 @@ export const FormulaLookupTableEditor = (
     lockedColumnKeys = [],
     readOnly = false,
   } = props;
+
+  // Stores
+  const numberFormat = useAppConfigStore((s) => s.numberFormat);
 
   // Refs
   const nextColSeqRef = useRef(0);
@@ -280,9 +281,12 @@ export const FormulaLookupTableEditor = (
     ],
   );
 
-  const rangePreviews = useMemo(
-    () => (draftMatchMode === "range" ? getRangePreviewByRow(draftRows) : []),
-    [draftMatchMode, draftRows],
+  const rangeSuffixes = useMemo(
+    () =>
+      draftMatchMode === "range"
+        ? getRangeSuffixByRow(draftRows, numberFormat)
+        : [],
+    [draftMatchMode, draftRows, numberFormat],
   );
 
   const duplicateRowKeySet = useMemo(() => {
@@ -307,8 +311,10 @@ export const FormulaLookupTableEditor = (
   );
 
   const totalCols = 1 + draftCols.length;
-  const gridTemplate = `repeat(${totalCols}, minmax(180px, 1fr)) 44px`;
-  const minTableWidth = totalCols * 180 + totalCols * 12 + 44;
+  const keyColMinWidth = draftMatchMode === "range" ? 240 : 180;
+  const gridTemplate = `minmax(${keyColMinWidth}px, 1.3fr) repeat(${draftCols.length}, minmax(180px, 1fr)) 44px`;
+  const minTableWidth =
+    keyColMinWidth + draftCols.length * 180 + totalCols * 12 + 44;
 
   // Handlers
   const handleReset = () => {
@@ -712,7 +718,7 @@ export const FormulaLookupTableEditor = (
                   const isDupKey = duplicateRowKeySet.has(
                     String(row.key).trim(),
                   );
-                  const preview = rangePreviews[rowIndex];
+                  const rangeSuffix = rangeSuffixes[rowIndex];
 
                   return (
                     <Grid
@@ -729,6 +735,18 @@ export const FormulaLookupTableEditor = (
                             floatingLabel={false}
                             stepper={false}
                             formatOptions={{ maximumFractionDigits: 4 }}
+                            endElement={
+                              !isDupKey && rangeSuffix ? (
+                                <P
+                                  fontSize={"xs"}
+                                  color={"fg.subtle"}
+                                  whiteSpace={"nowrap"}
+                                  fontVariantNumeric={"tabular-nums"}
+                                >
+                                  {rangeSuffix}
+                                </P>
+                              ) : undefined
+                            }
                             value={String(row.key)}
                             invalid={isDupKey || undefined}
                             onValueChange={(details) =>
@@ -758,12 +776,6 @@ export const FormulaLookupTableEditor = (
                         {isDupKey && (
                           <P fontSize={"xs"} color={"fg.error"}>
                             {t["formula_builder.err_duplicate_row_key"]()}
-                          </P>
-                        )}
-
-                        {!isDupKey && preview && (
-                          <P fontSize={"xs"} color={"fg.subtle"}>
-                            {preview}
                           </P>
                         )}
                       </VStack>
