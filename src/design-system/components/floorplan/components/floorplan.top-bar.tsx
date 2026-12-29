@@ -546,6 +546,7 @@ export const FloorplanTopBar = () => {
             size={"xs"}
             variant={isViewOnly ? "subtle" : "ghost"}
             primary={isViewOnly}
+            aria-label={t["floorplan.view_only"]()}
             tooltip={t["floorplan.view_only"]()}
             onClick={() => onToggleViewOnly(!isViewOnly)}
           >
@@ -578,6 +579,7 @@ export const FloorplanTopBar = () => {
           variant={"ghost"}
           loading={isPrinting}
           onClick={onPrint}
+          aria-label={t["floorplan.print"]()}
           tooltip={t["floorplan.print"]()}
         >
           <AppIcon icon={PrinterIcon} />

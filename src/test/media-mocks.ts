@@ -8,6 +8,7 @@ export function createFakeStream() {
     kind: "video",
     stop: vi.fn(),
     getCapabilities: () => ({ torch: true }),
+    getSettings: () => ({}),
     applyConstraints: vi.fn().mockResolvedValue(undefined),
   };
   const stream = {
