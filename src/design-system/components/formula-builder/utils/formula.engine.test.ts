@@ -1,6 +1,9 @@
 // src/design-system/components/formula-builder/utils/formula.engine.test.ts
 
-import { astToFormula } from "@/design-system/components/formula-builder/utils/formula.ast-utils";
+import {
+  astToFormula,
+  renameFormulaLookupRefs,
+} from "@/design-system/components/formula-builder/utils/formula.ast-utils";
 import { evaluateFormula } from "@/design-system/components/formula-builder/utils/formula.evaluator";
 import {
   getActiveFunctionHint,
@@ -484,5 +487,42 @@ describe("formula.runner", () => {
     );
     snap.lookupTables[0].rows[1].values!.ter_b = 0.99;
     expect(multiTables[0].rows[1].values!.ter_b).toBe(0.03);
+  });
+
+  it("rewrites table ID and column key references safely via AST", () => {
+    const vlookupRes = renameFormulaLookupRefs(
+      'IF(tier == "pph21_ter", ROUND(base * VLOOKUP(base, "pph21_ter", "ter_a"), 0), 0)',
+      {
+        oldTableId: "pph21_ter",
+        newTableId: "pph21_ter_2027",
+        renamedColumns: [{ oldKey: "ter_a", newKey: "tarif_a" }],
+      },
+    );
+    expect(vlookupRes.changed).toBe(true);
+    // Unrelated string literal "pph21_ter" in `tier == "pph21_ter"` must NOT be mutated.
+    expect(vlookupRes.expression).toBe(
+      'IF(tier == "pph21_ter", ROUND(base * VLOOKUP(base, "pph21_ter_2027", "tarif_a"), 0), 0)',
+    );
+
+    const bracketRes = renameFormulaLookupRefs(
+      'BRACKET_PROGRESSIVE("pph21_progresif", base, "tax_rate")',
+      {
+        oldTableId: "pph21_progresif",
+        newTableId: "prog_2027",
+        renamedColumns: [{ oldKey: "tax_rate", newKey: "rate" }],
+      },
+    );
+    expect(bracketRes.changed).toBe(true);
+    expect(bracketRes.expression).toBe(
+      'BRACKET_PROGRESSIVE("prog_2027", base, "rate")',
+    );
+
+    const untouched = renameFormulaLookupRefs('VLOOKUP(base, "other", "x")', {
+      oldTableId: "pph21_ter",
+      newTableId: "pph21_ter_2027",
+      renamedColumns: [{ oldKey: "ter_a", newKey: "tarif_a" }],
+    });
+    expect(untouched.changed).toBe(false);
+    expect(untouched.expression).toBe('VLOOKUP(base, "other", "x")');
   });
 });

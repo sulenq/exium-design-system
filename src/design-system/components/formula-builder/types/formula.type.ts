@@ -204,6 +204,22 @@ export type FormulaSnapshot = {
   lookupTables: FormulaLookupTable[];
 };
 
+export type FormulaLookupColumnRename = {
+  oldKey: string;
+  newKey: string;
+};
+
+export type FormulaLookupRenameSpec = {
+  oldTableId: string;
+  newTableId: string;
+  renamedColumns: FormulaLookupColumnRename[];
+};
+
+export type FormulaLookupRenameResult = {
+  expression: string;
+  changed: boolean;
+};
+
 export type FormulaBatchResult = {
   ok: boolean;
   values: Record<string, FormulaValue>;

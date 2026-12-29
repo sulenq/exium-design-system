@@ -4,6 +4,7 @@ import type {
   FormulaDiagnostic,
   FormulaEvalResult,
   FormulaFunctionHint,
+  FormulaLookupRenameSpec,
   FormulaLookupTable,
   FormulaToken,
   FormulaValue,
@@ -67,10 +68,31 @@ export type FormulaPreviewProps = {
   onSelectDiagnostic: (diagnostic: FormulaDiagnostic) => void;
 };
 
+export type FormulaLookupDraftColumn = {
+  id: string;
+  originalKey: string | null;
+  key: string;
+  label: string;
+  suffix?: string;
+};
+
+export type FormulaLookupDraftRow = {
+  key: string | number | boolean;
+  values: Record<string, number>;
+  label?: string;
+};
+
 export type FormulaLookupTableEditorProps = {
   table: FormulaLookupTable;
-  onChange?: (nextTable: FormulaLookupTable) => void;
+  onChange?: (
+    nextTable: FormulaLookupTable,
+    renameSpec: FormulaLookupRenameSpec,
+  ) => void;
   onDelete?: () => void;
+  /** Disables deleting the table when still referenced by active formulas. */
+  canDelete?: boolean;
+  /** Column keys currently referenced by active formulas (disables column delete). */
+  lockedColumnKeys?: string[];
   readOnly?: boolean;
 };
 

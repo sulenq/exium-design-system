@@ -10,10 +10,16 @@ import type {
   FormattedTableHeader,
 } from "@/design-system/components/data-display/data-view/data-view-table.type";
 import type {
+  FormulaLookupColumnRename,
+  FormulaLookupRenameSpec,
   FormulaLookupRow,
   FormulaLookupTable,
 } from "@/design-system/components/formula-builder/types/formula.type";
-import type { FormulaLookupTableEditorProps } from "@/design-system/components/formula-builder/types/formula-ui.type";
+import type {
+  FormulaLookupDraftColumn,
+  FormulaLookupDraftRow,
+  FormulaLookupTableEditorProps,
+} from "@/design-system/components/formula-builder/types/formula-ui.type";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { DateInput } from "@/design-system/components/input/date-input/date-input";
 import { Field } from "@/design-system/components/input/field/field";
@@ -31,206 +37,425 @@ import { P } from "@/design-system/components/typography/p/p";
 import { t } from "@/shared/libs/i18n";
 import { isEmptyArray } from "@/shared/utils/data/array";
 import { formatNumber } from "@/shared/utils/formatter/number.formatter";
-import { PlusIcon, TrashIcon } from "@phosphor-icons/react";
-import { useMemo, useState } from "react";
+import {
+  FloppyDiskIcon,
+  LockIcon,
+  PlusIcon,
+  TrashIcon,
+} from "@phosphor-icons/react";
+import { useMemo, useRef, useState } from "react";
 
 const IDENTIFIER_KEY_REGEX = /^[a-z][a-z0-9_]*$/;
 
-function getColumnKeyError(
-  rawKey: string,
-  existingKeys: string[],
-): string | null {
+function getKeySyntaxError(rawKey: string): string | null {
+  if (!rawKey || !IDENTIFIER_KEY_REGEX.test(rawKey)) {
+    return t["formula_builder.err_invalid_key"]();
+  }
+  return null;
+}
+
+function getColumnKeyError(rawKey: string, otherKeys: string[]): string | null {
   if (!rawKey) return null;
   if (!IDENTIFIER_KEY_REGEX.test(rawKey)) {
     return t["formula_builder.err_invalid_key"]();
   }
-  if (existingKeys.includes(rawKey)) {
+  if (otherKeys.includes(rawKey)) {
     return t["formula_builder.err_duplicate_column_key"]();
   }
   return null;
+}
+
+function toDraftColumns(table: FormulaLookupTable): FormulaLookupDraftColumn[] {
+  return table.valueColumns.map((col, idx) => ({
+    id: `col-${idx}-${col.key}`,
+    originalKey: col.key,
+    key: col.key,
+    label: col.label,
+    suffix: col.suffix,
+  }));
+}
+
+function toDraftRows(
+  table: FormulaLookupTable,
+  draftCols: FormulaLookupDraftColumn[],
+): FormulaLookupDraftRow[] {
+  return table.rows.map((row) => ({
+    key: row.key,
+    label: row.label,
+    values: Object.fromEntries(
+      draftCols.map((col) => [
+        col.id,
+        col.originalKey ? (row.values[col.originalKey] ?? 0) : 0,
+      ]),
+    ),
+  }));
+}
+
+function buildCommittedTable(
+  draftId: string,
+  draftLabel: string,
+  draftEffectiveFrom: string | undefined,
+  draftDescription: string | undefined,
+  draftKeyColKey: string,
+  draftKeyColLabel: string,
+  draftCols: FormulaLookupDraftColumn[],
+  draftRows: FormulaLookupDraftRow[],
+): FormulaLookupTable {
+  return {
+    id: draftId,
+    label: draftLabel,
+    keyColumn: {
+      key: draftKeyColKey,
+      label: draftKeyColLabel.trim() || draftKeyColKey,
+    },
+    ...(draftDescription ? { description: draftDescription } : {}),
+    ...(draftEffectiveFrom ? { effectiveFrom: draftEffectiveFrom } : {}),
+    valueColumns: draftCols.map((col) => ({
+      key: col.key,
+      label: col.label.trim() || col.key,
+      ...(col.suffix ? { suffix: col.suffix } : {}),
+    })),
+    rows: draftRows.map((row) => ({
+      key: row.key,
+      ...(row.label ? { label: row.label } : {}),
+      values: Object.fromEntries(
+        draftCols.map((col) => [col.key, row.values[col.id] ?? 0]),
+      ),
+    })),
+  };
 }
 
 export const FormulaLookupTableEditor = (
   props: FormulaLookupTableEditorProps,
 ) => {
   // Props
-  const { table, onChange, onDelete, readOnly = false } = props;
+  const {
+    table,
+    onChange,
+    onDelete,
+    canDelete = true,
+    lockedColumnKeys = [],
+    readOnly = false,
+  } = props;
 
-  // States
+  // Refs
+  const nextColSeqRef = useRef(0);
+
+  // States (local draft; only committed when clicking Save)
+  const [draftId, setDraftId] = useState(table.id);
+  const [draftLabel, setDraftLabel] = useState(table.label);
+  const [draftEffectiveFrom, setDraftEffectiveFrom] = useState(
+    table.effectiveFrom,
+  );
+  const [draftDescription, setDraftDescription] = useState(
+    table.description ?? "",
+  );
+  const [draftKeyColKey, setDraftKeyColKey] = useState(table.keyColumn.key);
+  const [draftKeyColLabel, setDraftKeyColLabel] = useState(
+    table.keyColumn.label,
+  );
+  const [draftCols, setDraftCols] = useState<FormulaLookupDraftColumn[]>(() =>
+    toDraftColumns(table),
+  );
+  const [draftRows, setDraftRows] = useState<FormulaLookupDraftRow[]>(() =>
+    toDraftRows(table, toDraftColumns(table)),
+  );
   const [newColKey, setNewColKey] = useState("");
   const [newColLabel, setNewColLabel] = useState("");
 
   // Derived Values
   const canEdit = !readOnly && Boolean(onChange);
-  const columns = table.valueColumns;
-  const totalCols = 1 + columns.length;
-  const gridTemplate = `repeat(${totalCols}, minmax(140px, 1fr)) 40px`;
-  const existingKeys = [table.keyColumn.key, ...columns.map((c) => c.key)];
-  const colKeyError = getColumnKeyError(newColKey, existingKeys);
-  const canAddColumn = Boolean(newColKey) && !colKeyError;
+  const lockedColSet = useMemo(
+    () => new Set(lockedColumnKeys),
+    [lockedColumnKeys],
+  );
+
+  const tableIdError = getKeySyntaxError(draftId);
+  const keyColError = getColumnKeyError(
+    draftKeyColKey,
+    draftCols.map((c) => c.key),
+  );
+  const colErrorsById = useMemo(() => {
+    const errors: Record<string, string | null> = {};
+    for (const col of draftCols) {
+      const otherKeys = [
+        draftKeyColKey,
+        ...draftCols.filter((c) => c.id !== col.id).map((c) => c.key),
+      ];
+      errors[col.id] =
+        getKeySyntaxError(col.key) ??
+        (otherKeys.includes(col.key)
+          ? t["formula_builder.err_duplicate_column_key"]()
+          : null);
+    }
+    return errors;
+  }, [draftCols, draftKeyColKey]);
+
+  const hasValidationErrors =
+    Boolean(tableIdError) ||
+    Boolean(keyColError) ||
+    draftCols.some((col) => Boolean(colErrorsById[col.id]));
+
+  const newColExistingKeys = [draftKeyColKey, ...draftCols.map((c) => c.key)];
+  const newColKeyError = getColumnKeyError(newColKey, newColExistingKeys);
+  const canAddColumn = Boolean(newColKey) && !newColKeyError;
+
+  const committedCandidate = useMemo(
+    () =>
+      buildCommittedTable(
+        draftId,
+        draftLabel,
+        draftEffectiveFrom,
+        draftDescription.trim() || undefined,
+        draftKeyColKey,
+        draftKeyColLabel,
+        draftCols,
+        draftRows,
+      ),
+    [
+      draftId,
+      draftLabel,
+      draftEffectiveFrom,
+      draftDescription,
+      draftKeyColKey,
+      draftKeyColLabel,
+      draftCols,
+      draftRows,
+    ],
+  );
+
+  const isDirty = useMemo(
+    () => JSON.stringify(committedCandidate) !== JSON.stringify(table),
+    [committedCandidate, table],
+  );
+
+  const totalCols = 1 + draftCols.length;
+  const gridTemplate = `repeat(${totalCols}, minmax(160px, 1fr)) 44px`;
 
   // Handlers
-  const updateTable = (patch: Partial<FormulaLookupTable>) => {
-    if (!onChange) return;
-    onChange({ ...table, ...patch });
+  const handleReset = () => {
+    const nextCols = toDraftColumns(table);
+    setDraftId(table.id);
+    setDraftLabel(table.label);
+    setDraftEffectiveFrom(table.effectiveFrom);
+    setDraftDescription(table.description ?? "");
+    setDraftKeyColKey(table.keyColumn.key);
+    setDraftKeyColLabel(table.keyColumn.label);
+    setDraftCols(nextCols);
+    setDraftRows(toDraftRows(table, nextCols));
+    setNewColKey("");
+    setNewColLabel("");
+  };
+
+  const handleSave = () => {
+    if (!onChange || hasValidationErrors) return;
+
+    const renamedColumns: FormulaLookupColumnRename[] = draftCols
+      .filter((col) => col.originalKey !== null && col.originalKey !== col.key)
+      .map((col) => ({
+        oldKey: col.originalKey!,
+        newKey: col.key,
+      }));
+
+    const renameSpec: FormulaLookupRenameSpec = {
+      oldTableId: table.id,
+      newTableId: committedCandidate.id,
+      renamedColumns,
+    };
+
+    onChange(committedCandidate, renameSpec);
+
+    // Promote saved keys to originalKey so subsequent renames diff from the latest saved state.
+    setDraftCols((prev) =>
+      prev.map((col) => ({ ...col, originalKey: col.key })),
+    );
   };
 
   const handleRowKeyChange = (rowIndex: number, nextKey: string) => {
-    const nextRows = table.rows.map((row, idx) =>
-      idx === rowIndex ? { ...row, key: nextKey } : row,
+    setDraftRows((prev) =>
+      prev.map((row, idx) =>
+        idx === rowIndex ? { ...row, key: nextKey } : row,
+      ),
     );
-    updateTable({ rows: nextRows });
   };
 
   const handleRowCellChange = (
     rowIndex: number,
-    colKey: string,
+    colId: string,
     nextNumber: number,
   ) => {
     const safeNumber = Number.isFinite(nextNumber) ? nextNumber : 0;
-    const nextRows = table.rows.map((row, idx) =>
-      idx === rowIndex
-        ? {
-            ...row,
-            values: {
-              ...row.values,
-              [colKey]: safeNumber,
-            },
-          }
-        : row,
+    setDraftRows((prev) =>
+      prev.map((row, idx) =>
+        idx === rowIndex
+          ? {
+              ...row,
+              values: {
+                ...row.values,
+                [colId]: safeNumber,
+              },
+            }
+          : row,
+      ),
     );
-    updateTable({ rows: nextRows });
   };
 
   const handleAddRow = () => {
-    const newRow: FormulaLookupRow = {
+    const newRow: FormulaLookupDraftRow = {
       key: "",
-      values: Object.fromEntries(columns.map((col) => [col.key, 0])),
+      values: Object.fromEntries(draftCols.map((col) => [col.id, 0])),
     };
-    updateTable({ rows: [...table.rows, newRow] });
+    setDraftRows((prev) => [...prev, newRow]);
   };
 
   const handleRemoveRow = (rowIndex: number) => {
-    updateTable({
-      rows: table.rows.filter((_, idx) => idx !== rowIndex),
-    });
+    setDraftRows((prev) => prev.filter((_, idx) => idx !== rowIndex));
+  };
+
+  const handleColumnPatch = (
+    colId: string,
+    patch: Partial<Pick<FormulaLookupDraftColumn, "key" | "label">>,
+  ) => {
+    setDraftCols((prev) =>
+      prev.map((col) => (col.id === colId ? { ...col, ...patch } : col)),
+    );
   };
 
   const handleAddColumn = () => {
     if (!canAddColumn) return;
 
+    nextColSeqRef.current += 1;
+    const newColId = `col-new-${nextColSeqRef.current}`;
     const colLabel = newColLabel.trim() || newColKey;
-    const nextCols = [...columns, { key: newColKey, label: colLabel }];
-    const nextRows = table.rows.map((row) => ({
-      ...row,
-      values: {
-        ...row.values,
-        [newColKey]: 0,
-      },
-    }));
 
-    updateTable({ valueColumns: nextCols, rows: nextRows });
+    setDraftCols((prev) => [
+      ...prev,
+      {
+        id: newColId,
+        originalKey: null,
+        key: newColKey,
+        label: colLabel,
+      },
+    ]);
+    setDraftRows((prev) =>
+      prev.map((row) => ({
+        ...row,
+        values: {
+          ...row.values,
+          [newColId]: 0,
+        },
+      })),
+    );
     setNewColKey("");
     setNewColLabel("");
   };
 
-  const handleRemoveColumn = (colKey: string) => {
-    if (columns.length <= 1) return;
+  const handleRemoveColumn = (col: FormulaLookupDraftColumn) => {
+    if (draftCols.length <= 1) return;
+    if (col.originalKey && lockedColSet.has(col.originalKey)) return;
 
-    const nextCols = columns.filter((col) => col.key !== colKey);
-    const nextRows = table.rows.map((row) => {
-      const nextValues = { ...row.values };
-      delete nextValues[colKey];
-      return { ...row, values: nextValues };
-    });
-    updateTable({ valueColumns: nextCols, rows: nextRows });
+    setDraftCols((prev) => prev.filter((item) => item.id !== col.id));
+    setDraftRows((prev) =>
+      prev.map((row) => {
+        const nextValues = { ...row.values };
+        delete nextValues[col.id];
+        return { ...row, values: nextValues };
+      }),
+    );
   };
 
   return (
     <VStack gap={4} w={"full"}>
-      {/* Table Header (flat, grid-aligned, no extra wrapper container) */}
-      <VStack gap={3} w={"full"}>
-        <HStack justify={"space-between"} align={"center"} gap={3} w={"full"}>
-          <HStack align={"center"} gap={2} flexWrap={"wrap"}>
-            <Badge variant={"subtle"} colorPalette={"green"}>
-              {table.id}
-            </Badge>
+      {/* Read-only Header */}
+      {!canEdit && (
+        <VStack gap={2} w={"full"}>
+          <HStack
+            justify={"space-between"}
+            align={"center"}
+            gap={3}
+            w={"full"}
+            flexWrap={"wrap"}
+          >
+            <HStack align={"center"} gap={2} flexWrap={"wrap"}>
+              <Badge variant={"subtle"} colorPalette={"green"}>
+                {table.id}
+              </Badge>
 
-            {!canEdit && <P fontWeight={"semibold"}>{table.label}</P>}
-          </HStack>
+              <P fontWeight={"semibold"}>{table.label}</P>
+            </HStack>
 
-          <HStack align={"center"} gap={2}>
-            {!canEdit && table.effectiveFrom && (
+            {table.effectiveFrom && (
               <Badge variant={"subtle"} colorPalette={"neutral"}>
                 {t["formula_builder.effective_date"]({
                   date: table.effectiveFrom,
                 })}
               </Badge>
             )}
-
-            {canEdit && onDelete && (
-              <IconButton
-                aria-label={`Delete table ${table.id}`}
-                variant={"ghost"}
-                colorPalette={"red"}
-                onClick={onDelete}
-              >
-                <AppIcon icon={TrashIcon} />
-              </IconButton>
-            )}
           </HStack>
-        </HStack>
 
-        {!canEdit && table.description && (
-          <P fontSize={"sm"} color={"fg.subtle"}>
-            {table.description}
-          </P>
-        )}
+          {table.description && (
+            <P fontSize={"sm"} color={"fg.subtle"}>
+              {table.description}
+            </P>
+          )}
+        </VStack>
+      )}
 
-        {canEdit && (
-          <VStack gap={3} w={"full"}>
-            <Grid
-              templateColumns={{ base: "1fr", md: "1fr 220px" }}
-              gap={3}
-              alignItems={"start"}
-              w={"full"}
-            >
-              <Field label={t["formula_builder.table_label_placeholder"]()}>
-                <Input
-                  w={"full"}
-                  value={table.label}
-                  onChange={(e) => updateTable({ label: e.target.value })}
-                />
-              </Field>
-
-              <Field label={t["formula_builder.effective_from_label"]()}>
-                <DateInput
-                  w={"full"}
-                  modalKey={`lookup-table-effective-${table.id}`}
-                  value={table.effectiveFrom ?? null}
-                  onValueChange={(nextDate) =>
-                    updateTable({ effectiveFrom: nextDate ?? undefined })
-                  }
-                />
-              </Field>
-            </Grid>
-
+      {/* Editable Header & Metadata (flat, floating-label Fields, no extra wrapper) */}
+      {canEdit && (
+        <VStack gap={3} w={"full"}>
+          <Grid
+            templateColumns={{ base: "1fr", md: "1fr 1fr 220px" }}
+            gap={3}
+            alignItems={"start"}
+            w={"full"}
+          >
             <Field
-              label={t["formula_builder.table_description_label"]()}
-              optional={true}
+              label={t["formula_builder.table_id_label"]()}
+              errorText={tableIdError ?? undefined}
+              invalid={Boolean(tableIdError)}
             >
-              <Textarea
+              <Input
                 w={"full"}
-                minH={"96px"}
-                value={table.description ?? ""}
-                onChange={(e) =>
-                  updateTable({ description: e.target.value || undefined })
+                fontFamily={"mono"}
+                value={draftId}
+                onChange={(e) => setDraftId(e.target.value)}
+              />
+            </Field>
+
+            <Field label={t["formula_builder.table_label_placeholder"]()}>
+              <Input
+                w={"full"}
+                value={draftLabel}
+                onChange={(e) => setDraftLabel(e.target.value)}
+              />
+            </Field>
+
+            <Field label={t["formula_builder.effective_from_label"]()}>
+              <DateInput
+                w={"full"}
+                modalKey={`lookup-table-effective-${table.id}`}
+                value={draftEffectiveFrom ?? null}
+                onValueChange={(nextDate) =>
+                  setDraftEffectiveFrom(nextDate ?? undefined)
                 }
               />
             </Field>
-          </VStack>
-        )}
-      </VStack>
+          </Grid>
+
+          <Field
+            label={t["formula_builder.table_description_label"]()}
+            optional={true}
+          >
+            <Textarea
+              w={"full"}
+              minH={"96px"}
+              value={draftDescription}
+              onChange={(e) => setDraftDescription(e.target.value)}
+            />
+          </Field>
+        </VStack>
+      )}
 
       <Separator />
 
@@ -240,72 +465,127 @@ export const FormulaLookupTableEditor = (
       {/* Editable columns & rows */}
       {canEdit && (
         <VStack gap={3} w={"full"} overflowX={"auto"}>
-          <Grid templateColumns={gridTemplate} gap={3} px={1} w={"full"}>
-            <VStack align={"start"} minW={0}>
-              <P
-                fontSize={"sm"}
-                fontFamily={"mono"}
-                fontWeight={"medium"}
-                color={"fg.muted"}
-                lineClamp={1}
-              >
-                {table.keyColumn.key}
+          {/* Editable Column Key & Label Headers */}
+          <Grid
+            templateColumns={gridTemplate}
+            gap={3}
+            alignItems={"start"}
+            w={"full"}
+          >
+            <VStack gap={1} w={"full"}>
+              <P fontSize={"xs"} fontWeight={"medium"} color={"fg.muted"}>
+                {t["formula_builder.key_label"]()}
               </P>
 
-              {table.keyColumn.label &&
-                table.keyColumn.label !== table.keyColumn.key && (
-                  <P fontSize={"xs"} color={"fg.subtle"} lineClamp={1}>
-                    {table.keyColumn.label}
-                  </P>
-                )}
+              <Input
+                w={"full"}
+                floatingLabel={false}
+                fontFamily={"mono"}
+                fontSize={"sm"}
+                value={draftKeyColKey}
+                borderColor={keyColError ? "border.error" : undefined}
+                aria-invalid={Boolean(keyColError) || undefined}
+                onChange={(e) => setDraftKeyColKey(e.target.value)}
+              />
+
+              <Input
+                w={"full"}
+                floatingLabel={false}
+                fontSize={"sm"}
+                placeholder={t[
+                  "formula_builder.key_column_label_placeholder"
+                ]()}
+                value={draftKeyColLabel}
+                onChange={(e) => setDraftKeyColLabel(e.target.value)}
+              />
+
+              {keyColError && (
+                <P fontSize={"xs"} color={"fg.error"}>
+                  {keyColError}
+                </P>
+              )}
             </VStack>
 
-            {columns.map((col) => (
-              <HStack
-                key={col.key}
-                align={"center"}
-                justify={"space-between"}
-                gap={1}
-              >
-                <VStack align={"start"} minW={0}>
-                  <P
-                    fontFamily={"mono"}
-                    fontWeight={"medium"}
-                    color={"fg.muted"}
-                    lineClamp={1}
-                  >
-                    {col.key}
+            {draftCols.map((col) => {
+              const colError = colErrorsById[col.id];
+              const isColLocked = Boolean(
+                col.originalKey && lockedColSet.has(col.originalKey),
+              );
+              const deleteDisabled = draftCols.length <= 1 || isColLocked;
+
+              return (
+                <VStack key={col.id} gap={1} w={"full"}>
+                  <P fontSize={"xs"} fontWeight={"medium"} color={"fg.muted"}>
+                    {t["formula_builder.key_label"]()}
                   </P>
 
-                  {col.label && col.label !== col.key && (
-                    <P fontSize={"sm"} color={"fg.subtle"} lineClamp={1}>
-                      {col.label}
+                  <HStack align={"center"} gap={1} w={"full"}>
+                    <Input
+                      w={"full"}
+                      floatingLabel={false}
+                      fontFamily={"mono"}
+                      fontSize={"sm"}
+                      value={col.key}
+                      borderColor={colError ? "border.error" : undefined}
+                      aria-invalid={Boolean(colError) || undefined}
+                      onChange={(e) =>
+                        handleColumnPatch(col.id, { key: e.target.value })
+                      }
+                    />
+
+                    <IconButton
+                      size={"2xs"}
+                      variant={"ghost"}
+                      colorPalette={isColLocked ? "neutral" : "red"}
+                      disabled={deleteDisabled}
+                      aria-label={
+                        isColLocked
+                          ? t["formula_builder.locked_by_formula"]()
+                          : t["formula_builder.remove_column"]()
+                      }
+                      tooltip={
+                        isColLocked
+                          ? t["formula_builder.locked_by_formula"]()
+                          : t["formula_builder.remove_column"]()
+                      }
+                      onClick={() => handleRemoveColumn(col)}
+                    >
+                      <AppIcon icon={isColLocked ? LockIcon : TrashIcon} />
+                    </IconButton>
+                  </HStack>
+
+                  <Input
+                    w={"full"}
+                    floatingLabel={false}
+                    fontSize={"sm"}
+                    placeholder={t[
+                      "formula_builder.column_label_placeholder"
+                    ]()}
+                    value={col.label}
+                    onChange={(e) =>
+                      handleColumnPatch(col.id, { label: e.target.value })
+                    }
+                  />
+
+                  {colError && (
+                    <P fontSize={"xs"} color={"fg.error"}>
+                      {colError}
                     </P>
                   )}
                 </VStack>
-
-                {columns.length > 1 && (
-                  <IconButton
-                    variant={"ghost"}
-                    colorPalette={"red"}
-                    aria-label={t["formula_builder.remove_column"]()}
-                    onClick={() => handleRemoveColumn(col.key)}
-                  >
-                    <AppIcon icon={TrashIcon} />
-                  </IconButton>
-                )}
-              </HStack>
-            ))}
+              );
+            })}
 
             <P fontSize={"sm"} color={"transparent"}>
               {"x"}
             </P>
           </Grid>
 
+          {/* Editable Rows */}
           <VStack gap={2}>
-            {table.rows.map((row, rowIndex) => (
+            {draftRows.map((row, rowIndex) => (
               <Grid
-                key={`${table.id}-row-${rowIndex}`}
+                key={`draft-row-${rowIndex}`}
                 templateColumns={gridTemplate}
                 gap={3}
                 alignItems={"center"}
@@ -318,11 +598,11 @@ export const FormulaLookupTableEditor = (
                   onChange={(e) => handleRowKeyChange(rowIndex, e.target.value)}
                 />
 
-                {columns.map((col) => {
-                  const cellVal = row.values[col.key] ?? 0;
+                {draftCols.map((col) => {
+                  const cellVal = row.values[col.id] ?? 0;
                   return (
                     <NumberInput
-                      key={col.key}
+                      key={col.id}
                       w={"full"}
                       floatingLabel={false}
                       locale={"id-ID"}
@@ -330,7 +610,7 @@ export const FormulaLookupTableEditor = (
                       endElement={col.suffix}
                       value={String(cellVal)}
                       onValueChange={(details) =>
-                        handleRowCellChange(rowIndex, col.key, details.value)
+                        handleRowCellChange(rowIndex, col.id, details.value)
                       }
                     />
                   );
@@ -348,6 +628,7 @@ export const FormulaLookupTableEditor = (
             ))}
           </VStack>
 
+          {/* Add Row / Add Column */}
           <HStack
             gap={3}
             pt={2}
@@ -372,8 +653,8 @@ export const FormulaLookupTableEditor = (
                   floatingLabel={false}
                   placeholder={t["formula_builder.column_key_placeholder"]()}
                   value={newColKey}
-                  borderColor={colKeyError ? "border.error" : undefined}
-                  aria-invalid={Boolean(colKeyError) || undefined}
+                  borderColor={newColKeyError ? "border.error" : undefined}
+                  aria-invalid={Boolean(newColKeyError) || undefined}
                   onChange={(e) => setNewColKey(e.target.value)}
                 />
 
@@ -396,12 +677,63 @@ export const FormulaLookupTableEditor = (
                 </Button>
               </HStack>
 
-              {colKeyError && (
+              {newColKeyError && (
                 <P fontSize={"xs"} color={"fg.error"}>
-                  {colKeyError}
+                  {newColKeyError}
                 </P>
               )}
             </VStack>
+          </HStack>
+
+          <Separator />
+
+          {/* Explicit Save / Discard Action Bar */}
+          <HStack
+            justify={"space-between"}
+            align={"center"}
+            gap={3}
+            w={"full"}
+            flexWrap={"wrap"}
+          >
+            <HStack gap={2} align={"center"}>
+              {onDelete && (
+                <Button
+                  variant={"ghost"}
+                  colorPalette={canDelete ? "red" : "neutral"}
+                  disabled={!canDelete}
+                  onClick={onDelete}
+                >
+                  <AppIcon icon={canDelete ? TrashIcon : LockIcon} />
+                  {t["action.delete"]?.() ?? "Delete"}
+                </Button>
+              )}
+
+              {isDirty && (
+                <Badge variant={"subtle"} colorPalette={"orange"}>
+                  {t["formula_builder.unsaved_changes"]()}
+                </Badge>
+              )}
+            </HStack>
+
+            <HStack gap={2} align={"center"}>
+              <Button
+                variant={"ghost"}
+                colorPalette={"neutral"}
+                disabled={!isDirty}
+                onClick={handleReset}
+              >
+                {t["formula_builder.reset_table"]()}
+              </Button>
+
+              <Button
+                primary={true}
+                disabled={!isDirty || hasValidationErrors}
+                onClick={handleSave}
+              >
+                <AppIcon icon={FloppyDiskIcon} />
+                {t["formula_builder.save_table"]()}
+              </Button>
+            </HStack>
           </HStack>
         </VStack>
       )}

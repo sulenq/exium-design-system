@@ -87,15 +87,28 @@ export const FORMULA_BUILDER_DOCS: Record<string, ComponentDocSpec> = {
       },
       {
         name: "onChange",
-        type: "(nextTable: FormulaLookupTable) => void",
+        type: "(nextTable: FormulaLookupTable, renameSpec: FormulaLookupRenameSpec) => void",
         description:
-          "Callback saat label, effectiveFrom, kolom, atau baris diubah (mode CRUD).",
+          "Dipanggil saat tombol Simpan diklik. Menyertakan renameSpec (oldTableId, newTableId, renamedColumns) untuk migrasi rumus aktif via renameFormulaLookupRefs().",
       },
       {
         name: "onDelete",
         type: "() => void",
         description:
-          "Callback opsional untuk tombol hapus tabel di header detail.",
+          "Callback opsional untuk tombol hapus tabel (otomatis disabled jika canDelete={false}).",
+      },
+      {
+        name: "canDelete",
+        type: "boolean",
+        defaultValue: true,
+        description:
+          "Set false jika tabel masih dipakai rumus aktif agar tidak bisa dihapus.",
+      },
+      {
+        name: "lockedColumnKeys",
+        type: "string[]",
+        description:
+          "Daftar key kolom yang sedang dipakai rumus aktif (tombol hapus kolom tersebut dikunci).",
       },
       {
         name: "readOnly",
