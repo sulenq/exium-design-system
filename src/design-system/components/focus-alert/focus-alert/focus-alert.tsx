@@ -416,7 +416,7 @@ const FocusAlertContent = (props: FocusAlertContentProps) => {
         h={"200px"}
         pointerEvents={"none"}
         zIndex={0}
-        backgroundImage={`radial-gradient(ellipse 85% 80% at 50% 0%, color-mix(in srgb, var(--chakra-colors-${resolvedColorPalette}-solid) 14%, transparent) 0%, transparent 100%)`}
+        backgroundImage={`radial-gradient(ellipse 85% 80% at 50% 0%, color-mix(in srgb, var(--chakra-colors-${resolvedColorPalette}-solid) 8%, transparent) 0%, transparent 100%)`}
       />
 
       <Modal.Body pt={6} pb={4} pos={"relative"} zIndex={1}>

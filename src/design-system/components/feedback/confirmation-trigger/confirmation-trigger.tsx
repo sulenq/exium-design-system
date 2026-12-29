@@ -1,14 +1,13 @@
 // src/design-system/components/feedback/confirmation-trigger/confirmation-trigger.tsx
 
+import { useConfirmationAlerterStore } from "@/design-system/components/feedback/confirmation-trigger/confirmation-alerter.store";
 import type {
   ConfirmationTriggerProps,
   ConfirmOptions,
   SlideToConfirmProps,
 } from "@/design-system/components/feedback/confirmation-trigger/confirmation-trigger.type";
-import { useConfirmationAlerterStore } from "@/design-system/components/feedback/confirmation-trigger/confirmation-alerter.store";
-import { updateClickOrigin } from "@/design-system/components/overlay/stores/dialog-animation-store";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
-import { Box, Circle } from "@/design-system/components/layout/box/box";
+import { Box } from "@/design-system/components/layout/box/box";
 import { AbsoluteCenter } from "@/design-system/components/layout/center/center";
 import {
   HStack,
@@ -16,6 +15,7 @@ import {
 } from "@/design-system/components/layout/flex-box/flex-box";
 import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
 import { Modal } from "@/design-system/components/overlay/modal/modal";
+import { updateClickOrigin } from "@/design-system/components/overlay/stores/dialog-animation-store";
 import { Heading } from "@/design-system/components/typography/heading/heading";
 import { P } from "@/design-system/components/typography/p/p";
 import { useBounceDrag } from "@/design-system/hooks/use-bounce-drag";
@@ -23,18 +23,8 @@ import { useMergedRefs } from "@/design-system/hooks/use-merge-refs";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
 import { tintLight } from "@/shared/utils/style/color";
-import {
-  WarningIcon as AlertTriangleIcon,
-  ArrowRightIcon,
-} from "@phosphor-icons/react";
-import {
-  isValidElement,
-  useEffect,
-  useRef,
-  useState,
-  type ComponentType,
-  type PointerEvent,
-} from "react";
+import { ArrowRightIcon } from "@phosphor-icons/react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 
 export const ConfirmationTrigger = (props: ConfirmationTriggerProps) => {
   // Props
@@ -45,7 +35,7 @@ export const ConfirmationTrigger = (props: ConfirmationTriggerProps) => {
     description,
     confirmLabel,
     colorPalette,
-    icon,
+    // icon,
     modalKey,
     onConfirm,
     onCancel,
@@ -99,43 +89,30 @@ export const ConfirmationTrigger = (props: ConfirmationTriggerProps) => {
             h={"200px"}
             pointerEvents={"none"}
             zIndex={0}
-            backgroundImage={`radial-gradient(ellipse 85% 80% at 50% 0%, color-mix(in srgb, var(--chakra-colors-${resolvedColorPalette}-solid) 14%, transparent) 0%, transparent 100%)`}
+            backgroundImage={`radial-gradient(ellipse 85% 80% at 50% 0%, color-mix(in srgb, var(--chakra-colors-${resolvedColorPalette}-solid) 8%, transparent) 0%, transparent 100%)`}
           />
 
           <Modal.CloseButton zIndex={2} />
 
           <Modal.Body pt={6} pb={4} pos={"relative"} zIndex={1}>
-            <VStack align={"center"} gap={4} textAlign={"center"}>
-              <Circle
-                pos={"relative"}
-                size={"76px"}
-                bg={`${resolvedColorPalette}.muted`}
-                color={`${resolvedColorPalette}.fg`}
-                mb={2}
-              >
-                <AbsoluteCenter>
-                  <Circle
-                    size={"52px"}
-                    bg={`${resolvedColorPalette}.emphasized`}
-                  />
-                </AbsoluteCenter>
-
+            <VStack align={"start"} gap={4}>
+              {/* <Box color={`${resolvedColorPalette}.fg`} my={2}>
                 {icon ? (
                   isValidElement(icon) ? (
                     icon
                   ) : (
-                    <AppIcon
-                      icon={icon as ComponentType}
-                      size={"lg"}
-                      zIndex={2}
-                    />
+                    <AppIcon icon={icon as ComponentType} size={"xl"} />
                   )
                 ) : (
-                  <AppIcon icon={AlertTriangleIcon} size={"lg"} zIndex={2} />
+                  <AppIcon icon={AlertTriangleIcon} size={"xl"} />
                 )}
-              </Circle>
+              </Box> */}
 
-              <Heading size={"md"} fontWeight={"semibold"}>
+              <Heading
+                size={"md"}
+                fontWeight={"semibold"}
+                color={`${resolvedColorPalette}.fg`}
+              >
                 {resolvedTitle}
               </Heading>
 
