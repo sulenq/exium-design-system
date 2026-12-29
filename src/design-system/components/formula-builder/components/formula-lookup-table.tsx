@@ -9,7 +9,13 @@ import type {
   FormattedListItem,
   FormattedTableHeader,
 } from "@/design-system/components/data-display/data-view/data-view-table.type";
+import type {
+  FormulaLookupRow,
+  FormulaLookupTable,
+} from "@/design-system/components/formula-builder/types/formula.type";
+import type { FormulaLookupTableEditorProps } from "@/design-system/components/formula-builder/types/formula-ui.type";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
+import { DateInput } from "@/design-system/components/input/date-input/date-input";
 import { Input } from "@/design-system/components/input/input/input";
 import { NumberInput } from "@/design-system/components/input/number-input/number-input";
 import {
@@ -20,17 +26,27 @@ import { Grid } from "@/design-system/components/layout/grid/grid";
 import { Separator } from "@/design-system/components/layout/separator/separator";
 import { Badge } from "@/design-system/components/typography/badge/badge";
 import { P } from "@/design-system/components/typography/p/p";
-import { useThemeRadii } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
-import type {
-  FormulaLookupRow,
-  FormulaLookupTable,
-} from "@/design-system/components/formula-builder/types/formula.type";
-import type { FormulaLookupTableEditorProps } from "@/design-system/components/formula-builder/types/formula-ui.type";
 import { isEmptyArray } from "@/shared/utils/data/array";
 import { formatNumber } from "@/shared/utils/formatter/number.formatter";
 import { PlusIcon, TrashIcon } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
+
+const IDENTIFIER_KEY_REGEX = /^[a-z][a-z0-9_]*$/;
+
+function getColumnKeyError(
+  rawKey: string,
+  existingKeys: string[],
+): string | null {
+  if (!rawKey) return null;
+  if (!IDENTIFIER_KEY_REGEX.test(rawKey)) {
+    return t["formula_builder.err_invalid_key"]();
+  }
+  if (existingKeys.includes(rawKey)) {
+    return t["formula_builder.err_duplicate_column_key"]();
+  }
+  return null;
+}
 
 export const FormulaLookupTableEditor = (
   props: FormulaLookupTableEditorProps,
@@ -38,18 +54,16 @@ export const FormulaLookupTableEditor = (
   // Props
   const { tables, onChange, readOnly = false } = props;
 
-  // Stores
-  const radii = useThemeRadii();
-
   // States
-  const [newTableId, setNewTableId] = useState("");
-  const [newTableLabel, setNewTableLabel] = useState("");
   const [newColKeyByTable, setNewColKeyByTable] = useState<
     Record<string, string>
   >({});
   const [newColLabelByTable, setNewColLabelByTable] = useState<
     Record<string, string>
   >({});
+
+  // Derived Values
+  const canEdit = !readOnly && Boolean(onChange);
 
   // Handlers
   const updateTable = (tableId: string, patch: Partial<FormulaLookupTable>) => {
@@ -59,34 +73,6 @@ export const FormulaLookupTableEditor = (
         tbl.id === tableId ? { ...tbl, ...patch } : tbl,
       ),
     );
-  };
-
-  const handleAddTable = () => {
-    if (!onChange) return;
-    const cleanId = newTableId
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9_]+/g, "_");
-    if (!cleanId || tables.some((tbl) => tbl.id === cleanId)) return;
-
-    onChange([
-      ...tables,
-      {
-        id: cleanId,
-        label: newTableLabel.trim() || cleanId,
-        keyColumn: {
-          key: "key",
-          label: t["formula_builder.key_label"](),
-        },
-        effectiveFrom: new Date().toISOString().slice(0, 10),
-        valueColumns: [
-          { key: "value", label: t["formula_builder.value_rate_label"]() },
-        ],
-        rows: [{ key: 0, values: { value: 0 } }],
-      },
-    ]);
-    setNewTableId("");
-    setNewTableLabel("");
   };
 
   const handleRemoveTable = (tableId: string) => {
@@ -143,24 +129,19 @@ export const FormulaLookupTableEditor = (
 
   const handleAddColumn = (table: FormulaLookupTable) => {
     const rawKey = newColKeyByTable[table.id] ?? "";
-    const cleanKey = rawKey
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9_]+/g, "_");
-    if (!cleanKey) return;
-
-    if (table.valueColumns.some((col) => col.key === cleanKey)) return;
-
-    const colLabel = newColLabelByTable[table.id]?.trim() || cleanKey;
-    const nextCols = [
-      ...table.valueColumns,
-      { key: cleanKey, label: colLabel },
+    const existingKeys = [
+      table.keyColumn.key,
+      ...table.valueColumns.map((col) => col.key),
     ];
+    if (!rawKey || getColumnKeyError(rawKey, existingKeys)) return;
+
+    const colLabel = newColLabelByTable[table.id]?.trim() || rawKey;
+    const nextCols = [...table.valueColumns, { key: rawKey, label: colLabel }];
     const nextRows = table.rows.map((row) => ({
       ...row,
       values: {
         ...row.values,
-        [cleanKey]: 0,
+        [rawKey]: 0,
       },
     }));
 
@@ -181,73 +162,59 @@ export const FormulaLookupTableEditor = (
     updateTable(table.id, { valueColumns: nextCols, rows: nextRows });
   };
 
+  if (isEmptyArray(tables)) {
+    return (
+      <P color={"fg.subtle"} py={8} textAlign={"center"}>
+        {t["formula_builder.empty_tables"]()}
+      </P>
+    );
+  }
+
   return (
-    <VStack gap={10} w={"full"}>
-      {!readOnly && onChange && (
-        <HStack
-          gap={2}
-          p={3}
-          rounded={radii.container}
-          border={"1px solid"}
-          borderColor={"border.subtle"}
-          align={"center"}
-          flexWrap={"wrap"}
-        >
-          <Input
-            flex={1}
-            minW={"160px"}
-            floatingLabel={false}
-            placeholder={t["formula_builder.table_id_placeholder"]()}
-            value={newTableId}
-            onChange={(e) => setNewTableId(e.target.value)}
-          />
-
-          <Input
-            flex={1}
-            minW={"180px"}
-            floatingLabel={false}
-            placeholder={t["formula_builder.table_label_placeholder"]()}
-            value={newTableLabel}
-            onChange={(e) => setNewTableLabel(e.target.value)}
-          />
-
-          <Button
-            variant={"subtle"}
-            disabled={!newTableId.trim()}
-            onClick={handleAddTable}
-          >
-            <AppIcon icon={PlusIcon} />
-            {t["formula_builder.add_table"]()}
-          </Button>
-        </HStack>
-      )}
-
-      {isEmptyArray(tables) && (
-        <P color={"fg.subtle"} py={8} textAlign={"center"}>
-          {t["formula_builder.empty_tables"]()}
-        </P>
-      )}
-
+    <VStack gap={8} w={"full"}>
       {tables.map((table) => {
         const columns = table.valueColumns;
         const totalCols = 1 + columns.length;
         const gridTemplate = `repeat(${totalCols}, minmax(140px, 1fr)) 40px`;
+        const rawColKey = newColKeyByTable[table.id] ?? "";
+        const existingKeys = [
+          table.keyColumn.key,
+          ...columns.map((c) => c.key),
+        ];
+        const colKeyError = getColumnKeyError(rawColKey, existingKeys);
+        const canAddColumn = Boolean(rawColKey) && !colKeyError;
 
         return (
-          <VStack key={table.id} gap={3} w={"full"}>
+          <VStack key={table.id} gap={4} w={"full"}>
+            {/* Table Title & Effective Date (flat, no extra wrapper container) */}
             <HStack
               justify={"space-between"}
               align={"center"}
               gap={3}
-              px={readOnly ? 4 : 0}
               flexWrap={"wrap"}
             >
-              <VStack gap={1} align={"start"}>
-                <HStack align={"center"} gap={2}>
-                  <P fontWeight={"semibold"}>{table.label}</P>
+              <VStack gap={1} align={"start"} flex={1} minW={"220px"}>
+                <HStack align={"center"} gap={2} w={"full"} flexWrap={"wrap"}>
                   <Badge variant={"subtle"} colorPalette={"green"}>
                     {table.id}
                   </Badge>
+
+                  {!canEdit && <P fontWeight={"semibold"}>{table.label}</P>}
+
+                  {canEdit && (
+                    <Input
+                      flex={1}
+                      minW={"180px"}
+                      floatingLabel={false}
+                      placeholder={t[
+                        "formula_builder.table_label_placeholder"
+                      ]()}
+                      value={table.label}
+                      onChange={(e) =>
+                        updateTable(table.id, { label: e.target.value })
+                      }
+                    />
+                  )}
                 </HStack>
 
                 {table.description && (
@@ -258,7 +225,7 @@ export const FormulaLookupTableEditor = (
               </VStack>
 
               <HStack align={"center"} gap={2}>
-                {table.effectiveFrom && (
+                {!canEdit && table.effectiveFrom && (
                   <Badge variant={"subtle"} colorPalette={"neutral"}>
                     {t["formula_builder.effective_date"]({
                       date: table.effectiveFrom,
@@ -266,7 +233,21 @@ export const FormulaLookupTableEditor = (
                   </Badge>
                 )}
 
-                {!readOnly && onChange && (
+                {canEdit && (
+                  <DateInput
+                    w={"180px"}
+                    floatingLabel={false}
+                    modalKey={`lookup-table-effective-${table.id}`}
+                    value={table.effectiveFrom ?? null}
+                    onValueChange={(nextDate) =>
+                      updateTable(table.id, {
+                        effectiveFrom: nextDate ?? undefined,
+                      })
+                    }
+                  />
+                )}
+
+                {canEdit && (
                   <IconButton
                     aria-label={`Delete table ${table.id}`}
                     variant={"ghost"}
@@ -279,18 +260,14 @@ export const FormulaLookupTableEditor = (
               </HStack>
             </HStack>
 
-            {readOnly && (
-              <>
-                <Separator />
+            <Separator />
 
-                <ReadOnlyLookupTable table={table} />
-              </>
-            )}
+            {/* Read-only table */}
+            {!canEdit && <ReadOnlyLookupTable table={table} />}
 
-            {!readOnly && (
+            {/* Editable columns & rows */}
+            {canEdit && (
               <VStack gap={3} w={"full"} overflowX={"auto"}>
-                <Separator />
-
                 <Grid templateColumns={gridTemplate} gap={3} px={1} w={"full"}>
                   <VStack align={"start"} minW={0}>
                     <P
@@ -336,7 +313,7 @@ export const FormulaLookupTableEditor = (
                         )}
                       </VStack>
 
-                      {onChange && columns.length > 1 && (
+                      {columns.length > 1 && (
                         <IconButton
                           size={"2xs"}
                           variant={"ghost"}
@@ -408,23 +385,24 @@ export const FormulaLookupTableEditor = (
                   ))}
                 </VStack>
 
-                {onChange && (
-                  <HStack
-                    gap={2}
-                    flexWrap={"wrap"}
-                    align={"center"}
-                    justify={"space-between"}
+                <HStack
+                  gap={3}
+                  pt={2}
+                  flexWrap={"wrap"}
+                  align={"start"}
+                  justify={"space-between"}
+                >
+                  <Button
+                    variant={"subtle"}
+                    colorPalette={"neutral"}
+                    w={"fit"}
+                    onClick={() => handleAddRow(table)}
                   >
-                    <Button
-                      variant={"subtle"}
-                      colorPalette={"neutral"}
-                      w={"fit"}
-                      onClick={() => handleAddRow(table)}
-                    >
-                      <AppIcon icon={PlusIcon} />
-                      {t["formula_builder.add_row"]()}
-                    </Button>
+                    <AppIcon icon={PlusIcon} />
+                    {t["formula_builder.add_row"]()}
+                  </Button>
 
+                  <VStack gap={1} align={"end"}>
                     <HStack gap={2} flexWrap={"wrap"} align={"center"}>
                       <Input
                         w={"180px"}
@@ -432,7 +410,9 @@ export const FormulaLookupTableEditor = (
                         placeholder={t[
                           "formula_builder.column_key_placeholder"
                         ]()}
-                        value={newColKeyByTable[table.id] ?? ""}
+                        value={rawColKey}
+                        borderColor={colKeyError ? "border.error" : undefined}
+                        aria-invalid={Boolean(colKeyError) || undefined}
                         onChange={(e) =>
                           setNewColKeyByTable((prev) => ({
                             ...prev,
@@ -459,15 +439,21 @@ export const FormulaLookupTableEditor = (
                       <Button
                         variant={"subtle"}
                         colorPalette={"neutral"}
-                        disabled={!(newColKeyByTable[table.id] ?? "").trim()}
+                        disabled={!canAddColumn}
                         onClick={() => handleAddColumn(table)}
                       >
                         <AppIcon icon={PlusIcon} />
                         {t["formula_builder.add_column"]()}
                       </Button>
                     </HStack>
-                  </HStack>
-                )}
+
+                    {colKeyError && (
+                      <P fontSize={"xs"} color={"fg.error"}>
+                        {colKeyError}
+                      </P>
+                    )}
+                  </VStack>
+                </HStack>
               </VStack>
             )}
           </VStack>

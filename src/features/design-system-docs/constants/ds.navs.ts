@@ -488,6 +488,10 @@ export const DS_NAVS_SSOT = {
     icon: CodeIcon,
     title: "FormulaBuilder",
   },
+  formula_lookup_table_editor: {
+    icon: GridFourIcon,
+    title: "FormulaLookupTableEditor",
+  },
   focus_search: {
     icon: MagnifyingGlassIcon,
     title: "FocusSearch",

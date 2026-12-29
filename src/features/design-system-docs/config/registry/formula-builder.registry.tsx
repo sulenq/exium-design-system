@@ -1,7 +1,11 @@
 // src/features/design-system-docs/config/registry/formula-builder.registry.tsx
 
-import { FormulaBuilder } from "@/design-system/components/formula-builder";
+import {
+  FormulaBuilder,
+  FormulaLookupTableEditor,
+} from "@/design-system/components/formula-builder";
 import { FormulaBuilderDemo } from "@/features/design-system-docs/demo/components/formula-builder-demo";
+import { FormulaLookupTableDemo } from "@/features/design-system-docs/demo/components/formula-lookup-table-demo";
 import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-docs-spec.type";
 
 export const FORMULA_BUILDER_DOCS: Record<string, ComponentDocSpec> = {
@@ -61,6 +65,43 @@ export const FORMULA_BUILDER_DOCS: Record<string, ComponentDocSpec> = {
     ],
     renderPlayground: (props) => (
       <FormulaBuilderDemo readOnly={Boolean(props.readOnly)} />
+    ),
+  },
+
+  formula_lookup_table_editor: {
+    key: "formula_lookup_table_editor",
+    title: "FormulaLookupTableEditor",
+    category: "Inputs",
+    description:
+      "Komponen CRUD tabel lookup berbasis key-value (keyColumn + valueColumns wajib) untuk dipakai di menu Master Tabel Lookup. FormulaBuilder menampilkannya dalam mode read-only.",
+    importPath:
+      'import { FormulaLookupTableEditor } from "@/design-system/components/formula-builder";',
+    component: FormulaLookupTableEditor,
+    defaultProps: { readOnly: false },
+    propsSpec: [
+      {
+        name: "tables",
+        type: "FormulaLookupTable[]",
+        description:
+          "Daftar tabel lookup. Setiap tabel wajib memiliki keyColumn, valueColumns, dan rows[].values.",
+      },
+      {
+        name: "onChange",
+        type: "(nextTables: FormulaLookupTable[]) => void",
+        description:
+          "Callback saat tabel, kolom, atau baris ditambah, diubah, atau dihapus (mode CRUD).",
+      },
+      {
+        name: "readOnly",
+        type: "boolean",
+        defaultValue: false,
+        description:
+          "Jika true, menampilkan tabel baca saja menggunakan DataViewTable.",
+        controlKind: "boolean",
+      },
+    ],
+    renderPlayground: (props) => (
+      <FormulaLookupTableDemo readOnly={Boolean(props.readOnly)} />
     ),
   },
 };
