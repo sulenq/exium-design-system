@@ -213,8 +213,26 @@ export const FormulaLookupTableReadOnly = (
           flexWrap={"wrap"}
         >
           <VStack gap={0.5} minW={0} flex={1}>
-            <P fontWeight={"semibold"}>{table.label}</P>
+            <HStack gap={2}>
+              <P fontWeight={"semibold"}>{table.label}</P>
 
+              <HStack align={"center"} gap={1}>
+                <P
+                  fontFamily={"mono"}
+                  fontWeight={"medium"}
+                  color={"fg.subtle"}
+                >
+                  {table.id}
+                </P>
+
+                <ClipboardButton
+                  value={table.id}
+                  size={"2xs"}
+                  aria-label={table.id}
+                  flexShrink={0}
+                />
+              </HStack>
+            </HStack>
             {table.description && (
               <P fontSize={"sm"} color={"fg.subtle"}>
                 {table.description}
@@ -236,25 +254,6 @@ export const FormulaLookupTableReadOnly = (
                 })}
               </Badge>
             )}
-          </HStack>
-        </HStack>
-
-        <HStack align={"center"} gap={2} flexWrap={"wrap"}>
-          <P fontSize={"xs"} color={"fg.subtle"}>
-            {t["formula_builder.table_id_label"]()}
-          </P>
-
-          <HStack align={"center"} gap={1}>
-            <P fontSize={"sm"} fontFamily={"mono"} fontWeight={"medium"}>
-              {table.id}
-            </P>
-
-            <ClipboardButton
-              value={table.id}
-              size={"2xs"}
-              aria-label={table.id}
-              flexShrink={0}
-            />
           </HStack>
         </HStack>
       </VStack>
