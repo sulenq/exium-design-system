@@ -160,14 +160,21 @@ export const ScheduleCalendar = (props: ScheduleCalendarProps) => {
     onViewChange?.(next);
   };
 
-  const handleOpenEvent = (event: ScheduleCalendarEvent) => {
+  const handleOpenEvent = (
+    event: ScheduleCalendarEvent,
+    pushToStack = false,
+  ) => {
     if (onEventClick) {
       onEventClick(event);
       return;
     }
-    contextPanel?.open(<EventDetailPanel event={event} />, {
-      maxW: "380px",
-    });
+    if (!contextPanel) return;
+    const panelContent = <EventDetailPanel event={event} />;
+    if (pushToStack) {
+      contextPanel.push(panelContent, { maxW: "380px" });
+      return;
+    }
+    contextPanel.open(panelContent, { maxW: "380px" });
   };
 
   const handleOpenMore = (
@@ -182,7 +189,7 @@ export const ScheduleCalendar = (props: ScheduleCalendarProps) => {
       <DayEventsPanel
         date={dayDate}
         events={dayEvents}
-        onSelectEvent={handleOpenEvent}
+        onSelectEvent={(ev) => handleOpenEvent(ev, true)}
       />,
       { maxW: "380px" },
     );

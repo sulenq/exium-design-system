@@ -11,8 +11,16 @@ export type ContextPanelOpenOptions = {
   variant?: ContextPanelVariant;
 };
 
+export type ContextPanelStackEntry = {
+  id: number;
+  content: ReactNode;
+  maxW: string | null;
+  variant: ContextPanelVariant | null;
+};
+
 export type ContextPanelStateValue = {
   isOpen: boolean;
+  canGoBack: boolean;
   content: ReactNode | null;
   maxW: string;
   variant: ContextPanelVariant;
@@ -20,13 +28,18 @@ export type ContextPanelStateValue = {
 
 export type ContextPanelActionsValue = {
   open: (content: ReactNode, options?: ContextPanelOpenOptions) => void;
+  push: (content: ReactNode, options?: ContextPanelOpenOptions) => void;
+  back: () => void;
   close: () => void;
   toggle: (content: ReactNode, options?: ContextPanelOpenOptions) => void;
 };
 
 export type ContextPanelHookValue = {
   isOpen: boolean;
+  canGoBack: boolean;
   open: (content: ReactNode, options?: ContextPanelOpenOptions) => void;
+  push: (content: ReactNode, options?: ContextPanelOpenOptions) => void;
+  back: () => void;
   close: () => void;
   toggle: (content: ReactNode, options?: ContextPanelOpenOptions) => void;
 };
@@ -36,6 +49,7 @@ export type ContextPanelRootProps = {
   maxW?: string;
   variant?: ContextPanelVariant;
   closeOnEsc?: boolean;
+  syncHistory?: boolean;
   defaultOpen?: boolean;
   defaultContent?: ReactNode;
 };
@@ -51,6 +65,7 @@ export type ContextPanelContentProps = BoxProps & {
 
 export type ContextPanelHeaderProps = StackProps & {
   withCloseButton?: boolean;
+  withBackButton?: boolean;
 };
 
 export type ContextPanelBodyProps = StackProps;
