@@ -21,6 +21,7 @@ import type {
   ContextPanelTriggerProps,
 } from "@/design-system/components/overlay/context-panel/context-panel.type";
 import { HeaderContainer } from "@/design-system/components/shell/header-container/header-container";
+import { useIsSmallViewport } from "@/design-system/hooks/use-is-small-viewport";
 import {
   cloneElement,
   createContext,
@@ -94,6 +95,12 @@ export function useOptionalContextPanel(): ContextPanelHookValue | null {
   };
 }
 
+function hasOverlaySearchParam(): boolean {
+  if (typeof window === "undefined") return false;
+  const params = new URLSearchParams(window.location.search);
+  return params.has("overlay") || params.has("activeModalKey");
+}
+
 const ContextPanelRoot = (props: ContextPanelRootProps) => {
   // Props
   const {
@@ -108,6 +115,7 @@ const ContextPanelRoot = (props: ContextPanelRootProps) => {
 
   // Hooks
   const instanceId = useId();
+  const isSmallViewport = useIsSmallViewport();
 
   // States
   const [isOpen, setIsOpen] = useState(defaultOpen);
@@ -123,6 +131,7 @@ const ContextPanelRoot = (props: ContextPanelRootProps) => {
   const stackRef = useRef(stack);
   const nextIdRef = useRef(1);
   const historyDepthRef = useRef(0);
+  const hadOverlayParamRef = useRef(false);
 
   useEffect(() => {
     isOpenRef.current = isOpen;
@@ -164,6 +173,7 @@ const ContextPanelRoot = (props: ContextPanelRootProps) => {
       setStack([entry]);
       const wasOpen = isOpenRef.current;
       setIsOpen(true);
+      hadOverlayParamRef.current = hasOverlaySearchParam();
 
       if (!wasOpen) {
         pushHistoryEntry(1);
@@ -208,6 +218,16 @@ const ContextPanelRoot = (props: ContextPanelRootProps) => {
 
   const back = useCallback(() => {
     if (stackRef.current.length <= 1) {
+      if (
+        syncHistory &&
+        typeof window !== "undefined" &&
+        historyDepthRef.current > 0
+      ) {
+        const depthToPop = historyDepthRef.current;
+        historyDepthRef.current = 0;
+        window.history.go(-depthToPop);
+        return;
+      }
       historyDepthRef.current = 0;
       setIsOpen(false);
       return;
@@ -226,9 +246,19 @@ const ContextPanelRoot = (props: ContextPanelRootProps) => {
   }, [syncHistory]);
 
   const close = useCallback(() => {
+    if (
+      syncHistory &&
+      typeof window !== "undefined" &&
+      historyDepthRef.current > 0
+    ) {
+      const depthToPop = historyDepthRef.current;
+      historyDepthRef.current = 0;
+      window.history.go(-depthToPop);
+      return;
+    }
     historyDepthRef.current = 0;
     setIsOpen(false);
-  }, []);
+  }, [syncHistory]);
 
   const toggle = useCallback(
     (nextContent: ReactNode, options?: ContextPanelOpenOptions) => {
@@ -246,7 +276,16 @@ const ContextPanelRoot = (props: ContextPanelRootProps) => {
     if (!syncHistory || typeof window === "undefined") return;
 
     const handlePopState = (event: PopStateEvent) => {
+      const currentHasOverlay = hasOverlaySearchParam();
+      const prevHadOverlay = hadOverlayParamRef.current;
+      hadOverlayParamRef.current = currentHasOverlay;
+
       if (!isOpenRef.current) return;
+
+      // Ignore back navigations that are only closing/popping a Modal/Drawer above this panel.
+      if (currentHasOverlay || prevHadOverlay) {
+        return;
+      }
 
       const state = event.state as {
         __contextPanelId?: string;
@@ -275,6 +314,16 @@ const ContextPanelRoot = (props: ContextPanelRootProps) => {
     };
   }, [syncHistory, instanceId]);
 
+  // Effects — lock background scroll while acting as a full-screen mobile sheet
+  useEffect(() => {
+    if (!isOpen || !isSmallViewport) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen, isSmallViewport]);
+
   // Effects — attach Escape listener only while open
   useEffect(() => {
     if (!isOpen || !closeOnEsc) return;
@@ -288,14 +337,14 @@ const ContextPanelRoot = (props: ContextPanelRootProps) => {
       );
       if (hasOpenOverlay) return;
 
-      setIsOpen(false);
+      close();
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen, closeOnEsc]);
+  }, [isOpen, closeOnEsc, close]);
 
   // Derived Values
   const activeEntry = stack[stack.length - 1] ?? null;
@@ -363,8 +412,44 @@ const ContextPanelContent = forwardRef<
   // Contexts
   const { isOpen, content, maxW, variant } = useContextPanelState();
 
+  // Hooks
+  const isSmallViewport = useIsSmallViewport();
+
   // Derived Values
   const isOverlay = variant === "overlay";
+
+  if (isSmallViewport) {
+    return (
+      <Box
+        key={"mobile-sheet"}
+        ref={ref}
+        as={"aside"}
+        role={isOpen ? "dialog" : undefined}
+        aria-modal={isOpen || undefined}
+        aria-label={ariaLabel}
+        aria-hidden={!isOpen}
+        inert={!isOpen || undefined}
+        pos={"fixed"}
+        inset={0}
+        zIndex={"modal"}
+        w={"full"}
+        h={"100dvh"}
+        bg={"bg.body"}
+        display={"flex"}
+        flexDir={"column"}
+        overflow={"hidden"}
+        pointerEvents={isOpen ? "auto" : "none"}
+        opacity={isOpen ? 1 : 0}
+        transform={isOpen ? "translateX(0)" : "translateX(100%)"}
+        transition={
+          "transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms"
+        }
+        {...restProps}
+      >
+        {content}
+      </Box>
+    );
+  }
 
   if (isOverlay) {
     return (
@@ -464,15 +549,20 @@ const ContextPanelHeader = forwardRef<HTMLDivElement, ContextPanelHeaderProps>(
     const { canGoBack } = useContextPanelState();
     const { back } = useContextPanelActions();
 
+    // Hooks
+    const isSmallViewport = useIsSmallViewport();
+
     return (
       <HeaderContainer ref={ref} gap={2} {...restProps}>
-        {withBackButton && canGoBack && (
+        {withBackButton && (canGoBack || isSmallViewport) && (
           <BackButton size={"xs"} preventNativeBack={true} onClick={back} />
         )}
 
         {children}
 
-        {withCloseButton && <ContextPanelCloseButton />}
+        {withCloseButton && (!isSmallViewport || !withBackButton) && (
+          <ContextPanelCloseButton />
+        )}
       </HeaderContainer>
     );
   },
