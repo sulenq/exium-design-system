@@ -29,7 +29,9 @@ export const CheckIndicator = forwardRef<HTMLDivElement, CheckIndicatorProps>(
             : "transparent"
         }
         color={checked ? `${colorPalette}.contrast` : "transparent"}
-        transition={"background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease"}
+        transition={
+          "background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease"
+        }
         flexShrink={0}
         {...restProps}
       >
@@ -38,4 +40,3 @@ export const CheckIndicator = forwardRef<HTMLDivElement, CheckIndicatorProps>(
     );
   },
 );
-

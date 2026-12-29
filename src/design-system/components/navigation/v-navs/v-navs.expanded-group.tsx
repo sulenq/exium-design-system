@@ -208,4 +208,3 @@ export const VNavExpandedGroup = (props: VNavModeProps) => {
     </Collapsible.Root>
   );
 };
-

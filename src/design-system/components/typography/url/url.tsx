@@ -48,11 +48,7 @@ export const Url = memo((props: UrlProps) => {
         {url}
       </P>
 
-      <ClipboardButton
-        value={url}
-        aria-label={label}
-        flexShrink={0}
-      />
+      <ClipboardButton value={url} aria-label={label} flexShrink={0} />
     </HStack>
   );
 });

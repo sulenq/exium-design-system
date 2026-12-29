@@ -42,4 +42,3 @@ export const useMeasurementStore = create<MeasurementStore>()(
 export function useMeasurementSystem(): MeasurementSystem {
   return useMeasurementStore((s) => s.measurementSystem);
 }
-

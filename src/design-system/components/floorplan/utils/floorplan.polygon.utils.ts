@@ -5,7 +5,11 @@ import type {
   FloorPolygon2D,
   FloorplanPoint2D,
 } from "@/design-system/components/floorplan/types/floorplan.type";
-import { difference, featureCollection, polygon as turfPolygon } from "@turf/turf";
+import {
+  difference,
+  featureCollection,
+  polygon as turfPolygon,
+} from "@turf/turf";
 
 const MIN_POLYGON_AREA = 0.01;
 
@@ -201,7 +205,10 @@ export function cutTileFromFloorPolygons(
 
       for (const polyCoords of coordSets) {
         const outer = fromGeoRing(polyCoords[0] ?? []);
-        if (outer.length < 3 || computePolygonArea2D(outer) < MIN_POLYGON_AREA) {
+        if (
+          outer.length < 3 ||
+          computePolygonArea2D(outer) < MIN_POLYGON_AREA
+        ) {
           continue;
         }
         const holes = polyCoords
@@ -274,9 +281,8 @@ export function floorPolygonToSvgPath(poly: FloorPolygon2D): string {
   const ringToPath = (pts: FloorplanPoint2D[]) => {
     if (pts.length < 3) return "";
     return (
-      pts
-        .map((p, idx) => `${idx === 0 ? "M" : "L"} ${p.x} ${p.z}`)
-        .join(" ") + " Z"
+      pts.map((p, idx) => `${idx === 0 ? "M" : "L"} ${p.x} ${p.z}`).join(" ") +
+      " Z"
     );
   };
   const parts = [ringToPath(poly.points)];
@@ -288,4 +294,3 @@ export function floorPolygonToSvgPath(poly: FloorPolygon2D): string {
   }
   return parts.join(" ");
 }
-

@@ -44,18 +44,15 @@ export type DataViewDeclarativeItemAction<T = Record<string, unknown>> = {
     formattedItem: FormattedListItem<T>,
   ) => void | Promise<void>;
   hidden?:
-    | boolean
-    | ((item: T, formattedItem: FormattedListItem<T>) => boolean);
+    boolean | ((item: T, formattedItem: FormattedListItem<T>) => boolean);
   disabled?:
-    | boolean
-    | ((item: T, formattedItem: FormattedListItem<T>) => boolean);
+    boolean | ((item: T, formattedItem: FormattedListItem<T>) => boolean);
   disabledMessage?:
     | string
     | ((item: T, formattedItem: FormattedListItem<T>) => string | undefined)
     | null;
   loading?:
-    | boolean
-    | ((item: T, formattedItem: FormattedListItem<T>) => boolean);
+    boolean | ((item: T, formattedItem: FormattedListItem<T>) => boolean);
   showInRow?: boolean; // If true, render in spread action column (default: true)
   showInMenu?: boolean; // If true, render in sticky dropdown menu (default: true)
   sticky?: boolean; // If true, render as sticky action button pinned to the left of the menu trigger

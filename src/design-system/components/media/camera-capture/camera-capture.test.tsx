@@ -1,7 +1,10 @@
 // src/design-system/components/media/camera-capture/camera-capture.test.tsx
 
 import { CameraCapture } from "@/design-system/components/media/camera-capture/camera-capture";
-import { fitWithin, sha256Hex } from "@/design-system/components/media/camera-capture/camera-capture.utils";
+import {
+  fitWithin,
+  sha256Hex,
+} from "@/design-system/components/media/camera-capture/camera-capture.utils";
 import { Field } from "@/design-system/components/input/field/field";
 import { installFakeCamera, uninstallFakeCamera } from "@/test/media-mocks";
 import { renderWithSystem } from "@/test/render";
@@ -16,7 +19,10 @@ beforeEach(() => {
     configurable: true,
     value: vi.fn(() => `blob:preview-${(urlCounter += 1)}`),
   });
-  Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: vi.fn() });
+  Object.defineProperty(URL, "revokeObjectURL", {
+    configurable: true,
+    value: vi.fn(),
+  });
   Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
     configurable: true,
     value: () => ({ drawImage: vi.fn() }),
@@ -37,7 +43,9 @@ afterEach(() => {
 async function openCamera(name = /Ambil foto/) {
   fireEvent.click(screen.getByRole("button", { name }));
   const dialog = await screen.findByRole("dialog", { name: "Kamera" });
-  const shutter = await within(dialog).findByRole("button", { name: "Ambil foto" });
+  const shutter = await within(dialog).findByRole("button", {
+    name: "Ambil foto",
+  });
   await waitFor(() => expect(shutter).toBeEnabled());
   return { dialog, shutter };
 }
@@ -46,7 +54,9 @@ describe("CameraCapture", () => {
   it("captures photos and returns them on Selesai", async () => {
     installFakeCamera();
     const onChange = vi.fn();
-    renderWithSystem(<CameraCapture multiple={true} withHash={true} onChange={onChange} />);
+    renderWithSystem(
+      <CameraCapture multiple={true} withHash={true} onChange={onChange} />,
+    );
 
     const { dialog, shutter } = await openCamera();
     fireEvent.click(shutter);
@@ -54,11 +64,16 @@ describe("CameraCapture", () => {
     fireEvent.click(shutter);
     await within(dialog).findByRole("img", { name: "Foto 2" });
 
-    fireEvent.click(within(dialog).getByRole("button", { name: /Selesai \(2\)/ }));
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: /Selesai \(2\)/ }),
+    );
     expect(onChange).toHaveBeenCalledTimes(1);
     const items = onChange.mock.calls[0][0];
     expect(items).toHaveLength(2);
-    expect(items[0]).toMatchObject({ type: "image", previewUrl: "blob:preview-1" });
+    expect(items[0]).toMatchObject({
+      type: "image",
+      previewUrl: "blob:preview-1",
+    });
     expect(items[0].file.type).toBe("image/jpeg");
     expect(items[0].hash).toMatch(/^[0-9a-f]{64}$/);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -74,17 +89,23 @@ describe("CameraCapture", () => {
     fireEvent.click(shutter);
     await within(dialog).findByRole("img", { name: "Foto 1" });
     fireEvent.click(shutter);
-    await waitFor(() => expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:preview-1"));
+    await waitFor(() =>
+      expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:preview-1"),
+    );
     expect(within(dialog).getAllByRole("img")).toHaveLength(1);
 
-    fireEvent.click(within(dialog).getByRole("button", { name: /Selesai \(1\)/ }));
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: /Selesai \(1\)/ }),
+    );
     expect(onChange.mock.calls[0][0][0].previewUrl).toBe("blob:preview-2");
   });
 
   it("retakes a chosen item and stops at maxFiles", async () => {
     installFakeCamera();
     const onChange = vi.fn();
-    renderWithSystem(<CameraCapture multiple={true} maxFiles={2} onChange={onChange} />);
+    renderWithSystem(
+      <CameraCapture multiple={true} maxFiles={2} onChange={onChange} />,
+    );
 
     const { dialog, shutter } = await openCamera();
     fireEvent.click(shutter);
@@ -94,17 +115,26 @@ describe("CameraCapture", () => {
     expect(within(dialog).getByText("Maks 2")).toBeInTheDocument();
     expect(shutter).toBeDisabled();
 
-    fireEvent.click(within(dialog).getByRole("button", { name: "Ulangi item 1" }));
-    const retakeShutter = within(dialog).getByRole("button", { name: "Ambil ulang foto" });
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Ulangi item 1" }),
+    );
+    const retakeShutter = within(dialog).getByRole("button", {
+      name: "Ambil ulang foto",
+    });
     await waitFor(() => expect(retakeShutter).toBeEnabled());
     fireEvent.click(retakeShutter);
-    await waitFor(() => expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:preview-1"));
+    await waitFor(() =>
+      expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:preview-1"),
+    );
 
-    fireEvent.click(within(dialog).getByRole("button", { name: /Selesai \(2\)/ }));
-    expect(onChange.mock.calls[0][0].map((item: { previewUrl: string }) => item.previewUrl)).toEqual([
-      "blob:preview-3",
-      "blob:preview-2",
-    ]);
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: /Selesai \(2\)/ }),
+    );
+    expect(
+      onChange.mock.calls[0][0].map(
+        (item: { previewUrl: string }) => item.previewUrl,
+      ),
+    ).toEqual(["blob:preview-3", "blob:preview-2"]);
   });
 
   it("asks before discarding new captures", async () => {
@@ -115,9 +145,13 @@ describe("CameraCapture", () => {
     const { dialog, shutter } = await openCamera();
     fireEvent.click(shutter);
     await within(dialog).findByRole("img", { name: "Foto 1" });
-    fireEvent.click(within(dialog).getByRole("button", { name: "Tutup kamera" }));
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Tutup kamera" }),
+    );
 
-    const confirm = within(dialog).getByRole("alertdialog", { name: "Buang 1 item baru?" });
+    const confirm = within(dialog).getByRole("alertdialog", {
+      name: "Buang 1 item baru?",
+    });
     fireEvent.click(within(confirm).getByRole("button", { name: "Buang" }));
     expect(onChange).not.toHaveBeenCalled();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -126,20 +160,29 @@ describe("CameraCapture", () => {
 
   it("shows the KTP guide and uses the front camera for selfies", async () => {
     const { getUserMedia } = installFakeCamera();
-    const { unmount } = renderWithSystem(<CameraCapture frameVariant={"ktp"} />);
+    const { unmount } = renderWithSystem(
+      <CameraCapture frameVariant={"ktp"} />,
+    );
     const { dialog } = await openCamera();
     expect(dialog.querySelector('[data-frame="ktp"]')).not.toBeNull();
     expect(within(dialog).getByText(/sudut KTP terlihat/)).toBeInTheDocument();
-    expect((getUserMedia.mock.calls[0][0].video as MediaTrackConstraints).facingMode).toEqual({ ideal: "environment" });
+    expect(
+      (getUserMedia.mock.calls[0][0].video as MediaTrackConstraints).facingMode,
+    ).toEqual({ ideal: "environment" });
     unmount();
 
     renderWithSystem(<CameraCapture frameVariant={"selfie"} />);
     await openCamera();
-    expect((getUserMedia.mock.lastCall?.[0].video as MediaTrackConstraints).facingMode).toEqual({ ideal: "user" });
+    expect(
+      (getUserMedia.mock.lastCall?.[0].video as MediaTrackConstraints)
+        .facingMode,
+    ).toEqual({ ideal: "user" });
   });
 
   it("explains a denied camera permission", async () => {
-    installFakeCamera(() => Promise.reject(new DOMException("denied", "NotAllowedError")));
+    installFakeCamera(() =>
+      Promise.reject(new DOMException("denied", "NotAllowedError")),
+    );
     renderWithSystem(<CameraCapture />);
     fireEvent.click(screen.getByRole("button", { name: /Ambil foto/ }));
     expect(await screen.findByText("Izin kamera ditolak")).toBeInTheDocument();
@@ -152,7 +195,10 @@ describe("CameraCapture", () => {
         <CameraCapture />
       </Field>,
     );
-    expect(screen.getByRole("button", { name: /Ambil foto/ })).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByRole("button", { name: /Ambil foto/ })).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
   });
 });
 
@@ -168,7 +214,9 @@ describe("CameraCapture video", () => {
     }
     stop() {
       this.state = "inactive";
-      this.ondataavailable?.({ data: new Blob(["video"], { type: "video/webm" }) });
+      this.ondataavailable?.({
+        data: new Blob(["video"], { type: "video/webm" }),
+      });
       this.onstop?.();
     }
   }
@@ -177,20 +225,34 @@ describe("CameraCapture video", () => {
     vi.stubGlobal("MediaRecorder", FakeMediaRecorder);
     const { getUserMedia } = installFakeCamera();
     const onChange = vi.fn();
-    renderWithSystem(<CameraCapture accept={"video"} maxVideoDurationSec={1} onChange={onChange} />);
+    renderWithSystem(
+      <CameraCapture
+        accept={"video"}
+        maxVideoDurationSec={1}
+        onChange={onChange}
+      />,
+    );
 
     fireEvent.click(screen.getByRole("button", { name: /Rekam video/ }));
     const dialog = await screen.findByRole("dialog", { name: "Kamera" });
-    const record = await within(dialog).findByRole("button", { name: "Mulai rekam" });
+    const record = await within(dialog).findByRole("button", {
+      name: "Mulai rekam",
+    });
     await waitFor(() => expect(record).toBeEnabled());
     expect(getUserMedia.mock.calls[0][0].audio).toBe(true);
 
     fireEvent.click(record);
-    expect(await within(dialog).findByRole("timer")).toHaveTextContent("/ 0:01");
+    expect(await within(dialog).findByRole("timer")).toHaveTextContent(
+      "/ 0:01",
+    );
     // auto-stop after 1 s
-    expect(await within(dialog).findByLabelText("Video 1", {}, { timeout: 3000 })).toBeInTheDocument();
+    expect(
+      await within(dialog).findByLabelText("Video 1", {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
 
-    fireEvent.click(within(dialog).getByRole("button", { name: /Selesai \(1\)/ }));
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: /Selesai \(1\)/ }),
+    );
     expect(onChange.mock.calls[0][0][0]).toMatchObject({ type: "video" });
     expect(onChange.mock.calls[0][0][0].file.name).toMatch(/\.webm$/);
     vi.unstubAllGlobals();

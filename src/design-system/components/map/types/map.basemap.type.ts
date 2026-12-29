@@ -33,4 +33,3 @@ export type MapBaseMapState = {
   opacity: number;
   setOpacity: (opacity: number) => void;
 };
-

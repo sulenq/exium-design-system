@@ -333,8 +333,7 @@ export const useMapLayers = (
         const newTileUrl = resolveWmsTileUrl(layer);
         if (newTileUrl) {
           const source = map.getSource(layer.id) as
-            | MapLibreRasterSource
-            | undefined;
+            MapLibreRasterSource | undefined;
 
           if (source && typeof source.setTiles === "function") {
             const currentTiles = source.tiles;
@@ -349,7 +348,11 @@ export const useMapLayers = (
         const targetMinZoom = layer.minZoom ?? 12;
         const currentLayer = map.getLayer(layer.id);
         if (currentLayer && currentLayer.minzoom !== targetMinZoom) {
-          map.setLayerZoomRange(layer.id, targetMinZoom, currentLayer.maxzoom ?? 24);
+          map.setLayerZoomRange(
+            layer.id,
+            targetMinZoom,
+            currentLayer.maxzoom ?? 24,
+          );
         }
 
         const targetVisibility = resolveVisibility(layer);

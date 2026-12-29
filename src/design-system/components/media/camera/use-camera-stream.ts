@@ -24,9 +24,17 @@ function stopStream(stream: MediaStream | null) {
  * released on unmount, when `enabled` turns off, and while the tab is hidden (it reopens
  * when the tab is visible again). Shared by QrScanner and CameraCapture.
  */
-export function useCameraStream(options: UseCameraStreamOptions): UseCameraStreamResult {
+export function useCameraStream(
+  options: UseCameraStreamOptions,
+): UseCameraStreamResult {
   // Props
-  const { enabled, facingMode, audio = false, idealWidth = 1920, idealHeight = 1080 } = options;
+  const {
+    enabled,
+    facingMode,
+    audio = false,
+    idealWidth = 1920,
+    idealHeight = 1080,
+  } = options;
 
   // Refs
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -44,7 +52,10 @@ export function useCameraStream(options: UseCameraStreamOptions): UseCameraStrea
     stream: MediaStream | null;
     torchSupported: boolean;
   } | null>(null);
-  const [torchState, setTorchState] = useState<{ key: string; on: boolean } | null>(null);
+  const [torchState, setTorchState] = useState<{
+    key: string;
+    on: boolean;
+  } | null>(null);
 
   // Derived Values
   const isActive = enabled && !isHidden;
@@ -58,11 +69,15 @@ export function useCameraStream(options: UseCameraStreamOptions): UseCameraStrea
       : (current?.status ?? "requesting");
   const stream = current?.stream ?? null;
   const torchSupported = current?.torchSupported ?? false;
-  const torchOn = torchState?.key === requestKey && status === "active" ? torchState.on : false;
+  const torchOn =
+    torchState?.key === requestKey && status === "active"
+      ? torchState.on
+      : false;
 
   // Effects
   useEffect(() => {
-    const onVisibility = () => setIsHidden(document.visibilityState === "hidden");
+    const onVisibility = () =>
+      setIsHidden(document.visibilityState === "hidden");
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
@@ -88,7 +103,8 @@ export function useCameraStream(options: UseCameraStreamOptions): UseCameraStrea
         }
         streamRef.current = nextStream;
         const track = nextStream.getVideoTracks()[0];
-        const capabilities = (track?.getCapabilities?.() ?? {}) as MediaTrackCapabilities & {
+        const capabilities = (track?.getCapabilities?.() ??
+          {}) as MediaTrackCapabilities & {
           torch?: boolean;
         };
 
@@ -134,7 +150,15 @@ export function useCameraStream(options: UseCameraStreamOptions): UseCameraStrea
       stopStream(streamRef.current);
       streamRef.current = null;
     };
-  }, [isActive, isSupported, requestKey, facingMode, audio, idealWidth, idealHeight]);
+  }, [
+    isActive,
+    isSupported,
+    requestKey,
+    facingMode,
+    audio,
+    idealWidth,
+    idealHeight,
+  ]);
 
   // Handlers
   const setTorch = useCallback(
@@ -142,7 +166,9 @@ export function useCameraStream(options: UseCameraStreamOptions): UseCameraStrea
       const track = streamRef.current?.getVideoTracks()[0];
       if (!track) return;
       try {
-        await track.applyConstraints({ advanced: [{ torch: on } as MediaTrackConstraintSet] });
+        await track.applyConstraints({
+          advanced: [{ torch: on } as MediaTrackConstraintSet],
+        });
         setTorchState({ key: requestKey, on });
       } catch {
         setTorchState({ key: requestKey, on: false });
@@ -153,5 +179,13 @@ export function useCameraStream(options: UseCameraStreamOptions): UseCameraStrea
 
   const restart = useCallback(() => setAttempt((value) => value + 1), []);
 
-  return { videoRef, stream, status, torchSupported, torchOn, setTorch, restart };
+  return {
+    videoRef,
+    stream,
+    status,
+    torchSupported,
+    torchOn,
+    setTorch,
+    restart,
+  };
 }

@@ -2,7 +2,10 @@
 
 import { chakraConfig } from "@/design-system/chakra/chakra-system";
 import { Box } from "@/design-system/components/layout/box/box";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { SimpleGrid } from "@/design-system/components/layout/grid/grid";
 import { Badge } from "@/design-system/components/typography/badge/badge";
 import { Heading } from "@/design-system/components/typography/heading/heading";
@@ -26,26 +29,44 @@ const SHADOW_GUIDELINES: ShadowGuideItem[] = [
   {
     level: "sm",
     components: ["Card (Default)", "Input focus dropdown", "List group item"],
-    purpose: "Standard resting depth for resting cards and compact interactive widgets.",
+    purpose:
+      "Standard resting depth for resting cards and compact interactive widgets.",
   },
   {
     level: "md",
-    components: ["Popover", "Floating action menu", "Dropdown menu", "Tooltip panel"],
+    components: [
+      "Popover",
+      "Floating action menu",
+      "Dropdown menu",
+      "Tooltip panel",
+    ],
     purpose: "Mid-level floating panels that sit above regular page content.",
   },
   {
     level: "lg",
-    components: ["Drawer / Offcanvas", "Bottom sheet", "Sticky floating header"],
+    components: [
+      "Drawer / Offcanvas",
+      "Bottom sheet",
+      "Sticky floating header",
+    ],
     purpose: "Elevated navigation panels and slide-over containers.",
   },
   {
     level: "xl",
-    components: ["Dialog / Standard Modal", "Confirmation alert", "Image lightbox"],
+    components: [
+      "Dialog / Standard Modal",
+      "Confirmation alert",
+      "Image lightbox",
+    ],
     purpose: "Primary system modals and critical blocking interactions.",
   },
   {
     level: "2xl",
-    components: ["Top-level system alerts", "Fullscreen alert modals", "Highest z-index focus"],
+    components: [
+      "Top-level system alerts",
+      "Fullscreen alert modals",
+      "Highest z-index focus",
+    ],
     purpose: "Maximum prominence layer for urgent or destructive focus flows.",
   },
 ];
@@ -75,7 +96,9 @@ export const ElevationFoundationPage = () => {
     <VStack gap={8} align={"stretch"} w={"full"}>
       <FoundationHeader
         title={"Elevation & Shadows"}
-        description={"Depth layers and elevation levels for cards, popovers, drawers, and modal dialogs, calibrated with dedicated dark mode contrasts."}
+        description={
+          "Depth layers and elevation levels for cards, popovers, drawers, and modal dialogs, calibrated with dedicated dark mode contrasts."
+        }
       />
 
       {/* Shadow Levels Visual Preview */}
@@ -86,7 +109,9 @@ export const ElevationFoundationPage = () => {
           </Heading>
 
           <P color={"fg.muted"} fontSize={"sm"}>
-            {"Each elevation level is configured with balanced light and dark values read directly from the theme tokens."}
+            {
+              "Each elevation level is configured with balanced light and dark values read directly from the theme tokens."
+            }
           </P>
         </VStack>
 
@@ -127,12 +152,21 @@ export const ElevationFoundationPage = () => {
                         {"Light Preview"}
                       </P>
 
-                      <Badge size={"xs"} variant={"outline"} colorPalette={"neutral"}>
+                      <Badge
+                        size={"xs"}
+                        variant={"outline"}
+                        colorPalette={"neutral"}
+                      >
                         {"base"}
                       </Badge>
                     </HStack>
 
-                    <P fontSize={"2xs"} color={"#718096"} fontFamily={"mono"} lineClamp={2}>
+                    <P
+                      fontSize={"2xs"}
+                      color={"#718096"}
+                      fontFamily={"mono"}
+                      lineClamp={2}
+                    >
                       {sh.baseCss}
                     </P>
                   </VStack>
@@ -154,12 +188,21 @@ export const ElevationFoundationPage = () => {
                         {"Dark Preview"}
                       </P>
 
-                      <Badge size={"xs"} variant={"solid"} colorPalette={"purple"}>
+                      <Badge
+                        size={"xs"}
+                        variant={"solid"}
+                        colorPalette={"purple"}
+                      >
                         {"_dark"}
                       </Badge>
                     </HStack>
 
-                    <P fontSize={"2xs"} color={"#a0aec0"} fontFamily={"mono"} lineClamp={2}>
+                    <P
+                      fontSize={"2xs"}
+                      color={"#a0aec0"}
+                      fontFamily={"mono"}
+                      lineClamp={2}
+                    >
                       {sh.darkCss}
                     </P>
                   </VStack>
@@ -178,7 +221,9 @@ export const ElevationFoundationPage = () => {
           </Heading>
 
           <P color={"fg.muted"} fontSize={"sm"}>
-            {"Recommended elevation levels mapped to UI patterns and overlays in Exium applications."}
+            {
+              "Recommended elevation levels mapped to UI patterns and overlays in Exium applications."
+            }
           </P>
         </VStack>
 
@@ -191,7 +236,11 @@ export const ElevationFoundationPage = () => {
           bg={"bg.subtle"}
         >
           <Box as={"table"} w={"full"} fontSize={"sm"}>
-            <Box as={"thead"} borderBottom={"1px solid"} borderColor={"border.subtle"}>
+            <Box
+              as={"thead"}
+              borderBottom={"1px solid"}
+              borderColor={"border.subtle"}
+            >
               <Box as={"tr"}>
                 <Box as={"th"} p={3} textAlign={"left"} fontWeight={"semibold"}>
                   {"Level"}
@@ -224,7 +273,12 @@ export const ElevationFoundationPage = () => {
                   <Box as={"td"} p={3} verticalAlign={"top"}>
                     <HStack gap={1} wrap={"wrap"}>
                       {item.components.map((comp) => (
-                        <Badge key={comp} size={"xs"} variant={"outline"} colorPalette={"neutral"}>
+                        <Badge
+                          key={comp}
+                          size={"xs"}
+                          variant={"outline"}
+                          colorPalette={"neutral"}
+                        >
                           {comp}
                         </Badge>
                       ))}

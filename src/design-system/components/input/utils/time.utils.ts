@@ -114,7 +114,10 @@ export function formatTimeInputValue(
     formatted += `:${p2}`;
   }
   if (withSeconds) {
-    if (p2.length === 2 && (p3.length > 0 || (p1.length === 2 && cleaned.endsWith(":")))) {
+    if (
+      p2.length === 2 &&
+      (p3.length > 0 || (p1.length === 2 && cleaned.endsWith(":")))
+    ) {
       formatted += `:${p3}`;
     } else if (p3.length > 0) {
       formatted += `:${p3}`;

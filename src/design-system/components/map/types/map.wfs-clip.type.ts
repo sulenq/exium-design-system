@@ -18,4 +18,3 @@ export type WfsClipStore = {
   setError: (e: string | null) => void;
   reset: () => void;
 };
-

@@ -20,6 +20,9 @@ import type { IconButtonProps } from "@/design-system/components/button/button/b
 
 export type ScrollDirection = "left" | "right" | "up" | "down";
 
-export type ScrollButtonProps = Omit<IconButtonProps, "direction" | "aria-label"> & {
+export type ScrollButtonProps = Omit<
+  IconButtonProps,
+  "direction" | "aria-label"
+> & {
   direction: ScrollDirection;
 };

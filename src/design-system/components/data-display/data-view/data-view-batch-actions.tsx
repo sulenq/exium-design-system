@@ -176,7 +176,9 @@ export const DataViewBatchActionsTrigger = <
       positioning={{ offset: { mainAxis: 6 } }}
       {...restProps}
     >
-      <Menu.Trigger aria-label={t["data_view.batch_actions"]()}>{children}</Menu.Trigger>
+      <Menu.Trigger aria-label={t["data_view.batch_actions"]()}>
+        {children}
+      </Menu.Trigger>
 
       <Menu.Content minW={"140px"}>
         <VStack px={2} py={1}>
@@ -369,8 +371,7 @@ export const DataViewBatchActionBar = <
                             }
                             onPointerDown={(e) => {
                               const triggerProps = triggerElement?.props as
-                                | { modalKey?: string }
-                                | undefined;
+                                { modalKey?: string } | undefined;
                               if (triggerProps?.modalKey) {
                                 updateClickOrigin(triggerProps.modalKey, {
                                   x: e.clientX,

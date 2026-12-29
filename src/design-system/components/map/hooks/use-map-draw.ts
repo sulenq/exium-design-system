@@ -261,8 +261,7 @@ export const useMapDraw = (
     ensureLayersExist();
 
     const source = map.getSource(DRAW_SOURCE_ID) as
-      | maplibregl.GeoJSONSource
-      | undefined;
+      maplibregl.GeoJSONSource | undefined;
     if (!source) return;
 
     source.setData(buildSourceData(points, isDrawing));
@@ -278,8 +277,7 @@ export const useMapDraw = (
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     if (!(map as any).style) return;
     const source = map.getSource(DRAW_SOURCE_ID) as
-      | maplibregl.GeoJSONSource
-      | undefined;
+      maplibregl.GeoJSONSource | undefined;
     if (source) {
       source.setData({ type: "FeatureCollection", features: [] });
     }

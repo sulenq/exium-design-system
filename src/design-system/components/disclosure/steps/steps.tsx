@@ -26,9 +26,7 @@ const StepsRoot = forwardRef<HTMLDivElement, StepsRootProps>((props, ref) => {
   // Stores
   const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
-  return (
-    <ChakraSteps.Root ref={ref} colorPalette={colorPalette} {...props} />
-  );
+  return <ChakraSteps.Root ref={ref} colorPalette={colorPalette} {...props} />;
 });
 
 const StepsList = forwardRef<HTMLDivElement, StepsListProps>((props, ref) => {

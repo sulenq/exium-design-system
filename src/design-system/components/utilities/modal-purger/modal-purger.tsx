@@ -58,4 +58,4 @@ export const ModalPurger = () => {
   }, [navigate]);
 
   return null;
-}
+};

@@ -126,7 +126,7 @@ export const TimePicker = (props: TimePickerProps) => {
       )}
     </>
   );
-}
+};
 
 // -------------------------------------------------------------------------------------
 // TimePickerTrigger (Modal wrapper around TimePicker)
@@ -193,5 +193,4 @@ export const TimePickerTrigger = (props: TimePickerTriggerProps) => {
       </Modal.Content>
     </Modal.Root>
   );
-}
-
+};

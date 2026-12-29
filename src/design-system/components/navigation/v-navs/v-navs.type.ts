@@ -14,8 +14,7 @@ export type VNavsProps<TNavKey extends string = string> = StackProps & {
   hasPermission?: (permission?: string) => boolean;
   onNavClick?: (key: TNavKey) => void;
   navNodeProps?:
-    | NavButtonProps
-    | ((node: NavNode<TNavKey>, nav: NavItem) => NavButtonProps);
+    NavButtonProps | ((node: NavNode<TNavKey>, nav: NavItem) => NavButtonProps);
   showChildrenNodeIcon?: boolean;
 };
 
@@ -28,8 +27,7 @@ export type VNavsContextValue = {
   showChildrenNodeIcon: boolean;
   onNavClick?: (key: string) => void;
   navNodeProps?:
-    | NavButtonProps
-    | ((node: NavNode<string>, nav: NavItem) => NavButtonProps);
+    NavButtonProps | ((node: NavNode<string>, nav: NavItem) => NavButtonProps);
 };
 
 export type VNavNodeProps = {

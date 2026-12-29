@@ -19,7 +19,10 @@ function advance(state: FormulaParserState): FormulaToken | undefined {
   return token;
 }
 
-function matchOperator(state: FormulaParserState, ...ops: string[]): FormulaToken | null {
+function matchOperator(
+  state: FormulaParserState,
+  ...ops: string[]
+): FormulaToken | null {
   const token = peek(state);
   if (token && token.kind === "operator" && ops.includes(token.value)) {
     state.index += 1;
@@ -28,7 +31,10 @@ function matchOperator(state: FormulaParserState, ...ops: string[]): FormulaToke
   return null;
 }
 
-function matchParen(state: FormulaParserState, paren: "(" | ")"): FormulaToken | null {
+function matchParen(
+  state: FormulaParserState,
+  paren: "(" | ")",
+): FormulaToken | null {
   const token = peek(state);
   if (token && token.kind === "paren" && token.value === paren) {
     state.index += 1;
@@ -245,7 +251,8 @@ function parseUnary(state: FormulaParserState): FormulaAstNode | null {
       });
       return null;
     }
-    const operator = opToken.value === "!" ? "NOT" : (opToken.value as "-" | "+" | "NOT");
+    const operator =
+      opToken.value === "!" ? "NOT" : (opToken.value as "-" | "+" | "NOT");
     return {
       type: "unary",
       operator,

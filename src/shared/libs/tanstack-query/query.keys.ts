@@ -14,8 +14,7 @@ export const queryKeys = {
         [...queryKeys.mitra.home.all, "data-availability"] as const,
       dataSummary: (period?: string) =>
         [...queryKeys.mitra.home.all, "data-summary", period] as const,
-      cartSummary: () =>
-        [...queryKeys.mitra.home.all, "cart-summary"] as const,
+      cartSummary: () => [...queryKeys.mitra.home.all, "cart-summary"] as const,
       financialFlow: (period?: string) =>
         [...queryKeys.mitra.home.all, "financial-flow", period] as const,
       data: (period?: string) =>
@@ -46,8 +45,7 @@ export const queryKeys = {
       all: ["mitra", "data-request"] as const,
       catalog: (params?: Record<string, unknown>) =>
         [...queryKeys.mitra.dataRequest.all, "catalog", params] as const,
-      policies: () =>
-        [...queryKeys.mitra.dataRequest.all, "policies"] as const,
+      policies: () => [...queryKeys.mitra.dataRequest.all, "policies"] as const,
       byAoi: (geometry: GeoJSON.Polygon) =>
         [...queryKeys.mitra.dataRequest.all, "by-aoi", geometry] as const,
       uploadedAoi: (fileName: string) =>
@@ -55,11 +53,24 @@ export const queryKeys = {
       geometryById: (id: string) =>
         [...queryKeys.mitra.dataRequest.all, "geometry", id] as const,
       adminBoundary: (levelOrHierarchy: string, name?: string) =>
-        [...queryKeys.mitra.dataRequest.all, "admin-boundary", levelOrHierarchy, name] as const,
+        [
+          ...queryKeys.mitra.dataRequest.all,
+          "admin-boundary",
+          levelOrHierarchy,
+          name,
+        ] as const,
       kawasanCoverage: (aoiHash: string) =>
-        [...queryKeys.mitra.dataRequest.all, "kawasan-coverage", aoiHash] as const,
+        [
+          ...queryKeys.mitra.dataRequest.all,
+          "kawasan-coverage",
+          aoiHash,
+        ] as const,
       bidangFeatures: (aoiHash: string) =>
-        [...queryKeys.mitra.dataRequest.all, "bidang-features", aoiHash] as const,
+        [
+          ...queryKeys.mitra.dataRequest.all,
+          "bidang-features",
+          aoiHash,
+        ] as const,
     },
     helpCenter: {
       all: ["mitra", "help-center"] as const,
@@ -96,10 +107,8 @@ export const queryKeys = {
         [...queryKeys.internal.home.all, "leaderboard", "mitra"] as const,
       leaderboardLayers: () =>
         [...queryKeys.internal.home.all, "leaderboard", "layers"] as const,
-      pricing: () =>
-        [...queryKeys.internal.home.all, "pricing"] as const,
-      policies: () =>
-        [...queryKeys.internal.home.all, "policies"] as const,
+      pricing: () => [...queryKeys.internal.home.all, "pricing"] as const,
+      policies: () => [...queryKeys.internal.home.all, "policies"] as const,
     },
     userManagement: {
       all: ["internal", "user-management"] as const,
@@ -164,7 +173,6 @@ export const queryKeys = {
     all: ["user-guide"] as const,
     list: (params?: Record<string, unknown>) =>
       [...queryKeys.userGuide.all, "list", params] as const,
-    detail: (id: string) =>
-      [...queryKeys.userGuide.all, "detail", id] as const,
+    detail: (id: string) => [...queryKeys.userGuide.all, "detail", id] as const,
   },
 };

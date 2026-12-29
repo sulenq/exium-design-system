@@ -11,8 +11,7 @@ function rawValue(name: string, condition: "base" | "_dark"): string {
   const token = chakraSystem.tokens.getByName(name);
   if (!token) throw new Error(`missing token ${name}`);
   const conditions = token.extensions.conditions as
-    | Record<string, string>
-    | undefined;
+    Record<string, string> | undefined;
   const picked = conditions
     ? conditions[condition]
     : (token.originalValue as string);

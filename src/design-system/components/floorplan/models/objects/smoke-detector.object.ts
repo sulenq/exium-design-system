@@ -11,8 +11,9 @@ export function buildSmokeDetectorObject(
   props: FloorplanObjectBuildProps,
 ): THREE.Group {
   const g = new THREE.Group();
-  const { darkMatte, whiteEnamel, statusAccent } =
-    createStandardObjectPalette(props.statusColor);
+  const { darkMatte, whiteEnamel, statusAccent } = createStandardObjectPalette(
+    props.statusColor,
+  );
 
   const mount = new THREE.Mesh(
     new THREE.CylinderGeometry(0.28, 0.3, 0.07, 20),

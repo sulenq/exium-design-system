@@ -203,7 +203,8 @@ export const TYPOGRAPHY_DOCS: Record<string, ComponentDocSpec> = {
       'import { Heading } from "@/design-system/components/typography/heading/heading";',
     component: Heading,
     defaultProps: {
-      children: "Exium Design System Heading — Ringkasan_Laporan_2026_Final.pdf",
+      children:
+        "Exium Design System Heading — Ringkasan_Laporan_2026_Final.pdf",
       fontSize: "xl",
       lineClamp: undefined,
       middleClamp: undefined,

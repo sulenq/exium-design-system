@@ -203,4 +203,3 @@ export function getDialogOffset(modalKey: string) {
 export function clearDialogOffset(modalKey: string) {
   useDialogAnimationStore.getState().clear(modalKey);
 }
-

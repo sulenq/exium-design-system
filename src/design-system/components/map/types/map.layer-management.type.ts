@@ -31,10 +31,9 @@ export type GenericMapLayer = {
   [key: string]: unknown;
 };
 
-export type MapLayerManagementItemProps<T extends GenericMapLayer = GenericMapLayer> = Omit<
-  StackProps,
-  "onToggle"
-> & {
+export type MapLayerManagementItemProps<
+  T extends GenericMapLayer = GenericMapLayer,
+> = Omit<StackProps, "onToggle"> & {
   layer: T;
   index: number;
   isEnabled: boolean;
@@ -53,7 +52,9 @@ export type MapLayerManagementTriggerRenderProps = {
   isOpen?: boolean;
 };
 
-export type MapLayerManagementPanelProps<T extends GenericMapLayer = GenericMapLayer> = {
+export type MapLayerManagementPanelProps<
+  T extends GenericMapLayer = GenericMapLayer,
+> = {
   title: string;
   tooltipContent?: string;
   badgeLabel?: string;
@@ -73,4 +74,3 @@ export type MapLayerManagementPanelProps<T extends GenericMapLayer = GenericMapL
     | React.ReactNode
     | ((props: MapLayerManagementTriggerRenderProps) => React.ReactNode);
 };
-

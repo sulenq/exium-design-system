@@ -11,4 +11,3 @@ export type DataViewRowContextMenuProps<
   point: { x: number; y: number } | null;
   onClose: () => void;
 };
-

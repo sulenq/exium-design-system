@@ -114,10 +114,7 @@ export function resolveDisabledMessage<T>(
 
 export function resolveTooltip<T>(
   tooltipProp:
-    | string
-    | ((item: T) => string | undefined | null)
-    | undefined
-    | null,
+    string | ((item: T) => string | undefined | null) | undefined | null,
   item: T,
   fallbackLabel: string,
 ): string | undefined {
@@ -600,8 +597,7 @@ export const DataViewItemActionsMenuContent = <
                     }
                     onPointerDown={(e) => {
                       const triggerProps = triggerElement?.props as
-                        | { modalKey?: string }
-                        | undefined;
+                        { modalKey?: string } | undefined;
                       if (triggerProps?.modalKey) {
                         updateClickOrigin(triggerProps.modalKey, {
                           x: e.clientX,

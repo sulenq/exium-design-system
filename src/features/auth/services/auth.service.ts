@@ -421,7 +421,6 @@ export const authService = {
       useMapLayerStore.getState().resetLayers();
     }
 
-
     return { logoutUrl: keycloakLogoutUrl, role };
   },
 

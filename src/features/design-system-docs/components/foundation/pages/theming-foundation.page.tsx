@@ -4,7 +4,10 @@ import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { COLOR_PALETTES_LIST } from "@/design-system/constants/colors";
 import { ROUNDED_PRESETS_LIST } from "@/design-system/constants/rounded-presets";
 import { Box } from "@/design-system/components/layout/box/box";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { Badge } from "@/design-system/components/typography/badge/badge";
 import { Heading } from "@/design-system/components/typography/heading/heading";
 import { P } from "@/design-system/components/typography/p/p";
@@ -23,35 +26,40 @@ export const ThemingFoundationPage = () => {
       type: "string",
       activeValue: theme.colorPalette,
       defaultValue: "blue",
-      description: "Menentukan warna aksen aktif untuk seluruh komponen Chakra UI yang mendukung prop colorPalette (31 varian warna).",
+      description:
+        "Menentukan warna aksen aktif untuk seluruh komponen Chakra UI yang mendukung prop colorPalette (31 varian warna).",
     },
     {
       name: "theme.primaryColor",
       type: "string",
       activeValue: theme.primaryColor,
       defaultValue: "blue.solid",
-      description: "Token semantik Chakra untuk warna background solid komponen aksi utama.",
+      description:
+        "Token semantik Chakra untuk warna background solid komponen aksi utama.",
     },
     {
       name: "theme.primaryColorHex",
       type: "string",
       activeValue: theme.primaryColorHex,
       defaultValue: "#1471EB",
-      description: "Kode HEX asli warna primer untuk integrasi library pihak ketiga (misal MapLibre atau Chart.js).",
+      description:
+        "Kode HEX asli warna primer untuk integrasi library pihak ketiga (misal MapLibre atau Chart.js).",
     },
     {
       name: "theme.radii",
       type: "{ label: string; component: string; container: string }",
       activeValue: `${theme.radii.label} (comp: ${theme.radii.component}, cont: ${theme.radii.container})`,
       defaultValue: "Lg (8px / 12px)",
-      description: "Kelengkungan sudut terpusat untuk elemen berukuran kecil/komponen (radii.component) dan container/card besar (radii.container).",
+      description:
+        "Kelengkungan sudut terpusat untuk elemen berukuran kecil/komponen (radii.component) dan container/card besar (radii.container).",
     },
     {
       name: "theme.ambienceColor",
       type: "boolean",
       activeValue: theme.ambienceColor ? "true" : "false",
       defaultValue: "false",
-      description: "Flag toggle untuk mengaktifkan efek ambient glow atau subtle backlight pada container/sidebar utama.",
+      description:
+        "Flag toggle untuk mengaktifkan efek ambient glow atau subtle backlight pada container/sidebar utama.",
     },
   ];
 
@@ -59,7 +67,9 @@ export const ThemingFoundationPage = () => {
     <VStack gap={6} align={"stretch"} w={"full"}>
       <FoundationHeader
         title={"Theme Foundation"}
-        description={"Dokumentasi spesifikasi lengkap Theme Store (Zustand) yang mengatur Color Palette aktif, Primary Color, Radii Preset, Ambience Color, dan sinkronisasi LocalStorage."}
+        description={
+          "Dokumentasi spesifikasi lengkap Theme Store (Zustand) yang mengatur Color Palette aktif, Primary Color, Radii Preset, Ambience Color, dan sinkronisasi LocalStorage."
+        }
       />
 
       {/* 1. Architecture & Usage */}
@@ -69,7 +79,9 @@ export const ThemingFoundationPage = () => {
         </Heading>
 
         <P fontSize={"sm"} color={"fg.muted"}>
-          {"Theme store dikelola menggunakan Zustand dengan middleware `persist` ke LocalStorage (`theme-config`). File sumber:"}
+          {
+            "Theme store dikelola menggunakan Zustand dengan middleware `persist` ke LocalStorage (`theme-config`). File sumber:"
+          }
         </P>
 
         <VStack gap={0.5} align={"start"}>
@@ -101,7 +113,9 @@ setTheme({ colorPalette: "orange" });`}
         </Heading>
 
         <P fontSize={"sm"} color={"fg.muted"}>
-          {"Spesifikasi teknis, tipe data, nilai default, dan status aktif saat ini dari setiap properti `theme`:"}
+          {
+            "Spesifikasi teknis, tipe data, nilai default, dan status aktif saat ini dari setiap properti `theme`:"
+          }
         </P>
 
         <Box overflowX={"auto"} w={"full"}>
@@ -132,10 +146,17 @@ setTheme({ colorPalette: "orange" });`}
                 <tr
                   key={spec.name}
                   style={{
-                    borderBottom: "1px solid var(--chakra-colors-border-subtle)",
+                    borderBottom:
+                      "1px solid var(--chakra-colors-border-subtle)",
                   }}
                 >
-                  <td style={{ padding: "10px 8px", fontWeight: "600", fontFamily: "monospace" }}>
+                  <td
+                    style={{
+                      padding: "10px 8px",
+                      fontWeight: "600",
+                      fontFamily: "monospace",
+                    }}
+                  >
                     {spec.name}
                   </td>
 
@@ -155,11 +176,22 @@ setTheme({ colorPalette: "orange" });`}
                     </Badge>
                   </td>
 
-                  <td style={{ padding: "10px 8px", fontFamily: "monospace", color: "var(--chakra-colors-fg-muted)" }}>
+                  <td
+                    style={{
+                      padding: "10px 8px",
+                      fontFamily: "monospace",
+                      color: "var(--chakra-colors-fg-muted)",
+                    }}
+                  >
                     {spec.defaultValue}
                   </td>
 
-                  <td style={{ padding: "10px 8px", color: "var(--chakra-colors-fg-muted)" }}>
+                  <td
+                    style={{
+                      padding: "10px 8px",
+                      color: "var(--chakra-colors-fg-muted)",
+                    }}
+                  >
                     {spec.description}
                   </td>
                 </tr>
@@ -181,7 +213,9 @@ setTheme({ colorPalette: "orange" });`}
 
         {/* Color Palettes Picker */}
         <VStack gap={2} align={"stretch"} w={"full"}>
-          <P fontSize={"xs"} fontWeight={"semibold"}>{"Pilih Color Palette:"}</P>
+          <P fontSize={"xs"} fontWeight={"semibold"}>
+            {"Pilih Color Palette:"}
+          </P>
           <HStack gap={2} wrap={"wrap"} align={"center"}>
             {COLOR_PALETTES_LIST.map((item) => {
               const isActive = theme.colorPalette === item.palette;
@@ -189,7 +223,12 @@ setTheme({ colorPalette: "orange" });`}
                 <Box
                   key={item.palette}
                   as={"button"}
-                  onClick={() => setTheme({ colorPalette: item.palette, primaryColorHex: item.primaryHex })}
+                  onClick={() =>
+                    setTheme({
+                      colorPalette: item.palette,
+                      primaryColorHex: item.primaryHex,
+                    })
+                  }
                   p={1}
                   px={2}
                   rounded={"sm"}
@@ -198,10 +237,25 @@ setTheme({ colorPalette: "orange" });`}
                   cursor={"pointer"}
                 >
                   <HStack gap={2} align={"center"}>
-                    <Box w={"10px"} h={"10px"} rounded={"full"} bg={item.primaryHex} flexShrink={0} />
-                    <P fontSize={"xs"} fontWeight={isActive ? "semibold" : "normal"}>{item.label}</P>
+                    <Box
+                      w={"10px"}
+                      h={"10px"}
+                      rounded={"full"}
+                      bg={item.primaryHex}
+                      flexShrink={0}
+                    />
+                    <P
+                      fontSize={"xs"}
+                      fontWeight={isActive ? "semibold" : "normal"}
+                    >
+                      {item.label}
+                    </P>
                     {isActive && (
-                      <AppIcon icon={CheckIcon} size={"xs"} color={"colorPalette.fg"} />
+                      <AppIcon
+                        icon={CheckIcon}
+                        size={"xs"}
+                        color={"colorPalette.fg"}
+                      />
                     )}
                   </HStack>
                 </Box>
@@ -212,7 +266,9 @@ setTheme({ colorPalette: "orange" });`}
 
         {/* Radii Preset Picker */}
         <VStack gap={2} align={"stretch"} w={"full"}>
-          <P fontSize={"xs"} fontWeight={"semibold"}>{"Pilih Radii Preset:"}</P>
+          <P fontSize={"xs"} fontWeight={"semibold"}>
+            {"Pilih Radii Preset:"}
+          </P>
           <HStack gap={2} wrap={"wrap"} align={"center"}>
             {ROUNDED_PRESETS_LIST.map((preset) => {
               const isActive = theme.radii.label === preset.label;
@@ -229,12 +285,19 @@ setTheme({ colorPalette: "orange" });`}
                   cursor={"pointer"}
                 >
                   <HStack gap={1.5} align={"center"}>
-                    <P fontSize={"xs"} fontWeight={isActive ? "semibold" : "normal"}>
+                    <P
+                      fontSize={"xs"}
+                      fontWeight={isActive ? "semibold" : "normal"}
+                    >
                       {preset.label + " (" + preset.component + ")"}
                     </P>
 
                     {isActive && (
-                      <AppIcon icon={CheckIcon} size={"xs"} color={"colorPalette.fg"} />
+                      <AppIcon
+                        icon={CheckIcon}
+                        size={"xs"}
+                        color={"colorPalette.fg"}
+                      />
                     )}
                   </HStack>
                 </Box>

@@ -31,9 +31,7 @@ export const createResetPasswordNewPasswordSchema = () =>
         .string()
         .min(1, "Kata sandi baru wajib diisi")
         .min(8, "Kata sandi baru minimal 8 karakter"),
-      confirmPassword: z
-        .string()
-        .min(1, "Konfirmasi kata sandi wajib diisi"),
+      confirmPassword: z.string().min(1, "Konfirmasi kata sandi wajib diisi"),
     })
     .refine((data) => data.newPassword === data.confirmPassword, {
       message: "Konfirmasi kata sandi tidak cocok dengan kata sandi baru",
@@ -41,5 +39,3 @@ export const createResetPasswordNewPasswordSchema = () =>
     });
 
 export { zodResolver };
-
-

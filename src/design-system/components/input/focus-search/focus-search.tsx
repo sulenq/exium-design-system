@@ -82,8 +82,7 @@ export const FocusSearchTrigger = <T,>(props: FocusSearchTriggerProps<T>) => {
         searchIndex: searchIndex as SearchIndex,
         hasPermission,
         onResultSelect: onResultSelect as
-          | ((result: SearchIndexItem) => void)
-          | undefined,
+          ((result: SearchIndexItem) => void) | undefined,
       }}
     >
       <Modal.Root

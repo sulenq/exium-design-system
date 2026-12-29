@@ -336,8 +336,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
   const supportsTorch = Boolean(
     (
       stream?.getVideoTracks()[0]?.getCapabilities?.() as
-        | (MediaTrackCapabilities & { torch?: boolean })
-        | undefined
+        (MediaTrackCapabilities & { torch?: boolean }) | undefined
     )?.torch,
   );
 

@@ -68,12 +68,20 @@ export const applyBasemapOpacity = (
       } else if (layer.type === "line") {
         map.setPaintProperty(layer.id, "line-opacity", clampedOpacity);
       } else if (layer.type === "fill-extrusion") {
-        map.setPaintProperty(layer.id, "fill-extrusion-opacity", clampedOpacity);
+        map.setPaintProperty(
+          layer.id,
+          "fill-extrusion-opacity",
+          clampedOpacity,
+        );
       } else if (layer.type === "symbol") {
         map.setPaintProperty(layer.id, "text-opacity", clampedOpacity);
         map.setPaintProperty(layer.id, "icon-opacity", clampedOpacity);
       } else if (layer.type === "hillshade") {
-        map.setPaintProperty(layer.id, "hillshade-exaggeration", clampedOpacity);
+        map.setPaintProperty(
+          layer.id,
+          "hillshade-exaggeration",
+          clampedOpacity,
+        );
       }
     } catch {
       // Skip layers where property cannot be set

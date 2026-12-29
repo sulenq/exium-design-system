@@ -21,9 +21,9 @@ export function createFakeStream() {
 /** Install navigator.mediaDevices and make <video> look ready. Returns the getUserMedia mock. */
 export function installFakeCamera(impl?: () => Promise<MediaStream>) {
   const fake = createFakeStream();
-  const getUserMedia = vi.fn<(constraints: MediaStreamConstraints) => Promise<MediaStream>>(
-    impl ?? (() => Promise.resolve(fake.stream)),
-  );
+  const getUserMedia = vi.fn<
+    (constraints: MediaStreamConstraints) => Promise<MediaStream>
+  >(impl ?? (() => Promise.resolve(fake.stream)));
   Object.defineProperty(navigator, "mediaDevices", {
     configurable: true,
     value: { getUserMedia },
@@ -45,7 +45,10 @@ export function installFakeCamera(impl?: () => Promise<MediaStream>) {
 }
 
 export function uninstallFakeCamera() {
-  Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: undefined });
+  Object.defineProperty(navigator, "mediaDevices", {
+    configurable: true,
+    value: undefined,
+  });
 }
 
 /** Global BarcodeDetector that returns the queued values one detection at a time. */

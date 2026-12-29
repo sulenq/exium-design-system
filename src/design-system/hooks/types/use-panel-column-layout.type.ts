@@ -38,4 +38,3 @@ export type UsePanelColumnLayoutReturn<
   canPushOneColumn: boolean;
   isMeasured: boolean;
 };
-

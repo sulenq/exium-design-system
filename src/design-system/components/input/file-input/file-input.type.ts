@@ -82,4 +82,3 @@ export type FileInputVariant = "auto" | "button" | "dropzone";
 export type UseExistingFilesOptions = {
   initialExistingFiles: FileInputExistingItem[];
 };
-

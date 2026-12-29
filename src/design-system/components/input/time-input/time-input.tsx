@@ -21,12 +21,7 @@ import { t } from "@/shared/libs/i18n";
 import { toast } from "@/design-system/components/toast/core/toast.manager";
 import { useFieldContext } from "@chakra-ui/react";
 import { ClockIcon } from "@phosphor-icons/react";
-import {
-  forwardRef,
-  useState,
-  type ChangeEvent,
-  type FocusEvent,
-} from "react";
+import { forwardRef, useState, type ChangeEvent, type FocusEvent } from "react";
 
 function parseDisplayToTimeValue(
   display: string,

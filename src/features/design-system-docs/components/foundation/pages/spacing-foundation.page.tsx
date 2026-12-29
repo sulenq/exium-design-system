@@ -1,7 +1,10 @@
 // src/features/design-system-docs/components/foundation/pages/spacing-foundation.page.tsx
 
 import { Box } from "@/design-system/components/layout/box/box";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { Badge } from "@/design-system/components/typography/badge/badge";
 import { P } from "@/design-system/components/typography/p/p";
 import { FoundationHeader } from "@/features/design-system-docs/components/foundation/foundation-header";
@@ -25,7 +28,9 @@ export const SpacingFoundationPage = () => {
     <VStack gap={6}>
       <FoundationHeader
         title={"Spacing & Sizing"}
-        description={"Consistent 4px harmonic scale (1=4px, 2=8px, 4=16px) providing rhythmic vertical and horizontal layout flow."}
+        description={
+          "Consistent 4px harmonic scale (1=4px, 2=8px, 4=16px) providing rhythmic vertical and horizontal layout flow."
+        }
       />
 
       <VStack gap={2}>
@@ -37,12 +42,7 @@ export const SpacingFoundationPage = () => {
             borderColor={"border.subtle"}
             bg={"bg.body"}
           >
-            <HStack
-              justify={"space-between"}
-              align={"center"}
-              p={2}
-              px={3}
-            >
+            <HStack justify={"space-between"} align={"center"} p={2} px={3}>
               <HStack gap={4} align={"center"}>
                 <Badge variant={"subtle"} minW={"48px"}>
                   {sp.token}
@@ -61,4 +61,3 @@ export const SpacingFoundationPage = () => {
     </VStack>
   );
 };
-

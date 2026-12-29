@@ -8,4 +8,3 @@ export type FloatingLabelProps = {
   left?: string;
   right?: string;
 };
-

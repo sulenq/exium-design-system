@@ -4,7 +4,19 @@ import type {
   InboxItem,
   InboxResolvedUI,
 } from "@/features/notification/types/inbox.type";
-import { WarningIcon, BellIcon, CheckCircleIcon, ClipboardTextIcon, ClockIcon, CreditCardIcon, FileTextIcon, QuestionIcon, ShieldCheckIcon, UserCheckIcon, XCircleIcon } from "@phosphor-icons/react";
+import {
+  WarningIcon,
+  BellIcon,
+  CheckCircleIcon,
+  ClipboardTextIcon,
+  ClockIcon,
+  CreditCardIcon,
+  FileTextIcon,
+  QuestionIcon,
+  ShieldCheckIcon,
+  UserCheckIcon,
+  XCircleIcon,
+} from "@phosphor-icons/react";
 
 export const resolveInboxUI = (item: InboxItem): InboxResolvedUI => {
   const meta = item.metadata ?? {};
@@ -18,8 +30,17 @@ export const resolveInboxUI = (item: InboxItem): InboxResolvedUI => {
     const metaWorkspaceName = meta.workspaceName;
     const metaDays = meta.daysRemaining;
 
-    if (item.category === "kedaluwarsa" || metaWorkspaceId || metaWorkspaceName || title.includes("Masa Aktif")) {
-      if (metaDays === 7 || title.includes("H-7") || title.includes("1 Minggu")) {
+    if (
+      item.category === "kedaluwarsa" ||
+      metaWorkspaceId ||
+      metaWorkspaceName ||
+      title.includes("Masa Aktif")
+    ) {
+      if (
+        metaDays === 7 ||
+        title.includes("H-7") ||
+        title.includes("1 Minggu")
+      ) {
         code = "WORKSPACE_EXPIRING_H7";
       } else if (metaDays === 3 || title.includes("H-3")) {
         code = "WORKSPACE_EXPIRING_H3";
@@ -55,7 +76,10 @@ export const resolveInboxUI = (item: InboxItem): InboxResolvedUI => {
       code = "ORDER_PENDING_TTE";
     } else if (title.includes("Ditolak") || meta.orderStatus === "rejected") {
       code = "ORDER_REJECTED";
-    } else if (title.includes("Dibatalkan") || meta.orderStatus === "cancelled") {
+    } else if (
+      title.includes("Dibatalkan") ||
+      meta.orderStatus === "cancelled"
+    ) {
       code = "ORDER_CANCELLED";
     }
   }

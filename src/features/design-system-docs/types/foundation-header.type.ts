@@ -4,4 +4,3 @@ export type FoundationHeaderProps = {
   title: string;
   description: string;
 };
-

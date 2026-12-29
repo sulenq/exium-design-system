@@ -169,7 +169,14 @@ const NotificationTabs = memo((props: NotificationTabsProps) => {
         overflowY={"auto"}
         p={0}
       >
-        <Box w={"full"} maxW={"600px"} mx={"auto"} flex={1} display={"flex"} flexDir={"column"}>
+        <Box
+          w={"full"}
+          maxW={"600px"}
+          mx={"auto"}
+          flex={1}
+          display={"flex"}
+          flexDir={"column"}
+        >
           <NotificationInboxDataView />
         </Box>
       </Tabs.Content>
@@ -183,7 +190,14 @@ const NotificationTabs = memo((props: NotificationTabsProps) => {
         overflowY={"auto"}
         p={0}
       >
-        <Box w={"full"} maxW={"600px"} mx={"auto"} flex={1} display={"flex"} flexDir={"column"}>
+        <Box
+          w={"full"}
+          maxW={"600px"}
+          mx={"auto"}
+          flex={1}
+          display={"flex"}
+          flexDir={"column"}
+        >
           <NotificationToastHistoryDataView
             categoryGroups={categoryGroups}
             hasNotifications={hasNotifications}

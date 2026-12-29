@@ -52,4 +52,3 @@ export const VNavRailLeaf = (props: VNavModeProps) => {
     </NavButton>
   );
 };
-

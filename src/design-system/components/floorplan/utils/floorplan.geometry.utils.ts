@@ -164,7 +164,10 @@ export function validateOpeningPlacement(
   if (length < width + 0.3) return { valid: false, clampedRatio: offsetRatio };
 
   const halfRatio = (width / 2 + 0.15) / length;
-  const clampedRatio = Math.max(halfRatio, Math.min(1 - halfRatio, offsetRatio));
+  const clampedRatio = Math.max(
+    halfRatio,
+    Math.min(1 - halfRatio, offsetRatio),
+  );
   const newStart = clampedRatio * length - width / 2;
   const newEnd = clampedRatio * length + width / 2;
 
@@ -395,8 +398,7 @@ export function resolveObjectSurfacePlacement(params: {
 
   const step = disableSnap ? 0 : gridSnapStep;
   const objDepth = template.defaultSize?.depth ?? 0.34;
-  const faceOffset =
-    FACE_AXIS_ROTATION_OFFSET[template.faceAxis ?? "+z"] ?? 0;
+  const faceOffset = FACE_AXIS_ROTATION_OFFSET[template.faceAxis ?? "+z"] ?? 0;
 
   if (template.mountSurface === "wall") {
     const wallHit = findNearestWallOrStairSurface(
@@ -568,8 +570,7 @@ export function resolvePreservedObjectRotation(
     return currentRot;
   }
 
-  const faceOffset =
-    FACE_AXIS_ROTATION_OFFSET[template.faceAxis ?? "+z"] ?? 0;
+  const faceOffset = FACE_AXIS_ROTATION_OFFSET[template.faceAxis ?? "+z"] ?? 0;
   if (!existing.attachedTo) {
     return Math.abs(currentRot - faceOffset) > 0.01
       ? currentRot

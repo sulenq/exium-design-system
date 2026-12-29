@@ -17,7 +17,9 @@ export function usePersistedState<T>(
   // Helpers
   const getStorageArea = useCallback(() => {
     if (typeof window === "undefined") return null;
-    return storageType === "local" ? window.localStorage : window.sessionStorage;
+    return storageType === "local"
+      ? window.localStorage
+      : window.sessionStorage;
   }, [storageType]);
 
   const readValue = useCallback((): T => {
@@ -50,7 +52,8 @@ export function usePersistedState<T>(
   const setPersistedState = useCallback(
     (value: PersistedStateUpdater<T>) => {
       setState((prev) => {
-        const next = typeof value === "function" ? (value as (prev: T) => T)(prev) : value;
+        const next =
+          typeof value === "function" ? (value as (prev: T) => T)(prev) : value;
         const storage = getStorageArea();
         if (storage) {
           try {
@@ -67,7 +70,9 @@ export function usePersistedState<T>(
 
   const resetState = useCallback(() => {
     const defaultValue =
-      typeof initialValue === "function" ? (initialValue as () => T)() : initialValue;
+      typeof initialValue === "function"
+        ? (initialValue as () => T)()
+        : initialValue;
     const storage = getStorageArea();
     if (storage) {
       try {
@@ -111,4 +116,3 @@ export function usePersistedState<T>(
 
   return [state, setPersistedState, resetState];
 }
-

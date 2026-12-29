@@ -113,8 +113,8 @@ export const FloorplanContextProvider = (
   const [northAngleDeg, setNorthAngleDeg] = useState(
     () =>
       (defaultViewMode === "2d"
-        ? default2DConfig?.northAngleDeg ?? default3DConfig?.northAngleDeg
-        : default3DConfig?.northAngleDeg ?? default2DConfig?.northAngleDeg) ??
+        ? (default2DConfig?.northAngleDeg ?? default3DConfig?.northAngleDeg)
+        : (default3DConfig?.northAngleDeg ?? default2DConfig?.northAngleDeg)) ??
       0,
   );
   const [isHammerMode, setIsHammerMode] = useState(false);
@@ -142,8 +142,9 @@ export const FloorplanContextProvider = (
   const [showLabels, setShowLabels] = useState(
     () =>
       (defaultViewMode === "2d"
-        ? default2DConfig?.showLabels ?? default3DConfig?.showLabels
-        : default3DConfig?.showLabels ?? default2DConfig?.showLabels) ?? false,
+        ? (default2DConfig?.showLabels ?? default3DConfig?.showLabels)
+        : (default3DConfig?.showLabels ?? default2DConfig?.showLabels)) ??
+      false,
   );
   const [focusRequest, setFocusRequest] =
     useState<FloorplanLabelFocusRequest | null>(null);

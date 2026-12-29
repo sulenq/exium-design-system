@@ -89,8 +89,7 @@ export type DatePickerTriggerProps = DatePickerProps & {
 };
 
 export type ValidationResult =
-  | { valid: true }
-  | { valid: false; reason: string };
+  { valid: true } | { valid: false; reason: string };
 
 export type ValidationOptions = {
   min?: string;
@@ -109,4 +108,3 @@ export type FieldOrder = [
   "day" | "month" | "year",
   "day" | "month" | "year",
 ];
-

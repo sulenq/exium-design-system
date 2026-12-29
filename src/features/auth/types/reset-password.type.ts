@@ -14,7 +14,8 @@ export type ResetPasswordRequestData = {
   resetToken?: string;
 };
 
-export type ResetPasswordRequestResponse = ApiResponse<ResetPasswordRequestData>;
+export type ResetPasswordRequestResponse =
+  ApiResponse<ResetPasswordRequestData>;
 
 export type ResetPasswordVerifyOtpPayload = {
   email: string;
@@ -28,7 +29,8 @@ export type ResetPasswordVerifyOtpData = {
   resetToken: string;
 };
 
-export type ResetPasswordVerifyOtpResponse = ApiResponse<ResetPasswordVerifyOtpData>;
+export type ResetPasswordVerifyOtpResponse =
+  ApiResponse<ResetPasswordVerifyOtpData>;
 
 export type ResetPasswordVerifyTotpPayload = {
   email: string;
@@ -42,7 +44,8 @@ export type ResetPasswordVerifyTotpData = {
   resetToken: string;
 };
 
-export type ResetPasswordVerifyTotpResponse = ApiResponse<ResetPasswordVerifyTotpData>;
+export type ResetPasswordVerifyTotpResponse =
+  ApiResponse<ResetPasswordVerifyTotpData>;
 
 export type ResetPasswordConfirmPayload = {
   email: string;
@@ -56,7 +59,8 @@ export type ResetPasswordConfirmData = {
   message: string;
 };
 
-export type ResetPasswordConfirmResponse = ApiResponse<ResetPasswordConfirmData>;
+export type ResetPasswordConfirmResponse =
+  ApiResponse<ResetPasswordConfirmData>;
 
 export type ResetMethod = "email" | "totp";
 
@@ -126,4 +130,3 @@ export type ResetMethodRadioItemProps = {
   icon: React.ComponentType<{ size?: string | number }>;
   colorPalette?: string;
 };
-

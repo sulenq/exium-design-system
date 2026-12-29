@@ -211,7 +211,8 @@ export function getSelectableBounds(options: ValidationOptions): {
       .filter((date): date is CalendarDate => date !== null)
       .sort((a, b) => a.compare(b));
     if (sorted[0]) candidatesStart.push(sorted[0]);
-    if (sorted[sorted.length - 1]) candidatesEnd.push(sorted[sorted.length - 1]);
+    if (sorted[sorted.length - 1])
+      candidatesEnd.push(sorted[sorted.length - 1]);
   } else if (availableDates) {
     const start = parseISODate(availableDates.start);
     const end = parseISODate(availableDates.end);
@@ -224,7 +225,8 @@ export function getSelectableBounds(options: ValidationOptions): {
     null,
   );
   const end = candidatesEnd.reduce<CalendarDate | null>(
-    (earliest, date) => (!earliest || date.compare(earliest) < 0 ? date : earliest),
+    (earliest, date) =>
+      !earliest || date.compare(earliest) < 0 ? date : earliest,
     null,
   );
   return { start, end };
@@ -396,7 +398,10 @@ export function getMaxLength(field: "day" | "month" | "year"): number {
   return field === "year" ? 4 : 2;
 }
 
-const DATE_SEGMENT_LENGTHS: Record<"dmy" | "mdy" | "ymd", [number, number, number]> = {
+const DATE_SEGMENT_LENGTHS: Record<
+  "dmy" | "mdy" | "ymd",
+  [number, number, number]
+> = {
   dmy: [2, 2, 4],
   mdy: [2, 2, 4],
   ymd: [4, 2, 2],
@@ -434,7 +439,11 @@ export function formatDateInputValue(
     const maxSegLen = lengths[segIdx];
     const hasTrailingSlash = i < rawParts.length - 1;
 
-    if (hasTrailingSlash && partDigits.length > 0 && partDigits.length < maxSegLen) {
+    if (
+      hasTrailingSlash &&
+      partDigits.length > 0 &&
+      partDigits.length < maxSegLen
+    ) {
       digits += partDigits.padStart(maxSegLen, "0");
     } else {
       digits += partDigits;
@@ -449,7 +458,8 @@ export function formatDateInputValue(
   const p3 = capped.slice(lengths[0] + lengths[1]);
 
   const dayPart = inputFormat === "dmy" ? p1 : inputFormat === "mdy" ? p2 : p3;
-  const monthPart = inputFormat === "dmy" ? p2 : inputFormat === "mdy" ? p1 : p2;
+  const monthPart =
+    inputFormat === "dmy" ? p2 : inputFormat === "mdy" ? p1 : p2;
 
   if (dayPart.length === 2) {
     const d = parseInt(dayPart, 10);
@@ -466,7 +476,10 @@ export function formatDateInputValue(
   } else if (p2.length > 0) {
     formatted += `/${p2}`;
   }
-  if (p2.length === lengths[1] && (p3.length > 0 || (p1.length === lengths[0] && cleaned.endsWith("/")))) {
+  if (
+    p2.length === lengths[1] &&
+    (p3.length > 0 || (p1.length === lengths[0] && cleaned.endsWith("/")))
+  ) {
     formatted += `/${p3}`;
   } else if (p3.length > 0) {
     formatted += `/${p3}`;

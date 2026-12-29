@@ -29,4 +29,3 @@ export type UseFlipLayoutOptions = {
 export type UseFlipLayoutReturn<T extends HTMLElement = HTMLDivElement> = {
   ref: RefObject<T | null>;
 };
-

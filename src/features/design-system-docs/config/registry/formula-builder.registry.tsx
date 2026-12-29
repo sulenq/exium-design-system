@@ -64,4 +64,3 @@ export const FORMULA_BUILDER_DOCS: Record<string, ComponentDocSpec> = {
     ),
   },
 };
-

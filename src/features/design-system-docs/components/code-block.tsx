@@ -20,13 +20,7 @@ export const CodeBlock = memo(function CodeBlock(props: CodeBlockProps) {
   }, [code, language]);
 
   return (
-    <Box
-      bg={"bg.subtle"}
-      rounded={"md"}
-      p={3}
-      w={"full"}
-      overflowX={"auto"}
-    >
+    <Box bg={"bg.subtle"} rounded={"md"} p={3} w={"full"} overflowX={"auto"}>
       <pre
         style={{
           margin: 0,

@@ -97,7 +97,8 @@ export function usePanelColumnLayout<
     );
     const colWidth = (availableGridWidth - (closedCols - 1) * gap) / closedCols;
     const exactPanelWidth = Math.round(colWidth + gap - outerGap);
-    const canPushOneColumn = closedCols >= 2 && exactPanelWidth >= minPanelWidth;
+    const canPushOneColumn =
+      closedCols >= 2 && exactPanelWidth >= minPanelWidth;
 
     if (!canPushOneColumn) {
       return {
@@ -135,4 +136,3 @@ export function usePanelColumnLayout<
     ...layout,
   };
 }
-

@@ -14,7 +14,6 @@ export const MONAS_BBOX: [number, number, number, number] = [
 
 const defaultCenter: [number, number] = [106.827, -6.1754];
 
-
 export const MAP_CONFIG = {
   viewport: {
     center: defaultCenter,

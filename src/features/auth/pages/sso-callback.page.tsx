@@ -2,7 +2,10 @@ import { Logo } from "@/design-system/components/branding/logo/logo";
 import { Button } from "@/design-system/components/button/button/button";
 import { Loader } from "@/design-system/components/feedback/loader/loader";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { PageContainer } from "@/design-system/components/layout/page-container/page-container";
 import { Badge } from "@/design-system/components/typography/badge/badge";
 import { P, PSerif } from "@/design-system/components/typography/p/p";
@@ -11,7 +14,12 @@ import { useSsoCallbackMutation } from "@/features/auth/hooks/use-sso-callback.m
 import { useSsoSigninMutation } from "@/features/auth/hooks/use-sso-signin.mutation";
 import type { SsoCallbackSearch } from "@/features/auth/types/sso.type";
 import { Link, useSearch } from "@tanstack/react-router";
-import { WarningIcon, ArrowLeftIcon, ArrowsClockwiseIcon, ShieldCheckIcon } from "@phosphor-icons/react";
+import {
+  WarningIcon,
+  ArrowLeftIcon,
+  ArrowsClockwiseIcon,
+  ShieldCheckIcon,
+} from "@phosphor-icons/react";
 import { useEffect, useRef } from "react";
 
 export const SsoCallbackPage = () => {
@@ -112,11 +120,7 @@ export const SsoCallbackPage = () => {
               align={"start"}
               textAlign={"left"}
             >
-              <AppIcon
-                icon={WarningIcon}
-                color={"fg.error"}
-                size={"md"}
-              />
+              <AppIcon icon={WarningIcon} color={"fg.error"} size={"md"} />
 
               <VStack gap={1} flex={1}>
                 <P fontWeight={"semibold"} color={"fg.error"}>

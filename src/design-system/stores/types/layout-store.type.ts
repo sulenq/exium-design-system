@@ -8,8 +8,7 @@ export type LayoutStore = {
   layout: LayoutConfig;
   setLayout: (
     config:
-      | Partial<LayoutConfig>
-      | ((prev: LayoutConfig) => Partial<LayoutConfig>),
+      Partial<LayoutConfig> | ((prev: LayoutConfig) => Partial<LayoutConfig>),
   ) => void;
   setMaxW: (maxW: string | number) => void;
   resetLayout: () => void;

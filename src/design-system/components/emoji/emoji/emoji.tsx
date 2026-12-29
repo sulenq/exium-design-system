@@ -57,4 +57,3 @@ export const Emoji = (props: EmojiProps) => {
 
   return <SelectedEmoji {...restProps} />;
 };
-

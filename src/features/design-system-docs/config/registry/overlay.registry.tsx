@@ -161,7 +161,8 @@ const DrawerPlaygroundDemo = (props: Record<string, unknown>) => {
 
             <P color={"fg.muted"}>
               Baris tambahan 1: Navigasi URL otomatis menyinkronkan query param
-              overlay sehingga tombol back pada peramban berfungsi secara native.
+              overlay sehingga tombol back pada peramban berfungsi secara
+              native.
             </P>
 
             <P color={"fg.muted"}>
@@ -216,7 +217,11 @@ const ModalPlaygroundDemo = (props: {
 
         <Modal.Content>
           <Modal.Header>
-            <Modal.Title textAlign={"center"} fontWeight={"bold"} fontSize={"lg"}>
+            <Modal.Title
+              textAlign={"center"}
+              fontWeight={"bold"}
+              fontSize={"lg"}
+            >
               Exium Adaptive Modal (Parent)
             </Modal.Title>
           </Modal.Header>
@@ -259,7 +264,11 @@ const ModalPlaygroundDemo = (props: {
       >
         <Modal.Content>
           <Modal.Header>
-            <Modal.Title textAlign={"center"} fontWeight={"bold"} fontSize={"lg"}>
+            <Modal.Title
+              textAlign={"center"}
+              fontWeight={"bold"}
+              fontSize={"lg"}
+            >
               Nested Child Modal
             </Modal.Title>
           </Modal.Header>
@@ -654,9 +663,7 @@ export const OVERLAY_DOCS: Record<string, ComponentDocSpec> = {
     ],
     renderPlayground: (props) => (
       <ModalPlaygroundDemo
-        size={
-          (props.size as "xs" | "sm" | "md" | "lg" | "xl" | "full") || "xs"
-        }
+        size={(props.size as "xs" | "sm" | "md" | "lg" | "xl" | "full") || "xs"}
       />
     ),
   },

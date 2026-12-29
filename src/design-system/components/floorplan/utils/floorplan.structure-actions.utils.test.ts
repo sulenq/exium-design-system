@@ -87,4 +87,3 @@ describe("floorplan.structure-actions.utils", () => {
     expect(validateOpeningPlacement(seg, 0.52, 1.0, "op-1").valid).toBe(true);
   });
 });
-

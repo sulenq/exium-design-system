@@ -31,4 +31,3 @@ export type FocusTriggerContextValue = {
   hasPermission?: (permission?: string) => boolean;
   onResultSelect?: (result: SearchIndexItem) => void;
 };
-

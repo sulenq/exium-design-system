@@ -14,4 +14,3 @@ export type CurrencyInfo = {
 export type CurrencySelectProps = Omit<FocusSelectInputProps, "options"> & {
   options?: FocusSelectOption[];
 };
-

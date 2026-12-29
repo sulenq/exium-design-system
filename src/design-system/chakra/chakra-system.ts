@@ -2023,8 +2023,8 @@ export const chakraConfig = defineConfig({
           },
           fg: {
             value: {
-              base: "{colors.teal.500} !important",
-              _dark: "{colors.teal.400} !important",
+              base: "{colors.teal.600} !important",
+              _dark: "{colors.teal.500} !important",
             },
           },
           subtle: {
@@ -2125,7 +2125,7 @@ export const chakraConfig = defineConfig({
           },
           fg: {
             value: {
-              base: "{colors.cyan.600} !important",
+              base: "{colors.cyan.800} !important",
               _dark: "{colors.cyan.400} !important",
             },
           },

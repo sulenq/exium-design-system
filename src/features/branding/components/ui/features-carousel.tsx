@@ -6,7 +6,10 @@ import { Logo } from "@/design-system/components/branding/logo/logo";
 import { Carousel } from "@/design-system/components/disclosure/carousel/carousel";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Box } from "@/design-system/components/layout/box/box";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { Image } from "@/design-system/components/media/image/image";
 import { P } from "@/design-system/components/typography/p/p";
 import { useThemeStore } from "@/design-system/stores/theme-store";
@@ -69,7 +72,6 @@ export const FeaturesCarousel = (props: FeaturesCarouselProps) => {
           />
         </Box>
       </Box>
-
 
       <Carousel.Root
         defaultPage={0}

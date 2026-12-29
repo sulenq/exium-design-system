@@ -7,4 +7,3 @@ export type UserRoleConfig = {
   colorPalette: "purple" | "blue";
   icon?: Icon;
 };
-

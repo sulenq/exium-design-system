@@ -669,11 +669,7 @@ export const FEEDBACK_DOCS: Record<string, ComponentDocSpec> = {
           onClick={() => {
             const v =
               (props.variant as
-                | "success"
-                | "error"
-                | "warning"
-                | "info"
-                | "loading") || "info";
+                "success" | "error" | "warning" | "info" | "loading") || "info";
             toast[v](`Contoh Toast ${v.toUpperCase()}`, {
               description: `Ini adalah pesan toast dengan status ${v}.`,
             });

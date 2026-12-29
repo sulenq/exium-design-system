@@ -8,4 +8,3 @@ export type UsePersistedStateOptions = {
 };
 
 export type PersistedStateUpdater<T> = T | ((prevState: T) => T);
-

@@ -28,4 +28,3 @@ export type EmojiProps = CenterProps & {
   colorPalette?: string;
   boxSize?: number;
 };
-

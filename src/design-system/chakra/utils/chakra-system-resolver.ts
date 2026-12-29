@@ -8,9 +8,7 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-export const resolveColorToken = (
-  token: string | null,
-): string | null => {
+export const resolveColorToken = (token: string | null): string | null => {
   if (!token) return null;
 
   const cleanPath = token.replace(/^colors\./, "").replace(/[{}]/g, "");
@@ -37,7 +35,8 @@ export const resolveSemanticColor = (
 
   // Direct token lookup fallback if token starts with a known scale or format
   const semanticColors = chakraConfig.theme?.semanticTokens?.colors;
-  if (!semanticColors || !isObject(semanticColors)) return resolveColorToken(token);
+  if (!semanticColors || !isObject(semanticColors))
+    return resolveColorToken(token);
 
   const cleanPath = token.replace(/^colors\./, "");
   const parts = cleanPath.split(".");

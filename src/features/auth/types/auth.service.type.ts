@@ -51,7 +51,9 @@ export type TotpVerifyData<TUser = User> = {
   user: TUser;
 };
 
-export type TotpVerifyResponse<TUser = User> = ApiResponse<TotpVerifyData<TUser>>;
+export type TotpVerifyResponse<TUser = User> = ApiResponse<
+  TotpVerifyData<TUser>
+>;
 
 export type TotpSetupData = {
   qrCodeDataUrl: string;
@@ -66,7 +68,9 @@ export type TotpSetupConfirmPayload = {
   totpCode: string;
 };
 
-export type TotpSetupConfirmResponse<TUser = User> = ApiResponse<TotpVerifyData<TUser>>;
+export type TotpSetupConfirmResponse<TUser = User> = ApiResponse<
+  TotpVerifyData<TUser>
+>;
 
 export type AuthMeResponse<TUser = User> = ApiResponse<TUser>;
 
@@ -112,4 +116,3 @@ export type SsoInternalLogoutData = {
 };
 
 export type SsoInternalLogoutResponse = ApiResponse<SsoInternalLogoutData>;
-

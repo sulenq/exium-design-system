@@ -12,7 +12,9 @@ export const AccessibilityFoundationPage = () => {
     <VStack gap={6}>
       <FoundationHeader
         title={"Accessibility (A11y)"}
-        description={"WCAG 2.1 AA conformance standards applied across all interactive controls."}
+        description={
+          "WCAG 2.1 AA conformance standards applied across all interactive controls."
+        }
       />
 
       <SimpleGrid columns={[1, 3]} gap={4}>
@@ -28,7 +30,9 @@ export const AccessibilityFoundationPage = () => {
             </Heading>
 
             <P fontSize={"sm"} color={"fg.muted"}>
-              {"Minimum 4.5:1 for normal text and 3:1 for large headers and actionable icons."}
+              {
+                "Minimum 4.5:1 for normal text and 3:1 for large headers and actionable icons."
+              }
             </P>
           </VStack>
         </Box>
@@ -45,7 +49,9 @@ export const AccessibilityFoundationPage = () => {
             </Heading>
 
             <P fontSize={"sm"} color={"fg.muted"}>
-              {"Never suppress outline focus ring. Clear tab index order is preserved."}
+              {
+                "Never suppress outline focus ring. Clear tab index order is preserved."
+              }
             </P>
           </VStack>
         </Box>
@@ -70,4 +76,3 @@ export const AccessibilityFoundationPage = () => {
     </VStack>
   );
 };
-

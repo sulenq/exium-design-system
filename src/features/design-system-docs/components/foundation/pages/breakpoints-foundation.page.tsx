@@ -2,7 +2,10 @@
 
 import { chakraConfig } from "@/design-system/chakra/chakra-system";
 import { Box } from "@/design-system/components/layout/box/box";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { SimpleGrid } from "@/design-system/components/layout/grid/grid";
 import { Badge } from "@/design-system/components/typography/badge/badge";
 import { Heading } from "@/design-system/components/typography/heading/heading";
@@ -21,8 +24,10 @@ const DEVICE_GUIDELINES: DeviceGuideline[] = [
     target: "Mobile devices (Portrait)",
     minWidth: "350px",
     range: "350px – 749px",
-    layoutBehavior: "Single-column stacked flows, full-width cards and data lists.",
-    navigation: "Collapsible drawer trigger (hamburger menu) or fixed bottom bar.",
+    layoutBehavior:
+      "Single-column stacked flows, full-width cards and data lists.",
+    navigation:
+      "Collapsible drawer trigger (hamburger menu) or fixed bottom bar.",
     overlayBehavior: "Full-width bottom drawers or full-screen dialog sheets.",
   },
   {
@@ -32,24 +37,29 @@ const DEVICE_GUIDELINES: DeviceGuideline[] = [
     range: "750px – 959px",
     layoutBehavior: "2-column grid systems, side-by-side master/detail cards.",
     navigation: "Collapsible compact sidebar or condensed header nav.",
-    overlayBehavior: "Standard centered modals with padding, partial-width drawers.",
+    overlayBehavior:
+      "Standard centered modals with padding, partial-width drawers.",
   },
   {
     key: "lg",
     target: "Tablets (Landscape) & Desktops",
     minWidth: "960px",
     range: "960px – 1199px",
-    layoutBehavior: "3-column grid layouts, persistent sidebars alongside content panes.",
+    layoutBehavior:
+      "3-column grid layouts, persistent sidebars alongside content panes.",
     navigation: "Expanded persistent sidebar with full navigation tree.",
-    overlayBehavior: "Standard desktop dialog modals with max-width limits (md/lg/xl).",
+    overlayBehavior:
+      "Standard desktop dialog modals with max-width limits (md/lg/xl).",
   },
   {
     key: "xl",
     target: "Large desktop & Widescreen",
     minWidth: "1200px",
     range: "≥ 1200px",
-    layoutBehavior: "4-column analytics grids, full multi-pane workflows with fixed containers.",
-    navigation: "Fully expanded sidebar with secondary action inspector panels.",
+    layoutBehavior:
+      "4-column analytics grids, full multi-pane workflows with fixed containers.",
+    navigation:
+      "Fully expanded sidebar with secondary action inspector panels.",
     overlayBehavior: "Large dialogs and rich multi-step floating wizards.",
   },
 ];
@@ -80,7 +90,9 @@ export const BreakpointsFoundationPage = () => {
   // Derived Values
   const configBreakpoints = chakraConfig.theme?.breakpoints ?? {};
 
-  const breakpointsList = (Object.keys(configBreakpoints) as BreakpointKey[]).map((key) => {
+  const breakpointsList = (
+    Object.keys(configBreakpoints) as BreakpointKey[]
+  ).map((key) => {
     const minWidth = configBreakpoints[key] ?? "";
     const guideline = DEVICE_GUIDELINES.find((g) => g.key === key);
 
@@ -99,7 +111,9 @@ export const BreakpointsFoundationPage = () => {
     <VStack gap={8} align={"stretch"} w={"full"}>
       <FoundationHeader
         title={"Breakpoints & Responsive Layout"}
-        description={"Custom responsive breakpoint tokens calibrated specifically for Exium applications, paired with device layout patterns."}
+        description={
+          "Custom responsive breakpoint tokens calibrated specifically for Exium applications, paired with device layout patterns."
+        }
       />
 
       {/* Breakpoint Tokens */}
@@ -158,7 +172,9 @@ export const BreakpointsFoundationPage = () => {
           </Heading>
 
           <P color={"fg.muted"} fontSize={"sm"}>
-            {"Design patterns, navigation structures, and modal strategies optimized for mobile, tablet, and desktop."}
+            {
+              "Design patterns, navigation structures, and modal strategies optimized for mobile, tablet, and desktop."
+            }
           </P>
         </VStack>
 
@@ -171,7 +187,11 @@ export const BreakpointsFoundationPage = () => {
           bg={"bg.subtle"}
         >
           <Box as={"table"} w={"full"} fontSize={"sm"}>
-            <Box as={"thead"} borderBottom={"1px solid"} borderColor={"border.subtle"}>
+            <Box
+              as={"thead"}
+              borderBottom={"1px solid"}
+              borderColor={"border.subtle"}
+            >
               <Box as={"tr"}>
                 <Box as={"th"} p={3} textAlign={"left"} fontWeight={"semibold"}>
                   {"Breakpoint"}
@@ -205,7 +225,11 @@ export const BreakpointsFoundationPage = () => {
                         {item.key}
                       </Badge>
 
-                      <P fontSize={"2xs"} color={"fg.muted"} fontFamily={"mono"}>
+                      <P
+                        fontSize={"2xs"}
+                        color={"fg.muted"}
+                        fontFamily={"mono"}
+                      >
                         {item.minWidth}
                       </P>
                     </VStack>
@@ -237,7 +261,9 @@ export const BreakpointsFoundationPage = () => {
           </Heading>
 
           <P color={"fg.muted"} fontSize={"sm"}>
-            {"Standard conventions for writing responsive layouts in Exium components."}
+            {
+              "Standard conventions for writing responsive layouts in Exium components."
+            }
           </P>
         </VStack>
 

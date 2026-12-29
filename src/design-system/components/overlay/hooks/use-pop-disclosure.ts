@@ -6,13 +6,7 @@ import type {
   UsePopDisclosureReturn,
 } from "@/design-system/components/overlay/modal/modal.type";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-} from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef } from "react";
 
 export const OVERLAY_SEARCH_PARAM_KEY = "overlay";
 
@@ -55,8 +49,7 @@ export function usePopDisclosure(
     select: (s) => {
       const state = s as Record<string, unknown> | undefined;
       const key = (state?.overlay ?? state?.activeModalKey) as
-        | string
-        | undefined;
+        string | undefined;
       if (typeof key !== "string") return undefined;
       return key === modalKey || key.startsWith(`${modalKey}.`)
         ? key

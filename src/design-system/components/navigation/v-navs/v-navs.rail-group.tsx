@@ -184,4 +184,3 @@ const RailMenuNode = (props: RailMenuNodeProps) => {
     </Menu.Item>
   );
 };
-

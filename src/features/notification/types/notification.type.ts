@@ -65,5 +65,3 @@ export type NotificationGroupStackCardProps = {
   onDeleteGroup?: (toasts: ToastItemData[]) => void;
   onDeleteNotification?: (id: string) => void;
 };
-
-

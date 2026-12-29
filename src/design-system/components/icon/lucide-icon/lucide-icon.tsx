@@ -22,4 +22,4 @@ export const LucideIcon = (props: LucideIconProps) => {
       <LucideIcon size={size} strokeWidth={strokeWidth} {...restProps} />
     )
   );
-}
+};

@@ -10,7 +10,8 @@ import { createJSONStorage, persist } from "zustand/middleware";
 let persistTimeoutId: ReturnType<typeof setTimeout> | null = null;
 
 const debouncedStorage = {
-  getItem: (name: string) => (typeof window !== "undefined" ? localStorage.getItem(name) : null),
+  getItem: (name: string) =>
+    typeof window !== "undefined" ? localStorage.getItem(name) : null,
   setItem: (name: string, value: string) => {
     if (typeof window === "undefined") return;
     if (persistTimeoutId !== null) clearTimeout(persistTimeoutId);

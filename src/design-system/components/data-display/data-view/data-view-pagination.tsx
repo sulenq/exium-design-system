@@ -7,7 +7,10 @@ import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { P, TNum } from "@/design-system/components/typography/p/p";
 import { t } from "@/shared/libs/i18n";
 import { formatNumber } from "@/shared/utils/formatter/number.formatter";
-import { CaretLeftIcon as ChevronLeftIcon, CaretRightIcon as ChevronRightIcon } from "@phosphor-icons/react";
+import {
+  CaretLeftIcon as ChevronLeftIcon,
+  CaretRightIcon as ChevronRightIcon,
+} from "@phosphor-icons/react";
 
 export const DataViewPagination = (props: DataViewPaginationProps) => {
   // Props
@@ -29,10 +32,8 @@ export const DataViewPagination = (props: DataViewPaginationProps) => {
   const canGoNext =
     totalPage != null ? page < totalPage : hasNextPage !== false;
 
-  const previousLabel =
-    t["pagination.previous"]?.() ?? "Halaman Sebelumnya";
-  const nextLabel =
-    t["pagination.next"]?.() ?? "Halaman Selanjutnya";
+  const previousLabel = t["pagination.previous"]?.() ?? "Halaman Sebelumnya";
+  const nextLabel = t["pagination.next"]?.() ?? "Halaman Selanjutnya";
 
   return (
     <HStack align={"center"} gap={2}>

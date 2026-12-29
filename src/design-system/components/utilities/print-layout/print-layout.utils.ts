@@ -25,7 +25,8 @@ export function buildPageCss(
   margin?: string,
 ): string {
   const spec = PRINT_PAGE_SIZES[pageSize];
-  const isFixed = spec.heightMm !== null && (pageSize === "A4" || pageSize === "A6");
+  const isFixed =
+    spec.heightMm !== null && (pageSize === "A4" || pageSize === "A6");
   const rotate = isFixed && orientation === "landscape";
   const width = rotate ? spec.heightMm : spec.widthMm;
   const height = rotate ? spec.widthMm : spec.heightMm;
@@ -60,7 +61,9 @@ export function getPrintRoot(): HTMLElement {
 
 /** Set the active @page rule; returns a cleanup that removes it. */
 export function setPageStyle(css: string): () => void {
-  let style = document.getElementById(PRINT_PAGE_STYLE_ID) as HTMLStyleElement | null;
+  let style = document.getElementById(
+    PRINT_PAGE_STYLE_ID,
+  ) as HTMLStyleElement | null;
   if (!style) {
     style = document.createElement("style");
     style.id = PRINT_PAGE_STYLE_ID;

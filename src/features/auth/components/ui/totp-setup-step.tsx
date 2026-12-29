@@ -4,14 +4,25 @@ import { Button } from "@/design-system/components/button/button/button";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { PinInput } from "@/design-system/components/input/pin-input/pin-input";
 import { Box } from "@/design-system/components/layout/box/box";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { Image } from "@/design-system/components/media/image/image";
 import { Badge } from "@/design-system/components/typography/badge/badge";
 import { P } from "@/design-system/components/typography/p/p";
 import { useInternalTotpConfirmMutation } from "@/features/auth/hooks/use-internal-auth.mutation";
 import type { TotpSetupStepProps } from "@/features/auth/types/totp.type";
 import { ApiError } from "@/shared/libs/api-client/api-error";
-import { WarningIcon, ArrowLeftIcon, CheckCircleIcon, CheckIcon, CopyIcon, QrCodeIcon, ShieldWarningIcon } from "@phosphor-icons/react";
+import {
+  WarningIcon,
+  ArrowLeftIcon,
+  CheckCircleIcon,
+  CheckIcon,
+  CopyIcon,
+  QrCodeIcon,
+  ShieldWarningIcon,
+} from "@phosphor-icons/react";
 import { useState } from "react";
 
 export const TotpSetupStep = (props: TotpSetupStepProps) => {

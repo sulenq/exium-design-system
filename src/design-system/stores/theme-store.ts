@@ -48,8 +48,7 @@ export const useThemeStore = create<ThemeConfigStore>()(
       name: STORAGE_KEY,
       merge: (persistedState, currentState) => {
         const persisted = persistedState as
-          | Partial<ThemeConfigStore>
-          | undefined;
+          Partial<ThemeConfigStore> | undefined;
         return {
           ...currentState,
           ...persisted,

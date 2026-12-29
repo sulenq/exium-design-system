@@ -29,18 +29,15 @@ export type ModalRootProps = (
 };
 
 export type ModalTriggerProps = (
-  | ChakraDrawer.TriggerProps
-  | ChakraDialog.TriggerProps
+  ChakraDrawer.TriggerProps | ChakraDialog.TriggerProps
 ) & {};
 
 export type ModalBackdropProps = (
-  | ChakraDrawer.BackdropProps
-  | ChakraDialog.BackdropProps
+  ChakraDrawer.BackdropProps | ChakraDialog.BackdropProps
 ) & {};
 
 export type ModalContentProps = (
-  | ChakraDrawer.ContentProps
-  | ChakraDialog.ContentProps
+  ChakraDrawer.ContentProps | ChakraDialog.ContentProps
 ) & {
   portalled?: boolean;
   portalRef?: RefObject<HTMLElement | null>;
@@ -48,8 +45,7 @@ export type ModalContentProps = (
 };
 
 export type ModalCloseTriggerProps = (
-  | ChakraDrawer.ContentProps
-  | ChakraDialog.ContentProps
+  ChakraDrawer.ContentProps | ChakraDialog.ContentProps
 ) & {};
 
 export type ModalCloseButtonProps = IconButtonProps & {
@@ -57,15 +53,13 @@ export type ModalCloseButtonProps = IconButtonProps & {
 };
 
 export type ModalHeaderProps = (
-  | ChakraDrawer.HeaderProps
-  | ChakraDialog.HeaderProps
+  ChakraDrawer.HeaderProps | ChakraDialog.HeaderProps
 ) & {};
 
 export type ModalBodyProps = VScrollContainerProps & {};
 
 export type ModalFooterProps = (
-  | ChakraDrawer.FooterProps
-  | ChakraDialog.FooterProps
+  ChakraDrawer.FooterProps | ChakraDialog.FooterProps
 ) & {};
 
 export type ModalTitleProps = PProps & {};
@@ -76,7 +70,9 @@ export type ModalContextValue = {
   open?: () => void;
   close?: () => void;
   fullscreen: boolean;
-  setFullscreen: import("react").Dispatch<import("react").SetStateAction<boolean>>;
+  setFullscreen: import("react").Dispatch<
+    import("react").SetStateAction<boolean>
+  >;
   isSmallViewport: boolean;
   closeOnInteractOutside?: boolean;
 };

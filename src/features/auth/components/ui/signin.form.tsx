@@ -7,7 +7,10 @@ import { Fieldset } from "@/design-system/components/input/fieldset/fieldset";
 import { Input } from "@/design-system/components/input/input/input";
 import { PasswordInput } from "@/design-system/components/input/password-input/password-input";
 import type { StackProps } from "@/design-system/components/layout/flex-box/flex-box.type";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { Separator } from "@/design-system/components/layout/separator/separator";
 import { Badge } from "@/design-system/components/typography/badge/badge";
 import { P } from "@/design-system/components/typography/p/p";
@@ -23,7 +26,13 @@ import {
 } from "@/features/auth/schemas/signin.schema";
 import type { SigninFormValues } from "@/features/auth/types/signin.type";
 import { isDevModeEnabled } from "@/shared/utils/env/env.utils";
-import { ArrowRightIcon, CodeIcon, KeyIcon, LockIcon, EnvelopeIcon } from "@phosphor-icons/react";
+import {
+  ArrowRightIcon,
+  CodeIcon,
+  KeyIcon,
+  LockIcon,
+  EnvelopeIcon,
+} from "@phosphor-icons/react";
 import { useForm } from "react-hook-form";
 
 export const SigninForm = (props: StackProps) => {
@@ -62,13 +71,7 @@ export const SigninForm = (props: StackProps) => {
 
   if (isAuthenticated && user) {
     return (
-      <VStack
-        flex={1}
-        justify={"space-between"}
-        gap={6}
-        w={"full"}
-        {...props}
-      >
+      <VStack flex={1} justify={"space-between"} gap={6} w={"full"} {...props}>
         <UserSessionCard user={user} portalType={user.role} />
         <UserSessionActions user={user} />
       </VStack>
@@ -128,7 +131,9 @@ export const SigninForm = (props: StackProps) => {
               w={"full"}
             >
               <Input
-                startElement={<AppIcon icon={EnvelopeIcon} color={"fg.subtle"} />}
+                startElement={
+                  <AppIcon icon={EnvelopeIcon} color={"fg.subtle"} />
+                }
                 placeholder={"name@company.com"}
                 {...register("email")}
               />

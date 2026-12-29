@@ -16,7 +16,13 @@ import {
   setPageStyle,
 } from "@/design-system/components/utilities/print-layout/print-layout.utils";
 import { t } from "@/shared/libs/i18n";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 
 /**
@@ -51,7 +57,9 @@ export const PrintLayout = (props: PrintLayoutProps) => {
   // Derived Values
   const spec = PRINT_PAGE_SIZES[pageSize];
   const isLandscape = orientation === "landscape" && spec.heightMm !== null;
-  const paperWidthMm = isLandscape ? (spec.heightMm ?? spec.widthMm) : spec.widthMm;
+  const paperWidthMm = isLandscape
+    ? (spec.heightMm ?? spec.widthMm)
+    : spec.widthMm;
   const paperHeightMm = isLandscape ? spec.widthMm : spec.heightMm;
   const pageMargin = margin ?? `${spec.marginMm}mm`;
 
@@ -92,7 +100,11 @@ export const PrintLayout = (props: PrintLayoutProps) => {
   );
 };
 
-const PrintGrid = (props: { columns: number; gap: string; children: ReactNode }) => {
+const PrintGrid = (props: {
+  columns: number;
+  gap: string;
+  children: ReactNode;
+}) => {
   // Props
   const { columns, gap, children } = props;
 
@@ -143,7 +155,9 @@ export function usePrint(options?: UsePrintOptions): UsePrintResult {
     try {
       await onBeforePrint?.();
       // Let React flush content rendered by onBeforePrint before the snapshot
-      await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => resolve(undefined)),
+      );
       window.print();
     } catch (error) {
       setIsPrinting(false);

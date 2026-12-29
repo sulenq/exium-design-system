@@ -22,11 +22,7 @@ const RadioCardInputRoot = React.forwardRef<
   const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
   return (
-    <ChakraRadioCard.Root
-      ref={ref}
-      colorPalette={colorPalette}
-      {...restProps}
-    >
+    <ChakraRadioCard.Root ref={ref} colorPalette={colorPalette} {...restProps}>
       {children}
     </ChakraRadioCard.Root>
   );

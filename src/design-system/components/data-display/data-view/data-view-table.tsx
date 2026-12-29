@@ -138,14 +138,11 @@ const DataViewTableRootInternal = <
   const headersList = headers as unknown as FormattedTableHeader[];
   const itemsList = items as unknown as FormattedListItem[];
   const selectedItemsList = controlledSelectedItems as unknown as
-    | FormattedListItem[]
-    | undefined;
+    FormattedListItem[] | undefined;
   const onSelectedItemChangeHandler = onSelectedItemChange as unknown as
-    | DataViewTableOnSelectedItemChange
-    | undefined;
+    DataViewTableOnSelectedItemChange | undefined;
   const itemActionsList = itemActions as unknown as
-    | DataViewItemActionsGenerator[]
-    | undefined;
+    DataViewItemActionsGenerator[] | undefined;
   const renderTdCellHandler = renderTdCell as unknown as
     | ((
         column: FormattedTableColumn,

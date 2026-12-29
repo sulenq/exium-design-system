@@ -327,8 +327,7 @@ export function updateFloorDragIndicator(
   indicator.rotation.y = opts.rotY;
 
   const caret = indicator.getObjectByName("indicator-caret") as
-    | THREE.Mesh
-    | undefined;
+    THREE.Mesh | undefined;
   if (caret) {
     caret.visible = showArrow;
     caret.position.z = d / 2;
@@ -339,8 +338,7 @@ export function updateFloorDragIndicator(
     Math.abs((indicator.userData.lastD as number) - d) > 0.01
   ) {
     const sq = indicator.getObjectByName("indicator-square") as
-      | THREE.Mesh
-      | undefined;
+      THREE.Mesh | undefined;
     if (sq) {
       sq.geometry.dispose();
       sq.geometry = buildIndicatorSquareGeo(w, d);

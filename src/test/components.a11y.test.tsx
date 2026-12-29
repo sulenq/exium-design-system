@@ -109,7 +109,9 @@ describe("DatePicker", () => {
     start?.focus();
     fireEvent.keyDown(start as HTMLElement, { key: "ArrowRight" });
     expect(document.activeElement).toBe(day("2026-12-11"));
-    fireEvent.keyDown(document.activeElement as HTMLElement, { key: "ArrowDown" });
+    fireEvent.keyDown(document.activeElement as HTMLElement, {
+      key: "ArrowDown",
+    });
     expect(document.activeElement).toBe(day("2026-12-18"));
   });
 
