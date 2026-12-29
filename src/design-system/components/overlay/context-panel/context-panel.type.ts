@@ -6,6 +6,11 @@ import type { ReactElement, ReactNode } from "react";
 
 export type ContextPanelVariant = "push" | "overlay";
 
+export type ContextPanelOpenOptions = {
+  maxW?: string;
+  variant?: ContextPanelVariant;
+};
+
 export type ContextPanelStateValue = {
   isOpen: boolean;
   content: ReactNode | null;
@@ -14,16 +19,16 @@ export type ContextPanelStateValue = {
 };
 
 export type ContextPanelActionsValue = {
-  open: (content: ReactNode) => void;
+  open: (content: ReactNode, options?: ContextPanelOpenOptions) => void;
   close: () => void;
-  toggle: (content: ReactNode) => void;
+  toggle: (content: ReactNode, options?: ContextPanelOpenOptions) => void;
 };
 
 export type ContextPanelHookValue = {
   isOpen: boolean;
-  open: (content: ReactNode) => void;
+  open: (content: ReactNode, options?: ContextPanelOpenOptions) => void;
   close: () => void;
-  toggle: (content: ReactNode) => void;
+  toggle: (content: ReactNode, options?: ContextPanelOpenOptions) => void;
 };
 
 export type ContextPanelRootProps = {

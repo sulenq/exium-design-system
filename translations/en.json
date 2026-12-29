@@ -576,7 +576,16 @@
     "wed": "Wed",
     "thu": "Thu",
     "fri": "Fri",
-    "sat": "Sat"
+    "sat": "Sat",
+    "view_month": "Month",
+    "view_agenda": "Agenda",
+    "no_events": "No events scheduled for this month.",
+    "event_detail": "Event Detail",
+    "events_on_date": "Events on {date}",
+    "date_label": "Date",
+    "time_label": "Time",
+    "all_day": "All day",
+    "description_label": "Description"
   },
   "floorplan": {
     "floor_prev": "Down 1 floor",

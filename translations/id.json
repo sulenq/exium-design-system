@@ -576,7 +576,16 @@
     "wed": "Rab",
     "thu": "Kam",
     "fri": "Jum",
-    "sat": "Sab"
+    "sat": "Sab",
+    "view_month": "Bulan",
+    "view_agenda": "Agenda",
+    "no_events": "Tidak ada jadwal pada bulan ini.",
+    "event_detail": "Detail Jadwal",
+    "events_on_date": "Jadwal {date}",
+    "date_label": "Tanggal",
+    "time_label": "Waktu",
+    "all_day": "Seharian",
+    "description_label": "Deskripsi"
   },
   "floorplan": {
     "floor_prev": "Turun 1 lantai",

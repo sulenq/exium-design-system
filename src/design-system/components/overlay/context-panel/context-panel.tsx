@@ -13,9 +13,11 @@ import type {
   ContextPanelFooterProps,
   ContextPanelHeaderProps,
   ContextPanelHookValue,
+  ContextPanelOpenOptions,
   ContextPanelRootProps,
   ContextPanelStateValue,
   ContextPanelTriggerProps,
+  ContextPanelVariant,
 } from "@/design-system/components/overlay/context-panel/context-panel.type";
 import { HeaderContainer } from "@/design-system/components/shell/header-container/header-container";
 import {
@@ -69,6 +71,21 @@ export function useContextPanel(): ContextPanelHookValue {
   };
 }
 
+export function useOptionalContextPanel(): ContextPanelHookValue | null {
+  // Contexts
+  const state = useContext(ContextPanelStateContext);
+  const actions = useContext(ContextPanelActionsContext);
+
+  if (!state || !actions) return null;
+
+  return {
+    isOpen: state.isOpen,
+    open: actions.open,
+    close: actions.close,
+    toggle: actions.toggle,
+  };
+}
+
 const ContextPanelRoot = (props: ContextPanelRootProps) => {
   // Props
   const {
@@ -82,8 +99,11 @@ const ContextPanelRoot = (props: ContextPanelRootProps) => {
 
   // States
   const [isOpen, setIsOpen] = useState(defaultOpen);
-  // Keep last rendered content across close animations so the panel never flashes empty.
+  // Keep last rendered content and layout options across close animations so the panel never flashes or jumps.
   const [content, setContent] = useState<ReactNode | null>(defaultContent);
+  const [overrideMaxW, setOverrideMaxW] = useState<string | null>(null);
+  const [overrideVariant, setOverrideVariant] =
+    useState<ContextPanelVariant | null>(null);
   const isOpenRef = useRef(isOpen);
 
   useEffect(() => {
@@ -91,23 +111,33 @@ const ContextPanelRoot = (props: ContextPanelRootProps) => {
   }, [isOpen]);
 
   // Handlers
-  const open = useCallback((nextContent: ReactNode) => {
-    setContent(nextContent);
-    setIsOpen(true);
-  }, []);
+  const open = useCallback(
+    (nextContent: ReactNode, options?: ContextPanelOpenOptions) => {
+      setContent(nextContent);
+      setOverrideMaxW(options?.maxW ?? null);
+      setOverrideVariant(options?.variant ?? null);
+      setIsOpen(true);
+    },
+    [],
+  );
 
   const close = useCallback(() => {
     setIsOpen(false);
   }, []);
 
-  const toggle = useCallback((nextContent: ReactNode) => {
-    if (isOpenRef.current) {
-      setIsOpen(false);
-      return;
-    }
-    setContent(nextContent);
-    setIsOpen(true);
-  }, []);
+  const toggle = useCallback(
+    (nextContent: ReactNode, options?: ContextPanelOpenOptions) => {
+      if (isOpenRef.current) {
+        setIsOpen(false);
+        return;
+      }
+      setContent(nextContent);
+      setOverrideMaxW(options?.maxW ?? null);
+      setOverrideVariant(options?.variant ?? null);
+      setIsOpen(true);
+    },
+    [],
+  );
 
   // Effects — attach Escape listener only while open
   useEffect(() => {
@@ -132,9 +162,17 @@ const ContextPanelRoot = (props: ContextPanelRootProps) => {
   }, [isOpen, closeOnEsc]);
 
   // Derived Values
+  const resolvedMaxW = overrideMaxW ?? maxW;
+  const resolvedVariant = overrideVariant ?? variant;
+
   const stateValue = useMemo<ContextPanelStateValue>(
-    () => ({ isOpen, content, maxW, variant }),
-    [isOpen, content, maxW, variant],
+    () => ({
+      isOpen,
+      content,
+      maxW: resolvedMaxW,
+      variant: resolvedVariant,
+    }),
+    [isOpen, content, resolvedMaxW, resolvedVariant],
   );
 
   const actionsValue = useMemo<ContextPanelActionsValue>(

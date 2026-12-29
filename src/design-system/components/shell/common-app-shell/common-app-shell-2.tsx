@@ -16,6 +16,10 @@ import { NavButton } from "@/design-system/components/navigation/nav/nav.button"
 import { Sidebar } from "@/design-system/components/navigation/sidebar/sidebar";
 import { SnackbarContainer } from "@/design-system/components/navigation/snackbar/snackbar";
 import { getNavKeyFromPathname } from "@/design-system/components/navigation/utils/navs.utils";
+import {
+  ContextPanel,
+  useContextPanel,
+} from "@/design-system/components/overlay/context-panel/context-panel";
 import { VNavs } from "@/design-system/components/navigation/v-navs/v-navs";
 import type { CommonAppShellProps } from "@/design-system/components/shell/common-app-shell/common-app-shell.type";
 import { ThemeAmbienceOverlay } from "@/design-system/components/shell/theme-ambience-overlay/theme-ambience-overlay";
@@ -46,7 +50,7 @@ import {
   UserIcon,
 } from "@phosphor-icons/react";
 import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 
 const SIDEBAR_KEY = "common-app2";
 const DEFAULT_SIDEBAR_EXPANDED = false;
@@ -84,25 +88,57 @@ export const CommonAppShell2 = (props: CommonAppShellProps) => {
   void currentUserId; // available for future use (e.g. reset state on user change)
 
   return (
-    <AppPageContainer
-      flexDir={isSmallViewport ? "column" : "row"}
-      pos={"relative"}
-      overflow={"hidden"}
-      bg={"bg.canvas"}
-      border={"none"}
-      {...restProps}
-    >
-      {!isSmallViewport && <CommonAppSidebar />}
+    <ContextPanel.Root variant={"push"} maxW={"420px"}>
+      <ContextPanelRouteCloser pathname={pathname} />
 
-      <Box as={"main"} flex={1} minW={0} overflowY={"auto"}>
-        {content}
-      </Box>
+      <AppPageContainer
+        flexDir={isSmallViewport ? "column" : "row"}
+        pos={"relative"}
+        overflow={"hidden"}
+        bg={"bg.canvas"}
+        border={"none"}
+        {...restProps}
+      >
+        {!isSmallViewport && <CommonAppSidebar />}
 
-      {isSmallViewport && <MobileBottomNav />}
+        <Box as={"main"} flex={1} minW={0} overflowY={"auto"}>
+          {content}
+        </Box>
 
-      <ThemeAmbienceOverlay />
-    </AppPageContainer>
+        <ContextPanel.Content
+          aria-label={"Context panel"}
+          bg={"bg.body"}
+          borderLeft={"1px solid"}
+          borderColor={"border.subtle"}
+        />
+
+        {isSmallViewport && <MobileBottomNav />}
+
+        <ThemeAmbienceOverlay />
+      </AppPageContainer>
+    </ContextPanel.Root>
   );
+};
+
+const ContextPanelRouteCloser = (props: { pathname: string }) => {
+  // Props
+  const { pathname } = props;
+
+  // Contexts
+  const { close } = useContextPanel();
+
+  // Refs
+  const prevPathnameRef = useRef(pathname);
+
+  // Effects — auto-close panel when navigating to another route
+  useEffect(() => {
+    if (prevPathnameRef.current !== pathname) {
+      prevPathnameRef.current = pathname;
+      close();
+    }
+  }, [pathname, close]);
+
+  return null;
 };
 
 // -------------------------------------------------------------------------------------
