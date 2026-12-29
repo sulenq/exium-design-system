@@ -269,7 +269,6 @@ export const FormulaLookupTableEditor = (
               >
                 <VStack align={"start"} minW={0}>
                   <P
-                    fontSize={"sm"}
                     fontFamily={"mono"}
                     fontWeight={"medium"}
                     color={"fg.muted"}
@@ -279,7 +278,7 @@ export const FormulaLookupTableEditor = (
                   </P>
 
                   {col.label && col.label !== col.key && (
-                    <P fontSize={"xs"} color={"fg.subtle"} lineClamp={1}>
+                    <P fontSize={"sm"} color={"fg.subtle"} lineClamp={1}>
                       {col.label}
                     </P>
                   )}
