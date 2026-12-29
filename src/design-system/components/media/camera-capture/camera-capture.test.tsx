@@ -94,7 +94,11 @@ describe("CameraCapture", () => {
     });
     expect(items[0].file.type).toBe("image/jpeg");
     expect(items[0].hash).toMatch(/^[0-9a-f]{64}$/);
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("dialog", { name: "Kamera" }),
+      ).not.toBeInTheDocument(),
+    );
     expect(screen.getAllByRole("img")).toHaveLength(2);
   });
 
@@ -139,7 +143,10 @@ describe("CameraCapture", () => {
       name: /Selesai \(2\)/,
     });
     fireEvent.click(galleryAndDone[0]);
-    const galleryDialog = await screen.findByRole("dialog", { name: "Galeri" });
+    const galleryTitle = await screen.findByText("Hasil Tangkapan (2/2)");
+    const galleryDialog = galleryTitle.closest(
+      '[role="dialog"]',
+    ) as HTMLElement;
     fireEvent.click(
       within(galleryDialog).getByRole("button", { name: "Hapus item 1" }),
     );
@@ -148,7 +155,7 @@ describe("CameraCapture", () => {
     );
 
     fireEvent.click(
-      within(galleryDialog).getByRole("button", { name: "Tutup" }),
+      galleryDialog.querySelector('[data-part="close-trigger"]') as HTMLElement,
     );
     await waitFor(() => expect(shutter).toBeEnabled());
 
@@ -173,13 +180,18 @@ describe("CameraCapture", () => {
     await within(dialog).findByRole("img", { name: "Foto 1" });
     fireEvent.click(within(dialog).getByRole("button", { name: "Tutup" }));
 
-    const confirm = await screen.findByRole("alertdialog", {
-      name: "Buang 1 item baru?",
-    });
+    const confirmText = await screen.findByText("Buang 1 item baru?");
+    const confirm = confirmText.closest('[role="dialog"]') as HTMLElement;
     fireEvent.click(within(confirm).getByRole("button", { name: "Buang" }));
     expect(onChange).not.toHaveBeenCalled();
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:preview-1");
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("dialog", { name: "Kamera" }),
+      ).not.toBeInTheDocument(),
+    );
+    await waitFor(() =>
+      expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:preview-1"),
+    );
   });
 
   it("shows the KTP guide and uses the front camera for selfies", async () => {

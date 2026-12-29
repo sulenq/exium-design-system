@@ -5,7 +5,7 @@ import type {
   UsePopDisclosureOptions,
   UsePopDisclosureReturn,
 } from "@/design-system/components/overlay/modal/modal.type";
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { useCallback, useContext, useEffect, useMemo, useRef } from "react";
 
 export const OVERLAY_SEARCH_PARAM_KEY = "overlay";
@@ -63,6 +63,7 @@ export function usePopDisclosure(
   }, [activeOverlayKey]);
 
   const navigate = useNavigate();
+  const router = useRouter();
 
   // Pure single source of truth from URL
   const isOpen = useMemo(() => {
@@ -157,9 +158,11 @@ export function usePopDisclosure(
         openedByApp.delete(targetKey);
       }
       if (effectiveDepth > 1) {
-        window.history.go(-effectiveDepth);
+        if (router?.history) router.history.go(-effectiveDepth);
+        else window.history.go(-effectiveDepth);
       } else {
-        window.history.back();
+        if (router?.history) router.history.back();
+        else window.history.back();
       }
       return;
     }
@@ -201,7 +204,7 @@ export function usePopDisclosure(
     }).finally(() => {
       keysCurrentlyClosing.delete(currentKey);
     });
-  }, [navigate]);
+  }, [navigate, router]);
 
   const toggle = useCallback(() => {
     if (isOpen) {

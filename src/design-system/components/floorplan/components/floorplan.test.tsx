@@ -64,17 +64,19 @@ describe("Floorplan", () => {
     );
 
     // Editor mode shows palette tabs and structure tools
-    expect(screen.getByText("Objek")).toBeInTheDocument();
-    expect(screen.getByText("Struktur")).toBeInTheDocument();
-    fireEvent.click(screen.getByText("Struktur"));
-    expect(screen.getByText("Tembok")).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Objek" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Struktur" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "Struktur" }));
+    expect(screen.getAllByText("Tembok").length).toBeGreaterThan(0);
     expect(
       screen.getByRole("button", { name: "Cetak Denah 2D" }),
     ).toBeInTheDocument();
 
     // Toggle View Only ON -> hides palette tabs while keeping Print button available
     fireEvent.click(screen.getByRole("button", { name: "View Only" }));
-    expect(screen.queryByText("Objek")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("radio", { name: "Objek" }),
+    ).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Cetak Denah 2D" }),
     ).toBeInTheDocument();
