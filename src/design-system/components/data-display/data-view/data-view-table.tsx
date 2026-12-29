@@ -61,6 +61,7 @@ import {
   DotsThreeIcon as EllipsisIcon,
 } from "@phosphor-icons/react";
 import {
+  isValidElement,
   memo,
   useCallback,
   useEffect,
@@ -519,9 +520,12 @@ const DataViewTableHeader = (props: DataViewTableHeaderProps) => {
           onClick={header.sortable ? () => toggleSort(index) : undefined}
           {...header?.cellProps}
         >
-          <P fontSize={"sm"} fontWeight={"medium"} color={"fg.subtle"}>
-            {header.th}
-          </P>
+          {!isValidElement(header.th) && (
+            <P fontSize={"sm"} fontWeight={"medium"} color={"fg.subtle"}>
+              {header.th}
+            </P>
+          )}
+          {isValidElement(header.th) && header.th}
 
           {header.sortable && (
             <DataViewTableSortIcon

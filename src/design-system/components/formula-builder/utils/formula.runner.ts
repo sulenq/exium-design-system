@@ -75,6 +75,7 @@ export function createFormulaSnapshot(
       .filter((table) => tableSet.has(table.id))
       .map((table) => ({
         ...table,
+        keyColumn: { ...table.keyColumn },
         valueColumns: table.valueColumns.map((col) => ({ ...col })),
         rows: table.rows.map((row) => ({
           ...row,

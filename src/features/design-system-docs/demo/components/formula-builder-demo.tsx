@@ -124,7 +124,10 @@ export const FormulaBuilderDemo = (props: { readOnly?: boolean }) => {
       {
         id: "pph21_ter",
         label: t["formula_demo.table_tax_ter_label"](),
-        keyLabel: t["formula_demo.table_tax_ter_key_label"](),
+        keyColumn: {
+          key: "gross_income",
+          label: t["formula_demo.table_tax_ter_key_label"](),
+        },
         description: t["formula_demo.table_tax_ter_desc"](),
         effectiveFrom: "2026-01-01",
         valueColumns: [
@@ -136,7 +139,10 @@ export const FormulaBuilderDemo = (props: { readOnly?: boolean }) => {
       {
         id: "pph21_progresif",
         label: t["formula_demo.table_tax_prog_label"](),
-        keyLabel: t["formula_demo.table_tax_prog_key_label"](),
+        keyColumn: {
+          key: "taxable_income",
+          label: t["formula_demo.table_tax_prog_key_label"](),
+        },
         description: t["formula_demo.table_tax_prog_desc"](),
         valueColumns: [
           {
@@ -151,7 +157,10 @@ export const FormulaBuilderDemo = (props: { readOnly?: boolean }) => {
         id: "ptkp_table",
         label: t["formula_demo.table_ptkp_label"](),
         description: t["formula_demo.table_ptkp_desc"](),
-        keyLabel: t["formula_demo.table_ptkp_key_label"](),
+        keyColumn: {
+          key: "ptkp_status",
+          label: t["formula_demo.table_ptkp_key_label"](),
+        },
         valueColumns: [
           {
             key: "ptkp_amount",

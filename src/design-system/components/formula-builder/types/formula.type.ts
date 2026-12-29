@@ -46,7 +46,7 @@ export type FormulaLookupRow = {
 export type FormulaLookupTable = {
   id: string;
   label: string;
-  keyLabel?: string;
+  keyColumn: FormulaLookupValueColumn;
   description?: string;
   valueColumns: FormulaLookupValueColumn[];
   effectiveFrom?: string;

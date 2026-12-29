@@ -74,6 +74,10 @@ export const FormulaLookupTableEditor = (
       {
         id: cleanId,
         label: newTableLabel.trim() || cleanId,
+        keyColumn: {
+          key: "key",
+          label: t["formula_builder.key_label"](),
+        },
         effectiveFrom: new Date().toISOString().slice(0, 10),
         valueColumns: [
           { key: "value", label: t["formula_builder.value_rate_label"]() },
@@ -288,9 +292,24 @@ export const FormulaLookupTableEditor = (
                 <Separator />
 
                 <Grid templateColumns={gridTemplate} gap={3} px={1} w={"full"}>
-                  <P fontSize={"sm"} fontWeight={"medium"} color={"fg.muted"}>
-                    {table.keyLabel ?? t["formula_builder.key_label"]()}
-                  </P>
+                  <VStack align={"start"} minW={0}>
+                    <P
+                      fontSize={"sm"}
+                      fontFamily={"mono"}
+                      fontWeight={"medium"}
+                      color={"fg.muted"}
+                      lineClamp={1}
+                    >
+                      {table.keyColumn.key}
+                    </P>
+
+                    {table.keyColumn.label &&
+                      table.keyColumn.label !== table.keyColumn.key && (
+                        <P fontSize={"xs"} color={"fg.subtle"} lineClamp={1}>
+                          {table.keyColumn.label}
+                        </P>
+                      )}
+                  </VStack>
 
                   {columns.map((col) => (
                     <HStack
@@ -470,13 +489,43 @@ const ReadOnlyLookupTable = (props: { table: FormulaLookupTable }) => {
     const columns = table.valueColumns;
     const headers: FormattedTableHeader[] = [
       {
-        th: table.keyLabel ?? t["formula_builder.key_label"](),
+        th: (
+          <VStack align={isNumericKeys ? "end" : "start"} minW={0}>
+            <P
+              fontSize={"sm"}
+              fontFamily={"mono"}
+              fontWeight={"medium"}
+              color={"fg.muted"}
+              lineClamp={1}
+            >
+              {table.keyColumn.key}
+            </P>
+
+            {table.keyColumn.label &&
+              table.keyColumn.label !== table.keyColumn.key && (
+                <P
+                  fontSize={"xs"}
+                  fontWeight={"normal"}
+                  color={"fg.subtle"}
+                  lineClamp={1}
+                >
+                  {table.keyColumn.label}
+                </P>
+              )}
+          </VStack>
+        ),
         align: isNumericKeys ? "end" : "start",
       },
       ...columns.map((col) => ({
         th: (
           <VStack align={"end"} minW={0}>
-            <P fontFamily={"mono"} fontWeight={"medium"} lineClamp={1}>
+            <P
+              fontSize={"sm"}
+              fontFamily={"mono"}
+              fontWeight={"medium"}
+              color={"fg.muted"}
+              lineClamp={1}
+            >
               {col.key}
             </P>
 

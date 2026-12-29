@@ -42,6 +42,7 @@ const SAMPLE_TABLES: FormulaLookupTable[] = [
   {
     id: "tier_rate",
     label: "Tier Rate Table",
+    keyColumn: { key: "gross_income", label: "Gross Income" },
     valueColumns: [{ key: "rate", label: "Rate" }],
     rows: [
       { key: 0, values: { rate: 0 } },
@@ -53,6 +54,7 @@ const SAMPLE_TABLES: FormulaLookupTable[] = [
   {
     id: "progressive_tiers",
     label: "Progressive Tiers",
+    keyColumn: { key: "taxable_income", label: "Taxable Income" },
     valueColumns: [{ key: "rate", label: "Rate" }],
     rows: [
       { key: 0, values: { rate: 0.05 } },
@@ -182,6 +184,7 @@ describe("formula.evaluator", () => {
       {
         id: "ptkp_table",
         label: "PTKP",
+        keyColumn: { key: "ptkp_status", label: "PTKP Status" },
         valueColumns: [{ key: "amount", label: "Amount" }],
         rows: [
           { key: "TK/0", values: { amount: 54000000 } },
@@ -436,6 +439,7 @@ describe("formula.runner", () => {
       {
         id: "multi_ter",
         label: "Multi Column TER",
+        keyColumn: { key: "gross_income", label: "Gross Income" },
         valueColumns: [
           { key: "ter_a", label: "TER A" },
           { key: "ter_b", label: "TER B" },
