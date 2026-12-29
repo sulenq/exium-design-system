@@ -106,6 +106,25 @@ function inferMatchMode(table: FormulaLookupTable): FormulaLookupMatchMode {
   return "exact";
 }
 
+function formatInputNumber(
+  value: string | number | boolean,
+  locale: string,
+  maximumFractionDigits: number,
+): string {
+  if (typeof value === "boolean") return String(value);
+  if (typeof value === "number") {
+    return Number.isFinite(value)
+      ? formatNumber(value, { locale, maximumFractionDigits })
+      : "";
+  }
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+  const parsed = Number(trimmed);
+  return Number.isFinite(parsed)
+    ? formatNumber(parsed, { locale, maximumFractionDigits })
+    : value;
+}
+
 function getRangeSuffixByRow(
   rows: FormulaLookupDraftRow[],
   locale: string,
@@ -124,7 +143,7 @@ function getRangeSuffixByRow(
     const current = numericEntries[i];
     const next = numericEntries[i + 1];
     if (!next) {
-      suffixes[current.idx] = "≥";
+      suffixes[current.idx] = ">= +∞";
     } else if (next.num > current.num) {
       const maxStr = formatNumber(next.num - 1, {
         locale,
@@ -288,6 +307,23 @@ export const FormulaLookupTableEditor = (
         : [],
     [draftMatchMode, draftRows, numberFormat],
   );
+
+  const isNumericKeyColumn = useMemo(() => {
+    if (!isEmptyArray(draftRows)) {
+      const hasNumber = draftRows.some((row) => typeof row.key === "number");
+      const allNumberOrEmpty = draftRows.every(
+        (row) => typeof row.key === "number" || String(row.key).trim() === "",
+      );
+      if (hasNumber && allNumberOrEmpty) return true;
+      if (!allNumberOrEmpty) return false;
+    }
+    return (
+      !isEmptyArray(table.rows) &&
+      table.rows.every((row) => typeof row.key === "number")
+    );
+  }, [draftRows, table.rows]);
+
+  const showNumericKeyInput = draftMatchMode === "range" || isNumericKeyColumn;
 
   const duplicateRowKeySet = useMemo(() => {
     const counts = new Map<string, number>();
@@ -729,38 +765,79 @@ export const FormulaLookupTableEditor = (
                       w={"full"}
                     >
                       <VStack gap={1} w={"full"}>
-                        {draftMatchMode === "range" && (
-                          <NumberInput
-                            w={"full"}
-                            floatingLabel={false}
-                            stepper={false}
-                            formatOptions={{ maximumFractionDigits: 4 }}
-                            endElement={
-                              !isDupKey && rangeSuffix ? (
-                                <P
-                                  fontSize={"xs"}
-                                  color={"fg.subtle"}
-                                  whiteSpace={"nowrap"}
-                                  fontVariantNumeric={"tabular-nums"}
+                        {showNumericKeyInput && (
+                          <Box pos={"relative"} w={"full"}>
+                            <NumberInput
+                              w={"full"}
+                              floatingLabel={false}
+                              stepper={false}
+                              formatOptions={{ maximumFractionDigits: 4 }}
+                              css={{
+                                "& input": {
+                                  fontVariantNumeric: "tabular-nums",
+                                },
+                              }}
+                              value={formatInputNumber(
+                                row.key,
+                                numberFormat,
+                                4,
+                              )}
+                              invalid={isDupKey || undefined}
+                              onValueChange={(details) =>
+                                handleRowKeyChange(
+                                  rowIndex,
+                                  Number.isFinite(details.value)
+                                    ? details.value
+                                    : "",
+                                )
+                              }
+                            />
+
+                            {draftMatchMode === "range" &&
+                              !isDupKey &&
+                              rangeSuffix &&
+                              String(row.key).trim() !== "" && (
+                                <HStack
+                                  pos={"absolute"}
+                                  insetY={0}
+                                  left={"12px"}
+                                  right={"12px"}
+                                  align={"center"}
+                                  gap={2}
+                                  overflow={"hidden"}
+                                  pointerEvents={"none"}
+                                  zIndex={2}
                                 >
-                                  {rangeSuffix}
-                                </P>
-                              ) : undefined
-                            }
-                            value={String(row.key)}
-                            invalid={isDupKey || undefined}
-                            onValueChange={(details) =>
-                              handleRowKeyChange(
-                                rowIndex,
-                                Number.isFinite(details.value)
-                                  ? details.value
-                                  : "",
-                              )
-                            }
-                          />
+                                  <P
+                                    as={"span"}
+                                    visibility={"hidden"}
+                                    fontSize={"md"}
+                                    fontVariantNumeric={"tabular-nums"}
+                                    whiteSpace={"pre"}
+                                    flexShrink={0}
+                                  >
+                                    {formatInputNumber(
+                                      row.key,
+                                      numberFormat,
+                                      4,
+                                    )}
+                                  </P>
+
+                                  <P
+                                    fontSize={"xs"}
+                                    color={"fg.subtle"}
+                                    whiteSpace={"nowrap"}
+                                    fontVariantNumeric={"tabular-nums"}
+                                    flexShrink={0}
+                                  >
+                                    {rangeSuffix}
+                                  </P>
+                                </HStack>
+                              )}
+                          </Box>
                         )}
 
-                        {draftMatchMode === "exact" && (
+                        {!showNumericKeyInput && (
                           <Input
                             w={"full"}
                             floatingLabel={false}
@@ -789,7 +866,7 @@ export const FormulaLookupTableEditor = (
                             floatingLabel={false}
                             formatOptions={{ maximumFractionDigits: 6 }}
                             endElement={col.suffix}
-                            value={String(cellVal)}
+                            value={formatInputNumber(cellVal, numberFormat, 6)}
                             onValueChange={(details) =>
                               handleRowCellChange(
                                 rowIndex,
