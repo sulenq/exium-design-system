@@ -111,6 +111,7 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
     referencedVariables,
     placeholder = t["formula_builder.placeholder"](),
     readOnly = false,
+    showHints = true,
     minH = "148px",
     textareaRef,
     onCursorChange,
@@ -330,75 +331,78 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
         </Box>
 
         {/* Unified hint bar (same container/dimensions so focus/blur never jumps) */}
-        {(showFunctionHint || !isEmptyArray(referencedVariables)) && (
-          <HStack
-            justify={"space-between"}
-            align={"center"}
-            gap={3}
-            px={3}
-            py={1.5}
-            minH={"36px"}
-            w={"full"}
-            rounded={radii.component}
-            bg={"bg.subtle"}
-            flexWrap={"wrap"}
-          >
-            {showFunctionHint && activeFunctionHint && parsedHint && (
-              <>
-                <P fontSize={"sm"} fontFamily={"mono"}>
-                  <chakra.span fontWeight={"semibold"} color={"orange.fg"}>
-                    {`${parsedHint.name}(`}
-                  </chakra.span>
+        {showHints &&
+          (showFunctionHint || !isEmptyArray(referencedVariables)) && (
+            <HStack
+              justify={"space-between"}
+              align={"center"}
+              gap={3}
+              px={3}
+              py={1.5}
+              minH={"36px"}
+              w={"full"}
+              rounded={radii.component}
+              bg={"bg.subtle"}
+              flexWrap={"wrap"}
+            >
+              {showFunctionHint && activeFunctionHint && parsedHint && (
+                <>
+                  <P fontSize={"sm"} fontFamily={"mono"}>
+                    <chakra.span fontWeight={"semibold"} color={"orange.fg"}>
+                      {`${parsedHint.name}(`}
+                    </chakra.span>
 
-                  {parsedHint.params.map((param, idx) => {
-                    const isCurrent =
-                      idx === activeFunctionHint.activeArgIndex ||
-                      (param === "..." &&
-                        activeFunctionHint.activeArgIndex >= idx);
-                    return (
-                      <chakra.span key={`${param}-${idx}`}>
-                        {idx > 0 && ", "}
-                        <chakra.span
-                          fontWeight={isCurrent ? "bold" : "normal"}
-                          color={isCurrent ? `${colorPalette}.fg` : "fg.muted"}
-                          textDecoration={isCurrent ? "underline" : undefined}
-                        >
-                          {param}
+                    {parsedHint.params.map((param, idx) => {
+                      const isCurrent =
+                        idx === activeFunctionHint.activeArgIndex ||
+                        (param === "..." &&
+                          activeFunctionHint.activeArgIndex >= idx);
+                      return (
+                        <chakra.span key={`${param}-${idx}`}>
+                          {idx > 0 && ", "}
+                          <chakra.span
+                            fontWeight={isCurrent ? "bold" : "normal"}
+                            color={
+                              isCurrent ? `${colorPalette}.fg` : "fg.muted"
+                            }
+                            textDecoration={isCurrent ? "underline" : undefined}
+                          >
+                            {param}
+                          </chakra.span>
                         </chakra.span>
-                      </chakra.span>
-                    );
-                  })}
-                  <chakra.span fontWeight={"semibold"} color={"orange.fg"}>
-                    {")"}
-                  </chakra.span>
-                </P>
+                      );
+                    })}
+                    <chakra.span fontWeight={"semibold"} color={"orange.fg"}>
+                      {")"}
+                    </chakra.span>
+                  </P>
 
-                <P fontSize={"sm"} color={"fg.subtle"} lineClamp={1}>
-                  {getLocalizedFunctionDescription(
-                    activeFunctionHint.name,
-                    activeFunctionHint.description,
-                  )}
-                </P>
-              </>
-            )}
+                  <P fontSize={"sm"} color={"fg.subtle"} lineClamp={1}>
+                    {getLocalizedFunctionDescription(
+                      activeFunctionHint.name,
+                      activeFunctionHint.description,
+                    )}
+                  </P>
+                </>
+              )}
 
-            {!showFunctionHint && !isEmptyArray(referencedVariables) && (
-              <HStack gap={3} flexWrap={"wrap"} align={"center"}>
-                {referencedVariables.map((variable) => (
-                  <HStack key={variable.key} gap={1} align={"center"}>
-                    <P fontSize={"sm"} fontFamily={"mono"} color={"fg.muted"}>
-                      {variable.key}
-                    </P>
+              {!showFunctionHint && !isEmptyArray(referencedVariables) && (
+                <HStack gap={3} flexWrap={"wrap"} align={"center"}>
+                  {referencedVariables.map((variable) => (
+                    <HStack key={variable.key} gap={1} align={"center"}>
+                      <P fontSize={"sm"} fontFamily={"mono"} color={"fg.muted"}>
+                        {variable.key}
+                      </P>
 
-                    <P fontSize={"sm"} color={"fg.subtle"}>
-                      {`= ${variable.label}`}
-                    </P>
-                  </HStack>
-                ))}
-              </HStack>
-            )}
-          </HStack>
-        )}
+                      <P fontSize={"sm"} color={"fg.subtle"}>
+                        {`= ${variable.label}`}
+                      </P>
+                    </HStack>
+                  ))}
+                </HStack>
+              )}
+            </HStack>
+          )}
 
         {/* Autocomplete popover (anchored below hint bar so they never overlap) */}
         {showSuggestions && (

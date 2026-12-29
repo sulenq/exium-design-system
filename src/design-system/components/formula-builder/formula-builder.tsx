@@ -32,10 +32,24 @@ import {
   CopyIcon,
   CornersInIcon,
   CornersOutIcon,
+  LightbulbIcon,
   MagicWandIcon,
   TrashIcon,
 } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
+
+const SHOW_HINTS_STORAGE_KEY = "formula-builder-show-hints";
+
+function readShowHintsPreference(): boolean {
+  if (typeof window === "undefined") return true;
+  try {
+    const stored = window.localStorage.getItem(SHOW_HINTS_STORAGE_KEY);
+    if (stored === null) return true;
+    return stored === "true";
+  } catch {
+    return true;
+  }
+}
 
 export const FormulaBuilder = (props: FormulaBuilderProps) => {
   // Props
@@ -73,6 +87,7 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
   // States
   const [view, setView] = useState<"editor" | "tables">("editor");
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [showHints, setShowHints] = useState<boolean>(readShowHintsPreference);
 
   // Derived Values
   const hasTables = !isEmptyArray(lookupTables) || Boolean(lookupTablesAction);
@@ -90,6 +105,17 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
 
   // Handlers
   const handleToggleFullscreen = () => setIsFullscreen((prev) => !prev);
+  const handleToggleHints = () => {
+    setShowHints((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(SHOW_HINTS_STORAGE_KEY, String(next));
+      } catch {
+        // Ignore storage errors (private mode / quota).
+      }
+      return next;
+    });
+  };
   const handleHistoryKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (readOnly) return;
     const isMod = e.ctrlKey || e.metaKey;
@@ -293,6 +319,29 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
             </Menu.Root>
           )}
 
+          {view === "editor" && (
+            <IconButton
+              size={"xs"}
+              variant={showHints ? "subtle" : "ghost"}
+              colorPalette={showHints ? undefined : "neutral"}
+              primary={showHints}
+              aria-pressed={showHints}
+              aria-label={
+                showHints
+                  ? t["formula_builder.hide_hints"]()
+                  : t["formula_builder.show_hints"]()
+              }
+              tooltip={
+                showHints
+                  ? t["formula_builder.hide_hints"]()
+                  : t["formula_builder.show_hints"]()
+              }
+              onClick={handleToggleHints}
+            >
+              <AppIcon icon={LightbulbIcon} />
+            </IconButton>
+          )}
+
           <IconButton
             size={"xs"}
             variant={isFullscreen ? "subtle" : "ghost"}
@@ -376,6 +425,7 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
                 referencedVariables={editor.referencedVariables}
                 placeholder={placeholder}
                 readOnly={readOnly}
+                showHints={showHints}
                 textareaRef={editor.textareaRef}
                 onCursorChange={editor.setCursorPos}
                 onApplySuggestion={editor.applySuggestion}

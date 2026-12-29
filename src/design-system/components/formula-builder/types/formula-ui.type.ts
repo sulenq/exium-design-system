@@ -42,6 +42,7 @@ export type FormulaEditorProps = {
   referencedVariables: FormulaVariable[];
   placeholder?: string;
   readOnly?: boolean;
+  showHints?: boolean;
   minH?: string | number;
   textareaRef: React.RefObject<HTMLTextAreaElement | null>;
   onCursorChange: (pos: number) => void;

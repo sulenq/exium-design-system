@@ -770,6 +770,8 @@
     "copy": "Salin rumus",
     "copied": "Rumus disalin.",
     "presets": "Preset",
+    "show_hints": "Tampilkan petunjuk",
+    "hide_hints": "Sembunyikan petunjuk",
     "tab_expression": "Rumus",
     "tab_lookup_tables": "Tabel Lookup ({count})",
     "palette_vars": "Variabel",
