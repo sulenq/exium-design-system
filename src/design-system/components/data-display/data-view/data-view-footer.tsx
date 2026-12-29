@@ -51,6 +51,8 @@ export const DataViewFooter = (props: DataViewFooterProps) => {
       p={4}
       zIndex={4}
       bg={"bg.body"}
+      borderTop={"1px solid"}
+      borderColor={"border.subtle"}
       roundedBottom={radii.container}
       {...restProps}
     >

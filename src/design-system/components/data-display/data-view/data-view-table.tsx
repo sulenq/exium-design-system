@@ -594,6 +594,7 @@ const DataViewTableRow = memo(
     toggleItemSelection,
     measureRef,
     dataIndex,
+    isLastRow = false,
     styleProps,
   }: DataViewTableRowProps) => {
     // Contexts & Stores
@@ -751,8 +752,8 @@ const DataViewTableRow = memo(
             minW={"full"}
             minH={"56px"}
             bg={cellBg}
-            borderBottom={"1px solid"}
-            borderColor={rowBorderColor}
+            borderBottom={isLastRow ? undefined : "1px solid"}
+            borderColor={isLastRow ? undefined : rowBorderColor}
             transition={"background-color 0.1s ease"}
             className={"group"}
             onContextMenu={handleContextMenu}
@@ -1032,6 +1033,7 @@ const DataViewTableBody = () => {
               withNumbering={Boolean(withNumbering)}
               itemActions={itemActions}
               toggleItemSelection={toggleItemSelection}
+              isLastRow={index === sortedItems.length - 1}
             />
           );
         })}
@@ -1071,6 +1073,7 @@ const DataViewTableBody = () => {
               fixedItemHeight ? undefined : virtualizer.measureElement
             }
             dataIndex={fixedItemHeight ? undefined : virtualRow.index}
+            isLastRow={index === sortedItems.length - 1}
           />
         );
       })}

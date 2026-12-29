@@ -570,7 +570,11 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
             variant={"glass"}
             disabled={!supportsTorch}
             aria-pressed={flashEnabled}
-            aria-label={t["camera_capture.switch_camera"]()}
+            aria-label={
+              flashEnabled
+                ? t["camera_capture.flash_off"]()
+                : t["camera_capture.flash_on"]()
+            }
             onClick={() => {
               const next = !flashEnabled;
               setFlashEnabled(next);
@@ -720,7 +724,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
               bottom={"calc(env(safe-area-inset-bottom) + 24px)"}
               w={"56px"}
               h={"56px"}
-              aria-label={t["camera_capture.done"]({
+              aria-label={t["camera_capture.open_gallery"]({
                 count: String(items.length),
               })}
               visibility={isRecording ? "hidden" : "visible"}

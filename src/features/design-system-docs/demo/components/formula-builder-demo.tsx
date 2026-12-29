@@ -81,6 +81,13 @@ export const FormulaBuilderDemo = (props: { readOnly?: boolean }) => {
         sampleValue: 100000000,
       },
       {
+        key: "annual_net_income",
+        label: t["formula_demo.var_annual_net_income"](),
+        type: "number",
+        group: t["formula_demo.group_tax"](),
+        sampleValue: 100000000,
+      },
+      {
         key: "is_bpjs_active",
         label: t["formula_demo.var_is_bpjs_active"](),
         type: "boolean",
@@ -224,7 +231,7 @@ export const FormulaBuilderDemo = (props: { readOnly?: boolean }) => {
         label: t["formula_demo.preset_ptkp_lookup"](),
         description: t["formula_demo.preset_ptkp_lookup_desc"](),
         expression:
-          'MAX(annual_taxable_income - LOOKUP(ptkp_status, "ptkp_table", "ptkp_amount", false), 0)',
+          'MAX(annual_net_income - LOOKUP(ptkp_status, "ptkp_table", "ptkp_amount"), 0)',
       },
     ];
   }, [locale]);

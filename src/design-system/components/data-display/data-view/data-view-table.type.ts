@@ -17,6 +17,7 @@ export type DataViewTableRowProps<T = Record<string, unknown>> = {
   toggleItemSelection: (item: FormattedListItem<T>) => void;
   measureRef?: (element: Element | null) => void;
   dataIndex?: number;
+  isLastRow?: boolean;
   styleProps?: StackProps;
 };
 
