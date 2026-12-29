@@ -26,6 +26,7 @@ import { Field } from "@/design-system/components/input/field/field";
 import { Input } from "@/design-system/components/input/input/input";
 import { NumberInput } from "@/design-system/components/input/number-input/number-input";
 import { Textarea } from "@/design-system/components/input/textarea/textarea";
+import { Box } from "@/design-system/components/layout/box/box";
 import {
   HStack,
   VStack,
@@ -230,7 +231,8 @@ export const FormulaLookupTableEditor = (
   );
 
   const totalCols = 1 + draftCols.length;
-  const gridTemplate = `repeat(${totalCols}, minmax(160px, 1fr)) 44px`;
+  const gridTemplate = `repeat(${totalCols}, minmax(180px, 1fr)) 44px`;
+  const minTableWidth = totalCols * 180 + totalCols * 12 + 44;
 
   // Handlers
   const handleReset = () => {
@@ -365,7 +367,7 @@ export const FormulaLookupTableEditor = (
   };
 
   return (
-    <VStack gap={4} w={"full"}>
+    <VStack gap={4} w={"full"} minW={0}>
       {/* Read-only Header */}
       {!canEdit && (
         <VStack gap={2} w={"full"}>
@@ -464,169 +466,178 @@ export const FormulaLookupTableEditor = (
 
       {/* Editable columns & rows */}
       {canEdit && (
-        <VStack gap={3} w={"full"} overflowX={"auto"}>
-          {/* Editable Column Key & Label Headers */}
-          <Grid
-            templateColumns={gridTemplate}
-            gap={3}
-            alignItems={"start"}
-            w={"full"}
-          >
-            <VStack gap={1} w={"full"}>
-              <P fontSize={"xs"} fontWeight={"medium"} color={"fg.muted"}>
-                {t["formula_builder.key_label"]()}
-              </P>
-
-              <Input
+        <VStack gap={3} w={"full"} minW={0}>
+          <Box w={"full"} overflowX={"auto"} pb={1}>
+            <VStack gap={3} w={"full"} minW={`${minTableWidth}px`}>
+              {/* Editable Column Key & Label Headers */}
+              <Grid
+                templateColumns={gridTemplate}
+                gap={3}
+                alignItems={"start"}
                 w={"full"}
-                floatingLabel={false}
-                fontFamily={"mono"}
-                fontSize={"sm"}
-                value={draftKeyColKey}
-                borderColor={keyColError ? "border.error" : undefined}
-                aria-invalid={Boolean(keyColError) || undefined}
-                onChange={(e) => setDraftKeyColKey(e.target.value)}
-              />
-
-              <Input
-                w={"full"}
-                floatingLabel={false}
-                fontSize={"sm"}
-                placeholder={t[
-                  "formula_builder.key_column_label_placeholder"
-                ]()}
-                value={draftKeyColLabel}
-                onChange={(e) => setDraftKeyColLabel(e.target.value)}
-              />
-
-              {keyColError && (
-                <P fontSize={"xs"} color={"fg.error"}>
-                  {keyColError}
-                </P>
-              )}
-            </VStack>
-
-            {draftCols.map((col) => {
-              const colError = colErrorsById[col.id];
-              const isColLocked = Boolean(
-                col.originalKey && lockedColSet.has(col.originalKey),
-              );
-              const deleteDisabled = draftCols.length <= 1 || isColLocked;
-
-              return (
-                <VStack key={col.id} gap={1} w={"full"}>
+              >
+                <VStack gap={1} w={"full"}>
                   <P fontSize={"xs"} fontWeight={"medium"} color={"fg.muted"}>
                     {t["formula_builder.key_label"]()}
                   </P>
 
-                  <HStack align={"center"} gap={1} w={"full"}>
-                    <Input
-                      w={"full"}
-                      floatingLabel={false}
-                      fontFamily={"mono"}
-                      fontSize={"sm"}
-                      value={col.key}
-                      borderColor={colError ? "border.error" : undefined}
-                      aria-invalid={Boolean(colError) || undefined}
-                      onChange={(e) =>
-                        handleColumnPatch(col.id, { key: e.target.value })
-                      }
-                    />
-
-                    <IconButton
-                      size={"2xs"}
-                      variant={"ghost"}
-                      colorPalette={isColLocked ? "neutral" : "red"}
-                      disabled={deleteDisabled}
-                      aria-label={
-                        isColLocked
-                          ? t["formula_builder.locked_by_formula"]()
-                          : t["formula_builder.remove_column"]()
-                      }
-                      tooltip={
-                        isColLocked
-                          ? t["formula_builder.locked_by_formula"]()
-                          : t["formula_builder.remove_column"]()
-                      }
-                      onClick={() => handleRemoveColumn(col)}
-                    >
-                      <AppIcon icon={isColLocked ? LockIcon : TrashIcon} />
-                    </IconButton>
-                  </HStack>
+                  <Input
+                    w={"full"}
+                    floatingLabel={false}
+                    fontFamily={"mono"}
+                    fontSize={"sm"}
+                    value={draftKeyColKey}
+                    borderColor={keyColError ? "border.error" : undefined}
+                    aria-invalid={Boolean(keyColError) || undefined}
+                    onChange={(e) => setDraftKeyColKey(e.target.value)}
+                  />
 
                   <Input
                     w={"full"}
                     floatingLabel={false}
                     fontSize={"sm"}
                     placeholder={t[
-                      "formula_builder.column_label_placeholder"
+                      "formula_builder.key_column_label_placeholder"
                     ]()}
-                    value={col.label}
-                    onChange={(e) =>
-                      handleColumnPatch(col.id, { label: e.target.value })
-                    }
+                    value={draftKeyColLabel}
+                    onChange={(e) => setDraftKeyColLabel(e.target.value)}
                   />
 
-                  {colError && (
+                  {keyColError && (
                     <P fontSize={"xs"} color={"fg.error"}>
-                      {colError}
+                      {keyColError}
                     </P>
                   )}
                 </VStack>
-              );
-            })}
-
-            <P fontSize={"sm"} color={"transparent"}>
-              {"x"}
-            </P>
-          </Grid>
-
-          {/* Editable Rows */}
-          <VStack gap={2}>
-            {draftRows.map((row, rowIndex) => (
-              <Grid
-                key={`draft-row-${rowIndex}`}
-                templateColumns={gridTemplate}
-                gap={3}
-                alignItems={"center"}
-                w={"full"}
-              >
-                <Input
-                  w={"full"}
-                  floatingLabel={false}
-                  value={String(row.key)}
-                  onChange={(e) => handleRowKeyChange(rowIndex, e.target.value)}
-                />
 
                 {draftCols.map((col) => {
-                  const cellVal = row.values[col.id] ?? 0;
+                  const colError = colErrorsById[col.id];
+                  const isColLocked = Boolean(
+                    col.originalKey && lockedColSet.has(col.originalKey),
+                  );
+                  const deleteDisabled = draftCols.length <= 1 || isColLocked;
+
                   return (
-                    <NumberInput
-                      key={col.id}
-                      w={"full"}
-                      floatingLabel={false}
-                      locale={"id-ID"}
-                      formatOptions={{ maximumFractionDigits: 6 }}
-                      endElement={col.suffix}
-                      value={String(cellVal)}
-                      onValueChange={(details) =>
-                        handleRowCellChange(rowIndex, col.id, details.value)
-                      }
-                    />
+                    <VStack key={col.id} gap={1} w={"full"}>
+                      <P
+                        fontSize={"xs"}
+                        fontWeight={"medium"}
+                        color={"fg.muted"}
+                      >
+                        {t["formula_builder.key_label"]()}
+                      </P>
+
+                      <HStack align={"center"} gap={1} w={"full"}>
+                        <Input
+                          w={"full"}
+                          floatingLabel={false}
+                          fontFamily={"mono"}
+                          fontSize={"sm"}
+                          value={col.key}
+                          borderColor={colError ? "border.error" : undefined}
+                          aria-invalid={Boolean(colError) || undefined}
+                          onChange={(e) =>
+                            handleColumnPatch(col.id, { key: e.target.value })
+                          }
+                        />
+
+                        <IconButton
+                          variant={"ghost"}
+                          colorPalette={isColLocked ? "neutral" : "red"}
+                          disabled={deleteDisabled}
+                          aria-label={
+                            isColLocked
+                              ? t["formula_builder.locked_by_formula"]()
+                              : t["formula_builder.remove_column"]()
+                          }
+                          tooltip={
+                            isColLocked
+                              ? t["formula_builder.locked_by_formula"]()
+                              : t["formula_builder.remove_column"]()
+                          }
+                          onClick={() => handleRemoveColumn(col)}
+                        >
+                          <AppIcon icon={isColLocked ? LockIcon : TrashIcon} />
+                        </IconButton>
+                      </HStack>
+
+                      <Input
+                        w={"full"}
+                        floatingLabel={false}
+                        fontSize={"sm"}
+                        placeholder={t[
+                          "formula_builder.column_label_placeholder"
+                        ]()}
+                        value={col.label}
+                        onChange={(e) =>
+                          handleColumnPatch(col.id, { label: e.target.value })
+                        }
+                      />
+
+                      {colError && (
+                        <P fontSize={"xs"} color={"fg.error"}>
+                          {colError}
+                        </P>
+                      )}
+                    </VStack>
                   );
                 })}
 
-                <IconButton
-                  aria-label={t["formula_builder.remove_row"]()}
-                  variant={"ghost"}
-                  colorPalette={"red"}
-                  onClick={() => handleRemoveRow(rowIndex)}
-                >
-                  <AppIcon icon={TrashIcon} />
-                </IconButton>
+                <P fontSize={"sm"} color={"transparent"}>
+                  {"x"}
+                </P>
               </Grid>
-            ))}
-          </VStack>
+
+              {/* Editable Rows */}
+              <VStack gap={2}>
+                {draftRows.map((row, rowIndex) => (
+                  <Grid
+                    key={`draft-row-${rowIndex}`}
+                    templateColumns={gridTemplate}
+                    gap={3}
+                    alignItems={"center"}
+                    w={"full"}
+                  >
+                    <Input
+                      w={"full"}
+                      floatingLabel={false}
+                      value={String(row.key)}
+                      onChange={(e) =>
+                        handleRowKeyChange(rowIndex, e.target.value)
+                      }
+                    />
+
+                    {draftCols.map((col) => {
+                      const cellVal = row.values[col.id] ?? 0;
+                      return (
+                        <NumberInput
+                          key={col.id}
+                          w={"full"}
+                          floatingLabel={false}
+                          locale={"id-ID"}
+                          formatOptions={{ maximumFractionDigits: 6 }}
+                          endElement={col.suffix}
+                          value={String(cellVal)}
+                          onValueChange={(details) =>
+                            handleRowCellChange(rowIndex, col.id, details.value)
+                          }
+                        />
+                      );
+                    })}
+
+                    <IconButton
+                      aria-label={t["formula_builder.remove_row"]()}
+                      variant={"ghost"}
+                      colorPalette={"red"}
+                      onClick={() => handleRemoveRow(rowIndex)}
+                    >
+                      <AppIcon icon={TrashIcon} />
+                    </IconButton>
+                  </Grid>
+                ))}
+              </VStack>
+            </VStack>
+          </Box>
 
           {/* Add Row / Add Column */}
           <HStack
