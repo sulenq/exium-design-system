@@ -287,7 +287,6 @@ export const FormulaLookupTableEditor = (
 
                 {columns.length > 1 && (
                   <IconButton
-                    size={"2xs"}
                     variant={"ghost"}
                     colorPalette={"red"}
                     aria-label={t["formula_builder.remove_column"]()}
