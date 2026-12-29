@@ -177,7 +177,8 @@ export const MEDIA_DOCS: Record<string, ComponentDocSpec> = {
       {
         name: "formats",
         type: "string[]",
-        defaultValue: '["qr_code"]',
+        defaultValue:
+          '["qr_code", "ean_13", "ean_8", "code_128", "code_39", "upc_a", "upc_e"]',
         description: "Format BarcodeDetector.",
       },
       {
@@ -185,11 +186,6 @@ export const MEDIA_DOCS: Record<string, ComponentDocSpec> = {
         type: "boolean",
         defaultValue: true,
         description: "Tombol senter bila perangkat mendukung.",
-      },
-      {
-        name: "manualEntry",
-        type: "{ label, placeholder?, pattern? }",
-        description: "Fallback ketik manual.",
       },
       {
         name: "facingMode / paused",

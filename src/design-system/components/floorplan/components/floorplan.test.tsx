@@ -5,6 +5,7 @@ import type {
   FloorPlanData,
   PlacedFloorplanObject,
 } from "@/design-system/components/floorplan/types/floorplan.type";
+import { Container } from "@/design-system/components/layout/container/container";
 import { renderWithSystem } from "@/test/render";
 import {
   createMemoryHistory,
@@ -16,7 +17,9 @@ import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 async function renderInRouter(node: React.ReactNode) {
-  const rootRoute = createRootRoute({ component: () => <>{node}</> });
+  const rootRoute = createRootRoute({
+    component: () => <Container.Root w={"full"}>{node}</Container.Root>,
+  });
   const router = createRouter({
     routeTree: rootRoute,
     history: createMemoryHistory({ initialEntries: ["/"] }),

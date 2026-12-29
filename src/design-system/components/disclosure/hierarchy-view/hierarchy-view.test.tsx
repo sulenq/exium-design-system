@@ -3,7 +3,8 @@
 import { HierarchyView } from "@/design-system/components/disclosure/hierarchy-view/hierarchy-view";
 import type { TreeNodeData } from "@/design-system/components/disclosure/hierarchy-view/hierarchy-view.type";
 import { renderWithSystem } from "@/test/render";
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 
@@ -133,33 +134,39 @@ describe("HierarchyView horizontal (pedigree)", () => {
 });
 
 describe("HierarchyView vertical", () => {
-  it("renders an accessible tree and reports selection", async () => {
+  it("renders an accessible tree and reports selection", () => {
     const onSelect = vi.fn();
-    renderWithSystem(
-      <HierarchyView
-        label={"Kandang"}
-        defaultExpandedIds={["blok-a"]}
-        onSelect={onSelect}
-        data={[
-          {
-            id: "blok-a",
-            label: "Blok A",
-            children: [{ id: "a1", label: "Kandang A1" }],
-          },
-          { id: "blok-b", label: "Blok B" },
-        ]}
-      />,
-    );
+    const ControlledTree = () => {
+      const [selectedId, setSelectedId] = useState<string | null>(null);
+      return (
+        <HierarchyView
+          label={"Kandang"}
+          defaultExpandedIds={["blok-a"]}
+          selectedId={selectedId}
+          onSelect={(node) => {
+            setSelectedId(node.id);
+            onSelect(node);
+          }}
+          data={[
+            {
+              id: "blok-a",
+              label: "Blok A",
+              children: [{ id: "a1", label: "Kandang A1" }],
+            },
+            { id: "blok-b", label: "Blok B" },
+          ]}
+        />
+      );
+    };
+
+    renderWithSystem(<ControlledTree />);
     const tree = screen.getByRole("tree");
     expect(tree).toHaveAccessibleName("Kandang");
     const item = within(tree).getByRole("treeitem", { name: "Kandang A1" });
     fireEvent.click(item);
-    // Ark applies selection asynchronously
-    await waitFor(() =>
-      expect(onSelect).toHaveBeenCalledWith(
-        expect.objectContaining({ id: "a1" }),
-      ),
+    expect(onSelect).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "a1" }),
     );
-    await waitFor(() => expect(item).toHaveAttribute("aria-selected", "true"));
+    expect(item).toHaveAttribute("aria-selected", "true");
   });
 });

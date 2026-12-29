@@ -91,36 +91,16 @@ describe("CodeScanner", () => {
     ]);
   });
 
-  it("explains a denied permission and still allows manual entry", async () => {
+  it("explains a denied camera permission", async () => {
     installFakeCamera(() =>
       Promise.reject(new DOMException("denied", "NotAllowedError")),
     );
     installFakeBarcodeDetector([]);
-    const onScan = vi.fn();
     renderWithSystem(
-      <CodeScanner
-        onScan={onScan}
-        manualEntry={{ label: "Kode QR", pattern: /^ITEM-\d+$/ }}
-        haptic={false}
-        sound={false}
-      />,
+      <CodeScanner onScan={vi.fn()} haptic={false} sound={false} />,
     );
 
     expect(await screen.findByText("Izin kamera ditolak")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Ketik manual/ }));
-
-    const input = screen.getByRole("textbox", { name: /Kode QR/ });
-    fireEvent.change(input, { target: { value: "abc" } });
-    fireEvent.click(screen.getByRole("button", { name: "Gunakan" }));
-    expect(await screen.findByText("Format tidak sesuai")).toBeInTheDocument();
-
-    fireEvent.change(input, { target: { value: "ITEM-42" } });
-    fireEvent.click(screen.getByRole("button", { name: "Gunakan" }));
-    await waitFor(() =>
-      expect(onScan).toHaveBeenCalledWith(
-        expect.objectContaining({ value: "ITEM-42", format: "manual" }),
-      ),
-    );
   });
 
   it("shows the unsupported state without mediaDevices", async () => {

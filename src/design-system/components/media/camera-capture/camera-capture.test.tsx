@@ -8,8 +8,25 @@ import {
 import { Field } from "@/design-system/components/input/field/field";
 import { installFakeCamera, uninstallFakeCamera } from "@/test/media-mocks";
 import { renderWithSystem } from "@/test/render";
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterProvider,
+} from "@tanstack/react-router";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+async function renderInRouter(node: ReactNode) {
+  const rootRoute = createRootRoute({ component: () => <>{node}</> });
+  const router = createRouter({
+    routeTree: rootRoute,
+    history: createMemoryHistory({ initialEntries: ["/"] }),
+  });
+  await router.load();
+  return renderWithSystem(<RouterProvider router={router} />);
+}
 
 let urlCounter = 0;
 
@@ -54,7 +71,7 @@ describe("CameraCapture", () => {
   it("captures photos and returns them on Selesai", async () => {
     installFakeCamera();
     const onChange = vi.fn();
-    renderWithSystem(
+    await renderInRouter(
       <CameraCapture multiple={true} withHash={true} onChange={onChange} />,
     );
 
@@ -83,7 +100,7 @@ describe("CameraCapture", () => {
   it("replaces the photo in single mode", async () => {
     installFakeCamera();
     const onChange = vi.fn();
-    renderWithSystem(<CameraCapture onChange={onChange} />);
+    await renderInRouter(<CameraCapture onChange={onChange} />);
 
     const { dialog, shutter } = await openCamera();
     fireEvent.click(shutter);
@@ -103,7 +120,7 @@ describe("CameraCapture", () => {
   it("retakes a chosen item and stops at maxFiles", async () => {
     installFakeCamera();
     const onChange = vi.fn();
-    renderWithSystem(
+    await renderInRouter(
       <CameraCapture multiple={true} maxFiles={2} onChange={onChange} />,
     );
 
@@ -140,7 +157,7 @@ describe("CameraCapture", () => {
   it("asks before discarding new captures", async () => {
     installFakeCamera();
     const onChange = vi.fn();
-    renderWithSystem(<CameraCapture multiple={true} onChange={onChange} />);
+    await renderInRouter(<CameraCapture multiple={true} onChange={onChange} />);
 
     const { dialog, shutter } = await openCamera();
     fireEvent.click(shutter);
@@ -160,7 +177,7 @@ describe("CameraCapture", () => {
 
   it("shows the KTP guide and uses the front camera for selfies", async () => {
     const { getUserMedia } = installFakeCamera();
-    const { unmount } = renderWithSystem(
+    const { unmount } = await renderInRouter(
       <CameraCapture frameVariant={"ktp"} />,
     );
     const { dialog } = await openCamera();
@@ -171,7 +188,7 @@ describe("CameraCapture", () => {
     ).toEqual({ ideal: "environment" });
     unmount();
 
-    renderWithSystem(<CameraCapture frameVariant={"selfie"} />);
+    await renderInRouter(<CameraCapture frameVariant={"selfie"} />);
     await openCamera();
     expect(
       (getUserMedia.mock.lastCall?.[0].video as MediaTrackConstraints)
@@ -183,14 +200,14 @@ describe("CameraCapture", () => {
     installFakeCamera(() =>
       Promise.reject(new DOMException("denied", "NotAllowedError")),
     );
-    renderWithSystem(<CameraCapture />);
+    await renderInRouter(<CameraCapture />);
     fireEvent.click(screen.getByRole("button", { name: /Ambil foto/ }));
     expect(await screen.findByText("Izin kamera ditolak")).toBeInTheDocument();
   });
 
-  it("reflects an invalid Field", () => {
+  it("reflects an invalid Field", async () => {
     installFakeCamera();
-    renderWithSystem(
+    await renderInRouter(
       <Field label={"Foto ternak"} invalid={true} errorText={"Wajib diisi"}>
         <CameraCapture />
       </Field>,
@@ -225,7 +242,7 @@ describe("CameraCapture video", () => {
     vi.stubGlobal("MediaRecorder", FakeMediaRecorder);
     const { getUserMedia } = installFakeCamera();
     const onChange = vi.fn();
-    renderWithSystem(
+    await renderInRouter(
       <CameraCapture
         accept={"video"}
         maxVideoDurationSec={1}

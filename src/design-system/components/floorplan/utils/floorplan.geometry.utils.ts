@@ -394,6 +394,7 @@ export function resolveObjectSurfacePlacement(params: {
     template,
     gridSnapStep = DEFAULT_GRID_SNAP_STEP,
     disableSnap = false,
+    stairwellHoles = [],
   } = params;
 
   const step = disableSnap ? 0 : gridSnapStep;
@@ -457,11 +458,11 @@ export function resolveObjectSurfacePlacement(params: {
 
   const snapped = snapPointToGrid(x, z, step);
   const clamped = clampObjectToFloor(snapped.x, snapped.z, floor);
-  const valid = isInsideFloorBounds(x, z, floor);
+  const inBounds = isInsideFloorBounds(x, z, floor);
 
   if (template.mountSurface === "ceiling") {
     return {
-      valid,
+      valid: inBounds,
       x: clamped.x,
       y: floor.elevationY + STANDARD_CEILING_MOUNT_HEIGHT,
       z: clamped.z,
@@ -470,8 +471,12 @@ export function resolveObjectSurfacePlacement(params: {
     };
   }
 
+  const inStairwellHole = stairwellHoles.some((hole) =>
+    isPointInsideStairFootprint(clamped.x, clamped.z, hole),
+  );
+
   return {
-    valid,
+    valid: inBounds && !inStairwellHole,
     x: clamped.x,
     y: floor.elevationY,
     z: clamped.z,
