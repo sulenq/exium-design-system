@@ -498,13 +498,20 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
             )}
 
             {!isEmptyArray(filteredLookupTables) && (
-              <VStack gap={8} w={"full"}>
+              <VStack gap={4} w={"full"}>
                 {filteredLookupTables.map((table) => (
-                  <FormulaLookupTableEditor
+                  <Box
                     key={table.id}
-                    table={table}
-                    readOnly={true}
-                  />
+                    w={"full"}
+                    pt={4}
+                    rounded={radii.container}
+                    border={"1px solid"}
+                    borderColor={"border.subtle"}
+                    bg={"bg.body"}
+                    overflow={"hidden"}
+                  >
+                    <FormulaLookupTableEditor table={table} readOnly={true} />
+                  </Box>
                 ))}
               </VStack>
             )}

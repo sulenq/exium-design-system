@@ -1130,7 +1130,7 @@ const ReadOnlyLookupTable = (props: { table: FormulaLookupTable }) => {
 
   return (
     <VStack gap={3} w={"full"} minW={0}>
-      <VStack gap={2} w={"full"}>
+      <VStack gap={2} px={4} w={"full"}>
         <HStack
           justify={"space-between"}
           align={"start"}
