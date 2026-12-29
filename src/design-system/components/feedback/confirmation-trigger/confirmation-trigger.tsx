@@ -107,7 +107,7 @@ export const ConfirmationTrigger = (props: ConfirmationTriggerProps) => {
 
           <Modal.CloseButton zIndex={2} />
 
-          <Modal.Body pt={6} pb={4} pos={"relative"} zIndex={1}>
+          <Modal.Body p={6} pos={"relative"} zIndex={1}>
             <VStack align={"start"} gap={4}>
               {/* <Box color={`${resolvedColorPalette}.fg`} my={2}>
                 {icon ? (
