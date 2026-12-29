@@ -920,7 +920,7 @@ export const chakraConfig = defineConfig({
           info: {
             value: {
               base: "{colors.blue.600} !important",
-              _dark: "{colors.blue.400} !important",
+              _dark: "{colors.blue.300} !important",
             },
           },
         },
@@ -1457,7 +1457,7 @@ export const chakraConfig = defineConfig({
           contrast: {
             value: {
               base: "{colors.red.50} !important",
-              _dark: "{colors.red.100} !important",
+              _dark: "white !important",
             },
           },
           fg: {
@@ -1487,13 +1487,13 @@ export const chakraConfig = defineConfig({
           solid: {
             value: {
               base: "{colors.red.600}  !important",
-              _dark: "{colors.red.600} !important",
+              _dark: "{colors.red.400} !important",
             },
           },
           focusRing: {
             value: {
               base: "{colors.red.500} !important",
-              _dark: "{colors.red.700} !important",
+              _dark: "{colors.red.400} !important",
             },
           },
           border: {
@@ -1610,13 +1610,13 @@ export const chakraConfig = defineConfig({
           contrast: {
             value: {
               base: "{colors.orange.950} !important",
-              _dark: "{colors.orange.100} !important",
+              _dark: "{colors.orange.950} !important",
             },
           },
           fg: {
             value: {
               base: "{colors.orange.700} !important",
-              _dark: "{colors.orange.400} !important",
+              _dark: "{colors.orange.300} !important",
             },
           },
           subtle: {
@@ -1640,13 +1640,13 @@ export const chakraConfig = defineConfig({
           solid: {
             value: {
               base: "{colors.orange.500} !important",
-              _dark: "{colors.orange.700} !important",
+              _dark: "{colors.orange.400} !important",
             },
           },
           focusRing: {
             value: {
               base: "{colors.orange.500}",
-              _dark: "{colors.orange.700}",
+              _dark: "{colors.orange.400}",
             },
           },
           border: {
@@ -1946,13 +1946,13 @@ export const chakraConfig = defineConfig({
           solid: {
             value: {
               base: "{colors.green.600} !important",
-              _dark: "{colors.green.600} !important",
+              _dark: "{colors.green.400} !important",
             },
           },
           focusRing: {
             value: {
               base: "{colors.green.500}",
-              _dark: "{colors.green.500}",
+              _dark: "{colors.green.400}",
             },
           },
           border: {
@@ -2270,13 +2270,13 @@ export const chakraConfig = defineConfig({
           contrast: {
             value: {
               base: "{colors.blue.50} !important",
-              _dark: "{colors.blue.50} !important",
+              _dark: "white !important",
             },
           },
           fg: {
             value: {
               base: "{colors.blue.600} !important",
-              _dark: "{colors.blue.400} !important",
+              _dark: "{colors.blue.300} !important",
             },
           },
           subtle: {
@@ -2300,13 +2300,13 @@ export const chakraConfig = defineConfig({
           solid: {
             value: {
               base: "{colors.blue.600} !important",
-              _dark: "{colors.blue.600} !important",
+              _dark: "{colors.blue.400} !important",
             },
           },
           focusRing: {
             value: {
               base: "{colors.blue.500} !important",
-              _dark: "{colors.blue.500} !important",
+              _dark: "{colors.blue.400} !important",
             },
           },
           border: {

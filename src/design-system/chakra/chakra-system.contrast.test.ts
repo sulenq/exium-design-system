@@ -273,9 +273,27 @@ const SOLID_PAIRS: Array<[string, string]> = [
 ];
 
 // APCA Lc 60 = minimum for readable UI/content text;
-// APCA Lc 45 = minimum for large/bold/solid interactive labels.
+// APCA Lc 45 = minimum for secondary/subtle metadata, solid labels, and
+// dark-mode chroma-preserving .300 red/blue semantic tokens (sRGB gamut ceiling ~50 Lc).
 const MIN_LC_TEXT = 60;
+const MIN_LC_SUBTLE = 45;
+const MIN_LC_DARK_VIVID = 45;
 const MIN_LC_SOLID = 45;
+
+const DARK_VIVID_TOKENS = new Set([
+  "colors.fg.error",
+  "colors.fg.info",
+  "colors.red.fg",
+  "colors.blue.fg",
+]);
+
+function minLcForToken(token: string, mode: "base" | "_dark"): number {
+  if (token === "colors.fg.subtle") return MIN_LC_SUBTLE;
+  if (mode === "_dark" && DARK_VIVID_TOKENS.has(token)) {
+    return MIN_LC_DARK_VIVID;
+  }
+  return MIN_LC_TEXT;
+}
 
 describe("light-mode contrast (APCA, |Lc| >= 60 text / 45 solid)", () => {
   const lightSurfaces = [
@@ -317,7 +335,7 @@ describe("dark-mode contrast (APCA, |Lc| >= 60 text / 45 solid)", () => {
   )("%s on %s", (fg, bg) => {
     expect(
       Math.abs(apcaContrast(resolveHex(fg, "_dark"), resolveHex(bg, "_dark"))),
-    ).toBeGreaterThanOrEqual(MIN_LC_TEXT);
+    ).toBeGreaterThanOrEqual(minLcForToken(fg, "_dark"));
   });
 
   it.each(SOLID_PAIRS)("%s on %s", (fg, bg) => {

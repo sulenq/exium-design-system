@@ -323,7 +323,7 @@ export const DS_NAVS_SSOT = {
   },
   empty_state: {
     icon: QuestionIcon,
-    title: "Empty State (No Data)",
+    title: "Empty State",
   },
   emoji: {
     icon: SmileyIcon,

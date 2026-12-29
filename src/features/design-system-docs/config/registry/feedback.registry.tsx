@@ -26,7 +26,6 @@ import {
   ProgressRoot,
 } from "@/design-system/components/feedback/progress/progress";
 import { Skeleton } from "@/design-system/components/feedback/skeleton/skeleton";
-import { StateNoData } from "@/design-system/components/feedback/state-no-data/state.no-data";
 import { COLOR_PALETTE_OPTIONS } from "@/design-system/constants/colors";
 
 export const FEEDBACK_DOCS: Record<string, ComponentDocSpec> = {
@@ -678,50 +677,6 @@ export const FEEDBACK_DOCS: Record<string, ComponentDocSpec> = {
           Tampilkan Toast {String(props.variant || "info").toUpperCase()}
         </Button>
       </HStack>
-    ),
-  },
-
-  state_no_data: {
-    key: "state_no_data",
-    title: "Empty State (No Data)",
-    category: "Feedback",
-    description:
-      "Komponen ilustratif untuk halaman data kosong atau kondisi belum ada data.",
-    importPath:
-      'import { StateNoData } from "@/design-system/components/feedback/state-no-data/state.no-data";',
-    component: StateNoData,
-    defaultProps: {
-      title: "Tidak Ada Data",
-      description: "Belum ada item atau rekaman data yang tersedia.",
-    },
-    propsSpec: [
-      {
-        name: "title",
-        type: "string",
-        defaultValue: "Tidak Ada Data",
-        description: "Judul teks status kosong.",
-        controlKind: "text",
-      },
-      {
-        name: "description",
-        type: "string",
-        defaultValue: "Belum ada item atau rekaman data yang tersedia.",
-        description: "Deskripsi bantuan status kosong.",
-        controlKind: "text",
-      },
-    ],
-    generateCode: (props) => {
-      const title = String(props.title || "Tidak Ada Data");
-      const desc = String(
-        props.description || "Belum ada item atau rekaman data yang tersedia.",
-      );
-      return `<StateNoData\n  title={"${title}"}\n  description={"${desc}"}\n/>`;
-    },
-    renderPlayground: (props) => (
-      <StateNoData
-        title={props.title as string}
-        description={props.description as string}
-      />
     ),
   },
 
