@@ -82,7 +82,7 @@ const MenuItem = (props: MenuItemProps) => {
         disabled={disabled}
         minH={"40px"}
         px={3}
-        py={2}
+        py={1.5}
         rounded={radii.component}
         fontSize={"md"}
         cursor={"pointer"}
@@ -106,7 +106,7 @@ const MenuTriggerItem = (props: ChakraMenu.TriggerItemProps) => {
     <ChakraMenu.TriggerItem
       minH={"40px"}
       px={3}
-      py={2}
+      py={1.5}
       rounded={radii.component}
       fontSize={"md"}
       cursor={"pointer"}

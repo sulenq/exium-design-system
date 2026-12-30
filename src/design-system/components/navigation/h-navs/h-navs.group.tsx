@@ -152,7 +152,7 @@ const HNavMenuNode = (props: HNavMenuNodeProps) => {
           <NavButton
             variant={"ghost"}
             w={"full"}
-            h={"44px"}
+            h={"40px"}
             px={3}
             color={isHighlighted ? `${colorPalette}.fg` : undefined}
             bg={isChildActive ? "bg.subtle" : undefined}
@@ -211,7 +211,7 @@ const HNavMenuNode = (props: HNavMenuNodeProps) => {
     <NavButton
       variant={"ghost"}
       w={"full"}
-      h={"44px"}
+      h={"40px"}
       px={3}
       color={isChildActive ? `${colorPalette}.fg` : undefined}
       bg={isChildActive ? "bg.subtle" : undefined}
