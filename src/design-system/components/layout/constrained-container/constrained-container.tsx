@@ -23,7 +23,7 @@ export const ConstrainedContainer = forwardRef<
   const { layout } = useLayoutStore();
 
   // Derived Values
-  const resolvedMaxW = maxW ?? (useStoreMaxW ? layout.maxW : "720px");
+  const resolvedMaxW = maxW ?? (useStoreMaxW ? layout.maxW : "1280px");
 
   return (
     <Box ref={ref} maxW={resolvedMaxW} mx={mx} w={w} {...restProps}>

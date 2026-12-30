@@ -5,48 +5,49 @@ import type {
   InputSizeKey,
 } from "@/design-system/components/input/utils/input-padding.utils.type";
 
+// Right-icon padding keeps a 16px (spacing 4) gap between label text and trailing icon
 const INPUT_PADDING_MAP: Record<InputSizeKey, InputPaddingConfig> = {
   "2xs": {
     space: 2,
     padX: 8,
     px: "8px",
-    endPaddingPx: 32,
+    endPaddingPx: 40,
   },
   xs: {
     space: 2,
     padX: 8,
     px: "8px",
-    endPaddingPx: 32,
+    endPaddingPx: 40,
   },
   sm: {
     space: 2.5,
     padX: 10,
     px: "10px",
-    endPaddingPx: 34,
+    endPaddingPx: 42,
   },
   md: {
     space: 3,
     padX: 12,
     px: "12px",
-    endPaddingPx: 36,
+    endPaddingPx: 48,
   },
   lg: {
     space: 4,
     padX: 16,
     px: "16px",
-    endPaddingPx: 44,
+    endPaddingPx: 52,
   },
   xl: {
     space: 4.5,
     padX: 18,
     px: "18px",
-    endPaddingPx: 46,
+    endPaddingPx: 54,
   },
   "2xl": {
     space: 5,
     padX: 20,
     px: "20px",
-    endPaddingPx: 48,
+    endPaddingPx: 56,
   },
 };
 

@@ -10,7 +10,8 @@ import { persist } from "zustand/middleware";
 const STORAGE_KEY = "layout-config";
 
 export const DEFAULT_LAYOUT_CONFIG: LayoutConfig = {
-  maxW: "720px",
+  maxW: "1280px",
+  showSnackbarLabels: true,
 };
 
 export const useLayoutStore = create<LayoutStore>()(
@@ -29,10 +30,31 @@ export const useLayoutStore = create<LayoutStore>()(
           layout: { ...state.layout, maxW },
         }));
       },
+      setShowSnackbarLabels: (showSnackbarLabels) => {
+        set((state) => ({
+          layout: { ...state.layout, showSnackbarLabels },
+        }));
+      },
       resetLayout: () => {
         set({ layout: DEFAULT_LAYOUT_CONFIG });
       },
     }),
-    { name: STORAGE_KEY },
+    {
+      name: STORAGE_KEY,
+      merge: (persistedState, currentState) => {
+        const persisted = persistedState as Partial<LayoutStore> | undefined;
+        return {
+          ...currentState,
+          ...persisted,
+          layout: {
+            ...currentState.layout,
+            ...persisted?.layout,
+          },
+        };
+      },
+    },
   ),
 );
+
+export const useShowSnackbarLabels = () =>
+  useLayoutStore((s) => s.layout.showSnackbarLabels ?? true);

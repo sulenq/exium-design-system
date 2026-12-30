@@ -1,5 +1,6 @@
 // src/design-system/components/layout/page-container/page-container.tsx
 
+import { ConstrainedContainer } from "@/design-system/components/layout/constrained-container/constrained-container";
 import type { StackProps } from "@/design-system/components/layout/flex-box/flex-box.type";
 import type { PageContainerProps } from "@/design-system/components/layout/page-container/page-container.type";
 import { VStack } from "@/design-system/components/layout/flex-box/flex-box";
@@ -15,14 +16,27 @@ export const AppPageContainer = (props: PageContainerProps) => {
 };
 
 export const AppContentContainer = (props: StackProps) => {
+  const { children, ...restProps } = props;
+
   return (
     <VStack
       flex={1}
       pos={"relative"}
-      h={`calc(100% - ${"headerH"})`}
-      p={3}
-      gap={3}
-      {...props}
-    />
+      w={"full"}
+      minH={"full"}
+      px={{ base: 4, md: 6 }}
+      py={4}
+      {...restProps}
+    >
+      <ConstrainedContainer
+        display={"flex"}
+        flexDir={"column"}
+        flex={1}
+        minH={"full"}
+        gap={2}
+      >
+        {children}
+      </ConstrainedContainer>
+    </VStack>
   );
 };

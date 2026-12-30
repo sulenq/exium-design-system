@@ -4,6 +4,7 @@ import { Box } from "@/design-system/components/layout/box/box";
 import { NavButton } from "@/design-system/components/navigation/nav/nav.button";
 import {
   ACTIVE_ICON_WEIGHT,
+  ACTIVE_NAV_VARIANT,
   ICON_WEIGHT,
 } from "@/design-system/components/navigation/v-navs/v-navs.constants";
 import { useVNavsContext } from "@/design-system/components/navigation/v-navs/v-navs.context";
@@ -32,7 +33,7 @@ export const VNavExpandedLeaf = (props: VNavModeProps) => {
     <Box pos={"relative"} w={"full"}>
       <NavButton
         aria-label={navTitle}
-        variant={"ghost"}
+        variant={isActive ? ACTIVE_NAV_VARIANT : "ghost"}
         w={"full"}
         h={"40px"}
         tooltip={navTitle}
@@ -41,7 +42,6 @@ export const VNavExpandedLeaf = (props: VNavModeProps) => {
             placement: "right",
           },
         }}
-        bg={isActive ? "bg.subtle" : "transparent"}
         rounded={isSmallViewport ? 0 : radii.component}
         color={isActive ? `${colorPalette}.fg` : undefined}
         _hover={{

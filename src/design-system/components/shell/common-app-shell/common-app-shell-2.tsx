@@ -15,12 +15,23 @@ import { NavLink } from "@/design-system/components/navigation/link/link";
 import { NavButton } from "@/design-system/components/navigation/nav/nav.button";
 import { Sidebar } from "@/design-system/components/navigation/sidebar/sidebar";
 import { SnackbarContainer } from "@/design-system/components/navigation/snackbar/snackbar";
-import { getNavKeyFromPathname } from "@/design-system/components/navigation/utils/navs.utils";
+import {
+  getActiveNavKeyFromGroups,
+  getNavKeyFromPathname,
+} from "@/design-system/components/navigation/utils/navs.utils";
+import {
+  ContextPanel,
+  useContextPanel,
+} from "@/design-system/components/overlay/context-panel/context-panel";
 import { VNavs } from "@/design-system/components/navigation/v-navs/v-navs";
-import type { CommonAppShellProps } from "@/design-system/components/shell/common-app-shell/common-app-shell.type";
+import type {
+  CommonAppShellProps,
+  CommonAppShellSidebarConfig,
+} from "@/design-system/components/shell/common-app-shell/common-app-shell.type";
 import { ThemeAmbienceOverlay } from "@/design-system/components/shell/theme-ambience-overlay/theme-ambience-overlay";
 import { P } from "@/design-system/components/typography/p/p";
 import { useIsSmallViewport } from "@/design-system/hooks/use-is-small-viewport";
+import { useShowSnackbarLabels } from "@/design-system/stores/layout-store";
 import { useSidebarStore } from "@/design-system/stores/sidebar-store";
 import {
   useThemeColorPalette,
@@ -28,13 +39,13 @@ import {
   useThemeStore,
 } from "@/design-system/stores/theme-store";
 import type { SearchIndex } from "@/design-system/types/search.type";
-import { UserProfilePopoverTrigger } from "@/features/auth/components/ui/user-profile-popover";
+import { UserProfileMenuTrigger } from "@/features/auth/components/ui/user-profile-menu";
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
+import type { UserProfileSwitchAppConfig } from "@/features/auth/types/user-profile-menu.type";
 import { SettingsTrigger } from "@/features/settings/components/settings";
 import { APP_NAV_GROUPS_LIST } from "@/shared/constants/app.nav-groups";
 import { APP_NAVS_SSOT } from "@/shared/constants/app.navs";
 import { t } from "@/shared/libs/i18n";
-import type { AppNavKey } from "@/shared/types/app-navs.type";
 import type { NavGroup, NavItem, NavNode } from "@/shared/types/nav.type";
 import { recordRecentNav } from "@/shared/utils/navigation/recent-nav.utils";
 import { getUserSession } from "@/shared/utils/user/user-session.utils";
@@ -43,19 +54,31 @@ import {
   CaretDoubleRightIcon,
   GearFineIcon,
   MagnifyingGlassIcon,
-  UserIcon,
 } from "@phosphor-icons/react";
 import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { tintLight } from "@/shared/utils/style/color";
 
 const SIDEBAR_KEY = "common-app2";
 const DEFAULT_SIDEBAR_EXPANDED = false;
-const CONTAINER_BG = "bg.bodyAlpha";
-const CONTAINER_LAYER_STYLE = "";
+const USE_GLASS = true;
+const CONTAINER_BG = USE_GLASS ? "bg.bodyAlpha" : "bg.body";
+const CONTAINER_LAYER_STYLE = USE_GLASS ? "glass" : "";
 
 export const CommonAppShell2 = (props: CommonAppShellProps) => {
   // Props
-  const { children, ...restProps } = props;
+  const {
+    children,
+    navs: navsProp,
+    navGroups: navGroupsProp,
+    sidebarKey = SIDEBAR_KEY,
+    homePath = "/",
+    searchModalKey = "appNavsSearch",
+    searchQueryKey = "app_navs_search",
+    sidebarFooterExtra,
+    switchApp,
+    ...restProps
+  } = props;
 
   // Hooks
   const isSmallViewport = useIsSmallViewport();
@@ -63,54 +86,130 @@ export const CommonAppShell2 = (props: CommonAppShellProps) => {
   const { user } = useAuthSession();
 
   // Derived Values
+  const navs = (navsProp ?? APP_NAVS_SSOT) as Record<string, NavItem>;
+  const navGroups = (navGroupsProp ??
+    APP_NAV_GROUPS_LIST) as NavGroup<string>[];
   const userSession = user ?? getUserSession();
   const currentUserId = userSession?.id;
 
+  const sidebarConfig: CommonAppShellSidebarConfig = {
+    navs,
+    navGroups,
+    sidebarKey,
+    homePath,
+    searchModalKey,
+    searchQueryKey,
+    sidebarFooterExtra,
+    switchApp,
+  };
+
   // Effects — record recent nav
   useEffect(() => {
-    const navs = APP_NAVS_SSOT as Record<string, NavItem>;
     const navKey = getNavKeyFromPathname(navs, pathname);
     const navItem = navKey ? navs[navKey] : undefined;
-    if (navItem?.pathname && navItem?.titleKey) {
+    if (navItem?.pathname && (navItem.titleKey || navItem.title)) {
       recordRecentNav({
         pathname: navItem.pathname,
         titleKey: navItem.titleKey,
+        title: navItem.title,
       });
     }
-  }, [pathname]);
+  }, [navs, pathname]);
 
   // Derived Values
   const content = children ?? <Outlet />;
   void currentUserId; // available for future use (e.g. reset state on user change)
 
   return (
-    <AppPageContainer
-      flexDir={isSmallViewport ? "column" : "row"}
-      pos={"relative"}
-      overflow={"hidden"}
-      bg={"bg.canvas"}
-      border={"none"}
-      {...restProps}
-    >
-      {!isSmallViewport && <CommonAppSidebar />}
+    <ContextPanel.Root variant={"push"} maxW={"420px"}>
+      <ContextPanelRouteCloser pathname={pathname} />
 
-      <Box as={"main"} flex={1} minW={0} overflowY={"auto"}>
-        {content}
-      </Box>
+      <AppPageContainer
+        flexDir={isSmallViewport ? "column" : "row"}
+        pos={"relative"}
+        overflow={"hidden"}
+        bg={"bg.canvas"}
+        border={"none"}
+        {...restProps}
+      >
+        {!isSmallViewport && <CommonAppSidebar {...sidebarConfig} />}
 
-      {isSmallViewport && <MobileBottomNav />}
+        <Box
+          as={"main"}
+          pos={"relative"}
+          zIndex={1}
+          flex={1}
+          minW={0}
+          overflowY={"auto"}
+          pb={
+            isSmallViewport
+              ? "calc(env(safe-area-inset-bottom) + 84px)"
+              : undefined
+          }
+        >
+          {content}
+        </Box>
 
-      <ThemeAmbienceOverlay />
-    </AppPageContainer>
+        <ContextPanel.Content
+          aria-label={"Context panel"}
+          bg={"bg.body"}
+          borderLeft={"1px solid"}
+          borderColor={"border.subtle"}
+        />
+
+        {isSmallViewport && (
+          <MobileBottomNav
+            navs={navs}
+            navGroups={navGroups}
+            switchApp={switchApp}
+          />
+        )}
+
+        <ThemeAmbienceOverlay />
+      </AppPageContainer>
+    </ContextPanel.Root>
   );
+};
+
+const ContextPanelRouteCloser = (props: { pathname: string }) => {
+  // Props
+  const { pathname } = props;
+
+  // Contexts
+  const { close } = useContextPanel();
+
+  // Refs
+  const prevPathnameRef = useRef(pathname);
+
+  // Effects — auto-close panel when navigating to another route
+  useEffect(() => {
+    if (prevPathnameRef.current !== pathname) {
+      prevPathnameRef.current = pathname;
+      close();
+    }
+  }, [pathname, close]);
+
+  return null;
 };
 
 // -------------------------------------------------------------------------------------
 
-const CommonAppSidebar = () => {
+const CommonAppSidebar = (props: CommonAppShellSidebarConfig) => {
+  // Props
+  const {
+    navs,
+    navGroups,
+    sidebarKey,
+    homePath,
+    searchModalKey,
+    searchQueryKey,
+    sidebarFooterExtra,
+    switchApp,
+  } = props;
+
   return (
     <Sidebar.Root
-      sidebarKey={SIDEBAR_KEY}
+      sidebarKey={sidebarKey}
       expandable
       showExpandToggleButton={false}
       collapsedWidth={56 + 16}
@@ -119,38 +218,53 @@ const CommonAppSidebar = () => {
       p={4}
       pr={0}
     >
-      <AppSidebarHeader />
+      <AppSidebarHeader sidebarKey={sidebarKey} homePath={homePath} />
 
-      <AppSidebarBody />
+      <AppSidebarBody
+        navs={navs}
+        navGroups={navGroups}
+        sidebarKey={sidebarKey}
+        searchModalKey={searchModalKey}
+        searchQueryKey={searchQueryKey}
+      />
 
-      <AppSidebarFooter />
+      <AppSidebarFooter
+        sidebarKey={sidebarKey}
+        sidebarFooterExtra={sidebarFooterExtra}
+        switchApp={switchApp}
+      />
     </Sidebar.Root>
   );
 };
 
-const AppSidebarHeader = () => {
+const AppSidebarHeader = (props: { sidebarKey: string; homePath: string }) => {
+  // Props
+  const { sidebarKey, homePath } = props;
+
   // Stores
   const radii = useThemeRadii();
   const themeColorPalette = useThemeColorPalette();
   const toggleExpanded = useSidebarStore((s) => s.toggleExpanded);
-  const isExpanded = useSidebarStore((s) => s.expandedByKey[SIDEBAR_KEY]);
-
-  // Derived Values
-  const logoPath = "/";
+  const isExpanded = useSidebarStore((s) => s.expandedByKey[sidebarKey]);
 
   return (
     <Sidebar.Header p={0}>
       <VStack gap={2} w={"full"}>
-        <NavLink to={logoPath}>
+        <NavLink to={homePath as "/"}>
           <NavButton
             justifyContent={"center"}
             w={"full"}
             h={"56px"}
             p={4}
-            bg={`${themeColorPalette}.solid`}
+            // bg={`${themeColorPalette}.solid`}
+            bg={`radial-gradient(ellipse at 50% 100%, ${tintLight(`var(--chakra-colors-${themeColorPalette}-solid)`, 15)}, var(--chakra-colors-${themeColorPalette}-solid) 75%)`}
             rounded={radii.container}
           >
-            <Logo flexShrink={0} boxSize={20} color={"white"} />
+            <Logo
+              flexShrink={0}
+              boxSize={20}
+              color={`${themeColorPalette}.contrast`}
+            />
 
             {/* {isExpanded && (
               <P
@@ -172,22 +286,26 @@ const AppSidebarHeader = () => {
           rounded={radii.container}
         >
           <NavButton
-            w={"full"}
+            aria-label={
+              isExpanded ? t["action.collapse"]() : t["action.expand"]()
+            }
+            w={isExpanded ? "full" : "40px"}
+            maxW={isExpanded ? undefined : "40px"}
+            justifyContent={isExpanded ? "start" : "center"}
+            tooltip={!isExpanded ? t["action.expand"]() : undefined}
             tooltipProps={{
               positioning: { placement: "right" },
               openDelay: 0,
             }}
             onClick={() => {
-              toggleExpanded(SIDEBAR_KEY, DEFAULT_SIDEBAR_EXPANDED);
+              toggleExpanded(sidebarKey, DEFAULT_SIDEBAR_EXPANDED);
             }}
           >
             <AppIcon
               icon={isExpanded ? CaretDoubleLeftIcon : CaretDoubleRightIcon}
-              // size={"sm"}
-              // ml={"3px"}
             />
 
-            {isExpanded ? t["action.collapse"]() : t["action.expand"]()}
+            {isExpanded && t["action.collapse"]()}
           </NavButton>
         </Center>
       </VStack>
@@ -195,89 +313,111 @@ const AppSidebarHeader = () => {
   );
 };
 
-const AppSidebarBody = () => {
+const AppSidebarBody = (props: {
+  navs: Record<string, NavItem>;
+  navGroups: NavGroup<string>[];
+  sidebarKey: string;
+  searchModalKey: string;
+  searchQueryKey: string;
+}) => {
+  // Props
+  const { navs, navGroups, sidebarKey, searchModalKey, searchQueryKey } = props;
+
   // Stores
   const radii = useThemeRadii();
-  const isExpanded = useSidebarStore((s) => s.expandedByKey[SIDEBAR_KEY]);
+  const isExpanded = useSidebarStore(
+    (s) => s.expandedByKey[sidebarKey] ?? DEFAULT_SIDEBAR_EXPANDED,
+  );
 
   // Hooks
   const currentPathname = useLocation().pathname;
   const navigate = useNavigate();
 
   // Derived Values
-  const navs = APP_NAVS_SSOT as unknown as Record<AppNavKey, NavItem>;
-  const navGroups = APP_NAV_GROUPS_LIST;
-  const activeKey = getNavKeyFromPathname(navs, currentPathname);
+  const activeKey = getActiveNavKeyFromGroups(navs, navGroups, currentPathname);
 
-  const searchIndex: SearchIndex = Object.entries(APP_NAVS_SSOT)
+  const searchIndex: SearchIndex = Object.entries(navs)
     .filter(([key]) => !key.startsWith("cat_"))
     .map(([id, item]) => ({
       id,
-      title: item.title,
-      description: `Komponen & navigasi ${item.title}`,
-      keywords: [id, item.title.toLowerCase()],
+      title: item.title ?? id,
+      description: `Navigasi ${item.title ?? id}`,
+      keywords: [id, (item.title ?? "").toLowerCase()],
     }));
 
   return (
     <Sidebar.Body showTopBorderOnScroll={false}>
       <VStack
-        gap={1}
-        overflowY={"auto"}
+        overflow={"hidden"}
+        maxH={"full"}
         w={"full"}
-        p={2}
         layerStyle={CONTAINER_LAYER_STYLE}
         bg={CONTAINER_BG}
         rounded={radii.container}
       >
-        <Center
+        <VStack
+          pos={"relative"}
+          zIndex={1}
+          gap={1}
+          overflowY={"auto"}
+          minH={0}
           w={"full"}
-          layerStyle={CONTAINER_LAYER_STYLE}
-          bg={CONTAINER_BG}
-          rounded={radii.container}
+          p={2}
         >
-          <FocusSearchTrigger
-            modalKey={"appNavsSearch"}
-            queryKey={"app_navs_search"}
-            searchIndex={searchIndex}
-          >
-            <NavButton
-              w={"full"}
-              tooltipProps={{
-                positioning: { placement: "right" },
-                openDelay: 0,
-              }}
+          <Center w={"full"}>
+            <FocusSearchTrigger
+              modalKey={searchModalKey}
+              queryKey={searchQueryKey}
+              searchIndex={searchIndex}
             >
-              <AppIcon icon={MagnifyingGlassIcon} />
+              <NavButton
+                aria-label={t["action.search"]()}
+                w={"full"}
+                tooltip={!isExpanded ? t["action.search"]() : undefined}
+                tooltipProps={{
+                  positioning: { placement: "right" },
+                  openDelay: 0,
+                }}
+              >
+                <AppIcon icon={MagnifyingGlassIcon} />
 
-              {t["action.search"]()}
-            </NavButton>
-          </FocusSearchTrigger>
-        </Center>
+                {isExpanded && t["action.search"]()}
+              </NavButton>
+            </FocusSearchTrigger>
+          </Center>
 
-        <VNavs
-          groups={navGroups}
-          navs={navs}
-          activeKey={activeKey}
-          expanded={isExpanded}
-          onNavClick={(key) => {
-            const to = navs[key].pathname;
-            if (!to || to === ".") return;
-            navigate({
-              to,
-              resetScroll: false,
-            });
-          }}
-        />
+          <VNavs
+            groups={navGroups}
+            navs={navs}
+            activeKey={activeKey}
+            expanded={isExpanded}
+            onNavClick={(key) => {
+              const to = navs[key]?.pathname;
+              if (!to || to === ".") return;
+              navigate({
+                to,
+                resetScroll: false,
+              });
+            }}
+          />
+        </VStack>
       </VStack>
     </Sidebar.Body>
   );
 };
 
-const AppSidebarFooter = () => {
+const AppSidebarFooter = (props: {
+  sidebarKey: string;
+  sidebarFooterExtra?: (isExpanded: boolean) => React.ReactNode;
+  switchApp?: UserProfileSwitchAppConfig;
+}) => {
+  // Props
+  const { sidebarKey, sidebarFooterExtra, switchApp } = props;
+
   // Stores
   const radii = useThemeRadii();
   const colorPalette = useThemeStore((s) => s.theme.colorPalette);
-  const isExpanded = useSidebarStore((s) => s.expandedByKey[SIDEBAR_KEY]);
+  const isExpanded = useSidebarStore((s) => s.expandedByKey[sidebarKey]);
 
   // Derived Values
   const userData = getUserSession();
@@ -291,11 +431,13 @@ const AppSidebarFooter = () => {
       rounded={radii.container}
     >
       <VStack gap={1} w={"full"}>
+        {sidebarFooterExtra?.(Boolean(isExpanded))}
+
         <SettingsTrigger modalKey={"settings"}>
           <NavButton
             w={isExpanded ? "full" : undefined}
             h={"40px"}
-            tooltip={!isExpanded ? t["app.navs.settings"]() : undefined}
+            tooltip={!isExpanded ? t["common.settings"]() : undefined}
             tooltipProps={{
               positioning: { placement: "right" },
               openDelay: 0,
@@ -303,11 +445,11 @@ const AppSidebarFooter = () => {
           >
             <AppIcon icon={GearFineIcon} />
 
-            {isExpanded && t["app.navs.settings"]()}
+            {isExpanded && t["common.settings"]()}
           </NavButton>
         </SettingsTrigger>
 
-        <UserProfilePopoverTrigger>
+        <UserProfileMenuTrigger switchApp={switchApp}>
           <NavButton
             aria-label={displayName || t["app.navs.profile"]()}
             w={isExpanded ? "full" : undefined}
@@ -333,7 +475,7 @@ const AppSidebarFooter = () => {
               </P>
             )}
           </NavButton>
-        </UserProfilePopoverTrigger>
+        </UserProfileMenuTrigger>
       </VStack>
     </Sidebar.Footer>
   );
@@ -341,68 +483,119 @@ const AppSidebarFooter = () => {
 
 // -------------------------------------------------------------------------------------
 
-const MobileBottomNav = () => {
+const MobileBottomNav = (props: {
+  navs: Record<string, NavItem>;
+  navGroups: NavGroup<string>[];
+  switchApp?: UserProfileSwitchAppConfig;
+}) => {
+  // Props
+  const { navs, navGroups, switchApp } = props;
+
+  // Stores
+  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
+  const showSnackbarLabels = useShowSnackbarLabels();
+
   // Hooks
+  const { user } = useAuthSession();
   const pathname = useLocation().pathname;
   const navigate = useNavigate();
 
   // Derived Values
-  const navs = APP_NAVS_SSOT as unknown as Record<AppNavKey, NavItem>;
-  const mainGroups = APP_NAV_GROUPS_LIST as unknown as NavGroup<AppNavKey>[];
+  const displayName = user?.name || t["auth.not_signed_in"]();
+  const allNavNodes = useMemo<NavNode<string>[]>(() => {
+    return navGroups.flatMap((g) => g.items);
+  }, [navGroups]);
 
-  const allNavNodes = useMemo<NavNode<AppNavKey>[]>(() => {
-    return mainGroups.flatMap((g) => g.items);
-  }, [mainGroups]);
-
-  const activeKey = getNavKeyFromPathname(navs, pathname);
+  const activeKey = getActiveNavKeyFromGroups(navs, navGroups, pathname);
 
   return (
-    <SnackbarContainer pointerEvents={"auto"}>
-      <Box flex={1} minW={0} overflow={"hidden"}>
-        <HNavs<AppNavKey>
-          navs={navs}
-          items={allNavNodes}
-          activeKey={activeKey}
-          onNavClick={(key) => {
-            const target = navs[key];
-            if (target?.pathname) {
-              navigate({
-                to: target.pathname,
-                resetScroll: false,
-              });
-            }
-          }}
-          pl={2}
-        />
-      </Box>
+    <Box
+      pos={"absolute"}
+      bottom={0}
+      left={0}
+      right={0}
+      zIndex={10}
+      pointerEvents={"none"}
+    >
+      <SnackbarContainer
+        pointerEvents={"auto"}
+        overflow={"hidden"}
+        layerStyle={CONTAINER_LAYER_STYLE}
+        bg={CONTAINER_BG}
+        css={{ justifyContent: "safe center" }}
+        gap={2}
+        px={2}
+      >
+        <Box pos={"relative"} zIndex={1} minW={0} overflow={"hidden"}>
+          <HNavs<string>
+            navs={navs}
+            items={allNavNodes}
+            activeKey={activeKey}
+            onNavClick={(key) => {
+              const target = navs[key];
+              if (target?.pathname) {
+                navigate({
+                  to: target.pathname,
+                  resetScroll: false,
+                });
+              }
+            }}
+            w={"auto"}
+            maxW={"full"}
+          />
+        </Box>
 
-      <UserProfilePopoverTrigger>
-        <NavButton
-          aria-label={t["app.navs.profile"]()}
-          variant={"ghost"}
-          size={"sm"}
-          h={"auto"}
-          p={2}
-          mx={2}
-          flexShrink={0}
-        >
-          <VStack align={"center"} justify={"center"} gap={1} minW={"50px"}>
-            <AppIcon icon={UserIcon} color={"fg.muted"} />
-
-            <P
-              lineClamp={1}
-              fontSize={"2xs"}
-              fontWeight={"medium"}
-              color={"fg.muted"}
-              textAlign={"center"}
-              lineHeight={"normal"}
-              pb={"1px"}
+        <UserProfileMenuTrigger switchApp={switchApp}>
+          <NavButton
+            aria-label={displayName || t["app.navs.profile"]()}
+            pos={"relative"}
+            zIndex={1}
+            variant={"ghost"}
+            size={"sm"}
+            display={"inline-flex"}
+            alignItems={"center"}
+            justifyContent={"center"}
+            h={showSnackbarLabels ? "auto" : "44px"}
+            p={2}
+            minW={showSnackbarLabels ? "68px" : "48px"}
+            maxW={"110px"}
+            flexShrink={0}
+          >
+            <VStack
+              gap={1}
+              align={"center"}
+              justify={"center"}
+              w={"full"}
+              minW={0}
             >
-              {t["app.navs.profile"]()}
-            </P>
-          </VStack>
-        </NavButton>
-      </UserProfilePopoverTrigger>
-    </SnackbarContainer>
+              <Avatar
+                name={displayName || "User"}
+                size={"2xs"}
+                boxSize={5}
+                css={{ "--avatar-size": "20px", "--avatar-font-size": "9px" }}
+                colorPalette={colorPalette}
+                flexShrink={0}
+              />
+
+              {showSnackbarLabels && (
+                <P
+                  lineClamp={1}
+                  fontSize={"2xs"}
+                  fontWeight={"medium"}
+                  color={"fg.muted"}
+                  textAlign={"center"}
+                  lineHeight={"normal"}
+                  pb={"1px"}
+                  w={"full"}
+                  maxW={"full"}
+                >
+                  {t["app.navs.profile"]()}
+                </P>
+              )}
+            </VStack>
+          </NavButton>
+        </UserProfileMenuTrigger>
+      </SnackbarContainer>
+    </Box>
   );
 };

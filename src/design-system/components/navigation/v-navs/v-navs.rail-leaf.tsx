@@ -3,6 +3,7 @@
 import { NavButton } from "@/design-system/components/navigation/nav/nav.button";
 import {
   ACTIVE_ICON_WEIGHT,
+  ACTIVE_NAV_VARIANT,
   ICON_WEIGHT,
 } from "@/design-system/components/navigation/v-navs/v-navs.constants";
 import { useVNavsContext } from "@/design-system/components/navigation/v-navs/v-navs.context";
@@ -23,7 +24,7 @@ export const VNavRailLeaf = (props: VNavModeProps) => {
   return (
     <NavButton
       aria-label={navTitle}
-      variant={"ghost"}
+      variant={isActive ? ACTIVE_NAV_VARIANT : "ghost"}
       justifyContent={"center"}
       w={"40px"}
       maxW={"40px"}
@@ -34,7 +35,6 @@ export const VNavRailLeaf = (props: VNavModeProps) => {
         },
         openDelay: 0,
       }}
-      bg={isActive ? "bg.subtle" : undefined}
       color={isActive ? `${colorPalette}.fg` : undefined}
       _hover={{
         bg: "bg.muted",
@@ -52,4 +52,3 @@ export const VNavRailLeaf = (props: VNavModeProps) => {
     </NavButton>
   );
 };
-

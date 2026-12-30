@@ -4,6 +4,7 @@ import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { VStack } from "@/design-system/components/layout/flex-box/flex-box";
 import {
   ACTIVE_ICON_WEIGHT,
+  ACTIVE_NAV_VARIANT,
   ICON_WEIGHT,
 } from "@/design-system/components/navigation/h-navs/h-navs.constants";
 import { useHNavsContext } from "@/design-system/components/navigation/h-navs/h-navs.context";
@@ -11,10 +12,12 @@ import type {
   HNavMenuNodeProps,
   HNavModeProps,
 } from "@/design-system/components/navigation/h-navs/h-navs.type";
+import { NavStackedIcon } from "@/design-system/components/navigation/nav/nav-stacked-icon";
 import { NavButton } from "@/design-system/components/navigation/nav/nav.button";
 import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
 import { Modal } from "@/design-system/components/overlay/modal/modal";
 import { P } from "@/design-system/components/typography/p/p";
+import { useShowSnackbarLabels } from "@/design-system/stores/layout-store";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
 import { CaretRightIcon as ChevronRightIcon } from "@phosphor-icons/react";
@@ -25,6 +28,7 @@ export const HNavGroup = (props: HNavModeProps) => {
 
   // Stores
   const colorPalette = useThemeStore((s) => s.theme.colorPalette);
+  const showLabels = useShowSnackbarLabels();
 
   // Hooks
   const modalKey = `h-nav-${node.key}`;
@@ -40,12 +44,14 @@ export const HNavGroup = (props: HNavModeProps) => {
     >
       <Modal.Trigger>
         <NavButton
+          aria-label={label}
+          variant={isHighlighted ? ACTIVE_NAV_VARIANT : "ghost"}
           colorPalette={isHighlighted ? colorPalette : undefined}
           size={"sm"}
-          h={"auto"}
+          h={showLabels ? "auto" : "44px"}
           p={2}
           flex={1}
-          minW={"68px"}
+          minW={showLabels ? "68px" : "48px"}
           maxW={"110px"}
           flexShrink={0}
           justifyContent={"center"}
@@ -58,26 +64,29 @@ export const HNavGroup = (props: HNavModeProps) => {
             minW={0}
           >
             {nav.icon && (
-              <AppIcon
+              <NavStackedIcon
                 icon={nav.icon}
+                active={isHighlighted}
                 weight={isHighlighted ? ACTIVE_ICON_WEIGHT : ICON_WEIGHT}
                 color={isHighlighted ? `${colorPalette}.fg` : "fg.muted"}
               />
             )}
 
-            <P
-              lineClamp={1}
-              fontSize={"2xs"}
-              fontWeight={isHighlighted ? "semibold" : "medium"}
-              color={isHighlighted ? `${colorPalette}.fg` : "fg.muted"}
-              textAlign={"center"}
-              lineHeight={"normal"}
-              pb={"1px"}
-              w={"full"}
-              maxW={"full"}
-            >
-              {label}
-            </P>
+            {showLabels && (
+              <P
+                lineClamp={1}
+                fontSize={"2xs"}
+                fontWeight={isHighlighted ? "semibold" : "medium"}
+                color={isHighlighted ? `${colorPalette}.fg` : "fg.muted"}
+                textAlign={"center"}
+                lineHeight={"normal"}
+                pb={"1px"}
+                w={"full"}
+                maxW={"full"}
+              >
+                {label}
+              </P>
+            )}
           </VStack>
         </NavButton>
       </Modal.Trigger>
@@ -149,8 +158,9 @@ const HNavMenuNode = (props: HNavMenuNodeProps) => {
             bg={isChildActive ? "bg.subtle" : undefined}
           >
             {nav.icon && showChildrenNodeIcon && (
-              <AppIcon
+              <NavStackedIcon
                 icon={nav.icon}
+                active={isHighlighted}
                 weight={isHighlighted ? ACTIVE_ICON_WEIGHT : ICON_WEIGHT}
                 color={isHighlighted ? `${colorPalette}.fg` : "fg.muted"}
               />
@@ -211,8 +221,9 @@ const HNavMenuNode = (props: HNavMenuNodeProps) => {
       }}
     >
       {nav.icon && showChildrenNodeIcon && (
-        <AppIcon
+        <NavStackedIcon
           icon={nav.icon}
+          active={isChildActive}
           weight={isChildActive ? ACTIVE_ICON_WEIGHT : ICON_WEIGHT}
           color={isChildActive ? `${colorPalette}.fg` : "fg.muted"}
         />

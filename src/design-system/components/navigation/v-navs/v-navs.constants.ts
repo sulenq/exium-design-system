@@ -2,4 +2,4 @@
 
 export const ICON_WEIGHT = "regular" as const;
 export const ACTIVE_ICON_WEIGHT = "fill" as const;
-
+export const ACTIVE_NAV_VARIANT = "glass" as const;

@@ -2,26 +2,11 @@
 
 import { IconButton } from "@/design-system/components/button/button/button";
 import {
-  DataViewTableContext,
-  useDataViewTableContext,
+  DataViewTableMetaContext,
+  DataViewTableStateContext,
+  useDataViewTableMetaContext,
+  useDataViewTableStateContext,
 } from "@/design-system/components/data-display/contexts/data-view-table.context";
-import { useDataViewSelection } from "@/design-system/components/data-display/hooks/use-data-view-selection";
-import { useDataViewSort } from "@/design-system/components/data-display/hooks/use-data-view-sort";
-import type {
-  DataViewTableContextValue,
-  DataViewTableHeaderProps,
-  DataViewTableOnSelectedItemChange,
-  DataViewTableRootProps,
-  DataViewTableRowProps,
-  DataViewTableSortIconProps,
-  FormattedListItem,
-  FormattedTableColumn,
-  FormattedTableHeader,
-} from "@/design-system/components/data-display/data-view/data-view-table.type";
-import type {
-  DataViewBatchActionsGenerator,
-  DataViewItemActionsGenerator,
-} from "@/design-system/components/data-display/data-view/data-view.type";
 import {
   DataViewBatchActionBar,
   DataViewBatchActionsTrigger,
@@ -33,18 +18,38 @@ import {
   resolveTriggerElement,
 } from "@/design-system/components/data-display/data-view/data-view-item-actions";
 import { DataViewRowContextMenu } from "@/design-system/components/data-display/data-view/data-view-row-context-menu";
-import { CursorTooltip } from "@/design-system/components/overlay/cursor-tooltip/cursor-tooltip";
+import type {
+  DataViewContextMenuState,
+  DataViewModalHostState,
+  DataViewTableHeaderProps,
+  DataViewTableIndexedRow,
+  DataViewTableMetaContextValue,
+  DataViewTableRootProps,
+  DataViewTableRowProps,
+  DataViewTableSortIconProps,
+  DataViewTableStateContextValue,
+} from "@/design-system/components/data-display/data-view/data-view-table.type";
+import type {
+  DataViewBatchActionsGenerator,
+  DataViewItemActionsGenerator,
+} from "@/design-system/components/data-display/data-view/data-view.type";
+import { useDataViewSelection } from "@/design-system/components/data-display/hooks/use-data-view-selection";
+import {
+  getDataViewColumnValue,
+  useDataViewSort,
+} from "@/design-system/components/data-display/hooks/use-data-view-sort";
+import { Skeleton } from "@/design-system/components/feedback/skeleton/skeleton";
+import { StateNoData } from "@/design-system/components/feedback/state-no-data/state.no-data";
+import { StateRetry } from "@/design-system/components/feedback/state-retry/state.retry";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Checkbox } from "@/design-system/components/input/checkbox/checkbox";
-import type { StackProps } from "@/design-system/components/layout/flex-box/flex-box.type";
 import {
   HStack,
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
+import type { StackProps } from "@/design-system/components/layout/flex-box/flex-box.type";
 import { Grid } from "@/design-system/components/layout/grid/grid";
-import { Skeleton } from "@/design-system/components/feedback/skeleton/skeleton";
-import { StateNoData } from "@/design-system/components/feedback/state-no-data/state.no-data";
-import { StateRetry } from "@/design-system/components/feedback/state-retry/state.retry";
+import { CursorTooltip } from "@/design-system/components/overlay/cursor-tooltip/cursor-tooltip";
 import { P } from "@/design-system/components/typography/p/p";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { useDeviceCapability } from "@/shared/hooks/use-device-capability";
@@ -52,15 +57,16 @@ import { t } from "@/shared/libs/i18n";
 import { isEmptyArray } from "@/shared/utils/data/array";
 import { tintAlpha } from "@/shared/utils/style/color";
 import { Box, Center } from "@chakra-ui/react";
-import { IconListCheck } from "@tabler/icons-react";
-import { useSearch } from "@tanstack/react-router";
-import { useVirtualizer } from "@tanstack/react-virtual";
 import {
   CaretDownIcon as ChevronDownIcon,
   CaretUpIcon as ChevronUpIcon,
   DotsThreeIcon as EllipsisIcon,
 } from "@phosphor-icons/react";
+import { IconListCheck } from "@tabler/icons-react";
+import { useSearch } from "@tanstack/react-router";
+import { useVirtualizer } from "@tanstack/react-virtual";
 import {
+  isValidElement,
   memo,
   useCallback,
   useEffect,
@@ -68,36 +74,60 @@ import {
   useMemo,
   useRef,
   useState,
+  type ForwardedRef,
+  type MouseEvent,
+  type MutableRefObject,
+  type ReactElement,
+  type TouchEvent,
 } from "react";
+
+// Stable module-level fallbacks so default props never allocate new arrays per render
+const EMPTY_BATCH_ACTIONS: DataViewBatchActionsGenerator<never>[] = [];
+const EMPTY_ITEM_ACTIONS: DataViewItemActionsGenerator<never>[] = [];
+const DEFAULT_OVERSCAN = 5;
+const DEFAULT_ROW_HEIGHT = 56;
+const SKELETON_ROW_COUNT = 5;
+
+function defaultGetRowId<T>(row: T, index: number): string {
+  if (row && typeof row === "object" && "id" in row) {
+    const idVal = (row as { id?: unknown }).id;
+    if (idVal !== undefined && idVal !== null && idVal !== "") {
+      return String(idVal);
+    }
+  }
+  return String(index);
+}
 
 // ---------------------------------------------------------------------------
 
-const DataViewTableRootInternal = <
-  T extends Record<string, unknown> = Record<string, unknown>,
-  N extends number = number,
->(
-  props: DataViewTableRootProps<T, N> & {
-    ref?: React.ForwardedRef<HTMLDivElement>;
+const DataViewTableRootInternal = <T,>(
+  props: DataViewTableRootProps<T> & {
+    ref?: ForwardedRef<HTMLDivElement>;
   },
 ) => {
   // Props
   const {
     children,
-    items,
-    headers,
-    batchActions = [],
-    itemActions = [],
+    data,
+    columns,
+    getRowId,
+    getRowDim,
+    batchActions = EMPTY_BATCH_ACTIONS as DataViewBatchActionsGenerator<T>[],
+    itemActions = EMPTY_ITEM_ACTIONS as DataViewItemActionsGenerator<T>[],
+    initialSortKey,
     initialSortColumnIndex,
     initialSortOrder = "asc",
+    onSortChange,
+    manualSorting,
     withNumbering = true,
     withStickyMenu = false,
     rowContextMenu = true,
     canBatchSelect = false,
-    selectedItems: controlledSelectedItems,
-    onSelectedItemChange,
+    selectedIds: controlledSelectedIds,
+    onSelectedChange,
     virtualized = true,
     fixedItemHeight = true,
-    renderTdCell,
+    overscan = DEFAULT_OVERSCAN,
     page,
     pageSize,
     isLoading = false,
@@ -124,7 +154,7 @@ const DataViewTableRootInternal = <
       if (typeof ref === "function") {
         ref(node);
       } else if (ref) {
-        (ref as React.MutableRefObject<HTMLDivElement | null>).current = node;
+        (ref as MutableRefObject<HTMLDivElement | null>).current = node;
       }
     },
     [ref],
@@ -135,53 +165,50 @@ const DataViewTableRootInternal = <
   // Stores
   const radii = useThemeStore((s) => s.theme.radii);
 
-  const headersList = headers as unknown as FormattedTableHeader[];
-  const itemsList = items as unknown as FormattedListItem[];
-  const selectedItemsList = controlledSelectedItems as unknown as
-    | FormattedListItem[]
-    | undefined;
-  const onSelectedItemChangeHandler = onSelectedItemChange as unknown as
-    | DataViewTableOnSelectedItemChange
-    | undefined;
-  const itemActionsList = itemActions as unknown as
-    | DataViewItemActionsGenerator[]
-    | undefined;
-  const renderTdCellHandler = renderTdCell as unknown as
-    | ((
-        column: FormattedTableColumn,
-        item: FormattedListItem,
-        columnIndex: number,
-      ) => React.ReactNode)
-    | undefined;
+  // Derived Values — lightweight index wrappers (zero cell/JSX allocation)
+  const indexedRows = useMemo<DataViewTableIndexedRow<T>[]>(() => {
+    const idFn = getRowId ?? defaultGetRowId;
+    return data.map((row, originalIndex) => ({
+      id: idFn(row, originalIndex),
+      row,
+      originalIndex,
+    }));
+  }, [data, getRowId]);
+
+  const resolvedManualSorting = manualSorting ?? Boolean(onSortChange);
+  const resolvedCanBatchSelect = !isEmptyArray(batchActions) || canBatchSelect;
 
   // Hooks
-  const { sortConfig, toggleSort, sortedItems } = useDataViewSort({
-    formattedItems: itemsList,
+  const { sortConfig, toggleSort, sortedRows } = useDataViewSort<T>({
+    indexedRows,
+    columns,
+    initialSortKey,
     initialColumnIndex: initialSortColumnIndex,
     initialDirection: initialSortOrder,
+    manualSorting: resolvedManualSorting,
+    onSortChange,
   });
+
   const {
-    isAllItemsSelected,
+    selectedIdSet,
     selectedItemIds,
     selectedItems,
+    isAllItemsSelected,
     selectAllItems,
     clearSelectedItems,
-    toggleItemSelection,
-  } = useDataViewSelection(
-    itemsList,
-    selectedItemsList,
-    onSelectedItemChangeHandler,
-  );
+    toggleRowSelection,
+  } = useDataViewSelection<T>({
+    indexedRows,
+    controlledSelectedIds,
+    onSelectedChange,
+  });
+
+  // States
   const [activeItemMenuId, setActiveItemMenuId] = useState<string | null>(null);
-  const [activeContextMenu, setActiveContextMenu] = useState<{
-    item: FormattedListItem<T>;
-    point: { x: number; y: number };
-  } | null>(null);
-  const [rawModalHost, setModalHost] = useState<{
-    item: FormattedListItem<T>;
-    action: import("@/design-system/components/data-display/data-view/data-view.type").DataViewDeclarativeItemAction<T>;
-    modalKey: string;
-  } | null>(null);
+  const [activeContextMenu, setActiveContextMenu] =
+    useState<DataViewContextMenuState<T> | null>(null);
+  const [rawModalHost, setModalHost] =
+    useState<DataViewModalHostState<T> | null>(null);
 
   const activeOverlayKey = useSearch({
     strict: false,
@@ -197,7 +224,7 @@ const DataViewTableRootInternal = <
       ? rawModalHost
       : null;
 
-  // Virtualization safety: close active menus on table scroll
+  // Effects — close active menus on table scroll
   useEffect(() => {
     if (!activeItemMenuId && !activeContextMenu) return;
     const container = tableContainerEl ?? tableContainerRef.current;
@@ -214,9 +241,34 @@ const DataViewTableRootInternal = <
     };
   }, [activeItemMenuId, activeContextMenu, tableContainerEl]);
 
-  // Resolved Values
-  const contextValue = useMemo<DataViewTableContextValue<T>>(
+  // Handlers
+  const handleToggleSort = useCallback(
+    (columnKey: string) => {
+      setActiveContextMenu(null);
+      toggleSort(columnKey);
+    },
+    [toggleSort],
+  );
+
+  // Split Contexts — keep Meta isolated from Selection/Menu state so Row memo holds
+  const metaContextValue = useMemo<DataViewTableMetaContextValue<T>>(
     () => ({
+      columns,
+      sortedRows,
+      getRowDim,
+      page,
+      pageSize,
+      sortConfig,
+      toggleSort: handleToggleSort,
+      batchActions,
+      itemActions,
+      withNumbering,
+      withStickyMenu,
+      rowContextMenu,
+      virtualized,
+      fixedItemHeight,
+      overscan,
+      canBatchSelect: resolvedCanBatchSelect,
       isLoading,
       isError,
       errorTitle,
@@ -224,59 +276,32 @@ const DataViewTableRootInternal = <
       onRetry,
       emptyState,
       rowBorderColor,
-      headers: headersList,
-      items: itemsList as unknown as FormattedListItem<T>[],
-      page,
-      pageSize,
-      initialSortColumnIndex,
-      initialSortOrder,
-      batchActions:
-        batchActions as unknown as DataViewBatchActionsGenerator<T>[],
-      itemActions:
-        itemActionsList as unknown as DataViewItemActionsGenerator<T>[],
-      withNumbering,
-      withStickyMenu,
-      rowContextMenu,
-      virtualized,
-      fixedItemHeight,
       tableContainerRef,
       tableContainerEl,
-
-      sortConfig,
-      toggleSort: (columnIndex: number) => {
-        setActiveContextMenu(null);
-        toggleSort(columnIndex);
-      },
-      sortedItems: sortedItems as unknown as FormattedListItem<T>[],
-      selectedItemIds,
-      selectedItems: selectedItems as unknown as FormattedListItem<T>[],
-      isAllItemsSelected,
-      toggleItemSelection: toggleItemSelection as unknown as (
-        item: FormattedListItem<T>,
-      ) => void,
+      toggleRowSelection,
       selectAllItems,
       clearSelectedItems,
-      canBatchSelect: !isEmptyArray(batchActions) || canBatchSelect,
-      activeItemMenuId,
       setActiveItemMenuId,
-      activeContextMenu,
-      setActiveContextMenu: setActiveContextMenu as unknown as (
-        context: {
-          item: FormattedListItem<T>;
-          point: { x: number; y: number };
-        } | null,
-      ) => void,
-      modalHost:
-        modalHost as unknown as DataViewTableContextValue<T>["modalHost"],
-      setModalHost:
-        setModalHost as unknown as DataViewTableContextValue<T>["setModalHost"],
-      renderTdCell: renderTdCellHandler as unknown as (
-        column: FormattedTableColumn,
-        item: FormattedListItem<T>,
-        columnIndex: number,
-      ) => React.ReactNode,
+      setActiveContextMenu,
+      setModalHost,
     }),
     [
+      columns,
+      sortedRows,
+      getRowDim,
+      page,
+      pageSize,
+      sortConfig,
+      handleToggleSort,
+      batchActions,
+      itemActions,
+      withNumbering,
+      withStickyMenu,
+      rowContextMenu,
+      virtualized,
+      fixedItemHeight,
+      overscan,
+      resolvedCanBatchSelect,
       isLoading,
       isError,
       errorTitle,
@@ -284,45 +309,36 @@ const DataViewTableRootInternal = <
       onRetry,
       emptyState,
       rowBorderColor,
-      headersList,
-      itemsList,
-      page,
-      pageSize,
-      initialSortColumnIndex,
-      initialSortOrder,
-      batchActions,
-      itemActionsList,
-      withNumbering,
-      withStickyMenu,
-      rowContextMenu,
-      virtualized,
-      fixedItemHeight,
-      tableContainerRef,
       tableContainerEl,
-      sortConfig,
-      toggleSort,
-      sortedItems,
+      toggleRowSelection,
+      selectAllItems,
+      clearSelectedItems,
+    ],
+  );
+
+  const stateContextValue = useMemo<DataViewTableStateContextValue<T>>(
+    () => ({
+      selectedIdSet,
       selectedItemIds,
       selectedItems,
       isAllItemsSelected,
-      toggleItemSelection,
-      selectAllItems,
-      clearSelectedItems,
-      canBatchSelect,
       activeItemMenuId,
-      setActiveItemMenuId,
+      activeContextMenuId: activeContextMenu?.rowId ?? null,
+    }),
+    [
+      selectedIdSet,
+      selectedItemIds,
+      selectedItems,
+      isAllItemsSelected,
+      activeItemMenuId,
       activeContextMenu,
-      setActiveContextMenu,
-      modalHost,
-      setModalHost,
-      renderTdCellHandler,
     ],
   );
 
   const gridCols = useMemo(() => {
     const cols: string[] = [];
 
-    if (canBatchSelect || !isEmptyArray(batchActions)) {
+    if (resolvedCanBatchSelect) {
       cols.push("56px");
     }
 
@@ -330,11 +346,12 @@ const DataViewTableRootInternal = <
       cols.push("56px");
     }
 
-    headersList.forEach(() => cols.push("auto"));
+    for (const col of columns) {
+      cols.push(col.width ?? "auto");
+    }
 
-    if (!isEmptyArray(itemActionsList)) {
-      const actions = itemActionsList ?? [];
-      const hasSpreadAction = actions.some(
+    if (!isEmptyArray(itemActions)) {
+      const hasSpreadAction = itemActions.some(
         (action) =>
           typeof action === "object" &&
           action !== null &&
@@ -343,12 +360,10 @@ const DataViewTableRootInternal = <
       );
 
       if (hasSpreadAction) {
-        // Normal column for spread action buttons
         cols.push("max-content");
       }
 
-      // Sticky column for sticky actions and/or menu trigger
-      const stickyActionsCount = actions.filter(
+      const stickyActionsCount = itemActions.filter(
         (action) =>
           typeof action === "object" &&
           action !== null &&
@@ -359,114 +374,140 @@ const DataViewTableRootInternal = <
       const hasStickyActions = stickyActionsCount > 0;
 
       if (withStickyMenu || hasStickyActions) {
-        // withStickyMenu adds 40px trigger button + padding
         const triggerWidth = withStickyMenu ? 40 : 0;
         const stickyActionsWidth = stickyActionsCount * 36;
         const paddingWidth = hasStickyActions && withStickyMenu ? 24 : 16;
-        const stickyColWidth = `${Math.max(56, triggerWidth + stickyActionsWidth + paddingWidth)}px`;
-        cols.push(stickyColWidth);
+        cols.push(
+          `${Math.max(56, triggerWidth + stickyActionsWidth + paddingWidth)}px`,
+        );
       }
     }
 
     return cols.join(" ");
   }, [
-    canBatchSelect,
-    batchActions,
-    headersList,
-    itemActionsList,
+    resolvedCanBatchSelect,
     withNumbering,
+    columns,
+    itemActions,
     withStickyMenu,
   ]);
 
   return (
-    <DataViewTableContext.Provider
-      value={contextValue as unknown as DataViewTableContextValue}
+    <DataViewTableMetaContext.Provider
+      value={metaContextValue as unknown as DataViewTableMetaContextValue}
     >
-      <VStack
-        className={"table-container"}
-        ref={setTableContainerRef}
-        overflowX={"auto"}
-        overflowY={"auto"}
-        flex={1}
-        w={"full"}
-        maxH={"full"}
-        roundedTop={radii.container}
-        bg={"bg.body"}
-        {...restProps}
+      <DataViewTableStateContext.Provider
+        value={stateContextValue as unknown as DataViewTableStateContextValue}
       >
-        <Grid
-          role={"table"}
-          gridTemplateColumns={gridCols}
+        <VStack
+          className={"table-container"}
+          ref={setTableContainerRef}
+          pos={"relative"}
+          zIndex={1}
+          overflowX={"auto"}
+          overflowY={"auto"}
+          flex={1}
           w={"full"}
-          minW={"max-content"}
+          maxH={"full"}
+          roundedTop={radii.container}
+          bg={"bg.body"}
+          {...restProps}
         >
-          {children}
-        </Grid>
-      </VStack>
+          <Grid
+            role={"table"}
+            gridTemplateColumns={gridCols}
+            w={"full"}
+            minW={"max-content"}
+          >
+            {children}
+          </Grid>
+        </VStack>
 
-      {activeContextMenu && (
-        <DataViewRowContextMenu
-          item={activeContextMenu.item}
-          itemActions={itemActionsList}
-          point={activeContextMenu.point}
-          onClose={() => setActiveContextMenu(null)}
-        />
-      )}
+        {activeContextMenu && (
+          <DataViewRowContextMenu
+            item={activeContextMenu.item}
+            rowId={activeContextMenu.rowId}
+            itemActions={itemActions}
+            point={activeContextMenu.point}
+            onClose={() => setActiveContextMenu(null)}
+          />
+        )}
 
-      {modalHost &&
-        (() => {
-          const triggerElement = resolveTriggerElement(
-            modalHost.action.modal,
-            modalHost.item,
-          );
-          if (!triggerElement) return null;
-          return (
-            <Box key={`modal-host-${modalHost.modalKey}`} display={"contents"}>
-              {triggerElement}
-            </Box>
-          );
-        })()}
+        {modalHost &&
+          (() => {
+            const triggerElement = resolveTriggerElement(
+              modalHost.action.modal,
+              modalHost.item,
+              modalHost.rowId,
+            );
+            if (!triggerElement) return null;
+            return (
+              <Box
+                key={`modal-host-${modalHost.modalKey}`}
+                display={"contents"}
+              >
+                {triggerElement}
+              </Box>
+            );
+          })()}
 
-      {!isEmptyArray(batchActions) && (
-        <DataViewBatchActionBar
-          selectedItemIds={selectedItemIds}
-          selectedItems={selectedItems as unknown as FormattedListItem<T>[]}
-          clearSelectedItems={clearSelectedItems}
-          batchActions={
-            batchActions as unknown as DataViewBatchActionsGenerator<T>[]
-          }
-        />
-      )}
-    </DataViewTableContext.Provider>
+        {!isEmptyArray(batchActions) && (
+          <DataViewBatchActionBar
+            selectedItemIds={selectedItemIds}
+            selectedItems={selectedItems}
+            clearSelectedItems={clearSelectedItems}
+            batchActions={batchActions}
+          />
+        )}
+      </DataViewTableStateContext.Provider>
+    </DataViewTableMetaContext.Provider>
   );
 };
 
-const DataViewTableRoot = DataViewTableRootInternal as <
-  T = Record<string, unknown>,
-  N extends number = number,
->(
-  props: DataViewTableRootProps<T, N> & {
-    ref?: React.ForwardedRef<HTMLDivElement>;
+const DataViewTableRoot = DataViewTableRootInternal as <T>(
+  props: DataViewTableRootProps<T> & {
+    ref?: ForwardedRef<HTMLDivElement>;
   },
-) => React.ReactElement;
+) => ReactElement;
+
+// ---------------------------------------------------------------------------
 
 const DataViewTableHeader = (props: DataViewTableHeaderProps) => {
+  // Contexts
   const {
     canBatchSelect,
     batchActions,
-    selectedItemIds,
-    selectedItems,
     clearSelectedItems,
-    isAllItemsSelected,
     selectAllItems,
-    headers,
+    columns,
     itemActions,
     sortConfig,
     toggleSort,
     withNumbering,
     withStickyMenu,
     rowBorderColor,
-  } = useDataViewTableContext();
+  } = useDataViewTableMetaContext();
+
+  const { selectedItemIds, selectedItems, isAllItemsSelected } =
+    useDataViewTableStateContext();
+
+  // Derived Values
+  const hasSpreadAction = itemActions.some(
+    (action) =>
+      typeof action === "object" &&
+      action !== null &&
+      !("sticky" in action && action.sticky) &&
+      (!("showInRow" in action) || action.showInRow !== false),
+  );
+  const hasStickyActions = itemActions.some(
+    (action) =>
+      typeof action === "object" &&
+      action !== null &&
+      "sticky" in action &&
+      action.sticky,
+  );
+  const showStickyColumn =
+    !isEmptyArray(itemActions) && (withStickyMenu || hasStickyActions);
 
   return (
     <Box
@@ -510,118 +551,132 @@ const DataViewTableHeader = (props: DataViewTableHeaderProps) => {
 
       {withNumbering && (
         <DataViewTableCell>
-          <P color={"fg.subtle"}>#</P>
+          <P color={"fg.subtle"}>{"#"}</P>
         </DataViewTableCell>
       )}
 
-      {headers.map((header, index) => (
+      {columns.map((col) => (
         <DataViewTableCell
-          key={index}
-          justify={header.align}
-          cursor={header.sortable ? "pointer" : "auto"}
-          onClick={header.sortable ? () => toggleSort(index) : undefined}
-          {...header?.cellProps}
+          key={col.key}
+          justify={col.align ?? "start"}
+          cursor={col.sortable ? "pointer" : "auto"}
+          onClick={col.sortable ? () => toggleSort(col.key) : undefined}
+          {...col.headerCellProps}
         >
-          <P fontSize={"sm"} fontWeight={"medium"} color={"fg.subtle"}>
-            {header.th}
-          </P>
+          {!isValidElement(col.th) && (
+            <P fontSize={"sm"} fontWeight={"medium"} color={"fg.subtle"}>
+              {col.th}
+            </P>
+          )}
+          {isValidElement(col.th) && col.th}
 
-          {header.sortable && (
+          {col.sortable && (
             <DataViewTableSortIcon
-              active={sortConfig.columnIndex === index}
+              active={sortConfig.columnKey === col.key}
               direction={sortConfig.direction}
             />
           )}
         </DataViewTableCell>
       ))}
 
-      {!isEmptyArray(itemActions) && (
-        <>
-          {/* Normal column header for spread action buttons (only if present) */}
-          {Boolean(
-            itemActions?.some(
-              (action) =>
-                typeof action === "object" &&
-                action !== null &&
-                !("sticky" in action && action.sticky) &&
-                (!("showInRow" in action) || action.showInRow !== false),
-            ),
-          ) && (
-            <DataViewTableCell justify={"center"}>
-              <P fontWeight={"semibold"} color={"fg.subtle"}></P>
-            </DataViewTableCell>
-          )}
-          {/* Sticky column header for sticky menu & sticky actions */}
-          {(() => {
-            const hasStickyActions = itemActions?.some(
-              (action) =>
-                typeof action === "object" &&
-                action !== null &&
-                "sticky" in action &&
-                action.sticky,
-            );
+      {!isEmptyArray(itemActions) && hasSpreadAction && (
+        <DataViewTableCell justify={"center"} />
+      )}
 
-            if (!withStickyMenu && !hasStickyActions) return null;
-
-            return (
-              <DataViewTableCell
-                pos={"sticky"}
-                top={0}
-                right={0}
-                zIndex={11}
-                bg={"bg.body"}
-                px={hasStickyActions ? undefined : 2}
-                pl={hasStickyActions ? 4 : undefined}
-                pr={hasStickyActions ? 2 : undefined}
-              />
-            );
-          })()}
-        </>
+      {showStickyColumn && (
+        <DataViewTableCell
+          pos={"sticky"}
+          top={0}
+          right={0}
+          zIndex={11}
+          bg={"bg.body"}
+          px={hasStickyActions ? undefined : 2}
+          pl={hasStickyActions ? 4 : undefined}
+          pr={hasStickyActions ? 2 : undefined}
+        />
       )}
     </Box>
   );
 };
 
+// ---------------------------------------------------------------------------
+
 const DataViewTableRow = memo(
   ({
     item,
+    rowId,
     index,
     isItemSelected,
-    canBatchSelect,
-    withNumbering,
-    itemActions = [],
-    toggleItemSelection,
+    isStickyMenuOpen,
+    isContextMenuOpen,
     measureRef,
     dataIndex,
+    isLastRow = false,
     styleProps,
   }: DataViewTableRowProps) => {
-    // Contexts & Stores
+    // Contexts — reads ONLY MetaContext so sibling selection/menu changes never re-render this row
     const {
+      columns,
+      getRowDim,
       page,
       pageSize,
-      renderTdCell,
-      activeItemMenuId,
-      setActiveItemMenuId,
-      activeContextMenu,
+      itemActions,
+      canBatchSelect,
+      withNumbering,
       withStickyMenu,
-      rowContextMenu = true,
+      rowContextMenu,
+      toggleRowSelection,
+      setActiveItemMenuId,
       setActiveContextMenu,
       rowBorderColor,
-    } = useDataViewTableContext();
+    } = useDataViewTableMetaContext();
+
+    // Stores
     const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
     // Hooks
     const { inputType } = useDeviceCapability();
 
-    // Virtualization safety: cleanup activeItemMenuId when unmounted
+    // Refs
+    const touchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const touchStartPointRef = useRef<{ x: number; y: number } | null>(null);
+
+    // Effects — virtualization cleanup
     useEffect(() => {
       return () => {
-        setActiveItemMenuId?.((prev) => (prev === item.id ? null : prev));
+        setActiveItemMenuId((prev) => (prev === rowId ? null : prev));
+        if (touchTimerRef.current) {
+          clearTimeout(touchTimerRef.current);
+          touchTimerRef.current = null;
+        }
       };
-    }, [item.id, setActiveItemMenuId]);
+    }, [rowId, setActiveItemMenuId]);
 
     // Derived Values
     const hasRowActions = !isEmptyArray(itemActions);
+    const isRowDim = getRowDim ? getRowDim(item, index) : false;
+    const isMenuOpen = isStickyMenuOpen || isContextMenuOpen;
+    const hasSpreadAction =
+      hasRowActions &&
+      itemActions.some(
+        (action) =>
+          typeof action === "object" &&
+          action !== null &&
+          !("sticky" in action && action.sticky) &&
+          (!("showInRow" in action) || action.showInRow !== false),
+      );
+    const hasStickyActions =
+      hasRowActions &&
+      itemActions.some(
+        (action) =>
+          typeof action === "object" &&
+          action !== null &&
+          "sticky" in action &&
+          action.sticky,
+      );
+    const showStickyColumn =
+      hasRowActions && (withStickyMenu || hasStickyActions);
+
     const actionTooltipText =
       inputType === "dual"
         ? (t["action.row_action_tooltip_dual"]?.() ??
@@ -631,14 +686,21 @@ const DataViewTableRow = memo(
           : (t["action.row_action_tooltip_mouse"]?.() ??
             "Klik kanan untuk buka aksi");
 
-    // Refs
-    const touchTimerRef = useRef<NodeJS.Timeout | null>(null);
-    const touchStartPointRef = useRef<{ x: number; y: number } | null>(null);
+    const cellBg = isItemSelected
+      ? tintAlpha(`${colorPalette}.subtle`, 40)
+      : isMenuOpen
+        ? "bg.subtle"
+        : "bg.body";
+
+    const cellHoverBg = hasRowActions
+      ? isItemSelected
+        ? tintAlpha(`${colorPalette}.subtle`, 60)
+        : "bg.subtle"
+      : undefined;
 
     // Handlers
-    const handleContextMenu = (e: React.MouseEvent) => {
-      if (isEmptyArray(itemActions) || !rowContextMenu) return;
-      // Allow browser native context menu inside interactive elements
+    const handleContextMenu = (e: MouseEvent) => {
+      if (!hasRowActions || !rowContextMenu) return;
       const targetEl = e.target as Element | null;
       if (
         targetEl?.closest?.(
@@ -650,15 +712,15 @@ const DataViewTableRow = memo(
       }
 
       e.preventDefault();
-      setActiveContextMenu?.({
+      setActiveContextMenu({
         item,
+        rowId,
         point: { x: e.clientX, y: e.clientY },
       });
     };
 
-    const handleTouchStart = (e: React.TouchEvent) => {
-      if (isEmptyArray(itemActions) || !rowContextMenu) return;
-      // Allow native interaction on editable/link elements
+    const handleTouchStart = (e: TouchEvent) => {
+      if (!hasRowActions || !rowContextMenu) return;
       const targetEl = e.target as Element | null;
       if (
         targetEl?.closest?.(
@@ -674,291 +736,249 @@ const DataViewTableRow = memo(
 
       if (touchTimerRef.current) clearTimeout(touchTimerRef.current);
       touchTimerRef.current = setTimeout(() => {
-        setActiveContextMenu?.({
+        setActiveContextMenu({
           item,
+          rowId,
           point: { x: touch.clientX, y: touch.clientY },
         });
       }, 500);
     };
 
-    const handleTouchMove = (e: React.TouchEvent) => {
+    const handleTouchMove = (e: TouchEvent) => {
       if (!touchStartPointRef.current || !touchTimerRef.current) return;
       const touch = e.touches[0];
       const deltaX = Math.abs(touch.clientX - touchStartPointRef.current.x);
       const deltaY = Math.abs(touch.clientY - touchStartPointRef.current.y);
 
-      // Cancel long press on movement > 8px
       if (deltaX > 8 || deltaY > 8) {
         clearTimeout(touchTimerRef.current);
         touchTimerRef.current = null;
       }
     };
 
-    const handleTouchEnd = () => {
+    const clearTouchTimer = () => {
       if (touchTimerRef.current) {
         clearTimeout(touchTimerRef.current);
         touchTimerRef.current = null;
       }
     };
-
-    const handleTouchCancel = () => {
-      if (touchTimerRef.current) {
-        clearTimeout(touchTimerRef.current);
-        touchTimerRef.current = null;
-      }
-    };
-
-    // Cleanup touchTimer on unmount
-    useEffect(() => {
-      return () => {
-        if (touchTimerRef.current) {
-          clearTimeout(touchTimerRef.current);
-          touchTimerRef.current = null;
-        }
-      };
-    }, []);
-
-    const isStickyMenuOpen = activeItemMenuId === item.id;
-    const isMenuOpen =
-      isStickyMenuOpen || activeContextMenu?.item?.id === item.id;
-    const cellBg = isItemSelected
-      ? tintAlpha(`${colorPalette}.subtle`, 40)
-      : isMenuOpen
-        ? "bg.subtle"
-        : "bg.body";
-
-    const cellHoverBg = hasRowActions
-      ? isItemSelected
-        ? tintAlpha(`${colorPalette}.subtle`, 60)
-        : "bg.subtle"
-      : undefined;
 
     return (
-      <>
-        <CursorTooltip
-          content={actionTooltipText}
-          disabled={!hasRowActions || !rowContextMenu}
+      <CursorTooltip
+        content={actionTooltipText}
+        disabled={!hasRowActions || !rowContextMenu}
+      >
+        <Box
+          ref={measureRef}
+          data-index={dataIndex}
+          data-menu-open={isMenuOpen ? "true" : undefined}
+          role={"row"}
+          display={"grid"}
+          gridTemplateColumns={"subgrid"}
+          gridColumn={"1 / -1"}
+          minW={"full"}
+          minH={"56px"}
+          bg={cellBg}
+          borderBottom={isLastRow ? undefined : "1px solid"}
+          borderColor={isLastRow ? undefined : rowBorderColor}
+          transition={"background-color 0.1s ease"}
+          className={"group"}
+          onContextMenu={handleContextMenu}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={clearTouchTimer}
+          onTouchCancel={clearTouchTimer}
+          css={{
+            "@media (hover: none)": {
+              WebkitTouchCallout: "none",
+              userSelect: "none",
+            },
+          }}
+          _hover={
+            hasRowActions
+              ? {
+                  bg: isItemSelected
+                    ? tintAlpha(`${colorPalette}.subtle`, 50)
+                    : "bg.subtle",
+                }
+              : undefined
+          }
+          {...styleProps}
         >
-          <Box
-            ref={measureRef}
-            data-index={dataIndex}
-            data-menu-open={isMenuOpen ? "true" : undefined}
-            role={"row"}
-            display={"grid"}
-            gridTemplateColumns={"subgrid"}
-            gridColumn={"1 / -1"}
-            minW={"full"}
-            minH={"56px"}
-            bg={cellBg}
-            borderBottom={"1px solid"}
-            borderColor={rowBorderColor}
-            transition={"background-color 0.1s ease"}
-            className={"group"}
-            onContextMenu={handleContextMenu}
-            onTouchStart={handleTouchStart}
-            onTouchMove={handleTouchMove}
-            onTouchEnd={handleTouchEnd}
-            onTouchCancel={handleTouchCancel}
-            css={{
-              "@media (hover: none)": {
-                WebkitTouchCallout: "none",
-                userSelect: "none",
-              },
-            }}
-            _hover={
-              hasRowActions
-                ? {
-                    bg: isItemSelected
-                      ? tintAlpha(`${colorPalette}.subtle`, 50)
-                      : "bg.subtle",
-                  }
-                : undefined
-            }
-            {...styleProps}
-          >
-            {canBatchSelect && (
+          {canBatchSelect && (
+            <Center
+              pos={"sticky"}
+              left={0}
+              bg={"bg.body"}
+              cursor={"pointer"}
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleRowSelection(item, rowId);
+              }}
+            >
               <Center
-                pos={"sticky"}
-                left={0}
-                bg={"bg.body"}
-                cursor={"pointer"}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  toggleItemSelection(item);
-                }}
-              >
-                <Center
-                  w={"full"}
-                  h={"full"}
-                  px={2}
-                  bg={cellBg}
-                  _groupHover={cellHoverBg ? { bg: cellHoverBg } : undefined}
-                  transition={"background-color 0.1s ease"}
-                >
-                  <Checkbox
-                    size={"sm"}
-                    checked={isItemSelected}
-                    variant={"subtle"}
-                  />
-                </Center>
-              </Center>
-            )}
-
-            {withNumbering && (
-              <DataViewTableCell
+                w={"full"}
+                h={"full"}
+                px={2}
                 bg={cellBg}
                 _groupHover={cellHoverBg ? { bg: cellHoverBg } : undefined}
                 transition={"background-color 0.1s ease"}
               >
-                <P>
-                  {page && pageSize
-                    ? index + 1 + (page - 1) * pageSize
-                    : index + 1}
-                </P>
-              </DataViewTableCell>
-            )}
+                <Checkbox
+                  size={"sm"}
+                  checked={isItemSelected}
+                  variant={"subtle"}
+                />
+              </Center>
+            </Center>
+          )}
 
-            {/* Main columns */}
-            {item.columns.map((col, colIndex) => (
+          {withNumbering && (
+            <DataViewTableCell
+              bg={cellBg}
+              _groupHover={cellHoverBg ? { bg: cellHoverBg } : undefined}
+              transition={"background-color 0.1s ease"}
+            >
+              <P>
+                {page && pageSize
+                  ? index + 1 + (page - 1) * pageSize
+                  : index + 1}
+              </P>
+            </DataViewTableCell>
+          )}
+
+          {/* Main columns — lazy rendered strictly for visible rows */}
+          {columns.map((col) => {
+            const isColDim =
+              isRowDim ||
+              (typeof col.dim === "function" ? col.dim(item, index) : col.dim);
+            const rawVal = col.cell
+              ? undefined
+              : getDataViewColumnValue(col, item);
+
+            return (
               <HStack
-                key={colIndex}
+                key={col.key}
                 align={"center"}
-                justify={col.align}
+                justify={col.align ?? "start"}
                 w={"full"}
                 h={"full"}
                 px={4}
                 py={2}
-                opacity={item.dim || col.dim ? 0.5 : 1}
                 whiteSpace={"nowrap"}
                 bg={cellBg}
                 _groupHover={cellHoverBg ? { bg: cellHoverBg } : undefined}
                 transition={"background-color 0.1s ease"}
-                {...col?.cellProps}
+                {...col.cellProps}
               >
-                {renderTdCell ? (
-                  renderTdCell(col, item, colIndex)
-                ) : typeof col.td === "string" || typeof col.td === "number" ? (
-                  <P>{col.td}</P>
-                ) : (
-                  (col.td ?? <P>{String(col.value ?? "-")}</P>)
+                <HStack
+                  align={"center"}
+                  justify={col.align ?? "start"}
+                  opacity={isColDim ? 0.5 : 1}
+                  w={"full"}
+                >
+                  {col.cell && col.cell(item, index)}
+
+                  {!col.cell && (
+                    <P>
+                      {typeof rawVal === "string" || typeof rawVal === "number"
+                        ? rawVal
+                        : rawVal === undefined || rawVal === null
+                          ? "-"
+                          : String(rawVal)}
+                    </P>
+                  )}
+                </HStack>
+              </HStack>
+            );
+          })}
+
+          {hasSpreadAction && (
+            <HStack
+              justify={"end"}
+              align={"center"}
+              w={"full"}
+              h={"full"}
+              px={4}
+              bg={cellBg}
+              _groupHover={cellHoverBg ? { bg: cellHoverBg } : undefined}
+              transition={"background-color 0.1s ease"}
+              gap={1}
+            >
+              <DataViewSpreadActions
+                item={item}
+                rowId={rowId}
+                itemActions={itemActions}
+              />
+            </HStack>
+          )}
+
+          {showStickyColumn && (
+            <Center
+              pos={"sticky"}
+              right={0}
+              zIndex={2}
+              minW={hasStickyActions ? "68px" : "56px"}
+              bg={"bg.body"}
+            >
+              <HStack
+                w={"full"}
+                h={"full"}
+                px={hasStickyActions ? undefined : 2}
+                pl={hasStickyActions ? 4 : undefined}
+                pr={hasStickyActions ? 2 : undefined}
+                gap={1}
+                align={"center"}
+                justify={hasStickyActions ? "end" : "center"}
+                bg={cellBg}
+                _groupHover={cellHoverBg ? { bg: cellHoverBg } : undefined}
+                transition={"background-color 0.1s ease"}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <DataViewStickyActions
+                  item={item}
+                  rowId={rowId}
+                  itemActions={itemActions}
+                />
+
+                {withStickyMenu && (
+                  <DataListItemActionsTrigger
+                    item={item}
+                    rowId={rowId}
+                    itemActions={itemActions}
+                  >
+                    <IconButton
+                      variant={"plain"}
+                      color={"fg.muted"}
+                      _hover={{ color: "fg" }}
+                      opacity={isStickyMenuOpen ? 1 : 0}
+                      _groupHover={{ opacity: 1 }}
+                      _groupActive={{ opacity: 1 }}
+                      _focusVisible={{ opacity: 1 }}
+                      transition={"opacity 0.15s ease"}
+                    >
+                      <AppIcon icon={EllipsisIcon} weight={"bold"} />
+                    </IconButton>
+                  </DataListItemActionsTrigger>
                 )}
               </HStack>
-            ))}
-
-            {!isEmptyArray(itemActions) && (
-              <>
-                {/* Normal column cell for spread action buttons (only if present) */}
-                {itemActions.some(
-                  (action) =>
-                    typeof action === "object" &&
-                    action !== null &&
-                    !("sticky" in action && action.sticky) &&
-                    (!("showInRow" in action) || action.showInRow !== false),
-                ) && (
-                  <HStack
-                    justify={"end"}
-                    align={"center"}
-                    w={"full"}
-                    h={"full"}
-                    px={4}
-                    bg={cellBg}
-                    _groupHover={cellHoverBg ? { bg: cellHoverBg } : undefined}
-                    transition={"background-color 0.1s ease"}
-                    gap={1}
-                  >
-                    <DataViewSpreadActions
-                      item={item}
-                      itemActions={itemActions}
-                    />
-                  </HStack>
-                )}
-
-                {/* Sticky column cell for sticky menu trigger and sticky actions */}
-                {(() => {
-                  const hasStickyActions = itemActions.some(
-                    (action) =>
-                      typeof action === "object" &&
-                      action !== null &&
-                      "sticky" in action &&
-                      action.sticky,
-                  );
-
-                  if (!withStickyMenu && !hasStickyActions) return null;
-
-                  return (
-                    <Center
-                      pos={"sticky"}
-                      right={0}
-                      zIndex={2}
-                      minW={hasStickyActions ? "68px" : "56px"}
-                      bg={"bg.body"}
-                    >
-                      <HStack
-                        w={"full"}
-                        h={"full"}
-                        px={hasStickyActions ? undefined : 2}
-                        pl={hasStickyActions ? 4 : undefined}
-                        pr={hasStickyActions ? 2 : undefined}
-                        gap={1}
-                        align={"center"}
-                        justify={hasStickyActions ? "end" : "center"}
-                        bg={cellBg}
-                        _groupHover={
-                          cellHoverBg ? { bg: cellHoverBg } : undefined
-                        }
-                        transition={"background-color 0.1s ease"}
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <DataViewStickyActions
-                          itemActions={itemActions}
-                          item={item}
-                        />
-
-                        {withStickyMenu && (
-                          <DataListItemActionsTrigger
-                            itemActions={itemActions}
-                            item={item}
-                          >
-                            <IconButton
-                              variant={"plain"}
-                              color={"fg.muted"}
-                              _hover={{ color: "fg" }}
-                              opacity={isStickyMenuOpen ? 1 : 0}
-                              _groupHover={{ opacity: 1 }}
-                              _groupActive={{ opacity: 1 }}
-                              _focusVisible={{ opacity: 1 }}
-                              transition={"opacity 0.15s ease"}
-                            >
-                              <AppIcon icon={EllipsisIcon} weight={"bold"} />
-                            </IconButton>
-                          </DataListItemActionsTrigger>
-                        )}
-                      </HStack>
-                    </Center>
-                  );
-                })()}
-              </>
-            )}
-          </Box>
-        </CursorTooltip>
-      </>
+            </Center>
+          )}
+        </Box>
+      </CursorTooltip>
     );
   },
 );
 
-const SKELETON_ROW_COUNT = 5;
+// ---------------------------------------------------------------------------
 
 const DataViewTableBody = () => {
-  // Hooks
+  // Contexts
   const {
-    canBatchSelect,
-    sortedItems,
-    itemActions,
-    selectedItemIds,
-    toggleItemSelection,
-    withNumbering,
-    virtualized = true,
-    fixedItemHeight = true,
+    sortedRows,
+    virtualized,
+    fixedItemHeight,
+    overscan,
     tableContainerRef,
     tableContainerEl,
     isLoading,
@@ -967,18 +987,19 @@ const DataViewTableBody = () => {
     errorDescription,
     onRetry,
     emptyState,
-  } = useDataViewTableContext();
+  } = useDataViewTableMetaContext();
 
-  const rowHeight = useMemo(() => parseInt("56px", 10), []);
-  const rowGap = useMemo(() => 0, []);
+  const { selectedIdSet, activeItemMenuId, activeContextMenuId } =
+    useDataViewTableStateContext();
 
+  // Hooks
   // eslint-disable-next-line react-hooks/incompatible-library
   const virtualizer = useVirtualizer({
-    count: sortedItems.length,
+    count: sortedRows.length,
     getScrollElement: () => tableContainerEl ?? tableContainerRef.current,
-    estimateSize: () => rowHeight,
-    gap: rowGap,
-    overscan: 10,
+    estimateSize: () => DEFAULT_ROW_HEIGHT,
+    gap: 0,
+    overscan,
   });
 
   const virtualItems = virtualizer.getVirtualItems();
@@ -1006,7 +1027,7 @@ const DataViewTableBody = () => {
     );
   }
 
-  if (isEmptyArray(sortedItems)) {
+  if (isEmptyArray(sortedRows)) {
     return (
       <Box gridColumn={"1 / -1"} py={8}>
         {emptyState ?? <StateNoData />}
@@ -1014,26 +1035,21 @@ const DataViewTableBody = () => {
     );
   }
 
-  // Fallback to direct rendering if virtualized is false or if virtualizer returned no items despite items existing
-  if (!virtualized || (isEmptyArray(virtualItems) && sortedItems.length > 0)) {
+  if (!virtualized || (isEmptyArray(virtualItems) && sortedRows.length > 0)) {
     return (
       <>
-        {sortedItems.map((item, index) => {
-          const isItemSelected = selectedItemIds.includes(item.id);
-
-          return (
-            <DataViewTableRow
-              key={item.id}
-              item={item}
-              index={index}
-              isItemSelected={isItemSelected}
-              canBatchSelect={canBatchSelect}
-              withNumbering={Boolean(withNumbering)}
-              itemActions={itemActions}
-              toggleItemSelection={toggleItemSelection}
-            />
-          );
-        })}
+        {sortedRows.map((entry, index) => (
+          <DataViewTableRow
+            key={entry.id}
+            item={entry.row}
+            rowId={entry.id}
+            index={index}
+            isItemSelected={selectedIdSet.has(entry.id)}
+            isStickyMenuOpen={activeItemMenuId === entry.id}
+            isContextMenuOpen={activeContextMenuId === entry.id}
+            isLastRow={index === sortedRows.length - 1}
+          />
+        ))}
       </>
     );
   }
@@ -1052,24 +1068,23 @@ const DataViewTableBody = () => {
       )}
 
       {virtualItems.map((virtualRow) => {
-        const item = sortedItems[virtualRow.index];
+        const entry = sortedRows[virtualRow.index];
         const index = virtualRow.index;
-        const isItemSelected = selectedItemIds.includes(item.id);
 
         return (
           <DataViewTableRow
-            key={item.id}
-            item={item}
+            key={entry.id}
+            item={entry.row}
+            rowId={entry.id}
             index={index}
-            isItemSelected={isItemSelected}
-            canBatchSelect={canBatchSelect}
-            withNumbering={Boolean(withNumbering)}
-            itemActions={itemActions}
-            toggleItemSelection={toggleItemSelection}
+            isItemSelected={selectedIdSet.has(entry.id)}
+            isStickyMenuOpen={activeItemMenuId === entry.id}
+            isContextMenuOpen={activeContextMenuId === entry.id}
             measureRef={
               fixedItemHeight ? undefined : virtualizer.measureElement
             }
             dataIndex={fixedItemHeight ? undefined : virtualRow.index}
+            isLastRow={index === sortedRows.length - 1}
           />
         );
       })}
@@ -1085,12 +1100,12 @@ const DataViewTableBody = () => {
   );
 };
 
-// -------------------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
 
 const DataViewTableCell = (props: StackProps) => {
   return (
     <HStack
-      className="table-cell"
+      className={"table-cell"}
       align={"center"}
       justify={"center"}
       gap={2}
@@ -1104,10 +1119,10 @@ const DataViewTableCell = (props: StackProps) => {
   );
 };
 
-const DataViewTableSortIcon = ({
-  active,
-  direction,
-}: DataViewTableSortIconProps) => {
+const DataViewTableSortIcon = (props: DataViewTableSortIconProps) => {
+  // Props
+  const { active, direction } = props;
+
   // Stores
   const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
@@ -1117,33 +1132,30 @@ const DataViewTableSortIcon = ({
   const isDescActive = active && direction === "desc";
 
   return (
-    <VStack align={"center"} gap={0}>
+    <VStack gap={0} lineHeight={0} ml={1}>
       <AppIcon
         icon={ChevronUpIcon}
-        boxSize={"12px"}
-        strokeWidth={2.5}
-        color={isAscActive ? primaryFg : "an3"}
-        mb={"-6px"}
+        size={"xs"}
+        weight={"bold"}
+        color={isAscActive ? primaryFg : "fg.subtle/40"}
+        mb={"-3px"}
       />
 
       <AppIcon
         icon={ChevronDownIcon}
-        boxSize={"12px"}
-        strokeWidth={2.5}
-        color={isDescActive ? primaryFg : "an3"}
+        size={"xs"}
+        weight={"bold"}
+        color={isDescActive ? primaryFg : "fg.subtle/40"}
+        mt={"-3px"}
       />
     </VStack>
   );
 };
 
-// -------------------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
 
 export const DataViewTable = {
   Root: DataViewTableRoot,
   Header: DataViewTableHeader,
   Body: DataViewTableBody,
 };
-
-// export const DataView = {
-//   Table: DataViewTableInternal,
-// };
