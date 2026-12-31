@@ -769,7 +769,7 @@ const OrderDiscountModal = (props: {
         <Modal.Footer>
           <VStack gap={4} w={"full"}>
             <HStack align={"center"} justify={"space-between"} gap={4} px={2}>
-              <P fontSize={"sn"} color={"fg.muted"}>
+              <P fontSize={"sm"} color={"fg.muted"}>
                 {hasApplied
                   ? `${appliedDiscountIds.length} diskon dipilih`
                   : "Total diskon (sebelum pajak)"}

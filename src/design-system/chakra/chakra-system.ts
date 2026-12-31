@@ -78,14 +78,10 @@ export const chakraConfig = defineConfig({
   globalCss: {
     "html, body": {
       bg: "bg.body",
+      fontSize: "md",
       fontWeight: "normal",
+      fontFeatureSettings: '"zero" 0',
     },
-    "div, p, button, input, span, section, article, li, ul, ol, a, label, strong, em":
-      {
-        fontSize: "md",
-        fontWeight: "normal",
-        fontFeatureSettings: '"zero" 0',
-      },
     // Respect OS-level "reduce motion" and user preference toggle. Durations are
     // shortened instead of removed so `animationend` / `transitionend` still fire
     // for Presence and overlay exit flows.
@@ -789,19 +785,20 @@ export const chakraConfig = defineConfig({
         sortsMillGoudy: { value: "'Sorts Mill Goudy', serif" },
       },
       fontSizes: {
+        "2xs": { value: "0.6875rem" }, // 11px
         xs: { value: "0.75rem" }, // 12px
-        sm: { value: "0.8125rem" }, // 13px
-        md: { value: "0.875rem" }, // 14px
-        lg: { value: "1rem" }, // 5px
-        xl: { value: "1.125rem" }, // 18px
-        "2xl": { value: "1.3125rem" }, // 21px
-        "3xl": { value: "1.625rem" }, // 26px
-        "4xl": { value: "2rem" }, // 32px
-        "5xl": { value: "2.5rem" }, // 40px
-        "6xl": { value: "3.125rem" }, // 50px
-        "7xl": { value: "3.9375rem" }, // 63px
-        "8xl": { value: "5rem" }, // 80px
-        "9xl": { value: "6.3125rem" }, // 101px
+        sm: { value: "0.875rem" }, // 14px
+        md: { value: "1rem" }, // 16px
+        lg: { value: "1.125rem" }, // 18px
+        xl: { value: "1.25rem" }, // 20px
+        "2xl": { value: "1.5rem" }, // 24px
+        "3xl": { value: "1.875rem" }, // 30px
+        "4xl": { value: "2.25rem" }, // 36px
+        "5xl": { value: "3rem" }, // 48px
+        "6xl": { value: "3.75rem" }, // 60px
+        "7xl": { value: "4.5rem" }, // 72px
+        "8xl": { value: "6rem" }, // 96px
+        "9xl": { value: "8rem" }, // 128px
         // xs: { value: "0.6875rem" }, // 11px
         // sm: { value: "0.8125rem" }, // 13px
         // md: { value: "0.9375rem" }, // 15px
@@ -824,8 +821,22 @@ export const chakraConfig = defineConfig({
         extrabold: { value: "800" },
         black: { value: "900" },
       },
-      letterSpacings: {},
-      lineHeights: {},
+      letterSpacings: {
+        tighter: { value: "-0.05em" },
+        tight: { value: "-0.025em" },
+        normal: { value: "0em" },
+        wide: { value: "0.025em" },
+        wider: { value: "0.05em" },
+        widest: { value: "0.1em" },
+      },
+      lineHeights: {
+        none: { value: "1" },
+        tight: { value: "1.25" },
+        snug: { value: "1.375" },
+        normal: { value: "1.5" },
+        relaxed: { value: "1.625" },
+        loose: { value: "2" },
+      },
 
       radii: {},
 
