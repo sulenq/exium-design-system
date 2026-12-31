@@ -16,12 +16,21 @@ export type ContextPanelOpenOptions = {
 };
 
 export type ContextPanelRestoreEntry = {
+  /** Stable key used to preserve mounted DOM & scrollTop across stack updates. */
+  key?: string;
   content: ReactNode;
   options?: ContextPanelOpenOptions;
 };
 
+export type ContextPanelRestoreOptions = {
+  /** Optional navigation overrides for URL-driven panels (e.g. useContextPanelDisclosure). */
+  onBack?: () => void;
+  onClose?: () => void;
+};
+
 export type ContextPanelStackEntry = {
   id: number;
+  key?: string;
   content: ReactNode;
   maxW: string | null;
   variant: ContextPanelVariant | null;
@@ -40,7 +49,10 @@ export type ContextPanelStateValue = {
 export type ContextPanelActionsValue = {
   open: (content: ReactNode, options?: ContextPanelOpenOptions) => void;
   push: (content: ReactNode, options?: ContextPanelOpenOptions) => void;
-  restore: (entries: ContextPanelRestoreEntry[]) => void;
+  restore: (
+    entries: ContextPanelRestoreEntry[],
+    options?: ContextPanelRestoreOptions,
+  ) => void;
   back: () => void;
   close: () => void;
   toggle: (content: ReactNode, options?: ContextPanelOpenOptions) => void;
@@ -51,7 +63,10 @@ export type ContextPanelHookValue = {
   canGoBack: boolean;
   open: (content: ReactNode, options?: ContextPanelOpenOptions) => void;
   push: (content: ReactNode, options?: ContextPanelOpenOptions) => void;
-  restore: (entries: ContextPanelRestoreEntry[]) => void;
+  restore: (
+    entries: ContextPanelRestoreEntry[],
+    options?: ContextPanelRestoreOptions,
+  ) => void;
   back: () => void;
   close: () => void;
   toggle: (content: ReactNode, options?: ContextPanelOpenOptions) => void;

@@ -183,18 +183,18 @@ const ContextPanelRouteCloser = (props: { pathname: string }) => {
   const { pathname } = props;
 
   // Contexts
-  const { close } = useContextPanel();
+  const { restore } = useContextPanel();
 
   // Refs
   const prevPathnameRef = useRef(pathname);
 
-  // Effects — auto-close panel when navigating to another route
+  // Effects — auto-close panel when navigating to another route without interfering with router history
   useEffect(() => {
     if (prevPathnameRef.current !== pathname) {
       prevPathnameRef.current = pathname;
-      close();
+      restore([]);
     }
-  }, [pathname, close]);
+  }, [pathname, restore]);
 
   return null;
 };

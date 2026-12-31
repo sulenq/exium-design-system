@@ -16,6 +16,7 @@ import type {
   ContextPanelHookValue,
   ContextPanelOpenOptions,
   ContextPanelRestoreEntry,
+  ContextPanelRestoreOptions,
   ContextPanelRootProps,
   ContextPanelStackEntry,
   ContextPanelStateValue,
@@ -160,6 +161,7 @@ const ContextPanelRoot = (props: ContextPanelRootProps) => {
   const historyDepthRef = useRef(0);
   const hadOverlayParamRef = useRef(false);
   const managedUrlKeysRef = useRef<Set<string>>(new Set());
+  const externalHandlersRef = useRef<ContextPanelRestoreOptions | null>(null);
 
   useEffect(() => {
     isOpenRef.current = isOpen;
@@ -254,6 +256,7 @@ const ContextPanelRoot = (props: ContextPanelRootProps) => {
         variant: options?.variant ?? null,
         urlParams: options?.urlParams ?? null,
       };
+      externalHandlersRef.current = null;
       setStack([entry]);
       const wasOpen = isOpenRef.current;
       setIsOpen(true);
@@ -291,18 +294,33 @@ const ContextPanelRoot = (props: ContextPanelRootProps) => {
   );
 
   const restore = useCallback(
-    (entries: ContextPanelRestoreEntry[]) => {
-      if (entries.length === 0) return;
+    (
+      entries: ContextPanelRestoreEntry[],
+      options?: ContextPanelRestoreOptions,
+    ) => {
+      externalHandlersRef.current = options ?? null;
+      if (entries.length === 0) {
+        historyDepthRef.current = 0;
+        setIsOpen(false);
+        return;
+      }
+      const prevStack = stackRef.current;
       let prevMaxW: string | null = null;
       let prevVariant: ContextPanelStackEntry["variant"] = null;
-      const nextStack: ContextPanelStackEntry[] = entries.map((item) => {
+      const nextStack: ContextPanelStackEntry[] = entries.map((item, idx) => {
         const resolvedMaxW = item.options?.maxW ?? prevMaxW;
         const resolvedVariant = item.options?.variant ?? prevVariant;
         prevMaxW = resolvedMaxW;
         prevVariant = resolvedVariant;
         registerUrlKeys(item.options?.urlParams);
+        const existing = prevStack[idx];
+        const reuseId =
+          item.key !== undefined && existing?.key === item.key
+            ? existing.id
+            : undefined;
         return {
-          id: nextIdRef.current++,
+          id: reuseId ?? nextIdRef.current++,
+          key: item.key,
           content: item.content,
           maxW: resolvedMaxW,
           variant: resolvedVariant,
@@ -318,6 +336,10 @@ const ContextPanelRoot = (props: ContextPanelRootProps) => {
   );
 
   const back = useCallback(() => {
+    if (externalHandlersRef.current?.onBack) {
+      externalHandlersRef.current.onBack();
+      return;
+    }
     if (stackRef.current.length <= 1) {
       if (
         syncHistory &&
@@ -355,6 +377,10 @@ const ContextPanelRoot = (props: ContextPanelRootProps) => {
   }, [syncHistory, clearManagedUrlParams]);
 
   const close = useCallback(() => {
+    if (externalHandlersRef.current?.onClose) {
+      externalHandlersRef.current.onClose();
+      return;
+    }
     if (
       syncHistory &&
       typeof window !== "undefined" &&
@@ -386,6 +412,7 @@ const ContextPanelRoot = (props: ContextPanelRootProps) => {
     if (!syncHistory || typeof window === "undefined") return;
 
     const handlePopState = (event: PopStateEvent) => {
+      if (externalHandlersRef.current) return;
       const currentHasOverlay = hasOverlaySearchParam();
       const prevHadOverlay = hadOverlayParamRef.current;
       hadOverlayParamRef.current = currentHasOverlay;
