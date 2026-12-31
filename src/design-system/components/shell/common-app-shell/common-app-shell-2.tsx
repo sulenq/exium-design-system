@@ -14,7 +14,11 @@ import { HNavs } from "@/design-system/components/navigation/h-navs/h-navs";
 import { NavLink } from "@/design-system/components/navigation/link/link";
 import { NavButton } from "@/design-system/components/navigation/nav/nav.button";
 import { Sidebar } from "@/design-system/components/navigation/sidebar/sidebar";
-import { SnackbarContainer } from "@/design-system/components/navigation/snackbar/snackbar";
+import {
+  SNACKBAR_HEIGHT,
+  SNACKBAR_ITEM_HEIGHT,
+  SnackbarContainer,
+} from "@/design-system/components/navigation/snackbar/snackbar";
 import {
   getActiveNavKeyFromGroups,
   getNavKeyFromPathname,
@@ -81,9 +85,6 @@ export const CommonAppShell2 = (props: CommonAppShellProps) => {
     ...restProps
   } = props;
 
-  // Stores
-  const showSnackbarLabels = useShowSnackbarLabels();
-
   // Hooks
   const isSmallViewport = useIsSmallViewport();
   const pathname = useLocation().pathname;
@@ -149,7 +150,7 @@ export const CommonAppShell2 = (props: CommonAppShellProps) => {
           overflowY={"auto"}
           pb={
             isSmallViewport
-              ? `calc(env(safe-area-inset-bottom) + ${showSnackbarLabels ? 72 : 60}px)`
+              ? `calc(env(safe-area-inset-bottom) + ${SNACKBAR_HEIGHT}px)`
               : undefined
           }
         >
@@ -607,7 +608,7 @@ const MobileBottomNav = (props: {
             display={"inline-flex"}
             alignItems={"center"}
             justifyContent={"center"}
-            h={showSnackbarLabels ? "auto" : "44px"}
+            h={SNACKBAR_ITEM_HEIGHT}
             p={2}
             minW={showSnackbarLabels ? "68px" : "48px"}
             maxW={"110px"}

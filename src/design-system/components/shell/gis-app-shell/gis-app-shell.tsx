@@ -35,7 +35,10 @@ import type {
 import { P } from "@/design-system/components/typography/p/p";
 import { APP_CONFIG } from "@/design-system/constants/_meta";
 import { useIsSmallViewport } from "@/design-system/hooks/use-is-small-viewport";
-import { SnackbarContainer } from "@/design-system/components/navigation/snackbar/snackbar";
+import {
+  SNACKBAR_ITEM_HEIGHT,
+  SnackbarContainer,
+} from "@/design-system/components/navigation/snackbar/snackbar";
 import { useSidebarStore } from "@/design-system/stores/sidebar-store";
 import { useSplitterStore } from "@/design-system/stores/splitter-store";
 import { useThemeStore } from "@/design-system/stores/theme-store";
@@ -592,7 +595,7 @@ const MobileBottomNav = () => {
           aria-label={t["app.navs.profile"]()}
           variant={"ghost"}
           size={"sm"}
-          h={"auto"}
+          h={SNACKBAR_ITEM_HEIGHT}
           p={2}
           // ml={1}
           mr={3}

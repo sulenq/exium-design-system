@@ -76,7 +76,10 @@ export const chakraConfig = defineConfig({
   // },
 
   globalCss: {
-    "html, body": {
+    html: {
+      bg: "bg.body",
+    },
+    body: {
       bg: "bg.body",
       fontSize: "md",
       fontWeight: "normal",
@@ -787,9 +790,9 @@ export const chakraConfig = defineConfig({
       fontSizes: {
         "2xs": { value: "0.6875rem" }, // 11px
         xs: { value: "0.75rem" }, // 12px
-        sm: { value: "0.875rem" }, // 14px
-        md: { value: "1rem" }, // 16px
-        lg: { value: "1.125rem" }, // 18px
+        sm: { value: "0.8125rem" }, // 13px
+        md: { value: "0.9375rem" }, // 15px
+        lg: { value: "1.0625rem" }, // 17px
         xl: { value: "1.25rem" }, // 20px
         "2xl": { value: "1.5rem" }, // 24px
         "3xl": { value: "1.875rem" }, // 30px
@@ -799,19 +802,6 @@ export const chakraConfig = defineConfig({
         "7xl": { value: "4.5rem" }, // 72px
         "8xl": { value: "6rem" }, // 96px
         "9xl": { value: "8rem" }, // 128px
-        // xs: { value: "0.6875rem" }, // 11px
-        // sm: { value: "0.8125rem" }, // 13px
-        // md: { value: "0.9375rem" }, // 15px
-        // lg: { value: "1.0625rem" }, // 17px
-        // xl: { value: "1.1875rem" }, // 19px
-        // "2xl": { value: "1.4375rem" }, // 23px
-        // "3xl": { value: "1.8125rem" }, // 29px
-        // "4xl": { value: "2.1875rem" }, // 35px
-        // "5xl": { value: "2.9375rem" }, // 47px
-        // "6xl": { value: "3.6875rem" }, // 59px
-        // "7xl": { value: "4.4375rem" }, // 71px
-        // "8xl": { value: "5.9375rem" }, // 95px
-        // "9xl": { value: "7.9375rem" }, // 127px
       },
       fontWeights: {
         normal: { value: "400" },

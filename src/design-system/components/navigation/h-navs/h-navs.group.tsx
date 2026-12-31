@@ -14,6 +14,7 @@ import type {
 } from "@/design-system/components/navigation/h-navs/h-navs.type";
 import { NavStackedIcon } from "@/design-system/components/navigation/nav/nav-stacked-icon";
 import { NavButton } from "@/design-system/components/navigation/nav/nav.button";
+import { SNACKBAR_ITEM_HEIGHT } from "@/design-system/components/navigation/snackbar/snackbar";
 import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
 import { Modal } from "@/design-system/components/overlay/modal/modal";
 import { P } from "@/design-system/components/typography/p/p";
@@ -47,7 +48,7 @@ export const HNavGroup = (props: HNavModeProps) => {
           aria-label={label}
           variant={isHighlighted ? ACTIVE_NAV_VARIANT : "ghost"}
           size={"sm"}
-          h={showLabels ? "auto" : "44px"}
+          h={SNACKBAR_ITEM_HEIGHT}
           p={2}
           flex={1}
           minW={showLabels ? "68px" : "48px"}

@@ -12,6 +12,7 @@ import type { HNavModeProps } from "@/design-system/components/navigation/h-navs
 import { NavFlagBadge } from "@/design-system/components/navigation/nav/nav-flag-badge";
 import { NavStackedIcon } from "@/design-system/components/navigation/nav/nav-stacked-icon";
 import { NavButton } from "@/design-system/components/navigation/nav/nav.button";
+import { SNACKBAR_ITEM_HEIGHT } from "@/design-system/components/navigation/snackbar/snackbar";
 import { P } from "@/design-system/components/typography/p/p";
 import { useShowSnackbarLabels } from "@/design-system/stores/layout-store";
 import { useThemeStore } from "@/design-system/stores/theme-store";
@@ -45,7 +46,7 @@ export const HNavLeaf = (props: HNavModeProps) => {
         aria-label={label}
         variant={isActive ? ACTIVE_NAV_VARIANT : "ghost"}
         size={"sm"}
-        h={showLabels ? "auto" : "44px"}
+        h={SNACKBAR_ITEM_HEIGHT}
         p={2}
         w={"full"}
         justifyContent={"center"}

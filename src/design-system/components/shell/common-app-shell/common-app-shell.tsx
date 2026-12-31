@@ -16,7 +16,10 @@ import { NavButton } from "@/design-system/components/navigation/nav/nav.button"
 import { Sidebar } from "@/design-system/components/navigation/sidebar/sidebar";
 import { HNavs } from "@/design-system/components/navigation/h-navs/h-navs";
 import { VNavs } from "@/design-system/components/navigation/v-navs/v-navs";
-import { SnackbarContainer } from "@/design-system/components/navigation/snackbar/snackbar";
+import {
+  SNACKBAR_ITEM_HEIGHT,
+  SnackbarContainer,
+} from "@/design-system/components/navigation/snackbar/snackbar";
 import { getNavKeyFromPathname } from "@/design-system/components/navigation/utils/navs.utils";
 import type { CommonAppShellProps } from "@/design-system/components/shell/common-app-shell/common-app-shell.type";
 import { P } from "@/design-system/components/typography/p/p";
@@ -312,7 +315,7 @@ const MobileBottomNav = () => {
           aria-label={t["app.navs.profile"]()}
           variant={"ghost"}
           size={"sm"}
-          h={"auto"}
+          h={SNACKBAR_ITEM_HEIGHT}
           p={2}
           mx={2}
           flexShrink={0}
