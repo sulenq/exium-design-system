@@ -721,19 +721,22 @@ const DataViewTableRow = memo(
       : undefined;
 
     // Handlers
+    const ignoreContextSelector =
+      'input, textarea, select, [contenteditable=""], [contenteditable="true"], a[href], [role="menu"], [data-scope="menu"], [role="menuitem"], [data-scope="tooltip"]';
+
     const handleContextMenu = (e: MouseEvent) => {
       if (!hasRowActions || !rowContextMenu) return;
       const targetEl = e.target as Element | null;
-      if (
-        targetEl?.closest?.(
-          'input, textarea, select, [contenteditable=""], [contenteditable="true"], a[href]',
-        )
-      ) {
+      if (isMenuOpen || targetEl?.closest?.(ignoreContextSelector)) {
+        if (targetEl?.closest?.('[role="menu"], [data-scope="menu"]')) {
+          e.preventDefault();
+        }
         e.stopPropagation();
         return;
       }
 
       e.preventDefault();
+      setActiveItemMenuId(null);
       setActiveContextMenu({
         item,
         rowId,
@@ -744,11 +747,7 @@ const DataViewTableRow = memo(
     const handleTouchStart = (e: TouchEvent) => {
       if (!hasRowActions || !rowContextMenu) return;
       const targetEl = e.target as Element | null;
-      if (
-        targetEl?.closest?.(
-          'input, textarea, select, [contenteditable=""], [contenteditable="true"], a[href]',
-        )
-      ) {
+      if (isMenuOpen || targetEl?.closest?.(ignoreContextSelector)) {
         return;
       }
 
@@ -758,6 +757,7 @@ const DataViewTableRow = memo(
 
       if (touchTimerRef.current) clearTimeout(touchTimerRef.current);
       touchTimerRef.current = setTimeout(() => {
+        setActiveItemMenuId(null);
         setActiveContextMenu({
           item,
           rowId,
@@ -788,7 +788,7 @@ const DataViewTableRow = memo(
     return (
       <CursorTooltip
         content={actionTooltipText}
-        disabled={!hasRowActions || !rowContextMenu}
+        disabled={!hasRowActions || !rowContextMenu || isMenuOpen}
       >
         <Box
           ref={measureRef}

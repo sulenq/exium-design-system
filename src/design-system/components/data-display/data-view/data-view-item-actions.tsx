@@ -488,7 +488,17 @@ export const DataViewItemActionsMenuContent = <T,>(
   });
 
   return (
-    <Menu.Content minW={"160px"} zIndex={"dropdown"}>
+    <Menu.Content
+      minW={"160px"}
+      zIndex={"dropdown"}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      }}
+      onTouchStart={(e) => {
+        e.stopPropagation();
+      }}
+    >
       <VStack gap={1}>
         {isEmptyArray(visibleActions) && (
           <Menu.Item
@@ -710,6 +720,9 @@ export const DataListItemActionsTrigger = <T,>(
     : undefined;
 
   const handleOpenChange = (details: { open: boolean }) => {
+    if (details.open) {
+      metaContext?.setActiveContextMenu?.(null);
+    }
     if (metaContext?.setActiveItemMenuId) {
       metaContext.setActiveItemMenuId(details.open ? rowId : null);
     }
