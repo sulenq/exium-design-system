@@ -392,6 +392,9 @@ const DataViewTableRootInternal = <T,>(
     withStickyMenu,
   ]);
 
+  const isTableEmpty = !isLoading && !isError && isEmptyArray(sortedRows);
+  const showNonTableState = !isLoading && (isError || isTableEmpty);
+
   return (
     <DataViewTableMetaContext.Provider
       value={metaContextValue as unknown as DataViewTableMetaContextValue}
@@ -409,18 +412,37 @@ const DataViewTableRootInternal = <T,>(
           flex={1}
           w={"full"}
           maxH={"full"}
-          roundedTop={radii.container}
+          rounded={showNonTableState ? radii.container : undefined}
+          roundedTop={showNonTableState ? undefined : radii.container}
           bg={"bg.body"}
           {...restProps}
         >
-          <Grid
-            role={"table"}
-            gridTemplateColumns={gridCols}
-            w={"full"}
-            minW={"max-content"}
-          >
-            {children}
-          </Grid>
+          {isError && (
+            <Center flex={1} w={"full"} py={8} px={4}>
+              <StateRetry
+                title={errorTitle}
+                description={errorDescription}
+                onRetry={onRetry}
+              />
+            </Center>
+          )}
+
+          {isTableEmpty && (
+            <Center flex={1} w={"full"} py={8} px={4}>
+              {emptyState ?? <StateNoData />}
+            </Center>
+          )}
+
+          {!showNonTableState && (
+            <Grid
+              role={"table"}
+              gridTemplateColumns={gridCols}
+              w={"full"}
+              minW={"max-content"}
+            >
+              {children}
+            </Grid>
+          )}
         </VStack>
 
         {activeContextMenu && (

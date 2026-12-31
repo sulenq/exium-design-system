@@ -259,6 +259,7 @@ const ContextPanelRoot = (props: ContextPanelRootProps) => {
       externalHandlersRef.current = null;
       setStack([entry]);
       const wasOpen = isOpenRef.current;
+      isOpenRef.current = true;
       setIsOpen(true);
       hadOverlayParamRef.current = hasOverlaySearchParam();
 
@@ -301,9 +302,11 @@ const ContextPanelRoot = (props: ContextPanelRootProps) => {
       externalHandlersRef.current = options ?? null;
       if (entries.length === 0) {
         historyDepthRef.current = 0;
+        isOpenRef.current = false;
         setIsOpen(false);
         return;
       }
+      const wasOpen = isOpenRef.current;
       const prevStack = stackRef.current;
       let prevMaxW: string | null = null;
       let prevVariant: ContextPanelStackEntry["variant"] = null;
@@ -314,8 +317,10 @@ const ContextPanelRoot = (props: ContextPanelRootProps) => {
         prevVariant = resolvedVariant;
         registerUrlKeys(item.options?.urlParams);
         const existing = prevStack[idx];
+        // Reuse entry ID only while the panel stays open so back navigation preserves scrollTop,
+        // while reopening a closed panel always remounts and resets scrollTop to 0.
         const reuseId =
-          item.key !== undefined && existing?.key === item.key
+          wasOpen && item.key !== undefined && existing?.key === item.key
             ? existing.id
             : undefined;
         return {
@@ -327,6 +332,7 @@ const ContextPanelRoot = (props: ContextPanelRootProps) => {
           urlParams: item.options?.urlParams ?? null,
         };
       });
+      isOpenRef.current = true;
       setStack(nextStack);
       setIsOpen(true);
       historyDepthRef.current = 0;
@@ -353,6 +359,7 @@ const ContextPanelRoot = (props: ContextPanelRootProps) => {
       }
       historyDepthRef.current = 0;
       clearManagedUrlParams();
+      isOpenRef.current = false;
       setIsOpen(false);
       return;
     }
@@ -393,6 +400,7 @@ const ContextPanelRoot = (props: ContextPanelRootProps) => {
     }
     historyDepthRef.current = 0;
     clearManagedUrlParams();
+    isOpenRef.current = false;
     setIsOpen(false);
   }, [syncHistory, clearManagedUrlParams]);
 
@@ -442,6 +450,7 @@ const ContextPanelRoot = (props: ContextPanelRootProps) => {
       }
 
       historyDepthRef.current = 0;
+      isOpenRef.current = false;
       setIsOpen(false);
     };
 

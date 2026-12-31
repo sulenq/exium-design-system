@@ -149,7 +149,7 @@ export function resolveHref<T>(
 export function renderIcon(icon: ActionIconType | undefined) {
   if (!icon) return null;
   if (isValidElement(icon)) return icon;
-  return <AppIcon icon={icon as ComponentType} weight={"fill"} />;
+  return <AppIcon icon={icon as ComponentType} />;
 }
 
 export function resolveTriggerElement<T>(
