@@ -176,6 +176,9 @@ const NavModalContent = (props: NavModalContentProps) => {
       flexDir={"column"}
       overflow={"clip"}
       h={!isSmallViewport ? "600px" : "full"}
+      bg={isSmallViewport ? "bg.body" : undefined}
+      border={isSmallViewport ? "none" : undefined}
+      pb={isSmallViewport ? 0 : undefined}
       {...restProps}
     >
       <Modal.Body display={"flex"} flexDir={"column"} overflow={"hidden"} p={0}>
@@ -199,7 +202,7 @@ const NavModalSidebar = (props: NavModalSidebarProps) => {
       overflow={"hidden"}
       minW={["full", null, "250px"]}
       w={isSmallViewport ? "full" : "250px"}
-      bg={isSmallViewport ? "bg.canvas" : "bg.body"}
+      bg={"bg.body"}
       flexShrink={0}
       {...props}
     />

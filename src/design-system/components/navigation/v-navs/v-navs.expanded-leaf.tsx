@@ -1,6 +1,7 @@
 // src/design-system/components/navigation/v-navs/v-navs.expanded-leaf.tsx
 
 import { Box } from "@/design-system/components/layout/box/box";
+import { NavFlagBadge } from "@/design-system/components/navigation/nav/nav-flag-badge";
 import { NavButton } from "@/design-system/components/navigation/nav/nav.button";
 import {
   ACTIVE_ICON_WEIGHT,
@@ -29,14 +30,21 @@ export const VNavExpandedLeaf = (props: VNavModeProps) => {
   // Hooks
   const isSmallViewport = useIsSmallViewport();
 
+  // Derived Values
+  const isDisabled = Boolean(nav.disabled || resolvedNavNodeProps.disabled);
+  const tooltipLabel =
+    isDisabled && nav.flag ? `${navTitle} (${nav.flag.label})` : navTitle;
+
   return (
     <Box pos={"relative"} w={"full"}>
+      <NavFlagBadge flag={nav.flag} />
+
       <NavButton
         aria-label={navTitle}
         variant={isActive ? ACTIVE_NAV_VARIANT : "ghost"}
         w={"full"}
         h={"40px"}
-        tooltip={navTitle}
+        tooltip={tooltipLabel}
         tooltipProps={{
           positioning: {
             placement: "right",
@@ -44,12 +52,17 @@ export const VNavExpandedLeaf = (props: VNavModeProps) => {
         }}
         rounded={isSmallViewport ? 0 : radii.component}
         color={isActive ? `${colorPalette}.fg` : undefined}
-        _hover={{
-          bg: "bg.muted",
-          ...resolvedNavNodeProps._hover,
-        }}
+        _hover={
+          isDisabled
+            ? undefined
+            : {
+                bg: "bg.muted",
+                ...resolvedNavNodeProps._hover,
+              }
+        }
         {...resolvedNavNodeProps}
-        onClick={() => onNavClick?.(node.key)}
+        disabled={isDisabled}
+        onClick={isDisabled ? undefined : () => onNavClick?.(node.key)}
       >
         {(!isSubNav || showChildrenNodeIcon) && (
           <NavIcon

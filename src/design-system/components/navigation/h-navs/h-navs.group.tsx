@@ -46,7 +46,6 @@ export const HNavGroup = (props: HNavModeProps) => {
         <NavButton
           aria-label={label}
           variant={isHighlighted ? ACTIVE_NAV_VARIANT : "ghost"}
-          colorPalette={isHighlighted ? colorPalette : undefined}
           size={"sm"}
           h={showLabels ? "auto" : "44px"}
           p={2}

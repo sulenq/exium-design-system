@@ -19,11 +19,11 @@ import {
   getActiveNavKeyFromGroups,
   getNavKeyFromPathname,
 } from "@/design-system/components/navigation/utils/navs.utils";
+import { VNavs } from "@/design-system/components/navigation/v-navs/v-navs";
 import {
   ContextPanel,
   useContextPanel,
 } from "@/design-system/components/overlay/context-panel/context-panel";
-import { VNavs } from "@/design-system/components/navigation/v-navs/v-navs";
 import type {
   CommonAppShellProps,
   CommonAppShellSidebarConfig,
@@ -42,22 +42,20 @@ import type { SearchIndex } from "@/design-system/types/search.type";
 import { UserProfileMenuTrigger } from "@/features/auth/components/ui/user-profile-menu";
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
 import type { UserProfileSwitchAppConfig } from "@/features/auth/types/user-profile-menu.type";
-import { SettingsTrigger } from "@/features/settings/components/settings";
 import { APP_NAV_GROUPS_LIST } from "@/shared/constants/app.nav-groups";
 import { APP_NAVS_SSOT } from "@/shared/constants/app.navs";
 import { t } from "@/shared/libs/i18n";
 import type { NavGroup, NavItem, NavNode } from "@/shared/types/nav.type";
 import { recordRecentNav } from "@/shared/utils/navigation/recent-nav.utils";
+import { resolveColorToken, tintLight } from "@/shared/utils/style/color";
 import { getUserSession } from "@/shared/utils/user/user-session.utils";
 import {
   CaretDoubleLeftIcon,
   CaretDoubleRightIcon,
-  GearFineIcon,
   MagnifyingGlassIcon,
 } from "@phosphor-icons/react";
 import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef } from "react";
-import { tintLight } from "@/shared/utils/style/color";
 
 const SIDEBAR_KEY = "common-app2";
 const DEFAULT_SIDEBAR_EXPANDED = false;
@@ -79,6 +77,9 @@ export const CommonAppShell2 = (props: CommonAppShellProps) => {
     switchApp,
     ...restProps
   } = props;
+
+  // Stores
+  const showSnackbarLabels = useShowSnackbarLabels();
 
   // Hooks
   const isSmallViewport = useIsSmallViewport();
@@ -143,7 +144,7 @@ export const CommonAppShell2 = (props: CommonAppShellProps) => {
           overflowY={"auto"}
           pb={
             isSmallViewport
-              ? "calc(env(safe-area-inset-bottom) + 84px)"
+              ? `calc(env(safe-area-inset-bottom) + ${showSnackbarLabels ? 72 : 60}px)`
               : undefined
           }
         >
@@ -257,14 +258,10 @@ const AppSidebarHeader = (props: { sidebarKey: string; homePath: string }) => {
             h={"56px"}
             p={4}
             // bg={`${themeColorPalette}.solid`}
-            bg={`radial-gradient(ellipse at 50% 100%, ${tintLight(`var(--chakra-colors-${themeColorPalette}-solid)`, 15)}, var(--chakra-colors-${themeColorPalette}-solid) 75%)`}
+            bg={`radial-gradient(ellipse at 50% 100%, ${tintLight(`${themeColorPalette}.solid`, 15)}, ${resolveColorToken(`${themeColorPalette}.solid`)} 75%)`}
             rounded={radii.container}
           >
-            <Logo
-              flexShrink={0}
-              boxSize={20}
-              color={`${themeColorPalette}.contrast`}
-            />
+            <Logo flexShrink={0} boxSize={20} color={"white"} />
 
             {/* {isExpanded && (
               <P
@@ -337,7 +334,7 @@ const AppSidebarBody = (props: {
   const activeKey = getActiveNavKeyFromGroups(navs, navGroups, currentPathname);
 
   const searchIndex: SearchIndex = Object.entries(navs)
-    .filter(([key]) => !key.startsWith("cat_"))
+    .filter(([key, item]) => !key.startsWith("cat_") && !item.disabled)
     .map(([id, item]) => ({
       id,
       title: item.title ?? id,
@@ -369,6 +366,17 @@ const AppSidebarBody = (props: {
               modalKey={searchModalKey}
               queryKey={searchQueryKey}
               searchIndex={searchIndex}
+              onResultSelect={(result) => {
+                const targetNav = navs[result.id];
+                const to = targetNav?.pathname;
+                if (!to || to === "." || targetNav?.disabled) return;
+                setTimeout(() => {
+                  void navigate({
+                    to,
+                    resetScroll: false,
+                  });
+                }, 200);
+              }}
             >
               <NavButton
                 aria-label={t["action.search"]()}
@@ -392,8 +400,9 @@ const AppSidebarBody = (props: {
             activeKey={activeKey}
             expanded={isExpanded}
             onNavClick={(key) => {
-              const to = navs[key]?.pathname;
-              if (!to || to === ".") return;
+              const targetNav = navs[key];
+              const to = targetNav?.pathname;
+              if (!to || to === "." || targetNav?.disabled) return;
               navigate({
                 to,
                 resetScroll: false,
@@ -433,7 +442,7 @@ const AppSidebarFooter = (props: {
       <VStack gap={1} w={"full"}>
         {sidebarFooterExtra?.(Boolean(isExpanded))}
 
-        <SettingsTrigger modalKey={"settings"}>
+        {/* <SettingsTrigger modalKey={"settings"}>
           <NavButton
             w={isExpanded ? "full" : undefined}
             h={"40px"}
@@ -447,7 +456,7 @@ const AppSidebarFooter = (props: {
 
             {isExpanded && t["common.settings"]()}
           </NavButton>
-        </SettingsTrigger>
+        </SettingsTrigger> */}
 
         <UserProfileMenuTrigger switchApp={switchApp}>
           <NavButton

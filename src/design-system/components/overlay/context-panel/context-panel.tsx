@@ -2,6 +2,7 @@
 
 "use client";
 
+import { BackButton } from "@/design-system/components/button/back-button/back-button";
 import { HeaderCloseButton } from "@/design-system/components/button/close-button/close-button";
 import { Box } from "@/design-system/components/layout/box/box";
 import { HStack } from "@/design-system/components/layout/flex-box/flex-box";
@@ -13,11 +14,16 @@ import type {
   ContextPanelFooterProps,
   ContextPanelHeaderProps,
   ContextPanelHookValue,
+  ContextPanelOpenOptions,
+  ContextPanelRestoreEntry,
   ContextPanelRootProps,
+  ContextPanelStackEntry,
   ContextPanelStateValue,
   ContextPanelTriggerProps,
+  ContextPanelUrlParams,
 } from "@/design-system/components/overlay/context-panel/context-panel.type";
 import { HeaderContainer } from "@/design-system/components/shell/header-container/header-container";
+import { useIsSmallViewport } from "@/design-system/hooks/use-is-small-viewport";
 import {
   cloneElement,
   createContext,
@@ -26,6 +32,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -58,15 +65,59 @@ function useContextPanelActions(): ContextPanelActionsValue {
 
 export function useContextPanel(): ContextPanelHookValue {
   // Contexts
-  const { isOpen } = useContextPanelState();
-  const { open, close, toggle } = useContextPanelActions();
+  const { isOpen, canGoBack } = useContextPanelState();
+  const { open, push, restore, back, close, toggle } = useContextPanelActions();
 
   return {
     isOpen,
+    canGoBack,
     open,
+    push,
+    restore,
+    back,
     close,
     toggle,
   };
+}
+
+export function useOptionalContextPanel(): ContextPanelHookValue | null {
+  // Contexts
+  const state = useContext(ContextPanelStateContext);
+  const actions = useContext(ContextPanelActionsContext);
+
+  if (!state || !actions) return null;
+
+  return {
+    isOpen: state.isOpen,
+    canGoBack: state.canGoBack,
+    open: actions.open,
+    push: actions.push,
+    restore: actions.restore,
+    back: actions.back,
+    close: actions.close,
+    toggle: actions.toggle,
+  };
+}
+
+function buildUrlWithParams(
+  urlParams?: ContextPanelUrlParams | null,
+): string | undefined {
+  if (typeof window === "undefined" || !urlParams) return undefined;
+  const url = new URL(window.location.href);
+  for (const [key, value] of Object.entries(urlParams)) {
+    if (value === null || value === undefined || value === "") {
+      url.searchParams.delete(key);
+    } else {
+      url.searchParams.set(key, value);
+    }
+  }
+  return `${url.pathname}${url.search}${url.hash}`;
+}
+
+function hasOverlaySearchParam(): boolean {
+  if (typeof window === "undefined") return false;
+  const params = new URLSearchParams(window.location.search);
+  return params.has("overlay") || params.has("activeModalKey");
 }
 
 const ContextPanelRoot = (props: ContextPanelRootProps) => {
@@ -76,38 +127,312 @@ const ContextPanelRoot = (props: ContextPanelRootProps) => {
     maxW = "420px",
     variant = "push",
     closeOnEsc = true,
+    syncHistory = true,
     defaultOpen = false,
     defaultContent = null,
   } = props;
 
+  // Hooks
+  const instanceId = useId();
+  const isSmallViewport = useIsSmallViewport();
+
   // States
   const [isOpen, setIsOpen] = useState(defaultOpen);
-  // Keep last rendered content across close animations so the panel never flashes empty.
-  const [content, setContent] = useState<ReactNode | null>(defaultContent);
+  // Keep last rendered entry across close animations so the panel never flashes or jumps.
+  const [stack, setStack] = useState<ContextPanelStackEntry[]>(() =>
+    defaultContent !== null
+      ? [
+          {
+            id: 0,
+            content: defaultContent,
+            maxW: null,
+            variant: null,
+            urlParams: null,
+          },
+        ]
+      : [],
+  );
+
+  // Refs
   const isOpenRef = useRef(isOpen);
+  const stackRef = useRef(stack);
+  const nextIdRef = useRef(1);
+  const historyDepthRef = useRef(0);
+  const hadOverlayParamRef = useRef(false);
+  const managedUrlKeysRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     isOpenRef.current = isOpen;
   }, [isOpen]);
 
+  useEffect(() => {
+    stackRef.current = stack;
+  }, [stack]);
+
   // Handlers
-  const open = useCallback((nextContent: ReactNode) => {
-    setContent(nextContent);
-    setIsOpen(true);
-  }, []);
+  const registerUrlKeys = useCallback(
+    (urlParams?: ContextPanelUrlParams | null) => {
+      if (!urlParams) return;
+      for (const key of Object.keys(urlParams)) {
+        managedUrlKeysRef.current.add(key);
+      }
+    },
+    [],
+  );
 
-  const close = useCallback(() => {
-    setIsOpen(false);
-  }, []);
+  const clearManagedUrlParams = useCallback(() => {
+    if (!syncHistory || typeof window === "undefined") return;
+    if (managedUrlKeysRef.current.size === 0) return;
+    const url = new URL(window.location.href);
+    let changed = false;
+    for (const key of managedUrlKeysRef.current) {
+      if (url.searchParams.has(key)) {
+        url.searchParams.delete(key);
+        changed = true;
+      }
+    }
+    if (!changed) return;
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `${url.pathname}${url.search}${url.hash}`,
+    );
+  }, [syncHistory]);
 
-  const toggle = useCallback((nextContent: ReactNode) => {
-    if (isOpenRef.current) {
+  const pushHistoryEntry = useCallback(
+    (depth: number, urlParams?: ContextPanelUrlParams | null) => {
+      if (!syncHistory || typeof window === "undefined") return;
+      registerUrlKeys(urlParams);
+      const currentState =
+        window.history.state && typeof window.history.state === "object"
+          ? window.history.state
+          : {};
+      const nextUrl = buildUrlWithParams(urlParams);
+      window.history.pushState(
+        {
+          ...currentState,
+          __contextPanelId: instanceId,
+          __contextPanelDepth: depth,
+        },
+        "",
+        nextUrl,
+      );
+      historyDepthRef.current = depth;
+    },
+    [syncHistory, instanceId, registerUrlKeys],
+  );
+
+  const replaceHistoryEntry = useCallback(
+    (depth: number, urlParams?: ContextPanelUrlParams | null) => {
+      if (!syncHistory || typeof window === "undefined") return;
+      registerUrlKeys(urlParams);
+      const currentState =
+        window.history.state && typeof window.history.state === "object"
+          ? window.history.state
+          : {};
+      const nextUrl = buildUrlWithParams(urlParams);
+      window.history.replaceState(
+        {
+          ...currentState,
+          __contextPanelId: instanceId,
+          __contextPanelDepth: depth,
+        },
+        "",
+        nextUrl,
+      );
+      historyDepthRef.current = depth;
+    },
+    [syncHistory, instanceId, registerUrlKeys],
+  );
+
+  const open = useCallback(
+    (nextContent: ReactNode, options?: ContextPanelOpenOptions) => {
+      const entry: ContextPanelStackEntry = {
+        id: nextIdRef.current++,
+        content: nextContent,
+        maxW: options?.maxW ?? null,
+        variant: options?.variant ?? null,
+        urlParams: options?.urlParams ?? null,
+      };
+      setStack([entry]);
+      const wasOpen = isOpenRef.current;
+      setIsOpen(true);
+      hadOverlayParamRef.current = hasOverlaySearchParam();
+
+      if (!wasOpen) {
+        pushHistoryEntry(1, options?.urlParams);
+      } else {
+        // Keep history synchronized when replacing root content while already open
+        replaceHistoryEntry(1, options?.urlParams);
+      }
+    },
+    [pushHistoryEntry, replaceHistoryEntry],
+  );
+
+  const push = useCallback(
+    (nextContent: ReactNode, options?: ContextPanelOpenOptions) => {
+      if (!isOpenRef.current || stackRef.current.length === 0) {
+        open(nextContent, options);
+        return;
+      }
+      const currentEntry = stackRef.current[stackRef.current.length - 1];
+      const entry: ContextPanelStackEntry = {
+        id: nextIdRef.current++,
+        content: nextContent,
+        maxW: options?.maxW ?? currentEntry?.maxW ?? null,
+        variant: options?.variant ?? currentEntry?.variant ?? null,
+        urlParams: options?.urlParams ?? null,
+      };
+      const nextDepth = stackRef.current.length + 1;
+      setStack((prev) => [...prev, entry]);
+      pushHistoryEntry(nextDepth, options?.urlParams);
+    },
+    [open, pushHistoryEntry],
+  );
+
+  const restore = useCallback(
+    (entries: ContextPanelRestoreEntry[]) => {
+      if (entries.length === 0) return;
+      let prevMaxW: string | null = null;
+      let prevVariant: ContextPanelStackEntry["variant"] = null;
+      const nextStack: ContextPanelStackEntry[] = entries.map((item) => {
+        const resolvedMaxW = item.options?.maxW ?? prevMaxW;
+        const resolvedVariant = item.options?.variant ?? prevVariant;
+        prevMaxW = resolvedMaxW;
+        prevVariant = resolvedVariant;
+        registerUrlKeys(item.options?.urlParams);
+        return {
+          id: nextIdRef.current++,
+          content: item.content,
+          maxW: resolvedMaxW,
+          variant: resolvedVariant,
+          urlParams: item.options?.urlParams ?? null,
+        };
+      });
+      setStack(nextStack);
+      setIsOpen(true);
+      historyDepthRef.current = 0;
+      hadOverlayParamRef.current = hasOverlaySearchParam();
+    },
+    [registerUrlKeys],
+  );
+
+  const back = useCallback(() => {
+    if (stackRef.current.length <= 1) {
+      if (
+        syncHistory &&
+        typeof window !== "undefined" &&
+        historyDepthRef.current > 0
+      ) {
+        const depthToPop = historyDepthRef.current;
+        historyDepthRef.current = 0;
+        window.history.go(-depthToPop);
+        return;
+      }
+      historyDepthRef.current = 0;
+      clearManagedUrlParams();
       setIsOpen(false);
       return;
     }
-    setContent(nextContent);
-    setIsOpen(true);
-  }, []);
+
+    if (
+      syncHistory &&
+      typeof window !== "undefined" &&
+      historyDepthRef.current > 1
+    ) {
+      window.history.back();
+      return;
+    }
+
+    const prevEntry = stackRef.current[stackRef.current.length - 2];
+    setStack((prev) => (prev.length > 1 ? prev.slice(0, -1) : prev));
+    if (prevEntry?.urlParams && syncHistory && typeof window !== "undefined") {
+      const nextUrl = buildUrlWithParams(prevEntry.urlParams);
+      if (nextUrl) {
+        window.history.replaceState(window.history.state, "", nextUrl);
+      }
+    }
+  }, [syncHistory, clearManagedUrlParams]);
+
+  const close = useCallback(() => {
+    if (
+      syncHistory &&
+      typeof window !== "undefined" &&
+      historyDepthRef.current > 0
+    ) {
+      const depthToPop = historyDepthRef.current;
+      historyDepthRef.current = 0;
+      window.history.go(-depthToPop);
+      return;
+    }
+    historyDepthRef.current = 0;
+    clearManagedUrlParams();
+    setIsOpen(false);
+  }, [syncHistory, clearManagedUrlParams]);
+
+  const toggle = useCallback(
+    (nextContent: ReactNode, options?: ContextPanelOpenOptions) => {
+      if (isOpenRef.current) {
+        close();
+        return;
+      }
+      open(nextContent, options);
+    },
+    [open, close],
+  );
+
+  // Effects — sync browser/mobile back button with panel stack
+  useEffect(() => {
+    if (!syncHistory || typeof window === "undefined") return;
+
+    const handlePopState = (event: PopStateEvent) => {
+      const currentHasOverlay = hasOverlaySearchParam();
+      const prevHadOverlay = hadOverlayParamRef.current;
+      hadOverlayParamRef.current = currentHasOverlay;
+
+      if (!isOpenRef.current) return;
+
+      // Ignore back navigations that are only closing/popping a Modal/Drawer above this panel.
+      if (currentHasOverlay || prevHadOverlay) {
+        return;
+      }
+
+      const state = event.state as {
+        __contextPanelId?: string;
+        __contextPanelDepth?: number;
+      } | null;
+
+      if (
+        state?.__contextPanelId === instanceId &&
+        typeof state.__contextPanelDepth === "number"
+      ) {
+        const targetDepth = Math.max(1, state.__contextPanelDepth);
+        historyDepthRef.current = targetDepth;
+        setStack((prev) =>
+          prev.length > targetDepth ? prev.slice(0, targetDepth) : prev,
+        );
+        return;
+      }
+
+      historyDepthRef.current = 0;
+      setIsOpen(false);
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+    };
+  }, [syncHistory, instanceId]);
+
+  // Effects — lock background scroll while acting as a full-screen mobile sheet
+  useEffect(() => {
+    if (!isOpen || !isSmallViewport) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen, isSmallViewport]);
 
   // Effects — attach Escape listener only while open
   useEffect(() => {
@@ -122,24 +447,36 @@ const ContextPanelRoot = (props: ContextPanelRootProps) => {
       );
       if (hasOpenOverlay) return;
 
-      setIsOpen(false);
+      close();
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen, closeOnEsc]);
+  }, [isOpen, closeOnEsc, close]);
 
   // Derived Values
+  const activeEntry = stack[stack.length - 1] ?? null;
+  const resolvedMaxW = activeEntry?.maxW ?? maxW;
+  const resolvedVariant = activeEntry?.variant ?? variant;
+  const canGoBack = stack.length > 1;
+
   const stateValue = useMemo<ContextPanelStateValue>(
-    () => ({ isOpen, content, maxW, variant }),
-    [isOpen, content, maxW, variant],
+    () => ({
+      isOpen,
+      canGoBack,
+      content: activeEntry?.content ?? null,
+      stack,
+      maxW: resolvedMaxW,
+      variant: resolvedVariant,
+    }),
+    [isOpen, canGoBack, activeEntry, stack, resolvedMaxW, resolvedVariant],
   );
 
   const actionsValue = useMemo<ContextPanelActionsValue>(
-    () => ({ open, close, toggle }),
-    [open, close, toggle],
+    () => ({ open, push, restore, back, close, toggle }),
+    [open, push, restore, back, close, toggle],
   );
 
   return (
@@ -184,10 +521,76 @@ const ContextPanelContent = forwardRef<
   const { "aria-label": ariaLabel = "Context panel", ...restProps } = props;
 
   // Contexts
-  const { isOpen, content, maxW, variant } = useContextPanelState();
+  const { isOpen, stack, maxW, variant } = useContextPanelState();
+
+  // Hooks
+  const isSmallViewport = useIsSmallViewport();
 
   // Derived Values
   const isOverlay = variant === "overlay";
+  const lastIdx = stack.length - 1;
+
+  // Keep every stack entry mounted with visibility toggling so scrollTop and
+  // local state survive push/back navigation without display:none resets.
+  const stackNode = (
+    <Box pos={"relative"} flex={1} minH={0} w={"full"} overflow={"hidden"}>
+      {stack.map((entry, idx) => {
+        const isActive = idx === lastIdx;
+        return (
+          <Box
+            key={entry.id}
+            pos={"absolute"}
+            inset={0}
+            display={"flex"}
+            flexDir={"column"}
+            minH={0}
+            w={"full"}
+            h={"full"}
+            overflow={"hidden"}
+            visibility={isActive ? "visible" : "hidden"}
+            pointerEvents={isActive ? "auto" : "none"}
+            aria-hidden={!isActive || undefined}
+            inert={!isActive || undefined}
+          >
+            {entry.content}
+          </Box>
+        );
+      })}
+    </Box>
+  );
+
+  if (isSmallViewport) {
+    return (
+      <Box
+        key={"mobile-sheet"}
+        ref={ref}
+        as={"aside"}
+        role={isOpen ? "dialog" : undefined}
+        aria-modal={isOpen || undefined}
+        aria-label={ariaLabel}
+        aria-hidden={!isOpen}
+        inert={!isOpen || undefined}
+        pos={"fixed"}
+        inset={0}
+        zIndex={"modal"}
+        w={"full"}
+        h={"100dvh"}
+        bg={"bg.body"}
+        display={"flex"}
+        flexDir={"column"}
+        overflow={"hidden"}
+        pointerEvents={isOpen ? "auto" : "none"}
+        opacity={isOpen ? 1 : 0}
+        transform={isOpen ? "translateX(0)" : "translateX(100%)"}
+        transition={
+          "transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms"
+        }
+        {...restProps}
+      >
+        {stackNode}
+      </Box>
+    );
+  }
 
   if (isOverlay) {
     return (
@@ -215,7 +618,7 @@ const ContextPanelContent = forwardRef<
         transition={"transform 180ms, opacity 180ms"}
         {...restProps}
       >
-        {content}
+        {stackNode}
       </Box>
     );
   }
@@ -228,6 +631,8 @@ const ContextPanelContent = forwardRef<
       aria-label={ariaLabel}
       aria-hidden={!isOpen}
       inert={!isOpen || undefined}
+      pos={"relative"}
+      zIndex={1}
       flexShrink={0}
       w={isOpen ? "full" : "0px"}
       maxW={isOpen ? maxW : "0px"}
@@ -244,7 +649,7 @@ const ContextPanelContent = forwardRef<
         display={"flex"}
         flexDir={"column"}
       >
-        {content}
+        {stackNode}
       </Box>
     </Box>
   );
@@ -276,13 +681,31 @@ const ContextPanelCloseButton = (
 const ContextPanelHeader = forwardRef<HTMLDivElement, ContextPanelHeaderProps>(
   function ContextPanelHeader(props, ref) {
     // Props
-    const { children, withCloseButton = true, ...restProps } = props;
+    const {
+      children,
+      withCloseButton = true,
+      withBackButton = true,
+      ...restProps
+    } = props;
+
+    // Contexts
+    const { canGoBack } = useContextPanelState();
+    const { back } = useContextPanelActions();
+
+    // Hooks
+    const isSmallViewport = useIsSmallViewport();
 
     return (
-      <HeaderContainer ref={ref} {...restProps}>
+      <HeaderContainer ref={ref} gap={2} {...restProps}>
+        {withBackButton && (canGoBack || isSmallViewport) && (
+          <BackButton size={"xs"} preventNativeBack={true} onClick={back} />
+        )}
+
         {children}
 
-        {withCloseButton && <ContextPanelCloseButton />}
+        {withCloseButton && (!isSmallViewport || !withBackButton) && (
+          <ContextPanelCloseButton />
+        )}
       </HeaderContainer>
     );
   },
@@ -300,6 +723,7 @@ const ContextPanelBody = forwardRef<HTMLDivElement, ContextPanelBodyProps>(
         minH={0}
         transition={"none"}
         p={4}
+        scrollbarGutter={"stable"}
         {...restProps}
       >
         {children}

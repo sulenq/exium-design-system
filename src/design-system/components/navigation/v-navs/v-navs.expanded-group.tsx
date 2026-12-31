@@ -4,6 +4,7 @@ import { Collapsible } from "@/design-system/components/disclosure/collapsible/c
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Box } from "@/design-system/components/layout/box/box";
 import { VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import { NavFlagBadge } from "@/design-system/components/navigation/nav/nav-flag-badge";
 import { NavButton } from "@/design-system/components/navigation/nav/nav.button";
 import {
   ACTIVE_ICON_WEIGHT,
@@ -44,6 +45,9 @@ export const VNavExpandedGroup = (props: VNavModeProps) => {
   const isSmallViewport = useIsSmallViewport();
 
   // Derived Values
+  const isDisabled = Boolean(nav.disabled || resolvedNavNodeProps.disabled);
+  const tooltipLabel =
+    isDisabled && nav.flag ? `${navTitle} (${nav.flag.label})` : navTitle;
   const isHighlighted = isActive || isAncestorActive;
   const activeChildIndex = node.children!.findIndex(
     (child) => child.key === activeKey || activePathKeys.has(child.key),
@@ -53,7 +57,7 @@ export const VNavExpandedGroup = (props: VNavModeProps) => {
   const [isOpen, setIsOpen] = useState(isAncestorActive);
   const [prevIsAncestorActive, setPrevIsAncestorActive] =
     useState(isAncestorActive);
-  const opened = expandAll || isOpen;
+  const opened = !isDisabled && (expandAll || isOpen);
 
   // Auto-open when newly became an active ancestor from outside
   if (!prevIsAncestorActive && isAncestorActive) {
@@ -66,69 +70,83 @@ export const VNavExpandedGroup = (props: VNavModeProps) => {
   return (
     <Collapsible.Root
       opened={opened}
-      onOpenChange={(e: { open: boolean }) => setIsOpen(e.open)}
+      disabled={isDisabled}
+      onOpenChange={(e: { open: boolean }) => {
+        if (isDisabled) return;
+        setIsOpen(e.open);
+      }}
       w={"full"}
     >
-      <Collapsible.Trigger
-        w={"full"}
-        _open={{
-          bg: "transparent",
-        }}
-      >
-        <NavButton
-          aria-expanded={opened}
-          size={"md"}
-          variant={"ghost"}
+      <Box pos={"relative"} w={"full"}>
+        <NavFlagBadge flag={nav.flag} />
+
+        <Collapsible.Trigger
           w={"full"}
-          h={"40px"}
-          tooltip={navTitle}
-          tooltipProps={{
-            positioning: {
-              placement: "right",
-            },
-          }}
-          rounded={isSmallViewport ? 0 : radii.component}
-          bg={"transparent"}
-          color={isHighlighted ? `${colorPalette}.fg` : undefined}
+          disabled={isDisabled}
           _open={{
             bg: "transparent",
           }}
-          _expanded={{
-            bg: "transparent",
-          }}
-          _hover={{
-            bg: "bg.muted",
-            ...resolvedNavNodeProps._hover,
-          }}
-          {...resolvedNavNodeProps}
         >
-          {(!isSubNav || showChildrenNodeIcon) && (
-            <NavIcon
-              nav={nav}
-              weight={isHighlighted ? ACTIVE_ICON_WEIGHT : ICON_WEIGHT}
-              color={isHighlighted ? `${colorPalette}.fg` : "fg.muted"}
-            />
-          )}
-
-          <P
-            fontWeight={isHighlighted ? "semibold" : "medium"}
+          <NavButton
+            aria-expanded={opened}
+            size={"md"}
+            variant={"ghost"}
+            w={"full"}
+            h={"40px"}
+            tooltip={tooltipLabel}
+            tooltipProps={{
+              positioning: {
+                placement: "right",
+              },
+            }}
+            rounded={isSmallViewport ? 0 : radii.component}
+            bg={"transparent"}
             color={isHighlighted ? `${colorPalette}.fg` : undefined}
-            lineClamp={1}
-            noTooltip={true}
+            _open={{
+              bg: "transparent",
+            }}
+            _expanded={{
+              bg: "transparent",
+            }}
+            _hover={
+              isDisabled
+                ? undefined
+                : {
+                    bg: "bg.muted",
+                    ...resolvedNavNodeProps._hover,
+                  }
+            }
+            {...resolvedNavNodeProps}
+            disabled={isDisabled}
           >
-            {navTitle}
-          </P>
+            {(!isSubNav || showChildrenNodeIcon) && (
+              <NavIcon
+                nav={nav}
+                weight={isHighlighted ? ACTIVE_ICON_WEIGHT : ICON_WEIGHT}
+                color={isHighlighted ? `${colorPalette}.fg` : "fg.muted"}
+              />
+            )}
 
-          <AppIcon
-            icon={ChevronDownIcon}
-            size={"sm"}
-            ml={"auto"}
-            color={isHighlighted ? `${colorPalette}.fg` : "fg.muted"}
-            transform={opened ? "rotate(180deg)" : undefined}
-            transition={"transform 150ms ease"}
-          />
-        </NavButton>
-      </Collapsible.Trigger>
+            <P
+              fontWeight={isHighlighted ? "semibold" : "medium"}
+              color={isHighlighted ? `${colorPalette}.fg` : undefined}
+              lineClamp={1}
+              noTooltip={true}
+            >
+              {navTitle}
+            </P>
+
+            <AppIcon
+              icon={ChevronDownIcon}
+              size={"sm"}
+              ml={"auto"}
+              color={isHighlighted ? `${colorPalette}.fg` : "fg.muted"}
+              transform={opened ? "rotate(180deg)" : undefined}
+              transition={"transform 150ms ease"}
+            />
+          </NavButton>
+        </Collapsible.Trigger>
+      </Box>
 
       <Collapsible.Content>
         <VStack align={"stretch"} gap={1} w={"full"} pl={"34px"}>
@@ -208,4 +226,3 @@ export const VNavExpandedGroup = (props: VNavModeProps) => {
     </Collapsible.Root>
   );
 };
-

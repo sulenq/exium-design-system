@@ -95,3 +95,82 @@ describe("VNavs in rail mode", () => {
     expect(onNavClick).toHaveBeenCalledWith("master_users");
   });
 });
+
+describe("VNavs in expanded mode", () => {
+  it("renders collapsible groups and toggles children with flag badges", async () => {
+    const flaggedNavs: Record<string, NavItem> = {
+      ...NAVS,
+      master: {
+        ...NAVS.master,
+        flag: { label: "P1", colorPalette: "orange" },
+      },
+      master_users: {
+        ...NAVS.master_users,
+        flag: { label: "P2", colorPalette: "themeColorPalette" },
+      },
+    };
+
+    renderWithSystem(
+      <VNavs groups={GROUPS} navs={flaggedNavs} expanded={true} />,
+    );
+
+    const groupButton = screen.getByRole("button", { name: "Master Data" });
+    expect(groupButton).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByText("P1")).toBeInTheDocument();
+
+    fireEvent.click(groupButton);
+    expect(
+      await screen.findByRole("button", { name: "Users" }),
+    ).toBeInTheDocument();
+    expect(groupButton).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("P2")).toBeInTheDocument();
+  });
+
+  it("renders disabled flagged items without triggering click or expanding groups", () => {
+    const onNavClick = vi.fn();
+    const disabledNavs: Record<string, NavItem> = {
+      ...NAVS,
+      master: {
+        ...NAVS.master,
+        flag: { label: "P2", colorPalette: "neutral" },
+        disabled: true,
+      },
+      master_users: {
+        ...NAVS.master_users,
+        flag: { label: "P1", colorPalette: "orange" },
+        disabled: true,
+      },
+    };
+
+    renderWithSystem(
+      <VNavs
+        groups={[
+          {
+            items: [
+              {
+                key: "master",
+                children: [{ key: "master_users" }],
+              },
+              { key: "master_users" },
+            ],
+          },
+        ]}
+        navs={disabledNavs}
+        expanded={true}
+        onNavClick={onNavClick}
+      />,
+    );
+
+    const groupButton = screen.getByRole("button", { name: "Master Data" });
+    const leafButton = screen.getByRole("button", { name: "Users" });
+
+    expect(groupButton).toBeDisabled();
+    expect(leafButton).toBeDisabled();
+
+    fireEvent.click(groupButton);
+    fireEvent.click(leafButton);
+
+    expect(groupButton).toHaveAttribute("aria-expanded", "false");
+    expect(onNavClick).not.toHaveBeenCalled();
+  });
+});

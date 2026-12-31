@@ -4,6 +4,11 @@ import {
   Button,
   IconButton,
 } from "@/design-system/components/button/button/button";
+import {
+  DataViewTableMetaContext,
+  DataViewTableStateContext,
+} from "@/design-system/components/data-display/contexts/data-view-table.context";
+import type { DataViewItemActionsMenuContentProps } from "@/design-system/components/data-display/data-view/data-view-item-actions.type";
 import type {
   ActionIconType,
   DataViewDeclarativeItemAction,
@@ -11,18 +16,16 @@ import type {
   DataViewItemActionsTriggerProps,
   RenderActionButtonParams,
 } from "@/design-system/components/data-display/data-view/data-view.type";
-import type { FormattedListItem } from "@/design-system/components/data-display/data-view/data-view-table.type";
-import { DataViewTableContext } from "@/design-system/components/data-display/contexts/data-view-table.context";
+import { Loader } from "@/design-system/components/feedback/loader/loader";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Box } from "@/design-system/components/layout/box/box";
 import {
   HStack,
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
-import { updateClickOrigin } from "@/design-system/components/overlay/stores/dialog-animation-store";
 import { Menu } from "@/design-system/components/overlay/menu/menu";
+import { updateClickOrigin } from "@/design-system/components/overlay/stores/dialog-animation-store";
 import { Tooltip } from "@/design-system/components/overlay/tooltip/tooltip";
-import { Loader } from "@/design-system/components/feedback/loader/loader";
 import { t } from "@/shared/libs/i18n";
 import { isEmptyArray } from "@/shared/utils/data/array";
 import { useNavigate } from "@tanstack/react-router";
@@ -35,43 +38,38 @@ import {
   type ReactNode,
 } from "react";
 
-function isDeclarativeAction<T = Record<string, unknown>>(
+function isDeclarativeAction<T>(
   action: DataViewItemActionsGenerator<T>,
 ): action is DataViewDeclarativeItemAction<T> {
   return typeof action === "object" && action !== null && "label" in action;
 }
 
-export function executeItemAction<T = Record<string, unknown>>(
+export function executeItemAction<T>(
   action: DataViewDeclarativeItemAction<T>,
-  item: FormattedListItem<T>,
+  item: T,
+  rowId: string,
 ) {
-  void action.onClick?.(item.data, item);
+  void action.onClick?.(item, rowId);
 }
 
 export function resolveLoading<T>(
-  loadingProp:
-    | boolean
-    | ((item: T, formattedItem: FormattedListItem<T>) => boolean)
-    | undefined,
+  loadingProp: boolean | ((item: T, rowId: string) => boolean) | undefined,
   item: T,
-  formattedItem: FormattedListItem<T>,
+  rowId: string,
 ): boolean {
   if (typeof loadingProp === "function") {
-    return Boolean(loadingProp(item, formattedItem));
+    return Boolean(loadingProp(item, rowId));
   }
   return Boolean(loadingProp);
 }
 
 export function resolveBoolean<T>(
-  boolProp:
-    | boolean
-    | ((item: T, formattedItem: FormattedListItem<T>) => boolean)
-    | undefined,
+  boolProp: boolean | ((item: T, rowId: string) => boolean) | undefined,
   item: T,
-  formattedItem: FormattedListItem<T>,
+  rowId: string,
 ): boolean {
   if (typeof boolProp === "function") {
-    return Boolean(boolProp(item, formattedItem));
+    return Boolean(boolProp(item, rowId));
   }
   return Boolean(boolProp);
 }
@@ -99,25 +97,22 @@ export function resolveLabel<T>(
 export function resolveDisabledMessage<T>(
   disabledMessageProp:
     | string
-    | ((item: T, formattedItem: FormattedListItem<T>) => string | undefined)
+    | ((item: T, rowId: string) => string | undefined)
     | undefined
     | null,
   item: T,
-  formattedItem: FormattedListItem<T>,
+  rowId: string,
 ): string | undefined {
   if (!disabledMessageProp) return undefined;
   if (typeof disabledMessageProp === "function") {
-    return disabledMessageProp(item, formattedItem) ?? undefined;
+    return disabledMessageProp(item, rowId) ?? undefined;
   }
   return disabledMessageProp;
 }
 
 export function resolveTooltip<T>(
   tooltipProp:
-    | string
-    | ((item: T) => string | undefined | null)
-    | undefined
-    | null,
+    string | ((item: T) => string | undefined | null) | undefined | null,
   item: T,
   fallbackLabel: string,
 ): string | undefined {
@@ -142,10 +137,10 @@ export function resolveColorPalette<T>(
 export function resolveHref<T>(
   hrefProp: DataViewDeclarativeItemAction<T>["href"],
   item: T,
-  formattedItem: FormattedListItem<T>,
+  rowId: string,
 ): string | undefined {
   if (typeof hrefProp === "function") {
-    const res = hrefProp(item, formattedItem);
+    const res = hrefProp(item, rowId);
     return res ?? undefined;
   }
   return hrefProp ?? undefined;
@@ -159,18 +154,19 @@ export function renderIcon(icon: ActionIconType | undefined) {
 
 export function resolveTriggerElement<T>(
   modalProp: DataViewDeclarativeItemAction<T>["modal"],
-  item: FormattedListItem<T>,
+  item: T,
+  rowId: string,
 ): ReactElement<{ children?: ReactNode }> | null {
   if (!modalProp) return null;
 
   const config =
-    typeof modalProp === "function" ? modalProp(item.data, item) : modalProp;
+    typeof modalProp === "function" ? modalProp(item, rowId) : modalProp;
 
   if (!config?.triggerComponent) return null;
 
   const element =
     typeof config.triggerComponent === "function"
-      ? config.triggerComponent(item.data, item)
+      ? config.triggerComponent(item, rowId)
       : config.triggerComponent;
 
   if (isValidElement<{ children?: ReactNode }>(element)) {
@@ -186,6 +182,7 @@ const renderActionButton = <T,>(
   const {
     action,
     item,
+    rowId,
     resolvedLabel,
     resolvedIcon,
     resolvedColorPalette,
@@ -200,7 +197,7 @@ const renderActionButton = <T,>(
   if (resolvedHref && resolvedIcon) {
     return (
       <IconButton
-        asChild
+        asChild={true}
         variant={action.variant ?? "plain"}
         color={`${resolvedColorPalette}.muted`}
         _hover={{
@@ -220,7 +217,7 @@ const renderActionButton = <T,>(
               e.preventDefault();
               return;
             }
-            void action.onClick?.(item.data, item);
+            void action.onClick?.(item, rowId);
           }}
         >
           {iconNode}
@@ -233,7 +230,7 @@ const renderActionButton = <T,>(
   if (resolvedHref) {
     return (
       <Button
-        asChild
+        asChild={true}
         variant={action.variant ?? "outline"}
         colorPalette={resolvedColorPalette}
         disabled={isDisabled}
@@ -248,7 +245,7 @@ const renderActionButton = <T,>(
               e.preventDefault();
               return;
             }
-            void action.onClick?.(item.data, item);
+            void action.onClick?.(item, rowId);
           }}
         >
           {resolvedLabel}
@@ -273,7 +270,9 @@ const renderActionButton = <T,>(
         loading={isLoading}
         aria-label={resolvedLabel}
         onClick={
-          triggerElement ? undefined : () => executeItemAction(action, item)
+          triggerElement
+            ? undefined
+            : () => executeItemAction(action, item, rowId)
         }
       >
         {iconNode}
@@ -289,7 +288,9 @@ const renderActionButton = <T,>(
       disabled={isDisabled}
       loading={isLoading}
       onClick={
-        triggerElement ? undefined : () => executeItemAction(action, item)
+        triggerElement
+          ? undefined
+          : () => executeItemAction(action, item, rowId)
       }
     >
       {resolvedLabel}
@@ -297,19 +298,18 @@ const renderActionButton = <T,>(
   );
 };
 
-export const DataViewSpreadActions = <
-  T extends Record<string, unknown> = Record<string, unknown>,
->(props: {
-  item: FormattedListItem<T>;
+export const DataViewSpreadActions = <T,>(props: {
+  item: T;
+  rowId: string;
   itemActions?: DataViewItemActionsGenerator<T>[];
 }) => {
-  const { item, itemActions = [] } = props;
+  const { item, rowId, itemActions = [] } = props;
 
   const declarativeActions = itemActions.filter(isDeclarativeAction);
   const visibleRowActions = declarativeActions.filter((action) => {
     if (action.sticky) return false;
     if (action.showInRow === false) return false;
-    if (resolveBoolean(action.hidden, item.data, item)) return false;
+    if (resolveBoolean(action.hidden, item, rowId)) return false;
     return true;
   });
 
@@ -327,35 +327,32 @@ export const DataViewSpreadActions = <
     >
       {visibleRowActions.map((action, index) => {
         const key = action.key ?? `spread-action-${index}`;
-        const isLoading = resolveLoading(action.loading, item.data, item);
+        const isLoading = resolveLoading(action.loading, item, rowId);
         const isDisabled =
-          isLoading || resolveBoolean(action.disabled, item.data, item);
+          isLoading || resolveBoolean(action.disabled, item, rowId);
         const disabledMessage = resolveDisabledMessage(
           action.disabledMessage,
-          item.data,
           item,
+          rowId,
         );
-        const resolvedLabel = resolveLabel(action.label, item.data);
-        const resolvedIcon = resolveIcon(action.icon, item.data);
+        const resolvedLabel = resolveLabel(action.label, item);
+        const resolvedIcon = resolveIcon(action.icon, item);
         const resolvedColorPalette = resolveColorPalette(
           action.colorPalette,
-          item.data,
+          item,
         );
-        const resolvedHref = resolveHref(action.href, item.data, item);
+        const resolvedHref = resolveHref(action.href, item, rowId);
         const iconNode = renderIcon(resolvedIcon);
-        const triggerElement = resolveTriggerElement(action.modal, item);
+        const triggerElement = resolveTriggerElement(action.modal, item, rowId);
 
-        const baseTooltip = resolveTooltip(
-          action.tooltip,
-          item.data,
-          resolvedLabel,
-        );
+        const baseTooltip = resolveTooltip(action.tooltip, item, resolvedLabel);
         const resolvedTooltip =
           isDisabled && disabledMessage ? disabledMessage : baseTooltip;
 
         const rawButton = renderActionButton({
           action,
           item,
+          rowId,
           resolvedLabel,
           resolvedIcon,
           resolvedColorPalette,
@@ -386,18 +383,17 @@ export const DataViewSpreadActions = <
   );
 };
 
-export const DataViewStickyActions = <
-  T extends Record<string, unknown> = Record<string, unknown>,
->(props: {
-  item: FormattedListItem<T>;
+export const DataViewStickyActions = <T,>(props: {
+  item: T;
+  rowId: string;
   itemActions?: DataViewItemActionsGenerator<T>[];
 }) => {
-  const { item, itemActions = [] } = props;
+  const { item, rowId, itemActions = [] } = props;
 
   const declarativeActions = itemActions.filter(isDeclarativeAction);
   const stickyActions = declarativeActions.filter((action) => {
     if (!action.sticky) return false;
-    if (resolveBoolean(action.hidden, item.data, item)) return false;
+    if (resolveBoolean(action.hidden, item, rowId)) return false;
     return true;
   });
 
@@ -414,34 +410,31 @@ export const DataViewStickyActions = <
     >
       {stickyActions.map((action, index) => {
         const key = action.key ?? `sticky-action-${index}`;
-        const isLoading = resolveLoading(action.loading, item.data, item);
+        const isLoading = resolveLoading(action.loading, item, rowId);
         const isDisabled =
-          isLoading || resolveBoolean(action.disabled, item.data, item);
+          isLoading || resolveBoolean(action.disabled, item, rowId);
         const disabledMessage = resolveDisabledMessage(
           action.disabledMessage,
-          item.data,
           item,
+          rowId,
         );
-        const resolvedLabel = resolveLabel(action.label, item.data);
-        const baseTooltip = resolveTooltip(
-          action.tooltip,
-          item.data,
-          resolvedLabel,
-        );
+        const resolvedLabel = resolveLabel(action.label, item);
+        const baseTooltip = resolveTooltip(action.tooltip, item, resolvedLabel);
         const resolvedTooltip =
           isDisabled && disabledMessage ? disabledMessage : baseTooltip;
-        const resolvedIcon = resolveIcon(action.icon, item.data);
+        const resolvedIcon = resolveIcon(action.icon, item);
         const resolvedColorPalette = resolveColorPalette(
           action.colorPalette,
-          item.data,
+          item,
         );
-        const resolvedHref = resolveHref(action.href, item.data, item);
+        const resolvedHref = resolveHref(action.href, item, rowId);
         const iconNode = renderIcon(resolvedIcon);
-        const triggerElement = resolveTriggerElement(action.modal, item);
+        const triggerElement = resolveTriggerElement(action.modal, item, rowId);
 
         const rawButton = renderActionButton({
           action,
           item,
+          rowId,
           resolvedLabel,
           resolvedIcon,
           resolvedColorPalette,
@@ -472,25 +465,23 @@ export const DataViewStickyActions = <
   );
 };
 
-export const DataViewItemActionsMenuContent = <
-  T extends Record<string, unknown> = Record<string, unknown>,
->(
-  props: import("@/design-system/components/data-display/data-view/data-view-item-actions.type").DataViewItemActionsMenuContentProps<T>,
+export const DataViewItemActionsMenuContent = <T,>(
+  props: DataViewItemActionsMenuContentProps<T>,
 ) => {
   // Props
-  const { item, itemActions = [], onActionClick } = props;
+  const { item, rowId, itemActions = [], onActionClick } = props;
 
   // Hooks
   const navigate = useNavigate();
 
   // Contexts
-  const tableContext = useContext(DataViewTableContext);
+  const metaContext = useContext(DataViewTableMetaContext);
 
   // Derived Values
   const visibleActions = itemActions.filter((action) => {
     if (isDeclarativeAction(action)) {
       if (action.showInMenu === false) return false;
-      if (resolveBoolean(action.hidden, item.data, item)) return false;
+      if (resolveBoolean(action.hidden, item, rowId)) return false;
       return true;
     }
     return true;
@@ -514,43 +505,45 @@ export const DataViewItemActionsMenuContent = <
           visibleActions.map((action, index) => {
             if (isDeclarativeAction(action)) {
               const key = action.key ?? `menu-action-${index}`;
-              const isLoading = resolveLoading(action.loading, item.data, item);
+              const isLoading = resolveLoading(action.loading, item, rowId);
               const isDisabled =
-                isLoading || resolveBoolean(action.disabled, item.data, item);
+                isLoading || resolveBoolean(action.disabled, item, rowId);
               const disabledMessage = resolveDisabledMessage(
                 action.disabledMessage,
-                item.data,
                 item,
+                rowId,
               );
-              const resolvedLabel = resolveLabel(action.label, item.data);
+              const resolvedLabel = resolveLabel(action.label, item);
               const baseTooltip = action.tooltip
-                ? resolveTooltip(action.tooltip, item.data, resolvedLabel)
+                ? resolveTooltip(action.tooltip, item, resolvedLabel)
                 : resolvedLabel;
               const menuTooltipContent =
                 isDisabled && disabledMessage ? disabledMessage : baseTooltip;
-              const resolvedIcon = resolveIcon(action.icon, item.data);
+              const resolvedIcon = resolveIcon(action.icon, item);
               const resolvedColorPalette = resolveColorPalette(
                 action.colorPalette,
-                item.data,
+                item,
               );
-              const resolvedHref = resolveHref(action.href, item.data, item);
+              const resolvedHref = resolveHref(action.href, item, rowId);
               const iconNode = renderIcon(resolvedIcon);
-              const triggerElement = resolveTriggerElement(action.modal, item);
+              const triggerElement = resolveTriggerElement(
+                action.modal,
+                item,
+                rowId,
+              );
 
               const menuItemContent = (
                 <>
-                  {isLoading ? (
-                    <Loader />
-                  ) : (
-                    iconNode && (
-                      <Box
-                        as={"span"}
-                        display={"inline-flex"}
-                        color={action.colorPalette ? undefined : "fg.muted"}
-                      >
-                        {iconNode}
-                      </Box>
-                    )
+                  {isLoading && <Loader />}
+
+                  {!isLoading && iconNode && (
+                    <Box
+                      as={"span"}
+                      display={"inline-flex"}
+                      color={action.colorPalette ? undefined : "fg.muted"}
+                    >
+                      {iconNode}
+                    </Box>
                   )}
 
                   {resolvedLabel}
@@ -562,7 +555,7 @@ export const DataViewItemActionsMenuContent = <
               if (resolvedHref) {
                 rawMenuItemNode = (
                   <Menu.Item
-                    asChild
+                    asChild={true}
                     value={key}
                     disabled={isDisabled}
                     color={
@@ -581,7 +574,7 @@ export const DataViewItemActionsMenuContent = <
                           return;
                         }
                         onActionClick?.();
-                        void action.onClick?.(item.data, item);
+                        void action.onClick?.(item, rowId);
                       }}
                     >
                       {menuItemContent}
@@ -600,8 +593,7 @@ export const DataViewItemActionsMenuContent = <
                     }
                     onPointerDown={(e) => {
                       const triggerProps = triggerElement?.props as
-                        | { modalKey?: string }
-                        | undefined;
+                        { modalKey?: string } | undefined;
                       if (triggerProps?.modalKey) {
                         updateClickOrigin(triggerProps.modalKey, {
                           x: e.clientX,
@@ -620,22 +612,21 @@ export const DataViewItemActionsMenuContent = <
                             const targetKey =
                               triggerProps?.modalKey ??
                               (action.key
-                                ? `${action.key}-${item.id}`
+                                ? `${action.key}-${rowId}`
                                 : undefined);
                             if (targetKey) {
-                              if (tableContext?.setModalHost) {
-                                tableContext.setModalHost({
-                                  item: item as unknown as FormattedListItem<
-                                    Record<string, unknown>
-                                  >,
+                              if (metaContext?.setModalHost) {
+                                metaContext.setModalHost({
+                                  item: item as Record<string, unknown>,
+                                  rowId,
                                   action:
-                                    action as unknown as import("@/design-system/components/data-display/data-view/data-view.type").DataViewDeclarativeItemAction<
+                                    action as unknown as DataViewDeclarativeItemAction<
                                       Record<string, unknown>
                                     >,
                                   modalKey: targetKey,
                                 });
                               }
-                              navigate({
+                              void navigate({
                                 to: ".",
                                 resetScroll: false,
                                 search: (old: Record<string, unknown>) => ({
@@ -648,7 +639,7 @@ export const DataViewItemActionsMenuContent = <
                         : () => {
                             if (isDisabled) return;
                             onActionClick?.();
-                            executeItemAction(action, item);
+                            executeItemAction(action, item, rowId);
                           }
                     }
                   >
@@ -678,8 +669,7 @@ export const DataViewItemActionsMenuContent = <
               return <span key={key}>{menuItemNode}</span>;
             }
 
-            // Legacy functional generator fallback
-            const node = action(item, index);
+            const node = action(item, index, rowId);
             if (!node) return null;
 
             return (
@@ -698,32 +688,38 @@ export const DataViewItemActionsMenuContent = <
   );
 };
 
-export const DataListItemActionsTrigger = <
-  T extends Record<string, unknown> = Record<string, unknown>,
->(
+export const DataListItemActionsTrigger = <T,>(
   props: DataViewItemActionsTriggerProps<T>,
 ) => {
   // Props
   const {
     children,
     item,
+    rowId,
     itemActions = [],
     contextedTrigger = false,
     ...restProps
   } = props;
 
   // Contexts
-  const tableContext = useContext(DataViewTableContext);
+  const metaContext = useContext(DataViewTableMetaContext);
+  const stateContext = useContext(DataViewTableStateContext);
 
-  const isMenuOpen = tableContext?.setActiveItemMenuId
-    ? tableContext.activeItemMenuId === item.id
+  const isMenuOpen = metaContext?.setActiveItemMenuId
+    ? stateContext?.activeItemMenuId === rowId
     : undefined;
 
   const handleOpenChange = (details: { open: boolean }) => {
-    if (tableContext?.setActiveItemMenuId) {
-      tableContext.setActiveItemMenuId(details.open ? item.id : null);
+    if (metaContext?.setActiveItemMenuId) {
+      metaContext.setActiveItemMenuId(details.open ? rowId : null);
     }
     restProps.onOpenChange?.(details);
+  };
+
+  const handleActionClick = () => {
+    if (metaContext?.setActiveItemMenuId) {
+      metaContext.setActiveItemMenuId(null);
+    }
   };
 
   const positioning = contextedTrigger
@@ -735,7 +731,7 @@ export const DataListItemActionsTrigger = <
 
   return (
     <Menu.Root
-      lazyMount
+      lazyMount={true}
       positioning={positioning}
       closeOnSelect={false}
       open={contextedTrigger ? undefined : isMenuOpen}
@@ -754,7 +750,12 @@ export const DataListItemActionsTrigger = <
         </Menu.Trigger>
       )}
 
-      <DataViewItemActionsMenuContent item={item} itemActions={itemActions} />
+      <DataViewItemActionsMenuContent
+        item={item}
+        rowId={rowId}
+        itemActions={itemActions}
+        onActionClick={handleActionClick}
+      />
     </Menu.Root>
   );
 };
