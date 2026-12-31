@@ -728,20 +728,15 @@ const ContextPanelHeader = forwardRef<HTMLDivElement, ContextPanelHeaderProps>(
     const { canGoBack } = useContextPanelState();
     const { back } = useContextPanelActions();
 
-    // Hooks
-    const isSmallViewport = useIsSmallViewport();
-
     return (
       <HeaderContainer ref={ref} gap={2} {...restProps}>
-        {withBackButton && (canGoBack || isSmallViewport) && (
+        {withBackButton && canGoBack && (
           <BackButton size={"xs"} preventNativeBack={true} onClick={back} />
         )}
 
         {children}
 
-        {withCloseButton && (!isSmallViewport || !withBackButton) && (
-          <ContextPanelCloseButton />
-        )}
+        {withCloseButton && <ContextPanelCloseButton />}
       </HeaderContainer>
     );
   },

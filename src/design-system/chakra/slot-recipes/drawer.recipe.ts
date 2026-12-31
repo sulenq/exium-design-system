@@ -6,6 +6,12 @@ import { drawerAnatomy } from "@chakra-ui/react/anatomy";
 export const drawerRecipe = defineSlotRecipe({
   slots: drawerAnatomy.keys(),
 
+  base: {
+    content: {
+      textStyle: "md",
+    },
+  },
+
   variants: {
     size: {
       xs: {

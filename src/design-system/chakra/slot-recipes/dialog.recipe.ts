@@ -6,6 +6,12 @@ import { dialogAnatomy } from "@chakra-ui/react/anatomy";
 export const dialogRecipe = defineSlotRecipe({
   slots: dialogAnatomy.keys(),
 
+  base: {
+    content: {
+      textStyle: "md",
+    },
+  },
+
   variants: {
     size: {
       xs: {
