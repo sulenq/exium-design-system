@@ -18,9 +18,8 @@ export const AppContentContainer = (props: ConstrainedContainerProps) => {
     <ConstrainedContainer
       display={"flex"}
       flexDir={"column"}
-      flex={1}
+      flex={"1 0 auto"}
       pos={"relative"}
-      minH={"full"}
       px={{ base: 4, md: 6 }}
       py={4}
       gap={2}

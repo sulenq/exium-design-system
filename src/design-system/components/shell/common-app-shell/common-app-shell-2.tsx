@@ -33,6 +33,7 @@ import type {
   CommonAppShellSidebarConfig,
 } from "@/design-system/components/shell/common-app-shell/common-app-shell.type";
 import { ThemeAmbienceOverlay } from "@/design-system/components/shell/theme-ambience-overlay/theme-ambience-overlay";
+import { MINIMAL_SCROLLBAR_CSS } from "@/design-system/constants/scrollbar.constant";
 import { Kbd } from "@/design-system/components/typography/kbd/kbd";
 import { P } from "@/design-system/components/typography/p/p";
 import { useIsSmallViewport } from "@/design-system/hooks/use-is-small-viewport";
@@ -143,6 +144,8 @@ export const CommonAppShell2 = (props: CommonAppShellProps) => {
 
         <Box
           as={"main"}
+          display={"flex"}
+          flexDir={"column"}
           pos={"relative"}
           zIndex={1}
           flex={1}
@@ -405,6 +408,7 @@ const AppSidebarBody = (props: {
           minH={0}
           w={"full"}
           p={2}
+          css={MINIMAL_SCROLLBAR_CSS}
         >
           <VNavs
             groups={navGroups}

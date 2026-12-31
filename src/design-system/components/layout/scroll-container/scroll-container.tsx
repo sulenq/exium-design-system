@@ -11,6 +11,7 @@ import {
   HStack,
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
+import { MINIMAL_SCROLLBAR_CSS } from "@/design-system/constants/scrollbar.constant";
 import { Box } from "@chakra-ui/react";
 import {
   CaretDownIcon as ChevronDown,
@@ -39,6 +40,7 @@ export const VScrollContainer = forwardRef<
     showBottomBorderOnScroll = false,
     showScrollButtons = false,
     enableScroll = false,
+    css,
     ...restProps
   } = props;
 
@@ -153,6 +155,11 @@ export const VScrollContainer = forwardRef<
         transition={"200ms"}
         h={"full"}
         w={"full"}
+        css={
+          css
+            ? [MINIMAL_SCROLLBAR_CSS, ...(Array.isArray(css) ? css : [css])]
+            : MINIMAL_SCROLLBAR_CSS
+        }
         {...restProps}
       >
         {children}
