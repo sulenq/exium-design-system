@@ -7,7 +7,7 @@ import {
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
 import { SimpleGrid } from "@/design-system/components/layout/grid/grid";
-import { PageContainer } from "@/design-system/components/layout/page-container/page-container";
+import { WebPageContainer } from "@/design-system/components/layout/page-container/page-container";
 import { P, PSerif } from "@/design-system/components/typography/p/p";
 import { APP_CONFIG } from "@/design-system/constants/_meta";
 import { useThemeStore } from "@/design-system/stores/theme-store";
@@ -22,7 +22,7 @@ export const SigninShell = (props: SigninShellProps) => {
   const radii = useThemeStore((s) => s.theme.radii);
 
   return (
-    <PageContainer p={[2, 4, 6]} pos={"relative"}>
+    <WebPageContainer p={[2, 4, 6]} pos={"relative"}>
       <Box
         pos={"absolute"}
         left={0}
@@ -80,6 +80,6 @@ export const SigninShell = (props: SigninShellProps) => {
           {children}
         </VStack>
       </SimpleGrid>
-    </PageContainer>
+    </WebPageContainer>
   );
 };

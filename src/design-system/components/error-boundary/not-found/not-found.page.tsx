@@ -3,7 +3,7 @@
 import { Button } from "@/design-system/components/button/button/button";
 import { ButtonGroup } from "@/design-system/components/button/button-group/button-group";
 import EmptyState from "@/design-system/components/feedback/empty-state/empty-state";
-import { PageContainer } from "@/design-system/components/layout/page-container/page-container";
+import { WebPageContainer } from "@/design-system/components/layout/page-container/page-container";
 import { NavLink } from "@/design-system/components/navigation/link/link";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { t } from "@/shared/libs/i18n";
@@ -15,7 +15,7 @@ export const NotFoundPage = () => {
   const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
   return (
-    <PageContainer>
+    <WebPageContainer>
       <EmptyState
         icon={IconMoodPuzzled}
         title={t["error_page.not_found.title"]()}
@@ -38,6 +38,6 @@ export const NotFoundPage = () => {
           </NavLink>
         </ButtonGroup>
       </EmptyState>
-    </PageContainer>
+    </WebPageContainer>
   );
 };

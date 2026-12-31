@@ -8,7 +8,6 @@ import { FocusSearchTrigger } from "@/design-system/components/input/focus-searc
 import { Box } from "@/design-system/components/layout/box/box";
 import { Center } from "@/design-system/components/layout/center/center";
 import { VStack } from "@/design-system/components/layout/flex-box/flex-box";
-import { AppPageContainer } from "@/design-system/components/layout/page-container/page-container";
 import { Separator } from "@/design-system/components/layout/separator/separator";
 import { Avatar } from "@/design-system/components/media/avatar/avatar";
 import { HNavs } from "@/design-system/components/navigation/h-navs/h-navs";
@@ -130,7 +129,8 @@ export const CommonAppShell2 = (props: CommonAppShellProps) => {
     <ContextPanel.Root variant={"push"} maxW={"420px"}>
       <ContextPanelRouteCloser pathname={pathname} />
 
-      <AppPageContainer
+      <VStack
+        h={"100dvh"}
         flexDir={isSmallViewport ? "column" : "row"}
         pos={"relative"}
         overflow={"hidden"}
@@ -173,7 +173,7 @@ export const CommonAppShell2 = (props: CommonAppShellProps) => {
         )}
 
         <ThemeAmbienceOverlay />
-      </AppPageContainer>
+      </VStack>
     </ContextPanel.Root>
   );
 };

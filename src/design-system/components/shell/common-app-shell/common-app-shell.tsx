@@ -9,7 +9,6 @@ import {
   HStack,
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
-import { AppPageContainer } from "@/design-system/components/layout/page-container/page-container";
 import { ThemeAmbienceOverlay } from "@/design-system/components/shell/theme-ambience-overlay/theme-ambience-overlay";
 import { Avatar } from "@/design-system/components/media/avatar/avatar";
 import { NavLink } from "@/design-system/components/navigation/link/link";
@@ -72,7 +71,8 @@ export const CommonAppShell = (props: CommonAppShellProps) => {
   void currentUserId; // available for future use (e.g. reset state on user change)
 
   return (
-    <AppPageContainer
+    <VStack
+      h={"100dvh"}
       flexDir={isSmallViewport ? "column" : "row"}
       pos={"relative"}
       overflow={"hidden"}
@@ -96,7 +96,7 @@ export const CommonAppShell = (props: CommonAppShellProps) => {
       {isSmallViewport && <MobileBottomNav />}
 
       <ThemeAmbienceOverlay />
-    </AppPageContainer>
+    </VStack>
   );
 };
 

@@ -3,16 +3,12 @@
 import { ConstrainedContainer } from "@/design-system/components/layout/constrained-container/constrained-container";
 import type { ConstrainedContainerProps } from "@/design-system/components/layout/container/container.type";
 import { VStack } from "@/design-system/components/layout/flex-box/flex-box";
-import type { PageContainerProps } from "@/design-system/components/layout/page-container/page-container.type";
+import type { WebPageContainerProps } from "@/design-system/components/layout/page-container/page-container.type";
 
-export const PageContainer = (props: PageContainerProps) => {
+export const WebPageContainer = (props: WebPageContainerProps) => {
   return (
     <VStack minH={"100dvh"} overflowY={"auto"} pos={"relative"} {...props} />
   );
-};
-
-export const AppPageContainer = (props: PageContainerProps) => {
-  return <VStack h={"100dvh"} overflowY={"auto"} pos={"relative"} {...props} />;
 };
 
 export const AppContentContainer = (props: ConstrainedContainerProps) => {

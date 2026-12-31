@@ -15,7 +15,7 @@ import {
   HMaskedContainer,
   VMaskedContainer,
 } from "@/design-system/components/layout/masked-container/masked-container";
-import { PageContainer } from "@/design-system/components/layout/page-container/page-container";
+import { AppContentContainer } from "@/design-system/components/layout/page-container/page-container";
 import {
   HScrollContainer,
   VScrollContainer,
@@ -353,27 +353,28 @@ export const LAYOUT_DOCS: Record<string, ComponentDocSpec> = {
 
   page_container: {
     key: "page_container",
-    title: "PageContainer",
+    title: "AppContentContainer",
     category: "Layout",
     description:
-      "Kerangka satu halaman penuh. AppPageContainer dan AppContentContainer adalah varian untuk halaman di dalam app shell.",
+      "Container konten utama di dalam app shell dengan lebar maksimum terukur dan padding responsif. Untuk halaman website/standalone tanpa app shell, gunakan WebPageContainer.",
     importPath:
-      'import { AppContentContainer, AppPageContainer, PageContainer } from "@/design-system/components/layout/page-container/page-container";',
-    component: PageContainer,
+      'import { AppContentContainer, WebPageContainer } from "@/design-system/components/layout/page-container/page-container";',
+    component: AppContentContainer,
     defaultProps: {},
     propsSpec: [
       {
-        name: "...StackProps",
-        type: "StackProps",
-        description: "Semua props VStack, misalnya `flexDir`, `gap`, `p`.",
+        name: "...ConstrainedContainerProps",
+        type: "ConstrainedContainerProps",
+        description:
+          "Semua props ConstrainedContainer, misalnya `maxW`, `gap`, `px`, `py`.",
       },
     ],
-    generateCode: () => `<PageContainer minH={"full"} h={"full"} p={4} gap={2}>
-  <P fontWeight={"semibold"}>{"Daftar Ternak"}</P>
+    generateCode: () => `<AppContentContainer>
+  <P fontWeight={"semibold"}>{"Judul Halaman"}</P>
   <P fontSize={"sm"} color={"fg.muted"}>
-    {"Isi halaman ditempatkan di dalam PageContainer."}
+    {"Isi halaman ditempatkan di dalam AppContentContainer."}
   </P>
-</PageContainer>`,
+</AppContentContainer>`,
     renderPlayground: () => (
       <Box
         w={"full"}
@@ -383,12 +384,12 @@ export const LAYOUT_DOCS: Record<string, ComponentDocSpec> = {
         border={"1px solid"}
         borderColor={"border.subtle"}
       >
-        <PageContainer minH={"full"} h={"full"} p={4} gap={2}>
-          <P fontWeight={"semibold"}>{"Daftar Ternak"}</P>
+        <AppContentContainer>
+          <P fontWeight={"semibold"}>{"Judul Halaman"}</P>
           <P fontSize={"sm"} color={"fg.muted"}>
-            {"Isi halaman ditempatkan di dalam PageContainer."}
+            {"Isi halaman ditempatkan di dalam AppContentContainer."}
           </P>
-        </PageContainer>
+        </AppContentContainer>
       </Box>
     ),
   },

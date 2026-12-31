@@ -418,7 +418,7 @@ export const DS_NAVS_SSOT = {
   },
   page_container: {
     icon: BrowserIcon,
-    title: "PageContainer",
+    title: "AppContentContainer",
   },
   scroll_container: {
     icon: ScrollIcon,
