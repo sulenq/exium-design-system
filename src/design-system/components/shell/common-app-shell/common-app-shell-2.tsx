@@ -9,6 +9,7 @@ import { Box } from "@/design-system/components/layout/box/box";
 import { Center } from "@/design-system/components/layout/center/center";
 import { VStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { AppPageContainer } from "@/design-system/components/layout/page-container/page-container";
+import { Separator } from "@/design-system/components/layout/separator/separator";
 import { Avatar } from "@/design-system/components/media/avatar/avatar";
 import { HNavs } from "@/design-system/components/navigation/h-navs/h-navs";
 import { NavLink } from "@/design-system/components/navigation/link/link";
@@ -29,6 +30,7 @@ import type {
   CommonAppShellSidebarConfig,
 } from "@/design-system/components/shell/common-app-shell/common-app-shell.type";
 import { ThemeAmbienceOverlay } from "@/design-system/components/shell/theme-ambience-overlay/theme-ambience-overlay";
+import { Kbd } from "@/design-system/components/typography/kbd/kbd";
 import { P } from "@/design-system/components/typography/p/p";
 import { useIsSmallViewport } from "@/design-system/hooks/use-is-small-viewport";
 import { useShowSnackbarLabels } from "@/design-system/stores/layout-store";
@@ -46,6 +48,7 @@ import { APP_NAV_GROUPS_LIST } from "@/shared/constants/app.nav-groups";
 import { APP_NAVS_SSOT } from "@/shared/constants/app.navs";
 import { t } from "@/shared/libs/i18n";
 import type { NavGroup, NavItem, NavNode } from "@/shared/types/nav.type";
+import { formatShortcutLabel } from "@/shared/utils/client/device-capability.utils";
 import { recordRecentNav } from "@/shared/utils/navigation/recent-nav.utils";
 import { resolveColorToken, tintLight } from "@/shared/utils/style/color";
 import { getUserSession } from "@/shared/utils/user/user-session.utils";
@@ -219,14 +222,18 @@ const CommonAppSidebar = (props: CommonAppShellSidebarConfig) => {
       p={4}
       pr={0}
     >
-      <AppSidebarHeader sidebarKey={sidebarKey} homePath={homePath} />
+      <AppSidebarHeader
+        navs={navs}
+        sidebarKey={sidebarKey}
+        homePath={homePath}
+        searchModalKey={searchModalKey}
+        searchQueryKey={searchQueryKey}
+      />
 
       <AppSidebarBody
         navs={navs}
         navGroups={navGroups}
         sidebarKey={sidebarKey}
-        searchModalKey={searchModalKey}
-        searchQueryKey={searchQueryKey}
       />
 
       <AppSidebarFooter
@@ -238,15 +245,37 @@ const CommonAppSidebar = (props: CommonAppShellSidebarConfig) => {
   );
 };
 
-const AppSidebarHeader = (props: { sidebarKey: string; homePath: string }) => {
+const AppSidebarHeader = (props: {
+  navs: Record<string, NavItem>;
+  sidebarKey: string;
+  homePath: string;
+  searchModalKey: string;
+  searchQueryKey: string;
+}) => {
   // Props
-  const { sidebarKey, homePath } = props;
+  const { navs, sidebarKey, homePath, searchModalKey, searchQueryKey } = props;
 
   // Stores
   const radii = useThemeRadii();
   const themeColorPalette = useThemeColorPalette();
-  const toggleExpanded = useSidebarStore((s) => s.toggleExpanded);
-  const isExpanded = useSidebarStore((s) => s.expandedByKey[sidebarKey]);
+  const isExpanded = useSidebarStore(
+    (s) => s.expandedByKey[sidebarKey] ?? DEFAULT_SIDEBAR_EXPANDED,
+  );
+
+  // Hooks
+  const navigate = useNavigate();
+
+  // Derived Values
+  const shortcutLabel = formatShortcutLabel("K");
+
+  const searchIndex: SearchIndex = Object.entries(navs)
+    .filter(([key, item]) => !key.startsWith("cat_") && !item.disabled)
+    .map(([id, item]) => ({
+      id,
+      title: item.title ?? id,
+      description: `Navigasi ${item.title ?? id}`,
+      keywords: [id, (item.title ?? "").toLowerCase()],
+    }));
 
   return (
     <Sidebar.Header p={0}>
@@ -282,28 +311,49 @@ const AppSidebarHeader = (props: { sidebarKey: string; homePath: string }) => {
           bg={CONTAINER_BG}
           rounded={radii.container}
         >
-          <NavButton
-            aria-label={
-              isExpanded ? t["action.collapse"]() : t["action.expand"]()
-            }
-            w={isExpanded ? "full" : "40px"}
-            maxW={isExpanded ? undefined : "40px"}
-            justifyContent={isExpanded ? "start" : "center"}
-            tooltip={!isExpanded ? t["action.expand"]() : undefined}
-            tooltipProps={{
-              positioning: { placement: "right" },
-              openDelay: 0,
-            }}
-            onClick={() => {
-              toggleExpanded(sidebarKey, DEFAULT_SIDEBAR_EXPANDED);
-            }}
-          >
-            <AppIcon
-              icon={isExpanded ? CaretDoubleLeftIcon : CaretDoubleRightIcon}
-            />
+          <Box pos={"relative"} zIndex={1} w={"full"}>
+            <FocusSearchTrigger
+              modalKey={searchModalKey}
+              queryKey={searchQueryKey}
+              searchIndex={searchIndex}
+              enableShortcut={true}
+              onResultSelect={(result) => {
+                const targetNav = navs[result.id];
+                const to = targetNav?.pathname;
+                if (!to || to === "." || targetNav?.disabled) return;
+                setTimeout(() => {
+                  void navigate({
+                    to,
+                    resetScroll: false,
+                  });
+                }, 200);
+              }}
+            >
+              <NavButton
+                aria-label={t["action.search"]()}
+                w={"full"}
+                tooltip={
+                  !isExpanded
+                    ? `${t["action.search"]()} (${shortcutLabel})`
+                    : undefined
+                }
+                tooltipProps={{
+                  positioning: { placement: "right" },
+                  openDelay: 0,
+                }}
+              >
+                <AppIcon icon={MagnifyingGlassIcon} />
 
-            {isExpanded && t["action.collapse"]()}
-          </NavButton>
+                {isExpanded && t["action.search"]()}
+
+                {isExpanded && (
+                  <Kbd ml={"auto"} flexShrink={0} color={"fg.subtle"}>
+                    {shortcutLabel}
+                  </Kbd>
+                )}
+              </NavButton>
+            </FocusSearchTrigger>
+          </Box>
         </Center>
       </VStack>
     </Sidebar.Header>
@@ -314,11 +364,9 @@ const AppSidebarBody = (props: {
   navs: Record<string, NavItem>;
   navGroups: NavGroup<string>[];
   sidebarKey: string;
-  searchModalKey: string;
-  searchQueryKey: string;
 }) => {
   // Props
-  const { navs, navGroups, sidebarKey, searchModalKey, searchQueryKey } = props;
+  const { navs, navGroups, sidebarKey } = props;
 
   // Stores
   const radii = useThemeRadii();
@@ -332,15 +380,6 @@ const AppSidebarBody = (props: {
 
   // Derived Values
   const activeKey = getActiveNavKeyFromGroups(navs, navGroups, currentPathname);
-
-  const searchIndex: SearchIndex = Object.entries(navs)
-    .filter(([key, item]) => !key.startsWith("cat_") && !item.disabled)
-    .map(([id, item]) => ({
-      id,
-      title: item.title ?? id,
-      description: `Navigasi ${item.title ?? id}`,
-      keywords: [id, (item.title ?? "").toLowerCase()],
-    }));
 
   return (
     <Sidebar.Body showTopBorderOnScroll={false}>
@@ -361,39 +400,6 @@ const AppSidebarBody = (props: {
           w={"full"}
           p={2}
         >
-          <Center w={"full"}>
-            <FocusSearchTrigger
-              modalKey={searchModalKey}
-              queryKey={searchQueryKey}
-              searchIndex={searchIndex}
-              onResultSelect={(result) => {
-                const targetNav = navs[result.id];
-                const to = targetNav?.pathname;
-                if (!to || to === "." || targetNav?.disabled) return;
-                setTimeout(() => {
-                  void navigate({
-                    to,
-                    resetScroll: false,
-                  });
-                }, 200);
-              }}
-            >
-              <NavButton
-                aria-label={t["action.search"]()}
-                w={"full"}
-                tooltip={!isExpanded ? t["action.search"]() : undefined}
-                tooltipProps={{
-                  positioning: { placement: "right" },
-                  openDelay: 0,
-                }}
-              >
-                <AppIcon icon={MagnifyingGlassIcon} />
-
-                {isExpanded && t["action.search"]()}
-              </NavButton>
-            </FocusSearchTrigger>
-          </Center>
-
           <VNavs
             groups={navGroups}
             navs={navs}
@@ -426,7 +432,10 @@ const AppSidebarFooter = (props: {
   // Stores
   const radii = useThemeRadii();
   const colorPalette = useThemeStore((s) => s.theme.colorPalette);
-  const isExpanded = useSidebarStore((s) => s.expandedByKey[sidebarKey]);
+  const toggleExpanded = useSidebarStore((s) => s.toggleExpanded);
+  const isExpanded = useSidebarStore(
+    (s) => s.expandedByKey[sidebarKey] ?? DEFAULT_SIDEBAR_EXPANDED,
+  );
 
   // Derived Values
   const userData = getUserSession();
@@ -440,6 +449,33 @@ const AppSidebarFooter = (props: {
       rounded={radii.container}
     >
       <VStack gap={1} w={"full"}>
+        <NavButton
+          aria-label={
+            isExpanded ? t["action.collapse"]() : t["action.expand"]()
+          }
+          w={isExpanded ? "full" : "40px"}
+          maxW={isExpanded ? undefined : "40px"}
+          h={"40px"}
+          justifyContent={isExpanded ? "start" : "center"}
+          tooltip={!isExpanded ? t["action.expand"]() : undefined}
+          tooltipProps={{
+            positioning: { placement: "right" },
+            openDelay: 0,
+          }}
+          color={"fg.muted"}
+          onClick={() => {
+            toggleExpanded(sidebarKey, DEFAULT_SIDEBAR_EXPANDED);
+          }}
+        >
+          <AppIcon
+            icon={isExpanded ? CaretDoubleLeftIcon : CaretDoubleRightIcon}
+          />
+
+          {isExpanded && t["action.collapse"]()}
+        </NavButton>
+
+        <Separator my={1} />
+
         {sidebarFooterExtra?.(Boolean(isExpanded))}
 
         {/* <SettingsTrigger modalKey={"settings"}>

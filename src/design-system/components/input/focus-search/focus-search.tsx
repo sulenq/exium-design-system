@@ -62,6 +62,7 @@ export const FocusSearchTrigger = <T,>(props: FocusSearchTriggerProps<T>) => {
     searchIndex,
     hasPermission,
     onResultSelect,
+    enableShortcut = false,
   } = props;
 
   // Hooks
@@ -74,6 +75,29 @@ export const FocusSearchTrigger = <T,>(props: FocusSearchTriggerProps<T>) => {
     modalKey,
   });
 
+  // Effects — global Ctrl/Cmd + K shortcut when enabled
+  useEffect(() => {
+    if (!enableShortcut || typeof window === "undefined") return;
+
+    const handleKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.altKey || event.shiftKey) return;
+      if (!(event.ctrlKey || event.metaKey)) return;
+      if (event.key.toLowerCase() !== "k") return;
+
+      event.preventDefault();
+      if (isOpen) {
+        close();
+      } else {
+        open();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [enableShortcut, isOpen, open, close]);
+
   return (
     <FocusTriggerContext.Provider
       value={{
@@ -82,8 +106,7 @@ export const FocusSearchTrigger = <T,>(props: FocusSearchTriggerProps<T>) => {
         searchIndex: searchIndex as SearchIndex,
         hasPermission,
         onResultSelect: onResultSelect as
-          | ((result: SearchIndexItem) => void)
-          | undefined,
+          ((result: SearchIndexItem) => void) | undefined,
       }}
     >
       <Modal.Root
@@ -231,7 +254,7 @@ const FocusSearchBody = () => {
       <HStack px={2}>
         <SearchInput
           ref={inputRef}
-          placeholder={t["common.search_placeholder"]()}
+          placeholder={t["action.search"]()}
           onValueChange={handleValueChange}
           w={"full"}
           autoFocus={true}
@@ -323,7 +346,7 @@ const FocusSearchFooter = () => (
       <Kbd fontSize={"sm"}>↵</Kbd>
 
       <P fontSize="xs" color="fg.subtle">
-        {t["common.select"]()}
+        {t["action.select"]()}
       </P>
     </HStack>
 
@@ -331,7 +354,7 @@ const FocusSearchFooter = () => (
       <Kbd>Esc</Kbd>
 
       <P fontSize="xs" color="fg.subtle">
-        {t["common.close"]()}
+        {t["action.close"]()}
       </P>
     </HStack>
   </HStack>

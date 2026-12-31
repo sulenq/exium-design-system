@@ -14,6 +14,8 @@ export type FocusSearchTriggerProps<T> = {
   searchIndex: SearchIndex<T>;
   hasPermission?: (permission?: string) => boolean;
   onResultSelect?: (result: SearchIndexItem<T>) => void;
+  /** Enables global Ctrl/Cmd + K shortcut to toggle the search modal. */
+  enableShortcut?: boolean;
 };
 
 export type FocusSearchResultItemProps = StackProps & {
@@ -31,4 +33,3 @@ export type FocusTriggerContextValue = {
   hasPermission?: (permission?: string) => boolean;
   onResultSelect?: (result: SearchIndexItem) => void;
 };
-
