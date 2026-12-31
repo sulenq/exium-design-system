@@ -40,7 +40,7 @@ import { useMemo, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
-const DUMMY_AUTH_LOGS: SettingsAuthLogItem[] = [
+const DEMO_AUTH_LOGS: SettingsAuthLogItem[] = [
   {
     id: "auth-1",
     action: "Sign in",
@@ -237,8 +237,8 @@ const AuthLogSection = () => {
   // Derived Values
   const filteredLogs = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return DUMMY_AUTH_LOGS;
-    return DUMMY_AUTH_LOGS.filter(
+    if (!q) return DEMO_AUTH_LOGS;
+    return DEMO_AUTH_LOGS.filter(
       (log) =>
         log.action.toLowerCase().includes(q) ||
         log.ip.toLowerCase().includes(q) ||

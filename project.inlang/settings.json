@@ -7,6 +7,9 @@
     "https://cdn.jsdelivr.net/npm/@inlang/plugin-m-function-matcher@2.2.6/dist/index.js"
   ],
   "plugin.inlang.messageFormat": {
-    "pathPattern": "./translations/{locale}.json"
+    "pathPattern": [
+      "./translations/ds/{locale}.json",
+      "./translations/app/{locale}.json"
+    ]
   }
 }

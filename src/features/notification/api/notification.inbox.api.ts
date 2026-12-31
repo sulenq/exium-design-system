@@ -1,6 +1,6 @@
 // src/features/notification/api/notification.inbox.api.ts
 
-import { DUMMY_INBOX_ITEMS } from "@/shared/constants/dummy-data/dummy-inbox";
+import { DEMO_INBOX_ITEMS } from "@/features/notification/constants/demo-inbox.constant";
 import type {
   InboxItem,
   InboxListResponse,
@@ -11,7 +11,7 @@ import { apiClient } from "@/shared/libs/api-client/api-client";
 import type { ApiResponse } from "@/shared/types/common-response.type";
 import { isDummyDataEnabled } from "@/shared/utils/env/env.utils";
 
-let localDummyInbox = [...DUMMY_INBOX_ITEMS];
+let localDummyInbox = [...DEMO_INBOX_ITEMS];
 
 export const getInboxListApi = async (
   params?: InboxQueryParams,
@@ -19,36 +19,42 @@ export const getInboxListApi = async (
 ): Promise<InboxListResponse> => {
   try {
     const response = await apiClient.get<
-      ApiResponse<{
-        items: InboxItem[];
-        unreadCount: number;
-        pagination: {
-          totalItems: number;
-          totalPages: number;
-          currentPage: number;
-          itemsPerPage: number;
-          hasNextPage: boolean;
-          hasPrevPage: boolean;
-        };
-      }> | InboxListResponse
+      | ApiResponse<{
+          items: InboxItem[];
+          unreadCount: number;
+          pagination: {
+            totalItems: number;
+            totalPages: number;
+            currentPage: number;
+            itemsPerPage: number;
+            hasNextPage: boolean;
+            hasPrevPage: boolean;
+          };
+        }>
+      | InboxListResponse
     >("/api/inbox", {
       params,
       signal,
     });
 
     const rawData =
-      response && typeof response === "object" && "data" in response && response.data
+      response &&
+      typeof response === "object" &&
+      "data" in response &&
+      response.data
         ? response.data
         : (response as InboxListResponse);
 
     const items = rawData.items ?? [];
     const unreadCount = rawData.unreadCount ?? 0;
     const rawTotal = "total" in rawData ? (rawData.total as number) : undefined;
-    const rawPagination = "pagination" in rawData ? rawData.pagination : undefined;
+    const rawPagination =
+      "pagination" in rawData ? rawData.pagination : undefined;
 
     const pagination = rawPagination ?? {
       totalItems: rawTotal ?? items.length,
-      totalPages: Math.ceil((rawTotal ?? items.length) / (params?.pageSize ?? 10)) || 1,
+      totalPages:
+        Math.ceil((rawTotal ?? items.length) / (params?.pageSize ?? 10)) || 1,
       currentPage: params?.page ?? 1,
       itemsPerPage: params?.pageSize ?? 10,
       hasNextPage: false,
@@ -75,8 +81,7 @@ export const getInboxListApi = async (
         filtered = filtered.filter((i) => i.category === params.category);
       }
       if (params?.isRead !== undefined) {
-        const boolIsRead =
-          params.isRead === true || params.isRead === "true";
+        const boolIsRead = params.isRead === true || params.isRead === "true";
         filtered = filtered.filter((i) => i.isRead === boolIsRead);
       }
       if (params?.search) {
@@ -204,9 +209,7 @@ export const deleteInboxApi = async (
   }
 };
 
-export const clearAllInboxApi = async (
-  signal?: AbortSignal,
-): Promise<void> => {
+export const clearAllInboxApi = async (signal?: AbortSignal): Promise<void> => {
   try {
     await apiClient.delete("/api/inbox/clear-all", { signal });
   } catch (error) {

@@ -1,8 +1,8 @@
-// src/shared/constants/dummy-data/dummy-inbox.ts
+// src/features/notification/constants/demo-inbox.constant.ts
 
 import type { InboxItem } from "@/features/notification/types/inbox.type";
 
-export const DUMMY_INBOX_ITEMS: InboxItem[] = [
+export const DEMO_INBOX_ITEMS: InboxItem[] = [
   {
     id: "inbox-1",
     code: "WORKSPACE_EXPIRING_H7",

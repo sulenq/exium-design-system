@@ -2,8 +2,7 @@
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "app": {
     "navs": {
-      "profile": "Profil",
-      "settings": "Pengaturan"
+      "profile": "Profil"
     }
   },
   "common": {
@@ -18,12 +17,10 @@
     "no_results_found": "Hasil tidak ditemukan",
     "no_results_found_for": "Hasil tidak ditemukan untuk",
     "something_went_wrong": "Terjadi kesalahan",
-    "please_try_again": "Coba lagi",
+    "please_try_again": "Silakan coba lagi",
     "forbidden": "Akses ditolak",
     "dont_have_access": "Anda tidak memiliki akses ke sumber daya ini",
     "navigate": "Navigasi",
-    "select": "Pilih",
-    "close": "Tutup",
     "recent": "Terbaru",
     "upload_files": "Unggah berkas",
     "browse_files": "Pilih berkas",
@@ -57,14 +54,14 @@
     "decrease": "Kurangi",
     "locked": "Terkunci",
     "more": "Lainnya",
-    "search_placeholder": "Cari...",
     "search_empty_title": "Mulai mencari",
-    "search_empty_description": "Hasil pencarian dan riwayat akan muncul di sini."
+    "search_empty_description": "Hasil pencarian dan riwayat akan muncul di sini.",
+    "more_count": "+{count} lainnya"
   },
   "action": {
     "actions": "Aksi",
     "expand": "Perluas",
-    "collapse": "Ciutkan",
+    "collapse": "Perkecil",
     "cancel": "Batal",
     "confirm": "Konfirmasi",
     "remove": "Hapus",
@@ -81,7 +78,12 @@
     "no_actions": "Tidak ada aksi tersedia",
     "row_action_tooltip_mouse": "Klik kanan untuk buka aksi",
     "row_action_tooltip_touch": "Hold untuk buka aksi",
-    "row_action_tooltip_dual": "Hold atau klik kanan untuk buka aksi"
+    "row_action_tooltip_dual": "Hold atau klik kanan untuk buka aksi",
+    "fullscreen": "Layar Penuh",
+    "exit_fullscreen": "Keluar Layar Penuh",
+    "undo": "Urungkan",
+    "redo": "Ulangi",
+    "sign_out": "Keluar"
   },
   "validation": {
     "required": "Kolom ini wajib diisi.",
@@ -131,8 +133,6 @@
     "align_center": "Rata tengah",
     "align_justify": "Rata kiri-kanan",
     "align_right": "Rata kanan",
-    "undo": "Urungkan",
-    "redo": "Ulangi",
     "text_color": "Warna teks",
     "highlight": "Sorot",
     "remove_color": "Hapus warna",
@@ -176,9 +176,6 @@
       "preferences": {
         "title": "Preferensi"
       },
-      "system": {
-        "title": "Sistem"
-      },
       "help": {
         "title": "Bantuan"
       }
@@ -208,8 +205,7 @@
         "title": "Riwayat Autentikasi",
         "search_placeholder": "Cari IP atau perangkat...",
         "empty": "Tidak ada riwayat autentikasi.",
-        "sign_in": "Masuk",
-        "sign_out": "Keluar"
+        "sign_in": "Masuk"
       },
       "activity_log": {
         "title": "Log Aktivitas",
@@ -321,6 +317,11 @@
       "rounded": {
         "title": "Sudut Membulat (Border Radius)"
       },
+      "navigation": {
+        "title": "Navigasi",
+        "snackbar_labels_title": "Label Navigasi Bawah (Mobile)",
+        "snackbar_labels_description": "Tampilkan teks label di bawah ikon pada bar navigasi bawah khusus tampilan mobile."
+      },
       "constrained_container": {
         "title": "Kontainer Terbatas",
         "max_w_title": "Lebar Maksimum Kontainer (px)",
@@ -343,8 +344,8 @@
       "helper": "Perubahan bahasa akan langsung diterapkan ke seluruh label dan pesan."
     },
     "datetime": {
-      "title": "Tanggal & Waktu",
-      "description": "Atur tanggal, waktu, dan format regional."
+      "title": "Regional & Format",
+      "description": "Atur zona waktu, tanggal, waktu, dan format angka."
     },
     "integration": {
       "title": "Integrasi",
@@ -354,7 +355,6 @@
       "title": "Sesi Aktif (Login)",
       "description": "Kelola sesi login aktif di berbagai perangkat.",
       "current_badge": "Perangkat Ini",
-      "logout_button": "Keluar",
       "logout_all_button": "Keluar Semua Perangkat Lain ({count})",
       "logout_success": "Sesi pada {name} berhasil dikeluarkan.",
       "logout_all_success": "Semua perangkat lain berhasil dikeluarkan.",
@@ -391,7 +391,6 @@
       "offline_mode_description": "Izinkan aplikasi tetap berjalan saat koneksi internet terputus di lapangan atau outlet.",
       "clear_cache_title": "Bersihkan Cache Lokal",
       "clear_cache_description": "Hapus data sementara di browser untuk menyegarkan tampilan dan katalog terbaru.",
-      "clear_cache_button": "Bersihkan",
       "clear_cache_success": "Cache lokal berhasil dibersihkan."
     },
     "support": {
@@ -494,8 +493,7 @@
   "toast": {
     "close": "Tutup notifikasi",
     "delete_from_history": "Hapus dari riwayat",
-    "removed_from_history": "Dihapus dari riwayat",
-    "more_count": "+{count} lainnya"
+    "removed_from_history": "Dihapus dari riwayat"
   },
   "countdown": {
     "days_hours_minutes": "{days} hari {hours} jam {minutes} mnt",
@@ -529,8 +527,7 @@
     "unsupported_title": "Kamera tidak tersedia",
     "unsupported_description": "Perangkat atau browser ini tidak mendukung kamera. Buka lewat HTTPS di browser terbaru, atau ketik kode secara manual.",
     "error_title": "Kamera tidak bisa dibuka",
-    "error_description": "Kamera mungkin sedang dipakai aplikasi lain. Tutup aplikasi itu lalu coba lagi.",
-    "retry": "Coba lagi"
+    "error_description": "Kamera mungkin sedang dipakai aplikasi lain. Tutup aplikasi itu lalu coba lagi."
   },
   "camera_capture": {
     "take_photo": "Ambil foto",
@@ -541,6 +538,9 @@
     "stop_recording": "Berhenti rekam",
     "dialog_label": "Kamera",
     "switch_camera": "Ganti kamera depan atau belakang",
+    "flash_on": "Nyalakan lampu kilat",
+    "flash_off": "Matikan lampu kilat",
+    "open_gallery": "Buka galeri ({count})",
     "mode": "Mode kamera",
     "mode_photo": "Foto",
     "mode_video": "Video",
@@ -569,8 +569,7 @@
     "collapse": "Sembunyikan induk"
   },
   "signature_pad": {
-    "placeholder": "Tanda tangan di sini",
-    "reset": "Reset"
+    "placeholder": "Tanda tangan di sini"
   },
   "star_rating": {
     "aria_label": "Rating {value} dari {max}"
@@ -579,14 +578,22 @@
     "today": "Hari ini",
     "prev_month": "Bulan sebelumnya",
     "next_month": "Bulan berikutnya",
-    "more_events": "+{count} lainnya",
     "sun": "Min",
     "mon": "Sen",
     "tue": "Sel",
     "wed": "Rab",
     "thu": "Kam",
     "fri": "Jum",
-    "sat": "Sab"
+    "sat": "Sab",
+    "view_month": "Bulan",
+    "view_agenda": "Agenda",
+    "no_events": "Tidak ada jadwal pada bulan ini.",
+    "event_detail": "Detail Jadwal",
+    "events_on_date": "Jadwal {date}",
+    "date_label": "Tanggal",
+    "time_label": "Waktu",
+    "all_day": "Seharian",
+    "description_label": "Deskripsi"
   },
   "floorplan": {
     "floor_prev": "Turun 1 lantai",
@@ -597,7 +604,6 @@
     "view_only": "View Only",
     "mode_2d": "2D",
     "mode_3d": "3D",
-    "tool_select": "Pilih",
     "tool_wall": "Tembok",
     "tool_wall_box": "Tembok (Poligon)",
     "tool_glass_wall": "Tembok Kaca",
@@ -625,7 +631,6 @@
     "tool_block_ramp": "Ramp",
     "tool_block_cylinder": "Silinder / Pilar",
     "tool_block_prism": "Prisma",
-    "redo": "Redo",
     "hammer": "Hammer",
     "hammer_hint": "Hammer (klik untuk hapus)",
     "bulldoze": "Bulldoze",
@@ -657,8 +662,6 @@
     "supported_surface": "Surface Didukung",
     "current_position": "Posisi",
     "floor_dimensions": "Tanah (m):",
-    "fullscreen": "Layar Penuh",
-    "exit_fullscreen": "Keluar Layar Penuh",
     "tool_label": "Label Area",
     "label_name": "Nama",
     "label_placeholder": "Nama ruangan / area",
@@ -734,19 +737,27 @@
     "var_fixed_allowance": "Tunjangan Tetap",
     "var_bonus_multiplier": "Pengali Bonus",
     "var_annual_taxable_income": "PKP Tahunan",
+    "var_annual_net_income": "Penghasilan Neto Tahunan",
     "var_overtime_hours": "Jam Lembur",
     "var_worked_days": "Hari Hadir",
     "var_working_days": "Hari Kerja Sebulan",
     "var_is_bpjs_active": "Peserta BPJS",
+    "var_ptkp_status": "Status PTKP",
     "table_tax_ter_label": "Tarif Efektif PPh 21 (TER)",
-    "table_tax_ter_desc": "Tarif pajak bulanan per rentang gaji bruto (multi-kolom: ter_a, ter_b; desimal 0,05 = 5%).",
+    "table_tax_ter_key_label": "Batas Bawah Bruto",
+    "table_tax_ter_desc": "Tarif pajak bulanan per batas bawah gaji bruto (multi-kolom: ter_a, ter_b; desimal 0,05 = 5%).",
     "table_tax_ter_col_a": "TER A (desimal)",
     "table_tax_ter_col_b": "TER B (desimal)",
     "table_tax_prog_label": "Lapisan Pajak Progresif (Pasal 17)",
-    "table_tax_prog_desc": "Tarif pajak tahunan progresif kumulatif per lapisan PKP.",
+    "table_tax_prog_key_label": "Batas Bawah PKP",
+    "table_tax_prog_desc": "Tarif pajak tahunan progresif kumulatif per batas bawah PKP.",
     "table_tax_prog_value_label": "Tarif Pajak (desimal)",
+    "table_ptkp_label": "PTKP Tahunan (Exact Match)",
+    "table_ptkp_desc": "Contoh tabel lookup exact-match berbasis kode status PTKP.",
+    "table_ptkp_key_label": "Kode PTKP",
+    "table_ptkp_value_label": "Nilai PTKP",
     "preset_monthly_tax": "PPh 21 bulanan (TER A)",
-    "preset_monthly_tax_desc": "Gaji bruto × tarif dari tabel referensi multi-kolom (ter_a).",
+    "preset_monthly_tax_desc": "Gaji bruto × tarif dari tabel lookup multi-kolom (ter_a).",
     "preset_progressive_tax": "PPh 21 tahunan (Progresif)",
     "preset_progressive_tax_desc": "Hitung kumulatif berjenjang sesuai lapisan Pasal 17.",
     "preset_capped_bpjs": "BPJS Kesehatan 1% (maks 12 jt)",
@@ -756,7 +767,9 @@
     "preset_prorate": "Prorata gaji",
     "preset_prorate_desc": "Gaji pokok proporsional sesuai rasio hari hadir ÷ hari kerja.",
     "preset_weighted_bonus": "Bonus dengan pengali",
-    "preset_weighted_bonus_desc": "Aritmatika dasar: gaji bruto × pengali bonus."
+    "preset_weighted_bonus_desc": "Aritmatika dasar: gaji bruto × pengali bonus.",
+    "preset_ptkp_lookup": "PKP setelah PTKP (LOOKUP exact)",
+    "preset_ptkp_lookup_desc": "Kurangi penghasilan tahunan dengan nilai PTKP hasil exact match."
   },
   "formula_builder": {
     "undo": "Urungkan (Ctrl+Z)",
@@ -766,14 +779,13 @@
     "copy": "Salin rumus",
     "copied": "Rumus disalin.",
     "presets": "Preset",
+    "show_hints": "Tampilkan petunjuk",
+    "hide_hints": "Sembunyikan petunjuk",
     "tab_expression": "Rumus",
-    "tab_lookup_tables": "Tabel Referensi ({count})",
+    "tab_lookup_tables": "Tabel Lookup ({count})",
     "palette_vars": "Variabel",
     "palette_ops": "Operator",
     "palette_funcs": "Fungsi",
-    "palette_table": "Tabel",
-    "palette_text": "Teks",
-    "palette_bool": "Bool",
     "search_vars": "Cari variabel...",
     "search_funcs": "Cari fungsi...",
     "empty_vars": "Tidak ada variabel yang cocok.",
@@ -786,14 +798,41 @@
     "vs_baseline": "vs pembanding",
     "errors_title": "Error ({count})",
     "sample_inputs": "Input Simulasi",
-    "breakdown": "Rincian",
+    "breakdown": "Rincian Rumus",
     "table_id_placeholder": "ID Tabel (mis. skala_nilai_2026)",
+    "table_id_label": "ID Tabel",
     "table_label_placeholder": "Label tabel",
+    "table_description_label": "Deskripsi",
+    "table_description_placeholder": "Deskripsi singkat kegunaan tabel di rumus",
+    "unsaved_changes": "Ada perubahan belum disimpan",
+    "save_table": "Simpan",
+    "reset_table": "Batal",
+    "locked_by_formula": "Dipakai rumus aktif (tidak dapat dihapus)",
+    "key_column_key_placeholder": "Key kolom kunci (mis. gross_income)",
+    "key_column_label_placeholder": "Label kolom kunci",
+    "search_tables": "Cari tabel lookup...",
+    "new_table": "Tabel baru",
+    "open_table": "Buka",
+    "col_count": "Kolom",
+    "row_count": "Baris",
+    "effective_from_label": "Berlaku",
+    "err_invalid_key": "Hanya huruf kecil, angka, dan underscore (tanpa spasi, diawali huruf).",
+    "err_duplicate_table_id": "ID tabel sudah digunakan.",
+    "err_duplicate_column_key": "Key kolom sudah ada di tabel ini.",
     "add_table": "Tambah tabel",
-    "empty_tables": "Belum ada tabel referensi.",
+    "empty_tables": "Belum ada tabel lookup.",
     "effective_date": "Berlaku {date}",
-    "min_label": "Min (kosong = -inf)",
-    "max_label": "Maks (kosong = +inf)",
+    "key_label": "Kunci",
+    "match_mode_label": "Tipe Tabel",
+    "match_mode_exact": "Kunci Tunggal (Exact Match)",
+    "match_mode_range": "Range / Tier (Batas Bawah)",
+    "match_mode_exact_hint": "Setiap baris dicocokkan sama persis dengan nilai input (mis. \"TK/0\", \"K/1\").",
+    "match_mode_range_hint": "Angka di kolom pertama adalah batas bawah (>=). Rumus memilih batas bawah terbesar yang <= input. Batas atas otomatis mengikuti baris berikutnya.",
+    "lookup_key_col_label": "Key Pencarian (Exact)",
+    "lookup_range_col_label": "Key Batas Bawah (Range)",
+    "value_col_key_label": "Key Kolom Nilai",
+    "err_duplicate_row_key": "Nilai kunci baris duplikat",
+    "range_preview_open": ">= {min}",
     "value_rate_label": "Nilai",
     "add_row": "Tambah baris",
     "remove_row": "Hapus baris",
@@ -811,12 +850,12 @@
     "fn_ROUND": "Membulatkan angka ke jumlah desimal terdekat.",
     "fn_ROUNDUP": "Membulatkan angka ke atas menjauhi nol.",
     "fn_ROUNDDOWN": "Membulatkan angka ke bawah mendekati nol.",
-    "fn_LOOKUP_TABLE": "Mencari baris sesuai rentang (min <= nilai <= max) lalu mengembalikan nilainya (atau columnKey).",
-    "fn_BRACKET_PROGRESSIVE": "Menghitung total berjenjang kumulatif lintas lapisan rentang.",
+    "fn_LOOKUP": "Mencari nilai pada tabel berdasarkan key kolom. Default mengikuti mode tabel (range/exact); isi rangeLookup (true/false) untuk override.",
+    "fn_BRACKET_PROGRESSIVE": "Menghitung total berjenjang kumulatif lintas baris batas (key tiap baris adalah batas bawah).",
     "err_UNKNOWN_VARIABLE": "Variabel tidak dikenal.",
     "err_UNKNOWN_FUNCTION": "Fungsi tidak dikenal.",
-    "err_UNKNOWN_TABLE": "Tabel referensi tidak dikenal.",
-    "err_UNKNOWN_COLUMN": "Kolom tabel referensi tidak dikenal.",
+    "err_UNKNOWN_TABLE": "Tabel lookup tidak dikenal.",
+    "err_UNKNOWN_COLUMN": "Kolom tabel lookup tidak dikenal.",
     "err_DIVISION_BY_ZERO": "Tidak dapat membagi dengan nol.",
     "err_TOO_FEW_ARGS": "Jumlah argumen kurang.",
     "err_TOO_MANY_ARGS": "Jumlah argumen berlebih.",

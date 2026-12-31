@@ -77,6 +77,7 @@ export const CommonAppShell2 = (props: CommonAppShellProps) => {
     searchModalKey = "appNavsSearch",
     searchQueryKey = "app_navs_search",
     sidebarFooterExtra,
+    profilePath,
     switchApp,
     ...restProps
   } = props;
@@ -104,6 +105,7 @@ export const CommonAppShell2 = (props: CommonAppShellProps) => {
     searchModalKey,
     searchQueryKey,
     sidebarFooterExtra,
+    profilePath,
     switchApp,
   };
 
@@ -165,6 +167,7 @@ export const CommonAppShell2 = (props: CommonAppShellProps) => {
           <MobileBottomNav
             navs={navs}
             navGroups={navGroups}
+            profilePath={profilePath}
             switchApp={switchApp}
           />
         )}
@@ -208,6 +211,7 @@ const CommonAppSidebar = (props: CommonAppShellSidebarConfig) => {
     searchModalKey,
     searchQueryKey,
     sidebarFooterExtra,
+    profilePath,
     switchApp,
   } = props;
 
@@ -239,6 +243,7 @@ const CommonAppSidebar = (props: CommonAppShellSidebarConfig) => {
       <AppSidebarFooter
         sidebarKey={sidebarKey}
         sidebarFooterExtra={sidebarFooterExtra}
+        profilePath={profilePath}
         switchApp={switchApp}
       />
     </Sidebar.Root>
@@ -424,10 +429,11 @@ const AppSidebarBody = (props: {
 const AppSidebarFooter = (props: {
   sidebarKey: string;
   sidebarFooterExtra?: (isExpanded: boolean) => React.ReactNode;
+  profilePath?: string;
   switchApp?: UserProfileSwitchAppConfig;
 }) => {
   // Props
-  const { sidebarKey, sidebarFooterExtra, switchApp } = props;
+  const { sidebarKey, sidebarFooterExtra, profilePath, switchApp } = props;
 
   // Stores
   const radii = useThemeRadii();
@@ -494,7 +500,7 @@ const AppSidebarFooter = (props: {
           </NavButton>
         </SettingsTrigger> */}
 
-        <UserProfileMenuTrigger switchApp={switchApp}>
+        <UserProfileMenuTrigger profilePath={profilePath} switchApp={switchApp}>
           <NavButton
             aria-label={displayName || t["app.navs.profile"]()}
             w={isExpanded ? "full" : undefined}
@@ -531,10 +537,11 @@ const AppSidebarFooter = (props: {
 const MobileBottomNav = (props: {
   navs: Record<string, NavItem>;
   navGroups: NavGroup<string>[];
+  profilePath?: string;
   switchApp?: UserProfileSwitchAppConfig;
 }) => {
   // Props
-  const { navs, navGroups, switchApp } = props;
+  const { navs, navGroups, profilePath, switchApp } = props;
 
   // Stores
   const colorPalette = useThemeStore((s) => s.theme.colorPalette);
@@ -590,7 +597,7 @@ const MobileBottomNav = (props: {
           />
         </Box>
 
-        <UserProfileMenuTrigger switchApp={switchApp}>
+        <UserProfileMenuTrigger profilePath={profilePath} switchApp={switchApp}>
           <NavButton
             aria-label={displayName || t["app.navs.profile"]()}
             pos={"relative"}
