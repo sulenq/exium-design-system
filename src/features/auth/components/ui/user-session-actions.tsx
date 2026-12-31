@@ -26,7 +26,6 @@ export const UserSessionActions = (props: UserSessionActionsProps) => {
     void navigate({ to: "/design-system/ui" });
   };
 
-
   return (
     <VStack gap={2} w={"full"} maxW={"300px"} mx={"auto"} {...restProps}>
       <Button primary w={"full"} size={"lg"} onClick={handleEnter}>

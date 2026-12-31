@@ -3,13 +3,21 @@
 import { Button } from "@/design-system/components/button/button/button";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { PinInput } from "@/design-system/components/input/pin-input/pin-input";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { Badge } from "@/design-system/components/typography/badge/badge";
 import { P } from "@/design-system/components/typography/p/p";
 import { useInternalTotpVerifyMutation } from "@/features/auth/hooks/use-internal-auth.mutation";
 import type { TotpVerifyStepProps } from "@/features/auth/types/totp.type";
 import { ApiError } from "@/shared/libs/api-client/api-error";
-import { WarningIcon, ArrowLeftIcon, ArrowRightIcon, ShieldCheckIcon } from "@phosphor-icons/react";
+import {
+  WarningIcon,
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ShieldCheckIcon,
+} from "@phosphor-icons/react";
 import { useState } from "react";
 
 export const TotpVerifyStep = (props: TotpVerifyStepProps) => {

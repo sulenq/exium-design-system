@@ -33,8 +33,7 @@ function getPlacementStyles(placement: ToastPlacement) {
     right: isCentered ? undefined : isEnd ? EDGE_OFFSET : undefined,
     transform: isCentered ? "translateX(-50%)" : undefined,
     flexDirection: (isTop ? "column" : "column-reverse") as
-      | "column"
-      | "column-reverse",
+      "column" | "column-reverse",
   };
 }
 
@@ -104,4 +103,4 @@ export const Toaster = () => {
       </VStack>
     </Portal>
   );
-}
+};

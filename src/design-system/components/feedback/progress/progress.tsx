@@ -48,9 +48,7 @@ export const ProgressCircleRoot = (props: ProgressCircleRootProps) => {
   // Stores
   const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
-  return (
-    <ChakraProgressCircle.Root colorPalette={colorPalette} {...props} />
-  );
+  return <ChakraProgressCircle.Root colorPalette={colorPalette} {...props} />;
 };
 
 export const ProgressCircleCircle = (props: ProgressCircleCircleProps) => {

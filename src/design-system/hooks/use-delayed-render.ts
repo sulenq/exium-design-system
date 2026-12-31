@@ -31,4 +31,3 @@ export function useDelayedRender(active: boolean, delayMs: number): boolean {
 
   return active && ready;
 }
-

@@ -74,12 +74,13 @@ export const NAVIGATION_DOCS: Record<string, ComponentDocSpec> = {
     renderPlayground: () =>
       (() => {
         const DEMO_NAV_KEYS = ["home", "livestock", "health", "feed"] as const;
-        const DEMO_NAVS_SSOT: Record<(typeof DEMO_NAV_KEYS)[number], NavItem> = {
-          home: { icon: HouseIcon, title: "Beranda" },
-          livestock: { icon: PawPrintIcon, title: "Ternak" },
-          health: { icon: SyringeIcon, title: "Kesehatan" },
-          feed: { icon: GrainsIcon, title: "Pakan" },
-        };
+        const DEMO_NAVS_SSOT: Record<(typeof DEMO_NAV_KEYS)[number], NavItem> =
+          {
+            home: { icon: HouseIcon, title: "Beranda" },
+            livestock: { icon: PawPrintIcon, title: "Ternak" },
+            health: { icon: SyringeIcon, title: "Kesehatan" },
+            feed: { icon: GrainsIcon, title: "Pakan" },
+          };
         const HNavsDemo = () => {
           // States
           const [activeKey, setActiveKey] =
@@ -143,12 +144,13 @@ export const NAVIGATION_DOCS: Record<string, ComponentDocSpec> = {
     renderPlayground: (props) =>
       (() => {
         const DEMO_NAV_KEYS = ["home", "livestock", "health", "feed"] as const;
-        const DEMO_NAVS_SSOT: Record<(typeof DEMO_NAV_KEYS)[number], NavItem> = {
-          home: { icon: HouseIcon, title: "Beranda" },
-          livestock: { icon: PawPrintIcon, title: "Ternak" },
-          health: { icon: SyringeIcon, title: "Kesehatan" },
-          feed: { icon: GrainsIcon, title: "Pakan" },
-        };
+        const DEMO_NAVS_SSOT: Record<(typeof DEMO_NAV_KEYS)[number], NavItem> =
+          {
+            home: { icon: HouseIcon, title: "Beranda" },
+            livestock: { icon: PawPrintIcon, title: "Ternak" },
+            health: { icon: SyringeIcon, title: "Kesehatan" },
+            feed: { icon: GrainsIcon, title: "Pakan" },
+          };
         const NavButtonDemo = (props: { variant: string }) => {
           // Props
           const { variant } = props;
@@ -614,11 +616,12 @@ const [isOpened, setIsOpened] = usePersistedState<boolean>(
       const isExpanded = Boolean(props.expanded);
       const withIcon = props.withIcon !== false;
       return (() => {
-        const DEMO_NAVS_SSOT: Record<string, { title: string; path: string }> = {
-          home: { title: "Beranda", path: "/home" },
-          settings: { title: "Pengaturan", path: "/settings" },
-          profile: { title: "Profil", path: "/profile" },
-        };
+        const DEMO_NAVS_SSOT: Record<string, { title: string; path: string }> =
+          {
+            home: { title: "Beranda", path: "/home" },
+            settings: { title: "Pengaturan", path: "/settings" },
+            profile: { title: "Profil", path: "/profile" },
+          };
         const DEMO_NAV_GROUPS = [
           {
             groupLabel: "Utama",

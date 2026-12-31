@@ -34,8 +34,8 @@ const ClipboardControl = (props: ClipboardControlProps) => {
 
 const ClipboardIndicator = (props: ClipboardIndicatorProps) => {
   const {
-    copied = <AppIcon icon={CheckIcon} weight={"bold"} />,
-    children = <AppIcon icon={CopyIcon} weight={"fill"} />,
+    copied = <AppIcon icon={CheckIcon} />,
+    children = <AppIcon icon={CopyIcon} />,
     ...restProps
   } = props;
 

@@ -104,4 +104,3 @@ export type FetchLegendGraphicParams = {
   layer: GenericMapLayer;
   signal?: AbortSignal;
 };
-

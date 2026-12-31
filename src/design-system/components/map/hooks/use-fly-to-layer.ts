@@ -5,7 +5,10 @@ import type {
   FlyToLayerOptions,
   FlyToLayerTarget,
 } from "@/design-system/components/map/types/map.layer-management.type";
-import { fitBoundsSafe, flyToSafe } from "@/design-system/components/map/utils/map-camera";
+import {
+  fitBoundsSafe,
+  flyToSafe,
+} from "@/design-system/components/map/utils/map-camera";
 import { useCallback } from "react";
 
 export const useFlyToLayer = () => {

@@ -13,7 +13,9 @@ export const RadiusFoundationPage = () => {
     <VStack gap={6}>
       <FoundationHeader
         title={"Radius & Borders"}
-        description={"Corner radius presets dynamically paired for components and containers."}
+        description={
+          "Corner radius presets dynamically paired for components and containers."
+        }
       />
 
       <SimpleGrid columns={[2, 4]} gap={3}>
@@ -41,11 +43,13 @@ export const RadiusFoundationPage = () => {
               </Heading>
 
               <P fontSize={"2xs"} color={"fg.muted"}>
-                {"Component: "}{r.component}
+                {"Component: "}
+                {r.component}
               </P>
 
               <P fontSize={"2xs"} color={"fg.muted"}>
-                {"Container: "}{r.container}
+                {"Container: "}
+                {r.container}
               </P>
             </VStack>
           </Box>
@@ -54,4 +58,3 @@ export const RadiusFoundationPage = () => {
     </VStack>
   );
 };
-

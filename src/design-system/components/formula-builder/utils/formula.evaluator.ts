@@ -24,7 +24,11 @@ function toNumber(
   if (typeof value === "number" && Number.isFinite(value)) return value;
   if (typeof value === "boolean") return value ? 1 : 0;
   const parsed = Number(value);
-  if (typeof value === "string" && value.trim() !== "" && Number.isFinite(parsed)) {
+  if (
+    typeof value === "string" &&
+    value.trim() !== "" &&
+    Number.isFinite(parsed)
+  ) {
     return parsed;
   }
 
@@ -68,49 +72,86 @@ function resolveRowNumericValue(
   row: FormulaLookupRow,
   columnKey?: string,
 ): number | null {
-  if (row.values) {
-    const resolvedKey =
-      columnKey ??
-      table.valueColumns?.[0]?.key ??
-      Object.keys(row.values)[0];
-    if (resolvedKey && resolvedKey in row.values) {
-      const candidate = row.values[resolvedKey];
-      return typeof candidate === "number" && Number.isFinite(candidate)
-        ? candidate
-        : null;
-    }
-    if (columnKey) return null;
+  const resolvedKey =
+    columnKey ?? table.valueColumns[0]?.key ?? Object.keys(row.values)[0];
+  if (!resolvedKey || !(resolvedKey in row.values)) {
+    return null;
   }
-
-  return typeof row.value === "number" && Number.isFinite(row.value)
-    ? row.value
+  const candidate = row.values[resolvedKey];
+  return typeof candidate === "number" && Number.isFinite(candidate)
+    ? candidate
     : null;
 }
 
-function evaluateLookupTable(
+function toNumericKey(key: FormulaLookupRow["key"]): number | null {
+  if (typeof key === "number" && Number.isFinite(key)) return key;
+  if (typeof key === "string" && key.trim() !== "") {
+    const parsed = Number(key);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return null;
+}
+
+function evaluateLookupExact(
   table: FormulaLookupTable,
-  inputValue: number,
+  lookupValue: FormulaValue,
   columnKey?: string,
 ): { value: number; detail: string; missingColumn?: boolean } | null {
+  const targetStr = String(lookupValue);
   for (const row of table.rows) {
-    const geMin = row.min === null || inputValue >= row.min;
-    const leMax = row.max === null || inputValue <= row.max;
-    if (geMin && leMax) {
+    if (row.key === lookupValue || String(row.key) === targetStr) {
       const resolved = resolveRowNumericValue(table, row, columnKey);
       if (resolved === null) {
         return { value: 0, detail: "", missingColumn: true };
       }
-      const rangeLabel =
-        row.label ??
-        `${row.min === null ? "-inf" : row.min}..${row.max === null ? "+inf" : row.max}`;
       const colSuffix = columnKey ? ` [${columnKey}]` : "";
       return {
         value: resolved,
-        detail: `${rangeLabel}${colSuffix} -> ${resolved}`,
+        detail: `${String(row.key)}${colSuffix} -> ${resolved}`,
       };
     }
   }
   return null;
+}
+
+function evaluateLookupRange(
+  table: FormulaLookupTable,
+  inputValue: number,
+  columnKey?: string,
+): { value: number; detail: string; missingColumn?: boolean } | null {
+  // Excel approximate match: sort numeric keys ascending, pick the largest key <= inputValue
+  const numericRows = table.rows
+    .map((row) => {
+      const numericKey = toNumericKey(row.key);
+      return numericKey === null ? null : { row, numericKey };
+    })
+    .filter(
+      (entry): entry is { row: FormulaLookupRow; numericKey: number } =>
+        entry !== null,
+    )
+    .sort((a, b) => a.numericKey - b.numericKey);
+
+  let matched: { row: FormulaLookupRow; numericKey: number } | null = null;
+  for (const entry of numericRows) {
+    if (entry.numericKey <= inputValue) {
+      matched = entry;
+    } else {
+      break;
+    }
+  }
+
+  if (!matched) return null;
+
+  const resolved = resolveRowNumericValue(table, matched.row, columnKey);
+  if (resolved === null) {
+    return { value: 0, detail: "", missingColumn: true };
+  }
+  const keyLabel = matched.row.label ?? `>= ${matched.numericKey}`;
+  const colSuffix = columnKey ? ` [${columnKey}]` : "";
+  return {
+    value: resolved,
+    detail: `${keyLabel}${colSuffix} -> ${resolved}`,
+  };
 }
 
 function evaluateBracketProgressive(
@@ -124,13 +165,21 @@ function evaluateBracketProgressive(
 
   let total = 0;
   const parts: string[] = [];
-  const sortedRows = [...table.rows].sort(
-    (a, b) => (a.min ?? -Infinity) - (b.min ?? -Infinity),
-  );
+  const sortedRows = table.rows
+    .map((row) => {
+      const lower = toNumericKey(row.key);
+      return lower === null ? null : { row, lower };
+    })
+    .filter(
+      (entry): entry is { row: FormulaLookupRow; lower: number } =>
+        entry !== null,
+    )
+    .sort((a, b) => a.lower - b.lower);
 
-  for (const row of sortedRows) {
-    const lower = row.min ?? 0;
-    const upper = row.max ?? Infinity;
+  for (let i = 0; i < sortedRows.length; i += 1) {
+    const { row, lower } = sortedRows[i];
+    const upper =
+      i + 1 < sortedRows.length ? sortedRows[i + 1].lower : Infinity;
     if (inputValue <= lower) continue;
 
     const slice = Math.min(inputValue, upper) - lower;
@@ -152,7 +201,10 @@ function evaluateBracketProgressive(
   };
 }
 
-function evalNode(node: FormulaAstNode, state: FormulaEvalState): FormulaValue | null {
+function evalNode(
+  node: FormulaAstNode,
+  state: FormulaEvalState,
+): FormulaValue | null {
   switch (node.type) {
     case "literal":
       return node.value;
@@ -283,17 +335,98 @@ function evalNode(node: FormulaAstNode, state: FormulaEvalState): FormulaValue |
         return result;
       }
 
-      if (name === "LOOKUP_TABLE" || name === "BRACKET_PROGRESSIVE") {
+      if (name === "LOOKUP") {
+        if (node.args.length < 2 || node.args.length > 4) return null;
+        const lookupVal = evalNode(node.args[0], state);
+        const tableIdVal = evalNode(node.args[1], state);
+        const columnVal =
+          node.args.length >= 3 ? evalNode(node.args[2], state) : undefined;
+        const rangeLookupVal =
+          node.args.length === 4 ? evalNode(node.args[3], state) : undefined;
+        if (
+          lookupVal === null ||
+          tableIdVal === null ||
+          columnVal === null ||
+          rangeLookupVal === null
+        ) {
+          return null;
+        }
+
+        const tableId = String(tableIdVal);
+        const columnKey =
+          columnVal !== undefined ? String(columnVal) : undefined;
+        const table = state.tableMap.get(tableId);
+        if (!table) {
+          state.diagnostics.push({
+            severity: "error",
+            code: "UNKNOWN_TABLE",
+            message: `Unknown lookup table "${tableId}".`,
+            start: node.args[1].start,
+            end: node.args[1].end,
+          });
+          return null;
+        }
+
+        // Follow the table's matchMode when arg 4 is omitted; fallback to range (false = exact)
+        const useExactMatch =
+          rangeLookupVal !== undefined
+            ? !toBoolean(rangeLookupVal)
+            : table.matchMode === "exact";
+
+        const exprLabel = columnKey
+          ? `${name}(${String(lookupVal)}, "${table.id}", "${columnKey}")`
+          : `${name}(${String(lookupVal)}, "${table.id}")`;
+
+        let match: {
+          value: number;
+          detail: string;
+          missingColumn?: boolean;
+        } | null;
+
+        if (useExactMatch) {
+          match = evaluateLookupExact(table, lookupVal, columnKey);
+        } else {
+          const num = toNumber(lookupVal, node.args[0], state.diagnostics);
+          if (num === null) return null;
+          match = evaluateLookupRange(table, num, columnKey);
+        }
+
+        if (!match) {
+          state.diagnostics.push({
+            severity: "error",
+            code: "LOOKUP_NO_MATCH",
+            message: `No matching row in "${table.id}" for value ${String(lookupVal)}.`,
+            start: node.start,
+            end: node.end,
+          });
+          return null;
+        }
+        if (match.missingColumn) {
+          state.diagnostics.push({
+            severity: "error",
+            code: "UNKNOWN_COLUMN",
+            message: `Unknown column "${columnKey}" in table "${table.id}".`,
+            start: node.args[2]?.start ?? node.start,
+            end: node.args[2]?.end ?? node.end,
+          });
+          return null;
+        }
+        state.trace.push({
+          expression: exprLabel,
+          value: match.value,
+          kind: "lookup",
+          detail: match.detail,
+        });
+        return match.value;
+      }
+
+      if (name === "BRACKET_PROGRESSIVE") {
         if (node.args.length < 2 || node.args.length > 3) return null;
         const tableIdVal = evalNode(node.args[0], state);
         const inputVal = evalNode(node.args[1], state);
         const columnVal =
           node.args.length === 3 ? evalNode(node.args[2], state) : undefined;
-        if (
-          tableIdVal === null ||
-          inputVal === null ||
-          columnVal === null
-        ) {
+        if (tableIdVal === null || inputVal === null || columnVal === null) {
           return null;
         }
 
@@ -318,37 +451,6 @@ function evalNode(node: FormulaAstNode, state: FormulaEvalState): FormulaValue |
         const exprLabel = columnKey
           ? `${name}("${table.id}", ${num}, "${columnKey}")`
           : `${name}("${table.id}", ${num})`;
-
-        if (name === "LOOKUP_TABLE") {
-          const match = evaluateLookupTable(table, num, columnKey);
-          if (!match) {
-            state.diagnostics.push({
-              severity: "error",
-              code: "LOOKUP_NO_MATCH",
-              message: `No matching row in "${table.id}" for value ${num}.`,
-              start: node.start,
-              end: node.end,
-            });
-            return null;
-          }
-          if (match.missingColumn) {
-            state.diagnostics.push({
-              severity: "error",
-              code: "UNKNOWN_COLUMN",
-              message: `Unknown column "${columnKey}" in table "${table.id}".`,
-              start: node.args[2]?.start ?? node.start,
-              end: node.args[2]?.end ?? node.end,
-            });
-            return null;
-          }
-          state.trace.push({
-            expression: exprLabel,
-            value: match.value,
-            kind: "lookup",
-            detail: match.detail,
-          });
-          return match.value;
-        }
 
         const progressive = evaluateBracketProgressive(table, num, columnKey);
         if (progressive.missingColumn) {
@@ -402,7 +504,10 @@ function evalNode(node: FormulaAstNode, state: FormulaEvalState): FormulaValue |
         case "CLAMP":
           result =
             numericArgs.length === 3
-              ? Math.min(Math.max(numericArgs[0], numericArgs[1]), numericArgs[2])
+              ? Math.min(
+                  Math.max(numericArgs[0], numericArgs[1]),
+                  numericArgs[2],
+                )
               : null;
           break;
         case "ROUND":
@@ -443,7 +548,11 @@ export function evaluateFormula(
   expression: string,
   context: FormulaEvalContext,
 ): FormulaEvalResult {
-  const { ast, tokens, diagnostics: parseDiagnostics } = parseFormula(expression);
+  const {
+    ast,
+    tokens,
+    diagnostics: parseDiagnostics,
+  } = parseFormula(expression);
   const referencedVariables = extractFormulaVariables(ast);
 
   const validationDiagnostics = validateFormulaAst(ast, {

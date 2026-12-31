@@ -13,7 +13,10 @@ import type {
  * returned function if the subscriber can unmount.
  */
 function createEventBus() {
-  const listeners = new Map<ToastEventName, Set<ToastEventListener<ToastEventName>>>();
+  const listeners = new Map<
+    ToastEventName,
+    Set<ToastEventListener<ToastEventName>>
+  >();
 
   function on<TEvent extends ToastEventName>(
     event: TEvent,
@@ -25,7 +28,10 @@ function createEventBus() {
     return () => set.delete(listener as ToastEventListener<ToastEventName>);
   }
 
-  function emit<TEvent extends ToastEventName>(event: TEvent, payload: ToastEventMap[TEvent]): void {
+  function emit<TEvent extends ToastEventName>(
+    event: TEvent,
+    payload: ToastEventMap[TEvent],
+  ): void {
     // A failing subscriber must never break the toast lifecycle (e.g. leave a toast stuck in "entering").
     listeners.get(event)?.forEach((listener) => {
       try {

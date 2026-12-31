@@ -50,7 +50,11 @@ export const Map = (props: MapProps) => {
 
   return (
     <BaseMap styleUrl={styleUrl}>
-      <MapShell layers={layers} onDrawFinish={onDrawFinish} layerManagement={layerManagement}>
+      <MapShell
+        layers={layers}
+        onDrawFinish={onDrawFinish}
+        layerManagement={layerManagement}
+      >
         {children}
       </MapShell>
     </BaseMap>

@@ -16,4 +16,3 @@ export type PinInputProps = ChakraPinInput.RootProps & {
   inputHeight?: number | string;
   inputProps?: ChakraPinInput.InputProps;
 };
-

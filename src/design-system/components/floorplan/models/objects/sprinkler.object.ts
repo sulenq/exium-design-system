@@ -11,8 +11,9 @@ export function buildSprinklerObject(
   props: FloorplanObjectBuildProps,
 ): THREE.Group {
   const g = new THREE.Group();
-  const { brushedMetal, brassMat, statusAccent } =
-    createStandardObjectPalette(props.statusColor);
+  const { brushedMetal, brassMat, statusAccent } = createStandardObjectPalette(
+    props.statusColor,
+  );
 
   const flange = new THREE.Mesh(
     new THREE.CylinderGeometry(0.2, 0.2, 0.045, 18),

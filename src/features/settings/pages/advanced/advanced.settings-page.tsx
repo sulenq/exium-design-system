@@ -58,7 +58,7 @@ export function AdvancedSettingsPage() {
             </VStack>
 
             <Button variant={"outline"} onClick={handleClearCache}>
-              {t["settings.advanced.clear_cache_button"]()}
+              {t["action.clear"]()}
             </Button>
           </HStack>
         </VStack>

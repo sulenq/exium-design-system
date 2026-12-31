@@ -4,7 +4,10 @@ import { Logo } from "@/design-system/components/branding/logo/logo";
 import { Button } from "@/design-system/components/button/button/button";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Box, Circle } from "@/design-system/components/layout/box/box";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { VMaskedContainer } from "@/design-system/components/layout/masked-container/masked-container";
 import { Image } from "@/design-system/components/media/image/image";
 import { P } from "@/design-system/components/typography/p/p";

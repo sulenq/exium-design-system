@@ -108,7 +108,7 @@ export function useFormulaEditor(options: UseFormulaEditorOptions = {}) {
   );
 
   const suggestions = useMemo<FormulaSuggestion[]>(() => {
-    // Immediate lookup table suggestions right after typing `LOOKUP_TABLE("`
+    // Immediate lookup table suggestions right after typing `LOOKUP(x, "` or `BRACKET_PROGRESSIVE("`
     const tableCtx = getLookupTableQueryContext(value, cursorPos);
     if (tableCtx) {
       const q = tableCtx.query.trim().toLowerCase();
@@ -289,7 +289,10 @@ export function useFormulaEditor(options: UseFormulaEditorOptions = {}) {
       const el = textareaRef.current;
       if (!el) return;
       el.focus();
-      el.setSelectionRange(diagnostic.start, Math.max(diagnostic.end, diagnostic.start));
+      el.setSelectionRange(
+        diagnostic.start,
+        Math.max(diagnostic.end, diagnostic.start),
+      );
       setCursorPos(diagnostic.start);
     });
   }, []);
@@ -315,4 +318,3 @@ export function useFormulaEditor(options: UseFormulaEditorOptions = {}) {
     selectDiagnostic,
   };
 }
-

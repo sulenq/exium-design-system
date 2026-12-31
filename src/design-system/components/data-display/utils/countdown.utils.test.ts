@@ -20,7 +20,9 @@ describe("getCountdownParts", () => {
   });
 
   it("is finished for past, equal and invalid dates", () => {
-    expect(getCountdownParts("2026-11-24T09:59:59Z", NOW).isFinished).toBe(true);
+    expect(getCountdownParts("2026-11-24T09:59:59Z", NOW).isFinished).toBe(
+      true,
+    );
     expect(getCountdownParts(NOW, NOW).isFinished).toBe(true);
     expect(getCountdownParts("not-a-date", NOW).isFinished).toBe(true);
   });

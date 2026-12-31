@@ -2,18 +2,26 @@
 
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Box } from "@/design-system/components/layout/box/box";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { SimpleGrid } from "@/design-system/components/layout/grid/grid";
 import { Heading } from "@/design-system/components/typography/heading/heading";
 import { P } from "@/design-system/components/typography/p/p";
 import { FoundationHeader } from "@/features/design-system-docs/components/foundation/foundation-header";
-import { PersonArmsSpreadIcon, StackIcon, ShieldCheckIcon, LightningIcon } from "@phosphor-icons/react";
+import {
+  PersonArmsSpreadIcon,
+  StackIcon,
+  ShieldCheckIcon,
+  LightningIcon,
+} from "@phosphor-icons/react";
 
 const PRINCIPLES = [
   {
     title: "Strict Type Safety & Zero Ambiguity",
     description:
-      "All components, props, and variants are strictly typed with TypeScript. No bare strings or untyped props. Prop values always use curly brackets: value={\"foo\"}.",
+      'All components, props, and variants are strictly typed with TypeScript. No bare strings or untyped props. Prop values always use curly brackets: value={"foo"}.',
     icon: ShieldCheckIcon,
   },
   {
@@ -41,7 +49,9 @@ export const PrinciplesFoundationPage = () => {
     <VStack gap={6}>
       <FoundationHeader
         title={"Design Principles"}
-        description={"Fundamental guidelines and architectural decisions powering Exium Design System."}
+        description={
+          "Fundamental guidelines and architectural decisions powering Exium Design System."
+        }
       />
 
       <SimpleGrid columns={[1, null, 2]} gap={4}>
@@ -71,4 +81,3 @@ export const PrinciplesFoundationPage = () => {
     </VStack>
   );
 };
-

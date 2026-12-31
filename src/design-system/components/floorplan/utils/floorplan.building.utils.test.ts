@@ -130,4 +130,3 @@ describe("floorplan SSOT key normalization and helpers", () => {
     expect(hint3d).toContain(FLOORPLAN_STRUCTURES["block-ramp"].getLabel());
   });
 });
-

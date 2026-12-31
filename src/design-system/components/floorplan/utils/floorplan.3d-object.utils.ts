@@ -72,7 +72,10 @@ export function getObjectIndicatorTransform(params: {
   elevationY: number;
   rotationY?: number;
   footprint?: { w: number; d: number } | null;
-  template?: Pick<FloorplanObjectTemplate, "defaultSize" | "showDirectionArrow">;
+  template?: Pick<
+    FloorplanObjectTemplate,
+    "defaultSize" | "showDirectionArrow"
+  >;
   showArrow?: boolean;
 }): {
   x: number;
@@ -193,7 +196,10 @@ export function buildPlacedObjectGroup(params: {
   // Subtle ground shadow for floor-standing objects
   if (!isGhost && template.mountSurface === "floor") {
     const shadow = new THREE.Mesh(
-      new THREE.CircleGeometry(Math.max(0.45, Math.max(footprintW, footprintD) * 0.55), 20),
+      new THREE.CircleGeometry(
+        Math.max(0.45, Math.max(footprintW, footprintD) * 0.55),
+        20,
+      ),
       new THREE.MeshBasicMaterial({
         map: getContactShadowTexture(),
         transparent: true,

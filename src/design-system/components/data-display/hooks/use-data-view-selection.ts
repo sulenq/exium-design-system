@@ -1,102 +1,128 @@
 // src/design-system/components/data-display/hooks/use-data-view-selection.ts
 
-import type {
-  DataViewTableOnSelectedItemChange,
-  FormattedListItem,
-} from "@/design-system/components/data-display/data-view/data-view-table.type";
-import { useMemo, useState } from "react";
+import type { UseDataViewSelectionOptions } from "@/design-system/components/data-display/data-view/data-view-table.type";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-export function useDataViewSelection(
-  formattedListItems: FormattedListItem[],
-  controlledSelectedItems?: FormattedListItem[],
-  onSelectedItemChange?: DataViewTableOnSelectedItemChange,
+export function useDataViewSelection<T>(
+  options: UseDataViewSelectionOptions<T>,
 ) {
-  // Internal state — only used in uncontrolled mode
-  const [internalSelectedItems, setInternalSelectedItems] = useState<
-    FormattedListItem[]
-  >([]);
-  const [internalIsAllItemsSelected, setAllItemsSelected] = useState(false);
+  // Options
+  const { indexedRows, controlledSelectedIds, onSelectedChange } = options;
 
-  // Resolved selected items — controlled takes priority
-  const isControlled = controlledSelectedItems !== undefined;
-  const resolvedSelectedItems = isControlled
-    ? controlledSelectedItems
-    : internalSelectedItems;
-  const resolvedIsAllItemsSelected = isControlled
-    ? resolvedSelectedItems.length === formattedListItems.length &&
-      formattedListItems.length > 0
-    : internalIsAllItemsSelected;
-
-  const selectedItemIds = useMemo(
-    () => resolvedSelectedItems.map((i) => i.id),
-    [resolvedSelectedItems],
+  // States (uncontrolled fallback)
+  const [internalSelectedIds, setInternalSelectedIds] = useState<Set<string>>(
+    () => new Set(),
   );
 
-  function selectAllItems(isChecked: boolean) {
-    const nextSelectedItems = isChecked ? formattedListItems : [];
+  // Derived Values
+  const isControlled = controlledSelectedIds !== undefined;
 
-    if (isControlled) {
-      onSelectedItemChange?.({
-        selectedItems: nextSelectedItems,
-        selectedCurrentItem: nextSelectedItems[0] ?? formattedListItems[0],
-      });
-      return;
+  const selectedIdSet = useMemo<Set<string>>(() => {
+    if (!isControlled) return internalSelectedIds;
+    if (controlledSelectedIds instanceof Set) return controlledSelectedIds;
+    return new Set(controlledSelectedIds);
+  }, [isControlled, controlledSelectedIds, internalSelectedIds]);
+
+  const selectedItemIds = useMemo(
+    () => Array.from(selectedIdSet),
+    [selectedIdSet],
+  );
+
+  const selectedItems = useMemo<T[]>(() => {
+    if (selectedIdSet.size === 0) return [];
+    const result: T[] = [];
+    for (const entry of indexedRows) {
+      if (selectedIdSet.has(entry.id)) {
+        result.push(entry.row);
+      }
     }
+    return result;
+  }, [indexedRows, selectedIdSet]);
 
-    setAllItemsSelected(isChecked);
-    setInternalSelectedItems(nextSelectedItems);
+  const isAllItemsSelected = useMemo(
+    () =>
+      indexedRows.length > 0 &&
+      indexedRows.every((entry) => selectedIdSet.has(entry.id)),
+    [indexedRows, selectedIdSet],
+  );
 
-    // Fire callback in uncontrolled mode too
-    onSelectedItemChange?.({
-      selectedItems: nextSelectedItems,
-      selectedCurrentItem: nextSelectedItems[0] ?? formattedListItems[0],
-    });
-  }
+  // Refs — sync after commit so handlers stay reference-stable without touching refs during render
+  const indexedRowsRef = useRef(indexedRows);
+  const selectedIdSetRef = useRef(selectedIdSet);
+  const isControlledRef = useRef(isControlled);
+  const onSelectedChangeRef = useRef(onSelectedChange);
 
-  function clearSelectedItems() {
-    setAllItemsSelected(false);
-    setInternalSelectedItems([]);
-    onSelectedItemChange?.({
-      selectedCurrentItem: undefined,
-      selectedItems: [],
-    });
-  }
+  useEffect(() => {
+    indexedRowsRef.current = indexedRows;
+    selectedIdSetRef.current = selectedIdSet;
+    isControlledRef.current = isControlled;
+    onSelectedChangeRef.current = onSelectedChange;
+  }, [indexedRows, selectedIdSet, isControlled, onSelectedChange]);
 
-  function toggleItemSelection(item: FormattedListItem) {
-    let nextSelectedItems: FormattedListItem[] = [];
-
-    if (!isControlled) {
-      setInternalSelectedItems((prev) => {
-        const isSelected = prev.some((s) => s.id === item.id);
-        nextSelectedItems = isSelected
-          ? prev.filter((s) => s.id !== item.id)
-          : [...prev, item];
-        return nextSelectedItems;
-      });
-
-      setAllItemsSelected(
-        nextSelectedItems.length === formattedListItems.length,
-      );
-    } else {
-      // Controlled — compute next without setState
-      const isSelected = resolvedSelectedItems.some((s) => s.id === item.id);
-      nextSelectedItems = isSelected
-        ? resolvedSelectedItems.filter((s) => s.id !== item.id)
-        : [...resolvedSelectedItems, item];
+  const emitChange = useCallback((nextSet: Set<string>, currentItem?: T) => {
+    const nextIds = Array.from(nextSet);
+    const nextItems: T[] = [];
+    for (const entry of indexedRowsRef.current) {
+      if (nextSet.has(entry.id)) {
+        nextItems.push(entry.row);
+      }
     }
-
-    onSelectedItemChange?.({
-      selectedItems: nextSelectedItems,
-      selectedCurrentItem: item,
+    onSelectedChangeRef.current?.({
+      selectedIds: nextIds,
+      selectedItems: nextItems,
+      currentItem,
     });
-  }
+  }, []);
+
+  const selectAllItems = useCallback(
+    (isChecked: boolean) => {
+      const nextSet = isChecked
+        ? new Set(indexedRowsRef.current.map((entry) => entry.id))
+        : new Set<string>();
+
+      if (!isControlledRef.current) {
+        selectedIdSetRef.current = nextSet;
+        setInternalSelectedIds(nextSet);
+      }
+      emitChange(nextSet, indexedRowsRef.current[0]?.row);
+    },
+    [emitChange],
+  );
+
+  const clearSelectedItems = useCallback(() => {
+    const nextSet = new Set<string>();
+    if (!isControlledRef.current) {
+      selectedIdSetRef.current = nextSet;
+      setInternalSelectedIds(nextSet);
+    }
+    emitChange(nextSet, undefined);
+  }, [emitChange]);
+
+  const toggleRowSelection = useCallback(
+    (row: T, rowId: string) => {
+      const nextSet = new Set(selectedIdSetRef.current);
+      if (nextSet.has(rowId)) {
+        nextSet.delete(rowId);
+      } else {
+        nextSet.add(rowId);
+      }
+
+      if (!isControlledRef.current) {
+        selectedIdSetRef.current = nextSet;
+        setInternalSelectedIds(nextSet);
+      }
+      emitChange(nextSet, row);
+    },
+    [emitChange],
+  );
 
   return {
-    isAllItemsSelected: resolvedIsAllItemsSelected,
+    selectedIdSet,
     selectedItemIds,
-    selectedItems: resolvedSelectedItems,
+    selectedItems,
+    isAllItemsSelected,
     selectAllItems,
     clearSelectedItems,
-    toggleItemSelection,
+    toggleRowSelection,
   };
 }

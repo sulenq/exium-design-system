@@ -228,9 +228,7 @@ const fetchWfsPost = async (
 
   const headers: Record<string, string> = {
     "Content-Type": "application/x-www-form-urlencoded",
-    ...(params.apiKey && usesApiKey
-      ? { "X-API-Key": params.apiKey }
-      : {}),
+    ...(params.apiKey && usesApiKey ? { "X-API-Key": params.apiKey } : {}),
     ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
     ...(params.headers ?? {}),
   };
@@ -274,9 +272,7 @@ export const fetchWfs = async (
     : "include";
 
   const getHeaders: Record<string, string> = {
-    ...(params.apiKey && usesApiKey
-      ? { "X-API-Key": params.apiKey }
-      : {}),
+    ...(params.apiKey && usesApiKey ? { "X-API-Key": params.apiKey } : {}),
     ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
     ...(params.headers ?? {}),
   };

@@ -17,7 +17,9 @@ export const useInboxQuery = (params?: InboxQueryParams) => {
   });
 };
 
-export const useInboxUnreadCountQuery = (options?: { refetchInterval?: number }) => {
+export const useInboxUnreadCountQuery = (options?: {
+  refetchInterval?: number;
+}) => {
   return useQuery({
     queryKey: queryKeys.mitra.notification.inboxUnreadCount(),
     queryFn: ({ signal }) => notificationInboxService.getUnreadCount(signal),

@@ -12,7 +12,9 @@ export const IconographyFoundationPage = () => {
     <VStack gap={6}>
       <FoundationHeader
         title={"Iconography"}
-        description={"Unified icon rendering using Lucide (primary), Tabler (fallback), and Phosphor with weight support."}
+        description={
+          "Unified icon rendering using Lucide (primary), Tabler (fallback), and Phosphor with weight support."
+        }
       />
 
       <Box
@@ -27,7 +29,9 @@ export const IconographyFoundationPage = () => {
           </Heading>
 
           <P fontSize={"sm"} color={"fg.muted"}>
-            {"Always render icons via AppIcon. Never use raw SVG elements or icons without wrapping."}
+            {
+              "Always render icons via AppIcon. Never use raw SVG elements or icons without wrapping."
+            }
           </P>
 
           <CodeBlock
@@ -47,4 +51,3 @@ import { CheckIcon } from "@phosphor-icons/react";
     </VStack>
   );
 };
-

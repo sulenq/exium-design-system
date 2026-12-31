@@ -4,14 +4,14 @@ import {
   Button,
   IconButton,
 } from "@/design-system/components/button/button/button";
-import { DataViewTable } from "@/design-system/components/data-display/data-view/data-view-table";
-import type {
-  FormattedListItem,
-  FormattedTableHeader,
-} from "@/design-system/components/data-display/data-view/data-view-table.type";
+import { FormulaLookupTableMetadata } from "@/design-system/components/formula-builder/components/formula-lookup-table-metadata";
+import { FormulaLookupTableReadOnly } from "@/design-system/components/formula-builder/components/formula-lookup-table-readonly";
+import { useFormulaLookupDraft } from "@/design-system/components/formula-builder/hooks/use-formula-lookup-draft";
+import type { FormulaLookupTableEditorProps } from "@/design-system/components/formula-builder/types/formula-ui.type";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Input } from "@/design-system/components/input/input/input";
 import { NumberInput } from "@/design-system/components/input/number-input/number-input";
+import { Box } from "@/design-system/components/layout/box/box";
 import {
   HStack,
   VStack,
@@ -20,597 +20,493 @@ import { Grid } from "@/design-system/components/layout/grid/grid";
 import { Separator } from "@/design-system/components/layout/separator/separator";
 import { Badge } from "@/design-system/components/typography/badge/badge";
 import { P } from "@/design-system/components/typography/p/p";
-import { useThemeRadii } from "@/design-system/stores/theme-store";
+import { useAppConfigStore } from "@/design-system/stores/app-config-store";
 import { t } from "@/shared/libs/i18n";
-import type {
-  FormulaLookupRow,
-  FormulaLookupTable,
-  FormulaLookupValueColumn,
-} from "@/design-system/components/formula-builder/types/formula.type";
-import type { FormulaLookupTableEditorProps } from "@/design-system/components/formula-builder/types/formula-ui.type";
-import { isEmptyArray } from "@/shared/utils/data/array";
 import { formatNumber } from "@/shared/utils/formatter/number.formatter";
-import { PlusIcon, TrashIcon } from "@phosphor-icons/react";
-import { useMemo, useState } from "react";
+import {
+  FloppyDiskIcon,
+  LockIcon,
+  PlusIcon,
+  TrashIcon,
+} from "@phosphor-icons/react";
+import { useMemo } from "react";
 
 export const FormulaLookupTableEditor = (
   props: FormulaLookupTableEditorProps,
 ) => {
   // Props
-  const { tables, onChange, readOnly = false } = props;
+  const {
+    table,
+    onChange,
+    onDelete,
+    canDelete = true,
+    lockedColumnKeys = [],
+    readOnly = false,
+  } = props;
 
-  // Stores
-  const radii = useThemeRadii();
+  // Derived Values
+  const canEdit = !readOnly && Boolean(onChange);
 
-  // States
-  const [newTableId, setNewTableId] = useState("");
-  const [newTableLabel, setNewTableLabel] = useState("");
-  const [newColKeyByTable, setNewColKeyByTable] = useState<
-    Record<string, string>
-  >({});
-  const [newColLabelByTable, setNewColLabelByTable] = useState<
-    Record<string, string>
-  >({});
-
-  // Handlers
-  const updateTable = (tableId: string, patch: Partial<FormulaLookupTable>) => {
-    if (!onChange) return;
-    onChange(
-      tables.map((tbl: FormulaLookupTable) =>
-        tbl.id === tableId ? { ...tbl, ...patch } : tbl,
-      ),
-    );
-  };
-
-  const handleAddTable = () => {
-    if (!onChange) return;
-    const cleanId = newTableId
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9_]+/g, "_");
-    if (!cleanId || tables.some((tbl) => tbl.id === cleanId)) return;
-
-    onChange([
-      ...tables,
-      {
-        id: cleanId,
-        label: newTableLabel.trim() || cleanId,
-        effectiveFrom: new Date().toISOString().slice(0, 10),
-        valueColumns: [
-          { key: "value", label: t["formula_builder.value_rate_label"]() },
-        ],
-        rows: [{ min: 0, max: null, values: { value: 0 } }],
-      },
-    ]);
-    setNewTableId("");
-    setNewTableLabel("");
-  };
-
-  const handleRemoveTable = (tableId: string) => {
-    if (!onChange) return;
-    onChange(tables.filter((tbl) => tbl.id !== tableId));
-  };
-
-  const handleRowRangeChange = (
-    table: FormulaLookupTable,
-    rowIndex: number,
-    patch: Pick<FormulaLookupRow, "min"> | Pick<FormulaLookupRow, "max">,
-  ) => {
-    const nextRows = table.rows.map((row, idx) =>
-      idx === rowIndex ? { ...row, ...patch } : row,
-    );
-    updateTable(table.id, { rows: nextRows });
-  };
-
-  const handleRowCellChange = (
-    table: FormulaLookupTable,
-    rowIndex: number,
-    colKey: string,
-    nextNumber: number,
-  ) => {
-    const safeNumber = Number.isFinite(nextNumber) ? nextNumber : 0;
-    const nextRows = table.rows.map((row, idx) => {
-      if (idx !== rowIndex) return row;
-      if (colKey === "__default__") {
-        return { ...row, value: safeNumber };
-      }
-      return {
-        ...row,
-        values: {
-          ...(row.values ?? {}),
-          [colKey]: safeNumber,
-        },
-      };
-    });
-    updateTable(table.id, { rows: nextRows });
-  };
-
-  const handleAddRow = (table: FormulaLookupTable) => {
-    const lastRow = table.rows[table.rows.length - 1];
-    const nextMin =
-      lastRow?.max !== null && lastRow?.max !== undefined ? lastRow.max : 0;
-    const hasMultiCols =
-      Boolean(table.valueColumns) && !isEmptyArray(table.valueColumns ?? []);
-
-    const newRow: FormulaLookupRow = hasMultiCols
-      ? {
-          min: nextMin,
-          max: null,
-          values: Object.fromEntries(
-            (table.valueColumns ?? []).map((col) => [col.key, 0]),
-          ),
-        }
-      : { min: nextMin, max: null, value: 0 };
-
-    updateTable(table.id, { rows: [...table.rows, newRow] });
-  };
-
-  const handleRemoveRow = (table: FormulaLookupTable, rowIndex: number) => {
-    updateTable(table.id, {
-      rows: table.rows.filter((_, idx) => idx !== rowIndex),
-    });
-  };
-
-  const handleAddColumn = (table: FormulaLookupTable) => {
-    const rawKey = newColKeyByTable[table.id] ?? "";
-    const cleanKey = rawKey
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9_]+/g, "_");
-    if (!cleanKey) return;
-
-    const existingCols =
-      table.valueColumns && !isEmptyArray(table.valueColumns)
-        ? table.valueColumns
-        : [
-            {
-              key: "value",
-              label:
-                table.valueLabel ?? t["formula_builder.value_rate_label"](),
-              suffix: table.valueSuffix,
-            },
-          ];
-
-    if (existingCols.some((col) => col.key === cleanKey)) return;
-
-    const colLabel = newColLabelByTable[table.id]?.trim() || cleanKey;
-    const nextCols = [...existingCols, { key: cleanKey, label: colLabel }];
-    const nextRows = table.rows.map((row) => ({
-      ...row,
-      values: {
-        ...(row.values ?? { value: row.value ?? 0 }),
-        [cleanKey]: 0,
-      },
-    }));
-
-    updateTable(table.id, { valueColumns: nextCols, rows: nextRows });
-    setNewColKeyByTable((prev) => ({ ...prev, [table.id]: "" }));
-    setNewColLabelByTable((prev) => ({ ...prev, [table.id]: "" }));
-  };
-
-  const handleRemoveColumn = (table: FormulaLookupTable, colKey: string) => {
-    const cols = table.valueColumns ?? [];
-    if (cols.length <= 1) return;
-
-    const nextCols = cols.filter((col) => col.key !== colKey);
-    const nextRows = table.rows.map((row) => {
-      const nextValues = { ...(row.values ?? {}) };
-      delete nextValues[colKey];
-      return { ...row, values: nextValues };
-    });
-    updateTable(table.id, { valueColumns: nextCols, rows: nextRows });
-  };
+  if (!canEdit) {
+    return <FormulaLookupTableReadOnly table={table} />;
+  }
 
   return (
-    <VStack gap={10} w={"full"}>
-      {!readOnly && onChange && (
-        <HStack
-          gap={2}
-          p={3}
-          rounded={radii.container}
-          border={"1px solid"}
-          borderColor={"border.subtle"}
-          align={"center"}
-          flexWrap={"wrap"}
-        >
-          <Input
-            flex={1}
-            minW={"160px"}
-            floatingLabel={false}
-            placeholder={t["formula_builder.table_id_placeholder"]()}
-            value={newTableId}
-            onChange={(e) => setNewTableId(e.target.value)}
-          />
+    <FormulaLookupTableEditable
+      table={table}
+      onChange={onChange}
+      onDelete={onDelete}
+      canDelete={canDelete}
+      lockedColumnKeys={lockedColumnKeys}
+    />
+  );
+};
 
-          <Input
-            flex={1}
-            minW={"180px"}
-            floatingLabel={false}
-            placeholder={t["formula_builder.table_label_placeholder"]()}
-            value={newTableLabel}
-            onChange={(e) => setNewTableLabel(e.target.value)}
-          />
+const FormulaLookupTableEditable = (
+  props: Omit<FormulaLookupTableEditorProps, "readOnly">,
+) => {
+  // Props
+  const {
+    table,
+    onChange,
+    onDelete,
+    canDelete = true,
+    lockedColumnKeys = [],
+  } = props;
 
-          <Button
-            variant={"subtle"}
-            disabled={!newTableId.trim()}
-            onClick={handleAddTable}
-          >
-            <AppIcon icon={PlusIcon} />
-            {t["formula_builder.add_table"]()}
-          </Button>
-        </HStack>
-      )}
+  // Stores
+  const numberFormat = useAppConfigStore((s) => s.numberFormat);
 
-      {isEmptyArray(tables) && (
-        <P color={"fg.subtle"} py={8} textAlign={"center"}>
-          {t["formula_builder.empty_tables"]()}
-        </P>
-      )}
+  // Hooks
+  const draft = useFormulaLookupDraft({
+    table,
+    onChange,
+    numberFormat,
+  });
 
-      {tables.map((table) => {
-        const columns = getEffectiveColumns(table);
-        const totalCols = 2 + columns.length;
-        const gridTemplate = `repeat(${totalCols}, minmax(140px, 1fr)) 40px`;
+  // Derived Values
+  const lockedColSet = useMemo(
+    () => new Set(lockedColumnKeys),
+    [lockedColumnKeys],
+  );
+  const showNumericKeyInput =
+    draft.draftMatchMode === "range" || draft.isNumericKeyColumn;
+  const totalCols = 1 + draft.draftCols.length;
+  const keyColMinWidth = draft.draftMatchMode === "range" ? 240 : 180;
+  const gridTemplate = `minmax(${keyColMinWidth}px, 1.3fr) repeat(${draft.draftCols.length}, minmax(180px, 1fr)) 44px`;
+  const minTableWidth =
+    keyColMinWidth + draft.draftCols.length * 180 + totalCols * 12 + 44;
 
-        return (
-          <VStack key={table.id} gap={3} w={"full"}>
-            <HStack
-              justify={"space-between"}
-              align={"center"}
+  return (
+    <VStack gap={4} w={"full"} minW={0}>
+      <FormulaLookupTableMetadata
+        tableId={table.id}
+        draftId={draft.draftId}
+        draftLabel={draft.draftLabel}
+        draftEffectiveFrom={draft.draftEffectiveFrom}
+        draftDescription={draft.draftDescription}
+        draftMatchMode={draft.draftMatchMode}
+        tableIdError={draft.tableIdError}
+        onIdChange={draft.setDraftId}
+        onLabelChange={draft.setDraftLabel}
+        onEffectiveFromChange={draft.setDraftEffectiveFrom}
+        onDescriptionChange={draft.setDraftDescription}
+        onMatchModeChange={draft.setDraftMatchMode}
+      />
+
+      <Separator />
+
+      {/* Editable columns & rows */}
+      <VStack gap={3} w={"full"} minW={0}>
+        <Box w={"full"} overflowX={"auto"} pb={1}>
+          <VStack gap={3} w={"full"} minW={`${minTableWidth}px`}>
+            {/* Editable Column Key & Label Headers */}
+            <Grid
+              templateColumns={gridTemplate}
               gap={3}
-              px={readOnly ? 4 : 0}
-              flexWrap={"wrap"}
+              alignItems={"start"}
+              w={"full"}
             >
-              <VStack gap={1} align={"start"}>
-                <HStack align={"center"} gap={2}>
-                  <P fontWeight={"semibold"}>{table.label}</P>
-                  <Badge variant={"subtle"} colorPalette={"green"}>
-                    {table.id}
-                  </Badge>
+              <VStack gap={1} w={"full"}>
+                <HStack align={"center"} minH={"40px"} w={"full"}>
+                  <P fontSize={"xs"} fontWeight={"medium"} color={"fg.muted"}>
+                    {draft.draftMatchMode === "range"
+                      ? t["formula_builder.lookup_range_col_label"]()
+                      : t["formula_builder.lookup_key_col_label"]()}
+                  </P>
                 </HStack>
 
-                {table.description && (
-                  <P fontSize={"sm"} color={"fg.subtle"}>
-                    {table.description}
+                <Input
+                  w={"full"}
+                  floatingLabel={false}
+                  fontFamily={"mono"}
+                  fontSize={"sm"}
+                  value={draft.draftKeyColKey}
+                  borderColor={draft.keyColError ? "border.error" : undefined}
+                  aria-invalid={Boolean(draft.keyColError) || undefined}
+                  onChange={(e) => draft.setDraftKeyColKey(e.target.value)}
+                />
+
+                <Input
+                  w={"full"}
+                  floatingLabel={false}
+                  fontSize={"sm"}
+                  placeholder={t[
+                    "formula_builder.key_column_label_placeholder"
+                  ]()}
+                  value={draft.draftKeyColLabel}
+                  onChange={(e) => draft.setDraftKeyColLabel(e.target.value)}
+                />
+
+                {draft.keyColError && (
+                  <P fontSize={"xs"} color={"fg.error"}>
+                    {draft.keyColError}
                   </P>
                 )}
               </VStack>
 
-              <HStack align={"center"} gap={2}>
-                {table.effectiveFrom && (
-                  <Badge variant={"subtle"} colorPalette={"neutral"}>
-                    {t["formula_builder.effective_date"]({
-                      date: table.effectiveFrom,
-                    })}
-                  </Badge>
-                )}
+              {draft.draftCols.map((col) => {
+                const colError = draft.colErrorsById[col.id];
+                const isColLocked = Boolean(
+                  col.originalKey && lockedColSet.has(col.originalKey),
+                );
+                const deleteDisabled =
+                  draft.draftCols.length <= 1 || isColLocked;
 
-                {!readOnly && onChange && (
-                  <IconButton
-                    aria-label={`Delete table ${table.id}`}
-                    variant={"ghost"}
-                    colorPalette={"red"}
-                    onClick={() => handleRemoveTable(table.id)}
-                  >
-                    <AppIcon icon={TrashIcon} />
-                  </IconButton>
-                )}
-              </HStack>
-            </HStack>
-
-            {readOnly && (
-              <>
-                <Separator />
-
-                <ReadOnlyLookupTable table={table} />
-              </>
-            )}
-
-            {!readOnly && (
-              <VStack gap={3} w={"full"} overflowX={"auto"}>
-                <Separator />
-
-                <Grid templateColumns={gridTemplate} gap={3} px={1} w={"full"}>
-                  <P fontSize={"sm"} fontWeight={"medium"} color={"fg.muted"}>
-                    {t["formula_builder.min_label"]()}
-                  </P>
-
-                  <P fontSize={"sm"} fontWeight={"medium"} color={"fg.muted"}>
-                    {t["formula_builder.max_label"]()}
-                  </P>
-
-                  {columns.map((col) => (
+                return (
+                  <VStack key={col.id} gap={1} w={"full"}>
                     <HStack
-                      key={col.key}
-                      align={"center"}
                       justify={"space-between"}
-                      gap={1}
-                    >
-                      <P
-                        fontSize={"sm"}
-                        fontWeight={"medium"}
-                        color={"fg.muted"}
-                        lineClamp={1}
-                      >
-                        {col.label}
-                      </P>
-
-                      {onChange &&
-                        col.key !== "__default__" &&
-                        columns.length > 1 && (
-                          <IconButton
-                            size={"2xs"}
-                            variant={"ghost"}
-                            colorPalette={"red"}
-                            aria-label={t["formula_builder.remove_column"]()}
-                            onClick={() => handleRemoveColumn(table, col.key)}
-                          >
-                            <AppIcon icon={TrashIcon} />
-                          </IconButton>
-                        )}
-                    </HStack>
-                  ))}
-
-                  <P fontSize={"sm"} color={"transparent"}>
-                    {"x"}
-                  </P>
-                </Grid>
-
-                <VStack gap={2}>
-                  {table.rows.map((row, rowIndex) => (
-                    <Grid
-                      key={`${table.id}-row-${rowIndex}`}
-                      templateColumns={gridTemplate}
-                      gap={3}
-                      alignItems={"center"}
+                      align={"center"}
+                      minH={"40px"}
                       w={"full"}
                     >
-                      <NumberInput
-                        w={"full"}
-                        floatingLabel={false}
-                        locale={"id-ID"}
-                        formatOptions={{ maximumFractionDigits: 4 }}
-                        placeholder={"-inf"}
-                        value={row.min === null ? "" : String(row.min)}
-                        onValueChange={(details) =>
-                          handleRowRangeChange(table, rowIndex, {
-                            min: parseOptionalNumber(details.value),
-                          })
-                        }
-                      />
+                      <P
+                        fontSize={"xs"}
+                        fontWeight={"medium"}
+                        color={"fg.muted"}
+                      >
+                        {t["formula_builder.value_col_key_label"]()}
+                      </P>
 
-                      <NumberInput
-                        w={"full"}
-                        floatingLabel={false}
-                        locale={"id-ID"}
-                        formatOptions={{ maximumFractionDigits: 4 }}
-                        placeholder={"+inf"}
-                        value={row.max === null ? "" : String(row.max)}
-                        onValueChange={(details) =>
-                          handleRowRangeChange(table, rowIndex, {
-                            max: parseOptionalNumber(details.value),
-                          })
+                      <IconButton
+                        variant={"ghost"}
+                        colorPalette={isColLocked ? "neutral" : "red"}
+                        disabled={deleteDisabled}
+                        aria-label={
+                          isColLocked
+                            ? t["formula_builder.locked_by_formula"]()
+                            : t["formula_builder.remove_column"]()
                         }
-                      />
+                        tooltip={
+                          isColLocked
+                            ? t["formula_builder.locked_by_formula"]()
+                            : t["formula_builder.remove_column"]()
+                        }
+                        onClick={() =>
+                          draft.handleRemoveColumn(col, lockedColSet)
+                        }
+                      >
+                        <AppIcon icon={isColLocked ? LockIcon : TrashIcon} />
+                      </IconButton>
+                    </HStack>
 
-                      {columns.map((col) => {
-                        const cellVal =
-                          col.key === "__default__"
-                            ? (row.value ?? 0)
-                            : (row.values?.[col.key] ?? 0);
-                        return (
+                    <Input
+                      w={"full"}
+                      floatingLabel={false}
+                      fontFamily={"mono"}
+                      fontSize={"sm"}
+                      value={col.key}
+                      borderColor={colError ? "border.error" : undefined}
+                      aria-invalid={Boolean(colError) || undefined}
+                      onChange={(e) =>
+                        draft.handleColumnPatch(col.id, { key: e.target.value })
+                      }
+                    />
+
+                    <Input
+                      w={"full"}
+                      floatingLabel={false}
+                      fontSize={"sm"}
+                      placeholder={t[
+                        "formula_builder.column_label_placeholder"
+                      ]()}
+                      value={col.label}
+                      onChange={(e) =>
+                        draft.handleColumnPatch(col.id, {
+                          label: e.target.value,
+                        })
+                      }
+                    />
+
+                    {colError && (
+                      <P fontSize={"xs"} color={"fg.error"}>
+                        {colError}
+                      </P>
+                    )}
+                  </VStack>
+                );
+              })}
+
+              <P fontSize={"sm"} color={"transparent"}>
+                {"x"}
+              </P>
+            </Grid>
+
+            {/* Editable Rows */}
+            <VStack gap={2}>
+              {draft.draftRows.map((row, rowIndex) => {
+                const isDupKey = draft.duplicateRowKeySet.has(
+                  String(row.key).trim(),
+                );
+                const rangeSuffix = draft.rangeSuffixes[rowIndex];
+
+                return (
+                  <Grid
+                    key={`draft-row-${rowIndex}`}
+                    templateColumns={gridTemplate}
+                    gap={3}
+                    alignItems={"start"}
+                    w={"full"}
+                  >
+                    <VStack gap={1} w={"full"}>
+                      {showNumericKeyInput && (
+                        <Box pos={"relative"} w={"full"}>
                           <NumberInput
-                            key={col.key}
                             w={"full"}
                             floatingLabel={false}
-                            locale={"id-ID"}
-                            formatOptions={{ maximumFractionDigits: 6 }}
-                            endElement={col.suffix}
-                            value={String(cellVal)}
+                            stepper={false}
+                            formatOptions={{ maximumFractionDigits: 4 }}
+                            css={{
+                              "& input": {
+                                fontVariantNumeric: "tabular-nums",
+                              },
+                            }}
+                            value={String(row.key)}
+                            invalid={isDupKey || undefined}
                             onValueChange={(details) =>
-                              handleRowCellChange(
-                                table,
+                              draft.handleRowKeyChange(
                                 rowIndex,
-                                col.key,
-                                details.value,
+                                Number.isFinite(details.value)
+                                  ? details.value
+                                  : "",
                               )
                             }
                           />
-                        );
-                      })}
 
-                      <IconButton
-                        aria-label={t["formula_builder.remove_row"]()}
-                        variant={"ghost"}
-                        colorPalette={"red"}
-                        onClick={() => handleRemoveRow(table, rowIndex)}
-                      >
-                        <AppIcon icon={TrashIcon} />
-                      </IconButton>
-                    </Grid>
-                  ))}
-                </VStack>
+                          {draft.draftMatchMode === "range" &&
+                            !isDupKey &&
+                            rangeSuffix &&
+                            String(row.key).trim() !== "" && (
+                              <HStack
+                                pos={"absolute"}
+                                insetY={0}
+                                left={"12px"}
+                                right={"12px"}
+                                align={"center"}
+                                gap={2}
+                                overflow={"hidden"}
+                                pointerEvents={"none"}
+                                zIndex={2}
+                              >
+                                <P
+                                  as={"span"}
+                                  visibility={"hidden"}
+                                  fontSize={"md"}
+                                  fontVariantNumeric={"tabular-nums"}
+                                  whiteSpace={"pre"}
+                                  flexShrink={0}
+                                >
+                                  {Number.isFinite(Number(row.key))
+                                    ? formatNumber(Number(row.key), {
+                                        locale: numberFormat,
+                                        maximumFractionDigits: 4,
+                                      })
+                                    : String(row.key)}
+                                </P>
 
-                {onChange && (
-                  <HStack
-                    gap={2}
-                    flexWrap={"wrap"}
-                    align={"center"}
-                    justify={"space-between"}
-                  >
-                    <Button
-                      variant={"subtle"}
-                      colorPalette={"neutral"}
-                      w={"fit"}
-                      onClick={() => handleAddRow(table)}
+                                <P
+                                  fontSize={"xs"}
+                                  color={"fg.subtle"}
+                                  whiteSpace={"nowrap"}
+                                  fontVariantNumeric={"tabular-nums"}
+                                  flexShrink={0}
+                                >
+                                  {rangeSuffix}
+                                </P>
+                              </HStack>
+                            )}
+                        </Box>
+                      )}
+
+                      {!showNumericKeyInput && (
+                        <Input
+                          w={"full"}
+                          floatingLabel={false}
+                          value={String(row.key)}
+                          borderColor={isDupKey ? "border.error" : undefined}
+                          aria-invalid={isDupKey || undefined}
+                          onChange={(e) =>
+                            draft.handleRowKeyChange(rowIndex, e.target.value)
+                          }
+                        />
+                      )}
+
+                      {isDupKey && (
+                        <P fontSize={"xs"} color={"fg.error"}>
+                          {t["formula_builder.err_duplicate_row_key"]()}
+                        </P>
+                      )}
+                    </VStack>
+
+                    {draft.draftCols.map((col) => {
+                      const cellVal = row.values[col.id] ?? 0;
+                      return (
+                        <NumberInput
+                          key={col.id}
+                          w={"full"}
+                          floatingLabel={false}
+                          formatOptions={{ maximumFractionDigits: 6 }}
+                          endElement={col.suffix}
+                          value={String(cellVal)}
+                          onValueChange={(details) =>
+                            draft.handleRowCellChange(
+                              rowIndex,
+                              col.id,
+                              details.value,
+                            )
+                          }
+                        />
+                      );
+                    })}
+
+                    <IconButton
+                      aria-label={t["formula_builder.remove_row"]()}
+                      variant={"ghost"}
+                      colorPalette={"red"}
+                      onClick={() => draft.handleRemoveRow(rowIndex)}
                     >
-                      <AppIcon icon={PlusIcon} />
-                      {t["formula_builder.add_row"]()}
-                    </Button>
+                      <AppIcon icon={TrashIcon} />
+                    </IconButton>
+                  </Grid>
+                );
+              })}
+            </VStack>
+          </VStack>
+        </Box>
 
-                    <HStack gap={2} flexWrap={"wrap"} align={"center"}>
-                      <Input
-                        w={"180px"}
-                        floatingLabel={false}
-                        placeholder={t[
-                          "formula_builder.column_key_placeholder"
-                        ]()}
-                        value={newColKeyByTable[table.id] ?? ""}
-                        onChange={(e) =>
-                          setNewColKeyByTable((prev) => ({
-                            ...prev,
-                            [table.id]: e.target.value,
-                          }))
-                        }
-                      />
+        {/* Add Row / Add Column */}
+        <HStack
+          gap={3}
+          pt={2}
+          flexWrap={"wrap"}
+          align={"start"}
+          justify={"space-between"}
+        >
+          <Button
+            variant={"subtle"}
+            colorPalette={"neutral"}
+            w={"fit"}
+            onClick={draft.handleAddRow}
+          >
+            <AppIcon icon={PlusIcon} />
+            {t["formula_builder.add_row"]()}
+          </Button>
 
-                      <Input
-                        w={"180px"}
-                        floatingLabel={false}
-                        placeholder={t[
-                          "formula_builder.column_label_placeholder"
-                        ]()}
-                        value={newColLabelByTable[table.id] ?? ""}
-                        onChange={(e) =>
-                          setNewColLabelByTable((prev) => ({
-                            ...prev,
-                            [table.id]: e.target.value,
-                          }))
-                        }
-                      />
+          <VStack gap={1} align={"end"}>
+            <HStack gap={2} flexWrap={"wrap"} align={"center"}>
+              <Input
+                w={"180px"}
+                floatingLabel={false}
+                placeholder={t["formula_builder.column_key_placeholder"]()}
+                value={draft.newColKey}
+                borderColor={draft.newColKeyError ? "border.error" : undefined}
+                aria-invalid={Boolean(draft.newColKeyError) || undefined}
+                onChange={(e) => draft.setNewColKey(e.target.value)}
+              />
 
-                      <Button
-                        variant={"subtle"}
-                        colorPalette={"neutral"}
-                        disabled={!(newColKeyByTable[table.id] ?? "").trim()}
-                        onClick={() => handleAddColumn(table)}
-                      >
-                        <AppIcon icon={PlusIcon} />
-                        {t["formula_builder.add_column"]()}
-                      </Button>
-                    </HStack>
-                  </HStack>
-                )}
-              </VStack>
+              <Input
+                w={"180px"}
+                floatingLabel={false}
+                placeholder={t["formula_builder.column_label_placeholder"]()}
+                value={draft.newColLabel}
+                onChange={(e) => draft.setNewColLabel(e.target.value)}
+              />
+
+              <Button
+                variant={"subtle"}
+                colorPalette={"neutral"}
+                disabled={!draft.canAddColumn}
+                onClick={draft.handleAddColumn}
+              >
+                <AppIcon icon={PlusIcon} />
+                {t["formula_builder.add_column"]()}
+              </Button>
+            </HStack>
+
+            {draft.newColKeyError && (
+              <P fontSize={"xs"} color={"fg.error"}>
+                {draft.newColKeyError}
+              </P>
             )}
           </VStack>
-        );
-      })}
+        </HStack>
+
+        <Separator />
+
+        {/* Explicit Save / Discard Action Bar */}
+        <HStack
+          justify={"space-between"}
+          align={"center"}
+          gap={3}
+          w={"full"}
+          flexWrap={"wrap"}
+        >
+          <HStack gap={2} align={"center"}>
+            {onDelete && (
+              <Button
+                variant={"ghost"}
+                colorPalette={canDelete ? "red" : "neutral"}
+                disabled={!canDelete}
+                onClick={onDelete}
+              >
+                <AppIcon icon={canDelete ? TrashIcon : LockIcon} />
+                {t["action.delete"]?.() ?? "Delete"}
+              </Button>
+            )}
+
+            {draft.isDirty && (
+              <Badge variant={"subtle"} colorPalette={"orange"}>
+                {t["formula_builder.unsaved_changes"]()}
+              </Badge>
+            )}
+          </HStack>
+
+          <HStack gap={2} align={"center"}>
+            <Button
+              variant={"ghost"}
+              colorPalette={"neutral"}
+              disabled={!draft.isDirty}
+              onClick={draft.handleReset}
+            >
+              {t["formula_builder.reset_table"]()}
+            </Button>
+
+            <Button
+              primary={true}
+              disabled={
+                !draft.isDirty ||
+                draft.hasValidationErrors ||
+                draft.hasDuplicateRowKeys
+              }
+              onClick={draft.handleSave}
+            >
+              <AppIcon icon={FloppyDiskIcon} />
+              {t["formula_builder.save_table"]()}
+            </Button>
+          </HStack>
+        </HStack>
+      </VStack>
     </VStack>
   );
 };
-
-const ReadOnlyLookupTable = (props: { table: FormulaLookupTable }) => {
-  // Props
-  const { table } = props;
-
-  // Derived Values (1 useMemo implicit return per DataViewTable pattern)
-  const dataList = useMemo(() => {
-    const columns = getEffectiveColumns(table);
-    const headers: FormattedTableHeader[] = [
-      { th: t["formula_builder.min_label"](), align: "end" },
-      { th: t["formula_builder.max_label"](), align: "end" },
-      ...columns.map((col) => ({
-        th: col.label,
-        align: "end" as const,
-      })),
-    ];
-
-    const items: FormattedListItem<FormulaLookupRow>[] = table.rows.map(
-      (row, idx) => ({
-        id: `${table.id}-row-${idx}`,
-        data: row,
-        columns: [
-          {
-            key: "min",
-            value: row.min ?? -Infinity,
-            align: "end",
-            dataType: "number",
-            td: (
-              <P fontFamily={"number"} fontVariantNumeric={"tabular-nums"}>
-                {formatReadOnlyBound(row.min, "-∞")}
-              </P>
-            ),
-          },
-          {
-            key: "max",
-            value: row.max ?? Infinity,
-            align: "end",
-            dataType: "number",
-            td: (
-              <P fontFamily={"number"} fontVariantNumeric={"tabular-nums"}>
-                {formatReadOnlyBound(row.max, "+∞")}
-              </P>
-            ),
-          },
-          ...columns.map((col) => {
-            const cellVal =
-              col.key === "__default__"
-                ? (row.value ?? 0)
-                : (row.values?.[col.key] ?? 0);
-            return {
-              key: col.key,
-              value: cellVal,
-              align: "end" as const,
-              dataType: "number" as const,
-              td: (
-                <P
-                  fontFamily={"number"}
-                  fontVariantNumeric={"tabular-nums"}
-                  fontWeight={"medium"}
-                >
-                  {`${formatNumber(cellVal, {
-                    locale: "id-ID",
-                    maximumFractionDigits: 6,
-                  })}${col.suffix ? ` ${col.suffix}` : ""}`}
-                </P>
-              ),
-            };
-          }),
-        ],
-      }),
-    );
-
-    return { headers, items };
-  }, [table]);
-
-  return (
-    <DataViewTable.Root
-      headers={dataList.headers}
-      items={dataList.items}
-      w={"full"}
-    >
-      <DataViewTable.Header />
-      <DataViewTable.Body />
-    </DataViewTable.Root>
-  );
-};
-
-function parseOptionalNumber(value: number): number | null {
-  return Number.isFinite(value) ? value : null;
-}
-
-function formatReadOnlyBound(value: number | null, fallback: string): string {
-  if (value === null) return fallback;
-  return formatNumber(value, { locale: "id-ID", maximumFractionDigits: 4 });
-}
-
-function getEffectiveColumns(
-  table: FormulaLookupTable,
-): FormulaLookupValueColumn[] {
-  if (table.valueColumns && !isEmptyArray(table.valueColumns)) {
-    return table.valueColumns;
-  }
-  return [
-    {
-      key: "__default__",
-      label:
-        table.valueLabel ??
-        (table.valueSuffix
-          ? `Value (${table.valueSuffix})`
-          : t["formula_builder.value_rate_label"]()),
-      suffix: table.valueSuffix,
-    },
-  ];
-}

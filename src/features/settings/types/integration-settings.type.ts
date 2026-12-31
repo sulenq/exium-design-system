@@ -16,4 +16,3 @@ export type HardwareDeviceItem = {
   connection: "Bluetooth" | "USB" | "LAN";
   connected: boolean;
 };
-

@@ -11,7 +11,9 @@ export const I18nFoundationPage = () => {
     <VStack gap={6}>
       <FoundationHeader
         title={"Internationalization (i18n)"}
-        description={"First-class multi-language support powered by Paraglide JS with Indonesian (id) and English (en)."}
+        description={
+          "First-class multi-language support powered by Paraglide JS with Indonesian (id) and English (en)."
+        }
       />
 
       <Box
@@ -42,4 +44,3 @@ setLocale("en");`}
     </VStack>
   );
 };
-

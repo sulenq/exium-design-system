@@ -33,8 +33,7 @@ export type NonExpandableSidebarRootProps = BaseSidebarRootProps & {
 };
 
 export type SidebarRootProps =
-  | ExpandableSidebarRootProps
-  | NonExpandableSidebarRootProps;
+  ExpandableSidebarRootProps | NonExpandableSidebarRootProps;
 
 export type SidebarHeaderProps = StackProps;
 

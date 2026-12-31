@@ -38,29 +38,25 @@ export type FormulaLookupValueColumn = {
 };
 
 export type FormulaLookupRow = {
-  min: number | null;
-  max: number | null;
-  value?: number;
-  values?: Record<string, number>;
+  key: string | number | boolean;
+  values: Record<string, number>;
   label?: string;
 };
+
+export type FormulaLookupMatchMode = "exact" | "range";
 
 export type FormulaLookupTable = {
   id: string;
   label: string;
+  matchMode?: FormulaLookupMatchMode;
+  keyColumn: FormulaLookupValueColumn;
   description?: string;
-  valueLabel?: string;
-  valueSuffix?: string;
-  valueColumns?: FormulaLookupValueColumn[];
+  valueColumns: FormulaLookupValueColumn[];
   effectiveFrom?: string;
   rows: FormulaLookupRow[];
 };
 
-export type FormulaFunctionCategory =
-  | "logic"
-  | "math"
-  | "aggregate"
-  | "lookup";
+export type FormulaFunctionCategory = "logic" | "math" | "aggregate" | "lookup";
 
 export type FormulaFunctionDef = {
   name: string;
@@ -209,6 +205,22 @@ export type FormulaSnapshot = {
   referencedVariables: string[];
   referencedTables: string[];
   lookupTables: FormulaLookupTable[];
+};
+
+export type FormulaLookupColumnRename = {
+  oldKey: string;
+  newKey: string;
+};
+
+export type FormulaLookupRenameSpec = {
+  oldTableId: string;
+  newTableId: string;
+  renamedColumns: FormulaLookupColumnRename[];
+};
+
+export type FormulaLookupRenameResult = {
+  expression: string;
+  changed: boolean;
 };
 
 export type FormulaBatchResult = {

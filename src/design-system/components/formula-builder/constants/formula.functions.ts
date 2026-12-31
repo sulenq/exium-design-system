@@ -95,21 +95,21 @@ export const FORMULA_FUNCTIONS: FormulaFunctionDef[] = [
     maxArgs: 2,
   },
   {
-    name: "LOOKUP_TABLE",
+    name: "LOOKUP",
     category: "lookup",
-    signature: 'LOOKUP_TABLE("tableId", value, [columnKey])',
+    signature: 'LOOKUP(lookupValue, "tableId", [columnKey], [rangeLookup])',
     description:
-      "Finds the first row in a lookup table matching min <= value <= max and returns its value (or columnKey value).",
-    example: 'LOOKUP_TABLE("tier_rate", gross, "tier_a")',
+      "Looks up a value in a lookup table by column key. Follows the table's match mode by default; pass rangeLookup (true = range, false = exact) to override.",
+    example: 'LOOKUP(gross, "tier_rate", "tier_a")',
     minArgs: 2,
-    maxArgs: 3,
+    maxArgs: 4,
   },
   {
     name: "BRACKET_PROGRESSIVE",
     category: "lookup",
     signature: 'BRACKET_PROGRESSIVE("tableId", value, [columnKey])',
     description:
-      "Calculates a cumulative tiered total across ordered bracket rows (slice * row value).",
+      "Calculates a cumulative tiered total across sorted threshold rows (each row's key is its lower bound).",
     example: 'BRACKET_PROGRESSIVE("progressive_tiers", taxable)',
     minArgs: 2,
     maxArgs: 3,
@@ -138,4 +138,3 @@ export const FORMULA_OPERATORS = [
   { symbol: "OR", label: "Or" },
   { symbol: "NOT", label: "Not" },
 ] as const;
-

@@ -7,4 +7,3 @@ export type UserRoleBadgeProps = Omit<BadgeProps, "children"> & {
   children?: UserRole | (string & {});
   showIcon?: boolean;
 };
-

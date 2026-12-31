@@ -1,7 +1,4 @@
-import type {
-  FormattedListItem,
-  FormattedTableHeader,
-} from "@/design-system/components/data-display/data-view/data-view-table.type";
+import type { DataViewTableColumn } from "@/design-system/components/data-display/data-view/data-view-table.type";
 import type {
   DataViewBatchActionsGenerator,
   DataViewItemActionsGenerator,
@@ -10,7 +7,11 @@ import { DataViewFooter } from "@/design-system/components/data-display/data-vie
 import { DataViewTable } from "@/design-system/components/data-display/data-view/data-view-table";
 import { ConfirmationTrigger } from "@/design-system/components/feedback/confirmation-trigger/confirmation-trigger";
 import { Box } from "@/design-system/components/layout/box/box";
-import { VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
+import { ContextPanel } from "@/design-system/components/overlay/context-panel/context-panel";
 import { toast } from "@/design-system/components/toast";
 import { Badge } from "@/design-system/components/typography/badge/badge";
 import type { TableDemoItem } from "@/features/design-system-docs/types/ds-docs-spec.type";
@@ -140,7 +141,7 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
 </DataViewTable.Root>`,
     renderPlayground: (props, onPropChange) =>
       (() => {
-        const ALL_DEMO_ITEMS: FormattedListItem<TableDemoItem>[] = [
+        const ALL_DEMO_ITEMS = [
           {
             id: "1",
             data: { name: "Ahmad Dahlan", role: "Surveyor", status: "Aktif" },
@@ -957,14 +958,31 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
           // Derived Values — Single useMemo for DataList Table Pattern
           const dataList = useMemo(
             () => ({
-              headers: [
-                { th: "Nama", sortable: true },
-                { th: "Peran", sortable: true },
-                { th: "Status", sortable: false },
-              ] as FormattedTableHeader[],
-              items: paginatedItems,
-              batchActions:
-                [] as DataViewBatchActionsGenerator<TableDemoItem>[],
+              columns: [
+                { key: "name", th: "Nama", accessor: "name", sortable: true },
+                { key: "role", th: "Peran", accessor: "role", sortable: true },
+                {
+                  key: "status",
+                  th: "Status",
+                  accessor: "status",
+                  cell: (row) => {
+                    const palette =
+                      row.status === "Aktif"
+                        ? "green"
+                        : row.status === "Pending"
+                          ? "orange"
+                          : "neutral";
+                    return <Badge colorPalette={palette}>{row.status}</Badge>;
+                  },
+                },
+              ] as DataViewTableColumn<TableDemoItem & { id: string }>[],
+              data: paginatedItems.map((entry) => ({
+                id: entry.id,
+                ...entry.data,
+              })),
+              batchActions: [] as DataViewBatchActionsGenerator<
+                TableDemoItem & { id: string }
+              >[],
               itemActions: [
                 {
                   key: "view",
@@ -1002,7 +1020,9 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
                     ),
                   },
                 },
-              ] as DataViewItemActionsGenerator<TableDemoItem>[],
+              ] as DataViewItemActionsGenerator<
+                TableDemoItem & { id: string }
+              >[],
             }),
             [paginatedItems],
           );
@@ -1010,8 +1030,8 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
           return (
             <VStack w={"full"} maxW={"650px"} gap={0} align={"stretch"}>
               <DataViewTable.Root
-                headers={dataList.headers}
-                items={dataList.items}
+                data={dataList.data}
+                columns={dataList.columns}
                 itemActions={dataList.itemActions}
                 batchActions={dataList.batchActions}
                 withNumbering={withNumbering}
@@ -1026,7 +1046,7 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
               </DataViewTable.Root>
 
               <DataViewFooter
-                currentDataLength={dataList.items.length}
+                currentDataLength={dataList.data.length}
                 totalData={ALL_DEMO_ITEMS.length}
                 totalPage={totalPage}
                 page={page}
@@ -1422,16 +1442,29 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
     title: "ScheduleCalendar",
     category: "Data Display",
     description:
-      "Kalender jadwal bulanan dengan event badge per tanggal untuk shift, kampanye, atau jadwal operasional.",
+      "Kalender jadwal bulanan & agenda dengan dukungan event multi-hari, overflow clickable, dan integrasi ContextPanel otomatis untuk detail jadwal.",
     importPath:
-      'import { ScheduleCalendar } from "@/design-system/components/data-display/schedule-calendar/schedule-calendar";',
+      'import { ScheduleCalendar } from "@/design-system/components/data-display/schedule-calendar/components/schedule-calendar";',
     component: ScheduleCalendar,
     defaultProps: { maxEventsPerCell: 3 },
     propsSpec: [
       {
         name: "events",
         type: "ScheduleCalendarEvent[]",
-        description: "Daftar event dengan id, title, date, dan colorPalette.",
+        description:
+          "Daftar event (id, title, date, endDate?, startTime?, endTime?, description?, meta?, colorPalette?).",
+      },
+      {
+        name: "view",
+        type: '"month" | "agenda"',
+        defaultValue: '"month"',
+        description: "Mode tampilan kalender (Bulan atau Agenda).",
+      },
+      {
+        name: "weekStartsOn",
+        type: "0 | 1",
+        defaultValue: "1",
+        description: "Hari awal minggu (0 = Minggu, 1 = Senin).",
       },
       {
         name: "maxEventsPerCell",
@@ -1440,9 +1473,22 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
         description: "Maksimal badge event per sel tanggal sebelum overflow.",
       },
       {
+        name: "isLoading",
+        type: "boolean",
+        defaultValue: "false",
+        description: "Menampilkan Skeleton saat data jadwal sedang dimuat.",
+      },
+      {
         name: "onEventClick",
         type: "(event: ScheduleCalendarEvent) => void",
-        description: "Callback saat event badge diklik.",
+        description:
+          "Override klik event (default membuka detail di ContextPanel jika tersedia).",
+      },
+      {
+        name: "onMoreClick",
+        type: "(date: Date, events: ScheduleCalendarEvent[]) => void",
+        description:
+          "Override klik overflow +N lainnya (default membuka daftar event di ContextPanel).",
       },
       {
         name: "onSlotClick",
@@ -1456,41 +1502,77 @@ export const DATA_DISPLAY_DOCS: Record<string, ComponentDocSpec> = {
         new Date(today.getFullYear(), today.getMonth(), today.getDate() + d);
 
       return (
-        <ScheduleCalendar
-          maxEventsPerCell={Number(props.maxEventsPerCell) || 3}
-          events={[
-            {
-              id: "1",
-              title: "Shift Pagi",
-              date: today,
-              colorPalette: "blue",
-            },
-            {
-              id: "2",
-              title: "Briefing Tim",
-              date: today,
-              colorPalette: "green",
-            },
-            {
-              id: "4",
-              title: "Meditasi",
-              date: today,
-              colorPalette: "green",
-            },
-            {
-              id: "5",
-              title: "Beli pakan",
-              date: today,
-              colorPalette: "green",
-            },
-            {
-              id: "3",
-              title: "Vaksinasi Ternak",
-              date: addDays(2),
-              colorPalette: "orange",
-            },
-          ]}
-        />
+        <ContextPanel.Root variant={"overlay"} maxW={"360px"}>
+          <HStack
+            pos={"relative"}
+            w={"full"}
+            align={"stretch"}
+            overflow={"hidden"}
+          >
+            <ScheduleCalendar
+              maxEventsPerCell={Number(props.maxEventsPerCell) || 3}
+              events={[
+                {
+                  id: "1",
+                  title: "Shift Pagi",
+                  date: today,
+                  startTime: "08:00",
+                  endTime: "16:00",
+                  meta: "Shift",
+                  description: "Tim operasional lantai 1 dan front desk.",
+                  colorPalette: "blue",
+                },
+                {
+                  id: "2",
+                  title: "Briefing Tim",
+                  date: today,
+                  startTime: "09:00",
+                  endTime: "09:30",
+                  meta: "Meeting",
+                  description: "Sinkronisasi target harian di ruang rapat A.",
+                  colorPalette: "green",
+                },
+                {
+                  id: "4",
+                  title: "Review Payroll",
+                  date: today,
+                  startTime: "13:00",
+                  endTime: "14:30",
+                  meta: "Payroll",
+                  description:
+                    "Finalisasi komponen lembur & potongan bulan ini.",
+                  colorPalette: "purple",
+                },
+                {
+                  id: "5",
+                  title: "Interview Kandidat",
+                  date: today,
+                  startTime: "15:00",
+                  endTime: "16:00",
+                  meta: "Recruitment",
+                  description: "Wawancara teknis Frontend Engineer.",
+                  colorPalette: "orange",
+                },
+                {
+                  id: "3",
+                  title: "Perjalanan Dinas Surabaya",
+                  date: addDays(2),
+                  endDate: addDays(4),
+                  meta: "Dinas",
+                  description: "Kunjungan cabang Surabaya & audit absensi.",
+                  colorPalette: "teal",
+                },
+              ]}
+            />
+
+            <ContextPanel.Content
+              aria-label={"Schedule detail"}
+              bg={"bg.body"}
+              borderLeft={"1px solid"}
+              borderColor={"border.subtle"}
+            />
+          </HStack>
+        </ContextPanel.Root>
       );
     },
   },

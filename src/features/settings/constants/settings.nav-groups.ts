@@ -6,7 +6,12 @@ import type { NavGroup } from "@/shared/types/nav.type";
 export const SETTINGS_NAV_GROUPS_LIST: NavGroup<SettingNavKey>[] = [
   {
     titleKey: "settings.group.account.title",
-    items: [{ key: "profile" }, { key: "privacy" }, { key: "notification" }],
+    items: [
+      { key: "profile" },
+      { key: "connected_device" },
+      { key: "privacy" },
+      { key: "notification" },
+    ],
   },
 
   {
@@ -15,15 +20,11 @@ export const SETTINGS_NAV_GROUPS_LIST: NavGroup<SettingNavKey>[] = [
   },
 
   {
-    titleKey: "settings.group.system.title",
+    titleKey: "common.system",
     items: [
       {
         key: "integration",
-        children: [
-          { key: "connected_device" },
-          { key: "connected_hardware" },
-          { key: "api_webhook" },
-        ],
+        children: [{ key: "connected_hardware" }, { key: "api_webhook" }],
       },
       { key: "advanced" },
     ],

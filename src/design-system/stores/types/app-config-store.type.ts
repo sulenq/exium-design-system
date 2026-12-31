@@ -10,4 +10,3 @@ export type AppConfigStore = {
   numberFormat: AppNumberFormat;
   setNumberFormat: (numberFormat: AppNumberFormat) => void;
 };
-

@@ -2,10 +2,11 @@
 
 import { Button } from "@/design-system/components/button/button/button";
 import { CloseButton } from "@/design-system/components/button/close-button/close-button";
-import type { FormattedListItem } from "@/design-system/components/data-display/data-view/data-view-table.type";
 import type {
   ActionIconType,
   DataViewBatchActionBarProps,
+  DataViewBatchActionMutateParams,
+  DataViewBatchActionParams,
   DataViewBatchActionsGenerator,
   DataViewBatchActionsTriggerProps,
   DataViewDeclarativeBatchAction,
@@ -25,6 +26,7 @@ import { Portal } from "@/design-system/components/utilities/portal/portal";
 import { useIsSmallViewport } from "@/design-system/hooks/use-is-small-viewport";
 import { t } from "@/shared/libs/i18n";
 import { isEmptyArray } from "@/shared/utils/data/array";
+import { ListIcon } from "@phosphor-icons/react";
 import { useNavigate } from "@tanstack/react-router";
 import {
   cloneElement,
@@ -33,27 +35,18 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { ListIcon } from "@phosphor-icons/react";
 
 // Helpers
 
-function isDeclarativeBatchAction<T = Record<string, unknown>>(
+function isDeclarativeBatchAction<T>(
   action: DataViewBatchActionsGenerator<T>,
 ): action is DataViewDeclarativeBatchAction<T> {
   return typeof action === "object" && action !== null && "label" in action;
 }
 
 function resolveBatchLabel<T>(
-  labelProp:
-    | string
-    | ((params: {
-        selectedItemIds: string[];
-        selectedItems: FormattedListItem<T>[];
-      }) => string),
-  params: {
-    selectedItemIds: string[];
-    selectedItems: FormattedListItem<T>[];
-  },
+  labelProp: string | ((params: DataViewBatchActionParams<T>) => string),
+  params: DataViewBatchActionParams<T>,
 ): string {
   if (typeof labelProp === "function") {
     return labelProp(params);
@@ -64,22 +57,13 @@ function resolveBatchLabel<T>(
 function resolveBatchIcon<T>(
   iconProp:
     | ActionIconType
-    | ((params: {
-        selectedItemIds: string[];
-        selectedItems: FormattedListItem<T>[];
-      }) => ActionIconType)
+    | ((params: DataViewBatchActionParams<T>) => ActionIconType)
     | undefined,
-  params: {
-    selectedItemIds: string[];
-    selectedItems: FormattedListItem<T>[];
-  },
+  params: DataViewBatchActionParams<T>,
 ): ActionIconType | undefined {
   if (typeof iconProp === "function") {
     return (
-      iconProp as (params: {
-        selectedItemIds: string[];
-        selectedItems: FormattedListItem<T>[];
-      }) => ActionIconType
+      iconProp as (params: DataViewBatchActionParams<T>) => ActionIconType
     )(params);
   }
   return iconProp;
@@ -88,15 +72,9 @@ function resolveBatchIcon<T>(
 function resolveBatchColorPalette<T>(
   paletteProp:
     | string
-    | ((params: {
-        selectedItemIds: string[];
-        selectedItems: FormattedListItem<T>[];
-      }) => string | undefined)
+    | ((params: DataViewBatchActionParams<T>) => string | undefined)
     | undefined,
-  params: {
-    selectedItemIds: string[];
-    selectedItems: FormattedListItem<T>[];
-  },
+  params: DataViewBatchActionParams<T>,
 ): string | undefined {
   if (typeof paletteProp === "function") {
     return paletteProp(params);
@@ -112,11 +90,7 @@ function renderBatchIcon(icon: ActionIconType | undefined) {
 
 function resolveBatchTriggerElement<T>(
   modalProp: DataViewDeclarativeBatchAction<T>["modal"],
-  params: {
-    selectedItemIds: string[];
-    selectedItems: FormattedListItem<T>[];
-    clearSelectedItems: () => void;
-  },
+  params: DataViewBatchActionMutateParams<T>,
 ): ReactElement<{ children?: ReactNode }> | null {
   if (!modalProp) return null;
 
@@ -139,9 +113,7 @@ function resolveBatchTriggerElement<T>(
 
 // Components
 
-export const DataViewBatchActionsTrigger = <
-  T extends Record<string, unknown> = Record<string, unknown>,
->(
+export const DataViewBatchActionsTrigger = <T,>(
   props: DataViewBatchActionsTriggerProps<T>,
 ) => {
   // Props
@@ -172,16 +144,18 @@ export const DataViewBatchActionsTrigger = <
 
   return (
     <Menu.Root
-      lazyMount
+      lazyMount={true}
       positioning={{ offset: { mainAxis: 6 } }}
       {...restProps}
     >
-      <Menu.Trigger aria-label={t["data_view.batch_actions"]()}>{children}</Menu.Trigger>
+      <Menu.Trigger aria-label={t["data_view.batch_actions"]()}>
+        {children}
+      </Menu.Trigger>
 
       <Menu.Content minW={"140px"}>
         <VStack px={2} py={1}>
           <P fontSize={"xs"} opacity={0.5} fontWeight={500}>
-            {selectedItems.length} selected
+            {`${selectedItems.length} selected`}
           </P>
         </VStack>
 
@@ -273,9 +247,7 @@ export const DataViewBatchActionsTrigger = <
   );
 };
 
-export const DataViewBatchActionBar = <
-  T extends Record<string, unknown> = Record<string, unknown>,
->(
+export const DataViewBatchActionBar = <T,>(
   props: DataViewBatchActionBarProps<T>,
 ) => {
   // Props
@@ -305,14 +277,14 @@ export const DataViewBatchActionBar = <
 
             {isSmallViewport && (
               <Menu.Root
-                lazyMount
+                lazyMount={true}
                 positioning={{
                   offset: { crossAxis: 4 },
                   hideWhenDetached: true,
                 }}
                 closeOnSelect={false}
               >
-                <Menu.Trigger asChild>
+                <Menu.Trigger asChild={true}>
                   <Button>
                     <AppIcon icon={ListIcon} />
                     {t["action.actions"]?.()}
@@ -369,8 +341,7 @@ export const DataViewBatchActionBar = <
                             }
                             onPointerDown={(e) => {
                               const triggerProps = triggerElement?.props as
-                                | { modalKey?: string }
-                                | undefined;
+                                { modalKey?: string } | undefined;
                               if (triggerProps?.modalKey) {
                                 updateClickOrigin(triggerProps.modalKey, {
                                   x: e.clientX,
@@ -391,7 +362,7 @@ export const DataViewBatchActionBar = <
                                         ? `batch-${action.key}`
                                         : undefined);
                                     if (targetKey) {
-                                      navigate({
+                                      void navigate({
                                         to: ".",
                                         resetScroll: false,
                                         search: (
@@ -428,7 +399,6 @@ export const DataViewBatchActionBar = <
                         return <span key={key}>{menuItemNode}</span>;
                       }
 
-                      // Functional generator fallback
                       const node = action({
                         selectedItemIds,
                         selectedItems,
@@ -522,7 +492,6 @@ export const DataViewBatchActionBar = <
                     return <span key={key}>{rawButton}</span>;
                   }
 
-                  // Functional generator fallback
                   const node = action({
                     selectedItemIds,
                     selectedItems,

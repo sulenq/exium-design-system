@@ -10,6 +10,7 @@ import {
 import { ColorModeToggleButton } from "@/design-system/components/button/color-mode/color-mode";
 import { DataViewFooter } from "@/design-system/components/data-display/data-view/data-view-footer";
 import { DataViewTable } from "@/design-system/components/data-display/data-view/data-view-table";
+import type { DataViewTableColumn } from "@/design-system/components/data-display/data-view/data-view-table.type";
 import type {
   DataViewBatchActionsGenerator,
   DataViewItemActionsGenerator,
@@ -194,115 +195,101 @@ export const DemoPage = () => {
 };
 
 export const DataDisplay = () => {
-  const dataList = {
-    fields: [
-      { th: "Name", sortable: true },
-      { th: "Email", sortable: true },
-      { th: "Account Status", sortable: true },
-      { th: "Role", sortable: true },
-      { th: "Department", sortable: true },
-      { th: "Location", sortable: true },
-      { th: "Plan", sortable: true },
-    ],
+  const rows = [
+    {
+      id: "1",
+      name: "Sulenq",
+      email: "sulenq@email.com",
+      accountStatus: "Active",
+      role: "Developer",
+      department: "Engineering",
+      location: "Semarang",
+      plan: "Pro",
+    },
+    {
+      id: "2",
+      name: "Budi Santoso",
+      email: "budi@email.com",
+      accountStatus: "Active",
+      role: "Designer",
+      department: "Design",
+      location: "Jakarta",
+      plan: "Enterprise",
+    },
+  ];
 
-    items: [
-      {
-        id: "1",
-        data: {
-          name: "Sulenq",
-          email: "sulenq@email.com",
-          accountStatus: "Active",
-          role: "Developer",
-          department: "Engineering",
-          location: "Semarang",
-          plan: "Pro",
-        },
-        columns: [
-          { value: "Sulenq", td: "Sulenq" },
-          { value: "sulenq@email.com", td: "sulenq@email.com" },
-          { value: "Active", td: "Active" },
-          { value: "Developer", td: "Developer" },
-          { value: "Engineering", td: "Engineering" },
-          { value: "Semarang", td: "Semarang" },
-          { value: "Pro", td: "Pro" },
-        ],
-      },
-      {
-        id: "2",
-        data: {
-          name: "Budi Santoso",
-          email: "budi@email.com",
-          accountStatus: "Active",
-          role: "Designer",
-          department: "Design",
-          location: "Jakarta",
-          plan: "Enterprise",
-        },
-        columns: [
-          { value: "Budi Santoso", td: "Budi Santoso" },
-          { value: "budi@email.com", td: "budi@email.com" },
-          { value: "Active", td: "Active" },
-          { value: "Designer", td: "Designer" },
-          { value: "Design", td: "Design" },
-          { value: "Jakarta", td: "Jakarta" },
-          { value: "Enterprise", td: "Enterprise" },
-        ],
-      },
-    ],
+  const columns: DataViewTableColumn<(typeof rows)[number]>[] = [
+    { key: "name", th: "Name", accessor: "name", sortable: true },
+    { key: "email", th: "Email", accessor: "email", sortable: true },
+    {
+      key: "accountStatus",
+      th: "Account Status",
+      accessor: "accountStatus",
+      sortable: true,
+    },
+    { key: "role", th: "Role", accessor: "role", sortable: true },
+    {
+      key: "department",
+      th: "Department",
+      accessor: "department",
+      sortable: true,
+    },
+    { key: "location", th: "Location", accessor: "location", sortable: true },
+    { key: "plan", th: "Plan", accessor: "plan", sortable: true },
+  ];
 
-    batchActions: [
-      ({ clearSelectedItems }) => (
-        <Button
-          colorPalette={"red"}
-          onClick={() => {
-            clearSelectedItems();
-          }}
-        >
-          <AppIcon icon={TrashIcon} />
-          {"Hapus terpilih"}
-        </Button>
-      ),
-    ] as DataViewBatchActionsGenerator[],
+  const batchActions: DataViewBatchActionsGenerator<(typeof rows)[number]>[] = [
+    ({ clearSelectedItems }) => (
+      <Button
+        colorPalette={"red"}
+        onClick={() => {
+          clearSelectedItems();
+        }}
+      >
+        <AppIcon icon={TrashIcon} />
+        {"Hapus terpilih"}
+      </Button>
+    ),
+  ];
 
-    itemActions: [
-      {
-        key: "edit",
-        label: "Edit",
-        icon: PencilSimpleIcon,
-        onClick: (item) => {
-          console.log("Edit item:", item);
-        },
+  const itemActions: DataViewItemActionsGenerator<(typeof rows)[number]>[] = [
+    {
+      key: "edit",
+      label: "Edit",
+      icon: PencilSimpleIcon,
+      onClick: (item) => {
+        console.log("Edit item:", item);
       },
-      {
-        key: "restore",
-        label: "Restore",
-        icon: ArrowUUpLeftIcon,
-        onClick: (item) => {
-          console.log("Restore item:", item);
-        },
+    },
+    {
+      key: "restore",
+      label: "Restore",
+      icon: ArrowUUpLeftIcon,
+      onClick: (item) => {
+        console.log("Restore item:", item);
       },
-      {
-        key: "delete",
-        label: "Delete",
-        icon: TrashIcon,
-        colorPalette: "red",
-        modal: {
-          triggerComponent: (item) => (
-            <ConfirmationTrigger
-              modalKey={`demo-delete-${(item as Record<string, unknown>).id || "item"}`}
-              title={"Hapus Item"}
-              description={`Data ${(item as Record<string, unknown>).name || item.id} akan dihapus secara permanen.`}
-              confirmLabel={"hapus"}
-              colorPalette={"red"}
-              onConfirm={() => {
-                console.log("Delete confirmed:", item);
-              }}
-            />
-          ),
-        },
+    },
+    {
+      key: "delete",
+      label: "Delete",
+      icon: TrashIcon,
+      colorPalette: "red",
+      modal: {
+        triggerComponent: (item) => (
+          <ConfirmationTrigger
+            modalKey={`demo-delete-${item.id}`}
+            title={"Hapus Item"}
+            description={`Data ${item.name} akan dihapus secara permanen.`}
+            confirmLabel={"hapus"}
+            colorPalette={"red"}
+            onConfirm={() => {
+              console.log("Delete confirmed:", item);
+            }}
+          />
+        ),
       },
-    ] as DataViewItemActionsGenerator[],
-  };
+    },
+  ];
 
   // States
   const [pageSize, setPageSize] = useState<number>(20);
@@ -320,10 +307,10 @@ export const DataDisplay = () => {
 
         <VStack align={"stretch"} gap={2} w={"full"}>
           <DataViewTable.Root
-            headers={dataList.fields}
-            items={dataList.items}
-            batchActions={dataList.batchActions}
-            itemActions={dataList.itemActions}
+            data={rows}
+            columns={columns}
+            batchActions={batchActions}
+            itemActions={itemActions}
           >
             <DataViewTable.Header />
             <DataViewTable.Body />
@@ -334,7 +321,7 @@ export const DataDisplay = () => {
             setPageSize={setPageSize}
             page={page}
             setPage={setPage}
-            currentDataLength={dataList.items.length}
+            currentDataLength={rows.length}
             totalData={100}
           />
         </VStack>

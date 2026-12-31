@@ -1,6 +1,9 @@
 // src/design-system/components/toast/core/toast.manager.test.ts
 
-import { toast, toastTimerControls } from "@/design-system/components/toast/core/toast.manager";
+import {
+  toast,
+  toastTimerControls,
+} from "@/design-system/components/toast/core/toast.manager";
 import { useToastVisibleStore } from "@/design-system/components/toast/stores/toast-visible.store";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 

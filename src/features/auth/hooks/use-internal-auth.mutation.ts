@@ -49,7 +49,8 @@ export const useInternalSigninStep1Mutation = () => {
         toast.info("Verifikasi 2 Langkah Diperlukan", {
           id: "mutation-toast-auth-internal-step1",
           group: "Autentikasi Pegawai",
-          description: "Silakan masukkan kode 6-digit dari Google Authenticator.",
+          description:
+            "Silakan masukkan kode 6-digit dari Google Authenticator.",
         });
       } else if ("requiresTotpSetup" in data && data.requiresTotpSetup) {
         toast.info("Setup Google Authenticator Diperlukan", {
@@ -84,8 +85,7 @@ export const useInternalTotpVerifyMutation = () => {
   });
 
   return useMutation<User, Error, TotpVerifyPayload>({
-    mutationFn: (payload: TotpVerifyPayload) =>
-      authService.verifyTotp(payload),
+    mutationFn: (payload: TotpVerifyPayload) => authService.verifyTotp(payload),
     onMutate: toastHandlers.onLoading,
     onSuccess: (user) => {
       toastHandlers.onSuccess();
@@ -142,7 +142,11 @@ export const useInternalTotpConfirmMutation = () => {
     },
   });
 
-  return useMutation<User, Error, { mfaToken: string; payload: TotpSetupConfirmPayload }>({
+  return useMutation<
+    User,
+    Error,
+    { mfaToken: string; payload: TotpSetupConfirmPayload }
+  >({
     mutationFn: ({ mfaToken, payload }) =>
       authService.confirmTotpSetup(mfaToken, payload),
     onMutate: toastHandlers.onLoading,

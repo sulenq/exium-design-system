@@ -58,4 +58,3 @@ export const VNavNode = (props: VNavNodeProps) => {
 
   return <VNavExpandedGroup {...modeProps} />;
 };
-

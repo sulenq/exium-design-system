@@ -2,7 +2,11 @@
 
 import type { SparklineProps } from "@/design-system/components/chart/chart.type";
 import { Chart, useChart } from "@chakra-ui/charts";
-import { Area, AreaChart as RechartsAreaChart, ResponsiveContainer } from "recharts";
+import {
+  Area,
+  AreaChart as RechartsAreaChart,
+  ResponsiveContainer,
+} from "recharts";
 
 export const Sparkline = (props: SparklineProps) => {
   // Props
@@ -38,4 +42,3 @@ export const Sparkline = (props: SparklineProps) => {
     </Chart.Root>
   );
 };
-

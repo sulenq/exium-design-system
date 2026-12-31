@@ -1,7 +1,6 @@
 // src/design-system/components/data-display/data-view/data-view.type.ts
 
 import type { IconButtonProps } from "@/design-system/components/button/button/button.type";
-import type { FormattedListItem } from "@/design-system/components/data-display/data-view/data-view-table.type";
 import type { SelectProps } from "@/design-system/components/input/select-input/select.type";
 import type { ActionBarRootProps } from "@/design-system/components/overlay/action-bar/action-bar.type";
 import type { MenuRootProps, StackProps } from "@chakra-ui/react";
@@ -20,7 +19,7 @@ export type DataViewModalActionConfig<T = Record<string, unknown>> = {
     | ReactElement<{ children?: ReactNode }>
     | ((
         item: T,
-        formattedItem: FormattedListItem<T>,
+        rowId: string,
       ) => ReactElement<{ children?: ReactNode }> | null | undefined);
 };
 
@@ -31,31 +30,15 @@ export type DataViewDeclarativeItemAction<T = Record<string, unknown>> = {
   icon?: ActionIconType | ((item: T) => ActionIconType);
   colorPalette?: string | ((item: T) => string | undefined);
   variant?: "solid" | "subtle" | "outline" | "ghost";
-  href?:
-    | string
-    | ((
-        item: T,
-        formattedItem: FormattedListItem<T>,
-      ) => string | undefined | null);
+  href?: string | ((item: T, rowId: string) => string | undefined | null);
   target?: "_blank" | "_self" | "_parent" | "_top";
   rel?: string;
-  onClick?: (
-    item: T,
-    formattedItem: FormattedListItem<T>,
-  ) => void | Promise<void>;
-  hidden?:
-    | boolean
-    | ((item: T, formattedItem: FormattedListItem<T>) => boolean);
-  disabled?:
-    | boolean
-    | ((item: T, formattedItem: FormattedListItem<T>) => boolean);
+  onClick?: (item: T, rowId: string) => void | Promise<void>;
+  hidden?: boolean | ((item: T, rowId: string) => boolean);
+  disabled?: boolean | ((item: T, rowId: string) => boolean);
   disabledMessage?:
-    | string
-    | ((item: T, formattedItem: FormattedListItem<T>) => string | undefined)
-    | null;
-  loading?:
-    | boolean
-    | ((item: T, formattedItem: FormattedListItem<T>) => boolean);
+    string | ((item: T, rowId: string) => string | undefined) | null;
+  loading?: boolean | ((item: T, rowId: string) => boolean);
   showInRow?: boolean; // If true, render in spread action column (default: true)
   showInMenu?: boolean; // If true, render in sticky dropdown menu (default: true)
   sticky?: boolean; // If true, render as sticky action button pinned to the left of the menu trigger
@@ -67,85 +50,69 @@ export type DataViewDeclarativeItemAction<T = Record<string, unknown>> = {
     | DataViewModalActionConfig<T>
     | ((
         item: T,
-        formattedItem: FormattedListItem<T>,
+        rowId: string,
       ) => DataViewModalActionConfig<T> | null | undefined);
 };
 
 export type DataViewItemActionsGenerator<T = Record<string, unknown>> =
   | DataViewDeclarativeItemAction<T>
-  | ((item: FormattedListItem<T>, index: number) => ReactNode);
+  | ((item: T, index: number, rowId: string) => ReactNode);
 
 export type DataViewItemActionsTriggerProps<T = Record<string, unknown>> =
   MenuRootProps & {
-    item: FormattedListItem<T>;
+    item: T;
+    rowId: string;
     itemActions?: DataViewItemActionsGenerator<T>[];
     contextedTrigger?: boolean;
+  };
+
+export type DataViewBatchActionParams<T = Record<string, unknown>> = {
+  selectedItemIds: string[];
+  selectedItems: T[];
+};
+
+export type DataViewBatchActionMutateParams<T = Record<string, unknown>> =
+  DataViewBatchActionParams<T> & {
+    clearSelectedItems: () => void;
   };
 
 export type DataViewModalBatchActionConfig<T = Record<string, unknown>> = {
   triggerComponent:
     | ReactElement<{ children?: ReactNode }>
-    | ((params: {
-        selectedItemIds: string[];
-        selectedItems: FormattedListItem<T>[];
-        clearSelectedItems: () => void;
-      }) => ReactElement<{ children?: ReactNode }> | null | undefined);
+    | ((
+        params: DataViewBatchActionMutateParams<T>,
+      ) => ReactElement<{ children?: ReactNode }> | null | undefined);
 };
 
 export type DataViewDeclarativeBatchAction<T = Record<string, unknown>> = {
   key?: string;
-  label:
-    | string
-    | ((params: {
-        selectedItemIds: string[];
-        selectedItems: FormattedListItem<T>[];
-      }) => string);
+  label: string | ((params: DataViewBatchActionParams<T>) => string);
   icon?:
-    | ActionIconType
-    | ((params: {
-        selectedItemIds: string[];
-        selectedItems: FormattedListItem<T>[];
-      }) => ActionIconType);
+    ActionIconType | ((params: DataViewBatchActionParams<T>) => ActionIconType);
   colorPalette?:
-    | string
-    | ((params: {
-        selectedItemIds: string[];
-        selectedItems: FormattedListItem<T>[];
-      }) => string | undefined);
+    string | ((params: DataViewBatchActionParams<T>) => string | undefined);
   variant?: "solid" | "subtle" | "outline" | "ghost";
-  onClick?: (params: {
-    selectedItemIds: string[];
-    selectedItems: FormattedListItem<T>[];
-    clearSelectedItems: () => void;
-  }) => void | Promise<void>;
-  hidden?: (params: {
-    selectedItemIds: string[];
-    selectedItems: FormattedListItem<T>[];
-  }) => boolean;
-  disabled?: (params: {
-    selectedItemIds: string[];
-    selectedItems: FormattedListItem<T>[];
-  }) => boolean;
-  loading?: (params: {
-    selectedItemIds: string[];
-    selectedItems: FormattedListItem<T>[];
-  }) => boolean;
+  onClick?: (
+    params: DataViewBatchActionMutateParams<T>,
+  ) => void | Promise<void>;
+  hidden?: (params: DataViewBatchActionParams<T>) => boolean;
+  disabled?: (params: DataViewBatchActionParams<T>) => boolean;
+  loading?: (params: DataViewBatchActionParams<T>) => boolean;
 
   /**
    * Modal trigger configuration (e.g. `modal: { triggerComponent: <ConfirmationTrigger ... /> }`).
    */
   modal?:
     | DataViewModalBatchActionConfig<T>
-    | ((params: {
-        selectedItemIds: string[];
-        selectedItems: FormattedListItem<T>[];
-        clearSelectedItems: () => void;
-      }) => DataViewModalBatchActionConfig<T> | null | undefined);
+    | ((
+        params: DataViewBatchActionMutateParams<T>,
+      ) => DataViewModalBatchActionConfig<T> | null | undefined);
 };
 
 export type RenderActionButtonParams<T = Record<string, unknown>> = {
   action: DataViewDeclarativeItemAction<T>;
-  item: FormattedListItem<T>;
+  item: T;
+  rowId: string;
   resolvedLabel: string;
   resolvedIcon: ActionIconType | undefined;
   resolvedColorPalette: string | undefined;
@@ -158,16 +125,12 @@ export type RenderActionButtonParams<T = Record<string, unknown>> = {
 
 export type DataViewBatchActionsGenerator<T = Record<string, unknown>> =
   | DataViewDeclarativeBatchAction<T>
-  | ((params: {
-      selectedItemIds: string[];
-      selectedItems: FormattedListItem<T>[];
-      clearSelectedItems: () => void;
-    }) => ReactNode);
+  | ((params: DataViewBatchActionMutateParams<T>) => ReactNode);
 
 export type DataViewBatchActionsTriggerProps<T = Record<string, unknown>> =
   MenuRootProps & {
     selectedItemIds: string[];
-    selectedItems: FormattedListItem<T>[];
+    selectedItems: T[];
     clearSelectedItems: () => void;
     batchActions?: DataViewBatchActionsGenerator<T>[];
     isAllItemsSelected: boolean;
@@ -181,7 +144,7 @@ export type DataViewBatchActionBarProps<T = Record<string, unknown>> = Omit<
   "children"
 > & {
   selectedItemIds: string[];
-  selectedItems: FormattedListItem<T>[];
+  selectedItems: T[];
   clearSelectedItems: () => void;
   batchActions?: DataViewBatchActionsGenerator<T>[];
 };

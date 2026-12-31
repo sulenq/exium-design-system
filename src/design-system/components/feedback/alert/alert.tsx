@@ -26,9 +26,7 @@ export const AlertRoot = (props: AlertRootProps) => {
 
   const resolvedColorPalette =
     colorPalette ??
-    (typeof status === "string"
-      ? STATUS_COLOR_PALETTES[status]
-      : undefined) ??
+    (typeof status === "string" ? STATUS_COLOR_PALETTES[status] : undefined) ??
     "neutral";
 
   return (

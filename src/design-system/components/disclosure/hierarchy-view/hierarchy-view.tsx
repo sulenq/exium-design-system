@@ -209,9 +209,7 @@ const VerticalPedigreeNode = (props: {
         bg={"bg.body"}
         border={"1px solid"}
         borderStyle={node.unknown ? "dashed" : "solid"}
-        borderColor={
-          isSelected ? `${colorPalette}.solid` : "border.emphasized"
-        }
+        borderColor={isSelected ? `${colorPalette}.solid` : "border.emphasized"}
         cursor={onSelect ? "pointer" : undefined}
         onClick={() => onSelect?.(node)}
       >
@@ -439,9 +437,7 @@ const PedigreeNode = (props: PedigreeNodeProps) => {
         bg={"bg.body"}
         border={"1px solid"}
         borderStyle={node.unknown ? "dashed" : "solid"}
-        borderColor={
-          isSelected ? `${colorPalette}.solid` : "border.emphasized"
-        }
+        borderColor={isSelected ? `${colorPalette}.solid` : "border.emphasized"}
         cursor={onSelect ? "pointer" : undefined}
         onFocus={() => onFocusNode(node.id)}
         onClick={() => onSelect?.(node)}

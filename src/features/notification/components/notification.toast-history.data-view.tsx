@@ -5,7 +5,10 @@ import { ConfirmationTrigger } from "@/design-system/components/feedback/confirm
 import { Loader } from "@/design-system/components/feedback/loader/loader";
 import { StateNoData } from "@/design-system/components/feedback/state-no-data/state.no-data";
 import { Center } from "@/design-system/components/layout/center/center";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { NotificationGroupStackCard } from "@/features/notification/components/notification.item";
 import type { NotificationToastHistoryContentProps } from "@/features/notification/types/notification.type";
 import { t } from "@/shared/libs/i18n";
@@ -27,13 +30,7 @@ export const NotificationToastHistoryDataView = memo(
 
     if (!isReady || isPending) {
       return (
-        <VStack
-          flex={1}
-          align={"stretch"}
-          gap={4}
-          p={4}
-          overflowY={"auto"}
-        >
+        <VStack flex={1} align={"stretch"} gap={4} p={4} overflowY={"auto"}>
           <Center flex={1} py={12}>
             <Loader />
           </Center>
@@ -43,13 +40,7 @@ export const NotificationToastHistoryDataView = memo(
 
     if (!hasNotifications) {
       return (
-        <VStack
-          flex={1}
-          align={"stretch"}
-          gap={4}
-          p={4}
-          overflowY={"auto"}
-        >
+        <VStack flex={1} align={"stretch"} gap={4} p={4} overflowY={"auto"}>
           <StateNoData
             icon={BellIcon}
             title={"Belum Ada Riwayat Notifikasi"}

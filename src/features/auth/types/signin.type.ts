@@ -12,10 +12,7 @@ export type AdminSigninSearch = {
 };
 
 export type InternalAuthScreen =
-  | "login"
-  | "totp-verify"
-  | "totp-setup-qr"
-  | "totp-setup-confirm";
+  "login" | "totp-verify" | "totp-setup-qr" | "totp-setup-confirm";
 
 export type InternalAuthState = {
   screen: InternalAuthScreen;
@@ -32,5 +29,3 @@ export type SigninShellProps = {
   showUserGuide?: boolean;
   guideModalKey?: string;
 };
-
-

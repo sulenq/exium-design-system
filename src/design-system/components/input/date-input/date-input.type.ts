@@ -35,4 +35,3 @@ export type FieldInputProps = {
   onBlur: (e: FocusEvent<HTMLInputElement>) => void;
   inputRef: import("react").RefObject<HTMLInputElement | null>;
 };
-

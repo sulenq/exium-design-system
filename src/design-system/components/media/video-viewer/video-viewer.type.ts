@@ -12,4 +12,3 @@ export type VideoViewerProps = Omit<VideoPlayerProps, "src"> & {
   close?: () => void;
   children?: ReactNode;
 };
-

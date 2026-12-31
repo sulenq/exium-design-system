@@ -92,7 +92,8 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
 
     function handleContextMenu(event: MouseEvent) {
       // Long-press on mobile opens the native context menu; the tooltip replaces it
-      if (suppressClick.current || longPressTimer.current) event.preventDefault();
+      if (suppressClick.current || longPressTimer.current)
+        event.preventDefault();
     }
 
     // Effects
@@ -137,9 +138,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(
     }
 
     return (
-      <ChakraTooltip.Root
-        {...rootProps}
-      >
+      <ChakraTooltip.Root {...rootProps}>
         <ChakraTooltip.Trigger
           asChild
           w={w ?? width}

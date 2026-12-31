@@ -18,8 +18,7 @@ export const SettingsTrigger = (props: PopModalTriggerProps) => {
     strict: false,
     select: (s) =>
       (s as Record<string, unknown> | undefined)?.activeSettingNavKey as
-        | SettingNavKey
-        | undefined,
+        SettingNavKey | undefined,
   });
   const navigate = useNavigate();
 

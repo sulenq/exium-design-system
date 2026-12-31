@@ -12,7 +12,8 @@ export function useVirtualKeyboardOpen(): boolean {
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
-    const viewport = typeof window !== "undefined" ? window.visualViewport : null;
+    const viewport =
+      typeof window !== "undefined" ? window.visualViewport : null;
     if (!viewport) return;
 
     const handleResize = () => {

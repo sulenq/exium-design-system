@@ -197,8 +197,8 @@ export const SignaturePad = (props: SignaturePadProps) => {
           <IconButton
             size={"xs"}
             variant={"glass"}
-            aria-label={t["signature_pad.reset"]()}
-            tooltip={t["signature_pad.reset"]()}
+            aria-label={t["action.reset"]()}
+            tooltip={t["action.reset"]()}
             onClick={handleReset}
           >
             <AppIcon icon={RotateCcwIcon} />

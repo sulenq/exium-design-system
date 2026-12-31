@@ -45,12 +45,10 @@ export const stepsRecipe = defineSlotRecipe({
           minH: "4px",
           top: "calc(var(--steps-size) + var(--steps-gutter))",
           bottom: "var(--steps-gutter)",
-          insetStart: "calc(var(--steps-size) / 2 - var(--steps-thickness) / 2)",
+          insetStart:
+            "calc(var(--steps-size) / 2 - var(--steps-thickness) / 2)",
         },
       },
     },
   },
 });
-
-
-

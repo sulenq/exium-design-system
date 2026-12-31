@@ -17,7 +17,11 @@ export const WORLD_CURRENCIES_SSOT: Record<string, CurrencyInfo> = {
   AUD: { code: "AUD", name: "Australian Dollar", symbol: "A$" },
   AWG: { code: "AWG", name: "Aruban Florin", symbol: "ƒ" },
   AZN: { code: "AZN", name: "Azerbaijani Manat", symbol: "₼" },
-  BAM: { code: "BAM", name: "Bosnia-Herzegovina Convertible Mark", symbol: "KM" },
+  BAM: {
+    code: "BAM",
+    name: "Bosnia-Herzegovina Convertible Mark",
+    symbol: "KM",
+  },
   BBD: { code: "BBD", name: "Barbadian Dollar", symbol: "$" },
   BDT: { code: "BDT", name: "Bangladeshi Taka", symbol: "৳" },
   BGN: { code: "BGN", name: "Bulgarian Lev", symbol: "лв" },
@@ -170,4 +174,3 @@ export const WORLD_CURRENCY_OPTIONS: FocusSelectOption[] = Object.values(
   label: `${currency.code} — ${currency.name}`,
   description: currency.symbol,
 }));
-

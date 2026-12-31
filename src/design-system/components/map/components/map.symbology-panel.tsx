@@ -8,7 +8,10 @@ import { StateRetry } from "@/design-system/components/feedback/state-retry/stat
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Box } from "@/design-system/components/layout/box/box";
 import { Center } from "@/design-system/components/layout/center/center";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { useMapLayerStore } from "@/design-system/components/map/stores/map.layer.store";
 import type {
   DefaultThematicSwatchProps,
@@ -26,7 +29,11 @@ import { P } from "@/design-system/components/typography/p/p";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import type { GenericMapLayer } from "@/design-system/components/map/types/map.layer-management.type";
 import { useQuery } from "@tanstack/react-query";
-import { EyeSlashIcon as EyeOffIcon, StackSimpleIcon as Layers2Icon, XIcon } from "@phosphor-icons/react";
+import {
+  EyeSlashIcon as EyeOffIcon,
+  StackSimpleIcon as Layers2Icon,
+  XIcon,
+} from "@phosphor-icons/react";
 import { memo, useMemo, useState } from "react";
 import { t } from "@/shared/libs/i18n";
 
@@ -48,7 +55,9 @@ export const MapSymbologyPanel = memo((props: MapSymbologyPanelProps) => {
 
   // Derived Values
   const activeSymbologyLayers: GenericMapLayer[] = useMemo(() => {
-    return layers.filter((l: GenericMapLayer) => Boolean(enabledSymbologyLayerIds[l.id]));
+    return layers.filter((l: GenericMapLayer) =>
+      Boolean(enabledSymbologyLayerIds[l.id]),
+    );
   }, [layers, enabledSymbologyLayerIds]);
 
   const activeLayerIds = useMemo(() => {
@@ -115,7 +124,9 @@ export const MapSymbologyPanel = memo((props: MapSymbologyPanelProps) => {
           borderColor={"border.subtle"}
         >
           <HStack gap={2} align={"center"} minW={0} flex={1}>
-            <P lineClamp={1} fontWeight={"medium"}>{t["map.symbology_and_legend"]()}</P>
+            <P lineClamp={1} fontWeight={"medium"}>
+              {t["map.symbology_and_legend"]()}
+            </P>
 
             <Badge colorPalette={"blue"} size={"xs"}>
               {`${activeSymbologyLayers.length}`}
@@ -178,7 +189,11 @@ export const MapSymbologyPanel = memo((props: MapSymbologyPanelProps) => {
                       </Center>
 
                       <VStack align={"start"} gap={0} flex={1} minW={0}>
-                        <P lineClamp={1} fontWeight={"medium"} lineHeight={"tight"}>
+                        <P
+                          lineClamp={1}
+                          fontWeight={"medium"}
+                          lineHeight={"tight"}
+                        >
                           {displayName.replace(/_/g, " ")}
                         </P>
 
@@ -309,13 +324,16 @@ const LegendRuleItem = memo((props: LegendRuleItemProps) => {
           if (symb.Point) {
             return <PointSwatch key={idx} point={symb.Point} />;
           }
-          return <DefaultThematicSwatch key={idx} appearance={fallbackAppearance} />;
+          return (
+            <DefaultThematicSwatch key={idx} appearance={fallbackAppearance} />
+          );
         })}
         {symbolizers.length === 0 && (
           <DefaultThematicSwatch appearance={fallbackAppearance} />
         )}
 
-        <P lineClamp={1}
+        <P
+          lineClamp={1}
           fontSize={"sm"}
           color={"fg"}
           flex={1}

@@ -1,6 +1,11 @@
 // src/design-system/components/formula-builder/utils/formula.ast-utils.ts
 
-import type { FormulaAstNode } from "@/design-system/components/formula-builder/types/formula.type";
+import type {
+  FormulaAstNode,
+  FormulaLookupRenameResult,
+  FormulaLookupRenameSpec,
+} from "@/design-system/components/formula-builder/types/formula.type";
+import { parseFormula } from "@/design-system/components/formula-builder/utils/formula.parser";
 
 const BINARY_PRECEDENCE: Record<string, number> = {
   OR: 1,
@@ -51,7 +56,8 @@ export function astToFormula(
       const right = astToFormula(node.right, prec, true);
       const expr = `${left} ${node.operator} ${right}`;
       const needsParens =
-        prec < parentPrecedence || (prec === parentPrecedence && isRightOperand);
+        prec < parentPrecedence ||
+        (prec === parentPrecedence && isRightOperand);
       return needsParens ? `(${expr})` : expr;
     }
 
@@ -127,7 +133,14 @@ export function createFunctionNode(
         start: 0,
         end: 0,
       };
-    case "LOOKUP_TABLE":
+    case "LOOKUP":
+      return {
+        type: "call",
+        name: "LOOKUP",
+        args: [firstArg, createStringNode(firstTableId ?? "")],
+        start: 0,
+        end: 0,
+      };
     case "BRACKET_PROGRESSIVE":
       return {
         type: "call",
@@ -219,11 +232,95 @@ export function getFunctionArgLabels(fnName: string): string[] {
       return ["value", "decimals"];
     case "CLAMP":
       return ["value", "min", "max"];
-    case "LOOKUP_TABLE":
+    case "LOOKUP":
+      return ["lookupValue", "table", "column", "rangeLookup"];
     case "BRACKET_PROGRESSIVE":
-      return ["table", "value"];
+      return ["table", "value", "column"];
     default:
       return [];
   }
 }
 
+/**
+ * Rewrites literal table ID and column key references inside LOOKUP and
+ * BRACKET_PROGRESSIVE calls using the AST (never mutates unrelated strings).
+ */
+export function renameFormulaLookupRefs(
+  expression: string,
+  renameSpec: FormulaLookupRenameSpec,
+): FormulaLookupRenameResult {
+  const { oldTableId, newTableId, renamedColumns } = renameSpec;
+  const colMap = new Map(
+    renamedColumns
+      .filter((item) => item.oldKey !== item.newKey)
+      .map((item) => [item.oldKey, item.newKey]),
+  );
+  const tableRenamed = oldTableId !== newTableId;
+
+  if (!tableRenamed && colMap.size === 0) {
+    return { expression, changed: false };
+  }
+
+  const { ast, diagnostics } = parseFormula(expression);
+  if (!ast || diagnostics.some((d) => d.severity === "error")) {
+    return { expression, changed: false };
+  }
+
+  let changed = false;
+
+  const visit = (node: FormulaAstNode): FormulaAstNode => {
+    switch (node.type) {
+      case "unary":
+        return { ...node, operand: visit(node.operand) };
+      case "binary":
+        return { ...node, left: visit(node.left), right: visit(node.right) };
+      case "call": {
+        const upper = node.name.toUpperCase();
+        const isLookup = upper === "LOOKUP";
+        const isBracket = upper === "BRACKET_PROGRESSIVE";
+
+        if (!isLookup && !isBracket) {
+          return { ...node, args: node.args.map(visit) };
+        }
+
+        const tableIdx = isLookup ? 1 : 0;
+        const colIdx = isLookup ? 2 : 2;
+        const tableArg = node.args[tableIdx];
+        const matchesTable =
+          tableArg?.type === "literal" &&
+          tableArg.valueType === "string" &&
+          String(tableArg.value) === oldTableId;
+
+        const nextArgs = node.args.map((arg, idx) => {
+          if (matchesTable && idx === tableIdx && tableRenamed) {
+            changed = true;
+            return { ...arg, value: newTableId };
+          }
+          if (
+            matchesTable &&
+            idx === colIdx &&
+            arg.type === "literal" &&
+            arg.valueType === "string"
+          ) {
+            const nextCol = colMap.get(String(arg.value));
+            if (nextCol) {
+              changed = true;
+              return { ...arg, value: nextCol };
+            }
+          }
+          return visit(arg);
+        });
+
+        return { ...node, args: nextArgs };
+      }
+      default:
+        return node;
+    }
+  };
+
+  const nextAst = visit(ast);
+  if (!changed) {
+    return { expression, changed: false };
+  }
+  return { expression: astToFormula(nextAst), changed: true };
+}

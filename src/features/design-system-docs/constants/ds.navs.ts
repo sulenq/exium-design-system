@@ -323,7 +323,7 @@ export const DS_NAVS_SSOT = {
   },
   empty_state: {
     icon: QuestionIcon,
-    title: "Empty State (No Data)",
+    title: "Empty State",
   },
   emoji: {
     icon: SmileyIcon,
@@ -487,6 +487,10 @@ export const DS_NAVS_SSOT = {
   formula_builder: {
     icon: CodeIcon,
     title: "FormulaBuilder",
+  },
+  formula_lookup_table_editor: {
+    icon: GridFourIcon,
+    title: "FormulaLookupTableEditor",
   },
   focus_search: {
     icon: MagnifyingGlassIcon,

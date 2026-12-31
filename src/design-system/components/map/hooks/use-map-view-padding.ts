@@ -65,7 +65,9 @@ export const useMapViewPadding = (
   useEffect(() => {
     const el =
       referenceElementRef?.current ??
-      (referenceElementId ? document.getElementById(referenceElementId) : null) ??
+      (referenceElementId
+        ? document.getElementById(referenceElementId)
+        : null) ??
       contentPanelRef?.current;
 
     if (!map || !el) return;
@@ -84,7 +86,8 @@ export const useMapViewPadding = (
 
       const panelDelta = Math.abs(panelPx - prevPanelPx.current);
       // First calculation is instant, large jump (reset layout) is animated, drag is instant
-      const duration = prevPanelPx.current === 0 ? 0 : panelDelta > 100 ? 300 : 0;
+      const duration =
+        prevPanelPx.current === 0 ? 0 : panelDelta > 100 ? 300 : 0;
       applyPadding(sidebarPx, panelPx, isVertical, duration);
       prevPanelPx.current = panelPx;
     });
@@ -116,7 +119,9 @@ export const useMapViewPadding = (
 
     const el =
       referenceElementRef?.current ??
-      (referenceElementId ? document.getElementById(referenceElementId) : null) ??
+      (referenceElementId
+        ? document.getElementById(referenceElementId)
+        : null) ??
       contentPanelRef?.current;
 
     const panelPx = el

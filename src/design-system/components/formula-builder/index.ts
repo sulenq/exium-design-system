@@ -11,7 +11,10 @@ export {
   FORMULA_FUNCTIONS,
   FORMULA_OPERATORS,
 } from "@/design-system/components/formula-builder/constants/formula.functions";
-export { astToFormula } from "@/design-system/components/formula-builder/utils/formula.ast-utils";
+export {
+  astToFormula,
+  renameFormulaLookupRefs,
+} from "@/design-system/components/formula-builder/utils/formula.ast-utils";
 export { evaluateFormula } from "@/design-system/components/formula-builder/utils/formula.evaluator";
 export {
   getActiveFunctionHint,

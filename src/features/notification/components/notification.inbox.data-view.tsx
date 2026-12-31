@@ -11,7 +11,10 @@ import { StateRetry } from "@/design-system/components/feedback/state-retry/stat
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { Box, Circle } from "@/design-system/components/layout/box/box";
 import { Center } from "@/design-system/components/layout/center/center";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { Badge } from "@/design-system/components/typography/badge/badge";
 import { P } from "@/design-system/components/typography/p/p";
 import { useThemeStore } from "@/design-system/stores/theme-store";
@@ -28,7 +31,12 @@ import { t } from "@/shared/libs/i18n";
 import { isEmptyArray } from "@/shared/utils/data/array";
 import { formatRelativeTime } from "@/shared/utils/formatter/date.formatter";
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowRightIcon, ChecksIcon, TrayIcon, XIcon } from "@phosphor-icons/react";
+import {
+  ArrowRightIcon,
+  ChecksIcon,
+  TrayIcon,
+  XIcon,
+} from "@phosphor-icons/react";
 import { memo, useCallback, useMemo } from "react";
 
 export const NotificationInboxDataView = memo(() => {
@@ -230,7 +238,8 @@ const InboxCardItem = memo((props: InboxCardItemProps) => {
         <VStack gap={3} w={"full"}>
           {/* Title + Dot + Badge */}
           <HStack align={"center"} gap={3}>
-            <P lineClamp={1}
+            <P
+              lineClamp={1}
               fontWeight={item.isRead ? "medium" : "semibold"}
               wordBreak={"break-word"}
             >

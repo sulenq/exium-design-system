@@ -3,11 +3,7 @@
 import type { ElementType, ReactNode } from "react";
 
 export type PropControlKind =
-  | "text"
-  | "number"
-  | "boolean"
-  | "select"
-  | "color";
+  "text" | "number" | "boolean" | "select" | "color";
 
 export type PropSpec = {
   name: string;

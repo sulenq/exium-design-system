@@ -5,14 +5,13 @@ import type { DataViewRowContextMenuProps } from "@/design-system/components/dat
 import { Menu } from "@/design-system/components/overlay/menu/menu";
 import { useMemo } from "react";
 
-export const DataViewRowContextMenu = <
-  T extends Record<string, unknown> = Record<string, unknown>,
->(
+export const DataViewRowContextMenu = <T,>(
   props: DataViewRowContextMenuProps<T>,
 ) => {
   // Props
-  const { item, itemActions = [], point, onClose } = props;
+  const { item, rowId, itemActions = [], point, onClose } = props;
 
+  // Derived Values
   const isOpen = Boolean(point);
 
   const positioning = useMemo(() => {
@@ -33,7 +32,7 @@ export const DataViewRowContextMenu = <
 
   return (
     <Menu.Root
-      lazyMount
+      lazyMount={true}
       open={isOpen}
       onOpenChange={(details) => {
         if (!details.open) {
@@ -45,6 +44,7 @@ export const DataViewRowContextMenu = <
     >
       <DataViewItemActionsMenuContent
         item={item}
+        rowId={rowId}
         itemActions={itemActions}
         onActionClick={onClose}
       />

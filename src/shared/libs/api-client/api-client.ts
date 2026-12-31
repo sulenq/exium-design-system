@@ -85,7 +85,8 @@ export const apiClient = {
         // 1. KASUS AUTH_EXPIRED (status 400 with code AUTH_EXPIRED or 401/403 on protected routes)
         const isAuthExpired =
           errorCode === "AUTH_EXPIRED" ||
-          (!isAuthLoginEndpoint && (response.status === 401 || response.status === 403));
+          (!isAuthLoginEndpoint &&
+            (response.status === 401 || response.status === 403));
 
         if (isAuthExpired) {
           if (typeof window !== "undefined") {
@@ -129,9 +130,13 @@ export const apiClient = {
           response.status === 500
         ) {
           if (!options.suppressToast && typeof window !== "undefined") {
-            toast.error(errorMessage || "Terjadi kendala pada sistem. Silakan coba beberapa saat lagi.", {
-              id: options.toastId ?? "server-fatal-error-toast",
-            });
+            toast.error(
+              errorMessage ||
+                "Terjadi kendala pada sistem. Silakan coba beberapa saat lagi.",
+              {
+                id: options.toastId ?? "server-fatal-error-toast",
+              },
+            );
             isToastFired = true;
           }
         }

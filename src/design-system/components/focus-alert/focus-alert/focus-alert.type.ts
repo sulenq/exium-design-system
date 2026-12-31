@@ -81,4 +81,3 @@ export type FocusAlerterStore = {
   open: (key: string, render: FocusAlertRenderFn) => void;
   close: (key: string) => void;
 };
-

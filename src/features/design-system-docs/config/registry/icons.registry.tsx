@@ -2,7 +2,10 @@ import { Emoji } from "@/design-system/components/emoji/emoji/emoji";
 import { EmojiPoker } from "@/design-system/components/emoji/emoji/emoji.poker";
 import type { EmojiVariant } from "@/design-system/components/emoji/emoji/emoji.type";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { P } from "@/design-system/components/typography/p/p";
 import { COLOR_PALETTE_OPTIONS } from "@/design-system/constants/colors";
 import type { ComponentDocSpec } from "@/features/design-system-docs/types/ds-docs-spec.type";

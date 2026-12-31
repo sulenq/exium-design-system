@@ -18,7 +18,10 @@ export function buildTreeIndex(roots: TreeNodeData[]): TreeIndex {
 }
 
 /** Ids of every node whose depth (subject = 1) is below `depth`, i.e. open generations. */
-export function idsUpToDepth(root: TreeNodeData | undefined, depth: number): Set<string> {
+export function idsUpToDepth(
+  root: TreeNodeData | undefined,
+  depth: number,
+): Set<string> {
   const ids = new Set<string>();
   const visit = (node: TreeNodeData, level: number) => {
     if (level >= depth || !node.children?.length) return;
@@ -52,7 +55,9 @@ export function getPedigreeFocusTarget(
   const node = index.byId.get(currentId);
   if (!node) return {};
   const parentId = index.parentOf.get(currentId) ?? null;
-  const siblings = parentId ? (index.byId.get(parentId)?.children ?? []) : [node];
+  const siblings = parentId
+    ? (index.byId.get(parentId)?.children ?? [])
+    : [node];
   const position = siblings.findIndex((sibling) => sibling.id === currentId);
   const hasChildren = Boolean(node.children?.length);
 
@@ -64,7 +69,9 @@ export function getPedigreeFocusTarget(
     case "ArrowLeft":
       return parentId ? { focus: parentId } : {};
     case "ArrowDown":
-      return position < siblings.length - 1 ? { focus: siblings[position + 1].id } : {};
+      return position < siblings.length - 1
+        ? { focus: siblings[position + 1].id }
+        : {};
     case "ArrowUp":
       return position > 0 ? { focus: siblings[position - 1].id } : {};
     default:

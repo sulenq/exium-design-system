@@ -27,11 +27,15 @@ export const MapLocate = (props: StackProps) => {
   return (
     <MapOverlayContainer {...props}>
       <Tooltip
-        content={isActive ? t["map.hide_my_location"]() : t["map.show_my_location"]()}
+        content={
+          isActive ? t["map.hide_my_location"]() : t["map.show_my_location"]()
+        }
         positioning={{ placement: "top" }}
       >
         <IconButton
-          aria-label={isActive ? t["map.hide_my_location"]() : t["map.show_my_location"]()}
+          aria-label={
+            isActive ? t["map.hide_my_location"]() : t["map.show_my_location"]()
+          }
           size={"sm"}
           variant={"ghost"}
           layerStyle={"glassGhost"}

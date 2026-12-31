@@ -2,15 +2,24 @@ import { Button } from "@/design-system/components/button/button/button";
 import { ActionHeaderScrollContainer } from "@/design-system/components/layout/action-header-scroll-container/action-header-scroll-container";
 import { AspectRatio } from "@/design-system/components/layout/aspect-ratio/aspect-ratio";
 import { Box } from "@/design-system/components/layout/box/box";
-import { AbsoluteCenter, Center } from "@/design-system/components/layout/center/center";
+import {
+  AbsoluteCenter,
+  Center,
+} from "@/design-system/components/layout/center/center";
 import { LabelContainer } from "@/design-system/components/layout/label-container/label-container";
 import { ConstrainedContainer } from "@/design-system/components/layout/constrained-container/constrained-container";
 import { VStack } from "@/design-system/components/layout/flex-box/flex-box";
 import { Float } from "@/design-system/components/layout/float/float";
 import { Group } from "@/design-system/components/layout/group/group";
-import { HMaskedContainer, VMaskedContainer } from "@/design-system/components/layout/masked-container/masked-container";
+import {
+  HMaskedContainer,
+  VMaskedContainer,
+} from "@/design-system/components/layout/masked-container/masked-container";
 import { PageContainer } from "@/design-system/components/layout/page-container/page-container";
-import { HScrollContainer, VScrollContainer } from "@/design-system/components/layout/scroll-container/scroll-container";
+import {
+  HScrollContainer,
+  VScrollContainer,
+} from "@/design-system/components/layout/scroll-container/scroll-container";
 import { Splitter } from "@/design-system/components/layout/splitter/splitter";
 import { Badge } from "@/design-system/components/typography/badge/badge";
 import { CountBadge } from "@/design-system/components/typography/count-badge/count-badge";
@@ -56,7 +65,13 @@ export const LAYOUT_DOCS: Record<string, ComponentDocSpec> = {
 </Center>`,
     renderPlayground: (props) =>
       props.variant === "AbsoluteCenter" ? (
-        <Box pos={"relative"} w={"full"} h={"160px"} bg={"bg.subtle"} rounded={"md"}>
+        <Box
+          pos={"relative"}
+          w={"full"}
+          h={"160px"}
+          bg={"bg.subtle"}
+          rounded={"md"}
+        >
           <AbsoluteCenter>
             <Badge>{"Di tengah parent"}</Badge>
           </AbsoluteCenter>
@@ -138,13 +153,21 @@ export const LAYOUT_DOCS: Record<string, ComponentDocSpec> = {
         ],
       },
     ],
-    generateCode: (props) => `<Box pos={"relative"} w={"96px"} h={"96px"} bg={"bg.subtle"} rounded={"md"}>
+    generateCode: (
+      props,
+    ) => `<Box pos={"relative"} w={"96px"} h={"96px"} bg={"bg.subtle"} rounded={"md"}>
   <Float placement={"${String(props.placement || "top-end")}"}>
     <CountBadge>{3}</CountBadge>
   </Float>
 </Box>`,
     renderPlayground: (props) => (
-      <Box pos={"relative"} w={"96px"} h={"96px"} bg={"bg.subtle"} rounded={"md"}>
+      <Box
+        pos={"relative"}
+        w={"96px"}
+        h={"96px"}
+        bg={"bg.subtle"}
+        rounded={"md"}
+      >
         <Float placement={(props.placement as "top-end") || "top-end"}>
           <CountBadge>{3}</CountBadge>
         </Float>
@@ -188,7 +211,12 @@ export const LAYOUT_DOCS: Record<string, ComponentDocSpec> = {
 </Group>`;
     },
     renderPlayground: (props) => (
-      <Group attached={Boolean(props.attached)} grow={Boolean(props.grow)} w={"full"} maxW={"360px"}>
+      <Group
+        attached={Boolean(props.attached)}
+        grow={Boolean(props.grow)}
+        w={"full"}
+        maxW={"360px"}
+      >
         <Button variant={"outline"}>{"Harian"}</Button>
         <Button variant={"outline"}>{"Mingguan"}</Button>
         <Button variant={"outline"}>{"Bulanan"}</Button>
@@ -211,13 +239,15 @@ export const LAYOUT_DOCS: Record<string, ComponentDocSpec> = {
         name: "asLabel",
         type: "boolean",
         defaultValue: true,
-        description: "Render sebagai `<label>` agar klik di mana saja memicu input di dalamnya.",
+        description:
+          "Render sebagai `<label>` agar klik di mana saja memicu input di dalamnya.",
         controlKind: "boolean",
       },
       {
         name: "targetRef",
         type: "RefObject<HTMLInputElement>",
-        description: "Input yang dipicu saat container diklik, jika tidak memakai `asLabel`.",
+        description:
+          "Input yang dipicu saat container diklik, jika tidak memakai `asLabel`.",
       },
     ],
     generateCode: (props) => {
@@ -288,7 +318,8 @@ export const LAYOUT_DOCS: Record<string, ComponentDocSpec> = {
         name: "maxW",
         type: "string",
         defaultValue: "480px",
-        description: "Lebar maksimal. Kosongkan untuk memakai lebar dari layout store.",
+        description:
+          "Lebar maksimal. Kosongkan untuk memakai lebar dari layout store.",
         controlKind: "select",
         options: ["320px", "480px", "720px"],
       },
@@ -299,12 +330,19 @@ export const LAYOUT_DOCS: Record<string, ComponentDocSpec> = {
         description: "Pakai lebar dari layout store saat `maxW` tidak diisi.",
       },
     ],
-    generateCode: (props) => `<ConstrainedContainer maxW={"${String(props.maxW || "480px")}"} bg={"bg.body"} p={4} rounded={"md"}>
+    generateCode: (
+      props,
+    ) => `<ConstrainedContainer maxW={"${String(props.maxW || "480px")}"} bg={"bg.body"} p={4} rounded={"md"}>
   <P fontSize={"sm"}>{"Konten dibatasi lebarnya dan selalu berada di tengah."}</P>
 </ConstrainedContainer>`,
     renderPlayground: (props) => (
       <Box w={"full"} bg={"bg.subtle"} py={4} rounded={"md"}>
-        <ConstrainedContainer maxW={String(props.maxW || "480px")} bg={"bg.body"} p={4} rounded={"md"}>
+        <ConstrainedContainer
+          maxW={String(props.maxW || "480px")}
+          bg={"bg.body"}
+          p={4}
+          rounded={"md"}
+        >
           <P fontSize={"sm"}>
             {"Konten dibatasi lebarnya dan selalu berada di tengah."}
           </P>
@@ -337,7 +375,14 @@ export const LAYOUT_DOCS: Record<string, ComponentDocSpec> = {
   </P>
 </PageContainer>`,
     renderPlayground: () => (
-      <Box w={"full"} h={"200px"} overflow={"hidden"} rounded={"md"} border={"1px solid"} borderColor={"border.subtle"}>
+      <Box
+        w={"full"}
+        h={"200px"}
+        overflow={"hidden"}
+        rounded={"md"}
+        border={"1px solid"}
+        borderColor={"border.subtle"}
+      >
         <PageContainer minH={"full"} h={"full"} p={4} gap={2}>
           <P fontWeight={"semibold"}>{"Daftar Ternak"}</P>
           <P fontSize={"sm"} color={"fg.muted"}>
@@ -404,37 +449,39 @@ export const LAYOUT_DOCS: Record<string, ComponentDocSpec> = {
           showScrollButtons={Boolean(props.showScrollButtons)}
         >
           {[
-  "Sapi",
-  "Kambing",
-  "Domba",
-  "Kerbau",
-  "Ayam",
-  "Bebek",
-  "Kuda",
-  "Babi",
-  "Kelinci",
-  "Itik",
-].map((label) => (() => {
-const DemoTile = (props: { label: string }) => {
-  // Props
-  const { label } = props;
+            "Sapi",
+            "Kambing",
+            "Domba",
+            "Kerbau",
+            "Ayam",
+            "Bebek",
+            "Kuda",
+            "Babi",
+            "Kelinci",
+            "Itik",
+          ].map((label) =>
+            (() => {
+              const DemoTile = (props: { label: string }) => {
+                // Props
+                const { label } = props;
 
-  return (
-    <Center
-      flexShrink={0}
-      minW={"120px"}
-      h={"64px"}
-      rounded={"md"}
-      bg={"bg.subtle"}
-      border={"1px solid"}
-      borderColor={"border.subtle"}
-    >
-      <P fontSize={"sm"}>{label}</P>
-    </Center>
-  );
-};
-return <DemoTile key={label} label={label} />;
-})())}
+                return (
+                  <Center
+                    flexShrink={0}
+                    minW={"120px"}
+                    h={"64px"}
+                    rounded={"md"}
+                    bg={"bg.subtle"}
+                    border={"1px solid"}
+                    borderColor={"border.subtle"}
+                  >
+                    <P fontSize={"sm"}>{label}</P>
+                  </Center>
+                );
+              };
+              return <DemoTile key={label} label={label} />;
+            })(),
+          )}
         </HScrollContainer>
       ) : (
         <VScrollContainer
@@ -449,28 +496,30 @@ return <DemoTile key={label} label={label} />;
           showScrollButtons={Boolean(props.showScrollButtons)}
         >
           {(() => {
-const DemoRows = (props: { count: number }) => {
-  // Props
-  const { count } = props;
+            const DemoRows = (props: { count: number }) => {
+              // Props
+              const { count } = props;
 
-  return (
-    <>
-      {Array.from({ length: count }).map((_, index) => (
-        <Box
-          key={index}
-          px={3}
-          py={2}
-          borderBottom={"1px solid"}
-          borderColor={"border.subtle"}
-        >
-          <P fontSize={"sm"}>{`Catatan pemeriksaan #${index + 1}`}</P>
-        </Box>
-      ))}
-    </>
-  );
-};
-return <DemoRows count={12} />;
-})()}
+              return (
+                <>
+                  {Array.from({ length: count }).map((_, index) => (
+                    <Box
+                      key={index}
+                      px={3}
+                      py={2}
+                      borderBottom={"1px solid"}
+                      borderColor={"border.subtle"}
+                    >
+                      <P
+                        fontSize={"sm"}
+                      >{`Catatan pemeriksaan #${index + 1}`}</P>
+                    </Box>
+                  ))}
+                </>
+              );
+            };
+            return <DemoRows count={12} />;
+          })()}
         </VScrollContainer>
       ),
   },
@@ -492,7 +541,8 @@ return <DemoRows count={12} />;
         description: "Semua props HScrollContainer.",
       },
     ],
-    generateCode: () => `<ActionHeaderScrollContainer w={"full"} maxW={"420px"} gap={2}>
+    generateCode:
+      () => `<ActionHeaderScrollContainer w={"full"} maxW={"420px"} gap={2}>
   {DEMO_CHIPS.map((label) => (
     <Button key={label} size={"sm"} variant={"outline"} flexShrink={0}>
       {label}
@@ -502,17 +552,17 @@ return <DemoRows count={12} />;
     renderPlayground: () => (
       <ActionHeaderScrollContainer w={"full"} maxW={"420px"} gap={2}>
         {[
-  "Sapi",
-  "Kambing",
-  "Domba",
-  "Kerbau",
-  "Ayam",
-  "Bebek",
-  "Kuda",
-  "Babi",
-  "Kelinci",
-  "Itik",
-].map((label) => (
+          "Sapi",
+          "Kambing",
+          "Domba",
+          "Kerbau",
+          "Ayam",
+          "Bebek",
+          "Kuda",
+          "Babi",
+          "Kelinci",
+          "Itik",
+        ].map((label) => (
           <Button key={label} size={"sm"} variant={"outline"} flexShrink={0}>
             {label}
           </Button>
@@ -567,65 +617,83 @@ return <DemoRows count={12} />;
 </HMaskedContainer>`,
     renderPlayground: (props) =>
       props.direction === "vertical" ? (
-        <VMaskedContainer w={"full"} maxW={"360px"} h={"180px"} overflowY={"auto"} maskingTop={"24px"} maskingBottom={"24px"}>
-          {(() => {
-const DemoRows = (props: { count: number }) => {
-  // Props
-  const { count } = props;
-
-  return (
-    <>
-      {Array.from({ length: count }).map((_, index) => (
-        <Box
-          key={index}
-          px={3}
-          py={2}
-          borderBottom={"1px solid"}
-          borderColor={"border.subtle"}
+        <VMaskedContainer
+          w={"full"}
+          maxW={"360px"}
+          h={"180px"}
+          overflowY={"auto"}
+          maskingTop={"24px"}
+          maskingBottom={"24px"}
         >
-          <P fontSize={"sm"}>{`Catatan pemeriksaan #${index + 1}`}</P>
-        </Box>
-      ))}
-    </>
-  );
-};
-return <DemoRows count={12} />;
-})()}
+          {(() => {
+            const DemoRows = (props: { count: number }) => {
+              // Props
+              const { count } = props;
+
+              return (
+                <>
+                  {Array.from({ length: count }).map((_, index) => (
+                    <Box
+                      key={index}
+                      px={3}
+                      py={2}
+                      borderBottom={"1px solid"}
+                      borderColor={"border.subtle"}
+                    >
+                      <P
+                        fontSize={"sm"}
+                      >{`Catatan pemeriksaan #${index + 1}`}</P>
+                    </Box>
+                  ))}
+                </>
+              );
+            };
+            return <DemoRows count={12} />;
+          })()}
         </VMaskedContainer>
       ) : (
-        <HMaskedContainer w={"full"} maxW={"420px"} overflowX={"auto"} gap={2} maskingLeft={"24px"} maskingRight={"48px"}>
+        <HMaskedContainer
+          w={"full"}
+          maxW={"420px"}
+          overflowX={"auto"}
+          gap={2}
+          maskingLeft={"24px"}
+          maskingRight={"48px"}
+        >
           {[
-  "Sapi",
-  "Kambing",
-  "Domba",
-  "Kerbau",
-  "Ayam",
-  "Bebek",
-  "Kuda",
-  "Babi",
-  "Kelinci",
-  "Itik",
-].map((label) => (() => {
-const DemoTile = (props: { label: string }) => {
-  // Props
-  const { label } = props;
+            "Sapi",
+            "Kambing",
+            "Domba",
+            "Kerbau",
+            "Ayam",
+            "Bebek",
+            "Kuda",
+            "Babi",
+            "Kelinci",
+            "Itik",
+          ].map((label) =>
+            (() => {
+              const DemoTile = (props: { label: string }) => {
+                // Props
+                const { label } = props;
 
-  return (
-    <Center
-      flexShrink={0}
-      minW={"120px"}
-      h={"64px"}
-      rounded={"md"}
-      bg={"bg.subtle"}
-      border={"1px solid"}
-      borderColor={"border.subtle"}
-    >
-      <P fontSize={"sm"}>{label}</P>
-    </Center>
-  );
-};
-return <DemoTile key={label} label={label} />;
-})())}
+                return (
+                  <Center
+                    flexShrink={0}
+                    minW={"120px"}
+                    h={"64px"}
+                    rounded={"md"}
+                    bg={"bg.subtle"}
+                    border={"1px solid"}
+                    borderColor={"border.subtle"}
+                  >
+                    <P fontSize={"sm"}>{label}</P>
+                  </Center>
+                );
+              };
+              return <DemoTile key={label} label={label} />;
+            })(),
+          )}
         </HMaskedContainer>
       ),
   },
@@ -653,7 +721,8 @@ return <DemoTile key={label} label={label} />;
         name: "mode",
         type: "string",
         defaultValue: "free",
-        description: "`free` bisa di ukuran mana saja; `snappy` menempel ke ukuran tertentu.",
+        description:
+          "`free` bisa di ukuran mana saja; `snappy` menempel ke ukuran tertentu.",
         controlKind: "select",
         options: ["free", "snappy"],
       },
@@ -671,7 +740,10 @@ return <DemoTile key={label} label={label} />;
     a11y: {
       role: "separator",
       keyboardNav: [
-        { key: "Arrow keys", action: "Geser pemisah saat fokus berada di pemisah." },
+        {
+          key: "Arrow keys",
+          action: "Geser pemisah saat fokus berada di pemisah.",
+        },
       ],
     },
     generateCode: (props) => `<Splitter.Root
@@ -684,7 +756,14 @@ return <DemoTile key={label} label={label} />;
   <Splitter.Panel id={"b"}>{"Panel B"}</Splitter.Panel>
 </Splitter.Root>`,
     renderPlayground: (props) => (
-      <Box w={"full"} h={"240px"} border={"1px solid"} borderColor={"border.subtle"} rounded={"md"} overflow={"hidden"}>
+      <Box
+        w={"full"}
+        h={"240px"}
+        border={"1px solid"}
+        borderColor={"border.subtle"}
+        rounded={"md"}
+        overflow={"hidden"}
+      >
         <Splitter.Root
           key={String(props.orientation)}
           orientation={(props.orientation as "horizontal") || "horizontal"}
@@ -707,7 +786,6 @@ return <DemoTile key={label} label={label} />;
       </Box>
     ),
   },
-
 
   box: {
     key: "box",
@@ -763,7 +841,6 @@ return <DemoTile key={label} label={label} />;
       </Box>
     ),
   },
-
 
   flex_box: {
     key: "flex_box",
@@ -870,7 +947,6 @@ return <DemoTile key={label} label={label} />;
     },
   },
 
-
   grid: {
     key: "grid",
     title: "SimpleGrid",
@@ -924,7 +1000,6 @@ return <DemoTile key={label} label={label} />;
     ),
   },
 
-
   container: {
     key: "container",
     title: "Container",
@@ -961,7 +1036,6 @@ return <DemoTile key={label} label={label} />;
       </Container.Root>
     ),
   },
-
 
   separator: {
     key: "separator",
@@ -1034,5 +1108,4 @@ return <DemoTile key={label} label={label} />;
       );
     },
   },
-
 };

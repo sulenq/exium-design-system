@@ -17,12 +17,10 @@ export type FlyToSafeOptions = {
 
 export type FitBoundsSafeOptions = {
   padding?:
-    | number
-    | { top: number; bottom: number; left: number; right: number };
+    number | { top: number; bottom: number; left: number; right: number };
   maxZoom?: number;
   duration?: number;
 };
 
 export type ShpWorkerResult =
-  | { ok: true; data: GeoJSON.FeatureCollection }
-  | { ok: false; error: string };
+  { ok: true; data: GeoJSON.FeatureCollection } | { ok: false; error: string };

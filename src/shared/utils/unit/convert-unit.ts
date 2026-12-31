@@ -85,4 +85,3 @@ export function convertUnit<Q extends UnitQuantity>(
   // Never produce "-0", normalize to 0
   return Object.is(rounded, -0) ? 0 : rounded;
 }
-

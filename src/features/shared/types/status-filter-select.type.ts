@@ -5,9 +5,6 @@ import type {
   FocusSelectOption,
 } from "@/design-system/components/input/focus-select/focus-select.type";
 
-export type StatusFilterSelectProps = Omit<
-  FocusSelectInputProps,
-  "options"
-> & {
+export type StatusFilterSelectProps = Omit<FocusSelectInputProps, "options"> & {
   options?: FocusSelectOption[];
 };

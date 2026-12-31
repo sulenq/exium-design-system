@@ -1,22 +1,23 @@
 // src/design-system/components/data-display/hooks/use-data-view-sort.ts
 
-import { useMemo, useState } from "react";
 import type {
+  DataViewTableColumn,
   DataViewTableSortConfig,
   DataViewTableSortHandler,
-  UseDataListSortOptions,
+  UseDataViewSortOptions,
 } from "@/design-system/components/data-display/data-view/data-view-table.type";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 const sortHandlers: Record<string, DataViewTableSortHandler> = {
   string: (aValue, bValue, direction) =>
     direction === "asc"
-      ? String(aValue).localeCompare(String(bValue))
-      : String(bValue).localeCompare(String(aValue)),
+      ? String(aValue ?? "").localeCompare(String(bValue ?? ""))
+      : String(bValue ?? "").localeCompare(String(aValue ?? "")),
 
   number: (aValue, bValue, direction) =>
     direction === "asc"
-      ? Number(aValue) - Number(bValue)
-      : Number(bValue) - Number(aValue),
+      ? Number(aValue ?? 0) - Number(bValue ?? 0)
+      : Number(bValue ?? 0) - Number(aValue ?? 0),
 
   date: (aValue, bValue, direction) => {
     const dateA = aValue ? new Date(aValue as string).getTime() : NaN;
@@ -31,50 +32,91 @@ const sortHandlers: Record<string, DataViewTableSortHandler> = {
 
   time: (aValue, bValue, direction) =>
     direction === "asc"
-      ? String(aValue).localeCompare(String(bValue))
-      : String(bValue).localeCompare(String(aValue)),
+      ? String(aValue ?? "").localeCompare(String(bValue ?? ""))
+      : String(bValue ?? "").localeCompare(String(aValue ?? "")),
 };
 
-export function useDataViewSort(options: UseDataListSortOptions) {
+export function getDataViewColumnValue<T>(
+  column: DataViewTableColumn<T>,
+  row: T,
+): unknown {
+  if (!column.accessor) return undefined;
+  if (typeof column.accessor === "function") return column.accessor(row);
+  return row[column.accessor];
+}
+
+export function useDataViewSort<T>(options: UseDataViewSortOptions<T>) {
   // Options
   const {
-    formattedItems,
+    indexedRows,
+    columns,
+    initialSortKey,
     initialColumnIndex,
     initialDirection = "asc",
+    manualSorting = false,
+    onSortChange,
   } = options;
 
-  const [sortConfig, setSortConfigState] = useState<DataViewTableSortConfig>({
-    columnIndex: initialColumnIndex,
+  // Derived initial sort key (supports both key and legacy column index)
+  const resolvedInitialKey =
+    initialSortKey ??
+    (initialColumnIndex !== undefined
+      ? columns[initialColumnIndex]?.key
+      : undefined);
+
+  // States
+  const [sortConfig, setSortConfig] = useState<DataViewTableSortConfig>({
+    columnKey: resolvedInitialKey,
     direction: initialDirection,
   });
 
-  function toggleSort(columnIndex: number) {
-    setSortConfigState((prev) => {
-      if (prev.columnIndex === columnIndex) {
-        if (prev.direction === "asc") {
-          return { columnIndex: columnIndex, direction: "desc" };
-        }
-        return { columnIndex: undefined, direction: "asc" };
+  // Refs — sync after commit so callbacks stay reference-stable without touching refs during render
+  const sortConfigRef = useRef(sortConfig);
+  const onSortChangeRef = useRef(onSortChange);
+
+  useEffect(() => {
+    sortConfigRef.current = sortConfig;
+    onSortChangeRef.current = onSortChange;
+  }, [sortConfig, onSortChange]);
+
+  // Handlers
+  const toggleSort = useCallback((columnKey: string) => {
+    const prev = sortConfigRef.current;
+    let next: DataViewTableSortConfig;
+
+    if (prev.columnKey === columnKey) {
+      if (prev.direction === "asc") {
+        next = { columnKey, direction: "desc" };
+      } else {
+        next = { columnKey: undefined, direction: "asc" };
       }
-      return { columnIndex: columnIndex, direction: "asc" };
-    });
-  }
+    } else {
+      next = { columnKey, direction: "asc" };
+    }
 
-  const sortedItems = useMemo(() => {
-    const columnIndex = sortConfig.columnIndex;
+    sortConfigRef.current = next;
+    setSortConfig(next);
+    onSortChangeRef.current?.(next);
+  }, []);
 
-    if (columnIndex == null) return formattedItems;
+  // Derived Values — Schwartzian transform: extract primitive value once per row
+  const sortedRows = useMemo(() => {
+    if (manualSorting || !sortConfig.columnKey) return indexedRows;
 
-    const dataType =
-      formattedItems[0]?.columns[columnIndex]?.dataType || "string";
-    const sort = sortHandlers[dataType] || sortHandlers.string;
+    const column = columns.find((col) => col.key === sortConfig.columnKey);
+    if (!column?.accessor) return indexedRows;
 
-    return [...formattedItems].sort((a, b) => {
-      const aValue = a.columns[columnIndex]?.value ?? "";
-      const bValue = b.columns[columnIndex]?.value ?? "";
-      return sort(aValue, bValue, sortConfig.direction);
-    });
-  }, [formattedItems, sortConfig]);
+    const handler =
+      sortHandlers[column.dataType ?? "string"] ?? sortHandlers.string;
 
-  return { sortConfig, toggleSort, sortedItems };
+    return indexedRows
+      .map((entry) => ({
+        entry,
+        value: getDataViewColumnValue(column, entry.row),
+      }))
+      .sort((a, b) => handler(a.value, b.value, sortConfig.direction))
+      .map((decorated) => decorated.entry);
+  }, [indexedRows, columns, sortConfig, manualSorting]);
+
+  return { sortConfig, toggleSort, sortedRows };
 }

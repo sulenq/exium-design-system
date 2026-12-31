@@ -2,7 +2,8 @@
 
 import type { ReactNode } from "react";
 
-export type PrintPageSize = "A4" | "A6" | "label-50x30" | "receipt-58" | "receipt-80";
+export type PrintPageSize =
+  "A4" | "A6" | "label-50x30" | "receipt-58" | "receipt-80";
 
 export type PrintPageSpec = {
   /** Paper width and height in mm. Receipts have no fixed height. */

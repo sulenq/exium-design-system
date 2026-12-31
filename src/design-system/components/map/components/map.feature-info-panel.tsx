@@ -10,7 +10,10 @@ import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import { SearchInput } from "@/design-system/components/input/search-input/search-input";
 import { Box } from "@/design-system/components/layout/box/box";
 import { Center } from "@/design-system/components/layout/center/center";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { Separator } from "@/design-system/components/layout/separator/separator";
 import { useMapFeatureInfoStore } from "@/design-system/components/map/stores/map.feature-info.store";
 import { useMapInstanceStore } from "@/design-system/components/map/stores/map.instance.store";
@@ -22,7 +25,10 @@ import { P } from "@/design-system/components/typography/p/p";
 import { useIsSmallViewport } from "@/design-system/hooks/use-is-small-viewport";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { isEmptyArray } from "@/shared/utils/data/array";
-import { CrosshairIcon as FocusIcon, StackSimpleIcon as Layers2Icon } from "@phosphor-icons/react";
+import {
+  CrosshairIcon as FocusIcon,
+  StackSimpleIcon as Layers2Icon,
+} from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 import { t } from "@/shared/libs/i18n";
 
@@ -132,9 +138,9 @@ export const MapFeatureInfoPanel = () => {
         <HStack align={"center"} justify={"space-between"} p={4}>
           <P fontWeight={"medium"}>{t["map.properties"]()}</P>
 
-          <Tooltip content={t["common.close"]()}>
+          <Tooltip content={t["action.close"]()}>
             <HeaderCloseButton
-              aria-label={t["common.close"]()}
+              aria-label={t["action.close"]()}
               onClick={clearFeatureInfo}
             />
           </Tooltip>
@@ -225,12 +231,7 @@ export const MapFeatureInfoPanel = () => {
 
               <VStack w={"full"} flex={1} p={3} gap={2}>
                 {isEmptyArray(filteredEntries) && (
-                  <VStack
-                    w={"full"}
-                    py={4}
-                    align={"center"}
-                    justify={"center"}
-                  >
+                  <VStack w={"full"} py={4} align={"center"} justify={"center"}>
                     <StateNoResult query={searchQuery || "..."} />
                   </VStack>
                 )}
@@ -248,12 +249,7 @@ export const MapFeatureInfoPanel = () => {
                       <VStack key={key} w={"full"} gap={2}>
                         {idx > 0 && <Separator borderColor={"border.subtle"} />}
                         {isSmallViewport && (
-                          <VStack
-                            w={"full"}
-                            align={"start"}
-                            gap={1}
-                            py={1}
-                          >
+                          <VStack w={"full"} align={"start"} gap={1} py={1}>
                             <P
                               fontSize={"sm"}
                               color={"fg.muted"}

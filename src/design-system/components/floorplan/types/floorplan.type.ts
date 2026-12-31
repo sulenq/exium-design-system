@@ -70,10 +70,7 @@ export type FloorStair2D = {
 };
 
 export type DecorativeBlockKind =
-  | "block-cube"
-  | "block-ramp"
-  | "block-cylinder"
-  | "block-prism";
+  "block-cube" | "block-ramp" | "block-cylinder" | "block-prism";
 
 export type FloorDecorativeBlock2D = {
   id: string;
@@ -159,17 +156,10 @@ export type ObjectMountSurface = "floor" | "wall" | "ceiling" | "floor_or_wall";
 export type ObjectFaceAxis = "+z" | "-z" | "+x" | "-x";
 
 export type ObjectLegendShape =
-  | "circle"
-  | "square"
-  | "triangle"
-  | "diamond"
-  | "hexagon";
+  "circle" | "square" | "triangle" | "diamond" | "hexagon";
 
 export type FloorplanObjectStatus =
-  | "normal"
-  | "warning"
-  | "critical"
-  | "offline";
+  "normal" | "warning" | "critical" | "offline";
 
 export type FloorplanObjectSize = {
   width: number;
@@ -180,11 +170,7 @@ export type FloorplanObjectSize = {
 export type DiningTableShape = "rectangle" | "ellipse" | "floating";
 
 export type DiningChairVariant =
-  | "dining"
-  | "stool"
-  | "armchair"
-  | "sofa"
-  | "sofa-arm";
+  "dining" | "stool" | "armchair" | "sofa" | "sofa-arm";
 
 export type ChairMeta = {
   variant: DiningChairVariant;

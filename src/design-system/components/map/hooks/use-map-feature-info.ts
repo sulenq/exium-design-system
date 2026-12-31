@@ -347,8 +347,7 @@ export const useMapFeatureInfo = (
     }
 
     const source = map.getSource(FEATURE_INFO_SOURCE_ID) as
-      | maplibregl.GeoJSONSource
-      | undefined;
+      maplibregl.GeoJSONSource | undefined;
     if (!source) return;
 
     if (selectedFeature?.geometry) {
@@ -460,8 +459,7 @@ export const useMapFeatureInfo = (
                     type: "Feature",
                     properties: f.properties ?? {},
                     geometry: normalizedGeom as
-                      | GeoJSON.Polygon
-                      | GeoJSON.MultiPolygon,
+                      GeoJSON.Polygon | GeoJSON.MultiPolygon,
                   });
                 } catch {
                   return false;
@@ -586,8 +584,7 @@ export const useMapFeatureInfo = (
                         type: "Feature",
                         properties: f.properties ?? {},
                         geometry: f.geometry as
-                          | GeoJSON.Polygon
-                          | GeoJSON.MultiPolygon,
+                          GeoJSON.Polygon | GeoJSON.MultiPolygon,
                       });
                     } catch {
                       return false;
@@ -635,8 +632,7 @@ export const useMapFeatureInfo = (
                           type: "Feature",
                           properties: f.properties ?? {},
                           geometry: f.geometry as
-                            | GeoJSON.Polygon
-                            | GeoJSON.MultiPolygon,
+                            GeoJSON.Polygon | GeoJSON.MultiPolygon,
                         });
                       } catch {
                         return false;

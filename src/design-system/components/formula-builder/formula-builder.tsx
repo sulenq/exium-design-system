@@ -2,38 +2,37 @@
 
 "use client";
 
-import { IconButton } from "@/design-system/components/button/button/button";
 import { FormulaEditor } from "@/design-system/components/formula-builder/components/formula-editor";
-import { FormulaLookupTableEditor } from "@/design-system/components/formula-builder/components/formula-lookup-table";
+import { FormulaLookupTablesTab } from "@/design-system/components/formula-builder/components/formula-lookup-tables-tab";
 import { FormulaPalette } from "@/design-system/components/formula-builder/components/formula-palette";
 import { FormulaPreview } from "@/design-system/components/formula-builder/components/formula-preview";
+import { FormulaTopBar } from "@/design-system/components/formula-builder/components/formula-top-bar";
 import { useFormulaEditor } from "@/design-system/components/formula-builder/hooks/use-formula-editor";
-import type { FormulaBuilderProps } from "@/design-system/components/formula-builder/types/formula-ui.type";
+import type {
+  FormulaBuilderProps,
+  FormulaBuilderView,
+} from "@/design-system/components/formula-builder/types/formula-ui.type";
 import { formatFormulaExpression } from "@/design-system/components/formula-builder/utils/formula.runner";
-import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
-import { SegmentGroupInput } from "@/design-system/components/input/segment-group/segment-group-input";
 import { Box } from "@/design-system/components/layout/box/box";
 import {
   HStack,
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
-import { VScrollContainer } from "@/design-system/components/layout/scroll-container/scroll-container";
-import { Separator } from "@/design-system/components/layout/separator/separator";
-import { Menu } from "@/design-system/components/overlay/menu/menu";
-import { P } from "@/design-system/components/typography/p/p";
-import { toast } from "@/design-system/components/toast";
-import { useThemeRadii } from "@/design-system/stores/theme-store";
-import { t } from "@/shared/libs/i18n";
 import { isEmptyArray } from "@/shared/utils/data/array";
-import {
-  ArrowUUpLeftIcon,
-  ArrowUUpRightIcon,
-  BookmarksSimpleIcon,
-  CopyIcon,
-  MagicWandIcon,
-  TrashIcon,
-} from "@phosphor-icons/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+const SHOW_HINTS_STORAGE_KEY = "formula-builder-show-hints";
+
+function readShowHintsPreference(): boolean {
+  if (typeof window === "undefined") return true;
+  try {
+    const stored = window.localStorage.getItem(SHOW_HINTS_STORAGE_KEY);
+    if (stored === null) return true;
+    return stored === "true";
+  } catch {
+    return true;
+  }
+}
 
 export const FormulaBuilder = (props: FormulaBuilderProps) => {
   // Props
@@ -54,9 +53,6 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
     ...restProps
   } = props;
 
-  // Stores
-  const radii = useThemeRadii();
-
   // Hooks
   const editor = useFormulaEditor({
     value,
@@ -69,13 +65,37 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
   });
 
   // States
-  const [view, setView] = useState<"editor" | "tables">("editor");
+  const [view, setView] = useState<FormulaBuilderView>("editor");
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [showHints, setShowHints] = useState<boolean>(readShowHintsPreference);
 
   // Derived Values
   const hasTables = !isEmptyArray(lookupTables) || Boolean(lookupTablesAction);
   const hasPresets = !isEmptyArray(presets);
 
+  // Effects
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isFullscreen]);
+
   // Handlers
+  const handleToggleFullscreen = () => setIsFullscreen((prev) => !prev);
+  const handleToggleHints = () => {
+    setShowHints((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(SHOW_HINTS_STORAGE_KEY, String(next));
+      } catch {
+        // Ignore storage errors (private mode / quota).
+      }
+      return next;
+    });
+  };
   const handleHistoryKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (readOnly) return;
     const isMod = e.ctrlKey || e.metaKey;
@@ -100,198 +120,47 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
     }
   };
 
-  const handleCopy = () => {
-    if (!editor.value.trim()) return;
-    void navigator.clipboard?.writeText(editor.value).then(() => {
-      toast.success(t["formula_builder.copied"]());
-    });
-  };
-
   const handleClear = () => {
     if (!editor.value) return;
     editor.setValue("");
   };
 
   return (
-    <VStack w={"full"} gap={2} onKeyDown={handleHistoryKeyDown} {...restProps}>
-      {/* Top toolbar */}
-      <HStack
-        justify={"space-between"}
-        align={"center"}
-        gap={2}
-        flexWrap={"wrap"}
-      >
-        <HStack gap={2} align={"center"} flexWrap={"wrap"}>
-          <HStack
-            flexShrink={0}
-            align={"center"}
-            gap={1}
-            p={1}
-            rounded={radii.container}
-            border={"1px solid"}
-            borderColor={"border.subtle"}
-            bg={"bg.body"}
-          >
-            {!readOnly && (
-              <>
-                <IconButton
-                  size={"xs"}
-                  variant={"ghost"}
-                  colorPalette={"neutral"}
-                  disabled={!editor.canUndo}
-                  aria-label={t["formula_builder.undo"]()}
-                  tooltip={t["formula_builder.undo"]()}
-                  onClick={editor.undo}
-                >
-                  <AppIcon icon={ArrowUUpLeftIcon} />
-                </IconButton>
-
-                <IconButton
-                  size={"xs"}
-                  variant={"ghost"}
-                  colorPalette={"neutral"}
-                  disabled={!editor.canRedo}
-                  aria-label={t["formula_builder.redo"]()}
-                  tooltip={t["formula_builder.redo"]()}
-                  onClick={editor.redo}
-                >
-                  <AppIcon icon={ArrowUUpRightIcon} />
-                </IconButton>
-
-                {view === "editor" && (
-                  <>
-                    <Separator orientation={"vertical"} my={1} />
-
-                    <IconButton
-                      size={"xs"}
-                      variant={"ghost"}
-                      colorPalette={"neutral"}
-                      disabled={!editor.value.trim() || !editor.evalResult.ast}
-                      aria-label={t["formula_builder.format"]()}
-                      tooltip={t["formula_builder.format"]()}
-                      onClick={handleFormat}
-                    >
-                      <AppIcon icon={MagicWandIcon} />
-                    </IconButton>
-
-                    <IconButton
-                      size={"xs"}
-                      variant={"ghost"}
-                      colorPalette={"neutral"}
-                      disabled={!editor.value}
-                      aria-label={t["formula_builder.clear"]()}
-                      tooltip={t["formula_builder.clear"]()}
-                      onClick={handleClear}
-                    >
-                      <AppIcon icon={TrashIcon} />
-                    </IconButton>
-                  </>
-                )}
-              </>
-            )}
-
-            {view === "editor" && (
-              <IconButton
-                size={"xs"}
-                variant={"ghost"}
-                colorPalette={"neutral"}
-                disabled={!editor.value.trim()}
-                aria-label={t["formula_builder.copy"]()}
-                tooltip={t["formula_builder.copy"]()}
-                onClick={handleCopy}
-              >
-                <AppIcon icon={CopyIcon} />
-              </IconButton>
-            )}
-          </HStack>
-        </HStack>
-
-        {((!readOnly && hasPresets && view === "editor") || hasTables) && (
-          <HStack
-            flexShrink={0}
-            align={"center"}
-            gap={1}
-            p={1}
-            rounded={radii.container}
-            border={"1px solid"}
-            borderColor={"border.subtle"}
-            bg={"bg.body"}
-          >
-            {!readOnly && hasPresets && view === "editor" && (
-              <Menu.Root>
-                <Menu.Trigger asChild>
-                  <IconButton
-                    size={"xs"}
-                    variant={"ghost"}
-                    colorPalette={"neutral"}
-                    aria-label={t["formula_builder.presets"]()}
-                    tooltip={t["formula_builder.presets"]()}
-                  >
-                    <AppIcon icon={BookmarksSimpleIcon} />
-                  </IconButton>
-                </Menu.Trigger>
-
-                <Menu.Content minW={"280px"} maxW={"360px"}>
-                  <Menu.ItemGroup>
-                    <Menu.ItemGroupLabel
-                      fontSize={"xs"}
-                      fontWeight={"semibold"}
-                      color={"fg.subtle"}
-                    >
-                      {t["formula_builder.presets"]()}
-                    </Menu.ItemGroupLabel>
-
-                    {presets.map((preset) => (
-                      <Menu.Item
-                        key={preset.id}
-                        value={preset.id}
-                        alignItems={"flex-start"}
-                        onClick={() => editor.setValue(preset.expression)}
-                      >
-                        <VStack gap={0.5} align={"start"} w={"full"}>
-                          <P fontWeight={"medium"}>{preset.label}</P>
-
-                          {preset.description && (
-                            <P
-                              fontSize={"xs"}
-                              color={"fg.subtle"}
-                              whiteSpace={"normal"}
-                            >
-                              {preset.description}
-                            </P>
-                          )}
-                        </VStack>
-                      </Menu.Item>
-                    ))}
-                  </Menu.ItemGroup>
-                </Menu.Content>
-              </Menu.Root>
-            )}
-
-            {hasTables && (
-              <SegmentGroupInput
-                size={"sm"}
-                value={view}
-                onValueChange={(e) => {
-                  if (e.value) setView(e.value as "editor" | "tables");
-                }}
-                options={[
-                  {
-                    value: "editor",
-                    label: t["formula_builder.tab_expression"](),
-                  },
-                  {
-                    value: "tables",
-                    label: t["formula_builder.tab_lookup_tables"]({
-                      count: lookupTables.length,
-                    }),
-                  },
-                ]}
-              />
-            )}
-          </HStack>
-        )}
-      </HStack>
+    <VStack
+      pos={isFullscreen ? "fixed" : undefined}
+      inset={isFullscreen ? 0 : undefined}
+      zIndex={isFullscreen ? 1000 : undefined}
+      bg={isFullscreen ? "bg.body" : undefined}
+      p={isFullscreen ? 3 : undefined}
+      h={isFullscreen ? "100dvh" : undefined}
+      w={"full"}
+      gap={2}
+      overflowY={isFullscreen ? "hidden" : undefined}
+      onKeyDown={handleHistoryKeyDown}
+      {...restProps}
+    >
+      <FormulaTopBar
+        view={view}
+        readOnly={readOnly}
+        expression={editor.value}
+        canUndo={editor.canUndo}
+        canRedo={editor.canRedo}
+        canFormat={Boolean(editor.value.trim() && editor.evalResult.ast)}
+        hasPresets={hasPresets}
+        hasTables={hasTables}
+        lookupTablesCount={lookupTables.length}
+        presets={presets}
+        showHints={showHints}
+        isFullscreen={isFullscreen}
+        onUndo={editor.undo}
+        onRedo={editor.redo}
+        onFormat={handleFormat}
+        onClear={handleClear}
+        onSelectPreset={editor.setValue}
+        onToggleHints={handleToggleHints}
+        onToggleFullscreen={handleToggleFullscreen}
+        onViewChange={setView}
+      />
 
       {/* Main Content Area (matching Floorplan fixed-height side-by-side shell) */}
       {view === "editor" && (
@@ -300,13 +169,14 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
           align={"stretch"}
           gap={2}
           w={"full"}
-          h={{ base: "auto", lg: "560px" }}
-          minH={"440px"}
+          flex={isFullscreen ? 1 : undefined}
+          h={isFullscreen ? "full" : { base: "auto", lg: "560px" }}
+          minH={isFullscreen ? 0 : "440px"}
         >
           {/* Left Palette (272px so Variabel / Operator / Fungsi never truncate) */}
           <Box
             w={{ base: "full", lg: "272px" }}
-            h={{ base: "280px", lg: "full" }}
+            h={{ base: isFullscreen ? "200px" : "280px", lg: "full" }}
             flexShrink={0}
             overflow={"hidden"}
           >
@@ -330,6 +200,7 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
                 referencedVariables={editor.referencedVariables}
                 placeholder={placeholder}
                 readOnly={readOnly}
+                showHints={showHints}
                 textareaRef={editor.textareaRef}
                 onCursorChange={editor.setCursorPos}
                 onApplySuggestion={editor.applySuggestion}
@@ -350,23 +221,11 @@ export const FormulaBuilder = (props: FormulaBuilderProps) => {
       )}
 
       {view === "tables" && (
-        <VStack
-          gap={2}
-          w={"full"}
-          h={{ base: "auto", lg: "560px" }}
-          minH={"440px"}
-          overflow={"hidden"}
-        >
-          {lookupTablesAction && (
-            <HStack justify={"end"} w={"full"} flexShrink={0}>
-              {lookupTablesAction}
-            </HStack>
-          )}
-
-          <VScrollContainer flex={1} minH={0} w={"full"} pt={2} pb={4}>
-            <FormulaLookupTableEditor tables={lookupTables} readOnly={true} />
-          </VScrollContainer>
-        </VStack>
+        <FormulaLookupTablesTab
+          lookupTables={lookupTables}
+          lookupTablesAction={lookupTablesAction}
+          isFullscreen={isFullscreen}
+        />
       )}
     </VStack>
   );

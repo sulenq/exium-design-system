@@ -53,8 +53,7 @@ export const ChartTooltipContent = (props: ChartTooltipContentProps) => {
 
       {payload.map((entry) => {
         const payloadItem = entry.payload as
-          | Record<string, unknown>
-          | undefined;
+          Record<string, unknown> | undefined;
         const color =
           entry.color ??
           (payloadItem?.color as string | undefined) ??

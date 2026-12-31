@@ -12,4 +12,3 @@ export type ImageViewerProps = {
   close?: () => void;
   children?: ReactNode;
 };
-

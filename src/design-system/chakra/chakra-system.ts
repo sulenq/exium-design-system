@@ -2286,8 +2286,8 @@ export const chakraConfig = defineConfig({
           },
           fg: {
             value: {
-              base: "{colors.blue.500} !important",
-              _dark: "{colors.blue.500} !important",
+              base: "{colors.blue.600} !important",
+              _dark: "{colors.blue.300} !important",
             },
           },
           subtle: {
@@ -2311,7 +2311,7 @@ export const chakraConfig = defineConfig({
           solid: {
             value: {
               base: "{colors.blue.600} !important",
-              _dark: "{colors.blue.500} !important",
+              _dark: "{colors.blue.400} !important",
             },
           },
           focusRing: {

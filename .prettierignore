@@ -1,0 +1,6 @@
+node_modules
+dist
+coverage
+src/paraglide
+src/routeTree.gen.ts
+

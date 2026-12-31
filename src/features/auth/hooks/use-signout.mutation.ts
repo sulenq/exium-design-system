@@ -44,4 +44,3 @@ export const useSignoutMutation = () => {
     onError: toastHandlers.onError,
   });
 };
-

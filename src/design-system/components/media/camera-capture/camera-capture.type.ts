@@ -3,13 +3,7 @@
 import type { CameraFacingMode } from "@/design-system/components/media/camera/camera.type";
 
 export type CameraFrameVariant =
-  | "none"
-  | "ktp"
-  | "selfie"
-  | "selfie-ktp"
-  | "document"
-  | "livestock"
-  | "scale";
+  "none" | "ktp" | "selfie" | "selfie-ktp" | "document" | "livestock" | "scale";
 
 export type CapturedMediaLocation = {
   latitude: number;
@@ -48,10 +42,7 @@ export type CameraCaptureTriggerRenderProps = {
 };
 
 export type CameraWatermarkPosition =
-  | "bottom-left"
-  | "bottom-right"
-  | "top-left"
-  | "top-right";
+  "bottom-left" | "bottom-right" | "top-left" | "top-right";
 
 export type CameraWatermarkConfig = {
   timestamp?: boolean;
@@ -62,7 +53,8 @@ export type CameraWatermarkConfig = {
 
 export type CameraCaptureProps = {
   modalKey?: string;
-  children?: ReactNode | ((props: CameraCaptureTriggerRenderProps) => ReactNode);
+  children?:
+    ReactNode | ((props: CameraCaptureTriggerRenderProps) => ReactNode);
   value?: CapturedMedia[];
   onChange?: (items: CapturedMedia[]) => void;
   /** Media types the camera can take. Default "image". */

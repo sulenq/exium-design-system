@@ -4,7 +4,6 @@ import { expect } from "vitest";
 
 expect.extend(axeMatchers);
 
-
 // -------------------------------------------------------------------------------------
 // jsdom gaps that Chakra / Ark UI rely on
 // -------------------------------------------------------------------------------------
@@ -48,5 +47,6 @@ if (!globalThis.PointerEvent) {
       this.isPrimary = init.isPrimary ?? true;
     }
   }
-  globalThis.PointerEvent = PointerEventPolyfill as unknown as typeof PointerEvent;
+  globalThis.PointerEvent =
+    PointerEventPolyfill as unknown as typeof PointerEvent;
 }

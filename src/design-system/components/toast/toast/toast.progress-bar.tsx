@@ -26,4 +26,4 @@ export const ToastProgressBar = ({ toast }: { toast: ToastItemData }) => {
       animationPlayState={toast.paused ? "paused" : "running"}
     />
   );
-}
+};

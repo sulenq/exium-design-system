@@ -103,7 +103,9 @@ select:-webkit-autofill {
   color: inherit !important;
   -webkit-text-fill-color: currentColor !important;
   box-shadow: 0 0 0 1000px var(--chakra-colors-bg-body) inset !important;
-  transition: background-color 5000s ease-in-out 0s, color 5000s ease-in-out 0s;
+  transition:
+    background-color 5000s ease-in-out 0s,
+    color 5000s ease-in-out 0s;
 }
 
 /* Recharts Focus Outline Removal & Smooth Hover Feedback */
@@ -129,7 +131,10 @@ select:-webkit-autofill {
 .recharts-bar-rectangles rect,
 .recharts-active-dot circle,
 .recharts-dot circle {
-  transition: opacity 0.2s ease, filter 0.2s ease, transform 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    filter 0.2s ease,
+    transform 0.2s ease;
   transform-origin: center;
 }
 

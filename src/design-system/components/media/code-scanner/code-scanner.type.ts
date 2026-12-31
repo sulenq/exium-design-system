@@ -24,14 +24,6 @@ export type CodeScannerStatus =
   | "unsupported"
   | "error";
 
-export type CodeScannerManualEntry = {
-  /** Label of the manual input, e.g. "Kode QR". */
-  label: string;
-  placeholder?: string;
-  /** Typed values that do not match are refused before `validate`. */
-  pattern?: RegExp;
-};
-
 export type CodeScannerProps = Omit<BoxProps, "children" | "onError"> & {
   /** Called for every accepted scan (after `validate`). */
   onScan: (result: QrScanResult) => void;
@@ -43,12 +35,10 @@ export type CodeScannerProps = Omit<BoxProps, "children" | "onError"> & {
   validate?: (value: string) => QrScanValidation | Promise<QrScanValidation>;
   /** Ignore the same value for this long (ms). Default 1500. */
   cooldownMs?: number;
-  /** BarcodeDetector formats. Default ["qr_code"]. */
+  /** BarcodeDetector formats. Defaults to qr_code, ean_13, ean_8, code_128, code_39, upc_a, upc_e. */
   formats?: string[];
   /** Show a flashlight toggle when the device supports it. Default true. */
   torch?: boolean;
-  /** Fallback for damaged or unreadable codes. */
-  manualEntry?: CodeScannerManualEntry;
   facingMode?: CameraFacingMode;
   /** Stop decoding without closing the camera. */
   paused?: boolean;

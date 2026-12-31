@@ -142,6 +142,7 @@ export const DS_NAV_GROUPS_LIST: NavGroup<DsNavKey>[] = [
           { key: "focus_select" },
           { key: "focus_search" },
           { key: "formula_builder" },
+          { key: "formula_lookup_table_editor" },
           { key: "input" },
           { key: "number_input" },
           { key: "password_input" },

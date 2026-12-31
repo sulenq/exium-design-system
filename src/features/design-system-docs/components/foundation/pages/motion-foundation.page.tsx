@@ -13,7 +13,9 @@ export const MotionFoundationPage = () => {
     <VStack gap={6}>
       <FoundationHeader
         title={"Motion & Animations"}
-        description={"Pre-configured keyframes for dialog scaling, popover origin expansion, and layout transitions."}
+        description={
+          "Pre-configured keyframes for dialog scaling, popover origin expansion, and layout transitions."
+        }
       />
 
       <SimpleGrid columns={[1, 2]} gap={4}>
@@ -29,11 +31,15 @@ export const MotionFoundationPage = () => {
             </Heading>
 
             <P fontSize={"sm"} color={"fg.muted"}>
-              {"Keyframes scale-up and scale-up-from-click-origin animate modals directly from trigger click coordinates."}
+              {
+                "Keyframes scale-up and scale-up-from-click-origin animate modals directly from trigger click coordinates."
+              }
             </P>
 
             <Box mt={2}>
-              <Badge variant={"subtle"}>{"scale-up / scale-up-overshoot"}</Badge>
+              <Badge variant={"subtle"}>
+                {"scale-up / scale-up-overshoot"}
+              </Badge>
             </Box>
           </VStack>
         </Box>
@@ -50,7 +56,9 @@ export const MotionFoundationPage = () => {
             </Heading>
 
             <P fontSize={"sm"} color={"fg.muted"}>
-              {"Controlled via useAlertAnimation to shake or highlight on unhandled user form validation errors."}
+              {
+                "Controlled via useAlertAnimation to shake or highlight on unhandled user form validation errors."
+              }
             </P>
 
             <Box mt={2}>
@@ -62,4 +70,3 @@ export const MotionFoundationPage = () => {
     </VStack>
   );
 };
-

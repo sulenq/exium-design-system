@@ -2,66 +2,110 @@
 
 import type {
   DataViewBatchActionsGenerator,
+  DataViewDeclarativeItemAction,
   DataViewItemActionsGenerator,
 } from "@/design-system/components/data-display/data-view/data-view.type";
 import type { StackProps } from "@/design-system/components/layout/flex-box/flex-box.type";
-import type { ReactNode } from "react";
+import type { Dispatch, ReactNode, RefObject, SetStateAction } from "react";
+
+export type DataViewTableColumnDataType = "string" | "number" | "date" | "time";
+
+export type DataViewTableSortDirection = "asc" | "desc";
+
+export type DataViewTableSortConfig = {
+  columnKey?: string;
+  direction: DataViewTableSortDirection;
+};
+
+export type DataViewTableSortHandler = (
+  aValue: unknown,
+  bValue: unknown,
+  direction: DataViewTableSortDirection,
+) => number;
+
+export type DataViewTableColumn<T = Record<string, unknown>> = {
+  key: string;
+  th: ReactNode;
+  /** Property key or selector returning the raw value for default text & primitive sorting. */
+  accessor?: keyof T | ((row: T) => unknown);
+  /** Lazy cell renderer — invoked only for rows currently mounted by the virtualizer. */
+  cell?: (row: T, index: number) => ReactNode;
+  dataType?: DataViewTableColumnDataType;
+  sortable?: boolean;
+  align?: "start" | "center" | "end";
+  /** CSS grid track width (e.g. `"140px"`, `"minmax(160px, 1fr)"`). Defaults to `"auto"`. */
+  width?: string;
+  dim?: boolean | ((row: T, index: number) => boolean);
+  headerCellProps?: StackProps;
+  cellProps?: StackProps;
+};
+
+export type DataViewTableIndexedRow<T = Record<string, unknown>> = {
+  id: string;
+  row: T;
+  originalIndex: number;
+};
+
+export type DataViewTableSelectionChangePayload<T = Record<string, unknown>> = {
+  selectedIds: string[];
+  selectedItems: T[];
+  currentItem?: T;
+};
+
+export type DataViewTableOnSelectedChange<T = Record<string, unknown>> = (
+  payload: DataViewTableSelectionChangePayload<T>,
+) => void;
+
+export type DataViewContextMenuState<T = Record<string, unknown>> = {
+  item: T;
+  rowId: string;
+  point: { x: number; y: number };
+};
+
+export type DataViewModalHostState<T = Record<string, unknown>> = {
+  item: T;
+  rowId: string;
+  action: DataViewDeclarativeItemAction<T>;
+  modalKey: string;
+};
 
 export type DataViewTableRowProps<T = Record<string, unknown>> = {
-  item: FormattedListItem<T>;
+  item: T;
+  rowId: string;
   index: number;
   isItemSelected: boolean;
-  canBatchSelect: boolean;
-  withNumbering: boolean;
-  itemActions?: DataViewItemActionsGenerator<T>[];
-  toggleItemSelection: (item: FormattedListItem<T>) => void;
+  isStickyMenuOpen: boolean;
+  isContextMenuOpen: boolean;
+  isLastRow?: boolean;
   measureRef?: (element: Element | null) => void;
   dataIndex?: number;
   styleProps?: StackProps;
 };
 
-export type FixedLengthArray<
-  T,
-  N extends number,
-  R extends readonly T[] = [],
-> = number extends N
-  ? T[]
-  : R["length"] extends N
-    ? [...R]
-    : FixedLengthArray<T, N, readonly [T, ...R]>;
-
-export type FormattedListItem<
-  T = Record<string, unknown>,
-  N extends number = number,
-> = {
-  id: string; // must be real item data id from DB
-  data: T;
-  columns: FixedLengthArray<FormattedTableColumn, N>;
-  dim?: boolean;
-};
-
-export type DataViewTableOnSelectedItemChange<
-  T = Record<string, unknown>,
-  N extends number = number,
-> = (payload: {
-  selectedItems: FormattedListItem<T, N>[];
-  selectedCurrentItem?: FormattedListItem<T, N>;
-}) => void;
-
-export type DataViewTableRootProps<
-  T = Record<string, unknown>,
-  N extends number = number,
-> = Omit<StackProps, "page"> & {
+export type DataViewTableRootProps<T = Record<string, unknown>> = Omit<
+  StackProps,
+  "page" | "columns"
+> & {
   children: ReactNode;
-  headers: FixedLengthArray<FormattedTableHeader, N>;
-  items: FormattedListItem<T, N>[];
+  data: T[];
+  columns: DataViewTableColumn<T>[];
+  /** Row ID extractor. Defaults to `String(row.id ?? index)`. */
+  getRowId?: (row: T, index: number) => string;
+  /** Optional row dimming predicate. */
+  getRowDim?: (row: T, index: number) => boolean;
   page?: number;
   pageSize?: number;
+  /** Preferred initial sort column key (resilient to column reordering). */
+  initialSortKey?: string;
   initialSortColumnIndex?: number;
-  initialSortOrder?: "asc" | "desc";
+  initialSortOrder?: DataViewTableSortDirection;
+  /** Fired whenever sort state changes. */
+  onSortChange?: (sort: DataViewTableSortConfig) => void;
+  /** When true, skips client-side sorting so server order is preserved. Defaults to `Boolean(onSortChange)`. */
+  manualSorting?: boolean;
   canBatchSelect?: boolean;
-  selectedItems?: FormattedListItem<T, N>[];
-  onSelectedItemChange?: DataViewTableOnSelectedItemChange<T, N>;
+  selectedIds?: Set<string> | string[];
+  onSelectedChange?: DataViewTableOnSelectedChange<T>;
   batchActions?: DataViewBatchActionsGenerator<T>[];
   itemActions?: DataViewItemActionsGenerator<T>[];
   withNumbering?: boolean;
@@ -69,6 +113,7 @@ export type DataViewTableRootProps<
   rowContextMenu?: boolean;
   virtualized?: boolean;
   fixedItemHeight?: boolean;
+  overscan?: number;
   /** First fetch without data: Body renders skeleton rows instead of items. */
   isLoading?: boolean;
   /** Request failed: Body renders StateRetry. */
@@ -80,123 +125,72 @@ export type DataViewTableRootProps<
   emptyState?: ReactNode;
   /** Border color used for header and row bottom dividers. Defaults to "border.subtle". */
   rowBorderColor?: StackProps["borderColor"];
-  renderTdCell?: (
-    column: FormattedTableColumn,
-    item: FormattedListItem<T, N>,
-    columnIndex: number,
-  ) => ReactNode;
 };
 
 export type DataViewTableHeaderProps = StackProps & {};
 
-export type DataViewTableBodyProps = StackProps & {}; // Unused type
-
 export type DataViewTableSortIconProps = {
   active: boolean;
-  direction: "asc" | "desc";
-};
-
-// ---------------------------------------------------------------------------
-
-export type DataViewTableColumnDataType = "string" | "number" | "date" | "time";
-
-export type DataViewTableSortDirection = "asc" | "desc";
-
-export type DataViewTableSortConfig = {
-  columnIndex?: number;
   direction: DataViewTableSortDirection;
 };
 
-export type DataViewTableSortHandler = (
-  aValue: unknown,
-  bValue: unknown,
-  direction: DataViewTableSortDirection,
-) => number;
-
-export type FormattedTableHeader = {
-  th: ReactNode;
-  sortable?: boolean;
-  align?: "start" | "center" | "end";
-  cellProps?: StackProps;
-};
-
-export type FormattedTableColumn = {
-  key?: string;
-  td?: ReactNode;
-  value: unknown;
-  align?: "start" | "center" | "end";
-  dataType?: DataViewTableColumnDataType;
-  dim?: boolean;
-  cellProps?: StackProps;
-};
-
-export type DataViewTableContextValue<T = Record<string, unknown>> = {
-  isLoading?: boolean;
-  isError?: boolean;
+/** Stable table configuration and callbacks (isolated from selection/menu state). */
+export type DataViewTableMetaContextValue<T = Record<string, unknown>> = {
+  columns: DataViewTableColumn<T>[];
+  sortedRows: DataViewTableIndexedRow<T>[];
+  getRowDim?: (row: T, index: number) => boolean;
+  page?: number;
+  pageSize?: number;
+  sortConfig: DataViewTableSortConfig;
+  toggleSort: (columnKey: string) => void;
+  batchActions: DataViewBatchActionsGenerator<T>[];
+  itemActions: DataViewItemActionsGenerator<T>[];
+  withNumbering: boolean;
+  withStickyMenu: boolean;
+  rowContextMenu: boolean;
+  virtualized: boolean;
+  fixedItemHeight: boolean;
+  overscan: number;
+  canBatchSelect: boolean;
+  isLoading: boolean;
+  isError: boolean;
   errorTitle?: string;
   errorDescription?: string;
   onRetry?: () => void;
   emptyState?: ReactNode;
   rowBorderColor?: StackProps["borderColor"];
-  headers: FormattedTableHeader[];
-  items: FormattedListItem<T>[];
-  page?: number;
-  pageSize?: number;
-  initialSortColumnIndex?: number;
-  initialSortOrder?: "asc" | "desc";
-  batchActions?: DataViewBatchActionsGenerator<T>[];
-  itemActions?: DataViewItemActionsGenerator<T>[];
-  withNumbering?: boolean;
-  withStickyMenu?: boolean;
-  rowContextMenu?: boolean;
-  virtualized?: boolean;
-  fixedItemHeight?: boolean;
-  tableContainerRef: import("react").RefObject<HTMLDivElement | null>;
+  tableContainerRef: RefObject<HTMLDivElement | null>;
   tableContainerEl: HTMLDivElement | null;
-
-  sortConfig: DataViewTableSortConfig;
-  toggleSort: (columnIndex: number) => void;
-  sortedItems: FormattedListItem<T>[];
-  selectedItemIds: string[];
-  selectedItems: FormattedListItem<T>[];
-  isAllItemsSelected: boolean;
-  toggleItemSelection: (item: FormattedListItem<T>) => void;
+  toggleRowSelection: (row: T, rowId: string) => void;
   selectAllItems: (isChecked: boolean) => void;
   clearSelectedItems: () => void;
-  canBatchSelect: boolean;
-  activeItemMenuId?: string | null;
-  setActiveItemMenuId?: React.Dispatch<React.SetStateAction<string | null>>;
-  activeContextMenu?: {
-    item: FormattedListItem<T>;
-    point: { x: number; y: number };
-  } | null;
-  setActiveContextMenu?: (
-    context: {
-      item: FormattedListItem<T>;
-      point: { x: number; y: number };
-    } | null,
-  ) => void;
-  modalHost?: {
-    item: FormattedListItem<T>;
-    action: import("@/design-system/components/data-display/data-view/data-view.type").DataViewDeclarativeItemAction<T>;
-    modalKey: string;
-  } | null;
-  setModalHost?: (
-    host: {
-      item: FormattedListItem<T>;
-      action: import("@/design-system/components/data-display/data-view/data-view.type").DataViewDeclarativeItemAction<T>;
-      modalKey: string;
-    } | null,
-  ) => void;
-  renderTdCell?: (
-    column: FormattedTableColumn,
-    item: FormattedListItem<T>,
-    columnIndex: number,
-  ) => ReactNode;
+  setActiveItemMenuId: Dispatch<SetStateAction<string | null>>;
+  setActiveContextMenu: (context: DataViewContextMenuState<T> | null) => void;
+  setModalHost: (host: DataViewModalHostState<T> | null) => void;
 };
 
-export type UseDataListSortOptions = {
-  formattedItems: FormattedListItem[];
+/** Fast-changing interactive state (subscribed only by Header/Body/triggers, not every Row). */
+export type DataViewTableStateContextValue<T = Record<string, unknown>> = {
+  selectedIdSet: Set<string>;
+  selectedItemIds: string[];
+  selectedItems: T[];
+  isAllItemsSelected: boolean;
+  activeItemMenuId: string | null;
+  activeContextMenuId: string | null;
+};
+
+export type UseDataViewSortOptions<T = Record<string, unknown>> = {
+  indexedRows: DataViewTableIndexedRow<T>[];
+  columns: DataViewTableColumn<T>[];
+  initialSortKey?: string;
   initialColumnIndex?: number;
-  initialDirection?: "asc" | "desc";
+  initialDirection?: DataViewTableSortDirection;
+  manualSorting?: boolean;
+  onSortChange?: (sort: DataViewTableSortConfig) => void;
+};
+
+export type UseDataViewSelectionOptions<T = Record<string, unknown>> = {
+  indexedRows: DataViewTableIndexedRow<T>[];
+  controlledSelectedIds?: Set<string> | string[];
+  onSelectedChange?: DataViewTableOnSelectedChange<T>;
 };

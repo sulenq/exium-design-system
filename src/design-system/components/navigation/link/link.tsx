@@ -29,16 +29,19 @@ export const NavLink = forwardRef<
       onClick?: (e: React.MouseEvent) => void;
     };
 
-    return cloneElement(children as React.ReactElement<Record<string, unknown>>, {
-      onClick: (e: React.MouseEvent) => {
-        childProps.onClick?.(e);
-        if (!e.defaultPrevented && to) {
-          void navigate({ to, params, search, hash, replace } as Parameters<
-            typeof navigate
-          >[0]);
-        }
+    return cloneElement(
+      children as React.ReactElement<Record<string, unknown>>,
+      {
+        onClick: (e: React.MouseEvent) => {
+          childProps.onClick?.(e);
+          if (!e.defaultPrevented && to) {
+            void navigate({ to, params, search, hash, replace } as Parameters<
+              typeof navigate
+            >[0]);
+          }
+        },
       },
-    });
+    );
   }
 
   return (
@@ -97,17 +100,21 @@ export const ExternalLink = forwardRef<
       onClick?: (e: React.MouseEvent) => void;
     };
 
-    return cloneElement(children as React.ReactElement<Record<string, unknown>>, {
-      onClick: (e: React.MouseEvent) => {
-        childProps.onClick?.(e);
-        (onClick as ((e: React.MouseEvent<HTMLAnchorElement>) => void) | undefined)?.(
-          e as React.MouseEvent<HTMLAnchorElement>,
-        );
-        if (!e.defaultPrevented) {
-          window.open(href, "_blank", "noopener,noreferrer");
-        }
+    return cloneElement(
+      children as React.ReactElement<Record<string, unknown>>,
+      {
+        onClick: (e: React.MouseEvent) => {
+          childProps.onClick?.(e);
+          (
+            onClick as
+              ((e: React.MouseEvent<HTMLAnchorElement>) => void) | undefined
+          )?.(e as React.MouseEvent<HTMLAnchorElement>);
+          if (!e.defaultPrevented) {
+            window.open(href, "_blank", "noopener,noreferrer");
+          }
+        },
       },
-    });
+    );
   }
 
   return (

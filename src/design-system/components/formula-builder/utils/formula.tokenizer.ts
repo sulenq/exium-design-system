@@ -6,7 +6,17 @@ import type {
 } from "@/design-system/components/formula-builder/types/formula.type";
 
 const TWO_CHAR_OPERATORS = new Set(["==", "!=", "<=", ">=", "&&", "||"]);
-const ONE_CHAR_OPERATORS = new Set(["+", "-", "*", "/", "%", "<", ">", "=", "!"]);
+const ONE_CHAR_OPERATORS = new Set([
+  "+",
+  "-",
+  "*",
+  "/",
+  "%",
+  "<",
+  ">",
+  "=",
+  "!",
+]);
 const LOGICAL_KEYWORDS = new Set(["AND", "OR", "NOT"]);
 const BOOLEAN_KEYWORDS = new Set(["TRUE", "FALSE"]);
 
@@ -19,11 +29,7 @@ function isDigit(ch: string): boolean {
 }
 
 function isIdentifierStart(ch: string): boolean {
-  return (
-    (ch >= "a" && ch <= "z") ||
-    (ch >= "A" && ch <= "Z") ||
-    ch === "_"
-  );
+  return (ch >= "a" && ch <= "z") || (ch >= "A" && ch <= "Z") || ch === "_";
 }
 
 function isIdentifierPart(ch: string): boolean {
@@ -93,7 +99,10 @@ export function tokenizeFormula(input: string): {
     }
 
     // Number literal (integer or decimal)
-    if (isDigit(ch) || (ch === "." && cursor + 1 < input.length && isDigit(input[cursor + 1]))) {
+    if (
+      isDigit(ch) ||
+      (ch === "." && cursor + 1 < input.length && isDigit(input[cursor + 1]))
+    ) {
       const start = cursor;
       let hasDot = false;
 
@@ -216,4 +225,3 @@ export function tokenizeFormula(input: string): {
 
   return { tokens, diagnostics };
 }
-

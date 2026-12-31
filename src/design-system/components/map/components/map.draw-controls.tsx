@@ -13,11 +13,15 @@ export const MapDrawControls = () => {
   return (
     <MapOverlayContainer>
       <Tooltip
-        content={isDrawing ? t["map.cancel_drawing"]() : t["map.draw_polygon"]()}
+        content={
+          isDrawing ? t["map.cancel_drawing"]() : t["map.draw_polygon"]()
+        }
         positioning={{ placement: "top" }}
       >
         <IconButton
-          aria-label={isDrawing ? t["map.cancel_drawing"]() : t["map.draw_polygon"]()}
+          aria-label={
+            isDrawing ? t["map.cancel_drawing"]() : t["map.draw_polygon"]()
+          }
           size={"sm"}
           variant={"ghost"}
           layerStyle={"glassGhost"}

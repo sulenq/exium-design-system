@@ -5,23 +5,14 @@ import type { StackProps } from "@/design-system/components/layout/flex-box/flex
 import type { ReactNode } from "react";
 
 export type ToastVariant =
-  | "success"
-  | "error"
-  | "warning"
-  | "info"
-  | "loading"
-  | "custom";
+  "success" | "error" | "warning" | "info" | "loading" | "custom";
 
 export type ToastStatus = "entering" | "visible" | "leaving";
 
 export type DuplicateStrategy = "replace" | "ignore" | "throw";
 
 export type DismissedReason =
-  | "timeout"
-  | "manual"
-  | "closeAll"
-  | "replaced"
-  | "unknown";
+  "timeout" | "manual" | "closeAll" | "replaced" | "unknown";
 
 export type ToastIconProps = CenterProps & {
   toast: ToastItemData;
@@ -157,12 +148,7 @@ export type ToastEventListener<TEvent extends ToastEventName> = (
 ) => void;
 
 export type ToastPlacement =
-  | "top-start"
-  | "top"
-  | "top-end"
-  | "bottom-start"
-  | "bottom"
-  | "bottom-end";
+  "top-start" | "top" | "top-end" | "bottom-start" | "bottom" | "bottom-end";
 
 export type ToastEngineConfig = {
   /** Default auto-dismiss duration in ms. */
@@ -244,5 +230,3 @@ export type VisibleToastActions = {
 };
 
 export type VisibleToastStore = VisibleToastState & VisibleToastActions;
-
-

@@ -22,4 +22,4 @@ export const ToastIcon = (props: ToastIconProps) => {
       {resolvedIcon}
     </Circle>
   );
-}
+};

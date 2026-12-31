@@ -52,7 +52,6 @@ export type PaginatedParams = {
   search?: string;
 };
 
-
 // Auth
 export type UserRole = "internal" | "mitra";
 
@@ -79,7 +78,6 @@ export type MitraUser = BaseUser & {
 };
 
 export type User = InternalUser | MitraUser;
-
 
 // GIS
 export type GeoJsonFeature<TProperties = Record<string, unknown>> = {

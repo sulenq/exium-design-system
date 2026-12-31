@@ -61,7 +61,7 @@ export const VideoViewer = (props: VideoViewerProps) => {
           rounded={"full"}
           zIndex={"popover"}
           variant={"glass"}
-          aria-label={t["common.close"]()}
+          aria-label={t["action.close"]()}
           onClick={onClose}
         />
 

@@ -97,7 +97,7 @@ export function ActiveSessionSettingsPage() {
                       handleLogoutDevice(session.id, session.deviceName)
                     }
                   >
-                    {t["settings.connected_device.logout_button"]()}
+                    {t["action.sign_out"]()}
                   </Button>
                 )}
               </HStack>

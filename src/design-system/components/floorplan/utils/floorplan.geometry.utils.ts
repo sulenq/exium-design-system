@@ -164,7 +164,10 @@ export function validateOpeningPlacement(
   if (length < width + 0.3) return { valid: false, clampedRatio: offsetRatio };
 
   const halfRatio = (width / 2 + 0.15) / length;
-  const clampedRatio = Math.max(halfRatio, Math.min(1 - halfRatio, offsetRatio));
+  const clampedRatio = Math.max(
+    halfRatio,
+    Math.min(1 - halfRatio, offsetRatio),
+  );
   const newStart = clampedRatio * length - width / 2;
   const newEnd = clampedRatio * length + width / 2;
 
@@ -391,12 +394,12 @@ export function resolveObjectSurfacePlacement(params: {
     template,
     gridSnapStep = DEFAULT_GRID_SNAP_STEP,
     disableSnap = false,
+    stairwellHoles = [],
   } = params;
 
   const step = disableSnap ? 0 : gridSnapStep;
   const objDepth = template.defaultSize?.depth ?? 0.34;
-  const faceOffset =
-    FACE_AXIS_ROTATION_OFFSET[template.faceAxis ?? "+z"] ?? 0;
+  const faceOffset = FACE_AXIS_ROTATION_OFFSET[template.faceAxis ?? "+z"] ?? 0;
 
   if (template.mountSurface === "wall") {
     const wallHit = findNearestWallOrStairSurface(
@@ -455,11 +458,11 @@ export function resolveObjectSurfacePlacement(params: {
 
   const snapped = snapPointToGrid(x, z, step);
   const clamped = clampObjectToFloor(snapped.x, snapped.z, floor);
-  const valid = isInsideFloorBounds(x, z, floor);
+  const inBounds = isInsideFloorBounds(x, z, floor);
 
   if (template.mountSurface === "ceiling") {
     return {
-      valid,
+      valid: inBounds,
       x: clamped.x,
       y: floor.elevationY + STANDARD_CEILING_MOUNT_HEIGHT,
       z: clamped.z,
@@ -468,8 +471,12 @@ export function resolveObjectSurfacePlacement(params: {
     };
   }
 
+  const inStairwellHole = stairwellHoles.some((hole) =>
+    isPointInsideStairFootprint(clamped.x, clamped.z, hole),
+  );
+
   return {
-    valid,
+    valid: inBounds && !inStairwellHole,
     x: clamped.x,
     y: floor.elevationY,
     z: clamped.z,
@@ -568,8 +575,7 @@ export function resolvePreservedObjectRotation(
     return currentRot;
   }
 
-  const faceOffset =
-    FACE_AXIS_ROTATION_OFFSET[template.faceAxis ?? "+z"] ?? 0;
+  const faceOffset = FACE_AXIS_ROTATION_OFFSET[template.faceAxis ?? "+z"] ?? 0;
   if (!existing.attachedTo) {
     return Math.abs(currentRot - faceOffset) > 0.01
       ? currentRot

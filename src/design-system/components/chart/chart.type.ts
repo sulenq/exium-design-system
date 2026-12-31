@@ -69,4 +69,3 @@ export type SparklineProps = {
   height?: string | number;
   width?: string | number;
 };
-

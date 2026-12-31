@@ -250,8 +250,8 @@ export const FloorplanTopBar = () => {
               size={"xs"}
               variant={isPointerActive ? "subtle" : "ghost"}
               primary={isPointerActive}
-              aria-label={t["floorplan.tool_select"]()}
-              tooltip={t["floorplan.tool_select"]()}
+              aria-label={t["action.select"]()}
+              tooltip={t["action.select"]()}
               onClick={onSelectPointer}
             >
               <AppIcon
@@ -279,8 +279,8 @@ export const FloorplanTopBar = () => {
               size={"xs"}
               variant={"ghost"}
               disabled={!canRedo}
-              aria-label={t["floorplan.redo"]()}
-              tooltip={t["floorplan.redo"]()}
+              aria-label={t["action.redo"]()}
+              tooltip={t["action.redo"]()}
               onClick={onRedo}
             >
               <AppIcon icon={ArrowUUpRightIcon} />
@@ -546,6 +546,7 @@ export const FloorplanTopBar = () => {
             size={"xs"}
             variant={isViewOnly ? "subtle" : "ghost"}
             primary={isViewOnly}
+            aria-label={t["floorplan.view_only"]()}
             tooltip={t["floorplan.view_only"]()}
             onClick={() => onToggleViewOnly(!isViewOnly)}
           >
@@ -560,13 +561,13 @@ export const FloorplanTopBar = () => {
           aria-pressed={isFullscreen}
           aria-label={
             isFullscreen
-              ? t["floorplan.exit_fullscreen"]()
-              : t["floorplan.fullscreen"]()
+              ? t["action.exit_fullscreen"]()
+              : t["action.fullscreen"]()
           }
           tooltip={
             isFullscreen
-              ? t["floorplan.exit_fullscreen"]()
-              : t["floorplan.fullscreen"]()
+              ? t["action.exit_fullscreen"]()
+              : t["action.fullscreen"]()
           }
           onClick={toggleFullscreen}
         >
@@ -578,6 +579,7 @@ export const FloorplanTopBar = () => {
           variant={"ghost"}
           loading={isPrinting}
           onClick={onPrint}
+          aria-label={t["floorplan.print"]()}
           tooltip={t["floorplan.print"]()}
         >
           <AppIcon icon={PrinterIcon} />

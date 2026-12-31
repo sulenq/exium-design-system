@@ -3,11 +3,7 @@
 import type { ComponentType } from "react";
 
 export type InboxCategory =
-  | "transaksi"
-  | "sistem"
-  | "bantuan"
-  | "akun"
-  | "kedaluwarsa";
+  "transaksi" | "sistem" | "bantuan" | "akun" | "kedaluwarsa";
 
 export type InboxResolvedUI = {
   title: string;

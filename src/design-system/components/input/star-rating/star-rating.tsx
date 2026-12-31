@@ -63,8 +63,7 @@ export const StarRating = (props: StarRatingProps) => {
       {Array.from({ length: max }, (_, index) => {
         const starNumber = index + 1;
         const isFull = activeValue >= starNumber;
-        const isHalf =
-          !isFull && allowHalf && activeValue >= starNumber - 0.5;
+        const isHalf = !isFull && allowHalf && activeValue >= starNumber - 0.5;
 
         return (
           <Box
@@ -97,7 +96,12 @@ export const StarRating = (props: StarRatingProps) => {
               );
             }}
           >
-            <Box pos={"relative"} display={"inline-flex"} w={iconBoxSize} h={iconBoxSize}>
+            <Box
+              pos={"relative"}
+              display={"inline-flex"}
+              w={iconBoxSize}
+              h={iconBoxSize}
+            >
               <AppIcon
                 icon={StarIcon}
                 boxSize={iconBoxSize}
@@ -129,4 +133,3 @@ export const StarRating = (props: StarRatingProps) => {
     </HStack>
   );
 };
-

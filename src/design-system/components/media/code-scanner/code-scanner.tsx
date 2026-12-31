@@ -56,9 +56,8 @@ const RESULT_VISIBLE_MS = 1200;
  * - `single` stops after an accepted scan; `continuous` is ready for the next one.
  * - `validate` decides between success and rejected, with its own message.
  * - The same value is ignored for `cooldownMs`; results vibrate and beep differently.
- * - Handles permission, unsupported devices, a no-detection hint, a flashlight toggle,
- *   and a manual entry fallback. The camera is released on unmount and while the tab is
- *   hidden.
+ * - Handles permission, unsupported devices, a no-detection hint, and a flashlight
+ *   toggle. The camera is released on unmount and while the tab is hidden.
  */
 export const CodeScanner = (props: CodeScannerProps) => {
   // Props
@@ -335,7 +334,7 @@ export const CodeScanner = (props: CodeScannerProps) => {
             <HStack gap={2} wrap={"wrap"} justify={"center"}>
               {cameraStatus !== "unsupported" && (
                 <Button variant={"solid"} onClick={restart}>
-                  {t["qr_scanner.retry"]()}
+                  {t["action.retry"]()}
                 </Button>
               )}
             </HStack>

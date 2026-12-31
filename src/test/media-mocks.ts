@@ -8,6 +8,7 @@ export function createFakeStream() {
     kind: "video",
     stop: vi.fn(),
     getCapabilities: () => ({ torch: true }),
+    getSettings: () => ({}),
     applyConstraints: vi.fn().mockResolvedValue(undefined),
   };
   const stream = {
@@ -21,9 +22,9 @@ export function createFakeStream() {
 /** Install navigator.mediaDevices and make <video> look ready. Returns the getUserMedia mock. */
 export function installFakeCamera(impl?: () => Promise<MediaStream>) {
   const fake = createFakeStream();
-  const getUserMedia = vi.fn<(constraints: MediaStreamConstraints) => Promise<MediaStream>>(
-    impl ?? (() => Promise.resolve(fake.stream)),
-  );
+  const getUserMedia = vi.fn<
+    (constraints: MediaStreamConstraints) => Promise<MediaStream>
+  >(impl ?? (() => Promise.resolve(fake.stream)));
   Object.defineProperty(navigator, "mediaDevices", {
     configurable: true,
     value: { getUserMedia },
@@ -45,14 +46,30 @@ export function installFakeCamera(impl?: () => Promise<MediaStream>) {
 }
 
 export function uninstallFakeCamera() {
-  Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: undefined });
+  Object.defineProperty(navigator, "mediaDevices", {
+    configurable: true,
+    value: undefined,
+  });
 }
 
+const DEFAULT_MOCK_BARCODE_FORMATS = [
+  "qr_code",
+  "ean_13",
+  "ean_8",
+  "code_128",
+  "code_39",
+  "upc_a",
+  "upc_e",
+];
+
 /** Global BarcodeDetector that returns the queued values one detection at a time. */
-export function installFakeBarcodeDetector(values: string[]) {
+export function installFakeBarcodeDetector(
+  values: string[],
+  supportedFormats: string[] = DEFAULT_MOCK_BARCODE_FORMATS,
+) {
   const queue = [...values];
   class FakeBarcodeDetector {
-    static getSupportedFormats = () => Promise.resolve(["qr_code"]);
+    static getSupportedFormats = () => Promise.resolve(supportedFormats);
     detect = vi.fn(async () => {
       const next = queue.shift();
       return next ? [{ rawValue: next, format: "qr_code" }] : [];

@@ -162,7 +162,9 @@ export const isMapActive = (
   return Boolean(internal.style && !internal._removed);
 };
 
-export type CatalogMapLayersResponse<TLayer extends CatalogMapLayer = CatalogMapLayer> = {
+export type CatalogMapLayersResponse<
+  TLayer extends CatalogMapLayer = CatalogMapLayer,
+> = {
   items: TLayer[];
   pagination: PaginationMeta;
 };
@@ -176,7 +178,8 @@ export const getWmsRasterConfigFromCatalogLayer = (
   const wmsUrl = catalogLayer.wms?.wmsUrl ?? "";
   const layers = catalogLayer.wms?.layers || catalogLayer.typeName || "";
   const wfsUrl = catalogLayer.wfs?.wfsUrl;
-  const wfsTypeName = catalogLayer.wfs?.wfsTypeName || catalogLayer.typeName || "";
+  const wfsTypeName =
+    catalogLayer.wfs?.wfsTypeName || catalogLayer.typeName || "";
 
   return {
     id: catalogLayer.id,

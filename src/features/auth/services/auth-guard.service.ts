@@ -92,4 +92,3 @@ export const redirectIfAuthenticated = async (): Promise<void> => {
     });
   }
 };
-

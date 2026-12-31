@@ -267,7 +267,7 @@ export const ToastStack = <TItem,>({
             right={2}
             bottom={"calc(100% - 10px)"}
             zIndex={items.length + 1}
-            aria-label={t["toast.more_count"]({ count: String(hiddenCount) })}
+            aria-label={t["common.more_count"]({ count: String(hiddenCount) })}
           >
             {`+${hiddenCount}`}
           </Badge>
@@ -282,4 +282,4 @@ export const ToastStack = <TItem,>({
       ) : null} */}
     </VStack>
   );
-}
+};

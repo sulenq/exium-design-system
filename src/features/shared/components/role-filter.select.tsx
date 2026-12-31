@@ -10,7 +10,6 @@ export const DEFAULT_ROLE_FILTER_OPTIONS: FocusSelectOption[] = [
   { label: "User", value: "mitra" },
 ];
 
-
 export const RoleFilterSelect = (props: RoleFilterSelectProps) => {
   // Props
   const {

@@ -25,7 +25,11 @@ export const useResetPasswordRequestMutation = () => {
     },
   });
 
-  return useMutation<ResetPasswordRequestData, Error, ResetPasswordRequestPayload>({
+  return useMutation<
+    ResetPasswordRequestData,
+    Error,
+    ResetPasswordRequestPayload
+  >({
     mutationFn: (payload: ResetPasswordRequestPayload) =>
       authService.requestResetPassword(payload),
     onMutate: toastHandlers.onLoading,
@@ -39,17 +43,24 @@ export const useResetPasswordRequestMutation = () => {
 };
 
 export const useResetPasswordVerifyOtpMutation = () => {
-  const toastHandlers = mutationToastHandlers("auth-reset-password-verify-otp", {
-    group: "Reset Kata Sandi",
-    loadingMessage: {
-      title: "Memverifikasi kode OTP...",
+  const toastHandlers = mutationToastHandlers(
+    "auth-reset-password-verify-otp",
+    {
+      group: "Reset Kata Sandi",
+      loadingMessage: {
+        title: "Memverifikasi kode OTP...",
+      },
+      successMessage: {
+        title: "Kode OTP valid!",
+      },
     },
-    successMessage: {
-      title: "Kode OTP valid!",
-    },
-  });
+  );
 
-  return useMutation<ResetPasswordVerifyOtpData, Error, ResetPasswordVerifyOtpPayload>({
+  return useMutation<
+    ResetPasswordVerifyOtpData,
+    Error,
+    ResetPasswordVerifyOtpPayload
+  >({
     mutationFn: (payload: ResetPasswordVerifyOtpPayload) =>
       authService.verifyResetPasswordOtp(payload),
     onMutate: toastHandlers.onLoading,
@@ -63,17 +74,24 @@ export const useResetPasswordVerifyOtpMutation = () => {
 };
 
 export const useResetPasswordVerifyTotpMutation = () => {
-  const toastHandlers = mutationToastHandlers("auth-reset-password-verify-totp", {
-    group: "Reset Kata Sandi",
-    loadingMessage: {
-      title: "Memverifikasi kode Authenticator...",
+  const toastHandlers = mutationToastHandlers(
+    "auth-reset-password-verify-totp",
+    {
+      group: "Reset Kata Sandi",
+      loadingMessage: {
+        title: "Memverifikasi kode Authenticator...",
+      },
+      successMessage: {
+        title: "Kode Authenticator valid!",
+      },
     },
-    successMessage: {
-      title: "Kode Authenticator valid!",
-    },
-  });
+  );
 
-  return useMutation<ResetPasswordVerifyTotpData, Error, ResetPasswordVerifyTotpPayload>({
+  return useMutation<
+    ResetPasswordVerifyTotpData,
+    Error,
+    ResetPasswordVerifyTotpPayload
+  >({
     mutationFn: (payload: ResetPasswordVerifyTotpPayload) =>
       authService.verifyResetPasswordTotp(payload),
     onMutate: toastHandlers.onLoading,
@@ -97,7 +115,11 @@ export const useResetPasswordConfirmMutation = () => {
     },
   });
 
-  return useMutation<ResetPasswordConfirmData, Error, ResetPasswordConfirmPayload>({
+  return useMutation<
+    ResetPasswordConfirmData,
+    Error,
+    ResetPasswordConfirmPayload
+  >({
     mutationFn: (payload: ResetPasswordConfirmPayload) =>
       authService.confirmResetPassword(payload),
     onMutate: toastHandlers.onLoading,
@@ -109,4 +131,3 @@ export const useResetPasswordConfirmMutation = () => {
     },
   });
 };
-

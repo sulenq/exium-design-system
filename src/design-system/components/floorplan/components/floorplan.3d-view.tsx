@@ -293,7 +293,8 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
   const setSelectedStructure = (item: SelectedStructureItem | null) =>
     onSelectStructure?.(item);
   const [cameraAzimuthDeg, setCameraAzimuthDeg] = useState(() => {
-    if (!initialCameraState) return Math.round(default3DConfig?.azimuthDeg ?? 0);
+    if (!initialCameraState)
+      return Math.round(default3DConfig?.azimuthDeg ?? 0);
     return Math.round(
       (Math.atan2(
         initialCameraState.position[0] - initialCameraState.target[0],
@@ -1640,8 +1641,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             elevationY: cur.activeFloor.elevationY,
             rotationY: snap.rotationY,
             footprint: activeGhost?.userData?.footprint as
-              | { w: number; d: number }
-              | undefined,
+              { w: number; d: number } | undefined,
             template: draggingObj.template,
           }),
         );
@@ -1675,8 +1675,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
                   elevationY: cur.activeFloor.elevationY,
                   rotationY: found.rotationY,
                   footprint: foundGrp?.userData?.footprint as
-                    | { w: number; d: number }
-                    | undefined,
+                    { w: number; d: number } | undefined,
                   template: foundTpl,
                   showArrow: false,
                 }),
@@ -1970,8 +1969,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
             elevationY: cur.activeFloor.elevationY,
             rotationY: effectiveSnap.rotationY,
             footprint: activeGhost?.userData?.footprint as
-              | { w: number; d: number }
-              | undefined,
+              { w: number; d: number } | undefined,
             template: tpl,
           }),
         );
@@ -3018,8 +3016,7 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
           elevationY: activeFloor.elevationY,
           rotationY: selectedObj.rotationY,
           footprint: selectedGrp?.userData?.footprint as
-            | { w: number; d: number }
-            | undefined,
+            { w: number; d: number } | undefined,
           template: selectedTpl,
         }),
       );
@@ -3080,13 +3077,11 @@ export const Floorplan3DView = (props: Floorplan3DViewProps) => {
         eng.dragIndicator,
         getSegmentIndicatorTransform(selectedSegment, activeFloor.elevationY),
       );
-    } else if (
-      !(
-        (propsRef.current.activePlacementType ||
-          (editableStructure && propsRef.current.activeTool !== "select")) &&
-        eng.ghostRoot.children.length > 0
-      )
-    ) {
+    } else if (!(
+      (propsRef.current.activePlacementType ||
+        (editableStructure && propsRef.current.activeTool !== "select")) &&
+      eng.ghostRoot.children.length > 0
+    )) {
       eng.dragIndicator.visible = false;
     }
 

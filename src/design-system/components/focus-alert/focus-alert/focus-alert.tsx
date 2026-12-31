@@ -286,13 +286,13 @@ export const FocusAlertView = (props: FocusAlertViewProps) => {
   const resolvedColorPalette = colorPalette ?? resolved.colorPalette;
 
   return (
-    <VStack align={"center"} gap={4} textAlign={"center"} my={3} {...restProps}>
+    <VStack align={"center"} gap={4} textAlign={"center"} {...restProps}>
       <Box
         pos={"relative"}
         display={"inline-flex"}
         alignItems={"center"}
         justifyContent={"center"}
-        mb={4}
+        mb={2}
       >
         {/* Outer expanding elegant pulse ripple */}
         <AbsoluteCenter>
@@ -416,7 +416,10 @@ const FocusAlertContent = (props: FocusAlertContentProps) => {
         h={"200px"}
         pointerEvents={"none"}
         zIndex={0}
-        backgroundImage={`radial-gradient(ellipse 85% 80% at 50% 0%, color-mix(in srgb, var(--chakra-colors-${resolvedColorPalette}-solid) 14%, transparent) 0%, transparent 100%)`}
+        backgroundImage={`radial-gradient(ellipse 85% 80% at 50% 0%, color-mix(in srgb, var(--chakra-colors-${resolvedColorPalette}-solid) 8%, transparent) 0%, transparent 100%)`}
+        _dark={{
+          backgroundImage: `radial-gradient(ellipse 85% 80% at 50% 0%, color-mix(in srgb, var(--chakra-colors-${resolvedColorPalette}-solid) 4%, transparent) 0%, transparent 100%)`,
+        }}
       />
 
       <Modal.Body pt={6} pb={4} pos={"relative"} zIndex={1}>

@@ -22,11 +22,7 @@ const TimelineRoot = forwardRef<HTMLDivElement, TimelineRootProps>(
     const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
     return (
-      <ChakraTimeline.Root
-        ref={ref}
-        colorPalette={colorPalette}
-        {...props}
-      />
+      <ChakraTimeline.Root ref={ref} colorPalette={colorPalette} {...props} />
     );
   },
 );

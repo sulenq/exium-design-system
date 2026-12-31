@@ -10,4 +10,3 @@ export type HookDocSpec = {
 export type HookDocsProps = {
   navKey: string;
 };
-

@@ -6,4 +6,3 @@ export type MeasurementStore = {
   measurementSystem: MeasurementSystem;
   setMeasurementSystem: (system: MeasurementSystem) => void;
 };
-

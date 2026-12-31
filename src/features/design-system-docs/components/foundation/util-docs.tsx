@@ -14,7 +14,8 @@ const UTILS_SPECS: Record<
 > = {
   formatters: {
     title: "Formatters",
-    description: "Standardized text, numeric, date, and byte formatting utilities.",
+    description:
+      "Standardized text, numeric, date, and byte formatting utilities.",
     usage: `import { formatByte } from "@/shared/utils/formatter/byte.formatter";
 import { formatDate } from "@/shared/utils/formatter/date.formatter";
 import { formatNumber } from "@/shared/utils/formatter/number.formatter";
@@ -33,7 +34,8 @@ dispatchNativeInputEvent(inputElement, "updated");`,
   },
   common_zod_schemas: {
     title: "Common Zod Schemas",
-    description: "Reusable validation schemas with Zod for auth, settings, and spatial forms.",
+    description:
+      "Reusable validation schemas with Zod for auth, settings, and spatial forms.",
     usage: `import { z } from "zod";
 
 export const emailSchema = z.string().email("Invalid email address");
@@ -52,10 +54,7 @@ export const UtilDocs = ({ navKey }: { navKey: DsNavKey }) => {
 
   return (
     <VStack gap={6}>
-      <FoundationHeader
-        title={spec.title}
-        description={spec.description}
-      />
+      <FoundationHeader title={spec.title} description={spec.description} />
 
       <Box
         rounded={"lg"}

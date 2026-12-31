@@ -13,21 +13,29 @@ import { useLocale } from "@/shared/libs/i18n/locale-provider";
 import { useMemo, useState } from "react";
 
 const INITIAL_EXPRESSION =
-  'ROUND((base_salary + fixed_allowance) * LOOKUP_TABLE("pph21_ter", base_salary + fixed_allowance, "ter_a"), 0)';
+  'ROUND((base_salary + fixed_allowance) * LOOKUP(base_salary + fixed_allowance, "pph21_ter", "ter_a"), 0)';
 
 const TER_ROWS = [
-  { min: 0, max: 5400000, values: { ter_a: 0, ter_b: 0 } },
-  { min: 5400001, max: 10050000, values: { ter_a: 0.02, ter_b: 0.015 } },
-  { min: 10050001, max: 15100000, values: { ter_a: 0.05, ter_b: 0.03 } },
-  { min: 15100001, max: null, values: { ter_a: 0.1, ter_b: 0.07 } },
+  { key: 0, values: { ter_a: 0, ter_b: 0 } },
+  { key: 5400001, values: { ter_a: 0.02, ter_b: 0.015 } },
+  { key: 10050001, values: { ter_a: 0.05, ter_b: 0.03 } },
+  { key: 15100001, values: { ter_a: 0.1, ter_b: 0.07 } },
 ];
 
 const PROGRESSIVE_ROWS = [
-  { min: 0, max: 60000000, value: 0.05 },
-  { min: 60000000, max: 250000000, value: 0.15 },
-  { min: 250000000, max: 500000000, value: 0.25 },
-  { min: 500000000, max: 5000000000, value: 0.3 },
-  { min: 5000000000, max: null, value: 0.35 },
+  { key: 0, values: { tax_rate: 0.05 } },
+  { key: 60000000, values: { tax_rate: 0.15 } },
+  { key: 250000000, values: { tax_rate: 0.25 } },
+  { key: 500000000, values: { tax_rate: 0.3 } },
+  { key: 5000000000, values: { tax_rate: 0.35 } },
+];
+
+const PTKP_ROWS = [
+  { key: "TK/0", values: { ptkp_amount: 54000000 } },
+  { key: "K/0", values: { ptkp_amount: 58500000 } },
+  { key: "K/1", values: { ptkp_amount: 63000000 } },
+  { key: "K/2", values: { ptkp_amount: 67500000 } },
+  { key: "K/3", values: { ptkp_amount: 72000000 } },
 ];
 
 export const FormulaBuilderDemo = (props: { readOnly?: boolean }) => {
@@ -73,11 +81,25 @@ export const FormulaBuilderDemo = (props: { readOnly?: boolean }) => {
         sampleValue: 100000000,
       },
       {
+        key: "annual_net_income",
+        label: t["formula_demo.var_annual_net_income"](),
+        type: "number",
+        group: t["formula_demo.group_tax"](),
+        sampleValue: 100000000,
+      },
+      {
         key: "is_bpjs_active",
         label: t["formula_demo.var_is_bpjs_active"](),
         type: "boolean",
         group: t["formula_demo.group_tax"](),
         sampleValue: true,
+      },
+      {
+        key: "ptkp_status",
+        label: t["formula_demo.var_ptkp_status"](),
+        type: "string",
+        group: t["formula_demo.group_tax"](),
+        sampleValue: "TK/0",
       },
       {
         key: "overtime_hours",
@@ -109,6 +131,11 @@ export const FormulaBuilderDemo = (props: { readOnly?: boolean }) => {
       {
         id: "pph21_ter",
         label: t["formula_demo.table_tax_ter_label"](),
+        matchMode: "range",
+        keyColumn: {
+          key: "gross_income",
+          label: t["formula_demo.table_tax_ter_key_label"](),
+        },
         description: t["formula_demo.table_tax_ter_desc"](),
         effectiveFrom: "2026-01-01",
         valueColumns: [
@@ -120,10 +147,38 @@ export const FormulaBuilderDemo = (props: { readOnly?: boolean }) => {
       {
         id: "pph21_progresif",
         label: t["formula_demo.table_tax_prog_label"](),
+        matchMode: "range",
+        keyColumn: {
+          key: "taxable_income",
+          label: t["formula_demo.table_tax_prog_key_label"](),
+        },
         description: t["formula_demo.table_tax_prog_desc"](),
-        valueLabel: t["formula_demo.table_tax_prog_value_label"](),
+        valueColumns: [
+          {
+            key: "tax_rate",
+            label: t["formula_demo.table_tax_prog_value_label"](),
+          },
+        ],
         effectiveFrom: "2022-01-01",
         rows: PROGRESSIVE_ROWS,
+      },
+      {
+        id: "ptkp_table",
+        label: t["formula_demo.table_ptkp_label"](),
+        matchMode: "exact",
+        description: t["formula_demo.table_ptkp_desc"](),
+        keyColumn: {
+          key: "ptkp_status",
+          label: t["formula_demo.table_ptkp_key_label"](),
+        },
+        valueColumns: [
+          {
+            key: "ptkp_amount",
+            label: t["formula_demo.table_ptkp_value_label"](),
+          },
+        ],
+        effectiveFrom: "2016-01-01",
+        rows: PTKP_ROWS,
       },
     ];
   }, [locale]);
@@ -170,6 +225,13 @@ export const FormulaBuilderDemo = (props: { readOnly?: boolean }) => {
         description: t["formula_demo.preset_weighted_bonus_desc"](),
         expression:
           "ROUND((base_salary + fixed_allowance) * bonus_multiplier, 0)",
+      },
+      {
+        id: "ptkp_exact_lookup",
+        label: t["formula_demo.preset_ptkp_lookup"](),
+        description: t["formula_demo.preset_ptkp_lookup_desc"](),
+        expression:
+          'MAX(annual_net_income - LOOKUP(ptkp_status, "ptkp_table", "ptkp_amount"), 0)',
       },
     ];
   }, [locale]);

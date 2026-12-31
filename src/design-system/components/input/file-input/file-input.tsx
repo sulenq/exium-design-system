@@ -37,7 +37,14 @@ import {
   useFieldsetContext,
   useFileUploadContext,
 } from "@chakra-ui/react";
-import { ArrowDownIcon, DotIcon, ImageBrokenIcon as ImageOffIcon, ArrowUUpLeftIcon as UndoIcon, UploadSimpleIcon as UploadIcon, XIcon } from "@phosphor-icons/react";
+import {
+  ArrowDownIcon,
+  DotIcon,
+  ImageBrokenIcon as ImageOffIcon,
+  ArrowUUpLeftIcon as UndoIcon,
+  UploadSimpleIcon as UploadIcon,
+  XIcon,
+} from "@phosphor-icons/react";
 import {
   cloneElement,
   forwardRef,

@@ -3,12 +3,7 @@
 import type { BadgeProps as ChakraBadgeProps } from "@chakra-ui/react";
 
 export type BadgeStatus =
-  | "success"
-  | "warning"
-  | "danger"
-  | "info"
-  | "neutral"
-  | "locked";
+  "success" | "warning" | "danger" | "info" | "neutral" | "locked";
 
 export type BadgeProps = ChakraBadgeProps & {
   /**

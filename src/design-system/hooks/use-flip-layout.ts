@@ -76,7 +76,11 @@ export function useFlipLayout<T extends HTMLElement = HTMLDivElement>(
     };
 
     const runFlip = (
-      prev: { positions: Map<string, FlipItemPosition>; cols: number; count: number },
+      prev: {
+        positions: Map<string, FlipItemPosition>;
+        cols: number;
+        count: number;
+      },
       next: ReturnType<typeof measure>,
     ) => {
       const shouldAnimate =
@@ -152,4 +156,3 @@ export function useFlipLayout<T extends HTMLElement = HTMLDivElement>(
 
   return { ref };
 }
-

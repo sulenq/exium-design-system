@@ -5,6 +5,7 @@ import type {
   FloorPlanData,
   PlacedFloorplanObject,
 } from "@/design-system/components/floorplan/types/floorplan.type";
+import { Container } from "@/design-system/components/layout/container/container";
 import { renderWithSystem } from "@/test/render";
 import {
   createMemoryHistory,
@@ -16,7 +17,13 @@ import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 async function renderInRouter(node: React.ReactNode) {
-  const rootRoute = createRootRoute({ component: () => <>{node}</> });
+  const rootRoute = createRootRoute({
+    component: () => (
+      <Container.Root withContext={true} w={"full"}>
+        {node}
+      </Container.Root>
+    ),
+  });
   const router = createRouter({
     routeTree: rootRoute,
     history: createMemoryHistory({ initialEntries: ["/"] }),
@@ -51,23 +58,27 @@ const OBJECTS: PlacedFloorplanObject[] = [
 ];
 
 describe("Floorplan", () => {
-  it("switches between 2D and 3D, toggles View Only, and shows Print in View Only + 2D", async () => {
+  it("switches between Objek and Struktur tabs, toggles View Only, and keeps Print available", async () => {
     await renderInRouter(
       <Floorplan floors={FLOORS} objects={OBJECTS} defaultViewMode={"2d"} />,
     );
 
-    // Editor mode shows object palette and 2D structure tools
-    expect(screen.getByText("Daftar Object")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Tembok" })).toBeInTheDocument();
+    // Editor mode shows palette tabs and structure tools
+    expect(screen.getByRole("radio", { name: "Objek" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Struktur" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "Struktur" }));
+    expect(screen.getAllByText("Tembok").length).toBeGreaterThan(0);
     expect(
-      screen.queryByRole("button", { name: "Cetak Denah" }),
-    ).not.toBeInTheDocument();
+      screen.getByRole("button", { name: "Cetak Denah 2D" }),
+    ).toBeInTheDocument();
 
-    // Toggle View Only ON -> hides palette/tools and shows Print button in 2D
+    // Toggle View Only ON -> hides palette tabs while keeping Print button available
     fireEvent.click(screen.getByRole("button", { name: "View Only" }));
-    expect(screen.queryByText("Daftar Object")).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Cetak Denah" }),
+      screen.queryByRole("radio", { name: "Objek" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Cetak Denah 2D" }),
     ).toBeInTheDocument();
   });
 
@@ -81,9 +92,11 @@ describe("Floorplan", () => {
       />,
     );
 
-    expect(screen.queryByText("View Only")).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Cetak Denah" }),
+      screen.queryByRole("button", { name: "View Only" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Cetak Denah 2D" }),
     ).toBeInTheDocument();
   });
 });

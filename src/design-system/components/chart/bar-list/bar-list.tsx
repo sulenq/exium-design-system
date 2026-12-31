@@ -23,4 +23,3 @@ export const BarList = (props: BarListProps) => {
     </ChakraBarList.Root>
   );
 };
-

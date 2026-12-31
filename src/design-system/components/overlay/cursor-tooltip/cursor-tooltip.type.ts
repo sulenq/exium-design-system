@@ -10,4 +10,3 @@ export type CursorTooltipProps = {
   openDelay?: number;
   closeDelay?: number;
 };
-

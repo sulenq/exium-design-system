@@ -22,7 +22,6 @@ import {
 } from "@/design-system/components/layout/flex-box/flex-box";
 import { Grid } from "@/design-system/components/layout/grid/grid";
 import { VScrollContainer } from "@/design-system/components/layout/scroll-container/scroll-container";
-import { Separator } from "@/design-system/components/layout/separator/separator";
 import { Badge } from "@/design-system/components/typography/badge/badge";
 import { P } from "@/design-system/components/typography/p/p";
 import { useThemeRadii } from "@/design-system/stores/theme-store";
@@ -38,7 +37,7 @@ const VARIABLE_TYPE_COLOR_MAP = {
 
 export const FormulaPalette = (props: FormulaPaletteProps) => {
   // Props
-  const { variables, lookupTables = [], onInsert } = props;
+  const { variables, onInsert } = props;
 
   // Stores
   const radii = useThemeRadii();
@@ -49,7 +48,6 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
 
   // Derived Values
   const normalizedQuery = query.trim().toLowerCase();
-  const firstTableId = lookupTables[0]?.id;
 
   const groupedVariables = useMemo(() => {
     const groups = new Map<string, FormulaVariable[]>();
@@ -111,58 +109,9 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
         />
       </Box>
 
-      {/* Quick value/structure inserts */}
-      <Grid templateColumns={"repeat(2, minmax(0, 1fr))"} gap={1} px={2} pb={2}>
-        <Button
-          size={"sm"}
-          variant={"subtle"}
-          colorPalette={"neutral"}
-          fontFamily={"mono"}
-          onClick={() => onInsert("()", -1)}
-        >
-          {"( )"}
-        </Button>
-
-        <Button
-          size={"sm"}
-          variant={"subtle"}
-          colorPalette={"blue"}
-          fontFamily={"mono"}
-          onClick={() => onInsert("0")}
-        >
-          {"123"}
-        </Button>
-
-        <Button
-          size={"sm"}
-          variant={"subtle"}
-          colorPalette={"green"}
-          onClick={() =>
-            onInsert(
-              firstTableId ? `"${firstTableId}"` : '""',
-              firstTableId ? 0 : -1,
-            )
-          }
-        >
-          {firstTableId
-            ? t["formula_builder.palette_table"]()
-            : t["formula_builder.palette_text"]()}
-        </Button>
-
-        <Button
-          size={"sm"}
-          variant={"subtle"}
-          colorPalette={"purple"}
-          onClick={() => onInsert("true")}
-        >
-          {t["formula_builder.palette_bool"]()}
-        </Button>
-      </Grid>
-
-      <Separator borderColor={"border.subtle"} />
-
-      {activeTab !== "operators" && (
-        <Box p={2} flexShrink={0}>
+      {/* Scrollable content (search scrolls with items, matching FloorplanPalette) */}
+      <VScrollContainer flex={1} minH={0} w={"full"} p={2} gap={4}>
+        {activeTab !== "operators" && (
           <SearchInput
             w={"full"}
             size={"sm"}
@@ -174,11 +123,8 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-        </Box>
-      )}
+        )}
 
-      {/* Flat borderless scrollable list */}
-      <VScrollContainer flex={1} minH={0} p={2}>
         {activeTab === "variables" && (
           <VStack gap={3}>
             {isEmptyArray(groupedVariables) && (
@@ -228,19 +174,21 @@ export const FormulaPalette = (props: FormulaPaletteProps) => {
                         w={"fit"}
                         maxW={"full"}
                       >
-                        {variable.label}
+                        {variable.label || variable.key}
                       </P>
 
-                      <P
-                        fontSize={"sm"}
-                        fontFamily={"mono"}
-                        color={"fg.subtle"}
-                        lineClamp={1}
-                        w={"fit"}
-                        maxW={"full"}
-                      >
-                        {variable.key}
-                      </P>
+                      {variable.label && variable.label !== variable.key && (
+                        <P
+                          fontSize={"xs"}
+                          fontFamily={"mono"}
+                          color={"fg.subtle"}
+                          lineClamp={1}
+                          w={"fit"}
+                          maxW={"full"}
+                        >
+                          {variable.key}
+                        </P>
+                      )}
                     </VStack>
 
                     <Badge

@@ -44,4 +44,3 @@ export const UserRoleBadge = (props: UserRoleBadgeProps) => {
     </Badge>
   );
 };
-

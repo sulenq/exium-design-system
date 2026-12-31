@@ -14,6 +14,12 @@ export type NumberInputProps = NumberInputRootProps & {
   inputProps?: NumberInputInputProps;
   onValueChange?: (details: { value: number; formattedValue: string }) => void;
   floatingLabel?: boolean;
+  format?: boolean;
+};
+
+export type NumberInputPendingDecimal = {
+  raw: string;
+  numeric: number;
 };
 
 export type SteppedNumberInputProps = NumberInputRootProps & {

@@ -88,12 +88,66 @@ export function getNavKeyFromPathname<TNavKey extends string>(
   }
 
   const matches = entries
-    .filter(([, item]) =>
-      Boolean(item.pathname && pathname.includes(item.pathname)),
-    )
+    .filter(([, item]) => {
+      if (!item.pathname) return false;
+      const base = item.pathname.endsWith("/")
+        ? item.pathname.slice(0, -1)
+        : item.pathname;
+      if (!base) return pathname === "/";
+      return pathname === base || pathname.startsWith(`${base}/`);
+    })
     .sort(
       ([, a], [, b]) => (b.pathname?.length ?? 0) - (a.pathname?.length ?? 0),
     );
 
   return matches[0]?.[0];
+}
+
+function collectGroupNavKeys<TNavKey extends string>(
+  nodes: NavNode<TNavKey>[],
+  out: Set<TNavKey>,
+): void {
+  for (const node of nodes) {
+    out.add(node.key);
+    if (node.children?.length) {
+      collectGroupNavKeys(node.children, out);
+    }
+  }
+}
+
+/**
+ * Resolves the active nav key constrained to keys actually rendered in `navGroups`.
+ * When a route matches a hidden/secondary nav entry (e.g. `/ess/home/shift-swap` opened
+ * from the Home grid), falls back to the longest matching ancestor nav in `navGroups`
+ * (e.g. `/ess/home` -> `ess_home`) so the parent tab stays highlighted.
+ */
+export function getActiveNavKeyFromGroups<TNavKey extends string>(
+  navs: Record<TNavKey, NavItem>,
+  navGroups: NavGroup<TNavKey>[],
+  pathname: string,
+): TNavKey | undefined {
+  const groupKeys = new Set<TNavKey>();
+  for (const group of navGroups) {
+    collectGroupNavKeys(group.items, groupKeys);
+  }
+
+  const directKey = getNavKeyFromPathname(navs, pathname);
+  if (directKey && groupKeys.has(directKey)) {
+    return directKey;
+  }
+
+  const entries = Object.entries(navs) as [TNavKey, NavItem][];
+  const ancestorMatch = entries
+    .filter(([key, item]) => {
+      if (!groupKeys.has(key) || !item.pathname) return false;
+      const base = item.pathname.endsWith("/")
+        ? item.pathname.slice(0, -1)
+        : item.pathname;
+      return pathname === base || pathname.startsWith(`${base}/`);
+    })
+    .sort(
+      ([, a], [, b]) => (b.pathname?.length ?? 0) - (a.pathname?.length ?? 0),
+    );
+
+  return ancestorMatch[0]?.[0] ?? directKey;
 }

@@ -336,8 +336,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
   const supportsTorch = Boolean(
     (
       stream?.getVideoTracks()[0]?.getCapabilities?.() as
-        | (MediaTrackCapabilities & { torch?: boolean })
-        | undefined
+        (MediaTrackCapabilities & { torch?: boolean }) | undefined
     )?.torch,
   );
 
@@ -571,7 +570,11 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
             variant={"glass"}
             disabled={!supportsTorch}
             aria-pressed={flashEnabled}
-            aria-label={t["camera_capture.switch_camera"]()}
+            aria-label={
+              flashEnabled
+                ? t["camera_capture.flash_off"]()
+                : t["camera_capture.flash_on"]()
+            }
             onClick={() => {
               const next = !flashEnabled;
               setFlashEnabled(next);
@@ -609,7 +612,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
             rounded={"full"}
             zIndex={"popover"}
             variant={"glass"}
-            aria-label={t["common.close"]()}
+            aria-label={t["action.close"]()}
             onClick={handleClose}
           />
         </HStack>
@@ -653,7 +656,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
             </P>
 
             {status !== "unsupported" && (
-              <Button onClick={restart}>{t["qr_scanner.retry"]()}</Button>
+              <Button onClick={restart}>{t["action.retry"]()}</Button>
             )}
           </VStack>
         )}
@@ -716,12 +719,13 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
               variant={"plain"}
               p={0}
               minW={0}
+              overflow={"visible"}
               pos={"absolute"}
               left={4}
               bottom={"calc(env(safe-area-inset-bottom) + 24px)"}
               w={"56px"}
               h={"56px"}
-              aria-label={t["camera_capture.done"]({
+              aria-label={t["camera_capture.open_gallery"]({
                 count: String(items.length),
               })}
               visibility={isRecording ? "hidden" : "visible"}

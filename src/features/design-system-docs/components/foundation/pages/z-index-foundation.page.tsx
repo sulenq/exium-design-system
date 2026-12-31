@@ -1,7 +1,10 @@
 // src/features/design-system-docs/components/foundation/pages/z-index-foundation.page.tsx
 
 import { Box } from "@/design-system/components/layout/box/box";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { Badge } from "@/design-system/components/typography/badge/badge";
 import { P } from "@/design-system/components/typography/p/p";
 import { FoundationHeader } from "@/features/design-system-docs/components/foundation/foundation-header";
@@ -16,7 +19,11 @@ const Z_INDICES = [
   { token: "banner", value: 1200, usage: "Global app broadcast banners" },
   { token: "overlay", value: 1300, usage: "Modal and drawer backdrops" },
   { token: "modal", value: 1400, usage: "Dialog, Drawer, and Popover content" },
-  { token: "popover", value: 1500, usage: "Nested popovers and dropdown triggers" },
+  {
+    token: "popover",
+    value: 1500,
+    usage: "Nested popovers and dropdown triggers",
+  },
   { token: "toast", value: 1600, usage: "Toaster and snackbar notifications" },
   { token: "tooltip", value: 1700, usage: "Tooltips above all other surfaces" },
 ];
@@ -26,7 +33,9 @@ export const ZIndexFoundationPage = () => {
     <VStack gap={6}>
       <FoundationHeader
         title={"Z-Index Stacking Order"}
-        description={"Predictable elevation z-index tokens preventing stacking collisions across modals and overlays."}
+        description={
+          "Predictable elevation z-index tokens preventing stacking collisions across modals and overlays."
+        }
       />
 
       <VStack gap={2}>
@@ -38,12 +47,7 @@ export const ZIndexFoundationPage = () => {
             borderColor={"border.subtle"}
             bg={"bg.body"}
           >
-            <HStack
-              justify={"space-between"}
-              align={"center"}
-              p={2}
-              px={3}
-            >
+            <HStack justify={"space-between"} align={"center"} p={2} px={3}>
               <HStack gap={4} align={"center"}>
                 <Badge variant={"subtle"} minW={"80px"}>
                   {z.token}
@@ -64,4 +68,3 @@ export const ZIndexFoundationPage = () => {
     </VStack>
   );
 };
-

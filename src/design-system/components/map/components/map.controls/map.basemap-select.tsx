@@ -5,7 +5,10 @@ import { Slider } from "@/design-system/components/input/slider/slider";
 import { InfoTip } from "@/design-system/components/input/toggle-tip/toggle-tip";
 import { Circle } from "@/design-system/components/layout/box/box";
 import { Center } from "@/design-system/components/layout/center/center";
-import { HStack, VStack } from "@/design-system/components/layout/flex-box/flex-box";
+import {
+  HStack,
+  VStack,
+} from "@/design-system/components/layout/flex-box/flex-box";
 import { Grid } from "@/design-system/components/layout/grid/grid";
 import { Separator } from "@/design-system/components/layout/separator/separator";
 import {

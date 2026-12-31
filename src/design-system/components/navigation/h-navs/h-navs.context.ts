@@ -12,4 +12,3 @@ export function useHNavsContext(): HNavsContextValue {
   }
   return ctx;
 }
-

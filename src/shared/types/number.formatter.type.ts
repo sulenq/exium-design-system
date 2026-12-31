@@ -2,22 +2,13 @@
 
 export type FormatNumberStyle = "decimal" | "currency" | "percent" | "unit";
 export type FormatNumberNotation =
-  | "standard"
-  | "scientific"
-  | "engineering"
-  | "compact";
+  "standard" | "scientific" | "engineering" | "compact";
 export type FormatNumberCompactDisplay = "short" | "long";
 export type FormatNumberCurrencyDisplay =
-  | "symbol"
-  | "narrowSymbol"
-  | "code"
-  | "name";
+  "symbol" | "narrowSymbol" | "code" | "name";
 export type FormatNumberUnitDisplay = "short" | "long" | "narrow";
 export type FormatNumberSignDisplay =
-  | "auto"
-  | "never"
-  | "always"
-  | "exceptZero";
+  "auto" | "never" | "always" | "exceptZero";
 
 export type FormatNumberOptions = {
   locale?: string;

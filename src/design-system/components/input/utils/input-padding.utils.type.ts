@@ -12,4 +12,3 @@ export type InputPaddingConfig = {
   /** Adaptive right padding in px when a trailing icon/addon is shown. */
   endPaddingPx: number;
 };
-

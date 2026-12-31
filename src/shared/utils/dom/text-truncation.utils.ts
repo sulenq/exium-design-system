@@ -10,4 +10,3 @@ export function isTextTruncated(element: HTMLElement | null): boolean {
     element.scrollHeight > element.clientHeight
   );
 }
-

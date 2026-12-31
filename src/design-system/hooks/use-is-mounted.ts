@@ -10,8 +10,7 @@ export const useIsMounted = (
   const hasExplicitIsOpen =
     typeof options === "object" && options.isOpen !== undefined;
 
-  const isOpen =
-    typeof options === "object" ? (options.isOpen ?? true) : true;
+  const isOpen = typeof options === "object" ? (options.isOpen ?? true) : true;
 
   const mountDelay =
     typeof options === "number" ? options : (options?.mountDelay ?? 50);

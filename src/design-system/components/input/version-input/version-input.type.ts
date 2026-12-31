@@ -33,7 +33,10 @@ export type VersionSegmentInputProps = {
   readOnly?: boolean;
   onValueChange: (field: VersionFieldKey, rawValue: string) => void;
   onAutoAdvance: (field: VersionFieldKey) => void;
-  onArrowNavigate: (field: VersionFieldKey, direction: "left" | "right") => void;
+  onArrowNavigate: (
+    field: VersionFieldKey,
+    direction: "left" | "right",
+  ) => void;
   onStep: (field: VersionFieldKey, direction: "up" | "down") => void;
   inputRef: RefObject<HTMLInputElement | null>;
   onBlur?: (e: FocusEvent<HTMLInputElement>) => void;
