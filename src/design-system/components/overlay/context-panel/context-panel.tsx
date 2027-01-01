@@ -27,6 +27,7 @@ import type {
 import { HeaderContainer } from "@/design-system/components/shell/header-container/header-container";
 import { P } from "@/design-system/components/typography/p/p";
 import { useIsSmallViewport } from "@/design-system/hooks/use-is-small-viewport";
+import { useThemeRadii } from "@/design-system/stores/theme-store";
 import {
   cloneElement,
   createContext,
@@ -556,7 +557,14 @@ const ContextPanelContent = forwardRef<
   ContextPanelContentProps
 >(function ContextPanelContent(props, ref) {
   // Props
-  const { "aria-label": ariaLabel = "Context panel", ...restProps } = props;
+  const {
+    "aria-label": ariaLabel = "Context panel",
+    variant: contentVariant = "default",
+    ...restProps
+  } = props;
+
+  // Stores
+  const radii = useThemeRadii();
 
   // Contexts
   const { isOpen, stack, maxW, variant } = useContextPanelState();
@@ -566,6 +574,7 @@ const ContextPanelContent = forwardRef<
 
   // Derived Values
   const isOverlay = variant === "overlay";
+  const isFullContent = contentVariant === "full";
   const lastIdx = stack.length - 1;
 
   // Keep every stack entry mounted with visibility toggling so scrollTop and
@@ -677,15 +686,19 @@ const ContextPanelContent = forwardRef<
       h={"full"}
       overflow={"hidden"}
       pointerEvents={isOpen ? "auto" : "none"}
-      transition={"max-width 180ms, width 180ms"}
-      {...restProps}
+      transition={"max-width 180ms, width 180ms, padding 180ms"}
+      p={!isFullContent && isOpen ? 4 : 0}
+      pl={0}
     >
       <Box
         w={"full"}
         maxW={maxW}
         h={"full"}
+        rounded={isFullContent ? undefined : radii.container}
+        overflow={isFullContent ? undefined : "hidden"}
         display={"flex"}
         flexDir={"column"}
+        {...restProps}
       >
         {stackNode}
       </Box>

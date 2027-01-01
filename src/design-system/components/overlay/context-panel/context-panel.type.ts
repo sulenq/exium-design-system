@@ -7,6 +7,8 @@ import type { ReactElement, ReactNode } from "react";
 
 export type ContextPanelVariant = "push" | "overlay";
 
+export type ContextPanelContentVariant = "default" | "full";
+
 export type ContextPanelUrlParams = Record<string, string | null | undefined>;
 
 export type ContextPanelOpenOptions = {
@@ -90,6 +92,7 @@ export type ContextPanelTriggerProps = {
 
 export type ContextPanelContentProps = BoxProps & {
   "aria-label"?: string;
+  variant?: ContextPanelContentVariant;
 };
 
 export type ContextPanelHeaderProps = StackProps & {
