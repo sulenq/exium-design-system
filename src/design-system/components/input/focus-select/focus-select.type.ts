@@ -13,7 +13,9 @@ export type FocusSelectOption = {
 
 export type FocusSelectTriggerRenderParams = {
   selectedOption?: FocusSelectOption;
+  selectedOptions?: FocusSelectOption[];
   value: string;
+  values?: string[];
   placeholder: string;
   disabled?: boolean;
   clearable?: boolean;
@@ -23,7 +25,7 @@ export type FocusSelectTriggerRenderParams = {
   handleClear: (e: React.MouseEvent) => void;
 };
 
-export type FocusSelectInputProps = Omit<
+export type FocusSelectBaseProps = Omit<
   ButtonProps,
   "onChange" | "value" | "defaultValue" | "children"
 > & {
@@ -32,9 +34,6 @@ export type FocusSelectInputProps = Omit<
   title?: string;
   placeholder?: string;
   options: FocusSelectOption[];
-  value?: string;
-  defaultValue?: string;
-  onValueChange?: (value: string, option?: FocusSelectOption) => void;
   clearable?: boolean;
   suffixLabel?: React.ReactNode;
   iconSize?: "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl";
@@ -58,3 +57,22 @@ export type FocusSelectInputProps = Omit<
   renderOption?: (option: FocusSelectOption) => React.ReactNode;
   floatingLabel?: boolean;
 };
+
+export type FocusSelectSingleProps = FocusSelectBaseProps & {
+  multiple?: false;
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string, option?: FocusSelectOption) => void;
+};
+
+export type FocusSelectMultipleProps = FocusSelectBaseProps & {
+  multiple: true;
+  value?: string[];
+  defaultValue?: string[];
+  onValueChange?: (value: string[], options: FocusSelectOption[]) => void;
+};
+
+export type FocusSelectInputProps = FocusSelectSingleProps;
+
+export type FocusSelectAnyProps =
+  FocusSelectSingleProps | FocusSelectMultipleProps;

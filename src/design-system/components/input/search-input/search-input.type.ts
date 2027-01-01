@@ -5,7 +5,7 @@ import type { InputGroupProps } from "@/design-system/components/input/input-gro
 import type { InputProps } from "@/design-system/components/input/input/input.type";
 import type { TooltipProps } from "@/design-system/components/overlay/tooltip/tooltip.type";
 
-export type SearchInputProps = InputProps & {
+export type SearchInputProps = Omit<InputProps, "floatingLabel"> & {
   queryKey?: string;
   value?: string;
   debounceMs?: number;

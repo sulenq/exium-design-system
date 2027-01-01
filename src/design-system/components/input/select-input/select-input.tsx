@@ -37,13 +37,14 @@ import {
 } from "@chakra-ui/react";
 import { CaretDownIcon, XCircleIcon } from "@phosphor-icons/react";
 import type React from "react";
-import { isValidElement, useMemo, useState } from "react";
+import { isValidElement, useId, useMemo, useState } from "react";
 
 const EMPTY_OPTIONS: SelectOption[] = [];
 
 export default function SelectInput(props: SelectProps) {
   // Hooks
   const isSmallViewport = useIsSmallViewport();
+  const autoId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
 
   // Props
   const {
@@ -123,7 +124,7 @@ export default function SelectInput(props: SelectProps) {
     return (
       <FocusSelectInput
         {...(restProps as Record<string, unknown>)}
-        modalKey={modalKey}
+        modalKey={modalKey || `select-input-${autoId}`}
         title={title ?? placeholder}
         placeholder={placeholder}
         options={focusSelectOptions}

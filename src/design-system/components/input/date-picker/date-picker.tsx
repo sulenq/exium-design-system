@@ -5,6 +5,7 @@ import {
   memo,
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -362,11 +363,10 @@ export const DatePickerTrigger = memo(function DatePickerTrigger(
     ...restProps
   } = props;
 
+  const autoId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const { modalKey, isOpen, open, close } = usePopDisclosure({
-    modalKey: propsModalKey,
+    modalKey: propsModalKey || `date-picker-${autoId}`,
   });
-
-  if (!modalKey) return <>{children}</>;
 
   return (
     <Modal.Root

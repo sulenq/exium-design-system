@@ -18,8 +18,8 @@ export type TimeInputProps = Omit<
   StackProps,
   "value" | "defaultValue" | "onChange" | "onBlur" | "children" | "title"
 > & {
-  /** Unique key that syncs the picker modal with the `overlay` URL param. */
-  modalKey: string;
+  /** Optional unique key that syncs the picker modal with the `overlay` URL param. Auto-generated and auto-nested when omitted. */
+  modalKey?: string;
 
   value?: TimeValue;
   defaultValue?: TimeValue;

@@ -28,7 +28,7 @@ import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-p
 import { Modal } from "@/design-system/components/overlay/modal/modal";
 import { P } from "@/design-system/components/typography/p/p";
 import { t } from "@/shared/libs/i18n";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 // -------------------------------------------------------------------------------------
 // TimePicker (reusable wheel content + confirm/cancel actions)
@@ -112,7 +112,7 @@ export const TimePicker = (props: TimePickerProps) => {
           <VStack gap={2} w={"full"}>
             {onConfirm && (
               <Button primary={true} bouncy={true} onClick={handleConfirm}>
-                {t["action.confirm"]()}
+                {t["action.select"]()}
               </Button>
             )}
 
@@ -147,12 +147,13 @@ export const TimePickerTrigger = (props: TimePickerTriggerProps) => {
   } = props;
 
   // Hooks
+  const autoId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const {
     modalKey: resolvedModalKey,
     isOpen,
     open,
     close,
-  } = usePopDisclosure({ modalKey });
+  } = usePopDisclosure({ modalKey: modalKey || `time-picker-${autoId}` });
 
   // Derived Values
   const resolvedTitle = title ?? "Pilih Waktu";

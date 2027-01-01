@@ -84,7 +84,7 @@ export type YearViewProps = {
 
 export type DatePickerTriggerProps = DatePickerProps & {
   children: ReactNode;
-  modalKey: string;
+  modalKey?: string;
   datePickerSubtitle?: string;
 };
 

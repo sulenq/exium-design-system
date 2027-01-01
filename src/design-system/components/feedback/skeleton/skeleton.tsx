@@ -20,9 +20,9 @@ const shineAnimationProps = {
   "--animate-to": "200%",
   backgroundImage: {
     _light:
-      "linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.95) 50%, transparent 100%)",
+      "linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%)",
     _dark:
-      "linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.3) 50%, transparent 100%)",
+      "linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.14) 50%, transparent 100%)",
   },
   backgroundSize: "200% 100%",
   backgroundRepeat: "no-repeat",
@@ -54,7 +54,6 @@ export const Skeleton = (props: SkeletonProps) => {
       <Center
         w={"full"}
         h={"full"}
-        bg={"bg.body"}
         rounded={radii.container}
         overflow={"clip"}
         {...restProps}
@@ -64,7 +63,7 @@ export const Skeleton = (props: SkeletonProps) => {
           variant={variant}
           w={"full"}
           h={"full"}
-          bg={"an1"}
+          bg={"an0"}
           rounded={radii.container}
           {...(variant === "shine" ? shineAnimationProps : {})}
         >
@@ -78,7 +77,6 @@ export const Skeleton = (props: SkeletonProps) => {
     <Center
       w={"full"}
       h={"full"}
-      bg={"bg.body"}
       rounded={radii.container}
       overflow={"clip"}
       {...restProps}
@@ -87,7 +85,7 @@ export const Skeleton = (props: SkeletonProps) => {
         variant={variant}
         w={"full"}
         h={"full"}
-        bg={"an1"}
+        bg={"an0"}
         rounded={radii.container}
         {...(variant === "shine" ? shineAnimationProps : {})}
       />
@@ -99,7 +97,7 @@ export const SkeletonCircle = (props: SkeletonCircleProps) => {
   return (
     <ChakraSkeletonCircle
       variant={"shine"}
-      bg={"an1"}
+      bg={"an0"}
       {...shineAnimationProps}
       {...props}
     />
@@ -110,7 +108,7 @@ export const SkeletonText = (props: SkeletonTextProps) => {
   return (
     <ChakraSkeletonText
       variant={"shine"}
-      bg={"an1"}
+      bg={"an0"}
       {...shineAnimationProps}
       {...props}
     />

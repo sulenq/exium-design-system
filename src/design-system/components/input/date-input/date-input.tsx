@@ -25,6 +25,7 @@ import { CalendarIcon } from "@phosphor-icons/react";
 import {
   forwardRef,
   memo,
+  useId,
   useState,
   type ChangeEvent,
   type FocusEvent,
@@ -96,8 +97,9 @@ export const DateInput = memo(
     const inputFormat = inputFormatProp ?? storeDateFormat;
 
     // Hooks
+    const autoId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
     const { modalKey } = usePopDisclosure({
-      modalKey: propsModalKey,
+      modalKey: propsModalKey || `date-input-${autoId}`,
     });
 
     // States
@@ -195,33 +197,31 @@ export const DateInput = memo(
 
         <InputGroup
           endElement={
-            modalKey ? (
-              <DatePickerTrigger
-                modalKey={modalKey}
-                datePickerSubtitle={datePickerSubtitle}
-                value={resolvedValue}
-                onValueChange={(nextVal) => {
-                  commitValue(nextVal);
-                  setDraftText(formatIsoToDisplayDate(nextVal, inputFormat));
-                }}
-                min={min}
-                max={max}
-                disabledDates={disabledDates}
-                timezone={timezone}
-                locale={locale}
-                inputFormat={inputFormat}
+            <DatePickerTrigger
+              modalKey={modalKey}
+              datePickerSubtitle={datePickerSubtitle}
+              value={resolvedValue}
+              onValueChange={(nextVal) => {
+                commitValue(nextVal);
+                setDraftText(formatIsoToDisplayDate(nextVal, inputFormat));
+              }}
+              min={min}
+              max={max}
+              disabledDates={disabledDates}
+              timezone={timezone}
+              locale={locale}
+              inputFormat={inputFormat}
+            >
+              <IconButton
+                size={"xs"}
+                variant={"filledIcon"}
+                aria-label={t["common.open_date_picker"]()}
+                disabled={disabled}
+                mr={-2}
               >
-                <IconButton
-                  size={"xs"}
-                  variant={"filledIcon"}
-                  aria-label={t["common.open_date_picker"]()}
-                  disabled={disabled}
-                  mr={-2}
-                >
-                  <AppIcon icon={CalendarIcon} weight={"fill"} />
-                </IconButton>
-              </DatePickerTrigger>
-            ) : undefined
+                <AppIcon icon={CalendarIcon} weight={"fill"} />
+              </IconButton>
+            </DatePickerTrigger>
           }
         >
           <Input

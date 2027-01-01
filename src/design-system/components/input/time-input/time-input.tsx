@@ -21,7 +21,13 @@ import { t } from "@/shared/libs/i18n";
 import { toast } from "@/design-system/components/toast/core/toast.manager";
 import { useFieldContext } from "@chakra-ui/react";
 import { ClockIcon } from "@phosphor-icons/react";
-import { forwardRef, useState, type ChangeEvent, type FocusEvent } from "react";
+import {
+  forwardRef,
+  useId,
+  useState,
+  type ChangeEvent,
+  type FocusEvent,
+} from "react";
 
 function parseDisplayToTimeValue(
   display: string,
@@ -80,8 +86,9 @@ export const TimeInput = forwardRef<HTMLInputElement, TimeInputProps>(
     const disabled = disabledProp || Boolean(fieldContext?.disabled);
 
     // Hooks
+    const autoId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
     const { modalKey } = usePopDisclosure({
-      modalKey: propsModalKey,
+      modalKey: propsModalKey || `time-input-${autoId}`,
     });
 
     // States

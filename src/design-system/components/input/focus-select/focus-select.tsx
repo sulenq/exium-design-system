@@ -7,12 +7,12 @@ import { StateNoResult } from "@/design-system/components/feedback/state-no-resu
 import { StateRetry } from "@/design-system/components/feedback/state-retry/state.retry";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import type { AppIconProps } from "@/design-system/components/icon/app-icon/app-icon.type";
+import { CheckIndicator } from "@/design-system/components/input/check-indicator/check-indicator";
 import { useFieldContextValue } from "@/design-system/components/input/context/field.context";
-import { Field } from "@/design-system/components/input/field/field";
 import { FloatingLabel } from "@/design-system/components/input/floating-label/floating-label";
 import { getInputPaddingConfig } from "@/design-system/components/input/utils/input-padding.utils";
 import type {
-  FocusSelectInputProps,
+  FocusSelectAnyProps,
   FocusSelectOption,
 } from "@/design-system/components/input/focus-select/focus-select.type";
 import { SearchInput } from "@/design-system/components/input/search-input/search-input";
@@ -20,6 +20,7 @@ import {
   HStack,
   VStack,
 } from "@/design-system/components/layout/flex-box/flex-box";
+import { Box } from "@/design-system/components/layout/box/box";
 import { VScrollContainer } from "@/design-system/components/layout/scroll-container/scroll-container";
 import { usePopDisclosure } from "@/design-system/components/overlay/hooks/use-pop-disclosure";
 import { Modal } from "@/design-system/components/overlay/modal/modal";
@@ -51,17 +52,16 @@ import {
 } from "react";
 
 const SKELETON_LIST_COUNT = 5;
+const EMPTY_STRING_ARRAY: string[] = [];
 
-export const FocusSelectInput = (props: FocusSelectInputProps) => {
+export const FocusSelectInput = (props: FocusSelectAnyProps) => {
   // Props
   const {
     modalKey: modalKeyProp,
     title = t["common.select_option"](),
     placeholder = "",
     options = [],
-    value: controlledValue,
-    defaultValue = "",
-    onValueChange,
+    multiple = false,
     disabled = false,
     clearable = true,
     iconSize = "md",
@@ -81,6 +81,9 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
     children,
     renderOption,
     floatingLabel: floatingLabelProp = true,
+    value: _valueProp,
+    defaultValue: _defaultValueProp,
+    onValueChange: _onValueChangeProp,
     ...restProps
   } = props;
 
@@ -94,22 +97,47 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
     typeof size === "string" ? size : undefined,
   );
 
+  // Derived Value Mode
+  const isMultiple = multiple === true;
+  const isControlled = props.value !== undefined;
+
+  const controlledSingleValue =
+    !isMultiple && typeof props.value === "string" ? props.value : "";
+  const defaultSingleValue =
+    !isMultiple && typeof props.defaultValue === "string"
+      ? props.defaultValue
+      : "";
+
+  const controlledMultiValues = useMemo<string[]>(() => {
+    if (!isMultiple || !Array.isArray(props.value)) return EMPTY_STRING_ARRAY;
+    return props.value;
+  }, [isMultiple, props.value]);
+
+  const defaultMultiValues = useMemo<string[]>(() => {
+    if (!isMultiple || !Array.isArray(props.defaultValue)) {
+      return EMPTY_STRING_ARRAY;
+    }
+    return props.defaultValue;
+  }, [isMultiple, props.defaultValue]);
+
   // States (Uncontrolled & Controlled support)
-  const [internalValue, setInternalValue] = useState<string>(defaultValue);
+  const [internalValue, setInternalValue] =
+    useState<string>(defaultSingleValue);
+  const [internalValues, setInternalValues] =
+    useState<string[]>(defaultMultiValues);
+  const [draftValues, setDraftValues] = useState<string[]>(defaultMultiValues);
   const [searchQuery, setSearchQuery] = useState<string>("");
 
   // Derived Values
-  const isControlled = controlledValue !== undefined;
-  const resolvedValue = isControlled ? controlledValue : internalValue;
+  const resolvedValue = isControlled ? controlledSingleValue : internalValue;
+  const resolvedValues = isControlled ? controlledMultiValues : internalValues;
+  const hasValue = isMultiple
+    ? !isEmptyArray(resolvedValues)
+    : Boolean(resolvedValue);
 
   const resolvedTitle = title ?? t["action.select"]();
-
-  const resolvedModalKey = useMemo(
-    () =>
-      modalKeyProp ??
-      `focus-select-${title ? title.toLowerCase().replace(/\s+/g, "-") : "option"}`,
-    [modalKeyProp, title],
-  );
+  const autoModalId = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const resolvedModalKey = modalKeyProp || `focus-select-${autoModalId}`;
 
   // Hooks
   const {
@@ -120,6 +148,15 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
   } = usePopDisclosure({
     modalKey: resolvedModalKey,
   });
+
+  // Sync draft selection on modal open without useEffect setState
+  const [prevIsOpen, setPrevIsOpen] = useState<boolean>(isOpen);
+  if (isOpen !== prevIsOpen) {
+    setPrevIsOpen(isOpen);
+    if (isOpen && isMultiple) {
+      setDraftValues(resolvedValues);
+    }
+  }
 
   // Refs
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -146,28 +183,100 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
   }, [options, searchQuery]);
 
   const selectedOption = useMemo(() => {
+    if (isMultiple) return undefined;
     const found = options.find((opt) => opt.value === resolvedValue);
     if (found) return found;
     if (resolvedValue && !isFetchingLoading) {
       return { label: resolvedValue, value: resolvedValue };
     }
     return undefined;
-  }, [options, resolvedValue, isFetchingLoading]);
+  }, [isMultiple, options, resolvedValue, isFetchingLoading]);
+
+  const selectedOptions = useMemo<FocusSelectOption[]>(() => {
+    if (!isMultiple) return [];
+    const byValue = new Map(options.map((opt) => [opt.value, opt]));
+    return resolvedValues.map(
+      (val) => byValue.get(val) ?? { label: val, value: val },
+    );
+  }, [isMultiple, options, resolvedValues]);
+
+  const draftSet = useMemo(() => new Set(draftValues), [draftValues]);
+  const filteredValues = useMemo(
+    () => filteredOptions.map((opt) => opt.value),
+    [filteredOptions],
+  );
+  const isAllFilteredSelected =
+    !isEmptyArray(filteredValues) &&
+    filteredValues.every((val) => draftSet.has(val));
+
+  const triggerDisplayLabel = isMultiple
+    ? selectedOptions.map((opt) => opt.label).join(", ")
+    : (selectedOption?.label ?? "");
 
   // Handlers
+  const emitSingle = (val: string, optionDetail?: FocusSelectOption) => {
+    if (!isControlled) {
+      setInternalValue(val);
+    }
+    if (props.multiple === true) return;
+    props.onValueChange?.(val, optionDetail);
+  };
+
+  const emitMultiple = (vals: string[]) => {
+    if (!isControlled) {
+      setInternalValues(vals);
+    }
+    if (props.multiple !== true) return;
+    const byValue = new Map(options.map((opt) => [opt.value, opt]));
+    const resolvedOpts = vals.map(
+      (val) => byValue.get(val) ?? { label: val, value: val },
+    );
+    props.onValueChange?.(vals, resolvedOpts);
+  };
+
   const handleOptionSelect = (
     val: string,
     optionDetail?: FocusSelectOption,
   ) => {
-    if (!isControlled) {
-      setInternalValue(val);
+    if (isMultiple) {
+      setDraftValues((prev) =>
+        prev.includes(val)
+          ? prev.filter((item) => item !== val)
+          : [...prev, val],
+      );
+      return;
     }
+
     const selectedOpt = optionDetail ??
       filteredOptions.find((opt) => opt.value === val) ?? {
         label: val,
         value: val,
       };
-    onValueChange?.(val, selectedOpt);
+    emitSingle(val, selectedOpt);
+    close();
+  };
+
+  const handleToggleSelectAllFiltered = () => {
+    if (isAllFilteredSelected) {
+      const targetSet = new Set(filteredValues);
+      setDraftValues((prev) => prev.filter((val) => !targetSet.has(val)));
+      return;
+    }
+    setDraftValues((prev) => {
+      const nextSet = new Set(prev);
+      const next = [...prev];
+      for (const val of filteredValues) {
+        if (!nextSet.has(val)) {
+          nextSet.add(val);
+          next.push(val);
+        }
+      }
+      return next;
+    });
+  };
+
+  const handleConfirmMultiple = () => {
+    emitMultiple(draftValues);
     close();
   };
 
@@ -175,17 +284,19 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
     e.preventDefault();
     e.stopPropagation();
     e.nativeEvent.stopImmediatePropagation();
-    if (!isControlled) {
-      setInternalValue("");
+    if (isMultiple) {
+      emitMultiple([]);
+      return;
     }
-    onValueChange?.("", undefined);
+    emitSingle("", undefined);
   };
 
   const handleResetSelection = () => {
-    if (!isControlled) {
-      setInternalValue("");
+    if (isMultiple) {
+      setDraftValues([]);
+      return;
     }
-    onValueChange?.("", undefined);
+    emitSingle("", undefined);
     close();
   };
 
@@ -195,7 +306,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
     floatingLabelProp && fieldContext?.variant === "floating";
   const floatingLabel = isFloatingField ? fieldContext?.label : undefined;
   const isOptional = fieldContext?.optional;
-  const isLabelFloating = Boolean(resolvedValue);
+  const isLabelFloating = hasValue;
 
   // Trigger Node
   const customTrigger = triggerRender ?? children;
@@ -223,7 +334,9 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
     if (typeof customTrigger === "function") {
       return customTrigger({
         selectedOption,
+        selectedOptions,
         value: resolvedValue,
+        values: resolvedValues,
         placeholder,
         disabled,
         clearable,
@@ -270,7 +383,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
         opacity={disabled ? 0.5 : 1}
         textAlign={"start"}
         aria-disabled={disabled || isFetchingLoading || undefined}
-        data-has-value={resolvedValue ? "true" : "false"}
+        data-has-value={hasValue ? "true" : "false"}
         data-manual-float={"true"}
         data-floated={isLabelFloating ? "true" : undefined}
         css={
@@ -298,7 +411,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
         )}
 
         <HStack flex={1} minW={0} gap={2} align={"center"}>
-          {isFetchingLoading && !resolvedValue ? (
+          {isFetchingLoading && !hasValue ? (
             <Skeleton
               h={"16px"}
               w={"120px"}
@@ -307,11 +420,12 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
             />
           ) : (
             <>
-              {renderStartElement(
-                selectedOption?.startElement,
-                selectedOption?.icon,
-                iconSize,
-              )}
+              {!isMultiple &&
+                renderStartElement(
+                  selectedOption?.startElement,
+                  selectedOption?.icon,
+                  iconSize,
+                )}
 
               <P
                 minH={"20px"}
@@ -323,13 +437,11 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
                 display={"inline-block"}
                 minW={0}
                 fontSize={props?.fontSize ?? "md"}
-                color={selectedOption ? "fg" : "fg.subtle"}
-                data-placeholder={!selectedOption ? "true" : undefined}
-                opacity={
-                  isFloatingField && floatingLabel && !selectedOption ? 0 : 1
-                }
+                color={hasValue ? "fg" : "fg.subtle"}
+                data-placeholder={!hasValue ? "true" : undefined}
+                opacity={isFloatingField && floatingLabel && !hasValue ? 0 : 1}
               >
-                {selectedOption?.label ?? placeholder}
+                {hasValue ? triggerDisplayLabel : placeholder}
               </P>
 
               {suffixLabel && (
@@ -351,7 +463,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
         >
           {isFetchingLoading ? (
             <Loader size={"xs"} />
-          ) : clearable && resolvedValue && !disabled ? (
+          ) : clearable && hasValue && !disabled ? (
             <AppIcon
               icon={XCircleIcon}
               weight={"fill"}
@@ -384,8 +496,14 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
   );
 
   const isCustomValueSelected =
+    !isMultiple &&
     Boolean(resolvedValue) &&
     !options.some((opt) => opt.value === resolvedValue);
+
+  const hasSearchQuery = Boolean(searchQuery.trim());
+  const selectAllLabel = hasSearchQuery
+    ? `Pilih semua hasil (${filteredOptions.length})`
+    : `Pilih semua (${filteredOptions.length})`;
 
   // Listbox keyboard navigation: ArrowUp/ArrowDown/Home/End move between options
   function focusOption(target: "first" | "last" | "next" | "prev") {
@@ -458,22 +576,20 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
           {/* Always render SearchInput when not fetching */}
           {!isFetchingLoading && !isError && (
             <VStack w={"full"} px={4} pt={"2px"} mb={3}>
-              <Field variant={"default"} invalid={false}>
-                <SearchInput
-                  ref={searchInputRef}
-                  placeholder={t["action.search"]()}
-                  onValueChange={setSearchQuery}
-                  w={"full"}
-                  autoFocus={autoFocusSearch}
-                  aria-controls={listboxId}
-                  onKeyDown={(event) => {
-                    if (event.key === "ArrowDown") {
-                      event.preventDefault();
-                      focusOption("first");
-                    }
-                  }}
-                />
-              </Field>
+              <SearchInput
+                ref={searchInputRef}
+                placeholder={t["action.search"]()}
+                onValueChange={setSearchQuery}
+                w={"full"}
+                autoFocus={autoFocusSearch}
+                aria-controls={listboxId}
+                onKeyDown={(event) => {
+                  if (event.key === "ArrowDown") {
+                    event.preventDefault();
+                    focusOption("first");
+                  }
+                }}
+              />
             </VStack>
           )}
 
@@ -538,12 +654,47 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
                 id={listboxId}
                 role={"listbox"}
                 aria-label={String(resolvedTitle)}
+                aria-multiselectable={isMultiple}
                 gap={1}
                 w={"full"}
                 onKeyDown={handleListboxKeyDown}
               >
+                {isMultiple && (
+                  <>
+                    <Button
+                      variant={"ghost"}
+                      w={"full"}
+                      minH={"40px"}
+                      h={"max"}
+                      px={3}
+                      py={2}
+                      alignItems={"center"}
+                      justifyContent={"space-between"}
+                      onClick={handleToggleSelectAllFiltered}
+                    >
+                      <P
+                        fontWeight={"medium"}
+                        color={
+                          isAllFilteredSelected
+                            ? `${colorPalette}.fg`
+                            : "fg.muted"
+                        }
+                        textAlign={"start"}
+                      >
+                        {selectAllLabel}
+                      </P>
+
+                      <CheckIndicator checked={isAllFilteredSelected} />
+                    </Button>
+
+                    <Box h={"1px"} bg={"border.subtle"} mx={3} my={1} />
+                  </>
+                )}
+
                 {filteredOptions.map((opt) => {
-                  const isSelected = opt.value === resolvedValue;
+                  const isSelected = isMultiple
+                    ? draftSet.has(opt.value)
+                    : opt.value === resolvedValue;
 
                   return (
                     <Button
@@ -593,7 +744,9 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
                         </HStack>
                       )}
 
-                      {isSelected && (
+                      {isMultiple && <CheckIndicator checked={isSelected} />}
+
+                      {!isMultiple && isSelected && (
                         <AppIcon
                           icon={CheckIcon}
                           color={`${colorPalette}.fg`}
@@ -608,7 +761,7 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
           </VScrollContainer>
         </Modal.Body>
 
-        {clearable && (
+        {!isMultiple && clearable && (
           <Modal.Footer>
             <Button
               variant={"ghost"}
@@ -619,6 +772,29 @@ export const FocusSelectInput = (props: FocusSelectInputProps) => {
             >
               {t["action.reset"]()}
             </Button>
+          </Modal.Footer>
+        )}
+
+        {isMultiple && (
+          <Modal.Footer>
+            <VStack gap={2} w={"full"}>
+              <Button primary={true} w={"full"} onClick={handleConfirmMultiple}>
+                {t["action.select"]()}
+                {!isEmptyArray(draftValues) && ` (${draftValues.length})`}
+              </Button>
+
+              {clearable && (
+                <Button
+                  variant={"ghost"}
+                  bouncy={true}
+                  w={"full"}
+                  disabled={isEmptyArray(draftValues)}
+                  onClick={handleResetSelection}
+                >
+                  {t["action.reset"]()}
+                </Button>
+              )}
+            </VStack>
           </Modal.Footer>
         )}
       </Modal.Content>

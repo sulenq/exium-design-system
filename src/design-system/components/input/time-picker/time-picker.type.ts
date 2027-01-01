@@ -14,7 +14,7 @@ export type TimePickerProps = {
 };
 
 export type TimePickerTriggerProps = {
-  modalKey: string;
+  modalKey?: string;
   title?: string;
   value?: TimeValue;
   onValueChange?: (value: TimeValue) => void;
