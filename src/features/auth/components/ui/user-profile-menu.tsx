@@ -72,6 +72,18 @@ const UserProfileMenuContent = (props: {
     ? `${parentModalKey}.signout`
     : "auth-signout-confirmation";
 
+  // Handlers
+  const handleNavigate = (to: string) => {
+    if (parentModalKey) {
+      // Replace the mobile modal history entry instead of calling history.back()
+      // alongside navigate(), which would race and pop the new route right back.
+      void navigate({ to, replace: true, resetScroll: false });
+      return;
+    }
+    onClose();
+    void navigate({ to, resetScroll: false });
+  };
+
   return (
     <VStack w={"full"}>
       <HStack gap={4} align={"center"} p={4}>
@@ -103,8 +115,7 @@ const UserProfileMenuContent = (props: {
             clicky={false}
             justifyContent={"start"}
             onClick={() => {
-              onClose();
-              void navigate({ to: profilePath, resetScroll: false });
+              handleNavigate(profilePath);
             }}
           >
             <AppIcon icon={UserIcon} color={"fg.muted"} />
@@ -120,8 +131,7 @@ const UserProfileMenuContent = (props: {
             clicky={false}
             justifyContent={"start"}
             onClick={() => {
-              onClose();
-              void navigate({ to: switchApp.to, resetScroll: false });
+              handleNavigate(switchApp.to);
             }}
           >
             <AppIcon icon={ArrowsClockwiseIcon} color={"fg.muted"} />

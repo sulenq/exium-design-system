@@ -80,20 +80,22 @@ export function usePopDisclosure(
 
   useEffect(() => {
     if (wasOpenRef.current && !isOpen) {
+      openedByApp.delete(modalKey);
       document.body.style.overflow = "";
       document.body.style.pointerEvents = "";
     }
     wasOpenRef.current = isOpen;
-  }, [isOpen]);
+  }, [isOpen, modalKey]);
 
   useEffect(() => {
     return () => {
       if (wasOpenRef.current) {
+        openedByApp.delete(modalKey);
         document.body.style.overflow = "";
         document.body.style.pointerEvents = "";
       }
     };
-  }, []);
+  }, [modalKey]);
 
   // Clear keysCurrentlyClosing on activeOverlayKey change
   useEffect(() => {
