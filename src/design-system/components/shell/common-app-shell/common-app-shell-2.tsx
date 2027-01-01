@@ -160,7 +160,12 @@ export const CommonAppShell2 = (props: CommonAppShellProps) => {
           {content}
         </Box>
 
-        <ContextPanel.Content aria-label={"Context panel"} py={4} />
+        <ContextPanel.Content
+          aria-label={"Context panel"}
+          bg={"bg.body"}
+          borderLeft={"1px solid"}
+          borderColor={"border.subtle"}
+        />
 
         {isSmallViewport && (
           <MobileBottomNav

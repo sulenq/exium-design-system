@@ -1,6 +1,7 @@
 // src/design-system/components/overlay/context-panel/context-panel.type.ts
 
 import type { StackProps } from "@/design-system/components/layout/flex-box/flex-box.type";
+import type { PProps } from "@/design-system/components/typography/p/p.type";
 import type { BoxProps } from "@chakra-ui/react";
 import type { ReactElement, ReactNode } from "react";
 
@@ -95,6 +96,8 @@ export type ContextPanelHeaderProps = StackProps & {
   withCloseButton?: boolean;
   withBackButton?: boolean;
 };
+
+export type ContextPanelTitleProps = PProps;
 
 export type ContextPanelBodyProps = StackProps;
 

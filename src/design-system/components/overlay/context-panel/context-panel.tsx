@@ -20,10 +20,12 @@ import type {
   ContextPanelRootProps,
   ContextPanelStackEntry,
   ContextPanelStateValue,
+  ContextPanelTitleProps,
   ContextPanelTriggerProps,
   ContextPanelUrlParams,
 } from "@/design-system/components/overlay/context-panel/context-panel.type";
 import { HeaderContainer } from "@/design-system/components/shell/header-container/header-container";
+import { P } from "@/design-system/components/typography/p/p";
 import { useIsSmallViewport } from "@/design-system/hooks/use-is-small-viewport";
 import {
   cloneElement,
@@ -611,7 +613,7 @@ const ContextPanelContent = forwardRef<
         zIndex={"modal"}
         w={"full"}
         h={"100dvh"}
-        bg={"bg.canvas"}
+        bg={"bg.body"}
         display={"flex"}
         flexDir={"column"}
         overflow={"hidden"}
@@ -729,18 +731,59 @@ const ContextPanelHeader = forwardRef<HTMLDivElement, ContextPanelHeaderProps>(
     const { back } = useContextPanelActions();
 
     return (
-      <HeaderContainer ref={ref} gap={2} {...restProps}>
+      <HeaderContainer
+        ref={ref}
+        pos={"relative"}
+        justify={"center"}
+        minH={"headerH"}
+        px={14}
+        py={2}
+        {...restProps}
+      >
         {withBackButton && canGoBack && (
-          <BackButton size={"xs"} preventNativeBack={true} onClick={back} />
+          <BackButton
+            pos={"absolute"}
+            left={3.5}
+            top={"50%"}
+            transform={"translateY(-50%)"}
+            size={"2xs"}
+            variant={"subtle"}
+            bg={"an0"}
+            rounded={"full"}
+            preventNativeBack={true}
+            onClick={back}
+          />
         )}
 
         {children}
 
-        {withCloseButton && <ContextPanelCloseButton />}
+        {withCloseButton && (
+          <ContextPanelCloseButton
+            pos={"absolute"}
+            right={3.5}
+            top={"50%"}
+            transform={"translateY(-50%)"}
+            ml={0}
+          />
+        )}
       </HeaderContainer>
     );
   },
 );
+
+const ContextPanelTitle = (props: ContextPanelTitleProps) => {
+  // Props
+  const { ...restProps } = props;
+
+  return (
+    <P
+      fontWeight={"semibold"}
+      textAlign={"center"}
+      lineClamp={1}
+      {...restProps}
+    />
+  );
+};
 
 const ContextPanelBody = forwardRef<HTMLDivElement, ContextPanelBodyProps>(
   function ContextPanelBody(props, ref) {
@@ -789,6 +832,7 @@ export const ContextPanel = {
   Trigger: ContextPanelTrigger,
   CloseButton: ContextPanelCloseButton,
   Header: ContextPanelHeader,
+  Title: ContextPanelTitle,
   Body: ContextPanelBody,
   Footer: ContextPanelFooter,
 };

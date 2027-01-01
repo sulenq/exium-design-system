@@ -108,6 +108,26 @@ const UserProfileMenuContent = (props: {
       <Separator mx={3} />
 
       <VStack gap={1} p={2} w={"full"}>
+        {switchApp && (
+          <>
+            <Button
+              w={"full"}
+              px={2}
+              clicky={false}
+              justifyContent={"start"}
+              onClick={() => {
+                handleNavigate(switchApp.to);
+              }}
+            >
+              <AppIcon icon={ArrowsClockwiseIcon} color={"fg.muted"} />
+
+              {switchApp.label}
+            </Button>
+
+            <Separator my={1} mx={1} />
+          </>
+        )}
+
         {profilePath && (
           <Button
             w={"full"}
@@ -121,22 +141,6 @@ const UserProfileMenuContent = (props: {
             <AppIcon icon={UserIcon} color={"fg.muted"} />
 
             {"Profil Saya"}
-          </Button>
-        )}
-
-        {switchApp && (
-          <Button
-            w={"full"}
-            px={2}
-            clicky={false}
-            justifyContent={"start"}
-            onClick={() => {
-              handleNavigate(switchApp.to);
-            }}
-          >
-            <AppIcon icon={ArrowsClockwiseIcon} color={"fg.muted"} />
-
-            {switchApp.label}
           </Button>
         )}
 
@@ -179,6 +183,8 @@ const UserProfileMenuContent = (props: {
             {"Reset Kata Sandi"}
           </Button>
         </ResetPasswordTrigger>
+
+        <Separator my={1} mx={1} />
 
         {/* Signout Button */}
         <SignoutTrigger modalKey={signoutModalKey} onConfirm={onClose}>
