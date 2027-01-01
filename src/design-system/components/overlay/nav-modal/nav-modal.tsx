@@ -53,7 +53,10 @@ const NavModalRoot = (props: NavModalRootProps) => {
     defaultActiveKey = null,
     activeKey: controlledActiveKey,
     onActiveKeyChange,
+    onClose,
     clearSearchKeys,
+    splitMode = "drilldown",
+    size = "5xl",
     children,
   } = props;
 
@@ -67,12 +70,21 @@ const NavModalRoot = (props: NavModalRootProps) => {
     : internalActiveKey;
 
   // Hooks
-  const { isOpen, open, close } = usePopDisclosure({
+  const {
+    isOpen,
+    open,
+    close: closeDisclosure,
+  } = usePopDisclosure({
     modalKey,
-    depth: resolvedActiveKey ? 2 : 1,
+    depth: splitMode === "drilldown" && resolvedActiveKey ? 2 : 1,
     clearSearchKeys,
   });
   const isSmallViewport = useIsSmallViewport();
+
+  const close = useCallback(() => {
+    onClose?.();
+    closeDisclosure();
+  }, [onClose, closeDisclosure]);
 
   // Reset uncontrolled nav state to index whenever the modal closes
   const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
@@ -129,6 +141,7 @@ const NavModalRoot = (props: NavModalRootProps) => {
       close,
       back,
       isSmallViewport,
+      splitMode,
     }),
     [
       modalKey,
@@ -138,6 +151,7 @@ const NavModalRoot = (props: NavModalRootProps) => {
       close,
       back,
       isSmallViewport,
+      splitMode,
     ],
   );
 
@@ -148,7 +162,7 @@ const NavModalRoot = (props: NavModalRootProps) => {
         opened={isOpen}
         open={open}
         close={close}
-        size={isSmallViewport ? "full" : "5xl"}
+        size={isSmallViewport ? "full" : size}
         dialogClickOriginAnimation
         drawerPlacement={"end"}
         drawerSwipeToDismiss={false}
@@ -168,7 +182,7 @@ const NavModalContent = (props: NavModalContentProps) => {
   const { children, ...restProps } = props;
 
   // Contexts
-  const { isSmallViewport } = useNavModalContext();
+  const { isSmallViewport, splitMode } = useNavModalContext();
 
   return (
     <Modal.Content
@@ -176,7 +190,13 @@ const NavModalContent = (props: NavModalContentProps) => {
       flexDir={"column"}
       overflow={"clip"}
       h={!isSmallViewport ? "600px" : "full"}
-      bg={isSmallViewport ? "bg.body" : undefined}
+      bg={
+        isSmallViewport
+          ? splitMode === "content-only-mobile"
+            ? "bg.canvas"
+            : "bg.body"
+          : undefined
+      }
       border={isSmallViewport ? "none" : undefined}
       pb={isSmallViewport ? 0 : undefined}
       {...restProps}
@@ -192,9 +212,11 @@ const NavModalContent = (props: NavModalContentProps) => {
 
 const NavModalSidebar = (props: NavModalSidebarProps) => {
   // Contexts
-  const { activeKey, isSmallViewport } = useNavModalContext();
+  const { activeKey, isSmallViewport, splitMode } = useNavModalContext();
 
-  if (isSmallViewport && activeKey) return null;
+  if (isSmallViewport && (splitMode === "content-only-mobile" || activeKey)) {
+    return null;
+  }
 
   return (
     <VStack
@@ -231,9 +253,11 @@ const NavModalSidebarFooter = (props: NavModalSidebarFooterProps) => {
 
 const NavModalPage = (props: NavModalPageProps) => {
   // Contexts
-  const { activeKey, isSmallViewport } = useNavModalContext();
+  const { activeKey, isSmallViewport, splitMode } = useNavModalContext();
 
-  if (isSmallViewport && !activeKey) return null;
+  if (splitMode === "drilldown" && isSmallViewport && !activeKey) {
+    return null;
+  }
 
   return (
     <VStack

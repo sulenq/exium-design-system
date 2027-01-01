@@ -4,6 +4,7 @@ import type { IconButtonProps } from "@/design-system/components/button/button/b
 import type { SelectProps } from "@/design-system/components/input/select-input/select.type";
 import type { ActionBarRootProps } from "@/design-system/components/overlay/action-bar/action-bar.type";
 import type { MenuRootProps, StackProps } from "@chakra-ui/react";
+import type { IconWeight } from "@phosphor-icons/react";
 import type { ComponentType, ReactElement, ReactNode } from "react";
 
 export type ActionIconType =
@@ -28,6 +29,7 @@ export type DataViewDeclarativeItemAction<T = Record<string, unknown>> = {
   label: string | ((item: T) => string);
   tooltip?: string | ((item: T) => string | undefined) | null;
   icon?: ActionIconType | ((item: T) => ActionIconType);
+  iconWeight?: IconWeight;
   colorPalette?: string | ((item: T) => string | undefined);
   variant?: "solid" | "subtle" | "outline" | "ghost";
   href?: string | ((item: T, rowId: string) => string | undefined | null);

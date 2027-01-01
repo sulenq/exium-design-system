@@ -28,6 +28,7 @@ import { updateClickOrigin } from "@/design-system/components/overlay/stores/dia
 import { Tooltip } from "@/design-system/components/overlay/tooltip/tooltip";
 import { t } from "@/shared/libs/i18n";
 import { isEmptyArray } from "@/shared/utils/data/array";
+import type { IconWeight } from "@phosphor-icons/react";
 import { useNavigate } from "@tanstack/react-router";
 import {
   cloneElement,
@@ -146,10 +147,13 @@ export function resolveHref<T>(
   return hrefProp ?? undefined;
 }
 
-export function renderIcon(icon: ActionIconType | undefined) {
+export function renderIcon(
+  icon: ActionIconType | undefined,
+  weight: IconWeight = "fill",
+) {
   if (!icon) return null;
   if (isValidElement(icon)) return icon;
-  return <AppIcon icon={icon as ComponentType} />;
+  return <AppIcon icon={icon as ComponentType} weight={weight} />;
 }
 
 export function resolveTriggerElement<T>(
@@ -342,7 +346,7 @@ export const DataViewSpreadActions = <T,>(props: {
           item,
         );
         const resolvedHref = resolveHref(action.href, item, rowId);
-        const iconNode = renderIcon(resolvedIcon);
+        const iconNode = renderIcon(resolvedIcon, action.iconWeight);
         const triggerElement = resolveTriggerElement(action.modal, item, rowId);
 
         const baseTooltip = resolveTooltip(action.tooltip, item, resolvedLabel);
@@ -428,7 +432,7 @@ export const DataViewStickyActions = <T,>(props: {
           item,
         );
         const resolvedHref = resolveHref(action.href, item, rowId);
-        const iconNode = renderIcon(resolvedIcon);
+        const iconNode = renderIcon(resolvedIcon, action.iconWeight);
         const triggerElement = resolveTriggerElement(action.modal, item, rowId);
 
         const rawButton = renderActionButton({
@@ -535,7 +539,7 @@ export const DataViewItemActionsMenuContent = <T,>(
                 item,
               );
               const resolvedHref = resolveHref(action.href, item, rowId);
-              const iconNode = renderIcon(resolvedIcon);
+              const iconNode = renderIcon(resolvedIcon, action.iconWeight);
               const triggerElement = resolveTriggerElement(
                 action.modal,
                 item,

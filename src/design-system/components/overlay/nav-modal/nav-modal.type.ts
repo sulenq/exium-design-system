@@ -4,9 +4,12 @@ import type { StackProps } from "@/design-system/components/layout/flex-box/flex
 import type { VScrollContainerProps } from "@/design-system/components/layout/scroll-container/scroll-container.type";
 import type {
   ModalContentProps,
+  ModalRootProps,
   ModalTriggerProps,
 } from "@/design-system/components/overlay/modal/modal.type";
 import type { ReactNode } from "react";
+
+export type NavModalSplitMode = "drilldown" | "content-only-mobile";
 
 export type NavModalContextValue = {
   modalKey: string;
@@ -16,6 +19,7 @@ export type NavModalContextValue = {
   close: () => void;
   back: () => void;
   isSmallViewport: boolean;
+  splitMode: NavModalSplitMode;
 };
 
 export type NavModalRootProps = {
@@ -23,7 +27,10 @@ export type NavModalRootProps = {
   defaultActiveKey?: string | null;
   activeKey?: string | null;
   onActiveKeyChange?: (key: string | null) => void;
+  onClose?: () => void;
   clearSearchKeys?: string[];
+  splitMode?: NavModalSplitMode;
+  size?: ModalRootProps["size"];
   children: ReactNode;
 };
 
