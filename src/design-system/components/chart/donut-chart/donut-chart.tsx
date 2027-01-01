@@ -21,8 +21,8 @@ export const DonutChart = (props: PieChartProps) => {
     height = "260px",
     showLegend = true,
     showTooltip = true,
-    innerRadius = 56,
-    outerRadius = 90,
+    innerRadius = 60,
+    outerRadius = 92,
   } = props;
 
   // Hooks
@@ -45,7 +45,9 @@ export const DonutChart = (props: PieChartProps) => {
             nameKey={"name"}
             innerRadius={innerRadius}
             outerRadius={outerRadius}
-            paddingAngle={2}
+            cornerRadius={6}
+            paddingAngle={3}
+            stroke={"none"}
           >
             {chart.data.map((item) => (
               <Cell key={item.name} fill={chart.color(item.color)} />
