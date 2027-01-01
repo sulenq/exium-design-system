@@ -80,7 +80,7 @@ const MenuItem = (props: MenuItemProps) => {
     <Box cursor={disabled ? "not-allowed" : undefined}>
       <ChakraMenu.Item
         disabled={disabled}
-        minH={"40px"}
+        minH={"36px"}
         px={3}
         py={1.5}
         rounded={radii.component}
@@ -104,7 +104,7 @@ const MenuTriggerItem = (props: ChakraMenu.TriggerItemProps) => {
 
   return (
     <ChakraMenu.TriggerItem
-      minH={"40px"}
+      minH={"36px"}
       px={3}
       py={1.5}
       rounded={radii.component}

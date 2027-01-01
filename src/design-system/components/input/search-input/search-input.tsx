@@ -4,6 +4,7 @@ import { IconButton } from "@/design-system/components/button/button/button";
 import { AppIcon } from "@/design-system/components/icon/app-icon/app-icon";
 import type { SearchInputProps } from "@/design-system/components/input/search-input/search-input.type";
 import { Input } from "@/design-system/components/input/input/input";
+import { Tooltip } from "@/design-system/components/overlay/tooltip/tooltip";
 import { useSearchParam } from "@/design-system/hooks/use-search-param";
 import { InputGroup } from "@chakra-ui/react";
 import { MagnifyingGlassIcon, XCircleIcon } from "@phosphor-icons/react";
@@ -24,6 +25,8 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
       onValueChange,
       onChange,
       w,
+      withTooltip = true,
+      tooltipProps,
       inputGroupProps,
       appIconProps,
       ...restProps
@@ -128,10 +131,12 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
       internalRef.current?.focus();
     }
 
-    const resolvedWidth = w ?? restProps.maxW ?? "280px";
+    const resolvedWidth = w ?? restProps.maxW ?? "320px";
     const isFullWidth = resolvedWidth === "full" || resolvedWidth === "100%";
+    const tooltipContent = value || restProps.placeholder || "";
+    const showTooltip = withTooltip && Boolean(tooltipContent);
 
-    return (
+    const inputGroupNode = (
       <InputGroup
         startElement={
           <AppIcon
@@ -183,6 +188,16 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
           onChange={handleChange}
         />
       </InputGroup>
+    );
+
+    if (!showTooltip) {
+      return inputGroupNode;
+    }
+
+    return (
+      <Tooltip content={tooltipContent} {...tooltipProps}>
+        {inputGroupNode}
+      </Tooltip>
     );
   },
 );

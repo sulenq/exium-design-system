@@ -49,7 +49,8 @@ export const SegmentGroupInput = React.forwardRef<
     ...(textDecoration !== undefined && { textDecoration }),
   };
 
-  const activeIndicatorColor = "colorPalette.contrast";
+  const isThemed = variant === "theme";
+  const activeIndicatorColor = isThemed ? "colorPalette.contrast" : "fg";
 
   const segmentRoot = (
     <SegmentGroup.Root
@@ -60,7 +61,12 @@ export const SegmentGroupInput = React.forwardRef<
       {...restProps}
     >
       <SegmentGroup.Indicator
-        bg={`radial-gradient(ellipse at 50% 100%, ${tintLight("{colors.colorPalette.solid}", 15)}, {colors.colorPalette.solid} 75%)`}
+        bg={
+          isThemed
+            ? `radial-gradient(ellipse at 50% 100%, ${tintLight("{colors.colorPalette.solid}", 15)}, {colors.colorPalette.solid} 75%)`
+            : undefined
+        }
+        border={isThemed ? "none" : undefined}
       />
 
       {options.map((option) => (

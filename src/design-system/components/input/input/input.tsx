@@ -63,7 +63,14 @@ export const Input = forwardRef<HTMLInputElement, InputProps>((props, ref) => {
       colorPalette={"neutral"}
       fontSize={"md"}
       rounded={radii.component}
-      _placeholderShown={{ textOverflow: "ellipsis" }}
+      _placeholderShown={{
+        overflow: "hidden",
+        whiteSpace: "nowrap",
+        textOverflow: "ellipsis",
+      }}
+      _placeholder={{
+        textOverflow: "ellipsis",
+      }}
       {...restProps}
       {...(isFloatingVariant && {
         placeholder: getFloatingPlaceholder(restProps.placeholder),
