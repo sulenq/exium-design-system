@@ -15,6 +15,7 @@ export type ButtonProps = Omit<ChakraButtonProps, "variant"> & {
     | "glass"
     | "blend"
     | "filledIcon"
+    | "link"
     | (string & {});
   lineClamp?: ChakraButtonProps["lineClamp"];
   clicky?: boolean;

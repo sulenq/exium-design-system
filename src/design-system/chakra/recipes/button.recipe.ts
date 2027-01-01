@@ -207,6 +207,25 @@ export const buttonRecipe = defineRecipe({
           bg: "whiteAlpha.200",
         },
       },
+
+      link: {
+        h: "auto",
+        minH: "0",
+        minW: "0",
+        p: "0",
+        borderWidth: "0",
+        bg: "transparent",
+        color: "colorPalette.fg",
+        fontWeight: "medium",
+        _hover: {
+          bg: "transparent",
+          textDecoration: "underline",
+        },
+        _active: {
+          bg: "transparent",
+          opacity: 0.75,
+        },
+      },
     },
   },
 });
