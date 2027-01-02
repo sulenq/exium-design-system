@@ -205,7 +205,6 @@ const AppSidebarBody = () => {
 
 const AppSidebarFooter = () => {
   // Stores
-  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
   const expanded = useSidebarStore(
     (s) => s.expandedByKey[SIDEBAR_KEY] ?? DEFAULT_SIDEBAR_EXPANDED,
   );
@@ -253,12 +252,7 @@ const AppSidebarFooter = () => {
             bg: "bg.subtle",
           }}
         >
-          <Avatar
-            name={displayName || "User"}
-            size={"2xs"}
-            colorPalette={colorPalette}
-            flexShrink={0}
-          />
+          <Avatar name={displayName || "User"} size={"2xs"} flexShrink={0} />
 
           {expanded && (
             <VStack>

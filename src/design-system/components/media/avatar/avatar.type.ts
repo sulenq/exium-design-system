@@ -3,7 +3,7 @@
 import type { Avatar as ChakraAvatar } from "@chakra-ui/react";
 import type { ReactNode } from "react";
 
-export type AvatarRootProps = ChakraAvatar.RootProps & {};
+export type AvatarRootProps = Omit<ChakraAvatar.RootProps, "colorPalette"> & {};
 
 export type AvatarImageProps = ChakraAvatar.ImageProps & {};
 

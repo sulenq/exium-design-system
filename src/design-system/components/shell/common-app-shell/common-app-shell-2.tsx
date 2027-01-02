@@ -42,7 +42,6 @@ import { useSidebarStore } from "@/design-system/stores/sidebar-store";
 import {
   useThemeColorPalette,
   useThemeRadii,
-  useThemeStore,
 } from "@/design-system/stores/theme-store";
 import type { SearchIndex } from "@/design-system/types/search.type";
 import { UserProfileMenuTrigger } from "@/features/auth/components/ui/user-profile-menu";
@@ -447,7 +446,6 @@ const AppSidebarFooter = (props: {
 
   // Stores
   const radii = useThemeRadii();
-  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
   const toggleExpanded = useSidebarStore((s) => s.toggleExpanded);
   const isExpanded = useSidebarStore(
     (s) => s.expandedByKey[sidebarKey] ?? DEFAULT_SIDEBAR_EXPANDED,
@@ -523,12 +521,7 @@ const AppSidebarFooter = (props: {
               openDelay: 0,
             }}
           >
-            <Avatar
-              name={displayName || "User"}
-              size={"2xs"}
-              colorPalette={colorPalette}
-              flexShrink={0}
-            />
+            <Avatar name={displayName || "User"} size={"2xs"} flexShrink={0} />
 
             {isExpanded && (
               <P fontWeight={"medium"} lineClamp={1}>
@@ -554,7 +547,6 @@ const MobileBottomNav = (props: {
   const { navs, navGroups, profilePath, switchApp } = props;
 
   // Stores
-  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
   const showSnackbarLabels = useShowSnackbarLabels();
 
   // Hooks
@@ -635,7 +627,6 @@ const MobileBottomNav = (props: {
                 size={"2xs"}
                 boxSize={5}
                 css={{ "--avatar-size": "20px", "--avatar-font-size": "9px" }}
-                colorPalette={colorPalette}
                 flexShrink={0}
               />
 

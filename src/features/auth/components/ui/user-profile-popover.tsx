@@ -13,7 +13,6 @@ import { Avatar } from "@/design-system/components/media/avatar/avatar";
 import { Popover } from "@/design-system/components/overlay/popover/popover";
 import { P } from "@/design-system/components/typography/p/p";
 import { useColorMode } from "@/design-system/hooks/use-color-mode";
-import { useThemeStore } from "@/design-system/stores/theme-store";
 import { ResetPasswordTrigger } from "@/features/auth/components/ui/reset-password-modal";
 import { SignoutTrigger } from "@/features/auth/components/ui/signout-modal";
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
@@ -35,7 +34,6 @@ export const UserProfilePopoverTrigger = (
   const { children } = props;
 
   // Stores
-  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
   const { colorMode } = useColorMode();
 
   // States
@@ -80,7 +78,6 @@ export const UserProfilePopoverTrigger = (
               <Avatar
                 name={displayName || displayEmail || "User"}
                 size={"xl"}
-                colorPalette={colorPalette}
                 flexShrink={0}
               />
 

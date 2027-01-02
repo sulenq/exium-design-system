@@ -16,7 +16,6 @@ import { Popover } from "@/design-system/components/overlay/popover/popover";
 import { P } from "@/design-system/components/typography/p/p";
 import { useColorMode } from "@/design-system/hooks/use-color-mode";
 import { useIsSmallViewport } from "@/design-system/hooks/use-is-small-viewport";
-import { useThemeStore } from "@/design-system/stores/theme-store";
 import { ResetPasswordTrigger } from "@/features/auth/components/ui/reset-password-modal";
 import { SignoutTrigger } from "@/features/auth/components/ui/signout-modal";
 import { useAuthSession } from "@/features/auth/hooks/use-auth-session";
@@ -49,7 +48,6 @@ const UserProfileMenuContent = (props: {
   const { profilePath, switchApp, parentModalKey, onClose } = props;
 
   // Stores
-  const colorPalette = useThemeStore((s) => s.theme.colorPalette);
   const { colorMode } = useColorMode();
 
   // Hooks
@@ -90,7 +88,6 @@ const UserProfileMenuContent = (props: {
         <Avatar
           name={displayName || displayEmail || "User"}
           size={"lg"}
-          colorPalette={colorPalette}
           flexShrink={0}
         />
 
