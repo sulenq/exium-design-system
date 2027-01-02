@@ -51,7 +51,6 @@ export const StatusLabel = (props: StatusLabelProps) => {
         fontWeight={"medium"}
         color={isSubtle ? `${colorPalette}.fg` : "fg"}
         whiteSpace={"nowrap"}
-        lineHeight={1.2}
       >
         {children}
       </P>
