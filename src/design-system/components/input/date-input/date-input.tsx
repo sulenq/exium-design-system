@@ -141,17 +141,18 @@ export const DateInput = memo(
         formatDateInputValue(e.target.value, inputFormat);
 
       if (invalidSeparator) {
-        toast.info("Format tanggal tidak sesuai", {
+        toast.info(t["date_input.format_hint_title"](), {
           id: "date-input-format-hint",
-          description: `Ketik angka saja atau ikuti format ${formatHint} (contoh: 05/11/2026)`,
+          description: t["date_input.format_hint_description"]({
+            format: formatHint,
+          }),
         });
       }
 
       if (invalidRange) {
-        toast.warning("Tanggal atau bulan di luar rentang", {
+        toast.warning(t["date_input.range_invalid_title"](), {
           id: "date-input-range-invalid",
-          description:
-            "Tanggal harus 01-31 dan bulan 01-12 (contoh: 05/11/2026)",
+          description: t["date_input.range_invalid_description"](),
         });
         return;
       }

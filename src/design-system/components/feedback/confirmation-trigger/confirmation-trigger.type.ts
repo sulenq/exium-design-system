@@ -24,7 +24,9 @@ export type ConfirmationTriggerProps = {
 export type SlideToConfirmProps = {
   label: string;
   colorPalette: string;
-  onConfirm: () => void;
+  disabled?: boolean;
+  resetKey?: string | number;
+  onConfirm: () => void | boolean | Promise<void | boolean>;
 };
 
 export type ConfirmOptions = Omit<

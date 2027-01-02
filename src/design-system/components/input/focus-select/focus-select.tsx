@@ -502,8 +502,10 @@ export const FocusSelectInput = (props: FocusSelectAnyProps) => {
 
   const hasSearchQuery = Boolean(searchQuery.trim());
   const selectAllLabel = hasSearchQuery
-    ? `Pilih semua hasil (${filteredOptions.length})`
-    : `Pilih semua (${filteredOptions.length})`;
+    ? t["focus_select.select_all_results_count"]({
+        count: filteredOptions.length,
+      })
+    : t["focus_select.select_all_count"]({ count: filteredOptions.length });
 
   // Listbox keyboard navigation: ArrowUp/ArrowDown/Home/End move between options
   function focusOption(target: "first" | "last" | "next" | "prev") {

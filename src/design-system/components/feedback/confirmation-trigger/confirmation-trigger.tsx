@@ -61,12 +61,9 @@ export const ConfirmationTrigger = (props: ConfirmationTriggerProps) => {
 
   // Resolved Values
   const resolvedColorPalette = colorPalette ?? themeColorPalette;
-  const resolvedTitle = title ?? t["action.confirm"]?.() ?? "Konfirmasi";
+  const resolvedTitle = title ?? t["action.confirm"]();
   const resolvedDesc =
-    description ??
-    desc ??
-    t["confirm.default_description"]?.() ??
-    "Tindakan ini akan diproses pada sistem.";
+    description ?? desc ?? t["confirmation.default_description"]();
 
   // Handlers
   const handleCancel = () => {
@@ -139,8 +136,10 @@ export const ConfirmationTrigger = (props: ConfirmationTriggerProps) => {
             <SlideToConfirm
               label={
                 confirmLabel
-                  ? `Geser untuk ${confirmLabel}`
-                  : "Geser untuk konfirmasi"
+                  ? t["confirmation.slide_to_action"]({
+                      action: confirmLabel,
+                    })
+                  : t["confirmation.slide_to_confirm"]()
               }
               colorPalette={resolvedColorPalette}
               onConfirm={handleConfirm}
@@ -152,9 +151,9 @@ export const ConfirmationTrigger = (props: ConfirmationTriggerProps) => {
   );
 };
 
-const SlideToConfirm = (props: SlideToConfirmProps) => {
+export const SlideToConfirm = (props: SlideToConfirmProps) => {
   // Props
-  const { label, colorPalette, onConfirm } = props;
+  const { label, colorPalette, disabled = false, resetKey, onConfirm } = props;
 
   // Stores
   const radii = useThemeStore((s) => s.theme.radii);
@@ -189,6 +188,16 @@ const SlideToConfirm = (props: SlideToConfirmProps) => {
   const [trackWidth, setTrackWidth] = useState<number>(0);
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [isThresholdReached, setIsThresholdReached] = useState<boolean>(false);
+  const [prevResetKey, setPrevResetKey] = useState<string | number | undefined>(
+    resetKey,
+  );
+
+  if (resetKey !== prevResetKey) {
+    setPrevResetKey(resetKey);
+    setOffsetX(0);
+    setIsDragging(false);
+    setIsThresholdReached(false);
+  }
 
   // Effects
   useEffect(() => {
@@ -198,7 +207,13 @@ const SlideToConfirm = (props: SlideToConfirmProps) => {
   }, []);
 
   // Handlers
+  const resetSlider = () => {
+    setOffsetX(0);
+    setIsThresholdReached(false);
+  };
+
   const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (disabled) return;
     handleBouncePointerDown(e);
     const track = trackRef.current;
     if (!track) return;
@@ -215,7 +230,7 @@ const SlideToConfirm = (props: SlideToConfirmProps) => {
   };
 
   const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (!isDragging) return;
+    if (!isDragging || disabled) return;
     const next = Math.min(
       Math.max(0, e.clientX - startXRef.current),
       maxOffsetRef.current,
@@ -234,11 +249,18 @@ const SlideToConfirm = (props: SlideToConfirmProps) => {
     if (maxOffsetRef.current > 0 && offsetX >= threshold) {
       setOffsetX(maxOffsetRef.current);
       setIsThresholdReached(true);
-      onConfirm();
+      void Promise.resolve(onConfirm())
+        .then((result) => {
+          if (result === false) {
+            resetSlider();
+          }
+        })
+        .catch(() => {
+          resetSlider();
+        });
       return;
     }
-    setOffsetX(0);
-    setIsThresholdReached(false);
+    resetSlider();
   };
 
   return (
@@ -253,6 +275,8 @@ const SlideToConfirm = (props: SlideToConfirmProps) => {
       overflow={"hidden"}
       userSelect={"none"}
       touchAction={"none"}
+      opacity={disabled ? 0.5 : 1}
+      pointerEvents={disabled ? "none" : undefined}
       transform={
         "translate(var(--bounce-x, 0px), var(--bounce-y, 0px)) scaleX(var(--bounce-scale-x, 1)) scaleY(var(--bounce-scale-y, 1))"
       }
@@ -312,7 +336,7 @@ const SlideToConfirm = (props: SlideToConfirmProps) => {
             }
             lineClamp={1}
           >
-            {"Konfirmasi"}
+            {t["action.confirm"]()}
           </P>
         </AbsoluteCenter>
 

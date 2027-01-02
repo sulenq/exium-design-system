@@ -481,7 +481,9 @@
   },
   "focus_select": {
     "custom_option": "Custom option",
-    "custom_hint": "Type above to add a custom value..."
+    "custom_hint": "Type above to add a custom value...",
+    "select_all_count": "Select all ({count})",
+    "select_all_results_count": "Select all results ({count})"
   },
   "string_array_input": {
     "add_item": "Add item",
@@ -869,5 +871,32 @@
     "err_UNEXPECTED_END": "Unexpected end of formula.",
     "err_UNEXPECTED_TOKEN": "Unexpected token.",
     "err_UNEXPECTED_TRAILING_TOKEN": "Unexpected extra token."
+  },
+  "verification": {
+    "verify": "Verify",
+    "reject": "Reject",
+    "rejection_reason": "Rejection Reason",
+    "note": "Note",
+    "rejection_placeholder": "Write the reason for rejection...",
+    "note_placeholder": "Add a note if needed...",
+    "note_max_error": "Note must be at most {max} characters.",
+    "rejection_min_error": "Rejection reason must be at least {min} characters."
+  },
+  "confirmation": {
+    "default_description": "This action will be processed by the system.",
+    "slide_to_confirm": "Slide to confirm",
+    "slide_to_action": "Slide to {action}"
+  },
+  "time_input": {
+    "format_hint_title": "Invalid time format",
+    "format_hint_description": "Type digits only or follow the {format} format (e.g. {example})",
+    "range_invalid_title": "Time out of range",
+    "range_invalid_description": "Hours must be 00-23, minutes & seconds 00-59 (e.g. {example})"
+  },
+  "date_input": {
+    "format_hint_title": "Invalid date format",
+    "format_hint_description": "Type digits only or follow the {format} format (e.g. 05/11/2026)",
+    "range_invalid_title": "Date or month out of range",
+    "range_invalid_description": "Day must be 01-31 and month 01-12 (e.g. 05/11/2026)"
   }
 }

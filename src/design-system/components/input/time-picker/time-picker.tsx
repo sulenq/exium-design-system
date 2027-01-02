@@ -156,7 +156,7 @@ export const TimePickerTrigger = (props: TimePickerTriggerProps) => {
   } = usePopDisclosure({ modalKey: modalKey || `time-picker-${autoId}` });
 
   // Derived Values
-  const resolvedTitle = title ?? "Pilih Waktu";
+  const resolvedTitle = title ?? t["common.select_time"]();
 
   if (disabled) {
     return <>{children}</>;

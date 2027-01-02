@@ -64,9 +64,9 @@ export const SegmentGroupInput = React.forwardRef<
         bg={
           isThemed
             ? `radial-gradient(ellipse at 50% 100%, ${tintLight("{colors.colorPalette.solid}", 15)}, {colors.colorPalette.solid} 75%)`
-            : undefined
+            : "bg.body"
         }
-        border={isThemed ? "none" : undefined}
+        border={isThemed ? "none" : "1px solid"}
       />
 
       {options.map((option) => (
@@ -77,7 +77,7 @@ export const SegmentGroupInput = React.forwardRef<
             option.flex !== undefined ? option.flex : flexItem ? 1 : undefined
           }
           disabled={option.disabled}
-          _checked={{ color: activeIndicatorColor }}
+          _checked={{ color: option.activeColor ?? activeIndicatorColor }}
           {...restItemProps}
         >
           <SegmentGroup.ItemHiddenInput />

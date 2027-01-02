@@ -133,16 +133,19 @@ export const TimeInput = forwardRef<HTMLInputElement, TimeInputProps>(
       const example = withSeconds ? "08:30:00" : "08:30";
 
       if (invalidSeparator) {
-        toast.info("Format waktu tidak sesuai", {
+        toast.info(t["time_input.format_hint_title"](), {
           id: "time-input-format-hint",
-          description: `Ketik angka saja atau ikuti format ${formatHint} (contoh: ${example})`,
+          description: t["time_input.format_hint_description"]({
+            format: formatHint,
+            example,
+          }),
         });
       }
 
       if (invalidRange) {
-        toast.warning("Waktu di luar rentang", {
+        toast.warning(t["time_input.range_invalid_title"](), {
           id: "time-input-range-invalid",
-          description: `Jam harus 00-23, menit & detik 00-59 (contoh: ${example})`,
+          description: t["time_input.range_invalid_description"]({ example }),
         });
         return;
       }

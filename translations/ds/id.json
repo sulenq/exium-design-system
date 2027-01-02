@@ -481,7 +481,9 @@
   },
   "focus_select": {
     "custom_option": "Opsi kustom",
-    "custom_hint": "Ketik di atas untuk input kustom..."
+    "custom_hint": "Ketik di atas untuk input kustom...",
+    "select_all_count": "Pilih semua ({count})",
+    "select_all_results_count": "Pilih semua hasil ({count})"
   },
   "string_array_input": {
     "add_item": "Tambah item",
@@ -869,5 +871,32 @@
     "err_UNEXPECTED_END": "Rumus berakhir belum lengkap.",
     "err_UNEXPECTED_TOKEN": "Token tidak valid.",
     "err_UNEXPECTED_TRAILING_TOKEN": "Ada token berlebih yang tidak valid."
+  },
+  "verification": {
+    "verify": "Verifikasi",
+    "reject": "Tolak",
+    "rejection_reason": "Alasan Penolakan",
+    "note": "Catatan",
+    "rejection_placeholder": "Tuliskan alasan penolakan...",
+    "note_placeholder": "Tambahkan catatan bila diperlukan...",
+    "note_max_error": "Catatan maksimal {max} karakter.",
+    "rejection_min_error": "Alasan penolakan wajib diisi minimal {min} karakter."
+  },
+  "confirmation": {
+    "default_description": "Tindakan ini akan diproses pada sistem.",
+    "slide_to_confirm": "Geser untuk konfirmasi",
+    "slide_to_action": "Geser untuk {action}"
+  },
+  "time_input": {
+    "format_hint_title": "Format waktu tidak sesuai",
+    "format_hint_description": "Ketik angka saja atau ikuti format {format} (contoh: {example})",
+    "range_invalid_title": "Waktu di luar rentang",
+    "range_invalid_description": "Jam harus 00-23, menit & detik 00-59 (contoh: {example})"
+  },
+  "date_input": {
+    "format_hint_title": "Format tanggal tidak sesuai",
+    "format_hint_description": "Ketik angka saja atau ikuti format {format} (contoh: 05/11/2026)",
+    "range_invalid_title": "Tanggal atau bulan di luar rentang",
+    "range_invalid_description": "Tanggal harus 01-31 dan bulan 01-12 (contoh: 05/11/2026)"
   }
 }

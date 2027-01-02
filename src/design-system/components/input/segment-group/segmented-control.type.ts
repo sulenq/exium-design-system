@@ -8,6 +8,7 @@ export type SegmentGroupInputOption = {
   label?: string;
   leftIcon?: ComponentType;
   rightIcon?: ComponentType;
+  activeColor?: string;
   disabled?: boolean;
   flex?: ChakraSegmentGroup.ItemProps["flex"];
 };
