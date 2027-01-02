@@ -72,9 +72,9 @@ export const LineChart = (props: CartesianChartProps) => {
                 isAnimationActive={false}
                 dataKey={chart.key(item.name)}
                 stroke={strokeColor}
-                strokeWidth={2.5}
+                strokeWidth={1.5}
                 dot={false}
-                activeDot={{ r: 4, strokeWidth: 2, stroke: strokeColor }}
+                activeDot={{ r: 3.5, strokeWidth: 1.5, stroke: strokeColor }}
               />
             );
           })}

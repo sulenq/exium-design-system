@@ -102,8 +102,8 @@ export const BarChart = (props: CartesianChartProps) => {
                 isAnimationActive={false}
                 dataKey={chart.key(item.name)}
                 fill={`url(#${gradientId})`}
-                radius={item.stackId ? [3, 3, 3, 3] : [6, 6, 0, 0]}
-                maxBarSize={36}
+                radius={item.stackId ? [2, 2, 2, 2] : [4, 4, 0, 0]}
+                maxBarSize={14}
                 stackId={item.stackId}
               />
             );

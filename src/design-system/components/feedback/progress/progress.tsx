@@ -23,7 +23,9 @@ export const ProgressRoot = (props: ProgressRootProps) => {
   // Stores
   const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
-  return <ChakraProgress.Root colorPalette={colorPalette} {...props} />;
+  return (
+    <ChakraProgress.Root size={"xs"} colorPalette={colorPalette} {...props} />
+  );
 };
 
 export const ProgressTrack = (props: ProgressTrackProps) => {

@@ -45,7 +45,7 @@ export const Sparkline = (props: SparklineProps) => {
               <stop
                 offset={"0%"}
                 stopColor={resolvedColor}
-                stopOpacity={0.32}
+                stopOpacity={0.14}
               />
 
               <stop offset={"100%"} stopColor={resolvedColor} stopOpacity={0} />
@@ -61,7 +61,7 @@ export const Sparkline = (props: SparklineProps) => {
             fill={`url(#${gradientId})`}
             fillOpacity={1}
             stroke={resolvedColor}
-            strokeWidth={2}
+            strokeWidth={1.25}
           />
         </RechartsAreaChart>
       </ResponsiveContainer>

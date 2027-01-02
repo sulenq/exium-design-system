@@ -10,7 +10,7 @@ export const AppIcon = (props: AppIconProps) => {
     icon = QuestionIcon,
     size = "md",
     boxSize,
-    weight,
+    weight = "light",
     ...restProps
   } = props;
 
@@ -34,7 +34,7 @@ export const AppIcon = (props: AppIconProps) => {
   return (
     <Icon
       boxSize={boxSize ?? sizes[size as keyof typeof sizes]}
-      strokeWidth={1.75}
+      strokeWidth={1.5}
       {...restProps}
     >
       <IconComponent {...(weight ? { weight } : {})} />

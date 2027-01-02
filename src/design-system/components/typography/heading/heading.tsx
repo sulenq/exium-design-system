@@ -40,7 +40,7 @@ export const Heading = forwardRef<HTMLHeadingElement, HeadingProps>(
       <ChakraHeading
         ref={ref}
         fontSize={"lg"}
-        fontWeight={"semibold"}
+        fontWeight={"medium"}
         lineHeight={1.2}
         lineClamp={hasLineClamp ? lineClamp : undefined}
         wordBreak={

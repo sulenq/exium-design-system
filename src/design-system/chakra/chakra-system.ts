@@ -890,14 +890,14 @@ export const chakraConfig = defineConfig({
         fg: {
           muted: {
             value: {
-              base: "{colors.gray.600} !important",
-              _dark: "{colors.gray.300} !important",
+              base: "{colors.gray.500} !important",
+              _dark: "{colors.gray.400} !important",
             },
           },
           subtle: {
             value: {
-              base: "{colors.neutral.600} !important",
-              _dark: "{colors.neutral.400} !important",
+              base: "{colors.neutral.400} !important",
+              _dark: "{colors.neutral.500} !important",
             },
           },
           error: {

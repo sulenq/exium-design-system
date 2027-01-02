@@ -586,7 +586,7 @@ const DataViewTableHeader = (props: DataViewTableHeaderProps) => {
           {...col.headerCellProps}
         >
           {!isValidElement(col.th) && (
-            <P fontSize={"sm"} fontWeight={"medium"} color={"fg.subtle"}>
+            <P fontSize={"sm"} color={"fg.subtle"}>
               {col.th}
             </P>
           )}

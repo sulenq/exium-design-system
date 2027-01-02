@@ -107,8 +107,8 @@ export const AreaChart = (props: CartesianChartProps) => {
                 fill={`url(#${gradientId})`}
                 fillOpacity={1}
                 stroke={strokeColor}
-                strokeWidth={2.25}
-                activeDot={{ r: 4, strokeWidth: 2, stroke: strokeColor }}
+                strokeWidth={1.5}
+                activeDot={{ r: 3.5, strokeWidth: 1.5, stroke: strokeColor }}
                 stackId={item.stackId}
               />
             );

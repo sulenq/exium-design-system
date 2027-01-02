@@ -73,7 +73,14 @@ TimelineContent.displayName = "TimelineContent";
 
 const TimelineTitle = forwardRef<HTMLDivElement, TimelineTitleProps>(
   (props, ref) => {
-    return <ChakraTimeline.Title ref={ref} textStyle={"md"} {...props} />;
+    return (
+      <ChakraTimeline.Title
+        ref={ref}
+        textStyle={"md"}
+        fontWeight={"normal"}
+        {...props}
+      />
+    );
   },
 );
 TimelineTitle.displayName = "TimelineTitle";
@@ -82,7 +89,14 @@ const TimelineDescription = forwardRef<
   HTMLDivElement,
   TimelineDescriptionProps
 >((props, ref) => {
-  return <ChakraTimeline.Description ref={ref} textStyle={"sm"} {...props} />;
+  return (
+    <ChakraTimeline.Description
+      ref={ref}
+      textStyle={"sm"}
+      color={"fg.subtle"}
+      {...props}
+    />
+  );
 });
 TimelineDescription.displayName = "TimelineDescription";
 
