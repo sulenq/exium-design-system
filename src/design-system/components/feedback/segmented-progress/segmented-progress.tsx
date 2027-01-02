@@ -106,6 +106,9 @@ export const SegmentedProgressRoot = (props: SegmentedProgressRootProps) => {
 };
 
 export const SegmentedProgressRange = (props: SegmentedProgressRangeProps) => {
+  // Props
+  const { bg, ...restProps } = props;
+
   // Contexts
   const { activeCount, colorPalette, barHeight, barRounded } =
     useSegmentedProgressContext();
@@ -122,10 +125,10 @@ export const SegmentedProgressRange = (props: SegmentedProgressRangeProps) => {
           flex={1}
           minW={0}
           h={barHeight}
-          bg={`${colorPalette}.solid`}
+          bg={bg ?? `${colorPalette}.solid`}
           rounded={barRounded}
           transition={"background-color 0.2s ease"}
-          {...props}
+          {...restProps}
         />
       ))}
     </>
@@ -133,6 +136,9 @@ export const SegmentedProgressRange = (props: SegmentedProgressRangeProps) => {
 };
 
 export const SegmentedProgressTrack = (props: SegmentedProgressTrackProps) => {
+  // Props
+  const { bg, ...restProps } = props;
+
   // Contexts
   const { emptyCount, barHeight, barRounded } = useSegmentedProgressContext();
 
@@ -148,10 +154,10 @@ export const SegmentedProgressTrack = (props: SegmentedProgressTrackProps) => {
           flex={1}
           minW={0}
           h={barHeight}
-          bg={"bg.muted"}
+          bg={bg ?? "bg.muted"}
           rounded={barRounded}
           transition={"background-color 0.2s ease"}
-          {...props}
+          {...restProps}
         />
       ))}
     </>
@@ -166,9 +172,13 @@ const SegmentedProgressBase = (props: SegmentedProgressProps) => {
     <SegmentedProgressRoot {...restProps}>
       {children ?? (
         <>
-          <SegmentedProgressRange bg={activeColor} />
+          <SegmentedProgressRange
+            {...(activeColor !== undefined ? { bg: activeColor } : {})}
+          />
 
-          <SegmentedProgressTrack bg={trackColor} />
+          <SegmentedProgressTrack
+            {...(trackColor !== undefined ? { bg: trackColor } : {})}
+          />
         </>
       )}
     </SegmentedProgressRoot>

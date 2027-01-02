@@ -8,6 +8,7 @@ import type {
 } from "@/design-system/components/media/avatar/avatar.type";
 import { useThemeStore } from "@/design-system/stores/theme-store";
 import { Avatar as ChakraAvatar } from "@chakra-ui/react";
+import { UserIcon } from "@phosphor-icons/react";
 import { forwardRef } from "react";
 
 // Closed Component
@@ -21,8 +22,27 @@ export const Avatar = forwardRef<HTMLDivElement, AvatarProps>((props, ref) => {
 
   return (
     <ChakraAvatar.Root ref={ref} colorPalette={colorPalette} {...restProps}>
-      <ChakraAvatar.Fallback name={name}>
-        {icon || fallback}
+      <ChakraAvatar.Fallback
+        name={name || undefined}
+        display={"flex"}
+        alignItems={"center"}
+        justifyContent={"center"}
+        w={"full"}
+        h={"full"}
+        lineHeight={1}
+      >
+        {icon || fallback || (
+          <UserIcon
+            weight={"light"}
+            color={"var(--chakra-colors-fg-subtle)"}
+            style={{
+              width: "48%",
+              height: "48%",
+              display: "block",
+              flexShrink: 0,
+            }}
+          />
+        )}
       </ChakraAvatar.Fallback>
 
       {src && (
