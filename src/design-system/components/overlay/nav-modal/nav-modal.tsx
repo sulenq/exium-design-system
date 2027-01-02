@@ -76,7 +76,8 @@ const NavModalRoot = (props: NavModalRootProps) => {
     close: closeDisclosure,
   } = usePopDisclosure({
     modalKey,
-    depth: splitMode === "drilldown" && resolvedActiveKey ? 2 : 1,
+    depth:
+      isControlled && splitMode === "drilldown" && resolvedActiveKey ? 2 : 1,
     clearSearchKeys,
   });
   const isSmallViewport = useIsSmallViewport();
@@ -105,12 +106,13 @@ const NavModalRoot = (props: NavModalRootProps) => {
   // Handlers
   const setActiveKey = useCallback(
     (nextKey: string | null) => {
-      if (!resolvedActiveKey && nextKey) {
-        pushedNavKeys.add(modalKey);
-      } else if (!nextKey) {
-        pushedNavKeys.delete(modalKey);
-      }
-      if (!isControlled) {
+      if (isControlled) {
+        if (!resolvedActiveKey && nextKey) {
+          pushedNavKeys.add(modalKey);
+        } else if (!nextKey) {
+          pushedNavKeys.delete(modalKey);
+        }
+      } else {
         setInternalActiveKey(nextKey);
       }
       onActiveKeyChange?.(nextKey);
