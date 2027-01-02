@@ -298,7 +298,11 @@ const AppSidebarHeader = (props: {
             bg={`radial-gradient(ellipse at 50% 100%, ${tintLight(`${themeColorPalette}.solid`, 15)}, ${resolveColorToken(`${themeColorPalette}.solid`)} 75%)`}
             rounded={radii.container}
           >
-            <Logo flexShrink={0} boxSize={20} color={"white"} />
+            <Logo
+              flexShrink={0}
+              boxSize={20}
+              color={`${themeColorPalette}.contrast`}
+            />
 
             {/* {isExpanded && (
               <P
