@@ -60,9 +60,6 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         {...restProps}
         {...(isFloatingVariant && {
           placeholder: getFloatingPlaceholder(restProps.placeholder),
-          h: "48px",
-          pt: floatingLabel ? "28px" : "8px",
-          pb: "md",
         })}
         onKeyDown={(e) => {
           if (
@@ -138,7 +135,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
             ref={startElementRef}
             pos={"absolute"}
             left={"12px"}
-            top={isFloatingVariant ? "28px" : "12px"}
+            top={"12px"}
             zIndex={2}
             display={"inline-flex"}
             alignItems={"center"}
@@ -162,26 +159,12 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
 
       return (
         <Box css={floatingLabelWrapperCss} w={"full"}>
-          <Box
-            data-part={"floating-textarea-gradient"}
-            pos={"absolute"}
-            top={"1px"}
-            left={"1px"}
-            right={"1px"}
-            h={"40px"}
-            zIndex={1}
-            pointerEvents={"none"}
-            roundedTop={radii.component}
-            bg={
-              "linear-gradient(to bottom, {colors.bg.body} 20%,transparent 100%)"
-            }
-          />
-
           <FloatingLabel
             label={floatingLabel}
             optional={isOptional}
             left={labelLeft}
             right={padConfig.px}
+            labelProps={fieldContext?.labelProps}
           />
 
           {textareaWrapper}

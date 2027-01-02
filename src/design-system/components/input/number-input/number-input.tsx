@@ -402,6 +402,7 @@ export const NumberInput = (props: NumberInputProps) => {
           optional={isOptional}
           left={labelLeft}
           right={labelRight}
+          labelProps={fieldContext?.labelProps}
         />
 
         {numberInputCore}

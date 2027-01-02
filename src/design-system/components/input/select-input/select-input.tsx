@@ -340,6 +340,7 @@ export default function SelectInput(props: SelectProps) {
               optional={isOptional}
               left={padConfig.px}
               right={`${padConfig.endPaddingPx}px`}
+              labelProps={fieldContext?.labelProps}
             />
           )}
 

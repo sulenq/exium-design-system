@@ -229,9 +229,7 @@ export const VersionInput = memo(
           pointerEvents={disabled ? "none" : undefined}
           transition={"200ms"}
           px={3}
-          h={isFloatingVariant && floatingLabel ? "48px" : 10}
-          pt={isFloatingVariant && floatingLabel ? "20px" : "0px"}
-          pb={isFloatingVariant && floatingLabel ? "4px" : "0px"}
+          h={10}
           w={"full"}
           onClick={handleContainerClick}
           {...restProps}
@@ -285,21 +283,40 @@ export const VersionInput = memo(
       );
 
       if (isFloatingVariant && floatingLabel) {
+        const {
+          bg: labelBg,
+          background: labelBackground,
+          backgroundColor: labelBackgroundColor,
+          ...restLabelProps
+        } = fieldContext?.labelProps ?? {};
+        const resolvedBg =
+          labelBg ?? labelBackground ?? labelBackgroundColor ?? "bg.body";
+
         return (
           <Box pos={"relative"} w={"full"}>
             <Box
               pos={"absolute"}
               left={"12px"}
-              top={"7px"}
-              zIndex={1}
+              top={"0px"}
+              transform={"translateY(-50%)"}
+              zIndex={2}
               pointerEvents={"none"}
             >
-              <HStack align={"center"} gap={2}>
+              <HStack
+                display={"inline-flex"}
+                align={"center"}
+                gap={2}
+                px={"4px"}
+                ml={"-4px"}
+                rounded={"xs"}
+                bg={resolvedBg}
+              >
                 <P
                   lineClamp={1}
                   fontSize={"xs"}
                   fontWeight={"medium"}
                   color={"fg.subtle"}
+                  {...(restLabelProps as Record<string, unknown>)}
                 >
                   {floatingLabel}
                 </P>

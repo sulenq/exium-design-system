@@ -174,6 +174,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>((props, ref) => {
           optional={isOptional}
           left={labelLeft}
           right={labelRight}
+          labelProps={fieldContext?.labelProps}
         />
 
         {inputElement}

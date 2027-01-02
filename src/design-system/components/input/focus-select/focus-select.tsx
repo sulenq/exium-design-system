@@ -361,17 +361,7 @@ export const FocusSelectInput = (props: FocusSelectAnyProps) => {
         w={w}
         minW={0}
         maxW={"full"}
-        h={
-          isFloatingField && floatingLabel
-            ? "48px"
-            : size === "sm"
-              ? 8
-              : size === "lg"
-                ? 12
-                : 10
-        }
-        pt={isFloatingField && floatingLabel ? "20px" : undefined}
-        pb={isFloatingField && floatingLabel ? "6px" : undefined}
+        h={size === "sm" ? 8 : size === "lg" ? 12 : 10}
         pl={padConfig.space}
         pr={`${padConfig.endPaddingPx}px`}
         rounded={radii.component}
@@ -407,6 +397,7 @@ export const FocusSelectInput = (props: FocusSelectAnyProps) => {
             optional={isOptional}
             left={padConfig.px}
             right={`${padConfig.endPaddingPx}px`}
+            labelProps={fieldContext?.labelProps}
           />
         )}
 

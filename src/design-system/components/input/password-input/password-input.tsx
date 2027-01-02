@@ -237,6 +237,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
               optional={isOptional}
               left={labelLeft}
               right={`${padConfig.endPaddingPx}px`}
+              labelProps={fieldContext?.labelProps}
             />
 
             {inputGroupElement}
