@@ -14,7 +14,10 @@ import type {
   ProgressCircleValueTextProps,
   ProgressCircleLabelProps,
 } from "@/design-system/components/feedback/progress/progress.type";
-import { useThemeStore } from "@/design-system/stores/theme-store";
+import {
+  useThemeRadii,
+  useThemeStore,
+} from "@/design-system/stores/theme-store";
 
 export const ProgressRoot = (props: ProgressRootProps) => {
   // Stores
@@ -24,7 +27,16 @@ export const ProgressRoot = (props: ProgressRootProps) => {
 };
 
 export const ProgressTrack = (props: ProgressTrackProps) => {
-  return <ChakraProgress.Track {...props} />;
+  // Stores
+  const radii = useThemeRadii();
+
+  return (
+    <ChakraProgress.Track
+      shadow={"none"}
+      rounded={radii.component}
+      {...props}
+    />
+  );
 };
 
 export const ProgressRange = (props: ProgressRangeProps) => {
