@@ -701,6 +701,10 @@ const ContextPanelTrigger = (props: ContextPanelTriggerProps) => {
   });
 };
 
+const ContextPanelContentVariantContext = createContext<"default" | "full">(
+  "default",
+);
+
 const ContextPanelContent = forwardRef<
   HTMLDivElement,
   ContextPanelContentProps
@@ -729,30 +733,32 @@ const ContextPanelContent = forwardRef<
   // Keep every stack entry mounted with visibility toggling so scrollTop and
   // local state survive push/back navigation without display:none resets.
   const stackNode = (
-    <Box pos={"relative"} flex={1} minH={0} w={"full"} overflow={"hidden"}>
-      {stack.map((entry, idx) => {
-        const isActive = idx === lastIdx;
-        return (
-          <Box
-            key={entry.id}
-            pos={"absolute"}
-            inset={0}
-            display={"flex"}
-            flexDir={"column"}
-            minH={0}
-            w={"full"}
-            h={"full"}
-            overflow={"hidden"}
-            visibility={isActive ? "visible" : "hidden"}
-            pointerEvents={isActive ? "auto" : "none"}
-            aria-hidden={!isActive || undefined}
-            inert={!isActive || undefined}
-          >
-            {entry.content}
-          </Box>
-        );
-      })}
-    </Box>
+    <ContextPanelContentVariantContext.Provider value={contentVariant}>
+      <Box pos={"relative"} flex={1} minH={0} w={"full"} overflow={"hidden"}>
+        {stack.map((entry, idx) => {
+          const isActive = idx === lastIdx;
+          return (
+            <Box
+              key={entry.id}
+              pos={"absolute"}
+              inset={0}
+              display={"flex"}
+              flexDir={"column"}
+              minH={0}
+              w={"full"}
+              h={"full"}
+              overflow={"hidden"}
+              visibility={isActive ? "visible" : "hidden"}
+              pointerEvents={isActive ? "auto" : "none"}
+              aria-hidden={!isActive || undefined}
+              inert={!isActive || undefined}
+            >
+              {entry.content}
+            </Box>
+          );
+        })}
+      </Box>
+    </ContextPanelContentVariantContext.Provider>
   );
 
   if (isSmallViewport) {
@@ -811,6 +817,8 @@ const ContextPanelContent = forwardRef<
         pointerEvents={isOpen ? "auto" : "none"}
         opacity={isOpen ? 1 : 0}
         transform={isOpen ? "translateX(0)" : "translateX(100%)"}
+        borderLeft={isFullContent ? "1px solid" : undefined}
+        borderColor={isFullContent ? "border.subtle" : undefined}
         transition={"transform 180ms, opacity 180ms"}
         {...restProps}
       >
@@ -845,6 +853,8 @@ const ContextPanelContent = forwardRef<
         h={"full"}
         rounded={isFullContent ? undefined : radii.container}
         overflow={isFullContent ? undefined : "hidden"}
+        borderLeft={isFullContent ? "1px solid" : undefined}
+        borderColor={isFullContent ? "border.subtle" : undefined}
         display={"flex"}
         flexDir={"column"}
         {...restProps}
@@ -973,13 +983,17 @@ const ContextPanelFooter = forwardRef<HTMLDivElement, ContextPanelFooterProps>(
     // Props
     const { children, ...restProps } = props;
 
+    // Contexts
+    const contentVariant = useContext(ContextPanelContentVariantContext);
+    const isFullContent = contentVariant === "full";
+
     return (
       <HStack
         ref={ref}
         justifyContent={"stretch"}
         p={4}
-        borderTop={"1px solid"}
-        borderColor={"border.subtle"}
+        borderTop={isFullContent ? "1px solid" : undefined}
+        borderColor={isFullContent ? "border.subtle" : undefined}
         {...restProps}
       >
         {children}
