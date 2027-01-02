@@ -75,6 +75,22 @@ export type ContextPanelHookValue = {
   toggle: (content: ReactNode, options?: ContextPanelOpenOptions) => void;
 };
 
+export type ContextPanelRegistryEntryContext = {
+  panelKey: string;
+  segments: string[];
+  activeKey: string;
+  push: (subKey: string) => void;
+  replaceSibling: (subKey: string) => void;
+  back: () => void;
+  close: () => void;
+};
+
+export type ContextPanelRegistryResolver = (
+  ctx: ContextPanelRegistryEntryContext,
+) => ReactNode | ContextPanelRestoreEntry[];
+
+export type ContextPanelRegistry = Record<string, ContextPanelRegistryResolver>;
+
 export type ContextPanelRootProps = {
   children: ReactNode;
   maxW?: string;
@@ -83,6 +99,8 @@ export type ContextPanelRootProps = {
   syncHistory?: boolean;
   defaultOpen?: boolean;
   defaultContent?: ReactNode;
+  /** Optional URL-driven panel registry mapping `?panel=<key>.<segments>` to content. */
+  registry?: ContextPanelRegistry;
 };
 
 export type ContextPanelTriggerProps = {

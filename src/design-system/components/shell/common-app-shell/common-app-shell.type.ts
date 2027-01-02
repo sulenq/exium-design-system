@@ -1,6 +1,7 @@
 // src/design-system/components/shell/common-app-shell/common-app-shell.type.ts
 
 import type { StackProps } from "@/design-system/components/layout/flex-box/flex-box.type";
+import type { ContextPanelRegistry } from "@/design-system/components/overlay/context-panel/context-panel.type";
 import type { UserProfileSwitchAppConfig } from "@/features/auth/types/user-profile-menu.type";
 import type { NavGroup, NavItem } from "@/shared/types/nav.type";
 import type { ReactNode } from "react";
@@ -26,6 +27,8 @@ export type CommonAppShellProps = StackProps & {
   profilePath?: string;
   /** Optional app-switch action passed into `UserProfileMenuTrigger` (visible on desktop & mobile). */
   switchApp?: UserProfileSwitchAppConfig;
+  /** Optional URL-driven ContextPanel registry for generic deep-link panels. */
+  contextPanelRegistry?: ContextPanelRegistry;
 };
 
 export type CommonAppShellSidebarConfig = {

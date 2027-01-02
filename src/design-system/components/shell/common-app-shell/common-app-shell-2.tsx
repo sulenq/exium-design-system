@@ -83,6 +83,7 @@ export const CommonAppShell2 = (props: CommonAppShellProps) => {
     sidebarFooterExtra,
     profilePath,
     switchApp,
+    contextPanelRegistry,
     ...restProps
   } = props;
 
@@ -128,7 +129,11 @@ export const CommonAppShell2 = (props: CommonAppShellProps) => {
   void currentUserId; // available for future use (e.g. reset state on user change)
 
   return (
-    <ContextPanel.Root variant={"push"} maxW={"420px"}>
+    <ContextPanel.Root
+      variant={"push"}
+      maxW={"420px"}
+      registry={contextPanelRegistry}
+    >
       <ContextPanelRouteCloser pathname={pathname} />
 
       <VStack

@@ -15,6 +15,7 @@ import type {
   ContextPanelHeaderProps,
   ContextPanelHookValue,
   ContextPanelOpenOptions,
+  ContextPanelRegistry,
   ContextPanelRestoreEntry,
   ContextPanelRestoreOptions,
   ContextPanelRootProps,
@@ -24,6 +25,8 @@ import type {
   ContextPanelTriggerProps,
   ContextPanelUrlParams,
 } from "@/design-system/components/overlay/context-panel/context-panel.type";
+import { CONTEXT_PANEL_SEARCH_PARAM_KEY } from "@/design-system/components/overlay/hooks/use-context-panel-disclosure";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { HeaderContainer } from "@/design-system/components/shell/header-container/header-container";
 import { P } from "@/design-system/components/typography/p/p";
 import { useIsSmallViewport } from "@/design-system/hooks/use-is-small-viewport";
@@ -124,6 +127,150 @@ function hasOverlaySearchParam(): boolean {
   return params.has("overlay") || params.has("activeModalKey");
 }
 
+function getParentPanelKey(key: string): string | undefined {
+  const lastDot = key.lastIndexOf(".");
+  return lastDot > 0 ? key.substring(0, lastDot) : undefined;
+}
+
+const ContextPanelRegistryBridge = (props: {
+  registry: ContextPanelRegistry;
+}) => {
+  // Props
+  const { registry } = props;
+
+  // Contexts
+  const { restore } = useContextPanelActions();
+
+  // Hooks
+  const navigate = useNavigate();
+  const activePanelKey = useSearch({
+    strict: false,
+    select: (s) => {
+      const state = s as Record<string, unknown> | undefined;
+      const key = state?.[CONTEXT_PANEL_SEARCH_PARAM_KEY];
+      return typeof key === "string" && key.length > 0 ? key : undefined;
+    },
+  });
+
+  // Refs
+  const wasSyncedRef = useRef(false);
+  const activePanelKeyRef = useRef(activePanelKey);
+
+  useEffect(() => {
+    activePanelKeyRef.current = activePanelKey;
+  }, [activePanelKey]);
+
+  // Handlers
+  const updatePanelParam = useCallback(
+    (nextKey: string | undefined, replace: boolean) => {
+      void navigate({
+        to: ".",
+        replace,
+        resetScroll: false,
+        search: (old) => {
+          const next = { ...old } as Record<string, unknown>;
+          if (nextKey) {
+            next[CONTEXT_PANEL_SEARCH_PARAM_KEY] = nextKey;
+          } else {
+            delete next[CONTEXT_PANEL_SEARCH_PARAM_KEY];
+          }
+          return next;
+        },
+      });
+    },
+    [navigate],
+  );
+
+  const pushSubKey = useCallback(
+    (subKey: string) => {
+      const currentKey = activePanelKeyRef.current;
+      if (!currentKey) return;
+      updatePanelParam(`${currentKey}.${subKey}`, false);
+    },
+    [updatePanelParam],
+  );
+
+  const replaceSibling = useCallback(
+    (subKey: string) => {
+      const currentKey = activePanelKeyRef.current;
+      if (!currentKey) return;
+      const parentKey = getParentPanelKey(currentKey);
+      updatePanelParam(parentKey ? `${parentKey}.${subKey}` : subKey, true);
+    },
+    [updatePanelParam],
+  );
+
+  const backPanel = useCallback(() => {
+    const currentKey = activePanelKeyRef.current;
+    if (!currentKey) return;
+    const dotIdx = currentKey.indexOf(".");
+    const rootKey = dotIdx >= 0 ? currentKey.slice(0, dotIdx) : currentKey;
+    const parentKey = getParentPanelKey(currentKey);
+    if (!parentKey || parentKey === rootKey) {
+      updatePanelParam(undefined, true);
+      return;
+    }
+    updatePanelParam(parentKey, true);
+  }, [updatePanelParam]);
+
+  const closePanel = useCallback(() => {
+    updatePanelParam(undefined, true);
+  }, [updatePanelParam]);
+
+  // Effects — keep ContextPanel stack synced with URL ?panel=<key>.<segments>
+  useEffect(() => {
+    if (!activePanelKey) {
+      if (wasSyncedRef.current) {
+        wasSyncedRef.current = false;
+        restore([]);
+      }
+      return;
+    }
+
+    const parts = activePanelKey.split(".").filter(Boolean);
+    const panelKey = parts[0];
+    const segments = parts.slice(1);
+    const resolver = panelKey ? registry[panelKey] : undefined;
+
+    if (!panelKey || !resolver) {
+      if (wasSyncedRef.current) {
+        wasSyncedRef.current = false;
+        restore([]);
+      }
+      return;
+    }
+
+    const resolved = resolver({
+      panelKey,
+      segments,
+      activeKey: activePanelKey,
+      push: pushSubKey,
+      replaceSibling,
+      back: backPanel,
+      close: closePanel,
+    });
+
+    const entries: ContextPanelRestoreEntry[] = Array.isArray(resolved)
+      ? resolved
+      : resolved !== null && resolved !== undefined
+        ? [{ key: activePanelKey, content: resolved }]
+        : [];
+
+    wasSyncedRef.current = true;
+    restore(entries, { onBack: backPanel, onClose: closePanel });
+  }, [
+    activePanelKey,
+    registry,
+    restore,
+    pushSubKey,
+    replaceSibling,
+    backPanel,
+    closePanel,
+  ]);
+
+  return null;
+};
+
 const ContextPanelRoot = (props: ContextPanelRootProps) => {
   // Props
   const {
@@ -134,6 +281,7 @@ const ContextPanelRoot = (props: ContextPanelRootProps) => {
     syncHistory = true,
     defaultOpen = false,
     defaultContent = null,
+    registry,
   } = props;
 
   // Hooks
@@ -521,6 +669,7 @@ const ContextPanelRoot = (props: ContextPanelRootProps) => {
   return (
     <ContextPanelActionsContext.Provider value={actionsValue}>
       <ContextPanelStateContext.Provider value={stateValue}>
+        {registry && <ContextPanelRegistryBridge registry={registry} />}
         {children}
       </ContextPanelStateContext.Provider>
     </ContextPanelActionsContext.Provider>
