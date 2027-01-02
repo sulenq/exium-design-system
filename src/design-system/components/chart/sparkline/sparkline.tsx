@@ -32,7 +32,7 @@ export const Sparkline = (props: SparklineProps) => {
   const resolvedColor = chart.color(color);
 
   return (
-    <Chart.Root w={width} h={height} chart={chart}>
+    <Chart.Root w={width} h={height} chart={chart} pointerEvents={"none"}>
       <ResponsiveContainer width={"100%"} height={"100%"}>
         <RechartsAreaChart
           data={chart.data}
@@ -56,6 +56,8 @@ export const Sparkline = (props: SparklineProps) => {
             type={"monotone"}
             isAnimationActive={false}
             dataKey={chart.key(dataKey)}
+            dot={false}
+            activeDot={false}
             fill={`url(#${gradientId})`}
             fillOpacity={1}
             stroke={resolvedColor}

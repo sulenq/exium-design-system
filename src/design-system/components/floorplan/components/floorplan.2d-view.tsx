@@ -2153,7 +2153,7 @@ export const Floorplan2DView = (props: Floorplan2DViewProps) => {
                     textAnchor={"middle"}
                     fontSize={14}
                     fill={"#22C55E"}
-                    fontWeight={700}
+                    fontWeight={600}
                   >
                     {`${draftLength.toFixed(1)}m`}
                   </text>

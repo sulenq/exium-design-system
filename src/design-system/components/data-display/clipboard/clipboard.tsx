@@ -40,7 +40,13 @@ const ClipboardIndicator = (props: ClipboardIndicatorProps) => {
   } = props;
 
   return (
-    <ChakraClipboard.Indicator copied={copied} {...restProps}>
+    <ChakraClipboard.Indicator
+      display={"inline-flex"}
+      alignItems={"center"}
+      justifyContent={"center"}
+      copied={copied}
+      {...restProps}
+    >
       {children}
     </ChakraClipboard.Indicator>
   );

@@ -160,7 +160,7 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
             <HStack justify={"space-between"} align={"center"} w={"full"}>
               <HStack gap={2} align={"center"}>
                 <Logo boxSize={18} />
-                <P fontWeight={"bold"} fontSize={"md"} color={"#0F172A"}>
+                <P fontWeight={"semibold"} fontSize={"md"} color={"#0F172A"}>
                   {`${title} — Lt. ${floor.level} · ${floor.name}`}
                 </P>
               </HStack>
@@ -524,7 +524,7 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                       y={9}
                       textAnchor={"middle"}
                       fontSize={7.5}
-                      fontWeight={800}
+                      fontWeight={600}
                       fill={"#0F172A"}
                     >
                       {"U"}
@@ -549,7 +549,7 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                     align={"center"}
                     borderBottom={"1px solid #CBD5E1"}
                   >
-                    <P fontSize={"xs"} fontWeight={"bold"} color={"#0F172A"}>
+                    <P fontSize={"xs"} fontWeight={"semibold"} color={"#0F172A"}>
                       {t["floorplan.area_labels"]()}
                     </P>
                   </HStack>
@@ -590,7 +590,7 @@ export const FloorplanPrintSheet = (props: FloorplanPrintSheetProps) => {
                   p={2}
                   gap={1.5}
                 >
-                  <P fontSize={"xs"} fontWeight={"bold"} color={"#0F172A"}>
+                  <P fontSize={"xs"} fontWeight={"semibold"} color={"#0F172A"}>
                     {t["floorplan.legend"]()}
                   </P>
 

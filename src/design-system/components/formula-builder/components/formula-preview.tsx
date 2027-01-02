@@ -107,7 +107,7 @@ export const FormulaPreview = (props: FormulaPreviewProps) => {
 
           <P
             fontSize={"3xl"}
-            fontWeight={"bold"}
+            fontWeight={"semibold"}
             fontFamily={"number"}
             fontVariantNumeric={"tabular-nums"}
           >

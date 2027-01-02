@@ -517,7 +517,7 @@ export const FormulaEditor = (props: FormulaEditorProps) => {
                         <chakra.span key={`${param}-${idx}`}>
                           {idx > 0 && ", "}
                           <chakra.span
-                            fontWeight={isCurrent ? "bold" : "normal"}
+                            fontWeight={isCurrent ? "semibold" : "normal"}
                             color={
                               isCurrent ? `${colorPalette}.fg` : "fg.muted"
                             }

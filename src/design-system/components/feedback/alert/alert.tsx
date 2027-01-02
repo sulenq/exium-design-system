@@ -41,7 +41,15 @@ export const AlertRoot = (props: AlertRootProps) => {
 };
 
 export const AlertIndicator = (props: AlertIndicatorProps) => {
-  return <ChakraAlert.Indicator boxSize={5} {...props} />;
+  return (
+    <ChakraAlert.Indicator
+      fontSize={"inherit"}
+      w={5}
+      h={"1.5em"}
+      _icon={{ boxSize: 5 }}
+      {...props}
+    />
+  );
 };
 
 export const AlertTitle = (props: AlertTitleProps) => {

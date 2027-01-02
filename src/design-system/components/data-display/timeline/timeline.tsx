@@ -21,8 +21,16 @@ const TimelineRoot = forwardRef<HTMLDivElement, TimelineRootProps>(
     // Stores
     const colorPalette = useThemeStore((s) => s.theme.colorPalette);
 
+    const { css, size, ...restProps } = props;
+
     return (
-      <ChakraTimeline.Root ref={ref} colorPalette={colorPalette} {...props} />
+      <ChakraTimeline.Root
+        ref={ref}
+        colorPalette={colorPalette}
+        size={size}
+        css={[!size ? { "--timeline-indicator-size": "28px" } : undefined, css]}
+        {...restProps}
+      />
     );
   },
 );
@@ -51,7 +59,7 @@ TimelineSeparator.displayName = "TimelineSeparator";
 
 const TimelineIndicator = forwardRef<HTMLDivElement, TimelineIndicatorProps>(
   (props, ref) => {
-    return <ChakraTimeline.Indicator ref={ref} {...props} />;
+    return <ChakraTimeline.Indicator ref={ref} outline={"none"} {...props} />;
   },
 );
 TimelineIndicator.displayName = "TimelineIndicator";
@@ -65,7 +73,7 @@ TimelineContent.displayName = "TimelineContent";
 
 const TimelineTitle = forwardRef<HTMLDivElement, TimelineTitleProps>(
   (props, ref) => {
-    return <ChakraTimeline.Title ref={ref} {...props} />;
+    return <ChakraTimeline.Title ref={ref} textStyle={"md"} {...props} />;
   },
 );
 TimelineTitle.displayName = "TimelineTitle";
@@ -74,7 +82,7 @@ const TimelineDescription = forwardRef<
   HTMLDivElement,
   TimelineDescriptionProps
 >((props, ref) => {
-  return <ChakraTimeline.Description ref={ref} {...props} />;
+  return <ChakraTimeline.Description ref={ref} textStyle={"sm"} {...props} />;
 });
 TimelineDescription.displayName = "TimelineDescription";
 

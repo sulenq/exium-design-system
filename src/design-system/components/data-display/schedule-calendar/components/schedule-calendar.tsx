@@ -324,7 +324,7 @@ export const ScheduleCalendar = (props: ScheduleCalendarProps) => {
               >
                 <P
                   fontSize={"xs"}
-                  fontWeight={isToday ? "bold" : "medium"}
+                  fontWeight={isToday ? "semibold" : "medium"}
                   color={isToday ? `${colorPalette}.fg` : "fg"}
                 >
                   {dayDate.getDate()}

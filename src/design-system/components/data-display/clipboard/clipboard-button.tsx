@@ -14,7 +14,13 @@ export const ClipboardButton = (props: ClipboardButtonProps) => {
   return (
     <>
       {isIconButton && (
-        <Clipboard.Root value={value}>
+        <Clipboard.Root
+          value={value}
+          display={"inline-flex"}
+          flexDir={"row"}
+          alignItems={"center"}
+          flexShrink={0}
+        >
           <Clipboard.Trigger asChild>
             <IconButton
               variant={"plain"}

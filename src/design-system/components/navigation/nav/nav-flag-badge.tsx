@@ -32,7 +32,7 @@ export const NavFlagBadge = (props: { flag?: NavItemFlag }) => {
       bg={`${resolvedColorPalette}.subtle`}
       color={`${resolvedColorPalette}.fg`}
       fontSize={"9px"}
-      fontWeight={"bold"}
+      fontWeight={"semibold"}
       lineHeight={1}
       letterSpacing={"0.02em"}
       whiteSpace={"nowrap"}

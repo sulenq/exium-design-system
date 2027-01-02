@@ -761,7 +761,7 @@ export const CameraCaptureView = (props: CameraCaptureSessionProps) => {
                 bg={"blue.500"}
                 color={"white"}
                 fontSize={"xs"}
-                fontWeight={"bold"}
+                fontWeight={"semibold"}
               >
                 {items.length}
               </Circle>
